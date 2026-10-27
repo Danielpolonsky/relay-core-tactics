@@ -20,7 +20,7 @@ export function evaluate(s,team){const foe=other(team);if(s.phase==='ended')retu
 function unique(actions,s){const seen=new Set();return actions.filter(a=>{const {cardId,...rest}=a;const card=a.type==='play'?s.cardInstances[cardId]?.definitionId:'basic';const k=JSON.stringify({...rest,card});if(seen.has(k))return false;seen.add(k);return true;});}
 export function chooseAction(state,{difficulty=state.difficulty||'standard'}={}){const s=clone(state),team=s.activeTeam;const end=apply(s,{type:'end'},{record:false});let best={value:evaluate(end,team),first:{type:'end'}};
  if(!s.players[team].energy)return best.first;
- let beam=[{s,first:null}];const width=difficulty==='easy'?1:isAssault(s)?8:12,depth=difficulty==='easy'?1:isAssault(s)?4:3;
+ let beam=[{s,first:null}];const width=difficulty==='easy'?1:isAssault(s)?8:12,depth=difficulty==='easy'?1:Math.min(6,s.players[team].energy);
  for(let level=0;level<depth;level++){const next=[];for(const node of beam){const actions=unique(legalActions(node.s),node.s);for(const a of actions){const ns=apply(node.s,a,{record:false}),first=node.first||a;const ended=ns.phase==='ended'?ns:apply(ns,{type:'end'},{record:false});const value=evaluate(ended,team)-0.12*(level+1);if(value>best.value+0.001)best={value,first};
  // Keep planning with known cards after Tag. A future drawn card is not usable
  // in the search until that draw has actually happened in the real match.

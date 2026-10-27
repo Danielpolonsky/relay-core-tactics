@@ -1,6 +1,6 @@
 {
   "title": "RELAY",
-  "designVersion": "0.4",
+  "designVersion": "0.5",
   "contentSchemaVersion": 1,
   "status": "Faction expansion; all content unlocked; balance in playtesting",
   "rules": {
@@ -10,10 +10,10 @@
     "signatureCardsPerCharacter": 2,
     "commonSlots": 6,
     "commonCopyCap": 2,
-    "startingHand": 4,
+    "startingHand": 5,
     "refillHandAt": "endOfTurn",
-    "energyPerTurn": 3,
-    "firstGlobalTurnEnergy": 1,
+    "energyPerTurn": 6,
+    "firstGlobalTurnEnergy": 2,
     "shieldCap": 3,
     "coresToWin": 2,
     "maxCompletedPlayerTurns": 48,
@@ -23,7 +23,7 @@
     "basicJabDamage": 1,
     "basicHandoffRange": 1,
     "carrierSwapMaxDistance": 1,
-    "respawnOwnerTurnOffset": 2,
+    "respawnOwnerTurnOffset": 4,
     "coreRespawnAt": "endOfExtractionTurn",
     "extractionAt": "nextOwnerTurnStartAfterArming",
     "markExpiresAfterSourceTurnOffset": 1,
@@ -47,13 +47,19 @@
       "boardRadius": 4,
       "squadSize": 4,
       "deckSize": 14,
-      "energyPerTurn": 4,
+      "energyPerTurn": 6,
       "openingEnergy": 2,
       "generalHealth": 12,
       "generalShieldCap": 2,
       "generalTargetRange": 2,
-      "maxPlayerTurns": 64
-    }
+      "maxPlayerTurns": 64,
+      "startingEnergy": 2,
+      "maxEnergy": 6
+    },
+    "startingEnergy": 2,
+    "energyGrowthPerOwnerTurn": 1,
+    "maxEnergy": 6,
+    "respawnMissedOwnerTurns": 3
   },
   "families": [
     {

@@ -1,3 +1,12 @@
+# v0.5 pacing validation
+
+- All 116 rules tests pass, including all prior lessons/cards and seven dedicated pacing tests. Ramps are checked for both modes and both starting seats through 2,3,4,5,6,6,6. Five-card opening/refill, card-zone conservation, spending, cap, no banking, exact three-turn KO absence on either side’s turn, status reset and six-energy bot legality are checked.
+- Pacing browser tests pass on desktop (1365px) and phone (390px) in both modes: 5→4→5 hand behavior, energy spent/allowance, both players through the cap, reload/resume, real knockout countdown and absence for three full team turns followed by return on the fourth. No page errors or horizontal overflow. Prior Assault builder/controls/results and knockout input regressions pass.
+- Six full deterministic Assault matches pass invariants and exact replay: 731 commands, 297 movement commands, six general defeats and no turn-cap finishes in this sample (7–44 completed player turns). Standard mean 237–315ms, peak 1402ms on this machine. Sample play does not prove balance. Results: assault-selfplay-results.json.
+- Standalone rebuilt and checked offline with a bot reply, five-card refill, bundled assets, no external network requests and no page errors.
+
+Start a fresh match for new rules. Saved decks remain available; previous v2/v3/v4 match storage is retained separately.
+
 # v0.4 General Assault validation
 
 - 109 engine tests pass. Prior tests remain passing. New tests cover 4+general teams, 61-hex geometry, 14-card decks, authored stats, variable basic movement/damage, printed spell values, general home limits, displacement immunity, permanent damage, healing paths, anti-snipe targeting, all three commands, resource/card conservation, death/victory/respawn, alternate Snatch, turn caps and bot legality. All 100 cards have reachable legal plays in Assault and Heist authored fixtures, with state invariants checked.

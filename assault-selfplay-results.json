@@ -7,17 +7,17 @@
     "map": "atrium",
     "difficulty": "standard",
     "first": "S",
-    "commands": 77,
-    "turns": 16,
+    "commands": 99,
+    "turns": 18,
     "generalHealth": [
-      10,
+      12,
       0
     ],
     "reason": "generalDefeated",
-    "moves": 36,
+    "moves": 39,
     "abilities": 3,
-    "meanBotMs": 219,
-    "maxBotMs": 948
+    "meanBotMs": 245,
+    "maxBotMs": 1287
   },
   {
     "decks": [
@@ -27,17 +27,17 @@
     "map": "depot",
     "difficulty": "standard",
     "first": "N",
-    "commands": 148,
-    "turns": 32,
+    "commands": 97,
+    "turns": 18,
     "generalHealth": [
       0,
-      4
+      7
     ],
     "reason": "generalDefeated",
-    "moves": 59,
-    "abilities": 0,
-    "meanBotMs": 182,
-    "maxBotMs": 803
+    "moves": 44,
+    "abilities": 1,
+    "meanBotMs": 237,
+    "maxBotMs": 1402
   },
   {
     "decks": [
@@ -47,17 +47,17 @@
     "map": "crosscut",
     "difficulty": "standard",
     "first": "S",
-    "commands": 51,
-    "turns": 11,
+    "commands": 32,
+    "turns": 7,
     "generalHealth": [
       0,
       6
     ],
     "reason": "generalDefeated",
-    "moves": 21,
-    "abilities": 1,
-    "meanBotMs": 245,
-    "maxBotMs": 896
+    "moves": 14,
+    "abilities": 0,
+    "meanBotMs": 315,
+    "maxBotMs": 1260
   },
   {
     "decks": [
@@ -67,17 +67,17 @@
     "map": "atrium",
     "difficulty": "easy",
     "first": "N",
-    "commands": 99,
-    "turns": 21,
+    "commands": 104,
+    "turns": 18,
     "generalHealth": [
-      7,
-      0
+      0,
+      10
     ],
     "reason": "generalDefeated",
     "moves": 47,
     "abilities": 2,
-    "meanBotMs": 22,
-    "maxBotMs": 69
+    "meanBotMs": 20,
+    "maxBotMs": 119
   },
   {
     "decks": [
@@ -87,17 +87,17 @@
     "map": "depot",
     "difficulty": "easy",
     "first": "S",
-    "commands": 293,
-    "turns": 64,
+    "commands": 137,
+    "turns": 24,
     "generalHealth": [
-      11,
-      3
+      1,
+      0
     ],
-    "reason": "generalTurnCap",
-    "moves": 111,
-    "abilities": 3,
-    "meanBotMs": 18,
-    "maxBotMs": 64
+    "reason": "generalDefeated",
+    "moves": 52,
+    "abilities": 1,
+    "meanBotMs": 20,
+    "maxBotMs": 56
   },
   {
     "decks": [
@@ -107,16 +107,16 @@
     "map": "crosscut",
     "difficulty": "easy",
     "first": "N",
-    "commands": 294,
-    "turns": 64,
+    "commands": 262,
+    "turns": 44,
     "generalHealth": [
-      3,
-      5
+      0,
+      3
     ],
-    "reason": "generalTurnCap",
-    "moves": 121,
-    "abilities": 4,
-    "meanBotMs": 14,
-    "maxBotMs": 43
+    "reason": "generalDefeated",
+    "moves": 101,
+    "abilities": 1,
+    "meanBotMs": 11,
+    "maxBotMs": 54
   }
 ]

@@ -1,13 +1,10 @@
-# RELAY v0.4 — Generals and unit stats
+# RELAY v0.5 — More consequential knockouts and larger turns
 
-- General Assault is the default mode: four crew units plus a faction general on a 61-hex board.
-- Defeat the opposing general. General health damage is permanent; generals have 12 health, a small home zone, basic attacks and a faction command.
-- All 36 units now have authored health, Move and Jab stats: speed ranges 1–3, basic attacks 1–3, health 3–8. Stats appear in the builder, inspection, crew list and basic-action controls.
-- Four crew supply eight signature spells plus six chosen spells: 14-card decks. All five units share four energy per turn; opening player gets two.
-- Three general designs and abilities: Mechanarch, Matriarch and King Briar.
-- Existing Core Heist remains available with three-unit decks and the original objective. Saved decks are filtered by mode; previous match saves remain stored separately.
-- Zip’s Snatch has a useful movement/shield alternative in Assault.
-- Enemy spells must approach within two hexes to affect a general. General shields cap at two; generals cannot heal or be displaced.
-- Phone board enlargement and updated opponent planning are included.
+- A knocked-out unit misses its next three full team turns and returns on the fourth. The current partial turn never counts, including deaths caused by friendly fire or traps. Generals still never return.
+- Opening hands and end-of-turn refill target are five cards in both modes. Practice hands also use five cards. Playing a card does not immediately refill it; cycling preserves hand size.
+- Each player starts with 2 energy, then receives 3, 4, 5, and 6 on subsequent own turns. Both seats follow the same curve; energy caps at 6 and unused energy does not bank.
+- The energy display shows current energy / this turn’s allowance, with the next allowance in its tooltip.
+- Return countdowns appear in the crew list, inspection, dead-unit card explanations and a public status strip that remains visible on phones.
+- The bot can plan up to six commands for the larger turn budget.
 
-Refresh and start a fresh match. See GENERALS.md for full rules and stats; FACTIONS.md lists the faction spell catalog, with stats superseded by GENERALS.md. Balance is still in playtesting.
+Refresh and start a fresh match. Decks are retained; older match data is kept separately. Balance still needs human playtesting.

@@ -687,7 +687,7 @@
           "N:spark": {
             "health": 0,
             "position": null,
-            "respawnAtOwnerTurn": 3
+            "respawnAtOwnerTurn": 5
           }
         },
         "core": {
