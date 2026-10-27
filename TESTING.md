@@ -1,3 +1,13 @@
+# v0.4 General Assault validation
+
+- 109 engine tests pass. Prior tests remain passing. New tests cover 4+general teams, 61-hex geometry, 14-card decks, authored stats, variable basic movement/damage, printed spell values, general home limits, displacement immunity, permanent damage, healing paths, anti-snipe targeting, all three commands, resource/card conservation, death/victory/respawn, alternate Snatch, turn caps and bot legality. All 100 cards have reachable legal plays in Assault and Heist authored fixtures, with state invariants checked.
+- Browser checks at 1365px and 390px cover named 4-unit decks and persistence, stat/ability panels, 61-hex board and phone zoom, real speed-3 movement, undo, general command/payment/once-per-turn explanations, resume, correct victory screen, and switching to 37-hex Heist. No browser errors or horizontal overflow. Legacy Heist workshop and knockout input regressions pass.
+- Six complete bot matches: 962 commands, 395 movement commands, four general knockouts and two turn-cap results, with exact deterministic replay and invariant checks. Results in assault-selfplay-results.json. Standard mean 182–245ms, peak 948ms on this machine. This is sample play, not statistical balance validation; defensive lineups still need human playtesting.
+- Original art for all three generals renders in both team palettes.
+- Standalone is rebuilt and checked offline with a bot reply, hand refill, bundled assets, no external network requests and no page errors.
+
+Start a new match for new stats and generals. Previous v2/v3 data remains separately stored. See GENERALS.md.
+
 # RELAY v0.2 implementation verification
 
 ## v0.2.1 input and guidance fix

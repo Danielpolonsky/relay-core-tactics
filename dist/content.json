@@ -1,6 +1,6 @@
 {
   "title": "RELAY",
-  "designVersion": "0.3",
+  "designVersion": "0.4",
   "contentSchemaVersion": 1,
   "status": "Faction expansion; all content unlocked; balance in playtesting",
   "rules": {
@@ -42,7 +42,18 @@
     "coreOrdinaryTravelHexesPerTurn": 2,
     "pickupEndsCoreTravel": true,
     "carrierPrimaryDamageBonus": 1,
-    "adjacentEnemyInterruptsExtraction": true
+    "adjacentEnemyInterruptsExtraction": true,
+    "assault": {
+      "boardRadius": 4,
+      "squadSize": 4,
+      "deckSize": 14,
+      "energyPerTurn": 4,
+      "openingEnergy": 2,
+      "generalHealth": 12,
+      "generalShieldCap": 2,
+      "generalTargetRange": 2,
+      "maxPlayerTurns": 64
+    }
   },
   "families": [
     {
@@ -91,7 +102,9 @@
         "sig_siphon",
         "sig_patch_up"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "coil",
@@ -103,7 +116,9 @@
         "sig_brace",
         "sig_intercept"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 2
     },
     {
       "id": "loom",
@@ -115,7 +130,9 @@
         "sig_link_line",
         "sig_reel_in"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "spark",
@@ -127,7 +144,9 @@
         "sig_tag",
         "sig_pulse"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "fuse",
@@ -139,7 +158,9 @@
         "sig_scatterburst",
         "sig_primer"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "glint",
@@ -151,7 +172,9 @@
         "sig_ricochet",
         "sig_consume_signal"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "zip",
@@ -163,7 +186,9 @@
         "sig_slipstream",
         "sig_snatch"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 3,
+      "basicAttack": 1
     },
     {
       "id": "hook",
@@ -175,7 +200,9 @@
         "sig_grapple",
         "sig_repulsor"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 2
     },
     {
       "id": "rook",
@@ -187,19 +214,23 @@
         "sig_lunge",
         "sig_backstep"
       ],
-      "faction": "robots"
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 3
     },
     {
       "id": "volt",
       "name": "Volt",
       "faction": "robots",
       "family": "pulse",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "charge engine and chain discharge",
       "signatureCardIds": [
         "sig_volt_capacitor",
         "sig_volt_arc"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "relay",
@@ -211,31 +242,37 @@
       "signatureCardIds": [
         "sig_relay_orders",
         "sig_relay_gate"
-      ]
+      ],
+      "moveSpeed": 3,
+      "basicAttack": 1
     },
     {
       "id": "bastion",
       "name": "Bastion",
       "faction": "robots",
       "family": "link",
-      "maxHealth": 7,
+      "maxHealth": 8,
       "role": "shield sacrifice and formation artillery",
       "signatureCardIds": [
         "sig_bastion_battery",
         "sig_bastion_siege"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 3
     },
     {
       "id": "vesper",
       "name": "Vesper",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "spore seeding and spreading",
       "signatureCardIds": [
         "sig_vesper_seed",
         "sig_vesper_bloom"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "mycel",
@@ -247,7 +284,9 @@
       "signatureCardIds": [
         "sig_mycel_web",
         "sig_mycel_grow"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "leech",
@@ -259,31 +298,37 @@
       "signatureCardIds": [
         "sig_leech_drain",
         "sig_leech_harvest"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "oracle",
       "name": "Oracle",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "long range infection and hand cycling",
       "signatureCardIds": [
         "sig_oracle_vision",
         "sig_oracle_doom"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "wisp",
       "name": "Wisp",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "blink courier and spore ambush",
       "signatureCardIds": [
         "sig_wisp_rift",
         "sig_wisp_veil"
-      ]
+      ],
+      "moveSpeed": 3,
+      "basicAttack": 1
     },
     {
       "id": "brood",
@@ -295,7 +340,9 @@
       "signatureCardIds": [
         "sig_brood_pool",
         "sig_brood_chorus"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 2
     },
     {
       "id": "thorn",
@@ -307,79 +354,93 @@
       "signatureCardIds": [
         "sig_thorn_snare",
         "sig_thorn_barb"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 2
     },
     {
       "id": "maw",
       "name": "Maw",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 7,
+      "maxHealth": 8,
       "role": "close range infection finisher",
       "signatureCardIds": [
         "sig_maw_bite",
         "sig_maw_tug"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 3
     },
     {
       "id": "prism",
       "name": "Prism",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "infection ricochet and shields",
       "signatureCardIds": [
         "sig_prism_ray",
         "sig_prism_shell"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "molt",
       "name": "Molt",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 6,
+      "maxHealth": 4,
       "role": "sacrificial healing and mutation",
       "signatureCardIds": [
         "sig_molt_shed",
         "sig_molt_adapt"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "nexus",
       "name": "Nexus",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "position exchange and colony amplification",
       "signatureCardIds": [
         "sig_nexus_fold",
         "sig_nexus_awakening"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "eclipse",
       "name": "Eclipse",
       "faction": "aliens",
       "family": "bloom",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "infection detonation and area denial",
       "signatureCardIds": [
         "sig_eclipse_nova",
         "sig_eclipse_dark"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "pip",
       "name": "Pip",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "stash gathering and agile escapes",
       "signatureCardIds": [
         "sig_pip_scamper",
         "sig_pip_pocket"
-      ]
+      ],
+      "moveSpeed": 3,
+      "basicAttack": 1
     },
     {
       "id": "hazel",
@@ -391,7 +452,9 @@
       "signatureCardIds": [
         "sig_hazel_harvest",
         "sig_hazel_feast"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 1
     },
     {
       "id": "bramble",
@@ -403,19 +466,23 @@
       "signatureCardIds": [
         "sig_bramble_wall",
         "sig_bramble_stampede"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 2
     },
     {
       "id": "flint",
       "name": "Flint",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "explosive acorns and ranged pressure",
       "signatureCardIds": [
         "sig_flint_slingshot",
         "sig_flint_bomb"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "tuck",
@@ -427,67 +494,79 @@
       "signatureCardIds": [
         "sig_tuck_rob",
         "sig_tuck_ransom"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 2
     },
     {
       "id": "willow",
       "name": "Willow",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "pack support and safe paths",
       "signatureCardIds": [
         "sig_willow_trail",
         "sig_willow_rally"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "scout",
       "name": "Scout",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "reconnaissance and flank finishing",
       "signatureCardIds": [
         "sig_scout_signal",
         "sig_scout_ambush"
-      ]
+      ],
+      "moveSpeed": 3,
+      "basicAttack": 1
     },
     {
       "id": "burrow",
       "name": "Burrow",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 5,
+      "maxHealth": 4,
       "role": "tunnels and hidden traps",
       "signatureCardIds": [
         "sig_burrow_tunnel",
         "sig_burrow_trap"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "oak",
       "name": "Oak",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 7,
+      "maxHealth": 8,
       "role": "guarding the pack and siege attacks",
       "signatureCardIds": [
         "sig_oak_shelter",
         "sig_oak_ram"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 3
     },
     {
       "id": "nib",
       "name": "Nib",
       "faction": "squirrels",
       "family": "bramble",
-      "maxHealth": 4,
+      "maxHealth": 3,
       "role": "machine gun acorns and stockpiling",
       "signatureCardIds": [
         "sig_nib_cache",
         "sig_nib_volley"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "maple",
@@ -499,7 +578,9 @@
       "signatureCardIds": [
         "sig_maple_trade",
         "sig_maple_pantry"
-      ]
+      ],
+      "moveSpeed": 2,
+      "basicAttack": 1
     },
     {
       "id": "kingnut",
@@ -511,7 +592,9 @@
       "signatureCardIds": [
         "sig_kingnut_decree",
         "sig_kingnut_crown"
-      ]
+      ],
+      "moveSpeed": 1,
+      "basicAttack": 2
     }
   ],
   "cards": [
@@ -752,7 +835,9 @@
         "groundCoreRange": 1,
         "pickupShield": 1
       },
-      "shortText": "Move 1, snatch an adjacent core, gain 1 shield."
+      "shortText": "Move 1, snatch an adjacent core, gain 1 shield.",
+      "assaultText": "Move Zip up to 2 hexes, then gain 1 shield. This is separate from Zip’s speed-3 basic Move.",
+      "assaultShortText": "Move up to 2, then gain 1 shield."
     },
     {
       "id": "sig_grapple",
@@ -3341,6 +3426,378 @@
         "hazel",
         "bramble"
       ]
+    }
+  ],
+  "generals": [
+    {
+      "id": "mechanarch",
+      "name": "Mechanarch",
+      "faction": "robots",
+      "family": "link",
+      "isGeneral": true,
+      "maxHealth": 12,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "role": "Circuit commander",
+      "signatureCardIds": [],
+      "ability": {
+        "name": "War Protocol",
+        "energy": 2,
+        "target": "allyOther",
+        "range": 3,
+        "spend": 1,
+        "text": "Spend 1 Charge and 2 energy. Give a crew ally within 3 one shield and Power +1 for its next hit this turn. Once per turn.",
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "power",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "matriarch",
+      "name": "Matriarch",
+      "faction": "aliens",
+      "family": "bloom",
+      "isGeneral": true,
+      "maxHealth": 12,
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "role": "Bloom commander",
+      "signatureCardIds": [],
+      "ability": {
+        "name": "Royal Infection",
+        "energy": 1,
+        "target": "enemy",
+        "range": 2,
+        "text": "Spend 1 energy. Add 2 Spores to an enemy within 2 and heal the most wounded crew ally within 2 for 1. Once per turn.",
+        "ops": [
+          {
+            "type": "spore",
+            "amount": 2
+          },
+          {
+            "type": "healWounded",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "kingbriar",
+      "name": "King Briar",
+      "faction": "squirrels",
+      "family": "bramble",
+      "isGeneral": true,
+      "maxHealth": 12,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "role": "Bramblefolk commander",
+      "signatureCardIds": [],
+      "ability": {
+        "name": "Breakthrough Order",
+        "energy": 1,
+        "target": "allyOther",
+        "range": 3,
+        "spend": 1,
+        "text": "Spend 1 Acorn and 1 energy. Ready a crew ally’s basic Move within 3 and give it 1 shield. Moving still costs energy. Once per turn.",
+        "ops": [
+          {
+            "type": "readyMove"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "assaultBoard": {
+    "south": {
+      "startingSlots": [
+        {
+          "q": -3,
+          "r": 3
+        },
+        {
+          "q": -2,
+          "r": 3
+        },
+        {
+          "q": -1,
+          "r": 3
+        },
+        {
+          "q": 0,
+          "r": 3
+        }
+      ],
+      "generalSlot": {
+        "q": -2,
+        "r": 4
+      },
+      "respawnRows": [
+        3,
+        4
+      ],
+      "extraction": []
+    },
+    "north": {
+      "startingSlots": [
+        {
+          "q": 3,
+          "r": -3
+        },
+        {
+          "q": 2,
+          "r": -3
+        },
+        {
+          "q": 1,
+          "r": -3
+        },
+        {
+          "q": 0,
+          "r": -3
+        }
+      ],
+      "generalSlot": {
+        "q": 2,
+        "r": -4
+      },
+      "respawnRows": [
+        -4,
+        -3
+      ],
+      "extraction": []
+    }
+  },
+  "assaultPresets": [
+    {
+      "id": "assault_first_crew",
+      "name": "First Crew",
+      "characters": [
+        "patch",
+        "coil",
+        "zip",
+        "rook"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_swap",
+        "cmd_guard",
+        "cmd_shove"
+      ],
+      "faction": "robots",
+      "objective": "assault"
+    },
+    {
+      "id": "assault_signal_chain",
+      "name": "Signal Chain",
+      "characters": [
+        "spark",
+        "glint",
+        "zip",
+        "fuse"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_mark",
+        "cmd_guard",
+        "cmd_cleanse"
+      ],
+      "faction": "robots",
+      "objective": "assault"
+    },
+    {
+      "id": "assault_recovery_team",
+      "name": "Recovery Team",
+      "characters": [
+        "patch",
+        "loom",
+        "hook",
+        "coil"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_shove",
+        "cmd_swap",
+        "cmd_bolt"
+      ],
+      "faction": "robots",
+      "objective": "assault"
+    },
+    {
+      "id": "assault_breach_crew",
+      "name": "Breach Crew",
+      "characters": [
+        "fuse",
+        "hook",
+        "rook",
+        "zip"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_strike",
+        "cmd_mark",
+        "cmd_cleanse"
+      ],
+      "faction": "robots",
+      "objective": "assault"
+    },
+    {
+      "id": "assault_circuit_engine",
+      "name": "Circuit · Charge Engine",
+      "faction": "robots",
+      "characters": [
+        "volt",
+        "relay",
+        "bastion",
+        "zip"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_strike",
+        "fac_overcharge",
+        "fac_discharge",
+        "fac_grid",
+        "fac_reboot"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bloom_colony",
+      "name": "Bloom · Colony Drain",
+      "faction": "aliens",
+      "characters": [
+        "vesper",
+        "mycel",
+        "leech",
+        "wisp"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "fac_seed",
+        "fac_bloom",
+        "fac_rupture",
+        "fac_exchange"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bloom_rupture",
+      "name": "Bloom · Host Rupture",
+      "faction": "aliens",
+      "characters": [
+        "oracle",
+        "thorn",
+        "maw",
+        "vesper"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_guard",
+        "fac_seed",
+        "fac_seed",
+        "fac_rupture",
+        "fac_miasma"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bloom_rift",
+      "name": "Bloom · Rift Garden",
+      "faction": "aliens",
+      "characters": [
+        "wisp",
+        "brood",
+        "eclipse",
+        "thorn"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_swap",
+        "fac_seed",
+        "fac_bloom",
+        "fac_tendrils",
+        "fac_exchange"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bramble_pack",
+      "name": "Bramblefolk · Pack Feast",
+      "faction": "squirrels",
+      "characters": [
+        "pip",
+        "hazel",
+        "bramble",
+        "scout"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_strike",
+        "fac_forage",
+        "fac_barrage",
+        "fac_picnic",
+        "fac_pincer"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bramble_stash",
+      "name": "Bramblefolk · Stash Volley",
+      "faction": "squirrels",
+      "characters": [
+        "nib",
+        "willow",
+        "kingnut",
+        "oak"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "fac_forage",
+        "fac_barrage",
+        "fac_rally",
+        "fac_cache"
+      ],
+      "objective": "assault"
+    },
+    {
+      "id": "assault_bramble_ambush",
+      "name": "Bramblefolk · Tunnel Ambush",
+      "faction": "squirrels",
+      "characters": [
+        "burrow",
+        "scout",
+        "tuck",
+        "bramble"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_bolt",
+        "fac_forage",
+        "fac_pincer",
+        "fac_rally",
+        "fac_picnic"
+      ],
+      "objective": "assault"
     }
   ]
 }

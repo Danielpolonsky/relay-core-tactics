@@ -1,27 +1,21 @@
-# RELAY — Factions v0.3
+# RELAY — General Assault v0.4
 
-A mobile-friendly tactical core heist with three factions, 36 units, 100 cards and custom decks. Pick three units from a faction; combine their six signature spells with six faction or neutral spells. All units and cards are unlocked with fixed stats.
+A mobile-friendly strategy game with 36 crew units, three faction generals, 100 cards and custom decks. General Assault is the default mode: choose four crew units from a faction, combine their eight signature spells with six faction/neutral spells, and protect your general while breaking through to the rival’s. Each unit has individual health, movement speed and basic attack damage. All content is unlocked with fixed stats.
 
 ## Play
 
-Use the hosted game or open standalone RELAY.html offline. Choose a ready deck or Build a deck. In the workshop, inspect a unit’s two spells before selecting it, choose six additional spells, and save a named deck. Match setup supports your saved decks on both sides, solo bots, pass-and-play, three maps and either starting player.
+Open the hosted game or standalone RELAY.html. Play General Assault to choose a ready deck, or Build a deck to inspect units’ stats/spells and save named teams. The workshop shows the faction general and its ability. Match setup supports solo bots, pass-and-play, three arenas, either starting player and a separate Core Heist mode. Existing three-unit decks remain in Heist; four-unit decks are used in Assault.
 
-Click a card, choose its unit if necessary, select a highlighted destination or target, review the preview, and confirm. Basic Move, Jab and Pass cost energy without consuming cards. Each unit gets one basic Move and one basic Jab per turn; cards can grant more actions.
+Play a card or select a unit for a basic Move/Jab. Choose a highlighted target, review the preview, and confirm. A Move travels up to the unit’s Move stat; Jab deals its attack stat. Each costs one energy and is usable once per unit per turn. Generals have a separate command button and share team energy. Cards keep their printed values and can grant extra actions. Use Enlarge board on phones for a scrollable larger view.
 
-Read FACTIONS.md for all rules, units and spells. TACTICS-UPDATE.md summarizes the expansion and TESTING.md records validation. Six interactive practice puzzles cover the core rules and the original robot families.
+General health cannot heal. Generals remain in their shaded home zones, cannot be displaced, and enemies must get within two hexes to affect them. Defeat the general to win. Four energy per turn, two for the opening player. See GENERALS.md for full rules/stats and FACTIONS.md for the spell catalog. TESTING.md records checks.
 
-## Factions
+Auto-save, undo, match journal, replay viewing/export, optional sound, reduced motion, stronger outlines and six core-rules practice puzzles remain included. The update uses a fresh match save; old version data is kept separately. Decks and matches are saved on the current browser/device, with separate storage in standalone and hosted editions. No card leveling, purchases, accounts, analytics or external AI services are used by the game. Private hosting may require owner sign-in.
 
-- The Circuit: robots generate and spend shared Charge while shielding the formation. Link, Pulse and Drive remain available as robot specialties.
-- The Bloom: aliens seed and spread Spores; hitting infected enemies heals the colony, while finishers consume the setup.
-- The Bramblefolk: squirrels gather a shared Acorn stash and spend it on pack attacks, food and buffs.
-
-Auto-save, undo, journal, replay viewing/export, sound, reduced motion and stronger outlines remain included. The expansion saves separately from v0.2; start a new match for new content. Named decks persist on this browser/device. Hosted and standalone editions have separate storage. No accounts, stat upgrades, purchases, tracking, timers or external AI calls are used by the game. The hosting service may require owner sign-in for its private link.
-
-This is a playable prototype. Balance still needs human playtesting. Online multiplayer, rankings, payments and cross-device saves are not implemented.
+This is a playable prototype. Balance and long-term appeal need human playtesting. Online multiplayer, rankings, payments and cross-device saves are not implemented.
 
 ## Source
 
-Node.js 22+, no package installation required. Run npm start for the local server at http://127.0.0.1:4173. Run npm test for engine checks, node tests/factions-selfplay.mjs for full faction bot matches, node tests/factions-browser.cjs for browser deck/interaction checks and node tests/board-input.cjs for knockout/basic input regressions. Browser tests require Playwright and a supported browser (default Edge); override RELAY_TEST_BROWSER or RELAY_TEST_URL if needed. Build offline HTML with node build-standalone.mjs /absolute/path/RELAY.html.
+Node.js 22+, no packages to install. Run npm start for http://127.0.0.1:4173. Run npm test for rules checks, node tests/assault-selfplay.mjs for six full bot matches, node tests/assault-browser.cjs for browser checks and node tests/board-input.cjs for knockout input regressions. Browser checks require Playwright and Edge by default. Build offline HTML with node build-standalone.mjs /absolute/path/RELAY.html.
 
-Engine and bot share deterministic rules. Browser assets live in dist/. Original vector art and bundled licensed fonts need no runtime CDN.
+The browser and bot share the deterministic engine. Assets live in dist/. Original vector art and bundled licensed fonts require no runtime CDN.

@@ -1,0 +1,122 @@
+[
+  {
+    "decks": [
+      "Circuit · Charge Engine",
+      "Bloom · Colony Drain"
+    ],
+    "map": "atrium",
+    "difficulty": "standard",
+    "first": "S",
+    "commands": 77,
+    "turns": 16,
+    "generalHealth": [
+      10,
+      0
+    ],
+    "reason": "generalDefeated",
+    "moves": 36,
+    "abilities": 3,
+    "meanBotMs": 219,
+    "maxBotMs": 948
+  },
+  {
+    "decks": [
+      "Bramblefolk · Pack Feast",
+      "Circuit · Charge Engine"
+    ],
+    "map": "depot",
+    "difficulty": "standard",
+    "first": "N",
+    "commands": 148,
+    "turns": 32,
+    "generalHealth": [
+      0,
+      4
+    ],
+    "reason": "generalDefeated",
+    "moves": 59,
+    "abilities": 0,
+    "meanBotMs": 182,
+    "maxBotMs": 803
+  },
+  {
+    "decks": [
+      "Bloom · Colony Drain",
+      "Bramblefolk · Pack Feast"
+    ],
+    "map": "crosscut",
+    "difficulty": "standard",
+    "first": "S",
+    "commands": 51,
+    "turns": 11,
+    "generalHealth": [
+      0,
+      6
+    ],
+    "reason": "generalDefeated",
+    "moves": 21,
+    "abilities": 1,
+    "meanBotMs": 245,
+    "maxBotMs": 896
+  },
+  {
+    "decks": [
+      "Bloom · Host Rupture",
+      "Bramblefolk · Tunnel Ambush"
+    ],
+    "map": "atrium",
+    "difficulty": "easy",
+    "first": "N",
+    "commands": 99,
+    "turns": 21,
+    "generalHealth": [
+      7,
+      0
+    ],
+    "reason": "generalDefeated",
+    "moves": 47,
+    "abilities": 2,
+    "meanBotMs": 22,
+    "maxBotMs": 69
+  },
+  {
+    "decks": [
+      "Bloom · Rift Garden",
+      "Bramblefolk · Stash Volley"
+    ],
+    "map": "depot",
+    "difficulty": "easy",
+    "first": "S",
+    "commands": 293,
+    "turns": 64,
+    "generalHealth": [
+      11,
+      3
+    ],
+    "reason": "generalTurnCap",
+    "moves": 111,
+    "abilities": 3,
+    "meanBotMs": 18,
+    "maxBotMs": 64
+  },
+  {
+    "decks": [
+      "Bramblefolk · Stash Volley",
+      "Bloom · Host Rupture"
+    ],
+    "map": "crosscut",
+    "difficulty": "easy",
+    "first": "N",
+    "commands": 294,
+    "turns": 64,
+    "generalHealth": [
+      3,
+      5
+    ],
+    "reason": "generalTurnCap",
+    "moves": 121,
+    "abilities": 4,
+    "meanBotMs": 14,
+    "maxBotMs": 43
+  }
+]

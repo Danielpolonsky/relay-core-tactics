@@ -1,3 +1,5 @@
+> v0.4: GENERAL ASSAULT adds four-unit teams, three generals and individual Move/Jab values. See [GENERALS.md](GENERALS.md) for current stats and rules; the spell catalog below remains available.
+
 # RELAY v0.3 — Factions
 
 36 units, 100 cards, 11 ready decks. All unlocked, fixed stats, no progression grind.

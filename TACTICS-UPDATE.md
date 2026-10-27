@@ -1,13 +1,13 @@
-# RELAY v0.3 — Faction expansion
+# RELAY v0.4 — Generals and unit stats
 
-- 36 units across robots, aliens and squirrels: 12 per faction.
-- 100 cards: 72 signatures, 18 faction spells, 10 neutral commands. 72 new cards since v0.2.1.
-- Circuit shared Charge, Bloom infection/Symbiosis, Bramblefolk shared Acorns/Forage.
-- Roots, Power, blink, field traps, spore spreading/consumption, team healing/shields, shield conversion, basic action resets and pack attacks.
-- Workshop with faction filters, unit spell previews, six signature cards plus six chosen spells, named saved decks, and neutral/faction card pools.
-- 11 ready decks; bot can play every faction.
-- Faction resources, counters, roots, buffs and public fields displayed on the board. Command previews include resource and status changes.
-- Distinct original SVG art for all 36 units with team colors and the existing animation style.
-- Previous knockout click and basic action clarity fixes preserved.
+- General Assault is the default mode: four crew units plus a faction general on a 61-hex board.
+- Defeat the opposing general. General health damage is permanent; generals have 12 health, a small home zone, basic attacks and a faction command.
+- All 36 units now have authored health, Move and Jab stats: speed ranges 1–3, basic attacks 1–3, health 3–8. Stats appear in the builder, inspection, crew list and basic-action controls.
+- Four crew supply eight signature spells plus six chosen spells: 14-card decks. All five units share four energy per turn; opening player gets two.
+- Three general designs and abilities: Mechanarch, Matriarch and King Briar.
+- Existing Core Heist remains available with three-unit decks and the original objective. Saved decks are filtered by mode; previous match saves remain stored separately.
+- Zip’s Snatch has a useful movement/shield alternative in Assault.
+- Enemy spells must approach within two hexes to affect a general. General shields cap at two; generals cannot heal or be displaced.
+- Phone board enlargement and updated opponent planning are included.
 
-Refresh, then choose a faction or Build a deck. Start a fresh match for the new expansion; prior v0.2 match storage is retained separately. See FACTIONS.md for the full roster and rules.
+Refresh and start a fresh match. See GENERALS.md for full rules and stats; FACTIONS.md lists the faction spell catalog, with stats superseded by GENERALS.md. Balance is still in playtesting.
