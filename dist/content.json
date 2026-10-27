@@ -1,6 +1,6 @@
 {
   "title": "RELAY",
-  "designVersion": "0.5",
+  "designVersion": "0.6",
   "contentSchemaVersion": 1,
   "status": "Faction expansion; all content unlocked; balance in playtesting",
   "rules": {
@@ -59,7 +59,12 @@
     "startingEnergy": 2,
     "energyGrowthPerOwnerTurn": 1,
     "maxEnergy": 6,
-    "respawnMissedOwnerTurns": 3
+    "respawnMissedOwnerTurns": 3,
+    "maxBonusBasicMovesPerUnitPerTurn": 1,
+    "maxBonusBasicJabsPerUnitPerTurn": 1,
+    "symbiosisHealsPerTurn": 2,
+    "symbiosisHealRange": 3,
+    "forageUnitsPerTurn": 2
   },
   "families": [
     {
@@ -68,7 +73,7 @@
       "glyph": "connected-nodes",
       "ruleId": "link_share",
       "oncePerPlayerTurn": true,
-      "description": "First actual shield gain from a printed card shares 1 shield with one adjacent eligible Link ally. A share cannot start another share."
+      "description": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share."
     },
     {
       "id": "pulse",
@@ -89,12 +94,12 @@
     {
       "id": "bloom",
       "name": "Bloom",
-      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. Once per command, a primary hit on a spored enemy heals the most wounded Bloom ally within 2 of the attacker for 1. Ties use unit name order. Spread spores, then cash them in."
+      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. A primary hit on a spored enemy can heal the most wounded Bloom crew ally within 3 for 1: once per command and at most twice per team turn. Spread infections, then consume them for a burst."
     },
     {
       "id": "bramble",
       "name": "Bramblefolk",
-      "description": "Start with 2 shared Acorns (cap 6). Your first ordinary move each turn gathers 1 Acorn. Spend the shared stash on spells; pack attacks reward nearby allies. Forced movement does not forage."
+      "description": "Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells."
     }
   ],
   "characters": [
@@ -611,18 +616,18 @@
       "actor": "patch",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Steal up to 2 shield from an enemy within 2 into an ally within 2 of Patch, then deal 1 damage. If no shield was stolen, heal that ally for 1 instead.",
+      "text": "Steal up to 2 shield from an enemy within 3 into an ally within 3 of Patch, then deal 1 damage. With no shield to steal, heal that ally for 1 instead.",
       "effect": {
         "handler": "siphon",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
-        "recipientRange": 2,
+        "recipientRange": 3,
         "recipientRequiresLOS": true,
         "shieldSteal": 2,
         "damage": 1,
         "healUnshielded": true
       },
-      "shortText": "Steal 2 shield, then hit for 1. No shield? Heal 1."
+      "shortText": "Steal up to 2 shield from an enemy within 3 into an ally within 3 of Patch, then deal 1 damage. With no shield to steal, heal that ally for 1 instead."
     },
     {
       "id": "sig_patch_up",
@@ -631,16 +636,16 @@
       "actor": "patch",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Heal an ally within 2 for 2. If that restores it to full health, also give it 1 shield. Require missing health.",
+      "text": "Heal an ally within 3 for 2. If that restores it to full health, also give it 1 shield. Require missing health.",
       "effect": {
         "handler": "heal",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "amount": 2,
         "allowSelf": true,
         "fullHealthShield": 1
       },
-      "shortText": "Heal 2. Reaching full health adds 1 shield."
+      "shortText": "Heal an ally within 3 for 2. If that restores it to full health, also give it 1 shield. Require missing health."
     },
     {
       "id": "sig_brace",
@@ -664,12 +669,13 @@
       "actor": "coil",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Swap Coil with an adjacent ally, then give Coil 1 shield.",
+      "text": "Swap Coil with an ally within 2, then give Coil 1 shield. In Heist, carrier swaps require adjacency.",
       "effect": {
         "handler": "intercept",
-        "range": 1,
+        "range": 2,
         "shield": 1
-      }
+      },
+      "shortText": "Swap Coil with an ally within 2, then give Coil 1 shield. In Heist, carrier swaps require adjacency."
     },
     {
       "id": "sig_link_line",
@@ -678,10 +684,10 @@
       "actor": "loom",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give 1 shield to each of up to 2 allies within 2. Allies that already had shield also heal 1.",
+      "text": "Give 1 shield to each of up to 2 allies within 3. Allies that already had shield also heal 1.",
       "effect": {
         "handler": "link_line",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "minTargets": 1,
         "maxTargets": 2,
@@ -689,7 +695,7 @@
         "allowSelf": true,
         "healArmored": true
       },
-      "shortText": "Shield up to 2 allies. Armored allies also heal 1."
+      "shortText": "Give 1 shield to each of up to 2 allies within 3. Allies that already had shield also heal 1."
     },
     {
       "id": "sig_reel_in",
@@ -698,15 +704,16 @@
       "actor": "loom",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Pull an aligned friendly or enemy unit within 3 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward.",
+      "text": "Pull an aligned friendly or enemy unit within 4 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward.",
       "effect": {
         "handler": "reel_in",
-        "range": 3,
+        "range": 4,
         "requiresLOS": true,
         "requiresAlignment": true,
         "pull": 2,
         "friendlyShield": 1
-      }
+      },
+      "shortText": "Pull an aligned friendly or enemy unit within 4 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward."
     },
     {
       "id": "sig_tag",
@@ -715,16 +722,16 @@
       "actor": "spark",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark up to 2 enemies within 2. Marking two different enemies also draws a card.",
+      "text": "Mark up to 2 enemies within 3. Marking two different enemies also draws a card.",
       "effect": {
         "handler": "mark_many",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "minTargets": 1,
         "maxTargets": 2,
         "drawOnPair": true
       },
-      "shortText": "Mark up to 2 enemies. Tag two to draw a card."
+      "shortText": "Mark up to 2 enemies within 3. Marking two different enemies also draws a card."
     },
     {
       "id": "sig_pulse",
@@ -733,17 +740,18 @@
       "actor": "spark",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 2 primary damage within 2. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 2 of its last position, with line of sight. Then resolve any family echo.",
+      "text": "Deal 2 primary damage within 3. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve any family echo.",
       "effect": {
         "handler": "pulse",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "damage": 2,
         "secondaryDamage": 1,
         "secondaryRange": 2,
         "secondaryRequiresMark": true,
         "secondaryRequiresLOS": true
-      }
+      },
+      "shortText": "Deal 2 primary damage within 3. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve any family echo."
     },
     {
       "id": "sig_scatterburst",
@@ -752,15 +760,16 @@
       "actor": "fuse",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Target a non-crate hex within 2. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area.",
+      "text": "Target a non-crate hex within 3. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area.",
       "effect": {
         "handler": "scatterburst",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "centerDamage": 2,
         "neighborDamage": 1,
         "friendlyFire": true
-      }
+      },
+      "shortText": "Target a non-crate hex within 3. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area."
     },
     {
       "id": "sig_primer",
@@ -769,13 +778,14 @@
       "actor": "fuse",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark an enemy within 2, then deal 1 primary damage.",
+      "text": "Mark an enemy within 3, then deal 1 primary damage.",
       "effect": {
         "handler": "primer",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "damage": 1
-      }
+      },
+      "shortText": "Mark an enemy within 3, then deal 1 primary damage."
     },
     {
       "id": "sig_ricochet",
@@ -784,17 +794,17 @@
       "actor": "glint",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 2 damage to an enemy within 2. Bounce 1 damage to another enemy within 1 of it, or within 2 if the original target was Marked. Then resolve the family echo.",
+      "text": "Deal 2 damage to an enemy within 3. Bounce 1 damage to another enemy within 1 of it, or within 3 if the original target was Marked. Then resolve the family echo.",
       "effect": {
         "handler": "ricochet",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "damage": 2,
         "secondaryDamage": 1,
         "secondaryRange": 1,
         "markedRangeBonus": 1
       },
-      "shortText": "Hit for 2, bounce for 1. Marks extend the bounce."
+      "shortText": "Deal 2 damage to an enemy within 3. Bounce 1 damage to another enemy within 1 of it, or within 3 if the original target was Marked. Then resolve the family echo."
     },
     {
       "id": "sig_consume_signal",
@@ -810,22 +820,23 @@
         "requiresLOS": true,
         "damage": 3,
         "requiresMark": true
-      }
+      },
+      "shortText": "Remove Mark from an enemy within 2, then deal 3 primary damage. The removed Mark cannot enable an echo."
     },
     {
       "id": "sig_slipstream",
       "name": "Slipstream",
       "kind": "signature",
       "actor": "zip",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Move Zip up to 3 hexes, optionally through allies. Two or more steps earn Momentum. Pickup ends movement, and core travel is still capped at 2 total hexes per turn.",
+      "text": "Move Zip up to 4 hexes, optionally through allies. Two or more ordinary steps earn Momentum. Heist carrier and pickup limits still apply.",
       "effect": {
         "handler": "move",
-        "maxSteps": 3,
+        "maxSteps": 4,
         "mayCrossAllies": true
       },
-      "shortText": "Move up to 3 through allies. Earn Momentum."
+      "shortText": "Move Zip up to 4 hexes, optionally through allies. Two or more ordinary steps earn Momentum. Heist carrier and pickup limits still apply."
     },
     {
       "id": "sig_snatch",
@@ -841,9 +852,9 @@
         "groundCoreRange": 1,
         "pickupShield": 1
       },
-      "shortText": "Move 1, snatch an adjacent core, gain 1 shield.",
-      "assaultText": "Move Zip up to 2 hexes, then gain 1 shield. This is separate from Zip’s speed-3 basic Move.",
-      "assaultShortText": "Move up to 2, then gain 1 shield."
+      "shortText": "Move Zip up to 1 hex, then take an adjacent ground core if possible. Taking a core with this card gives Zip 1 shield.",
+      "assaultText": "Move Zip up to 3 hexes, then gain 1 shield. Separate from its basic Move.",
+      "assaultShortText": "Move up to 3, then gain 1 shield."
     },
     {
       "id": "sig_grapple",
@@ -852,16 +863,16 @@
       "actor": "hook",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Pull an aligned enemy within 3 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit.",
+      "text": "Pull an aligned enemy within 4 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit.",
       "effect": {
         "handler": "grapple",
-        "range": 3,
+        "range": 4,
         "requiresLOS": true,
         "requiresAlignment": true,
         "pull": 2,
         "fullPullDamage": 1
       },
-      "shortText": "Pull an enemy 2. A full pull also hits for 1."
+      "shortText": "Pull an aligned enemy within 4 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit."
     },
     {
       "id": "sig_repulsor",
@@ -877,7 +888,8 @@
         "push": 1,
         "damage": 1,
         "allowBlockedPush": true
-      }
+      },
+      "shortText": "Push an adjacent enemy one hex away if possible, then deal 1 primary damage. A blocked push still deals damage."
     },
     {
       "id": "sig_lunge",
@@ -903,15 +915,15 @@
       "actor": "rook",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Deal 1 damage to an adjacent enemy, then optionally move 1 hex. Retreating also gives Rook 1 shield.",
+      "text": "Deal 1 damage to an adjacent enemy, then optionally retreat up to 2 hexes. Retreating grants 1 shield. Heist carrier limits still apply.",
       "effect": {
         "handler": "backstep",
         "range": 1,
         "damage": 1,
-        "maxStepsAfter": 1,
+        "maxStepsAfter": 2,
         "retreatShield": 1
       },
-      "shortText": "Hit for 1, retreat 1, then gain 1 shield."
+      "shortText": "Deal 1 damage to an adjacent enemy, then optionally retreat up to 2 hexes. Retreating grants 1 shield. Heist carrier limits still apply."
     },
     {
       "id": "cmd_dash",
@@ -920,13 +932,13 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Move any friendly robot up to 2 hexes. This is separate from its basic Move. Pickup ends movement. The core can travel only 2 total hexes per turn.",
+      "text": "Move any friendly crew unit up to 3 hexes. Separate from its basic Move. In Heist, carriers still move only 1 and pickup ends travel.",
       "effect": {
         "handler": "move",
-        "maxSteps": 2,
+        "maxSteps": 3,
         "mayCrossAllies": false
       },
-      "shortText": "Move 2. Separate from your basic Move."
+      "shortText": "Move up to 3. Separate from your basic Move."
     },
     {
       "id": "cmd_strike",
@@ -958,7 +970,8 @@
         "range": 1,
         "push": 1,
         "requiresMovement": true
-      }
+      },
+      "shortText": "Push an adjacent enemy one hex directly away. Require a legal destination. No damage."
     },
     {
       "id": "cmd_swap",
@@ -967,13 +980,14 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Swap with an ally within 2, with line of sight. If either carries the core, require adjacency.",
+      "text": "Swap with an ally within 3, with line of sight. If either carries the core, require adjacency.",
       "effect": {
         "handler": "swap",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "carrierMaxDistance": 1
-      }
+      },
+      "shortText": "Swap with an ally within 3. Carrier swaps need adjacency."
     },
     {
       "id": "cmd_guard",
@@ -1032,16 +1046,16 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Heal a friendly robot within 2 for 2, then give it 1 shield. Require missing health.",
+      "text": "Heal a crew ally within 3 for 3, then give it 1 shield. Requires missing health. General health cannot heal.",
       "effect": {
         "handler": "heal",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
-        "amount": 2,
+        "amount": 3,
         "allowSelf": true,
         "shield": 1
       },
-      "shortText": "Heal an ally within 2 for 2. Add 1 shield."
+      "shortText": "Heal 3 and grant 1 shield within 3."
     },
     {
       "id": "cmd_cleanse",
@@ -1050,16 +1064,17 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Remove Mark from an ally within 2, then give it 1 shield. If a Mark was removed, give 2 shield instead.",
+      "text": "Remove Mark, Root and Spores from an ally within 3. Give 1 shield, or 2 if any status was removed.",
       "effect": {
         "handler": "cleanse",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "shield": 1,
         "allowSelf": true,
-        "markedBonus": 1
+        "markedBonus": 1,
+        "cleanseAll": true
       },
-      "shortText": "Cleanse and shield 1. Removed a Mark? Shield 2."
+      "shortText": "Cleanse all statuses. Grant 1 shield, or 2 when cleansing."
     },
     {
       "id": "cmd_jam",
@@ -1068,14 +1083,14 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Target a visible hex within 2. Each enemy on that hex or adjacent to it loses up to 2 shield and becomes Marked.",
+      "text": "Target a visible hex within 3. Each enemy on that hex or adjacent to it loses up to 2 shield and becomes Marked.",
       "effect": {
         "handler": "emp",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "stripShield": 2
       },
-      "shortText": "Strip 2 shield and Mark enemies in a small area."
+      "shortText": "Strip 2 shield and Mark enemies in a radius-1 field within 3."
     },
     {
       "id": "sig_volt_capacitor",
@@ -1084,17 +1099,17 @@
       "actor": "volt",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Gain 2 Charge. Give an ally within 2 one shield.",
-      "shortText": "Gain 2 Charge. Give an ally within 2 one shield.",
+      "text": "Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.",
+      "shortText": "Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "gain",
-            "amount": 2
+            "amount": 1
           },
           {
             "type": "shield",
@@ -1110,8 +1125,8 @@
       "actor": "volt",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Spend 2 Charge. Hit an enemy within 3 for 2, then each other enemy adjacent to it for 1.",
-      "shortText": "Spend 2 Charge. Hit an enemy within 3 for 2, then each other enemy adjacent to it for 1.",
+      "text": "Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.",
+      "shortText": "Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -1120,7 +1135,7 @@
         "ops": [
           {
             "type": "hit",
-            "amount": 2
+            "amount": 3
           },
           {
             "type": "splash",
@@ -1137,13 +1152,13 @@
       "actor": "relay",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 2 one shield and ready its basic Move.",
-      "shortText": "Give an ally within 2 one shield and ready its basic Move.",
+      "text": "Give an ally within 3 one shield and ready its basic Move. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "shortText": "Give an ally within 3 one shield and ready its basic Move. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -1162,13 +1177,13 @@
       "actor": "relay",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Blink to a free hex within 2, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
-      "shortText": "Blink to a free hex within 2, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
+      "text": "Blink to a free hex within 3, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 3, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
         "target": "hex",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "blink"
@@ -1295,7 +1310,7 @@
       "name": "Mycelial Web",
       "kind": "signature",
       "actor": "mycel",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
       "text": "Heal each ally within 2 for 1. Allies adjacent to a spored enemy also gain 1 shield.",
       "shortText": "Heal each ally within 2 for 1. Allies adjacent to a spored enemy also gain 1 shield.",
@@ -1351,8 +1366,8 @@
       "actor": "leech",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Hit within 2 for 1 + its Spores (max 4). Heal the most wounded ally within 2 for the health damage dealt. Spores remain.",
-      "shortText": "Hit within 2 for 1 + its Spores (max 4). Heal the most wounded ally within 2 for the health damage dealt. Spores remain.",
+      "text": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt, up to 2. Spores remain.",
+      "shortText": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt, up to 2. Spores remain.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -1362,7 +1377,8 @@
           {
             "type": "drain",
             "amount": 1,
-            "perSpore": 1
+            "perSpore": 1,
+            "maxHeal": 2
           }
         ]
       }
@@ -1372,10 +1388,10 @@
       "name": "Harvest Host",
       "kind": "signature",
       "actor": "leech",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Consume all Spores on an enemy within 2. Heal each ally within 2 for that amount.",
-      "shortText": "Consume all Spores on an enemy within 2. Heal each ally within 2 for that amount.",
+      "text": "Consume all Spores on an enemy within 2. Heal allies within 2 for the amount consumed, up to 2 each.",
+      "shortText": "Consume all Spores on an enemy within 2. Heal allies within 2 for the amount consumed, up to 2 each.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -1389,7 +1405,8 @@
             "type": "teamHeal",
             "amount": 0,
             "radius": 2,
-            "perConsumed": 1
+            "perConsumed": 1,
+            "maxAmount": 2
           }
         ]
       }
@@ -1428,7 +1445,7 @@
       "name": "Foretold Rupture",
       "kind": "signature",
       "actor": "oracle",
-      "energy": 2,
+      "energy": 3,
       "maxCopies": 1,
       "text": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
       "shortText": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
@@ -1456,13 +1473,13 @@
       "actor": "wisp",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Blink to a free hex within 2. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
-      "shortText": "Blink to a free hex within 2. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
+      "text": "Blink to a free hex within 3. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 3. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "hex",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "blink"
@@ -1481,13 +1498,13 @@
       "actor": "wisp",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 2 two shield. Remove its Spores and Mark.",
-      "shortText": "Give an ally within 2 two shield. Remove its Spores and Mark.",
+      "text": "Give an ally within 3 two shield. Remove its Spores and Mark.",
+      "shortText": "Give an ally within 3 two shield. Remove its Spores and Mark.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -1556,13 +1573,13 @@
       "actor": "thorn",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Hit within 2 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
-      "shortText": "Hit within 2 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
+      "text": "Hit within 3 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
+      "shortText": "Hit within 3 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "enemy",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "hit",
@@ -1687,13 +1704,13 @@
       "actor": "prism",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 2 one shield + 1 per spored enemy (max 3 total).",
-      "shortText": "Give an ally within 2 one shield + 1 per spored enemy (max 3 total).",
+      "text": "Give an ally within 3 one shield + 1 per spored enemy (max 3 total).",
+      "shortText": "Give an ally within 3 one shield + 1 per spored enemy (max 3 total).",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -1708,7 +1725,7 @@
       "name": "Shed Skin",
       "kind": "signature",
       "actor": "molt",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
       "text": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
       "shortText": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
@@ -1743,8 +1760,8 @@
       "actor": "molt",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab.",
-      "shortText": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab.",
+      "text": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "shortText": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -1770,15 +1787,15 @@
       "name": "Colony Fold",
       "kind": "signature",
       "actor": "nexus",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Swap with an ally within 2. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
-      "shortText": "Swap with an ally within 2. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
+      "text": "Swap with an ally within 3. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
+      "shortText": "Swap with an ally within 3. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "allyOther",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "swap"
@@ -1829,8 +1846,8 @@
       "actor": "eclipse",
       "energy": 3,
       "maxCopies": 1,
-      "text": "Consume all Spores on enemies within 2. Each takes 1 + twice its consumed Spores. Uninfected enemies are untouched.",
-      "shortText": "Consume all Spores on enemies within 2. Each takes 1 + twice its consumed Spores. Uninfected enemies are untouched.",
+      "text": "Consume Spores on enemies within 2. Each infected enemy takes 1 + its consumed Spores (max 4 base damage). Uninfected enemies are untouched.",
+      "shortText": "Consume Spores on enemies within 2. Each infected enemy takes 1 + its consumed Spores (max 4 base damage). Uninfected enemies are untouched.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -1841,7 +1858,7 @@
             "type": "detonate",
             "amount": 1,
             "radius": 2,
-            "perSpore": 2
+            "perSpore": 1
           }
         ]
       }
@@ -1881,8 +1898,8 @@
       "actor": "pip",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Move up to 2 hexes through allies, then gather 1 Acorn in addition to Forage.",
-      "shortText": "Move up to 2 hexes through allies, then gather 1 Acorn in addition to Forage.",
+      "text": "Move up to 3 hexes through allies, then gather 1 Acorn in addition to any eligible Forage.",
+      "shortText": "Move up to 3 hexes through allies, then gather 1 Acorn in addition to any eligible Forage.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -1891,7 +1908,7 @@
         "ops": [
           {
             "type": "move",
-            "amount": 2,
+            "amount": 3,
             "cross": true
           },
           {
@@ -1935,13 +1952,13 @@
       "actor": "hazel",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Gather 2 Acorns. Heal an ally within 2 for 1.",
-      "shortText": "Gather 2 Acorns. Heal an ally within 2 for 1.",
+      "text": "Gather 2 Acorns. Heal an ally within 3 for 1.",
+      "shortText": "Gather 2 Acorns. Heal an ally within 3 for 1.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "gain",
@@ -1959,7 +1976,7 @@
       "name": "Forest Feast",
       "kind": "signature",
       "actor": "hazel",
-      "energy": 2,
+      "energy": 3,
       "maxCopies": 1,
       "text": "Spend 2 Acorns. Heal each ally within 2 for 2 and give them 1 shield.",
       "shortText": "Spend 2 Acorns. Heal each ally within 2 for 2 and give them 1 shield.",
@@ -1990,13 +2007,13 @@
       "actor": "bramble",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 2 two shield. If another ally is adjacent to it, gather 1 Acorn.",
-      "shortText": "Give an ally within 2 two shield. If another ally is adjacent to it, gather 1 Acorn.",
+      "text": "Give an ally within 3 two shield. If another ally is adjacent to it, gather 1 Acorn.",
+      "shortText": "Give an ally within 3 two shield. If another ally is adjacent to it, gather 1 Acorn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -2144,13 +2161,13 @@
       "actor": "willow",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 2 one shield and ready its basic Move. Gather 1 Acorn.",
-      "shortText": "Give an ally within 2 one shield and ready its basic Move. Gather 1 Acorn.",
+      "text": "Give an ally within 3 one shield and ready its basic Move. Gather 1 Acorn. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "shortText": "Give an ally within 3 one shield and ready its basic Move. Gather 1 Acorn. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -2256,15 +2273,15 @@
       "name": "Tunnel Hop",
       "kind": "signature",
       "actor": "burrow",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Blink to a free hex within 2. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
-      "shortText": "Blink to a free hex within 2. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
+      "text": "Blink to a free hex within 3. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 3. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "hex",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "blink"
@@ -2388,8 +2405,8 @@
       "actor": "nib",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Spend all Acorns (minimum 1). Hit an enemy within 3 for 1 + Acorns spent (max 5 damage).",
-      "shortText": "Spend all Acorns (minimum 1). Hit an enemy within 3 for 1 + Acorns spent (max 5 damage).",
+      "text": "Spend up to 4 Acorns (minimum 1, automatically). Hit an enemy within 3 for 1 + Acorns spent, up to 5 base damage. Keep any remaining Acorns.",
+      "shortText": "Spend up to 4 Acorns (minimum 1, automatically). Hit an enemy within 3 for 1 + Acorns spent, up to 5 base damage. Keep any remaining Acorns.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2403,7 +2420,7 @@
             "maxDamage": 5
           }
         ],
-        "spend": "all"
+        "spend": "upTo4"
       }
     },
     {
@@ -2413,13 +2430,13 @@
       "actor": "maple",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Swap with an ally within 2. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
-      "shortText": "Swap with an ally within 2. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
+      "text": "Swap with an ally within 3. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
+      "shortText": "Swap with an ally within 3. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "allyOther",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "swap"
@@ -2438,13 +2455,13 @@
       "actor": "maple",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Spend 1 Acorn. Heal an ally within 2 for 2, remove its Spores and Mark, and give it 1 shield.",
-      "shortText": "Spend 1 Acorn. Heal an ally within 2 for 2, remove its Spores and Mark, and give it 1 shield.",
+      "text": "Spend 1 Acorn. Heal an ally within 3 for 2, remove its Spores and Mark, and give it 1 shield.",
+      "shortText": "Spend 1 Acorn. Heal an ally within 3 for 2, remove its Spores and Mark, and give it 1 shield.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "heal",
@@ -2466,15 +2483,15 @@
       "name": "Royal Decree",
       "kind": "signature",
       "actor": "kingnut",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Gather 1 Acorn. An ally within 2 gains 1 Power for its next hit this turn and readies its basic Jab.",
-      "shortText": "Gather 1 Acorn. An ally within 2 gains 1 Power for its next hit this turn and readies its basic Jab.",
+      "text": "Gather 1 Acorn. An ally within 3 gains 1 Power for its next hit this turn and readies its basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "shortText": "Gather 1 Acorn. An ally within 3 gains 1 Power for its next hit this turn and readies its basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "gain",
@@ -2495,7 +2512,7 @@
       "name": "Crown Volley",
       "kind": "signature",
       "actor": "kingnut",
-      "energy": 3,
+      "energy": 4,
       "maxCopies": 1,
       "text": "Spend 3 Acorns. Hit every enemy within 2 for 3. Give all adjacent allies 1 shield.",
       "shortText": "Spend 3 Acorns. Hit every enemy within 2 for 3. Give all adjacent allies 1 shield.",
@@ -2526,8 +2543,8 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Gain 2 Charge. Give yourself 1 shield.",
-      "shortText": "Gain 2 Charge. Give yourself 1 shield.",
+      "text": "Gain 2 shared Charge. No shield is granted.",
+      "shortText": "Gain 2 shared Charge. No shield is granted.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -2537,10 +2554,6 @@
           {
             "type": "gain",
             "amount": 2
-          },
-          {
-            "type": "shield",
-            "amount": 1
           }
         ],
         "faction": "robots"
@@ -2578,7 +2591,7 @@
       "name": "Shield Grid",
       "kind": "common",
       "actor": "anyFriendly",
-      "energy": 2,
+      "energy": 3,
       "maxCopies": 2,
       "text": "Spend 1 Charge. Give every ally within 2 two shield.",
       "shortText": "Spend 1 Charge. Give every ally within 2 two shield.",
@@ -2630,15 +2643,15 @@
       "name": "Recalibrate",
       "kind": "common",
       "actor": "anyFriendly",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 2,
-      "text": "Give an ally within 2 one shield. Remove its Spores and Mark and ready its basic Jab.",
-      "shortText": "Give an ally within 2 one shield. Remove its Spores and Mark and ready its basic Jab.",
+      "text": "Give an ally within 3 one shield, cleanse Mark, Root and Spores, and ready its spent basic Jab. Each unit can receive one bonus Jab per turn.",
+      "shortText": "Give an ally within 3 one shield, cleanse Mark, Root and Spores, and ready its spent basic Jab. Each unit can receive one bonus Jab per turn.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "shield",
@@ -2661,13 +2674,13 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Spend 1 Charge. Hit within 3 for 2, plus 1 if another shielded ally is adjacent to you.",
-      "shortText": "Spend 1 Charge. Hit within 3 for 2, plus 1 if another shielded ally is adjacent to you.",
+      "text": "Spend 1 Charge. Hit within 4 for 2, plus 1 if another shielded ally is adjacent to you.",
+      "shortText": "Spend 1 Charge. Hit within 4 for 2, plus 1 if another shielded ally is adjacent to you.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
         "target": "enemy",
-        "range": 3,
+        "range": 4,
         "ops": [
           {
             "type": "hit",
@@ -2794,13 +2807,13 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Give an ally within 2 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
-      "shortText": "Give an ally within 2 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
+      "text": "Give an ally within 3 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
+      "shortText": "Give an ally within 3 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "infectedShield"
@@ -2898,7 +2911,7 @@
       "name": "Pack Picnic",
       "kind": "common",
       "actor": "anyFriendly",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 2,
       "text": "Spend 1 Acorn. Heal each ally within 1 for 2.",
       "shortText": "Spend 1 Acorn. Heal each ally within 1 for 2.",
@@ -2951,15 +2964,15 @@
       "name": "Second Wind",
       "kind": "common",
       "actor": "anyFriendly",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 2,
-      "text": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 2. Give it 1 shield.",
-      "shortText": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 2. Give it 1 shield.",
+      "text": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 3. Give it 1 shield. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "shortText": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 3. Give it 1 shield. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
         "target": "ally",
-        "range": 2,
+        "range": 3,
         "ops": [
           {
             "type": "readyMove"
@@ -2981,7 +2994,7 @@
       "name": "Stash Defense",
       "kind": "common",
       "actor": "anyFriendly",
-      "energy": 2,
+      "energy": 3,
       "maxCopies": 2,
       "text": "Spend 2 Acorns. Give each ally within 2 two shield.",
       "shortText": "Spend 2 Acorns. Give each ally within 2 two shield.",
@@ -3392,7 +3405,7 @@
       "color": "#298d86",
       "tagline": "Build charge. Protect the formation. Discharge together.",
       "mechanic": "Circuit",
-      "description": "Start with 1 Charge (cap 5). The first actual shield gain from a card each turn generates 1 shared Charge. Spend it on Circuit spells. Link shares shields, Pulse chains Marks, and Drive rewards movement.",
+      "description": "Start with 1 Charge (cap 5). The first actual shield gain from a spell or general command each team turn generates 1 shared Charge. Spend it on Circuit spells. Link shares shields, Pulse chains Marks, and Drive rewards movement.",
       "resource": "Charge",
       "cap": 5,
       "starter": [
@@ -3408,7 +3421,7 @@
       "color": "#8861a1",
       "tagline": "Seed spores. Feed the colony. Consume the host.",
       "mechanic": "Symbiosis",
-      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. Once per command, a primary hit on a spored enemy heals the most wounded Bloom ally within 2 of the attacker for 1. Ties use unit name order. Spread spores, then cash them in.",
+      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. A primary hit on a spored enemy can heal the most wounded Bloom crew ally within 3 for 1: once per command and at most twice per team turn. Spread infections, then consume them for a burst.",
       "resource": "Spores",
       "cap": 3,
       "starter": [
@@ -3424,7 +3437,7 @@
       "color": "#b07932",
       "tagline": "Gather a stash. Surround the rival. Spend big.",
       "mechanic": "Forage",
-      "description": "Start with 2 shared Acorns (cap 6). Your first ordinary move each turn gathers 1 Acorn. Spend the shared stash on spells; pack attacks reward nearby allies. Forced movement does not forage.",
+      "description": "Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells.",
       "resource": "Acorns",
       "cap": 6,
       "starter": [
@@ -3450,9 +3463,9 @@
         "name": "War Protocol",
         "energy": 2,
         "target": "allyOther",
-        "range": 3,
+        "range": 4,
         "spend": 1,
-        "text": "Spend 1 Charge and 2 energy. Give a crew ally within 3 one shield and Power +1 for its next hit this turn. Once per turn.",
+        "text": "Spend 1 Charge and 2 energy. Give a crew ally within 4 one shield and Power +1 for its next hit this turn. Once per turn.",
         "ops": [
           {
             "type": "shield",
@@ -3480,8 +3493,8 @@
         "name": "Royal Infection",
         "energy": 1,
         "target": "enemy",
-        "range": 2,
-        "text": "Spend 1 energy. Add 2 Spores to an enemy within 2 and heal the most wounded crew ally within 2 for 1. Once per turn.",
+        "range": 3,
+        "text": "Spend 1 energy. Add 2 Spores to an enemy within 3 and heal the most wounded Bloom crew ally within 3 for 1. Once per turn. Enemy generals still require distance 2.",
         "ops": [
           {
             "type": "spore",
@@ -3509,9 +3522,9 @@
         "name": "Breakthrough Order",
         "energy": 1,
         "target": "allyOther",
-        "range": 3,
+        "range": 4,
         "spend": 1,
-        "text": "Spend 1 Acorn and 1 energy. Ready a crew ally’s basic Move within 3 and give it 1 shield. Moving still costs energy. Once per turn.",
+        "text": "Spend 1 Acorn and 1 energy. Give a crew ally within 4 one shield and ready its spent basic Move. Each unit can receive one bonus Move per turn. Moving still costs energy. Once per turn.",
         "ops": [
           {
             "type": "readyMove"

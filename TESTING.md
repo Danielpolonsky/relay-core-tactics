@@ -1,3 +1,12 @@
+# v0.6 balance validation
+
+- All 128 rules tests pass (116 prior checks plus 12 dedicated balance cases). Current card fixtures cover all 100 spells in both modes. New cases cover movement ranges and costs, carrier limits, blink/retreat, one bonus Move/Jab per unit across reset sources, no banked reset, Symbiosis allowance/range, distinct Forage gatherers, capped healing/Nova, cleansing and stash preservation.
+- Twelve mirrored bot matches cover three arenas, two difficulties and both opening seats. All 1,199 commands pass invariants, and replay exactly reproduces every final state. All twelve finish by general defeat; the first player wins six. Robots win five, aliens two and squirrels five in these selected matchups. This is a limited deterministic sample, not statistical balance validation. Alien setup decks remain a human-playtesting priority. Results: balance-selfplay-results.json; initial tuning run: balance-initial-results.json.
+- Balance browser checks pass at 1365px and 390px: real three-hex Dash, one-energy payment, basic Move preserved, undo, one reset allowance, accurate preview when a further reset does nothing, used-action explanation, faction counters and no horizontal overflow or page errors. Assault builder, commands, result screen and knockout input regressions also pass. The knockout regression now scrolls its raw-coordinate click target into view before tapping on phones.
+- Offline standalone is rebuilt and checked with an actual bot turn, five-card refill, bundled assets, no external HTTP requests and no page errors.
+
+Fresh match key: relay.match.v6. Deck storage remains relay.decks.v3. Earlier match saves are retained separately.
+
 # v0.5 pacing validation
 
 - All 116 rules tests pass, including all prior lessons/cards and seven dedicated pacing tests. Ramps are checked for both modes and both starting seats through 2,3,4,5,6,6,6. Five-card opening/refill, card-zone conservation, spending, cap, no banking, exact three-turn KO absence on either side’s turn, status reset and six-energy bot legality are checked.

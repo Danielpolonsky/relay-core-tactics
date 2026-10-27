@@ -1,4 +1,4 @@
-# RELAY v0.5 — General Assault
+# RELAY v0.6 — General Assault
 
 Four crew units plus one general per side, 61 hexes, 36 crew units with individual health/Move/Jab stats, three faction generals, and 100 cards. Core Heist remains a separate mode with three-unit teams on 37 hexes.
 
@@ -16,11 +16,11 @@ At 64 completed player turns, remaining general health decides; equal health is 
 
 ## Faction generals
 
-- **Mechanarch (robots)** — 12 health, Move 1, Jab 2. **War Protocol:** Spend 1 Charge and 2 energy. Give a crew ally within 3 one shield and Power +1 for its next hit this turn. Once per turn.
+- **Mechanarch (robots)** — 12 health, Move 1, Jab 2. **War Protocol:** Spend 1 Charge and 2 energy. Give a crew ally within 4 one shield and Power +1 for its next hit this turn. Once per turn.
 
-- **Matriarch (aliens)** — 12 health, Move 1, Jab 1. **Royal Infection:** Spend 1 energy. Add 2 Spores to an enemy within 2 and heal the most wounded crew ally within 2 for 1. Once per turn.
+- **Matriarch (aliens)** — 12 health, Move 1, Jab 1. **Royal Infection:** Spend 1 energy. Add 2 Spores to an enemy within 3 and heal the most wounded Bloom crew ally within 3 for 1. Once per turn. Enemy generals still require distance 2.
 
-- **King Briar (squirrels)** — 12 health, Move 1, Jab 2. **Breakthrough Order:** Spend 1 Acorn and 1 energy. Ready a crew ally’s basic Move within 3 and give it 1 shield. Moving still costs energy. Once per turn.
+- **King Briar (squirrels)** — 12 health, Move 1, Jab 2. **Breakthrough Order:** Spend 1 Acorn and 1 energy. Give a crew ally within 4 one shield and ready its spent basic Move. Each unit can receive one bonus Move per turn. Moving still costs energy. Once per turn.
 
 ## Crew stats
 
@@ -65,12 +65,20 @@ At 64 completed player turns, remaining general health decides; equal health is 
 
 ## Mode compatibility and saves
 
-Core Heist keeps its three-unit, 12-card decks and original board and core rules, with the new five-card hand, 2-to-6 energy curve, and longer cooldown. New Move/Jab/health values apply in both modes. A core carrier still moves only one hex per command regardless of its base speed, sharing two ordinary travel points per turn; pickup exhausts that travel. Zip’s Snatch changes in Assault to move up to two hexes and gain one shield, without needing a core. Its alternate text appears in the match.
+Core Heist keeps its three-unit, 12-card decks and original board and core rules, with the new five-card hand, 2-to-6 energy curve, and longer cooldown. New Move/Jab/health values apply in both modes. A core carrier still moves only one hex per command regardless of its base speed, sharing two ordinary travel points per turn; pickup exhausts that travel. Zip’s Snatch changes in Assault to move up to three hexes and gain one shield, without needing a core. Its alternate text appears in the match.
 
-The workshop filters decks to the selected mode’s team size. Existing three-unit named decks remain available in Heist; four-unit decks are saved alongside them. New matches save to relay.match.v5. Previous match data under v2/v3/v4 remains stored separately, and is not resumed with changed stats. Start a fresh match for this update.
+The workshop filters decks to the selected mode’s team size. Existing three-unit named decks remain available in Heist; four-unit decks are saved alongside them. New matches save to relay.match.v6. Previous match data under v2/v3/v4 remains stored separately, and is not resumed with changed stats. Start a fresh match for this update.
 
 ## Validation and playtesting
 
-116 rules tests pass. New checks cover fair per-player ramping in both modes and either starting seat, five-card opening/refill/cycling, energy spending/cap, exact knockout timing on both own and opponent turns, status reset and six-energy bot legality. Browser checks at 1365px and 390px cover normal starts, card spending/refill, both sides through the 6-energy cap, actual knockouts and countdowns through all three missed turns, return on the fourth, reload/resume and layout. All prior Assault and knockout input browser checks remain passing.
+See TESTING.md for current rules/browser verification and sample matches. See BALANCE.md for the v0.6 balance changes.
 
-Six complete deterministic Assault bot matches passed invariant and exact replay checks: 731 commands and 297 movement commands. All six ended with a defeated general, in 7–44 completed player turns. Standard runs averaged 237–315ms per decision, peak 1402ms on this machine. These are sample matches, not a statistical balance result. See assault-selfplay-results.json.
+## v0.6 faction and reset rules
+
+**The Circuit:** Start with 1 Charge (cap 5). The first actual shield gain from a spell or general command each team turn generates 1 shared Charge. Spend it on Circuit spells. Link shares shields, Pulse chains Marks, and Drive rewards movement.
+
+**The Bloom:** Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. A primary hit on a spored enemy can heal the most wounded Bloom crew ally within 3 for 1: once per command and at most twice per team turn. Spread infections, then consume them for a burst.
+
+**The Bramblefolk:** Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells.
+
+Reset effects can ready each unit’s spent basic Move once more and spent basic Jab once more per turn, shared across sources. Printed movement and attack spells remain separate. See FACTIONS.md for every current spell.

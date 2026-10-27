@@ -1,3 +1,7 @@
+# RELAY v0.6 — Movement, teamwork and spell balance
+
+Dash reaches 3, Slipstream 4, and movement/support spells are scaled for the larger board. Mass effects cost more, repeated reset loops are limited, Symbiosis has a two-heal team allowance, and Forage rewards two different moving crew units. Full notes: BALANCE.md. Full current catalog: FACTIONS.md. Start a fresh match; saved decks remain available.
+
 # RELAY v0.5 — More consequential knockouts and larger turns
 
 - A knocked-out unit misses its next three full team turns and returns on the fourth. The current partial turn never counts, including deaths caused by friendly fire or traps. Generals still never return.
