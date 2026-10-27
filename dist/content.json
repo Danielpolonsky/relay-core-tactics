@@ -1,0 +1,857 @@
+{
+  "title": "RELAY",
+  "designVersion": "0.1",
+  "contentSchemaVersion": 1,
+  "status": "implemented local playtest; initial balance",
+  "rules": {
+    "boardRadius": 3,
+    "squadSize": 3,
+    "deckSize": 12,
+    "signatureCardsPerCharacter": 2,
+    "commonSlots": 6,
+    "commonCopyCap": 2,
+    "startingHand": 4,
+    "refillHandAt": "endOfTurn",
+    "energyPerTurn": 3,
+    "firstGlobalTurnEnergy": 2,
+    "shieldCap": 3,
+    "coresToWin": 2,
+    "maxCompletedPlayerTurns": 48,
+    "freeCyclesPerTurn": 1,
+    "basicOrderEnergy": 1,
+    "basicStepRange": 1,
+    "basicJabDamage": 1,
+    "basicHandoffRange": 1,
+    "carrierOrdinaryMoveCapPerCommand": 1,
+    "carrierSwapMaxDistance": 1,
+    "respawnOwnerTurnOffset": 2,
+    "coreRespawnAt": "endOfExtractionTurn",
+    "extractionAt": "nextOwnerTurnStartAfterArming",
+    "markExpiresAfterSourceTurnOffset": 1,
+    "momentumBonus": 1,
+    "linkShareAmount": 1,
+    "linkShareRange": 1,
+    "pulseEchoDamage": 1,
+    "pulseEchoRange": 2,
+    "friendlyFire": "explicitAreaEffectsOnly",
+    "damageRandomness": false,
+    "accountStatProgression": false,
+    "timingPreset": "untimed"
+  },
+  "families": [
+    {
+      "id": "link",
+      "name": "Link",
+      "glyph": "connected-nodes",
+      "ruleId": "link_share",
+      "oncePerPlayerTurn": true,
+      "description": "First actual shield gain from a printed card shares 1 shield with one adjacent eligible Link ally. A share cannot start another share."
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse",
+      "glyph": "split-signal",
+      "ruleId": "pulse_echo",
+      "oncePerPlayerTurn": true,
+      "description": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion."
+    },
+    {
+      "id": "drive",
+      "name": "Drive",
+      "glyph": "double-chevron",
+      "ruleId": "drive_momentum",
+      "oncePerPlayerTurn": false,
+      "description": "Two ordinary movement steps in one command while never carrying grant nonstacking Momentum. Next primary enemy damage this turn gains 1."
+    }
+  ],
+  "characters": [
+    {
+      "id": "patch",
+      "name": "Patch",
+      "family": "link",
+      "maxHealth": 5,
+      "role": "shield theft and repairs",
+      "signatureCardIds": [
+        "sig_siphon",
+        "sig_patch_up"
+      ]
+    },
+    {
+      "id": "coil",
+      "name": "Coil",
+      "family": "link",
+      "maxHealth": 7,
+      "role": "durable protector",
+      "signatureCardIds": [
+        "sig_brace",
+        "sig_intercept"
+      ]
+    },
+    {
+      "id": "loom",
+      "name": "Loom",
+      "family": "link",
+      "maxHealth": 5,
+      "role": "formation support",
+      "signatureCardIds": [
+        "sig_link_line",
+        "sig_reel_in"
+      ]
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "family": "pulse",
+      "maxHealth": 5,
+      "role": "mark setup",
+      "signatureCardIds": [
+        "sig_tag",
+        "sig_pulse"
+      ]
+    },
+    {
+      "id": "fuse",
+      "name": "Fuse",
+      "family": "pulse",
+      "maxHealth": 4,
+      "role": "area damage",
+      "signatureCardIds": [
+        "sig_scatterburst",
+        "sig_primer"
+      ]
+    },
+    {
+      "id": "glint",
+      "name": "Glint",
+      "family": "pulse",
+      "maxHealth": 5,
+      "role": "target finishing",
+      "signatureCardIds": [
+        "sig_ricochet",
+        "sig_consume_signal"
+      ]
+    },
+    {
+      "id": "zip",
+      "name": "Zip",
+      "family": "drive",
+      "maxHealth": 4,
+      "role": "objective runner",
+      "signatureCardIds": [
+        "sig_slipstream",
+        "sig_snatch"
+      ]
+    },
+    {
+      "id": "hook",
+      "name": "Hook",
+      "family": "drive",
+      "maxHealth": 6,
+      "role": "displacement",
+      "signatureCardIds": [
+        "sig_grapple",
+        "sig_repulsor"
+      ]
+    },
+    {
+      "id": "rook",
+      "name": "Rook",
+      "family": "drive",
+      "maxHealth": 6,
+      "role": "close-range duelist",
+      "signatureCardIds": [
+        "sig_lunge",
+        "sig_backstep"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "sig_siphon",
+      "name": "Siphon",
+      "kind": "signature",
+      "actor": "patch",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Target an enemy within 2 and a friendly recipient within 2 of Patch. Steal up to 1 shield into that ally, then deal 1 primary damage to the enemy.",
+      "effect": {
+        "handler": "siphon",
+        "range": 2,
+        "requiresLOS": true,
+        "recipientRange": 2,
+        "recipientRequiresLOS": true,
+        "shieldSteal": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sig_patch_up",
+      "name": "Patch Up",
+      "kind": "signature",
+      "actor": "patch",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Heal a friendly unit within 2, including Patch, for 2. Require missing health.",
+      "effect": {
+        "handler": "heal",
+        "range": 2,
+        "requiresLOS": true,
+        "amount": 2,
+        "allowSelf": true
+      }
+    },
+    {
+      "id": "sig_brace",
+      "name": "Brace",
+      "kind": "signature",
+      "actor": "coil",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give Coil 2 shield. Require shield capacity.",
+      "effect": {
+        "handler": "shield_self",
+        "amount": 2
+      }
+    },
+    {
+      "id": "sig_intercept",
+      "name": "Intercept",
+      "kind": "signature",
+      "actor": "coil",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Swap Coil with an adjacent ally, then give Coil 1 shield.",
+      "effect": {
+        "handler": "intercept",
+        "range": 1,
+        "shield": 1
+      }
+    },
+    {
+      "id": "sig_link_line",
+      "name": "Link Line",
+      "kind": "signature",
+      "actor": "loom",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give 1 shield to each of one or two distinct friendly units within 2, including Loom. At least one must have shield capacity. Resolve in stable-ID order.",
+      "effect": {
+        "handler": "link_line",
+        "range": 2,
+        "requiresLOS": true,
+        "minTargets": 1,
+        "maxTargets": 2,
+        "shieldEach": 1,
+        "allowSelf": true
+      }
+    },
+    {
+      "id": "sig_reel_in",
+      "name": "Reel In",
+      "kind": "signature",
+      "actor": "loom",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Pull an aligned friendly or enemy unit within 3 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward.",
+      "effect": {
+        "handler": "reel_in",
+        "range": 3,
+        "requiresLOS": true,
+        "requiresAlignment": true,
+        "pull": 2,
+        "friendlyShield": 1
+      }
+    },
+    {
+      "id": "sig_tag",
+      "name": "Tag",
+      "kind": "signature",
+      "actor": "spark",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Mark one or two distinct enemies within 2.",
+      "effect": {
+        "handler": "mark_many",
+        "range": 2,
+        "requiresLOS": true,
+        "minTargets": 1,
+        "maxTargets": 2
+      }
+    },
+    {
+      "id": "sig_pulse",
+      "name": "Pulse",
+      "kind": "signature",
+      "actor": "spark",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 2 primary damage within 2. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 2 of its last position, with line of sight. Then resolve any family echo.",
+      "effect": {
+        "handler": "pulse",
+        "range": 2,
+        "requiresLOS": true,
+        "damage": 2,
+        "secondaryDamage": 1,
+        "secondaryRange": 2,
+        "secondaryRequiresMark": true,
+        "secondaryRequiresLOS": true
+      }
+    },
+    {
+      "id": "sig_scatterburst",
+      "name": "Scatterburst",
+      "kind": "signature",
+      "actor": "fuse",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Target a non-crate hex within 2. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area.",
+      "effect": {
+        "handler": "scatterburst",
+        "range": 2,
+        "requiresLOS": true,
+        "centerDamage": 2,
+        "neighborDamage": 1,
+        "friendlyFire": true
+      }
+    },
+    {
+      "id": "sig_primer",
+      "name": "Primer",
+      "kind": "signature",
+      "actor": "fuse",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Mark an enemy within 2, then deal 1 primary damage.",
+      "effect": {
+        "handler": "primer",
+        "range": 2,
+        "requiresLOS": true,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sig_ricochet",
+      "name": "Ricochet",
+      "kind": "signature",
+      "actor": "glint",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 2 primary damage within 2, then 1 secondary damage to the nearest other surviving enemy within 1 of the primary last position. Then resolve any family echo.",
+      "effect": {
+        "handler": "ricochet",
+        "range": 2,
+        "requiresLOS": true,
+        "damage": 2,
+        "secondaryDamage": 1,
+        "secondaryRange": 1
+      }
+    },
+    {
+      "id": "sig_consume_signal",
+      "name": "Consume Signal",
+      "kind": "signature",
+      "actor": "glint",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Remove Mark from an enemy within 2, then deal 3 primary damage. The removed Mark cannot enable an echo.",
+      "effect": {
+        "handler": "consume_signal",
+        "range": 2,
+        "requiresLOS": true,
+        "damage": 3,
+        "requiresMark": true
+      }
+    },
+    {
+      "id": "sig_slipstream",
+      "name": "Slipstream",
+      "kind": "signature",
+      "actor": "zip",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Move Zip up to 2 hexes, optionally through allies. End on an empty tile. Core movement rules still apply.",
+      "effect": {
+        "handler": "move",
+        "maxSteps": 2,
+        "mayCrossAllies": true
+      }
+    },
+    {
+      "id": "sig_snatch",
+      "name": "Snatch",
+      "kind": "signature",
+      "actor": "zip",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Zip zero or one hex, then take an adjacent unoccupied ground core if not already carrying. Require a move or a pickup.",
+      "effect": {
+        "handler": "snatch",
+        "maxSteps": 1,
+        "groundCoreRange": 1
+      }
+    },
+    {
+      "id": "sig_grapple",
+      "name": "Grapple",
+      "kind": "signature",
+      "actor": "hook",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Pull an aligned enemy within 3 up to 2 hexes toward Hook. Require at least one step.",
+      "effect": {
+        "handler": "grapple",
+        "range": 3,
+        "requiresLOS": true,
+        "requiresAlignment": true,
+        "pull": 2
+      }
+    },
+    {
+      "id": "sig_repulsor",
+      "name": "Repulsor",
+      "kind": "signature",
+      "actor": "hook",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Push an adjacent enemy one hex away if possible, then deal 1 primary damage. A blocked push still deals damage.",
+      "effect": {
+        "handler": "repulsor",
+        "range": 1,
+        "push": 1,
+        "damage": 1,
+        "allowBlockedPush": true
+      }
+    },
+    {
+      "id": "sig_lunge",
+      "name": "Lunge",
+      "kind": "signature",
+      "actor": "rook",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Rook zero or one hex, then deal 3 primary damage to an adjacent enemy. Require a legal attack.",
+      "effect": {
+        "handler": "lunge",
+        "maxSteps": 1,
+        "attackRange": 1,
+        "damage": 3
+      }
+    },
+    {
+      "id": "sig_backstep",
+      "name": "Backstep",
+      "kind": "signature",
+      "actor": "rook",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Deal 1 primary damage to an adjacent enemy, then optionally move Rook one hex. A tile vacated by that hit can be selected.",
+      "effect": {
+        "handler": "backstep",
+        "range": 1,
+        "damage": 1,
+        "maxStepsAfter": 1
+      }
+    },
+    {
+      "id": "cmd_dash",
+      "name": "Dash",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Move up to 2 hexes. Units block the path. Carrying caps movement at 1; pickup stops movement.",
+      "effect": {
+        "handler": "move",
+        "maxSteps": 2,
+        "mayCrossAllies": false
+      }
+    },
+    {
+      "id": "cmd_strike",
+      "name": "Strike",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Deal 2 primary damage to an adjacent enemy.",
+      "effect": {
+        "handler": "damage",
+        "range": 1,
+        "requiresLOS": true,
+        "damage": 2
+      }
+    },
+    {
+      "id": "cmd_shove",
+      "name": "Shove",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Push an adjacent enemy one hex directly away. Require a legal destination. No damage.",
+      "effect": {
+        "handler": "push",
+        "range": 1,
+        "push": 1,
+        "requiresMovement": true
+      }
+    },
+    {
+      "id": "cmd_swap",
+      "name": "Swap",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Swap with an ally within 2, with line of sight. If either carries the core, require adjacency.",
+      "effect": {
+        "handler": "swap",
+        "range": 2,
+        "requiresLOS": true,
+        "carrierMaxDistance": 1
+      }
+    },
+    {
+      "id": "cmd_guard",
+      "name": "Guard",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Give the actor 1 shield. Require capacity.",
+      "effect": {
+        "handler": "shield_self",
+        "amount": 1
+      }
+    },
+    {
+      "id": "cmd_mark",
+      "name": "Mark",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Mark an enemy within 2, refreshing its expiry if already Marked.",
+      "effect": {
+        "handler": "mark_many",
+        "range": 2,
+        "requiresLOS": true,
+        "minTargets": 1,
+        "maxTargets": 1
+      }
+    },
+    {
+      "id": "cmd_bolt",
+      "name": "Bolt",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Deal 2 primary damage to an enemy within 3.",
+      "effect": {
+        "handler": "damage",
+        "range": 3,
+        "requiresLOS": true,
+        "damage": 2
+      }
+    },
+    {
+      "id": "cmd_repair",
+      "name": "Repair",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Heal yourself or an adjacent ally for 3. Require missing health.",
+      "effect": {
+        "handler": "heal",
+        "range": 1,
+        "requiresLOS": true,
+        "amount": 3,
+        "allowSelf": true
+      }
+    },
+    {
+      "id": "cmd_cleanse",
+      "name": "Cleanse",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Remove Mark from yourself or an adjacent ally, then give it 1 shield. Require a Mark or shield capacity.",
+      "effect": {
+        "handler": "cleanse",
+        "range": 1,
+        "requiresLOS": true,
+        "shield": 1,
+        "allowSelf": true
+      }
+    },
+    {
+      "id": "cmd_jam",
+      "name": "Jam",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Remove all shield from an enemy within 2. Require at least 1 shield. Not damage.",
+      "effect": {
+        "handler": "jam",
+        "range": 2,
+        "requiresLOS": true
+      }
+    }
+  ],
+  "board": {
+    "radius": 3,
+    "coreSpawn": {
+      "q": 0,
+      "r": 0
+    },
+    "south": {
+      "extraction": [
+        {
+          "q": -2,
+          "r": 3
+        },
+        {
+          "q": -1,
+          "r": 3
+        },
+        {
+          "q": 0,
+          "r": 3
+        }
+      ],
+      "startingSlots": [
+        {
+          "q": -2,
+          "r": 2
+        },
+        {
+          "q": -1,
+          "r": 2
+        },
+        {
+          "q": 0,
+          "r": 2
+        }
+      ],
+      "respawnRows": [
+        2,
+        3
+      ]
+    },
+    "north": {
+      "extraction": [
+        {
+          "q": 2,
+          "r": -3
+        },
+        {
+          "q": 1,
+          "r": -3
+        },
+        {
+          "q": 0,
+          "r": -3
+        }
+      ],
+      "startingSlots": [
+        {
+          "q": 2,
+          "r": -2
+        },
+        {
+          "q": 1,
+          "r": -2
+        },
+        {
+          "q": 0,
+          "r": -2
+        }
+      ],
+      "respawnRows": [
+        -3,
+        -2
+      ]
+    }
+  },
+  "maps": [
+    {
+      "id": "atrium",
+      "name": "Atrium",
+      "blocked": [
+        {
+          "q": -2,
+          "r": 0
+        },
+        {
+          "q": 2,
+          "r": 0
+        }
+      ]
+    },
+    {
+      "id": "depot",
+      "name": "Depot",
+      "blocked": [
+        {
+          "q": -2,
+          "r": 0
+        },
+        {
+          "q": 2,
+          "r": 0
+        },
+        {
+          "q": -1,
+          "r": -1
+        },
+        {
+          "q": 1,
+          "r": 1
+        }
+      ]
+    },
+    {
+      "id": "crosscut",
+      "name": "Crosscut",
+      "blocked": [
+        {
+          "q": -2,
+          "r": 1
+        },
+        {
+          "q": 2,
+          "r": -1
+        },
+        {
+          "q": -1,
+          "r": -1
+        },
+        {
+          "q": 1,
+          "r": 1
+        },
+        {
+          "q": -3,
+          "r": 1
+        },
+        {
+          "q": 3,
+          "r": -1
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "first_crew",
+      "name": "First Crew",
+      "characters": [
+        "patch",
+        "coil",
+        "zip"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_swap",
+        "cmd_guard",
+        "cmd_shove"
+      ]
+    },
+    {
+      "id": "signal_chain",
+      "name": "Signal Chain",
+      "characters": [
+        "spark",
+        "glint",
+        "zip"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_mark",
+        "cmd_guard",
+        "cmd_cleanse"
+      ]
+    },
+    {
+      "id": "recovery_team",
+      "name": "Recovery Team",
+      "characters": [
+        "patch",
+        "loom",
+        "hook"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_shove",
+        "cmd_swap",
+        "cmd_bolt"
+      ]
+    },
+    {
+      "id": "breach_crew",
+      "name": "Breach Crew",
+      "characters": [
+        "fuse",
+        "hook",
+        "rook"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_strike",
+        "cmd_mark",
+        "cmd_cleanse"
+      ]
+    }
+  ],
+  "prototype": {
+    "characters": [
+      "patch",
+      "coil",
+      "spark",
+      "zip"
+    ],
+    "commonCardIds": [
+      "cmd_dash",
+      "cmd_strike",
+      "cmd_shove",
+      "cmd_swap",
+      "cmd_guard",
+      "cmd_mark"
+    ],
+    "mapIds": [
+      "atrium"
+    ],
+    "defaultPresetId": "first_crew",
+    "standardCoresToWin": 2,
+    "optionalTransportTestCoresToWin": 1
+  },
+  "aiStartingWeights": {
+    "win": 1000000,
+    "bankedCore": 1000,
+    "armedExtraction": 180,
+    "corePossession": 80,
+    "carrierDistancePerHex": -15,
+    "enemyCarrierThreat": 35,
+    "knockout": 30,
+    "healthPoint": 3,
+    "shieldPoint": 2
+  },
+  "commercialHypothesis": {
+    "oneTimeUSD": 6.99,
+    "validated": false,
+    "competitiveStatPurchases": false
+  },
+  "note": "Implemented by engine.js. Fixed stats; human balance testing pending."
+}

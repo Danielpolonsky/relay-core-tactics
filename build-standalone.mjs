@@ -1,0 +1,14 @@
+import fs from 'node:fs';import path from 'node:path';
+const src=path.join(import.meta.dirname,'dist'),destination=process.argv[2]||path.join(import.meta.dirname,'RELAY.html');
+const read=f=>fs.readFileSync(path.join(src,f),'utf8');
+const moduleURL=code=>'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
+const engine=moduleURL(read('engine.js')),art=moduleURL(read('art.js'));
+const lessons=moduleURL(read('lessons.js').replaceAll("'./engine.js'",JSON.stringify(engine)));
+const bot=moduleURL(read('bot.js').replaceAll("'./engine.js'",JSON.stringify(engine)));
+const classic=code=>code.replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+const worker=classic(read('engine.js'))+'\n'+classic(read('bot.js'))+'\n'+classic(read('bot-worker.js'));
+let app=read('app.js').replaceAll("'./engine.js'",JSON.stringify(engine)).replaceAll("'./art.js'",JSON.stringify(art)).replaceAll("'./lessons.js'",JSON.stringify(lessons)).replaceAll("'./bot.js'",JSON.stringify(bot)).replace("await fetch('content.json').then(r=>r.json())",read('content.json')).replace("await fetch('lessons.json').then(r=>r.json())",read('lessons.json')).replace("new Worker('bot-worker.js',{type:'module'})",()=>`new Worker(URL.createObjectURL(new Blob([${JSON.stringify(worker)}],{type:'text/javascript'})))`);
+const style=read('style.css').replace(/url\('fonts\/([^']+)'\)/g,(_,f)=>`url('data:font/ttf;base64,${fs.readFileSync(path.join(src,'fonts',f)).toString('base64')}')`);
+let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>`<style>${style}</style>`).replace('<link rel="manifest" href="manifest.webmanifest">','').replace('href="icon.svg"',()=>`href="data:image/svg+xml;base64,${Buffer.from(read('icon.svg')).toString('base64')}"`).replace('<script type="module" src="app.js"></script>',()=>`<script type="module">${app}</script>`);
+for(const f of fs.readdirSync(path.join(src,'fonts')).filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';
+fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,html);console.log('Created standalone game:',destination,Math.round(Buffer.byteLength(html)/1024)+' KB');
