@@ -1,8 +1,8 @@
 {
   "title": "RELAY",
-  "designVersion": "0.2",
+  "designVersion": "0.3",
   "contentSchemaVersion": 1,
-  "status": "Playable tactics update; balance in playtesting",
+  "status": "Faction expansion; all content unlocked; balance in playtesting",
   "rules": {
     "boardRadius": 3,
     "squadSize": 3,
@@ -68,6 +68,16 @@
       "ruleId": "drive_momentum",
       "oncePerPlayerTurn": false,
       "description": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage."
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom",
+      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. Once per command, a primary hit on a spored enemy heals the most wounded Bloom ally within 2 of the attacker for 1. Ties use unit name order. Spread spores, then cash them in."
+    },
+    {
+      "id": "bramble",
+      "name": "Bramblefolk",
+      "description": "Start with 2 shared Acorns (cap 6). Your first ordinary move each turn gathers 1 Acorn. Spend the shared stash on spells; pack attacks reward nearby allies. Forced movement does not forage."
     }
   ],
   "characters": [
@@ -80,7 +90,8 @@
       "signatureCardIds": [
         "sig_siphon",
         "sig_patch_up"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "coil",
@@ -91,7 +102,8 @@
       "signatureCardIds": [
         "sig_brace",
         "sig_intercept"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "loom",
@@ -102,7 +114,8 @@
       "signatureCardIds": [
         "sig_link_line",
         "sig_reel_in"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "spark",
@@ -113,7 +126,8 @@
       "signatureCardIds": [
         "sig_tag",
         "sig_pulse"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "fuse",
@@ -124,7 +138,8 @@
       "signatureCardIds": [
         "sig_scatterburst",
         "sig_primer"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "glint",
@@ -135,7 +150,8 @@
       "signatureCardIds": [
         "sig_ricochet",
         "sig_consume_signal"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "zip",
@@ -146,7 +162,8 @@
       "signatureCardIds": [
         "sig_slipstream",
         "sig_snatch"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "hook",
@@ -157,7 +174,8 @@
       "signatureCardIds": [
         "sig_grapple",
         "sig_repulsor"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "rook",
@@ -168,6 +186,331 @@
       "signatureCardIds": [
         "sig_lunge",
         "sig_backstep"
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "faction": "robots",
+      "family": "pulse",
+      "maxHealth": 5,
+      "role": "charge engine and chain discharge",
+      "signatureCardIds": [
+        "sig_volt_capacitor",
+        "sig_volt_arc"
+      ]
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "faction": "robots",
+      "family": "link",
+      "maxHealth": 4,
+      "role": "formation resets and emergency transport",
+      "signatureCardIds": [
+        "sig_relay_orders",
+        "sig_relay_gate"
+      ]
+    },
+    {
+      "id": "bastion",
+      "name": "Bastion",
+      "faction": "robots",
+      "family": "link",
+      "maxHealth": 7,
+      "role": "shield sacrifice and formation artillery",
+      "signatureCardIds": [
+        "sig_bastion_battery",
+        "sig_bastion_siege"
+      ]
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 5,
+      "role": "spore seeding and spreading",
+      "signatureCardIds": [
+        "sig_vesper_seed",
+        "sig_vesper_bloom"
+      ]
+    },
+    {
+      "id": "mycel",
+      "name": "Mycel",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 6,
+      "role": "colony healing and growth",
+      "signatureCardIds": [
+        "sig_mycel_web",
+        "sig_mycel_grow"
+      ]
+    },
+    {
+      "id": "leech",
+      "name": "Leech",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 5,
+      "role": "draining infections into team healing",
+      "signatureCardIds": [
+        "sig_leech_drain",
+        "sig_leech_harvest"
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 4,
+      "role": "long range infection and hand cycling",
+      "signatureCardIds": [
+        "sig_oracle_vision",
+        "sig_oracle_doom"
+      ]
+    },
+    {
+      "id": "wisp",
+      "name": "Wisp",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 4,
+      "role": "blink courier and spore ambush",
+      "signatureCardIds": [
+        "sig_wisp_rift",
+        "sig_wisp_veil"
+      ]
+    },
+    {
+      "id": "brood",
+      "name": "Brood",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 6,
+      "role": "spore fields and colony volleys",
+      "signatureCardIds": [
+        "sig_brood_pool",
+        "sig_brood_chorus"
+      ]
+    },
+    {
+      "id": "thorn",
+      "name": "Thorn",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 6,
+      "role": "root control and infected punishment",
+      "signatureCardIds": [
+        "sig_thorn_snare",
+        "sig_thorn_barb"
+      ]
+    },
+    {
+      "id": "maw",
+      "name": "Maw",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 7,
+      "role": "close range infection finisher",
+      "signatureCardIds": [
+        "sig_maw_bite",
+        "sig_maw_tug"
+      ]
+    },
+    {
+      "id": "prism",
+      "name": "Prism",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 5,
+      "role": "infection ricochet and shields",
+      "signatureCardIds": [
+        "sig_prism_ray",
+        "sig_prism_shell"
+      ]
+    },
+    {
+      "id": "molt",
+      "name": "Molt",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 6,
+      "role": "sacrificial healing and mutation",
+      "signatureCardIds": [
+        "sig_molt_shed",
+        "sig_molt_adapt"
+      ]
+    },
+    {
+      "id": "nexus",
+      "name": "Nexus",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 5,
+      "role": "position exchange and colony amplification",
+      "signatureCardIds": [
+        "sig_nexus_fold",
+        "sig_nexus_awakening"
+      ]
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 4,
+      "role": "infection detonation and area denial",
+      "signatureCardIds": [
+        "sig_eclipse_nova",
+        "sig_eclipse_dark"
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 4,
+      "role": "stash gathering and agile escapes",
+      "signatureCardIds": [
+        "sig_pip_scamper",
+        "sig_pip_pocket"
+      ]
+    },
+    {
+      "id": "hazel",
+      "name": "Hazel",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "shared food and team recovery",
+      "signatureCardIds": [
+        "sig_hazel_harvest",
+        "sig_hazel_feast"
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 7,
+      "role": "durable pack anchor",
+      "signatureCardIds": [
+        "sig_bramble_wall",
+        "sig_bramble_stampede"
+      ]
+    },
+    {
+      "id": "flint",
+      "name": "Flint",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "explosive acorns and ranged pressure",
+      "signatureCardIds": [
+        "sig_flint_slingshot",
+        "sig_flint_bomb"
+      ]
+    },
+    {
+      "id": "tuck",
+      "name": "Tuck",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "stash conversion and shield theft",
+      "signatureCardIds": [
+        "sig_tuck_rob",
+        "sig_tuck_ransom"
+      ]
+    },
+    {
+      "id": "willow",
+      "name": "Willow",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "pack support and safe paths",
+      "signatureCardIds": [
+        "sig_willow_trail",
+        "sig_willow_rally"
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 4,
+      "role": "reconnaissance and flank finishing",
+      "signatureCardIds": [
+        "sig_scout_signal",
+        "sig_scout_ambush"
+      ]
+    },
+    {
+      "id": "burrow",
+      "name": "Burrow",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "tunnels and hidden traps",
+      "signatureCardIds": [
+        "sig_burrow_tunnel",
+        "sig_burrow_trap"
+      ]
+    },
+    {
+      "id": "oak",
+      "name": "Oak",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 7,
+      "role": "guarding the pack and siege attacks",
+      "signatureCardIds": [
+        "sig_oak_shelter",
+        "sig_oak_ram"
+      ]
+    },
+    {
+      "id": "nib",
+      "name": "Nib",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 4,
+      "role": "machine gun acorns and stockpiling",
+      "signatureCardIds": [
+        "sig_nib_cache",
+        "sig_nib_volley"
+      ]
+    },
+    {
+      "id": "maple",
+      "name": "Maple",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "role": "pack swaps and food shields",
+      "signatureCardIds": [
+        "sig_maple_trade",
+        "sig_maple_pantry"
+      ]
+    },
+    {
+      "id": "kingnut",
+      "name": "Kingnut",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 6,
+      "role": "pack commander and grand finale",
+      "signatureCardIds": [
+        "sig_kingnut_decree",
+        "sig_kingnut_crown"
       ]
     }
   ],
@@ -642,6 +985,1930 @@
         "stripShield": 2
       },
       "shortText": "Strip 2 shield and Mark enemies in a small area."
+    },
+    {
+      "id": "sig_volt_capacitor",
+      "name": "Capacitor",
+      "kind": "signature",
+      "actor": "volt",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Gain 2 Charge. Give an ally within 2 one shield.",
+      "shortText": "Gain 2 Charge. Give an ally within 2 one shield.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 2
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_volt_arc",
+      "name": "Arc Network",
+      "kind": "signature",
+      "actor": "volt",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 2 Charge. Hit an enemy within 3 for 2, then each other enemy adjacent to it for 1.",
+      "shortText": "Spend 2 Charge. Hit an enemy within 3 for 2, then each other enemy adjacent to it for 1.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "splash",
+            "amount": 1
+          }
+        ],
+        "spend": 2
+      }
+    },
+    {
+      "id": "sig_relay_orders",
+      "name": "Fresh Orders",
+      "kind": "signature",
+      "actor": "relay",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give an ally within 2 one shield and ready its basic Move.",
+      "shortText": "Give an ally within 2 one shield and ready its basic Move.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "readyMove"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_relay_gate",
+      "name": "Phase Gate",
+      "kind": "signature",
+      "actor": "relay",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Blink to a free hex within 2, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 2, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "ops": [
+          {
+            "type": "blink"
+          },
+          {
+            "type": "teamShield",
+            "amount": 1,
+            "radius": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_bastion_battery",
+      "name": "Living Battery",
+      "kind": "signature",
+      "actor": "bastion",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Lose up to 2 of your shield. Gain that much Charge, then heal yourself for 1. Requires shield.",
+      "shortText": "Lose up to 2 of your shield. Gain that much Charge, then heal yourself for 1. Requires shield.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "convertShield",
+            "amount": 2
+          },
+          {
+            "type": "heal",
+            "amount": 1,
+            "who": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_bastion_siege",
+      "name": "Siege Formation",
+      "kind": "signature",
+      "actor": "bastion",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit within 3 for 1, plus 1 per adjacent shielded ally (up to +2). Spend 1 Charge to also Root the target.",
+      "shortText": "Hit within 3 for 1, plus 1 per adjacent shielded ally (up to +2). Spend 1 Charge to also Root the target.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "armoredAllies": 1
+          },
+          {
+            "type": "optionalRoot",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_vesper_seed",
+      "name": "Spore Needle",
+      "kind": "signature",
+      "actor": "vesper",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Hit an enemy within 3 for 1, then add 2 Spores.",
+      "shortText": "Hit an enemy within 3 for 1, then add 2 Spores.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1
+          },
+          {
+            "type": "spore",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_vesper_bloom",
+      "name": "Contagion",
+      "kind": "signature",
+      "actor": "vesper",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Choose a spored enemy within 3. Add 1 Spore to it and 2 to every enemy adjacent to it.",
+      "shortText": "Choose a spored enemy within 3. Add 1 Spore to it and 2 to every enemy adjacent to it.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "requireSpore"
+          },
+          {
+            "type": "spore",
+            "amount": 1
+          },
+          {
+            "type": "spread",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_mycel_web",
+      "name": "Mycelial Web",
+      "kind": "signature",
+      "actor": "mycel",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Heal each ally within 2 for 1. Allies adjacent to a spored enemy also gain 1 shield.",
+      "shortText": "Heal each ally within 2 for 1. Allies adjacent to a spored enemy also gain 1 shield.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamHeal",
+            "amount": 1,
+            "radius": 2
+          },
+          {
+            "type": "symbioticShield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_mycel_grow",
+      "name": "Accelerated Growth",
+      "kind": "signature",
+      "actor": "mycel",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 one shield.",
+      "shortText": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 one shield.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "proliferate",
+            "amount": 1
+          },
+          {
+            "type": "teamShield",
+            "amount": 1,
+            "radius": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_leech_drain",
+      "name": "Colony Drain",
+      "kind": "signature",
+      "actor": "leech",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit within 2 for 1 + its Spores (max 4). Heal the most wounded ally within 2 for the health damage dealt. Spores remain.",
+      "shortText": "Hit within 2 for 1 + its Spores (max 4). Heal the most wounded ally within 2 for the health damage dealt. Spores remain.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "drain",
+            "amount": 1,
+            "perSpore": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_leech_harvest",
+      "name": "Harvest Host",
+      "kind": "signature",
+      "actor": "leech",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Consume all Spores on an enemy within 2. Heal each ally within 2 for that amount.",
+      "shortText": "Consume all Spores on an enemy within 2. Heal each ally within 2 for that amount.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "consume"
+          },
+          {
+            "type": "teamHeal",
+            "amount": 0,
+            "radius": 2,
+            "perConsumed": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_oracle_vision",
+      "name": "Shared Vision",
+      "kind": "signature",
+      "actor": "oracle",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Add 1 Spore and Mark an enemy within 3. Draw a card.",
+      "shortText": "Add 1 Spore and Mark an enemy within 3. Draw a card.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "spore",
+            "amount": 1
+          },
+          {
+            "type": "mark"
+          },
+          {
+            "type": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_oracle_doom",
+      "name": "Foretold Rupture",
+      "kind": "signature",
+      "actor": "oracle",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
+      "shortText": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "consume"
+          },
+          {
+            "type": "hit",
+            "amount": 1,
+            "perConsumed": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_wisp_rift",
+      "name": "Rift Step",
+      "kind": "signature",
+      "actor": "wisp",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Blink to a free hex within 2. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 2. Add 1 Spore to every adjacent enemy. Carriers blink only 1.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "ops": [
+          {
+            "type": "blink"
+          },
+          {
+            "type": "adjacentSpores",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_wisp_veil",
+      "name": "Veil Escort",
+      "kind": "signature",
+      "actor": "wisp",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give an ally within 2 two shield. Remove its Spores and Mark.",
+      "shortText": "Give an ally within 2 two shield. Remove its Spores and Mark.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 2
+          },
+          {
+            "type": "cleanse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_brood_pool",
+      "name": "Brood Pool",
+      "kind": "signature",
+      "actor": "brood",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Place a spore field on a free hex within 2. The next enemy entering gets 2 Spores; expires after 2 of your turns.",
+      "shortText": "Place a spore field on a free hex within 2. The next enemy entering gets 2 Spores; expires after 2 of your turns.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "ops": [
+          {
+            "type": "zone",
+            "amount": 2,
+            "zone": "spore"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_brood_chorus",
+      "name": "Brood Chorus",
+      "kind": "signature",
+      "actor": "brood",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit an enemy within 2 for 1 + the number of allies adjacent to it (max +2). Add 1 Spore.",
+      "shortText": "Hit an enemy within 2 for 1 + the number of allies adjacent to it (max +2). Add 1 Spore.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "flank": 1
+          },
+          {
+            "type": "spore",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_thorn_snare",
+      "name": "Tendril Snare",
+      "kind": "signature",
+      "actor": "thorn",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit within 2 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
+      "shortText": "Hit within 2 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1
+          },
+          {
+            "type": "root"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_thorn_barb",
+      "name": "Barbed Signal",
+      "kind": "signature",
+      "actor": "thorn",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Hit within 3 for 1. If already spored, hit for 3 instead.",
+      "shortText": "Hit within 3 for 1. If already spored, hit for 3 instead.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "ifSpored": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_maw_bite",
+      "name": "Devour",
+      "kind": "signature",
+      "actor": "maw",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Consume all Spores on an adjacent enemy. Hit for 2 + consumed Spores. Heal yourself for 2.",
+      "shortText": "Consume all Spores on an adjacent enemy. Hit for 2 + consumed Spores. Heal yourself for 2.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "ops": [
+          {
+            "type": "consume"
+          },
+          {
+            "type": "hit",
+            "amount": 2,
+            "perConsumed": 1
+          },
+          {
+            "type": "heal",
+            "amount": 2,
+            "who": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_maw_tug",
+      "name": "Feeding Tendril",
+      "kind": "signature",
+      "actor": "maw",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Pull an aligned enemy within 3 up to 2 hexes closer. Add 1 Spore.",
+      "shortText": "Pull an aligned enemy within 3 up to 2 hexes closer. Add 1 Spore.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "pull",
+            "amount": 2
+          },
+          {
+            "type": "spore",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_prism_ray",
+      "name": "Splinter Ray",
+      "kind": "signature",
+      "actor": "prism",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit within 3 for 2. Bounce for 1 to each other spored enemy within 2 of the target.",
+      "shortText": "Hit within 3 for 2. Bounce for 1 to each other spored enemy within 2 of the target.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "sporeBounce",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_prism_shell",
+      "name": "Crystal Symbiosis",
+      "kind": "signature",
+      "actor": "prism",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give an ally within 2 one shield + 1 per spored enemy (max 3 total).",
+      "shortText": "Give an ally within 2 one shield + 1 per spored enemy (max 3 total).",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1,
+            "infectedBonus": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_molt_shed",
+      "name": "Shed Skin",
+      "kind": "signature",
+      "actor": "molt",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
+      "shortText": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "sacrifice",
+            "amount": 1
+          },
+          {
+            "type": "teamHeal",
+            "amount": 2,
+            "radius": 2,
+            "excludeSelf": true
+          },
+          {
+            "type": "teamCleanse",
+            "radius": 2,
+            "excludeSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_molt_adapt",
+      "name": "Adaptive Carapace",
+      "kind": "signature",
+      "actor": "molt",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab.",
+      "shortText": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 2
+          },
+          {
+            "type": "adjacentSpores",
+            "amount": 1
+          },
+          {
+            "type": "readyJab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_nexus_fold",
+      "name": "Colony Fold",
+      "kind": "signature",
+      "actor": "nexus",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Swap with an ally within 2. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
+      "shortText": "Swap with an ally within 2. Both gain 1 shield. Carrier swaps require adjacency and core travel.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "allyOther",
+        "range": 2,
+        "ops": [
+          {
+            "type": "swap"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "shield",
+            "amount": 1,
+            "who": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_nexus_awakening",
+      "name": "Colony Awakening",
+      "kind": "signature",
+      "actor": "nexus",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "All allies within 2 gain 1 Power for their next hit this turn. Add 1 Spore to all already spored enemies.",
+      "shortText": "All allies within 2 gain 1 Power for their next hit this turn. Add 1 Spore to all already spored enemies.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamPower",
+            "amount": 1,
+            "radius": 2
+          },
+          {
+            "type": "proliferate",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_eclipse_nova",
+      "name": "Spore Nova",
+      "kind": "signature",
+      "actor": "eclipse",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Consume all Spores on enemies within 2. Each takes 1 + twice its consumed Spores. Uninfected enemies are untouched.",
+      "shortText": "Consume all Spores on enemies within 2. Each takes 1 + twice its consumed Spores. Uninfected enemies are untouched.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "detonate",
+            "amount": 1,
+            "radius": 2,
+            "perSpore": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_eclipse_dark",
+      "name": "Dark Bloom",
+      "kind": "signature",
+      "actor": "eclipse",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Place a spore field on a free hex within 3. Gain 1 shield. Field gives 2 Spores to the next entering enemy.",
+      "shortText": "Place a spore field on a free hex within 3. Gain 1 shield. Field gives 2 Spores to the next entering enemy.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 3,
+        "ops": [
+          {
+            "type": "zone",
+            "amount": 2,
+            "zone": "spore"
+          },
+          {
+            "type": "shield",
+            "amount": 1,
+            "who": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_pip_scamper",
+      "name": "Scamper",
+      "kind": "signature",
+      "actor": "pip",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Move up to 2 hexes through allies, then gather 1 Acorn in addition to Forage.",
+      "shortText": "Move up to 2 hexes through allies, then gather 1 Acorn in addition to Forage.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "path",
+        "range": 2,
+        "ops": [
+          {
+            "type": "move",
+            "amount": 2,
+            "cross": true
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_pip_pocket",
+      "name": "Pocket Sand",
+      "kind": "signature",
+      "actor": "pip",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Spend 1 Acorn. Hit an adjacent enemy for 2, then push it 1 hex away if clear.",
+      "shortText": "Spend 1 Acorn. Hit an adjacent enemy for 2, then push it 1 hex away if clear.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "push",
+            "amount": 1
+          }
+        ],
+        "spend": 1
+      }
+    },
+    {
+      "id": "sig_hazel_harvest",
+      "name": "Autumn Harvest",
+      "kind": "signature",
+      "actor": "hazel",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Gather 2 Acorns. Heal an ally within 2 for 1.",
+      "shortText": "Gather 2 Acorns. Heal an ally within 2 for 1.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 2
+          },
+          {
+            "type": "heal",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_hazel_feast",
+      "name": "Forest Feast",
+      "kind": "signature",
+      "actor": "hazel",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 2 Acorns. Heal each ally within 2 for 2 and give them 1 shield.",
+      "shortText": "Spend 2 Acorns. Heal each ally within 2 for 2 and give them 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamHeal",
+            "amount": 2,
+            "radius": 2
+          },
+          {
+            "type": "teamShield",
+            "amount": 1,
+            "radius": 2
+          }
+        ],
+        "spend": 2
+      }
+    },
+    {
+      "id": "sig_bramble_wall",
+      "name": "Briar Wall",
+      "kind": "signature",
+      "actor": "bramble",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give an ally within 2 two shield. If another ally is adjacent to it, gather 1 Acorn.",
+      "shortText": "Give an ally within 2 two shield. If another ally is adjacent to it, gather 1 Acorn.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 2
+          },
+          {
+            "type": "formationGain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_bramble_stampede",
+      "name": "Pack Stampede",
+      "kind": "signature",
+      "actor": "bramble",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 2 Acorns. Hit within 2 for 2 + allies adjacent to the target (max +2), then push it 1 hex if aligned.",
+      "shortText": "Spend 2 Acorns. Hit within 2 for 2 + allies adjacent to the target (max +2), then push it 1 hex if aligned.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2,
+            "flank": 1
+          },
+          {
+            "type": "push",
+            "amount": 1
+          }
+        ],
+        "spend": 2
+      }
+    },
+    {
+      "id": "sig_flint_slingshot",
+      "name": "Slingshot",
+      "kind": "signature",
+      "actor": "flint",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Hit within 3 for 1, plus 1 if your stash has at least 3 Acorns. No Acorns spent.",
+      "shortText": "Hit within 3 for 1, plus 1 if your stash has at least 3 Acorns. No Acorns spent.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "stashThreshold": 3,
+            "stashBonus": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_flint_bomb",
+      "name": "Acorn Bomb",
+      "kind": "signature",
+      "actor": "flint",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 2 Acorns. Hit within 3 for 2 and all other enemies adjacent to it for 1.",
+      "shortText": "Spend 2 Acorns. Hit within 3 for 2 and all other enemies adjacent to it for 1.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "splash",
+            "amount": 1
+          }
+        ],
+        "spend": 2
+      }
+    },
+    {
+      "id": "sig_tuck_rob",
+      "name": "Highway Robbery",
+      "kind": "signature",
+      "actor": "tuck",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Steal up to 2 shield from an adjacent enemy into yourself. Gather 1 Acorn.",
+      "shortText": "Steal up to 2 shield from an adjacent enemy into yourself. Gather 1 Acorn.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "ops": [
+          {
+            "type": "stealShield",
+            "amount": 2
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_tuck_ransom",
+      "name": "Ransom",
+      "kind": "signature",
+      "actor": "tuck",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 3 Acorns. Hit an enemy within 2 for 4.",
+      "shortText": "Spend 3 Acorns. Hit an enemy within 2 for 4.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 4
+          }
+        ],
+        "spend": 3
+      }
+    },
+    {
+      "id": "sig_willow_trail",
+      "name": "Safe Trail",
+      "kind": "signature",
+      "actor": "willow",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give an ally within 2 one shield and ready its basic Move. Gather 1 Acorn.",
+      "shortText": "Give an ally within 2 one shield and ready its basic Move. Gather 1 Acorn.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "readyMove"
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_willow_rally",
+      "name": "Rally the Drey",
+      "kind": "signature",
+      "actor": "willow",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 2 Acorns. Give each ally within 2 one Power for its next hit this turn, then heal them for 1.",
+      "shortText": "Spend 2 Acorns. Give each ally within 2 one Power for its next hit this turn, then heal them for 1.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamPower",
+            "amount": 1,
+            "radius": 2
+          },
+          {
+            "type": "teamHeal",
+            "amount": 1,
+            "radius": 2
+          }
+        ],
+        "spend": 2
+      }
+    },
+    {
+      "id": "sig_scout_signal",
+      "name": "Trail Signs",
+      "kind": "signature",
+      "actor": "scout",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Mark an enemy within 3. Gather 1 Acorn and draw a card.",
+      "shortText": "Mark an enemy within 3. Gather 1 Acorn and draw a card.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "mark"
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          },
+          {
+            "type": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_scout_ambush",
+      "name": "Pack Ambush",
+      "kind": "signature",
+      "actor": "scout",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Hit within 2 for 2 + 1 per ally adjacent to the enemy (max +2). Gather 1 Acorn if it is knocked out.",
+      "shortText": "Hit within 2 for 2 + 1 per ally adjacent to the enemy (max +2). Gather 1 Acorn if it is knocked out.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2,
+            "flank": 1
+          },
+          {
+            "type": "koGain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_burrow_tunnel",
+      "name": "Tunnel Hop",
+      "kind": "signature",
+      "actor": "burrow",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Blink to a free hex within 2. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
+      "shortText": "Blink to a free hex within 2. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "ops": [
+          {
+            "type": "blink"
+          },
+          {
+            "type": "optionalShield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_burrow_trap",
+      "name": "Bramble Trap",
+      "kind": "signature",
+      "actor": "burrow",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Spend 1 Acorn. Place a trap on a free hex within 3. The next enemy entering takes 2 damage. Expires after 2 of your turns.",
+      "shortText": "Spend 1 Acorn. Place a trap on a free hex within 3. The next enemy entering takes 2 damage. Expires after 2 of your turns.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 3,
+        "ops": [
+          {
+            "type": "zone",
+            "amount": 2,
+            "zone": "mine"
+          }
+        ],
+        "spend": 1
+      }
+    },
+    {
+      "id": "sig_oak_shelter",
+      "name": "Under the Boughs",
+      "kind": "signature",
+      "actor": "oak",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Give each ally within 1 two shield. Gather 1 Acorn for each other ally shielded.",
+      "shortText": "Give each ally within 1 two shield. Gather 1 Acorn for each other ally shielded.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shelter",
+            "amount": 2,
+            "radius": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_oak_ram",
+      "name": "Oaken Ram",
+      "kind": "signature",
+      "actor": "oak",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend 1 Acorn. Hit an adjacent enemy for 3, push it 1 hex and gain 1 shield.",
+      "shortText": "Spend 1 Acorn. Hit an adjacent enemy for 3, push it 1 hex and gain 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 3
+          },
+          {
+            "type": "push",
+            "amount": 1
+          },
+          {
+            "type": "shield",
+            "amount": 1,
+            "who": "actor"
+          }
+        ],
+        "spend": 1
+      }
+    },
+    {
+      "id": "sig_nib_cache",
+      "name": "Secret Cache",
+      "kind": "signature",
+      "actor": "nib",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Gather 3 Acorns. Give yourself 1 shield.",
+      "shortText": "Gather 3 Acorns. Give yourself 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 3
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_nib_volley",
+      "name": "Stash Volley",
+      "kind": "signature",
+      "actor": "nib",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Spend all Acorns (minimum 1). Hit an enemy within 3 for 1 + Acorns spent (max 5 damage).",
+      "shortText": "Spend all Acorns (minimum 1). Hit an enemy within 3 for 1 + Acorns spent (max 5 damage).",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "perSpent": 1,
+            "maxDamage": 5
+          }
+        ],
+        "spend": "all"
+      }
+    },
+    {
+      "id": "sig_maple_trade",
+      "name": "Branch Exchange",
+      "kind": "signature",
+      "actor": "maple",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Swap with an ally within 2. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
+      "shortText": "Swap with an ally within 2. Gather 1 Acorn. Carrier swaps require adjacency and core travel.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "allyOther",
+        "range": 2,
+        "ops": [
+          {
+            "type": "swap"
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_maple_pantry",
+      "name": "Emergency Pantry",
+      "kind": "signature",
+      "actor": "maple",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Spend 1 Acorn. Heal an ally within 2 for 2, remove its Spores and Mark, and give it 1 shield.",
+      "shortText": "Spend 1 Acorn. Heal an ally within 2 for 2, remove its Spores and Mark, and give it 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "heal",
+            "amount": 2
+          },
+          {
+            "type": "cleanse"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ],
+        "spend": 1
+      }
+    },
+    {
+      "id": "sig_kingnut_decree",
+      "name": "Royal Decree",
+      "kind": "signature",
+      "actor": "kingnut",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Gather 1 Acorn. An ally within 2 gains 1 Power for its next hit this turn and readies its basic Jab.",
+      "shortText": "Gather 1 Acorn. An ally within 2 gains 1 Power for its next hit this turn and readies its basic Jab.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 1
+          },
+          {
+            "type": "power",
+            "amount": 1
+          },
+          {
+            "type": "readyJab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_kingnut_crown",
+      "name": "Crown Volley",
+      "kind": "signature",
+      "actor": "kingnut",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Spend 3 Acorns. Hit every enemy within 2 for 3. Give all adjacent allies 1 shield.",
+      "shortText": "Spend 3 Acorns. Hit every enemy within 2 for 3. Give all adjacent allies 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "areaHit",
+            "amount": 3,
+            "radius": 2
+          },
+          {
+            "type": "teamShield",
+            "amount": 1,
+            "radius": 1
+          }
+        ],
+        "spend": 3
+      }
+    },
+    {
+      "id": "fac_overcharge",
+      "name": "Overcharge",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Gain 2 Charge. Give yourself 1 shield.",
+      "shortText": "Gain 2 Charge. Give yourself 1 shield.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 2
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ],
+        "faction": "robots"
+      }
+    },
+    {
+      "id": "fac_discharge",
+      "name": "Shared Discharge",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Spend 2 Charge. Hit within 3 for 3. Mark each other enemy adjacent to it.",
+      "shortText": "Spend 2 Charge. Hit within 3 for 3. Mark each other enemy adjacent to it.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 3
+          },
+          {
+            "type": "splashMark"
+          }
+        ],
+        "faction": "robots",
+        "spend": 2
+      }
+    },
+    {
+      "id": "fac_grid",
+      "name": "Shield Grid",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Spend 1 Charge. Give every ally within 2 two shield.",
+      "shortText": "Spend 1 Charge. Give every ally within 2 two shield.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamShield",
+            "amount": 2,
+            "radius": 2
+          }
+        ],
+        "faction": "robots",
+        "spend": 1
+      }
+    },
+    {
+      "id": "fac_vent",
+      "name": "Emergency Vent",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Lose up to 2 of your shield, gaining that much Charge. Push every adjacent enemy 1 hex away. Requires shield.",
+      "shortText": "Lose up to 2 of your shield, gaining that much Charge. Push every adjacent enemy 1 hex away. Requires shield.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "convertShield",
+            "amount": 2
+          },
+          {
+            "type": "pushAll",
+            "amount": 1
+          }
+        ],
+        "faction": "robots"
+      }
+    },
+    {
+      "id": "fac_reboot",
+      "name": "Recalibrate",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Give an ally within 2 one shield. Remove its Spores and Mark and ready its basic Jab.",
+      "shortText": "Give an ally within 2 one shield. Remove its Spores and Mark and ready its basic Jab.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "cleanse"
+          },
+          {
+            "type": "readyJab"
+          }
+        ],
+        "faction": "robots"
+      }
+    },
+    {
+      "id": "fac_rail",
+      "name": "Rail Lance",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Spend 1 Charge. Hit within 3 for 2, plus 1 if another shielded ally is adjacent to you.",
+      "shortText": "Spend 1 Charge. Hit within 3 for 2, plus 1 if another shielded ally is adjacent to you.",
+      "faction": "robots",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2,
+            "armoredAllies": 1,
+            "bonusCap": 1
+          }
+        ],
+        "faction": "robots",
+        "spend": 1
+      }
+    },
+    {
+      "id": "fac_seed",
+      "name": "Seed the Host",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Add 2 Spores to an enemy within 3.",
+      "shortText": "Add 2 Spores to an enemy within 3.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "spore",
+            "amount": 2
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_bloom",
+      "name": "Bloom Again",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Add 1 Spore to every already spored enemy anywhere. Heal yourself for 1.",
+      "shortText": "Add 1 Spore to every already spored enemy anywhere. Heal yourself for 1.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "proliferate",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "amount": 1
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_rupture",
+      "name": "Host Rupture",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Consume all Spores within 2. Hit that enemy for 2 + consumed Spores.",
+      "shortText": "Consume all Spores within 2. Hit that enemy for 2 + consumed Spores.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "consume"
+          },
+          {
+            "type": "hit",
+            "amount": 2,
+            "perConsumed": 1
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_tendrils",
+      "name": "Root Network",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Choose a spored enemy within 2. Root it through its next turn and give yourself 1 shield.",
+      "shortText": "Choose a spored enemy within 2. Root it through its next turn and give yourself 1 shield.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "requireSpore"
+          },
+          {
+            "type": "root"
+          },
+          {
+            "type": "shield",
+            "amount": 1,
+            "who": "actor"
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_exchange",
+      "name": "Spore Communion",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Give an ally within 2 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
+      "shortText": "Give an ally within 2 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "infectedShield"
+          },
+          {
+            "type": "heal",
+            "amount": 1
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_miasma",
+      "name": "Miasma",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Add 1 Spore and deal 1 damage to every enemy within 2.",
+      "shortText": "Add 1 Spore and deal 1 damage to every enemy within 2.",
+      "faction": "aliens",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "adjacentSpores",
+            "amount": 1,
+            "radius": 2
+          },
+          {
+            "type": "areaHit",
+            "amount": 1,
+            "radius": 2
+          }
+        ],
+        "faction": "aliens"
+      }
+    },
+    {
+      "id": "fac_forage",
+      "name": "Deep Forage",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Gather 2 Acorns. Give yourself 1 shield.",
+      "shortText": "Gather 2 Acorns. Give yourself 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "gain",
+            "amount": 2
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ],
+        "faction": "squirrels"
+      }
+    },
+    {
+      "id": "fac_barrage",
+      "name": "Nut Barrage",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Spend 2 Acorns. Hit within 3 for 3.",
+      "shortText": "Spend 2 Acorns. Hit within 3 for 3.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 3
+          }
+        ],
+        "faction": "squirrels",
+        "spend": 2
+      }
+    },
+    {
+      "id": "fac_picnic",
+      "name": "Pack Picnic",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Spend 1 Acorn. Heal each ally within 1 for 2.",
+      "shortText": "Spend 1 Acorn. Heal each ally within 1 for 2.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamHeal",
+            "amount": 2,
+            "radius": 1
+          }
+        ],
+        "faction": "squirrels",
+        "spend": 1
+      }
+    },
+    {
+      "id": "fac_pincer",
+      "name": "Pincer Attack",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Hit within 2 for 1 + 1 per ally adjacent to the target (max +2). Gather 1 Acorn.",
+      "shortText": "Hit within 2 for 1 + 1 per ally adjacent to the target (max +2). Gather 1 Acorn.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "flank": 1
+          },
+          {
+            "type": "gain",
+            "amount": 1
+          }
+        ],
+        "faction": "squirrels"
+      }
+    },
+    {
+      "id": "fac_rally",
+      "name": "Second Wind",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 2. Give it 1 shield.",
+      "shortText": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 2. Give it 1 shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 2,
+        "ops": [
+          {
+            "type": "readyMove"
+          },
+          {
+            "type": "readyJab"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ],
+        "faction": "squirrels",
+        "spend": 1
+      }
+    },
+    {
+      "id": "fac_cache",
+      "name": "Stash Defense",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Spend 2 Acorns. Give each ally within 2 two shield.",
+      "shortText": "Spend 2 Acorns. Give each ally within 2 two shield.",
+      "faction": "squirrels",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "ops": [
+          {
+            "type": "teamShield",
+            "amount": 2,
+            "radius": 2
+          }
+        ],
+        "faction": "squirrels",
+        "spend": 2
+      }
     }
   ],
   "board": {
@@ -803,7 +3070,8 @@
         "cmd_swap",
         "cmd_guard",
         "cmd_shove"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "signal_chain",
@@ -820,7 +3088,8 @@
         "cmd_mark",
         "cmd_guard",
         "cmd_cleanse"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "recovery_team",
@@ -837,7 +3106,8 @@
         "cmd_shove",
         "cmd_swap",
         "cmd_bolt"
-      ]
+      ],
+      "faction": "robots"
     },
     {
       "id": "breach_crew",
@@ -854,6 +3124,133 @@
         "cmd_strike",
         "cmd_mark",
         "cmd_cleanse"
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "circuit_engine",
+      "name": "Circuit · Charge Engine",
+      "faction": "robots",
+      "characters": [
+        "volt",
+        "relay",
+        "bastion"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_strike",
+        "fac_overcharge",
+        "fac_discharge",
+        "fac_grid",
+        "fac_reboot"
+      ]
+    },
+    {
+      "id": "bloom_colony",
+      "name": "Bloom · Colony Drain",
+      "faction": "aliens",
+      "characters": [
+        "vesper",
+        "mycel",
+        "leech"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "fac_seed",
+        "fac_bloom",
+        "fac_rupture",
+        "fac_exchange"
+      ]
+    },
+    {
+      "id": "bloom_rupture",
+      "name": "Bloom · Host Rupture",
+      "faction": "aliens",
+      "characters": [
+        "oracle",
+        "thorn",
+        "maw"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_guard",
+        "fac_seed",
+        "fac_seed",
+        "fac_rupture",
+        "fac_miasma"
+      ]
+    },
+    {
+      "id": "bloom_rift",
+      "name": "Bloom · Rift Garden",
+      "faction": "aliens",
+      "characters": [
+        "wisp",
+        "brood",
+        "eclipse"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_swap",
+        "fac_seed",
+        "fac_bloom",
+        "fac_tendrils",
+        "fac_exchange"
+      ]
+    },
+    {
+      "id": "bramble_pack",
+      "name": "Bramblefolk · Pack Feast",
+      "faction": "squirrels",
+      "characters": [
+        "pip",
+        "hazel",
+        "bramble"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_strike",
+        "fac_forage",
+        "fac_barrage",
+        "fac_picnic",
+        "fac_pincer"
+      ]
+    },
+    {
+      "id": "bramble_stash",
+      "name": "Bramblefolk · Stash Volley",
+      "faction": "squirrels",
+      "characters": [
+        "nib",
+        "willow",
+        "kingnut"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "fac_forage",
+        "fac_barrage",
+        "fac_rally",
+        "fac_cache"
+      ]
+    },
+    {
+      "id": "bramble_ambush",
+      "name": "Bramblefolk · Tunnel Ambush",
+      "faction": "squirrels",
+      "characters": [
+        "burrow",
+        "scout",
+        "tuck"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_bolt",
+        "fac_forage",
+        "fac_pincer",
+        "fac_rally",
+        "fac_picnic"
       ]
     }
   ],
@@ -895,5 +3292,55 @@
     "validated": false,
     "competitiveStatPurchases": false
   },
-  "note": "Implemented by engine.js. Fixed stats; human balance testing pending."
+  "note": "Implemented by engine.js. Fixed stats; human balance testing pending.",
+  "factions": [
+    {
+      "id": "robots",
+      "name": "The Circuit",
+      "species": "Robots",
+      "color": "#298d86",
+      "tagline": "Build charge. Protect the formation. Discharge together.",
+      "mechanic": "Circuit",
+      "description": "Start with 1 Charge (cap 5). The first actual shield gain from a card each turn generates 1 shared Charge. Spend it on Circuit spells. Link shares shields, Pulse chains Marks, and Drive rewards movement.",
+      "resource": "Charge",
+      "cap": 5,
+      "starter": [
+        "patch",
+        "coil",
+        "volt"
+      ]
+    },
+    {
+      "id": "aliens",
+      "name": "The Bloom",
+      "species": "Aliens",
+      "color": "#8861a1",
+      "tagline": "Seed spores. Feed the colony. Consume the host.",
+      "mechanic": "Symbiosis",
+      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. Once per command, a primary hit on a spored enemy heals the most wounded Bloom ally within 2 of the attacker for 1. Ties use unit name order. Spread spores, then cash them in.",
+      "resource": "Spores",
+      "cap": 3,
+      "starter": [
+        "vesper",
+        "mycel",
+        "leech"
+      ]
+    },
+    {
+      "id": "squirrels",
+      "name": "The Bramblefolk",
+      "species": "Squirrels",
+      "color": "#b07932",
+      "tagline": "Gather a stash. Surround the rival. Spend big.",
+      "mechanic": "Forage",
+      "description": "Start with 2 shared Acorns (cap 6). Your first ordinary move each turn gathers 1 Acorn. Spend the shared stash on spells; pack attacks reward nearby allies. Forced movement does not forage.",
+      "resource": "Acorns",
+      "cap": 6,
+      "starter": [
+        "pip",
+        "hazel",
+        "bramble"
+      ]
+    }
+  ]
 }

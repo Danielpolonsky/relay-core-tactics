@@ -48,3 +48,16 @@ The generated standalone `RELAY.html` was opened directly from disk with the bro
 ## Limits
 
 Human fun, balance, long-term retention, real-device touch ergonomics, Safari/iOS behavior, Android browser behavior, and app-store packaging are not validated by these tests. Online multiplayer and server-side hidden-information security are not implemented. The game is a complete local playtest version, with bot play and trusted pass-and-play.
+# v0.3 faction expansion validation
+
+- All 90 engine tests pass, including all prior rules and lessons. New checks cover faction/deck restrictions, all 100 cards with reachable legal commands, invariants for every enumerated command in authored fixtures, team resources, spores, consumption, healing, Root timing, blink/core limits, Power, action resets, public fields, lethal traps, and bot legality/hidden opponent hands.
+- Desktop (1365 px) and phone (390 px) browser tests open every unit's two signature spells, switch all factions, build a legal 12-card deck, enforce copy/slot limits, save a named deck, reload it, and start a cross-faction match. No horizontal overflow or browser errors. A Vesper-to-Leech setup/payoff combo was executed with actual board clicks, confirmation previews and saves.
+- Knockout input regression passes at both sizes, including undo, reload, moving into the vacated center, used-basic explanations, extra movement cards, turn resets and returned-unit clicks.
+- Six deterministic full bot matches across all three arenas complete with invariant checks and exact replay reproduction: 704 commands total, four two-core finishes and two turn-cap draws. Standard bot sampled mean 46–54 ms per decision, maximum 283 ms on this machine. Results are in faction-selfplay-results.json. These are correctness checks, not statistical balance evidence.
+- The standalone HTML passes offline in Edge with an alien-versus-squirrel bot reply, four-card refill, bundled fonts, no external network requests and no page errors.
+- Original art for all 36 units renders in both team palettes (72 SVG variants).
+
+The new rules use relay.match.v3. Prior v0.2 data is preserved separately; start a new match for the expansion. Named decks are stored on the current browser/device. Balance still requires human playtesting; two of six sampled matches reached the 48-turn cap.
+
+Commands: `npm test`, `node tests/factions-browser.cjs`, `node tests/board-input.cjs`, `node tests/factions-selfplay.mjs`. Browser checks require Playwright and a supported browser (Edge by default).
+

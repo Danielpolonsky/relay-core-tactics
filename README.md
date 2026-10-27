@@ -1,55 +1,27 @@
-# RELAY — Core Tactics v0.2
+# RELAY — Factions v0.3
 
-The tactics update adds 19 revised cards, independent basic actions, and a more contestable core. Read `TACTICS-UPDATE.md` for the full changes.
-
-A playable, mobile-friendly strategy game: three persistent robots, command cards, one power core. Capture it, return it to an extraction pad, survive the rival reply, and bank two cores to win.
+A mobile-friendly tactical core heist with three factions, 36 units, 100 cards and custom decks. Pick three units from a faction; combine their six signature spells with six faction or neutral spells. All units and cards are unlocked with fixed stats.
 
 ## Play
 
-- Open the private hosted game in a modern browser, or double-click the standalone `RELAY.html` download. The standalone edition includes its code, art, fonts, and practice puzzles and needs no installation or connection.
-- Choose **Learn to play** for six short, interactive puzzles.
-- Pick a card, choose its robot, select a highlighted tile or target, review the result, and confirm.
-- Spend energy on a card or on the separate basic Move, Jab, and Pass buttons. Basics consume no card. Each robot gets one basic Move and one basic Jab per turn. Cycle one card free per turn.
-- Your match saves on the current browser and device. A downloaded file and the hosted game have separate saves.
+Use the hosted game or open standalone RELAY.html offline. Choose a ready deck or Build a deck. In the workshop, inspect a unit’s two spells before selecting it, choose six additional spells, and save a named deck. Match setup supports your saved decks on both sides, solo bots, pass-and-play, three maps and either starting player.
 
-## Included
+Click a card, choose its unit if necessary, select a highlighted destination or target, review the preview, and confirm. Basic Move, Jab and Pass cost energy without consuming cards. Each unit gets one basic Move and one basic Jab per turn; cards can grant more actions.
 
-All nine robots, all 28 cards, three arenas, four preset crews, custom crew/deck selection, Easy and Standard bots, pass-and-play, automatic saves, undo before information changes, match journal, replay viewing/export, optional sound, reduced motion, stronger outlines, and keyboard-accessible board controls.
+Read FACTIONS.md for all rules, units and spells. TACTICS-UPDATE.md summarizes the expansion and TESTING.md records validation. Six interactive practice puzzles cover the core rules and the original robot families.
 
-Stats are fixed. All content is unlocked. No turn timer, purchases, accounts, analytics, advertisements, or external AI services are required by the game. The hosting service may require the owner's sign-in for its private link.
+## Factions
 
-This is a playable first version, not an app-store release. Online multiplayer, ranking, payments, and cross-device saves are not implemented. Balance and retention need human playtesting. Pass-and-play is meant for trusted people sharing a device; it is not a secure online protocol.
+- The Circuit: robots generate and spend shared Charge while shielding the formation. Link, Pulse and Drive remain available as robot specialties.
+- The Bloom: aliens seed and spread Spores; hitting infected enemies heals the colony, while finishers consume the setup.
+- The Bramblefolk: squirrels gather a shared Acorn stash and spend it on pack attacks, food and buffs.
 
-## Run the source
+Auto-save, undo, journal, replay viewing/export, sound, reduced motion and stronger outlines remain included. The expansion saves separately from v0.2; start a new match for new content. Named decks persist on this browser/device. Hosted and standalone editions have separate storage. No accounts, stat upgrades, purchases, tracking, timers or external AI calls are used by the game. The hosting service may require owner sign-in for its private link.
 
-Requires Node.js 22 or later. There are no packages to install.
+This is a playable prototype. Balance still needs human playtesting. Online multiplayer, rankings, payments and cross-device saves are not implemented.
 
-```sh
-npm start
-```
+## Source
 
-Open `http://127.0.0.1:4173`. All browser assets live in `dist/` and can also be served by any static web server. To play from another device, use the hosted link; the local server intentionally binds to this computer only.
+Node.js 22+, no package installation required. Run npm start for the local server at http://127.0.0.1:4173. Run npm test for engine checks, node tests/factions-selfplay.mjs for full faction bot matches, node tests/factions-browser.cjs for browser deck/interaction checks and node tests/board-input.cjs for knockout/basic input regressions. Browser tests require Playwright and a supported browser (default Edge); override RELAY_TEST_BROWSER or RELAY_TEST_URL if needed. Build offline HTML with node build-standalone.mjs /absolute/path/RELAY.html.
 
-The actual opening player receives 1 energy; every subsequent turn receives 3. The core can travel two total ordinary hexes per turn, and pickup ends its travel for the current turn. Enemy primary hits deal +1 to carriers; an adjacent enemy interrupts extraction.
-
-```sh
-npm test
-node tests/selfplay.mjs
-node build-standalone.mjs /absolute/path/RELAY.html
-```
-
-## Structure
-
-- `dist/engine.js`: deterministic rules, legal commands, geometry, seeded draws, invariant checks.
-- `dist/bot.js`: shared-rule search; Easy considers one command, Standard searches up to three commands with a beam of twelve. It uses its own hand, public units, and scores; it does not inspect the opponent hand or draw order. Computation runs in a worker.
-- `dist/app.js`: browser controls, animation, saves, lesson flow, replay, and menus.
-- `dist/art.js`: original vector robots and icon system.
-- `dist/content.json`: character, card, arena, and preset definitions adapted from the saved v0.1 design.
-- `dist/lessons.js`, `dist/lessons.json`: six practice fixtures.
-- `tests/`: executable rules and self-play verification.
-
-Save compatibility uses a rules/content fingerprint. Saves with a different fingerprint are preserved in browser storage but are not silently resumed under new stats. Replay files export their initial state and commands; replay import is not included in this version.
-
-Undo restores the immediately previous confirmed human command during the current turn. Cycling, any new card draw (including Tag), an opponent reply, and victory clear that opportunity. Canceling an unconfirmed preview is always free.
-
-DM Sans and Space Grotesk are bundled under their SIL Open Font Licenses in `dist/fonts/`. No runtime CDN is needed. Original robot art is generated from consistent SVG shapes.
+Engine and bot share deterministic rules. Browser assets live in dist/. Original vector art and bundled licensed fonts need no runtime CDN.
