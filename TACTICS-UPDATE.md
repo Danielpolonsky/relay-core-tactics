@@ -1,5 +1,7 @@
 # RELAY v0.2 — tactics update
 
+v0.2.1 fixes invisible click targets left by knocked-out robots. Basic Move and Jab now visibly show when the selected robot has used them, with specific explanations for blocked repeat attempts. These are interface fixes; existing v0.2 saves remain compatible.
+
 ## Energy and basics
 
 Move, Jab, and Pass have their own buttons. Each spends one energy and consumes **no card**. Each robot can make one basic Move and one basic Jab per turn. Movement and attack cards grant additional actions. Clicking one of your robots selects its basic Move. Cards only play their printed effects; they no longer turn into fallback commands.

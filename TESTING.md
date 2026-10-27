@@ -1,5 +1,13 @@
 # RELAY v0.2 implementation verification
 
+## v0.2.1 input and guidance fix
+
+Reproduced the reported Patch/Siphon knockout at the center tile before changing the renderer: the rules engine correctly freed the tile, but the invisible defeated robot retained a child SVG hit area that intercepted the click.
+
+The renderer now removes inactive robot groups entirely and recreates them when the robot returns. Robot clicks ignore inactive records defensively. Used Move and Jab actions show an explicit Used badge and a per-robot status line, and both empty-tile and occupied-robot clicks explain the used action instead of showing a generic target error.
+
+The executable browser regression `tests/board-input.cjs` passed at desktop (1365 pixels) and phone (390 pixels): knockout, move into the vacated center, undo, reload/resume, and move again. It also verified separate Move/Jab availability, precise used-action messages on both tile and robot clicks, movement cards after a used basic Move, reset on a subsequent turn, and normal clicks after respawn. No JavaScript page errors occurred. The existing 72 rules tests also passed. Gameplay rules, save key, and content fingerprint were preserved, so existing v0.2 matches remain resumable.
+
 Verified October 27, 2026. This report covers the actual game implementation, separately from the earlier design-package validation.
 
 ## Automated rules
