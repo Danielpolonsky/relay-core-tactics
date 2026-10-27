@@ -1,8 +1,8 @@
 {
   "title": "RELAY",
-  "designVersion": "0.1",
+  "designVersion": "0.2",
   "contentSchemaVersion": 1,
-  "status": "implemented local playtest; initial balance",
+  "status": "Playable tactics update; balance in playtesting",
   "rules": {
     "boardRadius": 3,
     "squadSize": 3,
@@ -13,7 +13,7 @@
     "startingHand": 4,
     "refillHandAt": "endOfTurn",
     "energyPerTurn": 3,
-    "firstGlobalTurnEnergy": 2,
+    "firstGlobalTurnEnergy": 1,
     "shieldCap": 3,
     "coresToWin": 2,
     "maxCompletedPlayerTurns": 48,
@@ -22,7 +22,6 @@
     "basicStepRange": 1,
     "basicJabDamage": 1,
     "basicHandoffRange": 1,
-    "carrierOrdinaryMoveCapPerCommand": 1,
     "carrierSwapMaxDistance": 1,
     "respawnOwnerTurnOffset": 2,
     "coreRespawnAt": "endOfExtractionTurn",
@@ -36,7 +35,14 @@
     "friendlyFire": "explicitAreaEffectsOnly",
     "damageRandomness": false,
     "accountStatProgression": false,
-    "timingPreset": "untimed"
+    "timingPreset": "untimed",
+    "basicActionsConsumeCards": false,
+    "basicMoveUsesPerRobotPerTurn": 1,
+    "basicJabUsesPerRobotPerTurn": 1,
+    "coreOrdinaryTravelHexesPerTurn": 2,
+    "pickupEndsCoreTravel": true,
+    "carrierPrimaryDamageBonus": 1,
+    "adjacentEnemyInterruptsExtraction": true
   },
   "families": [
     {
@@ -61,7 +67,7 @@
       "glyph": "double-chevron",
       "ruleId": "drive_momentum",
       "oncePerPlayerTurn": false,
-      "description": "Two ordinary movement steps in one command while never carrying grant nonstacking Momentum. Next primary enemy damage this turn gains 1."
+      "description": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage."
     }
   ],
   "characters": [
@@ -173,16 +179,18 @@
       "actor": "patch",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Target an enemy within 2 and a friendly recipient within 2 of Patch. Steal up to 1 shield into that ally, then deal 1 primary damage to the enemy.",
+      "text": "Steal up to 2 shield from an enemy within 2 into an ally within 2 of Patch, then deal 1 damage. If no shield was stolen, heal that ally for 1 instead.",
       "effect": {
         "handler": "siphon",
         "range": 2,
         "requiresLOS": true,
         "recipientRange": 2,
         "recipientRequiresLOS": true,
-        "shieldSteal": 1,
-        "damage": 1
-      }
+        "shieldSteal": 2,
+        "damage": 1,
+        "healUnshielded": true
+      },
+      "shortText": "Steal 2 shield, then hit for 1. No shield? Heal 1."
     },
     {
       "id": "sig_patch_up",
@@ -191,27 +199,31 @@
       "actor": "patch",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Heal a friendly unit within 2, including Patch, for 2. Require missing health.",
+      "text": "Heal an ally within 2 for 2. If that restores it to full health, also give it 1 shield. Require missing health.",
       "effect": {
         "handler": "heal",
         "range": 2,
         "requiresLOS": true,
         "amount": 2,
-        "allowSelf": true
-      }
+        "allowSelf": true,
+        "fullHealthShield": 1
+      },
+      "shortText": "Heal 2. Reaching full health adds 1 shield."
     },
     {
       "id": "sig_brace",
-      "name": "Brace",
+      "name": "Bulwark",
       "kind": "signature",
       "actor": "coil",
-      "energy": 1,
+      "energy": 2,
       "maxCopies": 1,
-      "text": "Give Coil 2 shield. Require shield capacity.",
+      "text": "Give Coil 2 shield, then push each adjacent enemy 1 hex directly away if space allows.",
       "effect": {
         "handler": "shield_self",
-        "amount": 2
-      }
+        "amount": 2,
+        "pushAdjacent": true
+      },
+      "shortText": "Gain 2 shield. Push adjacent enemies away."
     },
     {
       "id": "sig_intercept",
@@ -234,7 +246,7 @@
       "actor": "loom",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give 1 shield to each of one or two distinct friendly units within 2, including Loom. At least one must have shield capacity. Resolve in stable-ID order.",
+      "text": "Give 1 shield to each of up to 2 allies within 2. Allies that already had shield also heal 1.",
       "effect": {
         "handler": "link_line",
         "range": 2,
@@ -242,8 +254,10 @@
         "minTargets": 1,
         "maxTargets": 2,
         "shieldEach": 1,
-        "allowSelf": true
-      }
+        "allowSelf": true,
+        "healArmored": true
+      },
+      "shortText": "Shield up to 2 allies. Armored allies also heal 1."
     },
     {
       "id": "sig_reel_in",
@@ -269,14 +283,16 @@
       "actor": "spark",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark one or two distinct enemies within 2.",
+      "text": "Mark up to 2 enemies within 2. Marking two different enemies also draws a card.",
       "effect": {
         "handler": "mark_many",
         "range": 2,
         "requiresLOS": true,
         "minTargets": 1,
-        "maxTargets": 2
-      }
+        "maxTargets": 2,
+        "drawOnPair": true
+      },
+      "shortText": "Mark up to 2 enemies. Tag two to draw a card."
     },
     {
       "id": "sig_pulse",
@@ -336,15 +352,17 @@
       "actor": "glint",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 2 primary damage within 2, then 1 secondary damage to the nearest other surviving enemy within 1 of the primary last position. Then resolve any family echo.",
+      "text": "Deal 2 damage to an enemy within 2. Bounce 1 damage to another enemy within 1 of it, or within 2 if the original target was Marked. Then resolve the family echo.",
       "effect": {
         "handler": "ricochet",
         "range": 2,
         "requiresLOS": true,
         "damage": 2,
         "secondaryDamage": 1,
-        "secondaryRange": 1
-      }
+        "secondaryRange": 1,
+        "markedRangeBonus": 1
+      },
+      "shortText": "Hit for 2, bounce for 1. Marks extend the bounce."
     },
     {
       "id": "sig_consume_signal",
@@ -369,12 +387,13 @@
       "actor": "zip",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Move Zip up to 2 hexes, optionally through allies. End on an empty tile. Core movement rules still apply.",
+      "text": "Move Zip up to 3 hexes, optionally through allies. Two or more steps earn Momentum. Pickup ends movement, and core travel is still capped at 2 total hexes per turn.",
       "effect": {
         "handler": "move",
-        "maxSteps": 2,
+        "maxSteps": 3,
         "mayCrossAllies": true
-      }
+      },
+      "shortText": "Move up to 3 through allies. Earn Momentum."
     },
     {
       "id": "sig_snatch",
@@ -383,12 +402,14 @@
       "actor": "zip",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Zip zero or one hex, then take an adjacent unoccupied ground core if not already carrying. Require a move or a pickup.",
+      "text": "Move Zip up to 1 hex, then take an adjacent ground core if possible. Taking a core with this card gives Zip 1 shield.",
       "effect": {
         "handler": "snatch",
         "maxSteps": 1,
-        "groundCoreRange": 1
-      }
+        "groundCoreRange": 1,
+        "pickupShield": 1
+      },
+      "shortText": "Move 1, snatch an adjacent core, gain 1 shield."
     },
     {
       "id": "sig_grapple",
@@ -397,14 +418,16 @@
       "actor": "hook",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Pull an aligned enemy within 3 up to 2 hexes toward Hook. Require at least one step.",
+      "text": "Pull an aligned enemy within 3 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit.",
       "effect": {
         "handler": "grapple",
         "range": 3,
         "requiresLOS": true,
         "requiresAlignment": true,
-        "pull": 2
-      }
+        "pull": 2,
+        "fullPullDamage": 1
+      },
+      "shortText": "Pull an enemy 2. A full pull also hits for 1."
     },
     {
       "id": "sig_repulsor",
@@ -429,13 +452,15 @@
       "actor": "rook",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Rook zero or one hex, then deal 3 primary damage to an adjacent enemy. Require a legal attack.",
+      "text": "Move Rook up to 1 hex, then deal 3 damage to an adjacent enemy. Costs only 1 energy if Rook has Momentum before the command.",
       "effect": {
         "handler": "lunge",
         "maxSteps": 1,
         "attackRange": 1,
-        "damage": 3
-      }
+        "damage": 3,
+        "momentumEnergy": 1
+      },
+      "shortText": "Move 1, hit for 3. Costs 1 with Momentum."
     },
     {
       "id": "sig_backstep",
@@ -444,13 +469,15 @@
       "actor": "rook",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Deal 1 primary damage to an adjacent enemy, then optionally move Rook one hex. A tile vacated by that hit can be selected.",
+      "text": "Deal 1 damage to an adjacent enemy, then optionally move 1 hex. Retreating also gives Rook 1 shield.",
       "effect": {
         "handler": "backstep",
         "range": 1,
         "damage": 1,
-        "maxStepsAfter": 1
-      }
+        "maxStepsAfter": 1,
+        "retreatShield": 1
+      },
+      "shortText": "Hit for 1, retreat 1, then gain 1 shield."
     },
     {
       "id": "cmd_dash",
@@ -459,27 +486,30 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Move up to 2 hexes. Units block the path. Carrying caps movement at 1; pickup stops movement.",
+      "text": "Move any friendly robot up to 2 hexes. This is separate from its basic Move. Pickup ends movement. The core can travel only 2 total hexes per turn.",
       "effect": {
         "handler": "move",
         "maxSteps": 2,
         "mayCrossAllies": false
-      }
+      },
+      "shortText": "Move 2. Separate from your basic Move."
     },
     {
       "id": "cmd_strike",
-      "name": "Strike",
+      "name": "Crossfire",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Deal 2 primary damage to an adjacent enemy.",
+      "text": "Deal 2 damage to an adjacent enemy, or 3 if another ally is also adjacent to that enemy.",
       "effect": {
         "handler": "damage",
         "range": 1,
         "requiresLOS": true,
-        "damage": 2
-      }
+        "damage": 2,
+        "flankBonus": 1
+      },
+      "shortText": "Hit for 2. Flank with an ally to hit for 3."
     },
     {
       "id": "cmd_shove",
@@ -513,93 +543,105 @@
     },
     {
       "id": "cmd_guard",
-      "name": "Guard",
+      "name": "Formation",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Give the actor 1 shield. Require capacity.",
+      "text": "Gain 1 shield, or 2 if you are adjacent to another ally. Link sharing can trigger.",
       "effect": {
         "handler": "shield_self",
-        "amount": 1
-      }
+        "amount": 1,
+        "formationBonus": 1
+      },
+      "shortText": "Gain 1 shield. Beside an ally? Gain 2."
     },
     {
       "id": "cmd_mark",
-      "name": "Mark",
+      "name": "Scramble",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Mark an enemy within 2, refreshing its expiry if already Marked.",
+      "text": "Strip 1 shield from an enemy within 3, then Mark it.",
       "effect": {
         "handler": "mark_many",
-        "range": 2,
+        "range": 3,
         "requiresLOS": true,
         "minTargets": 1,
-        "maxTargets": 1
-      }
+        "maxTargets": 1,
+        "stripShield": 1
+      },
+      "shortText": "Strip 1 shield and Mark an enemy within 3."
     },
     {
       "id": "cmd_bolt",
-      "name": "Bolt",
+      "name": "Overload",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Deal 2 primary damage to an enemy within 3.",
+      "text": "Deal 2 damage to an enemy within 3, or 3 if it is Marked. The Mark stays in place.",
       "effect": {
         "handler": "damage",
         "range": 3,
         "requiresLOS": true,
-        "damage": 2
-      }
+        "damage": 2,
+        "markedDamage": 1
+      },
+      "shortText": "Hit within 3 for 2. Marked targets take 3."
     },
     {
       "id": "cmd_repair",
-      "name": "Repair",
+      "name": "Field Repair",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Heal yourself or an adjacent ally for 3. Require missing health.",
+      "text": "Heal a friendly robot within 2 for 2, then give it 1 shield. Require missing health.",
       "effect": {
         "handler": "heal",
-        "range": 1,
+        "range": 2,
         "requiresLOS": true,
-        "amount": 3,
-        "allowSelf": true
-      }
+        "amount": 2,
+        "allowSelf": true,
+        "shield": 1
+      },
+      "shortText": "Heal an ally within 2 for 2. Add 1 shield."
     },
     {
       "id": "cmd_cleanse",
-      "name": "Cleanse",
+      "name": "Purge",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Remove Mark from yourself or an adjacent ally, then give it 1 shield. Require a Mark or shield capacity.",
+      "text": "Remove Mark from an ally within 2, then give it 1 shield. If a Mark was removed, give 2 shield instead.",
       "effect": {
         "handler": "cleanse",
-        "range": 1,
+        "range": 2,
         "requiresLOS": true,
         "shield": 1,
-        "allowSelf": true
-      }
+        "allowSelf": true,
+        "markedBonus": 1
+      },
+      "shortText": "Cleanse and shield 1. Removed a Mark? Shield 2."
     },
     {
       "id": "cmd_jam",
-      "name": "Jam",
+      "name": "EMP Field",
       "kind": "common",
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Remove all shield from an enemy within 2. Require at least 1 shield. Not damage.",
+      "text": "Target a visible hex within 2. Each enemy on that hex or adjacent to it loses up to 2 shield and becomes Marked.",
       "effect": {
-        "handler": "jam",
+        "handler": "emp",
         "range": 2,
-        "requiresLOS": true
-      }
+        "requiresLOS": true,
+        "stripShield": 2
+      },
+      "shortText": "Strip 2 shield and Mark enemies in a small area."
     }
   ],
   "board": {

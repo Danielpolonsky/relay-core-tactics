@@ -3,43 +3,43 @@
     "map": "atrium",
     "difficulty": "standard",
     "score": [
-      1,
-      2
+      2,
+      1
     ],
-    "winner": "N",
+    "winner": "S",
     "reason": "twoCores",
-    "turns": 11,
-    "commands": 41,
-    "meanBotMs": 82,
-    "maxBotMs": 336
+    "turns": 22,
+    "commands": 80,
+    "meanBotMs": 212,
+    "maxBotMs": 1453
   },
   {
     "map": "depot",
     "difficulty": "standard",
     "score": [
-      1,
-      2
+      2,
+      1
     ],
-    "winner": "N",
+    "winner": "S",
     "reason": "twoCores",
-    "turns": 11,
-    "commands": 39,
-    "meanBotMs": 92,
-    "maxBotMs": 408
+    "turns": 16,
+    "commands": 58,
+    "meanBotMs": 73,
+    "maxBotMs": 559
   },
   {
     "map": "crosscut",
     "difficulty": "standard",
     "score": [
-      2,
-      0
+      1,
+      2
     ],
-    "winner": "S",
+    "winner": "N",
     "reason": "twoCores",
-    "turns": 8,
-    "commands": 28,
-    "meanBotMs": 92,
-    "maxBotMs": 352
+    "turns": 21,
+    "commands": 75,
+    "meanBotMs": 60,
+    "maxBotMs": 291
   },
   {
     "map": "atrium",
@@ -50,10 +50,10 @@
     ],
     "winner": "S",
     "reason": "twoCores",
-    "turns": 10,
-    "commands": 35,
-    "meanBotMs": 20,
-    "maxBotMs": 62
+    "turns": 28,
+    "commands": 102,
+    "meanBotMs": 8,
+    "maxBotMs": 32
   },
   {
     "map": "depot",
@@ -64,23 +64,23 @@
     ],
     "winner": "S",
     "reason": "twoCores",
-    "turns": 8,
-    "commands": 28,
-    "meanBotMs": 17,
-    "maxBotMs": 45
+    "turns": 16,
+    "commands": 58,
+    "meanBotMs": 8,
+    "maxBotMs": 32
   },
   {
     "map": "crosscut",
     "difficulty": "easy",
     "score": [
-      2,
-      1
+      1,
+      2
     ],
-    "winner": "S",
+    "winner": "N",
     "reason": "twoCores",
-    "turns": 12,
-    "commands": 42,
-    "meanBotMs": 36,
-    "maxBotMs": 139
+    "turns": 47,
+    "commands": 177,
+    "meanBotMs": 6,
+    "maxBotMs": 24
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "designVersion": "0.1",
+  "designVersion": "0.2",
   "schemaVersion": 1,
   "fixtureRules": {
     "mapId": "atrium",
@@ -440,7 +440,7 @@
               "q": 1,
               "r": -1
             },
-            "health": 5,
+            "health": 3,
             "momentum": false
           }
         },
@@ -525,9 +525,8 @@
         {
           "team": "S",
           "command": {
-            "kind": "play",
-            "cardInstanceId": "S:lesson:0",
-            "mode": "handoff",
+            "kind": "basic",
+            "action": "handoff",
             "actorId": "S:zip",
             "recipientId": "S:coil"
           }
@@ -558,7 +557,7 @@
         "southScore": 1,
         "unitStates": {
           "S:coil": {
-            "shield": 1
+            "shield": 2
           },
           "S:patch": {
             "shield": 1

@@ -16,10 +16,15 @@ export const carries=(s,u)=>s.core.mode==='carried'&&s.core.carrierId===u.id;
 export const blocked=(s,p)=>dist(p,{q:0,r:0})>3||C.maps.find(m=>m.id===s.mapId).blocked.some(b=>eq(b,p));
 export const free=(s,p)=>!blocked(s,p)&&!at(s,p);
 export const onPad=(u)=>u.position&&side(u.team).extraction.some(p=>eq(u.position,p));
+export const contested=(s,u)=>!!u.position&&alive(s,other(u.team)).some(v=>dist(u.position,v.position)===1);
+export const coreTravelLeft=s=>Math.max(0,(C.rules.coreOrdinaryTravelHexesPerTurn||2)-(s.coreTravelTurn===s.globalTurn?(s.coreTravelUsed||0):0));
+export const coreCanTravel=s=>coreTravelLeft(s)>0;
+function spendCoreTravel(s,n=1){assert(coreTravelLeft(s)>=n,'The core has already traveled its limit this turn');s.coreTravelUsed=(s.coreTravelTurn===s.globalTurn?(s.coreTravelUsed||0):0)+n;s.coreTravelTurn=s.globalTurn;}
+export const cardCost=(s,d,a)=>d.id==='sig_lunge'&&a?.momentum?1:d.energy;
 const assert=(b,msg='Illegal command')=>{if(!b)throw new Error(msg);};
 const project=p=>({x:Math.sqrt(3)*(p.q+p.r/2),y:1.5*p.r});
 // Clip a segment against each crate's open hex interior. Tangencies remain visible.
-const visibility=new Map();
+const visibility=new Map(),distanceCache=new Map();
 export function los(s,a,b){const cache=`${s.mapId}:${key(a)}:${key(b)}`;if(visibility.has(cache))return visibility.get(cache);const p=project(a),end=project(b),v={x:end.x-p.x,y:end.y-p.y};let visible=true;
  for(const crate of C.maps.find(m=>m.id===s.mapId).blocked){const c=project(crate);let lo=0,hi=1;for(let i=0;i<6;i++){const angle=i*Math.PI/3,n={x:Math.cos(angle),y:Math.sin(angle)},num=Math.sqrt(3)/2-1e-8-n.x*(p.x-c.x)-n.y*(p.y-c.y),den=n.x*v.x+n.y*v.y;if(Math.abs(den)<1e-10){if(num<0){lo=2;break;}}else if(den>0)hi=Math.min(hi,num/den);else lo=Math.max(lo,num/den);}if(hi-lo>1e-8&&hi>0&&lo<1){visible=false;break;}}
  visibility.set(cache,visible);return visible;
@@ -27,24 +32,25 @@ export function los(s,a,b){const cache=`${s.mapId}:${key(a)}:${key(b)}`;if(visib
 const rng=(s,t)=>{let x=s.rngByTeam[t]|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rngByTeam[t]=x>>>0;return (x>>>0)/4294967296;};
 const shuffle=(s,t,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rng(s,t)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function refill(s,t){const p=s.players[t];while(p.hand.length<4){if(!p.drawPile.length){p.drawPile=shuffle(s,t,p.discardPile.splice(0));if(!p.drawPile.length)break;}p.hand.push(p.drawPile.shift());}}
+function drawOne(s,t){const p=s.players[t];if(!p.drawPile.length)p.drawPile=shuffle(s,t,p.discardPile.splice(0));if(p.drawPile.length){p.hand.push(p.drawPile.shift());event(s,'draw',{team:t});}}
 const event=(s,type,data={})=>s.events.push({type,...data});
 export function validateDeck(deck){assert(deck.characters.length===3&&new Set(deck.characters).size===3&&deck.characters.every(c=>CH[c]),'Choose three different robots');assert(deck.commonCards.length===6&&deck.commonCards.every(c=>CA[c]?.kind==='common'),'Choose six common cards');assert(deck.commonCards.every(c=>deck.commonCards.filter(x=>x===c).length<=2),'At most two copies of a common card');}
 export function createMatch({south=C.presets[0],north=C.presets[1],mapId='atrium',seed=314159,mode='solo',difficulty='standard',firstTeam='S'}={}){
  validateDeck(south);validateDeck(north);assert(C.maps.some(m=>m.id===mapId));
- const s={schemaVersion:1,designVersion:C.designVersion,contentHash:CONTENT_HASH,mapId,mode,difficulty,firstTeam,activeTeam:firstTeam,globalTurn:1,completedPlayerTurns:0,phase:'actions',units:{},players:{},cardInstances:{},core:{mode:'ground',position:{q:0,r:0}},extraction:null,rngByTeam:{S:seed||1,N:(seed^0x7f4a7c15)>>>0||2},winner:null,resultReason:null,nextCommandSequence:0,events:[],history:[]};
+ const s={schemaVersion:2,designVersion:C.designVersion,contentHash:CONTENT_HASH,mapId,mode,difficulty,firstTeam,activeTeam:firstTeam,globalTurn:1,completedPlayerTurns:0,phase:'actions',units:{},players:{},cardInstances:{},core:{mode:'ground',position:{q:0,r:0}},coreTravelTurn:0,coreTravelUsed:0,extraction:null,rngByTeam:{S:seed||1,N:(seed^0x7f4a7c15)>>>0||2},winner:null,resultReason:null,nextCommandSequence:0,events:[],history:[]};
  for(const [t,deck]of [['S',south],['N',north]]){s.players[t]={characterIds:[...deck.characters],hand:[],drawPile:[],discardPile:[],energy:0,cyclesUsed:0,turnsStarted:0,score:0};deck.characters.forEach((id,i)=>{const p={...side(t).startingSlots[i]};s.units[`${t}:${id}`]={id:`${t}:${id}`,characterId:id,team:t,position:p,originalSlot:{...p},health:CH[id].maxHealth,shield:0,mark:null,momentum:false,respawnAtOwnerTurn:null,linkUsedAtGlobalTurn:null,pulseUsedAtGlobalTurn:null};});
  const defs=[...deck.characters.flatMap(id=>CH[id].signatureCardIds),...deck.commonCards];defs.forEach((id,i)=>{const instance=`${t}:c${i}`;s.cardInstances[instance]={definitionId:id,owner:t};s.players[t].drawPile.push(instance);});shuffle(s,t,s.players[t].drawPile);refill(s,t);}
  startTurn(s);return s;
 }
-function extractionValid(s){const e=s.extraction,u=e&&s.units[e.carrierId];return e&&u?.position&&carries(s,u)&&onPad(u);}
+function extractionValid(s){const e=s.extraction,u=e&&s.units[e.carrierId];return e&&u?.position&&carries(s,u)&&onPad(u)&&!contested(s,u);}
 function checkExtraction(s){if(s.extraction&&!extractionValid(s)){s.extraction=null;event(s,'disarmed');}}
-function pickup(s,u){if(s.core.mode==='ground'&&eq(s.core.position,u.position)){s.core={mode:'carried',carrierId:u.id};event(s,'pickup',{unitId:u.id,position:{...u.position}});}}
+function pickup(s,u){if(s.core.mode==='ground'&&eq(s.core.position,u.position)){s.core={mode:'carried',carrierId:u.id};s.coreTravelTurn=s.globalTurn;s.coreTravelUsed=C.rules.coreOrdinaryTravelHexesPerTurn||2;event(s,'pickup',{unitId:u.id,position:{...u.position}});}}
 function startTurn(s){const t=s.activeTeam,p=s.players[t];p.turnsStarted++;if(extractionValid(s)&&s.extraction.team===t){p.score++;event(s,'bank',{team:t,unitId:s.extraction.carrierId});s.extraction=null;s.core={mode:'pendingRespawn',afterTurn:s.globalTurn};if(p.score>=2){s.phase='ended';s.winner=t;s.resultReason='twoCores';return;}}
  for(const u of units(s).filter(u=>u.team===t&&!u.position&&u.respawnAtOwnerTurn<=p.turnsStarted)){const choices=[u.originalSlot,...cells().filter(p=>side(t).respawnRows.includes(p.r)).sort((a,b)=>dist(a,u.originalSlot)-dist(b,u.originalSlot)||a.r-b.r||a.q-b.q)];const pos=choices.find(p=>free(s,p));if(pos){u.position={...pos};u.health=CH[u.characterId].maxHealth;u.shield=0;u.respawnAtOwnerTurn=null;pickup(s,u);event(s,'respawn',{unitId:u.id});}}
- p.energy=s.globalTurn===1?2:3;p.cyclesUsed=0;s.phase='actions';event(s,'turn',{team:t});
+ p.energy=s.globalTurn===1?C.rules.firstGlobalTurnEnergy:3;p.cyclesUsed=0;s.phase='actions';event(s,'turn',{team:t});
 }
 function endTurn(s){const t=s.activeTeam,p=s.players[t];for(const u of units(s)){u.momentum=false;if(u.mark?.sourceTeam===t&&u.mark.expiresAfterSourceTurn<=p.turnsStarted)u.mark=null;}
- const carrier=s.core.mode==='carried'&&s.units[s.core.carrierId];if(carrier&&carrier.team===t&&onPad(carrier)){s.extraction={team:t,carrierId:carrier.id,armedAtTurn:s.globalTurn};event(s,'armed',{unitId:carrier.id});}refill(s,t);
+ const carrier=s.core.mode==='carried'&&s.units[s.core.carrierId];if(carrier&&carrier.team===t&&onPad(carrier)&&!contested(s,carrier)){s.extraction={team:t,carrierId:carrier.id,armedAtTurn:s.globalTurn};event(s,'armed',{unitId:carrier.id});}refill(s,t);
  if(s.core.mode==='pendingRespawn'){s.core={mode:'ground',position:{q:0,r:0}};const u=at(s,s.core.position);if(u)pickup(s,u);event(s,'coreSpawn');}
  s.completedPlayerTurns++;if(s.completedPlayerTurns>=48){s.phase='ended';s.winner=s.players.S.score===s.players.N.score?null:s.players.S.score>s.players.N.score?'S':'N';s.resultReason='turnCap';return;}
  s.activeTeam=other(t);s.globalTurn++;startTurn(s);
@@ -52,6 +58,7 @@ function endTurn(s){const t=s.activeTeam,p=s.players[t];for(const u of units(s))
 function shield(s,u,n,printed=true){const gain=Math.min(n,3-u.shield);if(gain<=0)return;u.shield+=gain;event(s,'shield',{unitId:u.id,amount:gain});if(printed&&CH[u.characterId].family==='link'&&u.linkUsedAtGlobalTurn!==s.globalTurn){u.linkUsedAtGlobalTurn=s.globalTurn;const v=alive(s,u.team).filter(v=>v.id!==u.id&&CH[v.characterId].family==='link'&&v.shield<3&&dist(u.position,v.position)===1).sort((a,b)=>a.shield-b.shield||a.id.localeCompare(b.id,'en'))[0];if(v)shield(s,v,1,false);}}
 function mark(s,u,team){u.mark={sourceTeam:team,expiresAfterSourceTurn:s.players[team].turnsStarted+1};event(s,'mark',{unitId:u.id});}
 function hit(s,source,target,n,primary,ctx){if(!target?.position)return;const pos={...target.position},wasMarked=!!target.mark;let amount=n;if(primary&&source.team!==target.team&&source.momentum){amount++;source.momentum=false;}
+ if(primary&&source.team!==target.team&&carries(s,target))amount++;
  const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;target.health=Math.max(0,target.health-(amount-absorbed));event(s,'damage',{unitId:target.id,amount,absorbed,position:pos,sourceId:source.id});
  if(primary&&source.team!==target.team&&wasMarked&&CH[source.characterId].family==='pulse'&&source.pulseUsedAtGlobalTurn!==s.globalTurn){source.pulseUsedAtGlobalTurn=s.globalTurn;ctx.echo={pos,exclude:target.id};}
  if(target.health===0){if(carries(s,target)){s.core={mode:'ground',position:pos};s.extraction=null;event(s,'drop',{position:pos});}target.position=null;target.shield=0;target.mark=null;target.momentum=false;target.respawnAtOwnerTurn=s.players[target.team].turnsStarted+2;event(s,'ko',{unitId:target.id});}checkExtraction(s);
@@ -59,62 +66,70 @@ function hit(s,source,target,n,primary,ctx){if(!target?.position)return;const po
 function nearest(s,source,pos,exclude,range,marked,needsLOS=true){return alive(s,other(source.team)).filter(u=>u.id!==exclude&&(!marked||u.mark)&&dist(pos,u.position)<=range&&(!needsLOS||los(s,pos,u.position))).sort((a,b)=>dist(pos,a.position)-dist(pos,b.position)||a.id.localeCompare(b.id,'en'))[0];}
 function echo(s,source,ctx){if(ctx.echo){const e=ctx.echo,t=nearest(s,source,e.pos,e.exclude,2,true);if(t){hit(s,source,t,1,false,{});event(s,'echo',{sourceId:source.id,unitId:t.id});}ctx.echo=null;}}
 function move(s,u,path,max,cross=false){assert(Array.isArray(path)&&path.length>0&&path.length<=max,'Choose a legal path');assert(!carries(s,u)||path.length<=1,'Carriers move one hex per command');const visited=new Set([key(u.position)]);let steps=0,carried=carries(s,u);
+ if(carried)spendCoreTravel(s);
  for(let i=0;i<path.length;i++){const p=path[i];assert(p&&Number.isInteger(p.q)&&Number.isInteger(p.r)&&dist(u.position,p)===1&&!blocked(s,p)&&!visited.has(key(p)),'Blocked path');const occ=at(s,p);assert(!occ||(cross&&occ.team===u.team&&i<path.length-1),'Occupied destination');visited.add(key(p));u.position={...p};steps++;if(!occ){pickup(s,u);if(carries(s,u)){carried=true;break;}}}
- if(steps===2&&!carried&&CH[u.characterId].family==='drive')u.momentum=true;checkExtraction(s);event(s,'move',{unitId:u.id});
+ if(steps>=2&&!carried&&CH[u.characterId].family==='drive')u.momentum=true;checkExtraction(s);event(s,'move',{unitId:u.id});
 }
 function force(s,actor,target,n,pull){const d=dist(actor.position,target.position);const delta={q:(target.position.q-actor.position.q)/d,r:(target.position.r-actor.position.r)/d};assert(d>0&&dirs.some(v=>eq(v,delta)),'Target must be aligned');const step=pull?{q:-delta.q,r:-delta.r}:delta;let moved=0;for(let i=0;i<n;i++){const p=add(target.position,step);if(!free(s,p))break;target.position=p;moved++;pickup(s,target);checkExtraction(s);}if(moved)event(s,'move',{unitId:target.id});return moved;}
-function swap(s,a,b){[a.position,b.position]=[b.position,a.position];pickup(s,a);pickup(s,b);checkExtraction(s);event(s,'move',{unitId:a.id});event(s,'move',{unitId:b.id});}
+function swap(s,a,b){if(carries(s,a)||carries(s,b))spendCoreTravel(s);[a.position,b.position]=[b.position,a.position];pickup(s,a);pickup(s,b);checkExtraction(s);event(s,'move',{unitId:a.id});event(s,'move',{unitId:b.id});}
 export function apply(state,command,{record=true}={}){const s=structuredClone(state);s.events=[];assert(s.phase==='actions','Match has ended');const team=s.activeTeam,p=s.players[team];
  if(command.type==='end'){endTurn(s);}else if(command.type==='concede'){s.phase='ended';s.winner=other(team);s.resultReason='concession';}else{
- const card=s.cardInstances[command.cardId];assert(card&&p.hand.includes(command.cardId),'Card is not in this hand');const def=CA[card.definitionId];
+ const basic=command.type==='basic';let def;
+ if(basic){assert(['step','jab','handoff'].includes(command.action),'Unknown basic action');def={id:'basic_'+command.action,energy:1,effect:{handler:command.action},actor:'anyFriendly'};}
+ else{const card=s.cardInstances[command.cardId];assert(card&&p.hand.includes(command.cardId),'Card is not in this hand');def=CA[card.definitionId];}
  if(command.type==='cycle'){assert(p.cyclesUsed===0,'Already cycled this turn');if(!p.drawPile.length)p.drawPile=shuffle(s,team,p.discardPile.splice(0));p.hand.splice(p.hand.indexOf(command.cardId),1);p.drawPile.push(command.cardId);p.hand.push(p.drawPile.shift());p.cyclesUsed++;event(s,'cycle',{team});}
- else{assert(command.type==='play','Unknown command');const mode=command.mode||'printed',basic=mode!=='printed';assert(['printed','step','jab','handoff'].includes(mode),'Unknown order');const cost=basic?1:def.energy;assert(p.energy>=cost,'Not enough energy');const a=s.units[command.actorId];assert(a?.position&&a.team===team,'Select an active friendly robot');assert(basic||def.actor==='anyFriendly'||a.characterId===def.actor,'This signature belongs to another robot');
+ else{assert(basic||command.type==='play','Unknown command');assert(basic||!command.mode||command.mode==='printed','Basic actions do not use cards');const mode=basic?command.action:'printed';const a=s.units[command.actorId];assert(a?.position&&a.team===team,'Select an active friendly robot');const cost=basic?1:cardCost(s,def,a);assert(p.energy>=cost,'Not enough energy');assert(basic||def.actor==='anyFriendly'||a.characterId===def.actor,'This signature belongs to another robot');
  const handler=basic?mode:def.effect.handler,e=basic?{}:def.effect,ctx={};
  const target=(range,faction='enemy',allowSelf=false)=>{const t=s.units[command.targetId];assert(t?.position&&(allowSelf||t.id!==a.id),'Select a target');assert(faction==='any'||(faction==='ally'?t.team===team:t.team!==team),'Wrong target team');assert(dist(a.position,t.position)<=range&&los(s,a.position,t.position),'Target out of range or behind a crate');return t;};
  const targets=(range,faction,max,allowSelf=false)=>{const ids=command.targetIds||[command.targetId];assert(ids.length>=1&&ids.length<=max&&new Set(ids).size===ids.length,'Select distinct targets');return ids.map(id=>{const before=command.targetId;command={...command,targetId:id};const t=target(range,faction,allowSelf);command={...command,targetId:before};return t;}).sort((a,b)=>a.id.localeCompare(b.id,'en'));};
  const damage=(t,n)=>{hit(s,a,t,n,true,ctx);};
  switch(handler){
- case 'step':case 'move':move(s,a,command.path,handler==='step'?1:e.maxSteps,!!e.mayCrossAllies);break;
- case 'jab':case 'damage':damage(target(handler==='jab'?1:e.range),handler==='jab'?1:e.damage);echo(s,a,ctx);break;
- case 'handoff':{const t=target(1,'ally');assert(carries(s,a),'Only a carrier can hand off');s.core={mode:'carried',carrierId:t.id};s.extraction=null;event(s,'pickup',{unitId:t.id});break;}
- case 'shield_self':assert(a.shield<3,'Shield is full');shield(s,a,e.amount);break;
- case 'heal':{const t=target(e.range,'ally',true);assert(t.health<CH[t.characterId].maxHealth,'Health is full');const n=Math.min(e.amount,CH[t.characterId].maxHealth-t.health);t.health+=n;event(s,'heal',{unitId:t.id,amount:n});break;}
- case 'cleanse':{const t=target(e.range,'ally',true);assert(t.mark||t.shield<3,'Nothing to cleanse');t.mark=null;shield(s,t,e.shield);break;}
+ case 'step':assert(a.basicMoveTurn!==s.globalTurn,'This robot already used its basic Move');move(s,a,command.path,1);a.basicMoveTurn=s.globalTurn;break;
+ case 'move':move(s,a,command.path,e.maxSteps,!!e.mayCrossAllies);break;
+ case 'jab':assert(a.basicJabTurn!==s.globalTurn,'This robot already used its basic Jab');damage(target(1),1);a.basicJabTurn=s.globalTurn;echo(s,a,ctx);break;
+ case 'damage':{const t=target(e.range);const flank=e.flankBonus&&alive(s,team).some(v=>v.id!==a.id&&dist(v.position,t.position)===1);damage(t,e.damage+(flank?e.flankBonus:0)+(t.mark?(e.markedDamage||0):0));echo(s,a,ctx);break;}
+ case 'handoff':{const t=target(1,'ally');assert(carries(s,a),'Only a carrier can pass');spendCoreTravel(s);s.core={mode:'carried',carrierId:t.id};s.extraction=null;event(s,'pickup',{unitId:t.id});break;}
+ case 'shield_self':assert(a.shield<3||e.pushAdjacent&&alive(s,other(team)).some(t=>dist(a.position,t.position)===1),'Shield is full');shield(s,a,e.amount+(e.formationBonus&&alive(s,team).some(t=>t.id!==a.id&&dist(a.position,t.position)===1)?e.formationBonus:0));if(e.pushAdjacent)for(const t of alive(s,other(team)).filter(t=>dist(a.position,t.position)===1))force(s,a,t,1,false);break;
+ case 'heal':{const t=target(e.range,'ally',true);assert(t.health<CH[t.characterId].maxHealth,'Health is full');const n=Math.min(e.amount,CH[t.characterId].maxHealth-t.health);t.health+=n;event(s,'heal',{unitId:t.id,amount:n});if(e.shield)shield(s,t,e.shield);if(e.fullHealthShield&&t.health===CH[t.characterId].maxHealth)shield(s,t,e.fullHealthShield);break;}
+ case 'cleanse':{const t=target(e.range,'ally',true);assert(t.mark||t.shield<3,'Nothing to cleanse');const marked=!!t.mark;t.mark=null;shield(s,t,e.shield+(marked?(e.markedBonus||0):0));break;}
  case 'jam':{const t=target(e.range);assert(t.shield>0,'Target has no shield');t.shield=0;event(s,'jam',{unitId:t.id});break;}
- case 'mark_many':for(const t of targets(e.range,'enemy',e.maxTargets))mark(s,t,team);break;
- case 'link_line':{const ts=targets(e.range,'ally',e.maxTargets,true);assert(ts.some(t=>t.shield<3),'Shields are full');for(const t of ts)shield(s,t,1);break;}
- case 'siphon':{const t=target(e.range),r=s.units[command.recipientId];assert(r?.position&&r.team===team&&dist(a.position,r.position)<=2&&los(s,a.position,r.position),'Choose a shield recipient within two');const stolen=Math.min(1,t.shield);t.shield-=stolen;if(stolen)shield(s,r,stolen);damage(t,1);echo(s,a,ctx);break;}
+ case 'mark_many':{const ts=targets(e.range,'enemy',e.maxTargets);for(const t of ts){if(e.stripShield)t.shield=Math.max(0,t.shield-e.stripShield);mark(s,t,team);}if(e.drawOnPair&&ts.length===2)drawOne(s,team);break;}
+ case 'link_line':{const ts=targets(e.range,'ally',e.maxTargets,true);assert(ts.some(t=>t.shield<3||t.health<CH[t.characterId].maxHealth),'No effect');for(const t of ts){const armored=t.shield>0;shield(s,t,1);if(armored&&e.healArmored){t.health=Math.min(CH[t.characterId].maxHealth,t.health+1);event(s,'heal',{unitId:t.id,amount:1});}}break;}
+ case 'siphon':{const t=target(e.range),r=s.units[command.recipientId];assert(r?.position&&r.team===team&&dist(a.position,r.position)<=2&&los(s,a.position,r.position),'Choose a shield recipient within two');const stolen=Math.min(e.shieldSteal,t.shield);t.shield-=stolen;if(stolen)shield(s,r,stolen);else if(e.healUnshielded&&r.health<CH[r.characterId].maxHealth){r.health++;event(s,'heal',{unitId:r.id,amount:1});}damage(t,1);echo(s,a,ctx);break;}
  case 'swap':case 'intercept':{const t=target(e.range,'ally');assert((!carries(s,a)&&!carries(s,t))||dist(a.position,t.position)===1,'Carrier swaps require adjacency');swap(s,a,t);if(handler==='intercept')shield(s,a,1);break;}
- case 'grapple':case 'reel_in':{const t=target(e.range,handler==='reel_in'?'any':'enemy');assert(force(s,a,t,2,true)>0,'Pull is blocked');if(handler==='reel_in'&&t.team===team)shield(s,t,1);break;}
+ case 'grapple':case 'reel_in':{const t=target(e.range,handler==='reel_in'?'any':'enemy'),moved=force(s,a,t,2,true);assert(moved>0,'Pull is blocked');if(handler==='reel_in'&&t.team===team)shield(s,t,1);if(e.fullPullDamage&&moved===2){damage(t,e.fullPullDamage);echo(s,a,ctx);}break;}
  case 'push':case 'repulsor':{const t=target(1),moved=force(s,a,t,1,false);assert(moved||handler==='repulsor','Push is blocked');if(handler==='repulsor'){damage(t,1);echo(s,a,ctx);}break;}
- case 'pulse':case 'ricochet':{const t=target(e.range),pos={...t.position},marked=!!t.mark,id=t.id;damage(t,e.damage);if(handler==='ricochet'||marked){const t2=nearest(s,a,pos,id,e.secondaryRange,handler==='pulse',handler==='pulse');if(t2)hit(s,a,t2,1,false,ctx);}echo(s,a,ctx);break;}
+ case 'pulse':case 'ricochet':{const t=target(e.range),pos={...t.position},marked=!!t.mark,id=t.id;damage(t,e.damage);if(handler==='ricochet'||marked){const t2=nearest(s,a,pos,id,e.secondaryRange+(marked?(e.markedRangeBonus||0):0),handler==='pulse',handler==='pulse');if(t2)hit(s,a,t2,1,false,ctx);}echo(s,a,ctx);break;}
  case 'primer':{const t=target(e.range);mark(s,t,team);damage(t,1);echo(s,a,ctx);break;}
  case 'consume_signal':{const t=target(e.range);assert(t.mark,'Target must be Marked');t.mark=null;damage(t,3);echo(s,a,ctx);break;}
  case 'scatterburst':{const pos=command.hex;assert(pos&&!blocked(s,pos)&&dist(a.position,pos)<=2&&los(s,a.position,pos),'Choose a visible hex within two');const center=at(s,pos),neighbors=alive(s).filter(t=>dist(t.position,pos)===1).sort((a,b)=>a.id.localeCompare(b.id,'en'));assert(center||neighbors.length,'No units in blast');if(center)damage(center,2);for(const t of neighbors)damage(t,1);echo(s,a,ctx);break;}
- case 'snatch':{const moved=command.path?.length;if(moved)move(s,a,command.path,1);let picked=false;if(!carries(s,a)&&s.core.mode==='ground'&&dist(a.position,s.core.position)===1&&!at(s,s.core.position)){s.core={mode:'carried',carrierId:a.id};picked=true;event(s,'pickup',{unitId:a.id});}assert(moved||picked,'Must move or pick up the core');break;}
+ case 'emp':{const pos=command.hex;assert(pos&&!blocked(s,pos)&&dist(a.position,pos)<=e.range&&los(s,a.position,pos),'Choose a visible hex within two');const ts=alive(s,other(team)).filter(t=>dist(t.position,pos)<=1);assert(ts.length,'No enemies in the field');for(const t of ts){t.shield=Math.max(0,t.shield-e.stripShield);mark(s,t,team);}break;}
+ case 'snatch':{const moved=command.path?.length,hadCore=carries(s,a);if(moved)move(s,a,command.path,1);let picked=false;if(!carries(s,a)&&s.core.mode==='ground'&&dist(a.position,s.core.position)===1&&!at(s,s.core.position)){s.core={mode:'carried',carrierId:a.id};s.coreTravelTurn=s.globalTurn;s.coreTravelUsed=C.rules.coreOrdinaryTravelHexesPerTurn||2;picked=true;event(s,'pickup',{unitId:a.id});}if(!hadCore&&carries(s,a)&&e.pickupShield)shield(s,a,e.pickupShield);assert(moved||picked,'Must move or pick up the core');break;}
  case 'lunge':if(command.path?.length)move(s,a,command.path,1);damage(target(1),3);echo(s,a,ctx);break;
- case 'backstep':damage(target(1),1);echo(s,a,ctx);if(command.path?.length)move(s,a,command.path,1);break;
+ case 'backstep':damage(target(1),1);echo(s,a,ctx);if(command.path?.length){move(s,a,command.path,1);if(e.retreatShield)shield(s,a,e.retreatShield);}break;
  default:throw new Error('Unimplemented card '+handler);
  }
- p.energy-=cost;p.hand.splice(p.hand.indexOf(command.cardId),1);p.discardPile.push(command.cardId);event(s,'play',{team,actorId:a.id,cardId:def.id,mode});}
+ p.energy-=cost;if(!basic){p.hand.splice(p.hand.indexOf(command.cardId),1);p.discardPile.push(command.cardId);}event(s,basic?'basic':'play',{team,actorId:a.id,cardId:basic?null:def.id,mode});}
  }
  s.nextCommandSequence++;if(record)s.history.push(structuredClone(command));return s;
 }
-export function paths(s,u,max,cross=false){const out=[];if(carries(s,u))max=1;function visit(pos,path,seen){if(path.length>=max)return;for(const d of dirs){const p=add(pos,d);if(blocked(s,p)||seen.has(key(p)))continue;const occ=at(s,p);if(occ&&(!cross||occ.team!==u.team))continue;const next=[...path,p];if(!occ)out.push(next);if(s.core.mode==='ground'&&eq(p,s.core.position))continue;visit(p,next,new Set([...seen,key(p)]));}}visit(u.position,[],new Set([key(u.position)]));return out;}
-export function legalActions(s,{cardId=null,mode=null,actorId=null,includeCycle=false}={}){if(s.phase!=='actions')return [];const p=s.players[s.activeTeam],out=[],seen=new Set();const tryAdd=a=>{try{apply(s,a,{record:false});const token=JSON.stringify(a);if(!seen.has(token)){seen.add(token);out.push(a);}}catch{}};
- for(const id of cardId?[cardId]:p.hand){const def=CA[s.cardInstances[id]?.definitionId];if(!def)continue;if(includeCycle&&p.cyclesUsed===0)tryAdd({type:'cycle',cardId:id});for(const m of mode?[mode]:['printed','step','jab','handoff']){const cost=m==='printed'?def.energy:1;if(cost>p.energy)continue;for(const a of alive(s,s.activeTeam)){if(actorId&&a.id!==actorId)continue;if(m==='printed'&&def.actor!=='anyFriendly'&&def.actor!==a.characterId)continue;const base={type:'play',cardId:id,mode:m,actorId:a.id},h=m==='printed'?def.effect.handler:m,e=def.effect;
+export function paths(s,u,max,cross=false){const out=[];if(carries(s,u)){if(!coreCanTravel(s))return out;max=1;}function visit(pos,path,seen){if(path.length>=max)return;for(const d of dirs){const p=add(pos,d);if(blocked(s,p)||seen.has(key(p)))continue;const occ=at(s,p);if(occ&&(!cross||occ.team!==u.team))continue;const next=[...path,p];if(!occ)out.push(next);if(s.core.mode==='ground'&&eq(p,s.core.position))continue;visit(p,next,new Set([...seen,key(p)]));}}visit(u.position,[],new Set([key(u.position)]));return out;}
+export function legalActions(s,{cardId=null,mode=null,actorId=null,includeCycle=false}={}){if(s.phase!=='actions')return [];const p=s.players[s.activeTeam],out=[],seen=new Set();const tryAdd=a=>{try{apply(s,a,{record:false});const token=JSON.stringify({...a,path:a.path?.length?[a.path.at(-1),a.path.length>=2?'long':'short']:a.path});if(!seen.has(token)){seen.add(token);out.push(a);}}catch{}};
+ const actors=alive(s,s.activeTeam).filter(a=>!actorId||a.id===actorId);
+ if(!cardId&&mode!=='printed'&&p.energy>=1)for(const action of mode?[mode]:['step','jab','handoff'])for(const a of actors){const base={type:'basic',action,actorId:a.id};if(action==='step'){if(a.basicMoveTurn!==s.globalTurn)for(const path of paths(s,a,1))tryAdd({...base,path});}else for(const t of alive(s).filter(t=>dist(a.position,t.position)===1))tryAdd({...base,targetId:t.id});}
+ if(mode&&mode!=='printed')return out;
+ for(const id of cardId?[cardId]:p.hand){const def=CA[s.cardInstances[id]?.definitionId];if(!def)continue;if(includeCycle&&p.cyclesUsed===0)tryAdd({type:'cycle',cardId:id});for(const a of actors){if(def.actor!=='anyFriendly'&&def.actor!==a.characterId||cardCost(s,def,a)>p.energy)continue;const base={type:'play',cardId:id,mode:'printed',actorId:a.id},h=def.effect.handler,e=def.effect;
  const candidates=alive(s).filter(t=>dist(a.position,t.position)<=(e.range||1));
- if(['move','step'].includes(h)){for(const path of paths(s,a,h==='step'?1:e.maxSteps,e.mayCrossAllies))tryAdd({...base,path});}
+ if(h==='move'){for(const path of paths(s,a,e.maxSteps,e.mayCrossAllies))tryAdd({...base,path});}
  else if(h==='shield_self')tryAdd(base);
  else if(h==='snatch'){for(const path of [[],...paths(s,a,1)])tryAdd({...base,path});}
- else if(h==='scatterburst'){for(const hex of cells())if(dist(a.position,hex)<=2)tryAdd({...base,hex});}
+ else if(['scatterburst','emp'].includes(h)){for(const hex of cells())if(dist(a.position,hex)<=e.range)tryAdd({...base,hex});}
  else if(h==='lunge'){for(const path of [[],...paths(s,a,1)])for(const t of alive(s,other(a.team)))tryAdd({...base,path,targetId:t.id});}
  else if(h==='backstep'){for(const t of alive(s,other(a.team)).filter(t=>dist(a.position,t.position)===1)){tryAdd({...base,targetId:t.id,path:[]});for(const d of dirs)tryAdd({...base,targetId:t.id,path:[add(a.position,d)]});}}
  else if(h==='siphon'){for(const t of candidates.filter(t=>t.team!==a.team))for(const r of alive(s,a.team))tryAdd({...base,targetId:t.id,recipientId:r.id});}
  else if(['mark_many','link_line'].includes(h)){const ts=candidates.filter(t=>h==='link_line'?t.team===a.team:t.team!==a.team);for(let i=0;i<ts.length;i++){tryAdd({...base,targetIds:[ts[i].id]});if(e.maxTargets>1)for(let j=i+1;j<ts.length;j++)tryAdd({...base,targetIds:[ts[i].id,ts[j].id]});}}
  else for(const t of candidates)tryAdd({...base,targetId:t.id});
- }}}
- return out;
+ }}return out;
 }
 export function invariants(s){const seen=new Set();for(const u of units(s)){assert(u.shield>=0&&u.shield<=3,'Shield invariant');assert(u.health>=0&&u.health<=CH[u.characterId].maxHealth,'Health invariant');if(u.position){assert(u.health>0&&!blocked(s,u.position)&&!seen.has(key(u.position)),'Position invariant');seen.add(key(u.position));}else assert(u.health===0&&u.respawnAtOwnerTurn!==null,'KO invariant');}if(s.core.mode==='carried')assert(s.units[s.core.carrierId]?.position,'Carrier invariant');if(s.core.mode==='ground')assert(!at(s,s.core.position),'Ground core invariant');if(s.extraction)assert(extractionValid(s),'Extraction invariant');for(const p of Object.values(s.players)){assert(p.energy>=0&&p.energy<=3);assert(new Set([...p.hand,...p.drawPile,...p.discardPile]).size===p.hand.length+p.drawPile.length+p.discardPile.length,'Card zones invariant');}return true;}
-export function shortestDistance(s,start,goals,{ignoreUnits=true}={}){const queue=[[start,0]],seen=new Set([key(start)]);while(queue.length){const [p,d]=queue.shift();if(goals.some(g=>eq(p,g)))return d;for(const dir of dirs){const v=add(p,dir);if(!blocked(s,v)&&!seen.has(key(v))&&(ignoreUnits||!at(s,v))){seen.add(key(v));queue.push([v,d+1]);}}}return 20;}
+export function shortestDistance(s,start,goals,{ignoreUnits=true}={}){const cache=ignoreUnits?`${CONTENT_HASH}:${s.mapId}:${key(start)}:${goals.map(key).sort().join(';')}`:null;if(cache&&distanceCache.has(cache))return distanceCache.get(cache);const queue=[[start,0]],seen=new Set([key(start)]);while(queue.length){const [p,d]=queue.shift();if(goals.some(g=>eq(p,g))){if(cache)distanceCache.set(cache,d);return d;}for(const dir of dirs){const v=add(p,dir);if(!blocked(s,v)&&!seen.has(key(v))&&(ignoreUnits||!at(s,v))){seen.add(key(v));queue.push([v,d+1]);}}}if(cache)distanceCache.set(cache,20);return 20;}
