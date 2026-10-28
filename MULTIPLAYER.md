@@ -54,6 +54,6 @@ npm start
 node tests/online-browser.cjs
 ```
 
-Optional browser tests use the existing Playwright helper (see README-CLAUDE). `tests/online.test.mjs` covers 17 server interactions, including concurrent writes, retries, private information, illegal moves, both objectives, concession and expiry. The two-browser desktop/phone test covers invite, deck selection, actual move sync, own North controls, private hands, end turn, refresh/reconnect, offline pending retries and concession. Original 153 rules cases remain unchanged. The standalone bot/hand-refill test still passes after rebuilding.
+Optional browser tests use the existing Playwright helper (see README-CLAUDE). `tests/online.test.mjs` covers 18 server interactions, including concurrent writes, retries, private information, illegal moves, both objectives, concession and expiry. The two-browser desktop/phone test covers invite, deck selection, actual move sync, own North controls, private hands, end turn, refresh/reconnect, offline pending retries and concession. Original 153 rules cases remain unchanged. The standalone bot/hand-refill test still passes after rebuilding.
 
 Production verification must check the deployed health endpoint and create/join a test room using separate browsers. A successful Git push alone does not prove the Netlify function was deployed.

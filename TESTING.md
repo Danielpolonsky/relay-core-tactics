@@ -2,7 +2,7 @@
 
 ## v0.9 private friend rooms (October 28, 2026)
 
-All 170 rules/server cases pass: the previous 153 plus 17 online interactions. tests/online-browser.cjs passes with two independent browser contexts, one at 1365px and one at 390px: invite/create/join, private deck selection and hands, real board move/double-click sync, North-side controls, turn handoff, page refresh and reconnect, a pending offline move retry, and concession observed by both players. No browser errors. Local development uses the same Request/Response handler as the production Netlify function, with a different storage adapter. Production Netlify verification is separate from these local results. The regenerated offline game still passes its bot reply/refill/no-network check.
+All 171 rules/server cases pass: the previous 153 plus 18 online interactions. tests/online-browser.cjs passes with two independent browser contexts, one at 1365px and one at 390px: invite/create/join, private deck selection and hands, real board move/double-click sync, North-side controls, turn handoff, page refresh and reconnect, a pending offline move retry, and concession observed by both players. No browser errors. Local development uses the same Request/Response handler as the production Netlify function, with a different storage adapter. Production Netlify verification is separate from these local results. The regenerated offline game still passes its bot reply/refill/no-network check.
 
 ## Input shortcuts (October 28, 2026)
 

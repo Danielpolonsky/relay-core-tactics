@@ -63,7 +63,9 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}
     requireThat(typeof body.requestId==='string'&&/^[\w-]{16,80}$/.test(body.requestId),400,'Invalid move request.');
     if(room.receipts.includes(seat+':'+body.requestId))return response(playerView(room,seat));
    }
-   if(op!=='join')requireThat(Number.isInteger(body.revision)&&body.revision===room.revision,409,'The room changed. Syncing the latest position.');
+   // Conceding your own seat does not depend on a board position or whose turn it is.
+   const conceding=op==='command'&&body.command?.type==='concede';
+   if(op!=='join')requireThat(Number.isInteger(body.revision)&&(body.revision===room.revision||conceding),409,'The room changed. Syncing the latest position.');
    if(op==='deck'){
     requireThat(room.phase==='lobby',409,'The match already started.');room.players[seat].deck=deckFor(body.deck,room.objective);room.players[seat].name=cleanName(body.name||room.players[seat].name);
    }else if(op==='start'){
