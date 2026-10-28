@@ -1,4 +1,13 @@
-# v0.7 infrastructure validation
+# Testing
+
+## Input shortcuts (October 28, 2026)
+
+tests/input-shortcuts-browser.cjs passes at 1365px and 390px: single-click preview, exactly one double-click commit, invalid-target protection, undo, keyboard/button confirmation, one-time movement-card spending, mouse hold inspection preserving a pending preview, drag cancellation, real touch hold without a move, and touch cancellation. No browser errors. Rules and save compatibility are unchanged.
+
+## v0.8 UI redesign (October 28, 2026)
+
+Rules unchanged. npm test: 153/153 pass. Browser (Chromium, 1365px and 390px): infrastructure-browser, assault-browser, board-input, pacing-browser all pass against the new UI. offline-browser passes on the rebuilt release/RELAY.html (bot turn, refill, bundled fonts, no network). factions-browser and balance-browser were already failing on v0.7 (historical content expectations) and were not changed.
+
 
 - All 153 rules tests pass: 128 prior cases adapted to fixed 14-card decks and the new roster, plus 25 infrastructure cases. Every one of the 111 cards has reachable legal plays in both modes. New checks cover owner locks, attached cards, construction timing, power graph disruption, paid once-per-turn fire, repair limits, faction caps, placement, paired travel and restrictions, range/sight, Surround, effective evolution/reset, combat passives, building turn effects, decoys, husk expiry, cached path updates and the general’s one-hex limit beside caches.
 - Desktop and phone browser checks (1365px and 390px) pass for the 15-unit workshop, dynamic 14-card totals, overfilled-deck correction, named deck reload, owner-only personal cards, actual construction/payment/undo/resume/activation, powered fire, dismantle/undo, ranged basics, tunnels, evolution and responsive layout. No page errors. Assault controls/results, knockout input, five-card hands, 2→6 energy and three-turn KO cooldown regressions pass.

@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.7.0. **Handoff date:** October 28, 2026.
+**Code version:** 0.8.0 (v0.7 rules + v0.8 visual/clarity redesign). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -30,7 +30,25 @@ The owner rejected generic games, exact copies of Stormbound, concepts that were
 - Aliens spread infection, decide when to consume it, and evolve.
 - Squirrels prepare efficient movement routes and coordinated ambushes.
 
-Use original art, mechanics and names. Keep stats fixed and content unlocked. Basic graphics are acceptable if consistent and smooth. A larger UI/visual redesign is intended later; the current update added necessary controls and explanations while preserving the existing design.
+Use original art, mechanics and names. Keep stats fixed and content unlocked.
+
+### v0.8 visual and clarity redesign (UI only — no rule or content changes)
+
+The owner found the old beige UI generic and the many mechanics hard to follow. v0.8 restyles everything to match the ink-outlined sticker character art and adds explanation layers. CONTENT_HASH and save keys are unchanged, so v0.7 matches and decks still load.
+
+- **Tabletop look:** dark table backdrop, cream card-stock panels with ink outlines and hard offset shadows (style.css tokens on :root). Board (v0.8 clean pass): rounded flat hex tiles with a soft slate plinth, gentle three-tone pattern, dashed team-tinted home zones, simple crates, no deco. Units are drawn to fit inside their own hex (no overlap): a single HP pill under the feet (team colour, gold outline for generals, blue ◆ shield segment, two dots for basic Move/Jab still ready on your turn), small status badges in the hex's upper corners (Spores/Root left, Power/Mark/Momentum right), name pill only on hover/selection. Selection, targets and Surround are rounded-hex outlines on the tile. Robot Circuits are thick ink-outlined links (bright yellow with a flowing highlight when powered, grey when not). Helpers: rhex(), hpPill(), badge() in app.js.
+- **Turn flow:** the command dock shows energy, End turn, a 3-step guide (pick unit/card → tap glowing hex → confirm), a plain-language instruction (red when blocked), the result preview and Confirm (which names the order) near the top, then a unit plate (portrait, stats, status tags, Info) and the card/basic text.
+- **Readiness pips** under your units show whether basic Move (teal) and Jab (coral) are still available; fully spent units desaturate. The roster shows the same as Move/Jab tags.
+- **Keywords:** card, passive and building text is auto-linked (linkify + GLOSSARY in app.js); tapping a dotted word or a status tag opens a definition popover (#kw-pop).
+- **◎ Enemy reach** toggle shades hexes rival units could hit next turn with basic Move + Jab (approximation, ignores line of sight).
+- **Beginner tips:** five contextual coach tips during the first turns (settings.coach in relay.settings.v1; reset from How to play).
+- **How to play** is tabbed: rules, board legend, factions, full keyword glossary. Tapping a faction meter explains that faction with its keywords.
+- Cards show a cost gem, owner portrait/building art and a faction colour band.
+- Phone layout (≤700px) is one non-scrolling screen with no big panel: compact top bar, general HUD + one-line faction chips, the board edge-to-edge (tight phone viewBox), Enemy reach / Undo floating in the board's top corners and energy / End turn floating in its bottom corners. Below the board: one line of guidance (or the result chips), one row of action pills (Move / Jab / General, or ✕ + Confirm once a target is picked), then the whole hand (always fits, no sideways scroll). Choosing an order swaps the hand for a compact order card (actor portrait · name · cost · ⓘ, two-line effect with 'more', who-acts portrait chips). The Enlarge board button was removed (and its check dropped from tests/assault-browser.cjs). .bottom-dock and .action-row are display:contents on desktop; desktop reading order is kept with CSS order.
+
+Existing ids/data-attributes used by browser tests were preserved. Fonts are still the bundled DM Sans / Space Grotesk (new font downloads were blocked in the build environment).
+
+Input shortcuts: single-click a destination tile to preview, then double-click that tile to commit the selected action once. Confirm remains available, including for keyboard users and unit targets. Invalid tiles cannot commit an older preview. Hold any board unit for 500ms to open its existing inspector; pointer movement over 10px, pointer cancellation, scrolling or focus loss cancel the pending hold. A completed hold consumes its follow-up click without changing the selected action or game state. tests/input-shortcuts-browser.cjs checks desktop/phone, mouse and real touch, movement cards, undo, invalid targets and keyboard/button confirmation. The offline release uses the same controls; no rules or save keys changed.
 
 The owner prefers autonomous progress on authorized work and dislikes repeated routine confirmation questions. Make reasonable reversible decisions, complete/test work, and clearly explain genuine blockers.
 
@@ -296,7 +314,7 @@ Never persist credentials in this README, shell history, Git remotes or archives
 
 - Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
-- Full mobile/UI redesign, stronger onboarding, threat overlays, animation polish and accessibility refinement remain future work.
+- Animation polish (attack/move effects), a real interactive tutorial for v0.7 infrastructure rules and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
 - No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
