@@ -1,3 +1,14 @@
+# v0.7 infrastructure validation
+
+- All 153 rules tests pass: 128 prior cases adapted to fixed 14-card decks and the new roster, plus 25 infrastructure cases. Every one of the 111 cards has reachable legal plays in both modes. New checks cover owner locks, attached cards, construction timing, power graph disruption, paid once-per-turn fire, repair limits, faction caps, placement, paired travel and restrictions, range/sight, Surround, effective evolution/reset, combat passives, building turn effects, decoys, husk expiry, cached path updates and the general’s one-hex limit beside caches.
+- Desktop and phone browser checks (1365px and 390px) pass for the 15-unit workshop, dynamic 14-card totals, overfilled-deck correction, named deck reload, owner-only personal cards, actual construction/payment/undo/resume/activation, powered fire, dismantle/undo, ranged basics, tunnels, evolution and responsive layout. No page errors. Assault controls/results, knockout input, five-card hands, 2→6 energy and three-turn KO cooldown regressions pass.
+- Older 12-card saved crews are completed to 14 on load; an invalid sibling does not discard valid saved crews. Old match storage remains untouched.
+- Six complete mirrored Standard bot matches use all three new starter teams on three arenas. All 513 commands pass invariants and exact replay. All end with a defeated general (9–36 completed player turns). Robots win 2, aliens 2, squirrels 2; the opening player wins 2 of six. This small selected sample does not establish faction parity or initiative balance. The matches exercise 29 constructions, 4 paid firing actions, 4 evolutions, 2 Surround bonuses and 21 ranged basics. No tunnel travel occurred in this bot sample; dedicated rules and browser scenarios verify travel. Mean decision times are 399–996ms, peak 4179ms on this machine with concurrent simulations. Fingerprinted results: infrastructure-selfplay-results.json.
+- Standalone verified offline with a real bot reply, five-card refill, bundled fonts/art, zero HTTP requests and no page errors.
+- Browser scripts use tests/browser-runtime.cjs for local Playwright discovery, Windows Edge defaults or bundled Chromium on other platforms. Captures go to artifacts/ inside this project. Set RELAY_TEST_BROWSER=chromium to use bundled Chromium explicitly.
+
+Current match key: relay.match.v7. Named decks: relay.decks.v3. Previous match keys remain separately stored. Older sections below are historical and their counts/rules refer to those versions.
+
 # v0.6 balance validation
 
 - All 128 rules tests pass (116 prior checks plus 12 dedicated balance cases). Current card fixtures cover all 100 spells in both modes. New cases cover movement ranges and costs, carrier limits, blink/retreat, one bonus Move/Jab per unit across reset sources, no banked reset, Symbiosis allowance/range, distinct Forage gatherers, capped healing/Nova, cleansing and stash preservation.

@@ -1,0 +1,264 @@
+{
+  "designVersion": "0.7",
+  "contentHash": "572d2272",
+  "engineHash": "c15b8e46375378c10031591375ecbf84a5fc39e41c3a1c166cabb0f0c154ee7a",
+  "botHash": "9efa82a4744a59ab430de4cf954762777e28b257b88e981f8c6adba50116b351",
+  "summary": {
+    "matches": 6,
+    "generalDefeats": 6,
+    "turnCaps": 0,
+    "firstPlayerWins": 2,
+    "draws": 0,
+    "commands": 513,
+    "factionWins": {
+      "robots": 2,
+      "aliens": 2,
+      "squirrels": 2
+    }
+  },
+  "results": [
+    {
+      "id": 0,
+      "pair": [
+        11,
+        12
+      ],
+      "firstTeam": "S",
+      "mapId": "atrium",
+      "seed": 30717,
+      "difficulty": "standard",
+      "decks": [
+        "Circuit · Forward Foundry",
+        "Bloom · Evolving Colony"
+      ],
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        12,
+        0
+      ],
+      "turns": 12,
+      "commands": 61,
+      "spellsPlayed": 13,
+      "mechanics": {
+        "builds": 5,
+        "fires": 0,
+        "travels": 0,
+        "evolutions": 0,
+        "surroundHits": 0,
+        "rangedBasics": 2
+      },
+      "buildings": [
+        "living_husk",
+        "arc_turret",
+        "relay_pylon",
+        "mycel_root",
+        "spore_organ"
+      ],
+      "meanBotMs": 399,
+      "maxBotMs": 2307
+    },
+    {
+      "id": 1,
+      "pair": [
+        11,
+        12
+      ],
+      "firstTeam": "N",
+      "mapId": "atrium",
+      "seed": 30717,
+      "difficulty": "standard",
+      "decks": [
+        "Circuit · Forward Foundry",
+        "Bloom · Evolving Colony"
+      ],
+      "winner": "N",
+      "winningFaction": "aliens",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        5
+      ],
+      "turns": 36,
+      "commands": 204,
+      "spellsPlayed": 21,
+      "mechanics": {
+        "builds": 12,
+        "fires": 3,
+        "travels": 0,
+        "evolutions": 4,
+        "surroundHits": 0,
+        "rangedBasics": 10
+      },
+      "buildings": [
+        "arc_turret",
+        "living_husk",
+        "relay_pylon",
+        "spore_organ",
+        "mycel_root",
+        "charge_generator",
+        "siege_cannon"
+      ],
+      "meanBotMs": 572,
+      "maxBotMs": 2945
+    },
+    {
+      "id": 2,
+      "pair": [
+        12,
+        13
+      ],
+      "firstTeam": "S",
+      "mapId": "depot",
+      "seed": 30914,
+      "difficulty": "standard",
+      "decks": [
+        "Bloom · Evolving Colony",
+        "Bramblefolk · Hidden Paths"
+      ],
+      "winner": "N",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        2
+      ],
+      "turns": 9,
+      "commands": 44,
+      "spellsPlayed": 6,
+      "mechanics": {
+        "builds": 1,
+        "fires": 0,
+        "travels": 0,
+        "evolutions": 0,
+        "surroundHits": 0,
+        "rangedBasics": 3
+      },
+      "buildings": [
+        "acorn_cache"
+      ],
+      "meanBotMs": 837,
+      "maxBotMs": 3339
+    },
+    {
+      "id": 3,
+      "pair": [
+        12,
+        13
+      ],
+      "firstTeam": "N",
+      "mapId": "depot",
+      "seed": 30914,
+      "difficulty": "standard",
+      "decks": [
+        "Bloom · Evolving Colony",
+        "Bramblefolk · Hidden Paths"
+      ],
+      "winner": "S",
+      "winningFaction": "aliens",
+      "reason": "generalDefeated",
+      "health": [
+        2,
+        0
+      ],
+      "turns": 9,
+      "commands": 40,
+      "spellsPlayed": 5,
+      "mechanics": {
+        "builds": 0,
+        "fires": 0,
+        "travels": 0,
+        "evolutions": 0,
+        "surroundHits": 1,
+        "rangedBasics": 0
+      },
+      "buildings": [],
+      "meanBotMs": 996,
+      "maxBotMs": 4179
+    },
+    {
+      "id": 4,
+      "pair": [
+        13,
+        11
+      ],
+      "firstTeam": "S",
+      "mapId": "crosscut",
+      "seed": 31111,
+      "difficulty": "standard",
+      "decks": [
+        "Bramblefolk · Hidden Paths",
+        "Circuit · Forward Foundry"
+      ],
+      "winner": "N",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        1
+      ],
+      "turns": 11,
+      "commands": 51,
+      "spellsPlayed": 11,
+      "mechanics": {
+        "builds": 5,
+        "fires": 1,
+        "travels": 0,
+        "evolutions": 0,
+        "surroundHits": 0,
+        "rangedBasics": 0
+      },
+      "buildings": [
+        "relay_pylon",
+        "arc_turret",
+        "tunnel_entrance",
+        "acorn_cache"
+      ],
+      "meanBotMs": 765,
+      "maxBotMs": 3073
+    },
+    {
+      "id": 5,
+      "pair": [
+        13,
+        11
+      ],
+      "firstTeam": "N",
+      "mapId": "crosscut",
+      "seed": 31111,
+      "difficulty": "standard",
+      "decks": [
+        "Bramblefolk · Hidden Paths",
+        "Circuit · Forward Foundry"
+      ],
+      "winner": "S",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        9,
+        0
+      ],
+      "turns": 21,
+      "commands": 113,
+      "spellsPlayed": 18,
+      "mechanics": {
+        "builds": 6,
+        "fires": 0,
+        "travels": 0,
+        "evolutions": 0,
+        "surroundHits": 1,
+        "rangedBasics": 6
+      },
+      "buildings": [
+        "relay_pylon",
+        "tunnel_entrance",
+        "charge_generator",
+        "arc_turret",
+        "acorn_cache"
+      ],
+      "meanBotMs": 642,
+      "maxBotMs": 2307
+    }
+  ]
+}

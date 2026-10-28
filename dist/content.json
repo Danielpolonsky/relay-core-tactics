@@ -1,14 +1,14 @@
 {
   "title": "RELAY",
-  "designVersion": "0.6",
+  "designVersion": "0.7",
   "contentSchemaVersion": 1,
-  "status": "Faction expansion; all content unlocked; balance in playtesting",
+  "status": "Infrastructure, specialists and evolving factions; playtesting",
   "rules": {
     "boardRadius": 3,
     "squadSize": 3,
-    "deckSize": 12,
-    "signatureCardsPerCharacter": 2,
-    "commonSlots": 6,
+    "deckSize": 14,
+    "signatureCardsPerCharacter": "0–2",
+    "commonSlots": "14 minus personal spells",
     "commonCopyCap": 2,
     "startingHand": 5,
     "refillHandAt": "endOfTurn",
@@ -64,7 +64,12 @@
     "maxBonusBasicJabsPerUnitPerTurn": 1,
     "symbiosisHealsPerTurn": 2,
     "symbiosisHealRange": 3,
-    "forageUnitsPerTurn": 2
+    "forageUnitsPerTurn": 2,
+    "buildingLimits": {
+      "robots": 4,
+      "aliens": 2,
+      "squirrels": 2
+    }
   },
   "families": [
     {
@@ -115,7 +120,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Link",
+        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
+        "type": "family"
+      }
     },
     {
       "id": "coil",
@@ -129,7 +140,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Link",
+        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
+        "type": "family"
+      }
     },
     {
       "id": "loom",
@@ -143,7 +160,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Link",
+        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
+        "type": "family"
+      }
     },
     {
       "id": "spark",
@@ -157,7 +180,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pulse",
+        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "type": "family"
+      }
     },
     {
       "id": "fuse",
@@ -171,7 +200,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pulse",
+        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "type": "family"
+      }
     },
     {
       "id": "glint",
@@ -185,7 +220,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pulse",
+        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "type": "family"
+      }
     },
     {
       "id": "zip",
@@ -199,7 +240,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 3,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Drive",
+        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
+        "type": "family"
+      }
     },
     {
       "id": "hook",
@@ -213,7 +260,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Drive",
+        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
+        "type": "family"
+      }
     },
     {
       "id": "rook",
@@ -227,7 +280,13 @@
       ],
       "faction": "robots",
       "moveSpeed": 1,
-      "basicAttack": 3
+      "basicAttack": 3,
+      "jabRange": 1,
+      "passive": {
+        "name": "Drive",
+        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
+        "type": "family"
+      }
     },
     {
       "id": "volt",
@@ -241,7 +300,13 @@
         "sig_volt_arc"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pulse",
+        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "type": "family"
+      }
     },
     {
       "id": "relay",
@@ -255,7 +320,13 @@
         "sig_relay_gate"
       ],
       "moveSpeed": 3,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Link",
+        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
+        "type": "family"
+      }
     },
     {
       "id": "bastion",
@@ -269,7 +340,13 @@
         "sig_bastion_siege"
       ],
       "moveSpeed": 1,
-      "basicAttack": 3
+      "basicAttack": 3,
+      "jabRange": 1,
+      "passive": {
+        "name": "Link",
+        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
+        "type": "family"
+      }
     },
     {
       "id": "vesper",
@@ -283,7 +360,19 @@
         "sig_vesper_bloom"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Winged Vector",
+        "type": "spore",
+        "amount": 1,
+        "text": "Primary hits add 1 Spore after damage."
+      }
     },
     {
       "id": "mycel",
@@ -297,7 +386,19 @@
         "sig_mycel_grow"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Colony Heart",
+        "type": "regeneration",
+        "amount": 1,
+        "text": "Heal 1 at the start of your turn."
+      }
     },
     {
       "id": "leech",
@@ -311,7 +412,19 @@
         "sig_leech_harvest"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Sated Leech",
+        "type": "lifesteal",
+        "amount": 1,
+        "text": "Your first primary hit each turn heals yourself for 1."
+      }
     },
     {
       "id": "oracle",
@@ -325,7 +438,19 @@
         "sig_oracle_doom"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Far Seer",
+        "type": "range",
+        "amount": 1,
+        "text": "Basic attack range increases by 1, up to 3."
+      }
     },
     {
       "id": "wisp",
@@ -339,7 +464,19 @@
         "sig_wisp_veil"
       ],
       "moveSpeed": 3,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Rift Phantom",
+        "type": "range",
+        "amount": 1,
+        "text": "Basic attack range increases by 1, up to 3."
+      }
     },
     {
       "id": "brood",
@@ -353,7 +490,19 @@
         "sig_brood_chorus"
       ],
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Hive Guard",
+        "type": "armor",
+        "amount": 1,
+        "text": "Reduce the first enemy hit each global turn by 1."
+      }
     },
     {
       "id": "thorn",
@@ -367,7 +516,19 @@
         "sig_thorn_barb"
       ],
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Barbed Crown",
+        "type": "attack",
+        "amount": 1,
+        "text": "Basic attack damage increases by 1, up to 3."
+      }
     },
     {
       "id": "maw",
@@ -381,7 +542,19 @@
         "sig_maw_tug"
       ],
       "moveSpeed": 1,
-      "basicAttack": 3
+      "basicAttack": 3,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Apex Maw",
+        "type": "lifesteal",
+        "amount": 2,
+        "text": "Your first primary hit each turn heals yourself for 2."
+      }
     },
     {
       "id": "prism",
@@ -395,7 +568,19 @@
         "sig_prism_shell"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Crystal Core",
+        "type": "shield",
+        "amount": 1,
+        "text": "Gain 1 shield at the start of your turn."
+      }
     },
     {
       "id": "molt",
@@ -409,7 +594,19 @@
         "sig_molt_adapt"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Renewed Molt",
+        "type": "regeneration",
+        "amount": 2,
+        "text": "Heal 2 at the start of your turn."
+      }
     },
     {
       "id": "nexus",
@@ -423,7 +620,19 @@
         "sig_nexus_awakening"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Awakened Nexus",
+        "type": "speed",
+        "amount": 1,
+        "text": "Move increases by 1, up to 3."
+      }
     },
     {
       "id": "eclipse",
@@ -437,7 +646,19 @@
         "sig_eclipse_dark"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Symbiosis",
+        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
+        "type": "family"
+      },
+      "evolution": {
+        "name": "Black Sun",
+        "type": "range",
+        "amount": 1,
+        "text": "Basic attack range increases by 1, up to 3."
+      }
     },
     {
       "id": "pip",
@@ -451,7 +672,13 @@
         "sig_pip_pocket"
       ],
       "moveSpeed": 3,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "hazel",
@@ -465,7 +692,13 @@
         "sig_hazel_feast"
       ],
       "moveSpeed": 1,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "bramble",
@@ -479,7 +712,13 @@
         "sig_bramble_stampede"
       ],
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "flint",
@@ -493,7 +732,13 @@
         "sig_flint_bomb"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "tuck",
@@ -507,7 +752,13 @@
         "sig_tuck_ransom"
       ],
       "moveSpeed": 2,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "willow",
@@ -521,7 +772,13 @@
         "sig_willow_rally"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "scout",
@@ -535,7 +792,13 @@
         "sig_scout_ambush"
       ],
       "moveSpeed": 3,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "burrow",
@@ -549,7 +812,13 @@
         "sig_burrow_trap"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "oak",
@@ -563,7 +832,13 @@
         "sig_oak_ram"
       ],
       "moveSpeed": 1,
-      "basicAttack": 3
+      "basicAttack": 3,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "nib",
@@ -577,7 +852,13 @@
         "sig_nib_volley"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "maple",
@@ -591,7 +872,13 @@
         "sig_maple_pantry"
       ],
       "moveSpeed": 2,
-      "basicAttack": 1
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
     },
     {
       "id": "kingnut",
@@ -605,7 +892,190 @@
         "sig_kingnut_crown"
       ],
       "moveSpeed": 1,
-      "basicAttack": 2
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "name": "Pack tactics",
+        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
+        "type": "family"
+      }
+    },
+    {
+      "id": "ram",
+      "name": "Ram",
+      "faction": "robots",
+      "family": "drive",
+      "maxHealth": 7,
+      "moveSpeed": 1,
+      "basicAttack": 3,
+      "jabRange": 1,
+      "role": "melee demolition; no personal spells",
+      "passive": {
+        "name": "Demolition chassis",
+        "text": "Basic attacks deal +1 damage to buildings.",
+        "type": "demolition"
+      },
+      "signatureCardIds": []
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel",
+      "faction": "robots",
+      "family": "link",
+      "maxHealth": 4,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 2,
+      "role": "ranged defender; no personal spells",
+      "passive": {
+        "name": "Powered armor",
+        "text": "Start your turn with 1 shield if connected to a powered Circuit.",
+        "type": "poweredArmor"
+      },
+      "signatureCardIds": []
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "faction": "robots",
+      "family": "link",
+      "maxHealth": 4,
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "role": "engineer; exclusive siege cannon",
+      "passive": {
+        "name": "Prefabrication",
+        "text": "Your building cards cost 1 less energy, minimum 1.",
+        "type": "builderDiscount"
+      },
+      "signatureCardIds": [
+        "sig_architect_siege"
+      ]
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 5,
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "infection fighter; no personal spells",
+      "passive": {
+        "name": "Infectious claws",
+        "text": "Your first basic attack each turn adds 1 Spore after damage.",
+        "type": "infectious"
+      },
+      "signatureCardIds": [],
+      "evolution": {
+        "name": "Night Hunter",
+        "type": "speed",
+        "amount": 1,
+        "text": "Move increases by 1, up to 3."
+      }
+    },
+    {
+      "id": "carapace",
+      "name": "Carapace",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 8,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "armored melee; no personal spells",
+      "passive": {
+        "name": "Chitin plates",
+        "text": "Reduce the first enemy hit each global turn by 1 damage.",
+        "type": "armor"
+      },
+      "signatureCardIds": [],
+      "evolution": {
+        "name": "Iron Chitin",
+        "type": "attack",
+        "amount": 1,
+        "text": "Basic attack damage increases by 1, up to 3."
+      }
+    },
+    {
+      "id": "grafter",
+      "name": "Grafter",
+      "faction": "aliens",
+      "family": "bloom",
+      "maxHealth": 4,
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "living construction specialist",
+      "passive": {
+        "name": "Colony shelter",
+        "text": "Start your turn with 1 shield when adjacent to an active friendly living building.",
+        "type": "colonyArmor"
+      },
+      "signatureCardIds": [
+        "sig_grafter_husk"
+      ],
+      "evolution": {
+        "name": "Colony Keeper",
+        "type": "shield",
+        "amount": 2,
+        "text": "Gain 2 shield at the start of your turn."
+      }
+    },
+    {
+      "id": "scrapper",
+      "name": "Scrapper",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 5,
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "flanking melee; no personal spells",
+      "passive": {
+        "name": "Pickpocket",
+        "text": "Your first basic attack on a Surrounded enemy each turn gathers 1 Acorn.",
+        "type": "pickpocket"
+      },
+      "signatureCardIds": []
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 3,
+      "moveSpeed": 3,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "mobile ranged fighter; no personal spells",
+      "passive": {
+        "name": "Running shot",
+        "text": "After a basic Move of 2 or more hexes, 1 damage from your next basic attack this turn bypasses shields.",
+        "type": "runningShot"
+      },
+      "signatureCardIds": []
+    },
+    {
+      "id": "waykeeper",
+      "name": "Waykeeper",
+      "faction": "squirrels",
+      "family": "bramble",
+      "maxHealth": 4,
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "role": "ambush builder and tunnel escort",
+      "passive": {
+        "name": "Safe passage",
+        "text": "Gain 1 shield after using a tunnel.",
+        "type": "safePassage"
+      },
+      "signatureCardIds": [
+        "sig_waykeeper_decoy"
+      ]
     }
   ],
   "cards": [
@@ -3013,6 +3483,182 @@
         "faction": "squirrels",
         "spend": 2
       }
+    },
+    {
+      "id": "build_relay_pylon",
+      "name": "Relay Pylon",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "robots",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
+      "shortText": "4 HP · Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "relay_pylon"
+      }
+    },
+    {
+      "id": "build_charge_generator",
+      "name": "Charge Generator",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "robots",
+      "energy": 3,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
+      "shortText": "5 HP · Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "charge_generator"
+      }
+    },
+    {
+      "id": "build_arc_turret",
+      "name": "Arc Turret",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "robots",
+      "energy": 3,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
+      "shortText": "5 HP · While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "arc_turret"
+      }
+    },
+    {
+      "id": "build_phase_gate",
+      "name": "Phase Gate",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "robots",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
+      "shortText": "4 HP · Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "phase_gate"
+      }
+    },
+    {
+      "id": "sig_architect_siege",
+      "name": "Siege Cannon",
+      "kind": "signature",
+      "actor": "architect",
+      "faction": "robots",
+      "energy": 4,
+      "maxCopies": 1,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
+      "shortText": "6 HP · Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "siege_cannon"
+      }
+    },
+    {
+      "id": "build_spore_organ",
+      "name": "Spore Organ",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "aliens",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
+      "shortText": "4 HP · Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "spore_organ"
+      }
+    },
+    {
+      "id": "build_mycel_root",
+      "name": "Mycel Root",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "aliens",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Start your turn by healing the most wounded allied crew unit within 2 for 2.",
+      "shortText": "4 HP · Start your turn by healing the most wounded allied crew unit within 2 for 2.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "mycel_root"
+      }
+    },
+    {
+      "id": "sig_grafter_husk",
+      "name": "Living Husk",
+      "kind": "signature",
+      "actor": "grafter",
+      "faction": "aliens",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Grafter only. A living obstacle. Withers after two active turns.",
+      "shortText": "5 HP · Grafter only. A living obstacle. Withers after two active turns.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "living_husk"
+      }
+    },
+    {
+      "id": "build_tunnel_entrance",
+      "name": "Tunnel Entrance",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "squirrels",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
+      "shortText": "2 HP · Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "tunnel_entrance"
+      }
+    },
+    {
+      "id": "build_acorn_cache",
+      "name": "Acorn Cache",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "squirrels",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
+      "shortText": "2 HP · Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "acorn_cache"
+      }
+    },
+    {
+      "id": "sig_waykeeper_decoy",
+      "name": "Decoy Drey",
+      "kind": "signature",
+      "actor": "waykeeper",
+      "faction": "squirrels",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Build within 2 on a visible free hex. Activates next own turn. Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
+      "shortText": "2 HP · Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
+      "effect": {
+        "handler": "build",
+        "range": 2,
+        "buildingId": "decoy_drey"
+      }
     }
   ],
   "board": {
@@ -3173,7 +3819,9 @@
         "cmd_strike",
         "cmd_swap",
         "cmd_guard",
-        "cmd_shove"
+        "cmd_shove",
+        "cmd_guard",
+        "cmd_bolt"
       ],
       "faction": "robots"
     },
@@ -3191,7 +3839,9 @@
         "cmd_strike",
         "cmd_mark",
         "cmd_guard",
-        "cmd_cleanse"
+        "cmd_cleanse",
+        "cmd_guard",
+        "cmd_bolt"
       ],
       "faction": "robots"
     },
@@ -3209,7 +3859,9 @@
         "cmd_strike",
         "cmd_shove",
         "cmd_swap",
-        "cmd_bolt"
+        "cmd_bolt",
+        "cmd_guard",
+        "cmd_guard"
       ],
       "faction": "robots"
     },
@@ -3227,7 +3879,9 @@
         "cmd_strike",
         "cmd_strike",
         "cmd_mark",
-        "cmd_cleanse"
+        "cmd_cleanse",
+        "cmd_guard",
+        "cmd_guard"
       ],
       "faction": "robots"
     },
@@ -3246,7 +3900,9 @@
         "fac_overcharge",
         "fac_discharge",
         "fac_grid",
-        "fac_reboot"
+        "fac_reboot",
+        "cmd_dash",
+        "cmd_guard"
       ]
     },
     {
@@ -3264,7 +3920,9 @@
         "fac_seed",
         "fac_bloom",
         "fac_rupture",
-        "fac_exchange"
+        "fac_exchange",
+        "cmd_guard",
+        "cmd_guard"
       ]
     },
     {
@@ -3282,7 +3940,9 @@
         "fac_seed",
         "fac_seed",
         "fac_rupture",
-        "fac_miasma"
+        "fac_miasma",
+        "cmd_dash",
+        "cmd_guard"
       ]
     },
     {
@@ -3300,7 +3960,9 @@
         "fac_seed",
         "fac_bloom",
         "fac_tendrils",
-        "fac_exchange"
+        "fac_exchange",
+        "cmd_dash",
+        "cmd_guard"
       ]
     },
     {
@@ -3318,7 +3980,9 @@
         "fac_forage",
         "fac_barrage",
         "fac_picnic",
-        "fac_pincer"
+        "fac_pincer",
+        "cmd_dash",
+        "cmd_guard"
       ]
     },
     {
@@ -3336,7 +4000,9 @@
         "fac_forage",
         "fac_barrage",
         "fac_rally",
-        "fac_cache"
+        "fac_cache",
+        "cmd_guard",
+        "cmd_guard"
       ]
     },
     {
@@ -3354,7 +4020,9 @@
         "fac_forage",
         "fac_pincer",
         "fac_rally",
-        "fac_picnic"
+        "fac_picnic",
+        "cmd_dash",
+        "cmd_guard"
       ]
     }
   ],
@@ -3405,7 +4073,7 @@
       "color": "#298d86",
       "tagline": "Build charge. Protect the formation. Discharge together.",
       "mechanic": "Circuit",
-      "description": "Start with 1 Charge (cap 5). The first actual shield gain from a spell or general command each team turn generates 1 shared Charge. Spend it on Circuit spells. Link shares shields, Pulse chains Marks, and Drive rewards movement.",
+      "description": "Build durable infrastructure: up to 4 buildings. Adjacent robots and buildings form Circuits, powered by your general, Volt, or a completed Generator. Powered turrets and cannons spend shared Charge to fire. Start with 1 Charge (cap 5); the first actual spell/command shield gain each team turn generates 1. Link, Pulse and Drive retain their specialties.",
       "resource": "Charge",
       "cap": 5,
       "starter": [
@@ -3421,7 +4089,7 @@
       "color": "#8861a1",
       "tagline": "Seed spores. Feed the colony. Consume the host.",
       "mechanic": "Symbiosis",
-      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. A primary hit on a spored enemy can heal the most wounded Bloom crew ally within 3 for 1: once per command and at most twice per team turn. Spread infections, then consume them for a burst.",
+      "description": "Seed persistent Spores (cap 3). Primary hits on infected enemies heal wounded Bloom crew within 3, once per command and twice per team turn. Consuming 3 Spores at once evolves the caster until knockout. Each alien has a fixed evolved form. Living buildings nurture the colony; at most 2 buildings.",
       "resource": "Spores",
       "cap": 3,
       "starter": [
@@ -3437,7 +4105,7 @@
       "color": "#b07932",
       "tagline": "Gather a stash. Surround the rival. Spend big.",
       "mechanic": "Forage",
-      "description": "Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells.",
+      "description": "Prepare tunnels and light caches: at most 2 buildings. Opposite adjacent squirrel crew Surround an enemy; the first primary hit on that enemy each turn deals +1. The first two different moving crew each team turn gather an Acorn. Start with 2 shared Acorns (cap 6).",
       "resource": "Acorns",
       "cap": 6,
       "starter": [
@@ -3476,7 +4144,8 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "jabRange": 1
     },
     {
       "id": "matriarch",
@@ -3505,7 +4174,8 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "jabRange": 1
     },
     {
       "id": "kingbriar",
@@ -3534,7 +4204,8 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "jabRange": 1
     }
   ],
   "assaultBoard": {
@@ -3690,8 +4361,8 @@
       ],
       "commonCards": [
         "cmd_dash",
-        "cmd_strike",
-        "fac_overcharge",
+        "build_charge_generator",
+        "build_arc_turret",
         "fac_discharge",
         "fac_grid",
         "fac_reboot"
@@ -3710,11 +4381,11 @@
       ],
       "commonCards": [
         "cmd_dash",
-        "cmd_dash",
         "fac_seed",
-        "fac_bloom",
+        "fac_seed",
         "fac_rupture",
-        "fac_exchange"
+        "fac_exchange",
+        "build_spore_organ"
       ],
       "objective": "assault"
     },
@@ -3769,9 +4440,9 @@
         "scout"
       ],
       "commonCards": [
-        "cmd_dash",
-        "cmd_strike",
-        "fac_forage",
+        "build_tunnel_entrance",
+        "build_tunnel_entrance",
+        "build_acorn_cache",
         "fac_barrage",
         "fac_picnic",
         "fac_pincer"
@@ -3817,6 +4488,248 @@
         "fac_picnic"
       ],
       "objective": "assault"
+    },
+    {
+      "id": "assault_circuit_foundry",
+      "name": "Circuit · Forward Foundry",
+      "faction": "robots",
+      "objective": "assault",
+      "characters": [
+        "architect",
+        "volt",
+        "ram",
+        "sentinel"
+      ],
+      "commonCards": [
+        "build_charge_generator",
+        "build_arc_turret",
+        "build_relay_pylon",
+        "cmd_strike",
+        "cmd_guard",
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_repair",
+        "fac_overcharge",
+        "fac_reboot",
+        "fac_rail"
+      ]
+    },
+    {
+      "id": "assault_bloom_evolution",
+      "name": "Bloom · Evolving Colony",
+      "faction": "aliens",
+      "objective": "assault",
+      "characters": [
+        "grafter",
+        "stalker",
+        "carapace",
+        "oracle"
+      ],
+      "commonCards": [
+        "build_spore_organ",
+        "build_mycel_root",
+        "fac_seed",
+        "fac_seed",
+        "fac_rupture",
+        "fac_rupture",
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_cleanse",
+        "fac_exchange",
+        "cmd_guard"
+      ]
+    },
+    {
+      "id": "assault_bramble_paths",
+      "name": "Bramblefolk · Hidden Paths",
+      "faction": "squirrels",
+      "objective": "assault",
+      "characters": [
+        "waykeeper",
+        "scrapper",
+        "dart",
+        "burrow"
+      ],
+      "commonCards": [
+        "build_tunnel_entrance",
+        "build_tunnel_entrance",
+        "build_acorn_cache",
+        "cmd_dash",
+        "cmd_dash",
+        "fac_pincer",
+        "fac_pincer",
+        "fac_forage",
+        "cmd_swap",
+        "cmd_cleanse",
+        "fac_barrage"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "relay_pylon",
+      "name": "Relay Pylon",
+      "faction": "robots",
+      "maxHealth": 4,
+      "energy": 2,
+      "kind": "pylon",
+      "text": "Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "charge_generator",
+      "name": "Charge Generator",
+      "faction": "robots",
+      "maxHealth": 5,
+      "energy": 3,
+      "kind": "generator",
+      "text": "Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "arc_turret",
+      "name": "Arc Turret",
+      "faction": "robots",
+      "maxHealth": 5,
+      "energy": 3,
+      "kind": "turret",
+      "text": "While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "phase_gate",
+      "name": "Phase Gate",
+      "faction": "robots",
+      "maxHealth": 4,
+      "energy": 2,
+      "kind": "gate",
+      "text": "Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "siege_cannon",
+      "name": "Siege Cannon",
+      "faction": "robots",
+      "maxHealth": 6,
+      "energy": 4,
+      "kind": "cannon",
+      "text": "Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "spore_organ",
+      "name": "Spore Organ",
+      "faction": "aliens",
+      "maxHealth": 4,
+      "energy": 2,
+      "kind": "organ",
+      "text": "Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "mycel_root",
+      "name": "Mycel Root",
+      "faction": "aliens",
+      "maxHealth": 4,
+      "energy": 2,
+      "kind": "root",
+      "text": "Start your turn by healing the most wounded allied crew unit within 2 for 2.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "living_husk",
+      "name": "Living Husk",
+      "faction": "aliens",
+      "maxHealth": 5,
+      "energy": 1,
+      "kind": "husk",
+      "text": "Grafter only. A living obstacle. Withers after two active turns.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "tunnel_entrance",
+      "name": "Tunnel Entrance",
+      "faction": "squirrels",
+      "maxHealth": 2,
+      "energy": 1,
+      "kind": "tunnel",
+      "text": "Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "acorn_cache",
+      "name": "Acorn Cache",
+      "faction": "squirrels",
+      "maxHealth": 2,
+      "energy": 1,
+      "kind": "cache",
+      "text": "Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
+    },
+    {
+      "id": "decoy_drey",
+      "name": "Decoy Drey",
+      "faction": "squirrels",
+      "maxHealth": 2,
+      "energy": 1,
+      "kind": "decoy",
+      "text": "Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
+      "isBuilding": true,
+      "family": "structure",
+      "signatureCardIds": [],
+      "moveSpeed": 0,
+      "basicAttack": 0,
+      "jabRange": 0
     }
   ]
 }

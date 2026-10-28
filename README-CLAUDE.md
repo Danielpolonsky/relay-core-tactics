@@ -1,0 +1,312 @@
+# RELAY — Complete handoff for Claude
+
+**Code version:** 0.7.0. **Handoff date:** October 28, 2026.
+
+This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
+
+## Start here
+
+This is an existing, working game. Continue it in place rather than replacing it with a new starter or framework.
+
+- Product: original, approachable, turn-based hex tactics with substantial faction, team and card synergies.
+- Main mode: **General Assault**, four crew plus one faction general per side on 61 hexes.
+- Secondary mode: **Core Heist**, three crew per side on 37 hexes.
+- Both modes use **14-card decks**, five-card hands and an independent 2-to-6 energy curve.
+- Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
+- Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
+- Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
+- Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
+- This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
+
+Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
+
+## What the owner wants
+
+The owner wants a mobile strategy game they can half pay attention to while listening to an audiobook: untimed turns, clear actions, little mechanical execution, but interesting positioning, team composition, combos and choices. Stormbound was a reference for accessible strategic depth and faction/unit interactions. Its card leveling grind was specifically disliked.
+
+The owner rejected generic games, exact copies of Stormbound, concepts that were difficult to understand, and gameplay that was too shallow. Adding nearly identical damage, heal and shield cards is not the desired solution. The factions should produce different decisions:
+
+- Robots establish and defend powerful infrastructure and connected formations.
+- Aliens spread infection, decide when to consume it, and evolve.
+- Squirrels prepare efficient movement routes and coordinated ambushes.
+
+Use original art, mechanics and names. Keep stats fixed and content unlocked. Basic graphics are acceptable if consistent and smooth. A larger UI/visual redesign is intended later; the current update added necessary controls and explanations while preserving the existing design.
+
+The owner prefers autonomous progress on authorized work and dislikes repeated routine confirmation questions. Make reasonable reversible decisions, complete/test work, and clearly explain genuine blockers.
+
+A future commercial goal is to market gameplay with Reels, videos and tweets. No account creation, social posting, marketing automation or monetization was implemented. That historical goal does not authorize creating accounts or publishing posts.
+
+## Run and edit
+
+Node.js 22+ is sufficient. The game and rules tests have no npm dependencies.
+
+~~~sh
+npm start
+# http://127.0.0.1:4173/
+npm test
+~~~
+
+The static server serves **dist/**. There is no transpilation or framework build. Those files are the actual source; edit and refresh.
+
+The included offline game is **[release/RELAY.html](release/RELAY.html)**. Rebuild it after runtime changes:
+
+~~~sh
+node build-standalone.mjs release/RELAY.html
+~~~
+
+Do not hand-edit the generated HTML as source. The builder embeds data, SVG art, fonts, lessons, modules and a classic Blob worker. It currently strips one-line imports/exports when combining engine/bot/worker code. Adding modules or multiline imports may require updating that builder. Verify a real offline bot reply, not just the opening screen.
+
+This self-contained checkout was moved from a ChatGPT project mirror into the owner's actual Windows Documents folder. Do not depend on old Codex work/ scratch scripts; they are not part of the project. Relative paths are intentional so the folder can be transferred.
+
+## Code and document map
+
+| Path | Purpose |
+| --- | --- |
+| dist/index.html | App shell, SVG board layers, command panel, hand and modal hosts. |
+| dist/style.css | Existing responsive visual system, mobile layout, board zoom, cards and infrastructure indicators. |
+| dist/content.json | Rule constants, crew/general/building/card definitions, maps, presets and text. |
+| dist/engine.js | State creation, deck validation, command application, effects, legal actions, geometry, buildings, power and invariants. |
+| dist/app.js | UI selection, preview/confirmation, rendering, workshop, inspection, persistence, undo, journal, replay and worker scheduling. |
+| dist/art.js | Original SVG art. Public APIs: robot(id, team, size), buildingArt(id, team, size), icon(). |
+| dist/bot.js | Public-state evaluation and turn-planning beam search. |
+| dist/bot-worker.js | Worker message adapter. |
+| dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
+| dist/fonts/ | Bundled fonts and licenses. |
+| dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
+| server.mjs | Local static server. |
+| build-standalone.mjs | Offline single-file generator. |
+| tests/*.test.mjs | Node rules/content/regression tests. |
+| tests/*-browser.cjs and board-input.cjs | Real browser interactions. |
+| tests/browser-runtime.cjs | Optional Playwright discovery and portable browser launch options. |
+| tests/infrastructure-selfplay.mjs | Six mirrored complete bot games, replay/invariant checks, fingerprints. |
+| infrastructure-selfplay-results.json | Current simulation evidence; other result JSON files are historical. |
+| release/RELAY.html | Ready-to-open offline game. |
+| docs/screenshots/ | Intentional desktop/phone handoff references. |
+| artifacts/ | Generated browser captures, ignored by Git. |
+| .openai/hosting.json | Existing Site identity and static deployment directory. Preserve it. |
+| FACTIONS.md | Full current unit/card catalog, stats, personal counts, passives and evolved forms. |
+| BUILDINGS.md | Infrastructure rules, structure catalog, faction interactions and limitations. |
+| GENERALS.md | Assault objective/restrictions and crew stats. |
+| TESTING.md | Current evidence followed by historical checks. |
+| TACTICS-UPDATE.md and BALANCE.md | Change history; BALANCE primarily records v0.6. |
+
+There is no React, Phaser, bundler, database schema, authentication server or server-side AI to start.
+
+## Team and deck rules — preserve these decisions
+
+1. Choose four distinct crew in Assault or three in Heist, all from one faction. The general is added separately.
+2. Each crew contributes its listed **0–2 personal cards**, usable only by that named unit.
+3. Fill to exactly **14** with the faction's shared cards or neutral cards, at most two copies of each shared card.
+4. Shared faction cards work for any crew member of that faction. Generals use their own command/basic actions and cannot cast crew cards.
+5. Personal cards are unusable while their owner is knocked out. Another unit cannot spend them as generic actions.
+6. A unit with no personal cards leaves more slots for flexible shared cards. A one-card specialist and a two-card caster therefore change deck construction.
+
+The original 36 crew still have two personal cards each. Nine added specialists introduce the other counts:
+
+| Faction | No personal cards | One personal card |
+| --- | --- | --- |
+| Robots | Ram, Sentinel | Architect: Siege Cannon |
+| Aliens | Stalker, Carapace | Grafter: Living Husk |
+| Squirrels | Scrapper, Dart | Waykeeper: Decoy Drey |
+
+There are 75 personal and 36 shared cards. Buildings occupy those same slots, not a separate free construction menu.
+
+Engine helpers: personalCards(deck), commonSlots(deck), completeDeck(deck), validateDeck(deck). Validation is strict about final count, faction, unique crew and copy caps. completeDeck pads/trims legacy/generated selections before loading/creating a match. The workshop shows overfilled-deck warnings when units change and lets the player remove selected shared cards.
+
+Do not restore assumptions of two cards per character, six common slots, or twelve cards in Heist.
+
+Three new preset IDs demonstrate the expansion:
+
+- **assault_circuit_foundry — Circuit · Forward Foundry:** Architect, Volt, Ram, Sentinel. Focuses on foundry buildings. A gate pair was deliberately removed from this starter after its opening became too setup-heavy.
+- **assault_bloom_evolution — Bloom · Evolving Colony:** Grafter, Stalker, Carapace, Oracle.
+- **assault_bramble_paths — Bramblefolk · Hidden Paths:** Waykeeper, Scrapper, Dart, Burrow.
+
+The earlier preset selection remains. Some tests/selfplay currently use indexes 11, 12, 13 for these new decks. Update them if reordering, or migrate those references to IDs.
+
+## Shared turn, movement and combat rules
+
+- Deterministic damage, no attack rolls.
+- Each player independently gets 2 energy on its first own turn, then 3, 4, 5, 6. Cap 6; no banking. Both starting seats use the same curve.
+- Five-card starting/refill target. Refill at turn end, not immediately after playing. Draw effects can exceed five; overfull hands remain.
+- One free card cycle per team turn.
+- Each unit has individual health, Move, attack damage and attack range. Base movement 1–3; attacks generally 1–3 damage at range 1 or 2. Some evolved forms reach range 3.
+- Basic Move and basic attack each cost 1 energy, use no card, and each are available once per unit per global turn. Shorter moves are allowed.
+- Across all reset sources, each unit can receive **one extra readied spent Move and one extra readied spent basic attack per turn**. Extra uses still cost energy. Resetting an unused basic does not bank a future use.
+- Direct printed movement/attack spells follow their own values and are separate from that reset allowance.
+- Crates block movement and line of sight. Units/buildings occupy hexes but do not block ranged sight. Some spells cross friendly crew, never buildings.
+- Crew shields cap at 3; general shields at 2.
+- Crew KO misses the next **three full own turns**, returning on the fourth: respawnAtOwnerTurn = turnsStarted + 4, including deaths during an own partial turn. Return at original slot/nearby free rear hex, with statuses/evolution reset. Generals/buildings never automatically respawn.
+
+Coordinates are axial (q,r), with six neighbors. Distance is max(abs(dq), abs(dr), abs(dq+dr)). Assault radius 4 gives 61 hexes; Heist radius 3 gives 37. Three maps have fixed crate positions. Keep logical coordinates separate from the SVG projection.
+
+### General Assault
+
+Kill the rival general. It starts at 12 HP; health damage cannot heal through any direct/team/drain/Symbiosis route. Basic Move is one hex inside its shaded back two rows, even beside a squirrel cache. It can attack and use its faction command once per turn with shared energy.
+
+Generals cannot be pushed, pulled, swapped or transported. Enemy effects must come from within two hexes regardless of printed range; area/chain/global infection cannot bypass this. Existing placed traps can hurt an entering general. Gun buildings never target generals, so crew infiltration is still required.
+
+General death resolves at command end. At 64 completed player turns, remaining general HP decides; equal HP draws. No real-time timer.
+
+### Core Heist
+
+Bank two cores. A carrier moves/blinks only one ordinary hex per command. The core has two ordinary travel hexes per global turn, shared across walking, blink, passes and swaps. Pickup exhausts remaining travel. Forced pushes/pulls bypass travel. Carriers cannot use real tunnels/gates. Enemy primary hits deal +1 to a carrier.
+
+End on an uncontested home pad, survive the reply, bank at next own-turn start. Adjacent enemies interrupt extraction. A new core arrives at the end of a banking turn unless the match ends. Construction is prohibited on pads, the core and its center spawn. Turn cap 48; banked score decides.
+
+Original map boxes are static crates, not destructible new buildings. Older trap/spore fields in state.zones are also separate from buildings and their caps.
+
+## Faction identities and structures
+
+### Robots: powerful connected infrastructure
+
+Up to four standing/constructing buildings. Adjacent robots and completed robot buildings form Circuits. A Circuit is powered when connected to the general, Volt, or an active Charge Generator. Moving/displacing/destroying a connector can disable it. Connection and power state are visible.
+
+Shared Charge starts at 1, cap 5. The first actual spell/general-command shield gain each team turn grants one Charge. Link sharing, Pulse Mark chains, and Drive Momentum remain. Passive building shields do not recursively create Charge/Link shares.
+
+- Charge Generator: durable power source; one Charge at turn start when connected crew exists.
+- Relay Pylon: extends connection and, while powered, shields the least-shielded connected crew for 1 at turn start.
+- Arc Turret: powered paid fire, 2 damage.
+- Phase Gates: paired powered transport, shielding the arriving crew.
+- Siege Cannon: Architect-only personal construction; powered paid fire, 3 damage.
+
+A gun fires once per turn for 1 energy and 1 Charge, range 3 with clear sight, against enemy crew/buildings. It does not consume a crew Jab or a hand card. Architect discounts its own construction by one energy, minimum one. Workshop values are base costs; selected actions show actual cost.
+
+### Aliens: infection, consumption and evolution
+
+Spores persist on enemies, cap 3, until consumed, cleansed or cleared on KO. Positive primary hits on spored enemies can heal wounded Bloom crew within 3 for 1: once per command, twice per team turn. Consuming before damage removes infection before that hit's Symbiosis check.
+
+Consume three Spores in one effect on a target to evolve the caster until KO. Do not pool small consumptions from different targets. Each alien has a fixed form; no choice menu. Forms use range/speed/attack changes, mitigation, regeneration, shields, infection or once-per-turn lifesteal. Read each character.evolution and FACTIONS.
+
+Wisp's evolved form increases basic attack range. Carapace's increases attack damage. This avoids ineffective bonuses at Wisp's movement cap or Carapace's existing armor passive. A dedicated test checks every evolution grants a real benefit.
+
+Maximum two living buildings. Spore Organ infects nearby enemies at turn start. Mycel Root heals wounded nearby crew. Grafter's personal Living Husk is an obstacle that withers after two active own turns. None heals a general.
+
+### Squirrels: coordinated flanks and light conveniences
+
+Shared Acorns start at 2, cap 6. The first two different crew making ordinary movement each turn gather one each. Repeated moves by one unit and forced movement do not farm it; generals do not Forage.
+
+Two squirrel crew on opposite adjacent sides of an enemy create **Surround**. The first primary hit on that target each global turn gets +1. A different squirrel may deliver that hit at range. Buildings/generals do not supply flank positions. Orange outlines identify a surround. Printed adjacent-ally damage bonuses remain separate.
+
+Maximum two buildings. Tunnel Entrances are cheap and fragile. Acorn Cache supplies nearby crew and improves basic movement by 1, capped at 3, never increasing general speed. Waykeeper's Decoy Drey deals 2 to the first enemy crew entering an adjacent hex, then destroys itself. It is a public trap, not hidden information/fog of war.
+
+### Common building rules
+
+- Build on an integer, visible free hex within 2 of a living friendly crew caster. No construction within 2 of the enemy general.
+- Occupies its hex immediately; activates next own-turn start after the opponent's response.
+- Pending construction counts toward faction cap. One of each named building, except paired gates/tunnels allow two.
+- Construction card remains attached outside hand/draw/discard while standing. Destruction/dismantle returns it to discard.
+- No building movement, crew-card casting, core carrying, shields, automatic respawn or displacement. Offensive spells can generally damage/infect/Mark them; ordinary crew heals exclude them.
+- Any owner may dismantle for 1 energy. Robots may repair from adjacent crew for 1 energy, restoring 2 HP, once per building per turn.
+- Travel requires completed matching entrances, crew beside entry and free hex beside exit. Costs 1 energy plus that crew's basic Move. Root, already-used Move, generals and core carrying block travel. Both phase gates need power. Phase arrival shields; Waykeeper gets a shield after tunnel use.
+
+All eleven structures' exact HP, costs, ownership and effects are in BUILDINGS and FACTIONS.
+
+## Engine architecture and extension pitfalls
+
+configure(content) exports C, CH, CA, CONTENT_HASH. CH includes crew, generals and building definitions. State units hold crew/generals; **state.buildings is separate**. units()/alive() mean crew/generals. structures(), entity(), combatants() handle structures and combat targeting. Never accidentally include buildings in crew healing, respawn, Forage or Surround contributors.
+
+apply(state, command, options) clones state and returns a new state. Invalid commands throw without mutating input, including RNG and card zones. legalActions enumerates candidates using the same validation. Add both application behavior and legal-action generation for new mechanics, or the UI and bot will not be able to use them.
+
+Commands include play, basic, general, structure (fire/repair/dismantle), travel, cycle, end, concede. Cards are mostly data-driven, but several original handlers have bespoke logic. Update text, shortText, Assault variants, engine special cases and documentation together. A JSON number alone is not always sufficient.
+
+Infrastructure uses circuit, powered, buildingActive, surrounded, turn-effect hooks, infrastructureActions and infrastructureCommand. Building IDs derive from command sequence. Events feed preview, effects, journal and replay; preserve them.
+
+shortestDistance treats buildings as solid even when ignoring movable units; its cache includes building footprints. A regression verifies distances after construction/demolition. This differs deliberately from ranged sight, which only crates block.
+
+Use jabRange, jabPower, speed and moveRange, including evolved stats and crew-only cache bonuses. Turn stamps separately track spent basics, bonus resets, passives/armor, Forage, Symbiosis and gun use. Do not collapse these into a single action-per-unit flag.
+
+UI selection is separate from engine state. Personal cards bind the actor; valid ally targets still work, but clicking an unrelated ally must not transfer ownership. Basics and cards are separate controls.
+
+A historical bug had invisible defeated crew SVG hit areas intercepting a legal empty-hex move. Inactive groups are now removed; board-input.cjs protects the fix. Destroyed buildings also must leave occupancy and hit areas immediately.
+
+The UI includes preview/confirm, explicit used-action reasons, workshop validation, unit/building inspection, mobile board enlargement, undo, journal, replay and autosave. Preserve those flows in future UI work.
+
+## Saves and compatibility
+
+Browser local storage:
+
+- relay.match.v7: current state, initial state and log.
+- relay.decks.v3: named decks; old short decks completed to 14 on load. One invalid sibling must not discard valid decks.
+- relay.crew.v1: legacy custom crew compatibility.
+- relay.settings.v1: settings.
+- Previous match keys are retained separately. v0.7 requires a fresh match.
+
+Hosted and standalone/file-origin saves are separate. Moving the standalone path/browser may create separate file-origin storage. No cross-device sync.
+
+Resume checks CONTENT_HASH and invariants. The hash covers rules, characters, cards, maps, generals, Assault board and buildings; included text changes can alter it too. Deliberately handle save/version compatibility. Do not silently interpret old saves with changed rules or overwrite old-version data. Stable character/card IDs also preserve named decks and replays.
+
+## Testing
+
+~~~sh
+npm test
+# or:
+node --test --test-reporter=spec tests/*.test.mjs
+~~~
+
+Current suite: **153 passing rules cases**, including 25 infrastructure/content cases. All 111 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, triggers/expiry, path cache, general speed, invariants and exact replay.
+
+Browser testing needs optional Playwright, not a game runtime dependency:
+
+~~~sh
+npm install --no-save playwright
+npx playwright install chromium
+# Keep npm start running in another terminal:
+node tests/infrastructure-browser.cjs
+node tests/assault-browser.cjs
+node tests/board-input.cjs
+node tests/pacing-browser.cjs
+node tests/offline-browser.cjs # Included release; no preview server required
+~~~
+
+browser-runtime.cjs first tries installed Playwright, with a Codex bundled fallback on this machine. Defaults to Edge on Windows and bundled Chromium elsewhere. Set RELAY_TEST_BROWSER=chromium for bundled Chromium, or msedge/chrome. Most scripts accept RELAY_TEST_URL. Captures stay in project-local artifacts/, ignored by Git; deliberate handoff references are in docs/screenshots/.
+
+Browser checks use real buttons at 1365px and 390px: workshop/save/load, ownership, construction/payment/undo/resume/activation, fire, dismantle, ranged attacks, tunnels, evolution, inspection and layout, plus prior general/KO/pacing regressions. The infrastructure script is the main expansion check. Older faction/balance scripts can contain historical content expectations that need adaptation when expanding the roster.
+
+~~~sh
+node tests/infrastructure-selfplay.mjs
+~~~
+
+This runs six mirrored Standard matches on three maps using the new starter teams. Every command is invariant-checked, and replay must exactly reproduce each final state. Read current result JSON and TESTING for actual statistics; six selected games do not prove parity or initiative balance. Results fingerprint content, engine and bot; keep those files unchanged during a final simulation batch.
+
+The bot uses public information and its own current hand, not opponent hands or unknown future draws. Standard beam-searches up to the turn budget; Easy searches one command. A worker keeps the UI responsive. Complex long-term infrastructure/transport planning remains limited. Preserve hidden-information independence tests when changing it. Average decisions are often below a second on the development machine, with peaks of several seconds.
+
+Always rebuild/check the offline release with networking disabled, actual interactions and a real bot reply when relevant. Preserve local art/fonts and licenses.
+
+## Hosting and publication
+
+Existing opaque project ID, also in .openai/hosting.json:
+
+**appgprj_6ae04443089c8191ab053dfe59bece9f**
+
+Production serves dist/ as static assets. This folder is a Git checkout bound to that Site. Inspect status/log/remotes before editing and preserve existing changes/history. Release/docs are included for transfer, but the production archive serves dist/.
+
+The previous agent used OpenAI Sites tooling. Its installed skill/helper is external and may have another path/version on a different machine. If available, read its actual instructions:
+
+1. Get this existing Site and preserve its owner-private audience.
+2. Obtain a short-lived credential for the same Site; keep only in session memory/stdin.
+3. Open/prepare the checkout with the Sites source helper before editing.
+4. Complete source, meaningful checks and release updates.
+5. Helper commits/pushes exact source and packages static output; archive belongs outside the checkout.
+6. Save/deploy the exact pushed SHA with its matching archive using the existing audience; poll only nonterminal deployment.
+7. Only a successful deployment result confirms publication.
+
+Never persist credentials in this README, shell history, Git remotes or archives. This static app needs no runtime secrets. A Git push alone is not proof the site changed. Without a Sites connector/credentials, Claude can still edit, test, preview and build the offline release; report that publication limitation instead of inventing a new site or audience.
+
+## Known limits and unimplemented ideas
+
+- Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
+- Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
+- Full mobile/UI redesign, stronger onboarding, threat overlays, animation polish and accessibility refinement remain future work.
+- The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
+- No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
+- Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
+- Original tutorials cover older fundamentals, not all v0.7 infrastructure rules.
+- No external social accounts/posts were created.
+
+## Recommended next-change workflow
+
+Read the relevant current data/rules and Git status. Follow the owner's next request, preserving simple untimed controls, original identity, named ownership and fixed unlocked stats. Keep engine application, legal actions, bot state/evaluation, UI previews, wording and docs aligned.
+
+Add meaningful interaction/regression tests for changed mechanics. Handle save compatibility deliberately. Verify both modes and offline worker where affected. Update release, current docs and intentional screenshots. Keep runtime tooling and test captures in ignored folders.
+
+Publish only through the requested available workflow and report what actually shipped and how it was verified. Resolve prose/behavior mismatches by checking the owner's latest instruction and the deterministic implementation, then correct them deliberately.
