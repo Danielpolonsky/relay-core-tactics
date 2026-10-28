@@ -791,3 +791,9 @@ footer b{padding:0 10px}
 .building .unit-name{opacity:0;transition:opacity .15s;pointer-events:none}
 .building:hover .unit-name,.building:focus-visible .unit-name{opacity:1}
 :is(.unit,.unit svg){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.online-bar{padding:8px 12px;margin:8px 0;background:var(--teal-l,#d4eee8);color:var(--ink,#273f43);border:2px solid var(--ink,#273f43);border-radius:10px;font-weight:700;font-size:12px}
+.online-join{margin-top:24px;padding-top:18px;border-top:2px solid var(--line,#b6c6bf);display:grid;gap:12px}
+.room-players{background:#e6f3ec;padding:8px 14px;margin:16px 0;border-radius:10px;color:#273f43}
+.room-code{font-family:monospace;letter-spacing:1px;font-size:14px}
+#online-error{color:#ad332e;font-weight:600;min-height:1.5em}
+#online-invite{width:100%;font-size:12px;box-sizing:border-box}
