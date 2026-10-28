@@ -14,7 +14,8 @@ export const moveRange=(s,u)=>Math.min(3,speed(u)+(!u.isGeneral&&CH[u.characterI
 export const jabPower=u=>Math.min(3,(CH[u.characterId].basicAttack||1)+(u.evolved&&CH[u.characterId].evolution?.type==='attack'?1:0));
 export const general=(s,t)=>units(s).find(u=>u.team===t&&u.isGeneral);
 export const homeAllowed=(s,u,p)=>!u.isGeneral||(u.team==='S'?p.r>=3:p.r<=-3);
-export const cells=s=>{const a=[],n=radius(s);for(let r=-n;r<=n;r++)for(let q=-n;q<=n;q++)if(dist({q,r},{q:0,r:0})<=n)a.push({q,r});return a;};
+export const offBoard=(s,p)=>dist(p,{q:0,r:0})>radius(s)||isAssault(s)&&(C.assaultBoard.removed||[]).some(b=>eq(b,p));
+export const cells=s=>{const a=[],n=radius(s);for(let r=-n;r<=n;r++)for(let q=-n;q<=n;q++)if(!offBoard(s,{q,r}))a.push({q,r});return a;};
 export const other=t=>t==='S'?'N':'S';
 export const side=(t,s)=> (isAssault(s)?C.assaultBoard:C.board)[t==='S'?'south':'north'];
 export const units=s=>Object.values(s.units).sort((a,b)=>a.id.localeCompare(b.id,'en'));
@@ -25,7 +26,7 @@ export const combatants=(s,t)=>[...alive(s,t),...structures(s,t)];
 export const at=(s,p)=>combatants(s).find(u=>eq(u.position,p));
 export const buildingActive=(s,b)=>!!b?.position&&s.players[b.team].turnsStarted>=b.readyAtOwnerTurn;
 export const carries=(s,u)=>s.core.mode==='carried'&&s.core.carrierId===u.id;
-export const blocked=(s,p)=>dist(p,{q:0,r:0})>radius(s)||C.maps.find(m=>m.id===s.mapId).blocked.some(b=>eq(b,p));
+export const blocked=(s,p)=>offBoard(s,p)||C.maps.find(m=>m.id===s.mapId).blocked.some(b=>eq(b,p));
 export const free=(s,p)=>!blocked(s,p)&&!at(s,p);
 export const onPad=(u)=>u.position&&side(u.team).extraction.some(p=>eq(u.position,p));
 export const contested=(s,u)=>!!u.position&&alive(s,other(u.team)).some(v=>dist(u.position,v.position)===1);

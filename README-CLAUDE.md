@@ -9,7 +9,7 @@ This document describes the actual implementation. It does not assume every idea
 This is an existing, working game. Continue it in place rather than replacing it with a new starter or framework.
 
 - Product: original, approachable, turn-based hex tactics with substantial faction, team and card synergies.
-- Main mode: **General Assault**, four crew plus one faction general per side on 61 hexes.
+- Main mode: **General Assault**, four crew plus one faction general per side on 51 hexes (a radius-4 hexagon with the outer hex of each of the five middle rows removed, so the board is narrower and taller).
 - Secondary mode: **Core Heist**, three crew per side on 37 hexes.
 - Both modes use **14-card decks**, five-card hands and an independent 2-to-6 energy curve.
 - Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
@@ -47,8 +47,6 @@ The owner found the old beige UI generic and the many mechanics hard to follow. 
 - Phone layout (≤700px) is one non-scrolling screen with no big panel: compact top bar, general HUD + one-line faction chips, the board edge-to-edge (tight phone viewBox), Enemy reach / Undo floating in the board's top corners and energy / End turn floating in its bottom corners. Below the board: one line of guidance (or the result chips), one row of action pills (Move / Jab / General, or ✕ + Confirm once a target is picked), then the whole hand (always fits, no sideways scroll). Choosing an order swaps the hand for a compact order card (actor portrait · name · cost · ⓘ, two-line effect with 'more', who-acts portrait chips). The Enlarge board button was removed (and its check dropped from tests/assault-browser.cjs). .bottom-dock and .action-row are display:contents on desktop; desktop reading order is kept with CSS order.
 
 Existing ids/data-attributes used by browser tests were preserved. Fonts are still the bundled DM Sans / Space Grotesk (new font downloads were blocked in the build environment).
-
-Input shortcuts: single-click a destination tile to preview, then double-click that tile to commit the selected action once. Confirm remains available, including for keyboard users and unit targets. Invalid tiles cannot commit an older preview. Hold any board unit for 500ms to open its existing inspector; pointer movement over 10px, pointer cancellation, scrolling or focus loss cancel the pending hold. A completed hold consumes its follow-up click without changing the selected action or game state. tests/input-shortcuts-browser.cjs checks desktop/phone, mouse and real touch, movement cards, undo, invalid targets and keyboard/button confirmation. The offline release uses the same controls; no rules or save keys changed.
 
 The owner prefers autonomous progress on authorized work and dislikes repeated routine confirmation questions. Make reasonable reversible decisions, complete/test work, and clearly explain genuine blockers.
 
@@ -89,6 +87,7 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | dist/bot.js | Public-state evaluation and turn-planning beam search. |
 | dist/bot-worker.js | Worker message adapter. |
 | dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
+| dist/tutorial.js | Guided General Assault steps, fixed starter deck, prepared positions, and engine-validated orders. Browser flow and separate progress storage are in app.js. |
 | dist/fonts/ | Bundled fonts and licenses. |
 | dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
 | server.mjs | Local static server. |
@@ -155,7 +154,7 @@ The earlier preset selection remains. Some tests/selfplay currently use indexes 
 - Crew shields cap at 3; general shields at 2.
 - Crew KO misses the next **three full own turns**, returning on the fourth: respawnAtOwnerTurn = turnsStarted + 4, including deaths during an own partial turn. Return at original slot/nearby free rear hex, with statuses/evolution reset. Generals/buildings never automatically respawn.
 
-Coordinates are axial (q,r), with six neighbors. Distance is max(abs(dq), abs(dr), abs(dq+dr)). Assault radius 4 gives 61 hexes; Heist radius 3 gives 37. Three maps have fixed crate positions. Keep logical coordinates separate from the SVG projection.
+Coordinates are axial (q,r), with six neighbors. Distance is max(abs(dq), abs(dr), abs(dq+dr)). Assault uses radius 4 minus the ten hexes in content.json assaultBoard.removed (the leftmost and rightmost hex of rows r=-2..2), giving 51 hexes; engine offBoard() excludes them from cells() and blocked() treats them as off the board; Heist radius 3 gives 37. Three maps have fixed crate positions. Keep logical coordinates separate from the SVG projection.
 
 ### General Assault
 
@@ -314,11 +313,11 @@ Never persist credentials in this README, shell history, Git remotes or archives
 
 - Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
-- Animation polish (attack/move effects), a real interactive tutorial for v0.7 infrastructure rules and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay.
+- Animation polish (attack/move effects) and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay. A 14-order General Assault tutorial now teaches basics, cards, powered construction, general support, and a coordinated win.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
 - No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
-- Original tutorials cover older fundamentals, not all v0.7 infrastructure rules.
+- The six original puzzles are labeled Core Heist practice. The guided Assault tutorial uses Robots; detailed alien evolution, squirrel transport/flanking, and other building actions remain in faction help, keyword explanations, and full-match practice.
 - No external social accounts/posts were created.
 
 ## Recommended next-change workflow

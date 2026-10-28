@@ -1,10 +1,12 @@
 # RELAY — Factions & Buildings v0.8
 
-A mobile-friendly, deterministic tactics game. General Assault pits four crew and a general against another team on 61 hexes. Defeat the rival general; its 12 health cannot heal. Core Heist uses three crew on 37 hexes and the original extraction objective. Both modes use 14 cards, five-card hands and the 2 → 6 energy curve.
+A mobile-friendly, deterministic tactics game. General Assault pits four crew and a general against another team on 51 hexes. Defeat the rival general; its 12 health cannot heal. Core Heist uses three crew on 37 hexes and the original extraction objective. Both modes use 14 cards, five-card hands and the 2 → 6 energy curve.
 
 Choose from 45 crew across robots, aliens and squirrels. Each character brings 0–2 personal cards locked to that unit; fill the rest of the deck with shared faction/neutral cards. Basic attacks have individual damage and ranges. Robot infrastructure creates powered networks; aliens consume infection to evolve; squirrels use light tunnels/caches and opposite-side flanks. There are 111 cards and 11 building types.
 
-Open the hosted game or the included offline game at release/RELAY.html. Start with Circuit · Forward Foundry, Bloom · Evolving Colony or Bramblefolk · Hidden Paths, or build your own deck. Click a building on the board or its name above the board for its actions. Single-click a destination tile to preview; double-click it to confirm, or use the Confirm button. Hold a unit for half a second to inspect its stats, passive, personal cards and evolution. Moving your pointer or canceling a touch cancels the hold.
+Open the hosted game or the included offline game at release/RELAY.html. New players should choose **Learn to play**: a guided General Assault tutorial teaches 14 orders across movement, attacks, shared energy, cards, a powered building, general support, and a coordinated victory. It uses a fixed Zip / Volt / Ram / Sentinel team, saves progress separately, and leads into an Easy bot match. Replay it from How to play. The six Core Heist puzzles remain optional practice for the other mode.
+
+For a full match, start with Circuit · Forward Foundry, Bloom · Evolving Colony or Bramblefolk · Hidden Paths, or build your own deck. Click a building on the board or its name above the board for its actions. Select a unit and open its Info to inspect its passive, personal cards and evolution.
 
 v0.8 is a visual and clarity redesign: tabletop art direction, step-by-step command dock, readiness pips, tappable keyword glossary, Enemy reach overlay, beginner tips and a tabbed How to play. Rules are unchanged from v0.7.
 

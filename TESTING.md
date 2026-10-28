@@ -1,8 +1,16 @@
 # Testing
 
-## Input shortcuts (October 28, 2026)
+## Guided General Assault tutorial (October 28, 2026)
 
-tests/input-shortcuts-browser.cjs passes at 1365px and 390px: single-click preview, exactly one double-click commit, invalid-target protection, undo, keyboard/button confirmation, one-time movement-card spending, mouse hold inspection preserving a pending preview, drag cancellation, real touch hold without a move, and touch cancellation. No browser errors. Rules and save compatibility are unchanged.
+- All 157 rules tests pass, including three new tutorial cases: valid fixed 14-card decks and both prepared positions, every guided order through real engine application and a general defeat, energy/card/support effects, rejected off-step commands, and serialized checkpoints. Gameplay rules and the content fingerprint are unchanged by this tutorial work.
+- `node tests/tutorial-browser.cjs` and `node tests/tutorial-browser.cjs --offline` pass at 1365×950 and 390×844. Checks play all 14 orders using the normal controls (plus the optional Show me helper), exercise both waiting and active checkpoint resume, verify completion and the Easy starter match, restart/exit, and preserve an existing match byte for byte. No page errors or horizontal overflow. Offline runs make no HTTP requests.
+- Both offline releases are rebuilt with the tutorial module embedded. Tutorial captures are in artifacts/tutorial-*.png. Intentional reference images are docs/screenshots/tutorial-desktop.png and tutorial-phone.png.
+- Existing Assault, infrastructure, knockout/undo/input, and standalone bot/refill browser regressions also pass. Match replacement after tutorial completion requires an in-game choice; keeping or resuming an existing match preserves its save.
+- Training rivals deliberately pass their replies. The final chapter explicitly loads a prepared endgame with a general already at 6/12 health. These teaching overrides do not change unit stats, action costs, targeting, construction, or victory rules. The tutorial covers one Robot starter team, not every faction mechanic; beginner comprehension still benefits from human playtesting.
+
+## v0.8 board reshape (October 28, 2026)
+
+At the owner's request the Assault board lost the outer hex of each of its five middle rows (rows r=-2..2), going from 61 to 51 hexes so it is narrower and can be drawn larger on phones. This is a rules/content change: CONTENT_HASH changed, so matches saved before it cannot be resumed (named decks are unaffected). npm test: 154/154 (the 61-hex assertion became 51, plus a new regression test that the removed hexes are off the board, blocked and never legal destinations). infrastructure-selfplay: six complete mirrored bot matches on the new board, every command invariant-checked and replays exact; 5 general defeats + 1 turn cap, faction wins 2/2/2, first player won 2 of 6 (see infrastructure-selfplay-results.json). Browser tests pass at 1365px and 390px.
 
 ## v0.8 UI redesign (October 28, 2026)
 

@@ -1,15 +1,15 @@
 {
   "designVersion": "0.7",
-  "contentHash": "572d2272",
-  "engineHash": "c15b8e46375378c10031591375ecbf84a5fc39e41c3a1c166cabb0f0c154ee7a",
+  "contentHash": "c6351377",
+  "engineHash": "73d6028fc6f5aac2661d6942ba40f6ac99a1795225fa258d3bd0ad8df8454620",
   "botHash": "9efa82a4744a59ab430de4cf954762777e28b257b88e981f8c6adba50116b351",
   "summary": {
     "matches": 6,
-    "generalDefeats": 6,
-    "turnCaps": 0,
+    "generalDefeats": 5,
+    "turnCaps": 1,
     "firstPlayerWins": 2,
     "draws": 0,
-    "commands": 513,
+    "commands": 581,
     "factionWins": {
       "robots": 2,
       "aliens": 2,
@@ -39,8 +39,8 @@
         0
       ],
       "turns": 12,
-      "commands": 61,
-      "spellsPlayed": 13,
+      "commands": 59,
+      "spellsPlayed": 12,
       "mechanics": {
         "builds": 5,
         "fires": 0,
@@ -56,8 +56,8 @@
         "mycel_root",
         "spore_organ"
       ],
-      "meanBotMs": 399,
-      "maxBotMs": 2307
+      "meanBotMs": 253,
+      "maxBotMs": 1318
     },
     {
       "id": 1,
@@ -78,18 +78,18 @@
       "reason": "generalDefeated",
       "health": [
         0,
-        5
+        4
       ],
-      "turns": 36,
-      "commands": 204,
-      "spellsPlayed": 21,
+      "turns": 34,
+      "commands": 195,
+      "spellsPlayed": 22,
       "mechanics": {
-        "builds": 12,
+        "builds": 9,
         "fires": 3,
         "travels": 0,
         "evolutions": 4,
         "surroundHits": 0,
-        "rangedBasics": 10
+        "rangedBasics": 12
       },
       "buildings": [
         "arc_turret",
@@ -100,8 +100,8 @@
         "charge_generator",
         "siege_cannon"
       ],
-      "meanBotMs": 572,
-      "maxBotMs": 2945
+      "meanBotMs": 309,
+      "maxBotMs": 1477
     },
     {
       "id": 2,
@@ -138,8 +138,8 @@
       "buildings": [
         "acorn_cache"
       ],
-      "meanBotMs": 837,
-      "maxBotMs": 3339
+      "meanBotMs": 411,
+      "maxBotMs": 1409
     },
     {
       "id": 3,
@@ -159,7 +159,7 @@
       "winningFaction": "aliens",
       "reason": "generalDefeated",
       "health": [
-        2,
+        3,
         0
       ],
       "turns": 9,
@@ -170,12 +170,12 @@
         "fires": 0,
         "travels": 0,
         "evolutions": 0,
-        "surroundHits": 1,
+        "surroundHits": 0,
         "rangedBasics": 0
       },
       "buildings": [],
-      "meanBotMs": 996,
-      "maxBotMs": 4179
+      "meanBotMs": 438,
+      "maxBotMs": 1817
     },
     {
       "id": 4,
@@ -215,8 +215,8 @@
         "tunnel_entrance",
         "acorn_cache"
       ],
-      "meanBotMs": 765,
-      "maxBotMs": 3073
+      "meanBotMs": 397,
+      "maxBotMs": 1654
     },
     {
       "id": 5,
@@ -234,31 +234,33 @@
       ],
       "winner": "S",
       "winningFaction": "squirrels",
-      "reason": "generalDefeated",
+      "reason": "generalTurnCap",
       "health": [
-        9,
-        0
+        11,
+        10
       ],
-      "turns": 21,
-      "commands": 113,
-      "spellsPlayed": 18,
+      "turns": 64,
+      "commands": 192,
+      "spellsPlayed": 19,
       "mechanics": {
-        "builds": 6,
-        "fires": 0,
-        "travels": 0,
+        "builds": 13,
+        "fires": 7,
+        "travels": 1,
         "evolutions": 0,
         "surroundHits": 1,
-        "rangedBasics": 6
+        "rangedBasics": 3
       },
       "buildings": [
         "relay_pylon",
         "tunnel_entrance",
         "charge_generator",
         "arc_turret",
-        "acorn_cache"
+        "acorn_cache",
+        "decoy_drey",
+        "siege_cannon"
       ],
-      "meanBotMs": 642,
-      "maxBotMs": 2307
+      "meanBotMs": 1027,
+      "maxBotMs": 2413
     }
   ]
 }
