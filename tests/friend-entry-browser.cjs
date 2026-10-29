@@ -7,7 +7,15 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
   const hostContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),guestContext=await browser.newContext({viewport:{width:1365,height:950}});
   const host=await hostContext.newPage(),guest=await guestContext.newPage();
   for(const page of [host,guest])page.on('pageerror',e=>errors.push(e.message));
-  await host.goto(url);await host.locator('#play-friend').click();
+  await host.goto(url);
+  for(const width of [320,390]){
+   await host.setViewportSize({width,height:width===320?568:844});
+   await host.locator('#play-friend').waitFor();
+   const box=await host.locator('#play-friend').boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width,'Friend entry fits the phone');
+   const tabs=await host.locator('.home-tabs').boundingBox();assert.ok(box.y+box.height<=tabs.y,'Friend button stays fully above navigation');
+   await host.screenshot({path:path.join(artifacts,'friend-home-'+width+'.png'),fullPage:true});
+  }
+  await host.locator('#play-friend').click();
   await host.locator('[data-close]').click();await host.locator('#quick-play').click();await host.locator('#start-match').click();
   const soloSave=await host.evaluate(()=>localStorage.getItem('relay.match.v7'));assert.ok(soloSave);
   await host.locator('#menu').click();await host.locator('#new-match').click();await host.locator('#continue-new').click();

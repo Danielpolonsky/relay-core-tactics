@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.11.0 (five AI difficulties + phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
+**Code version:** 0.12.0 (home screen + player accounts + Moonlit Garden arena + five AI difficulties + phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -16,7 +16,7 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk, frost/The Rimebound.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
 - Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
-- This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
+- Static browser game with deterministic rules and a local worker opponent. Optional Netlify Functions on Netlify Blobs provide **player accounts** (`server/accounts.mjs`) and private friend rooms (`server/rooms.mjs`). No other database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies. Everything except accounts/rooms works offline and signed out.
 
 Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
 
@@ -31,6 +31,23 @@ The owner rejected generic games, exact copies of Stormbound, concepts that were
 - Squirrels prepare efficient movement routes and coordinated ambushes.
 
 Use original art, mechanics and names. Keep stats fixed and content unlocked.
+
+### v0.12 — Home screen and player accounts
+
+The owner asked for a neater home screen with deck building, multiple saved decks, play, and sign-in, inspired by Clash Royale and Stormbound (layout ideas only; the art stays RELAY's own).
+
+- `welcome(tab)` in app.js renders a full-screen lobby as `.modal.welcome.home` (keeps keyword help, focus handling and tests). Tabs in a bottom bar: **Battle** (logo, the chosen deck's crew + general on a faction-coloured hill, deck pill, big **BATTLE** button, General Assault / Core Heist switch, Learn to play / Custom match / Build a deck tiles, resume card), **Decks** (your decks + starter decks; tap to use, Edit, Copy, two-tap Delete, + New deck), **Factions** (each faction's general, mechanic and full crew; tap a crew member for details), **Learn** (guided match, rules, faction guide, glossary, puzzles). The profile chip (top left) opens the **Account** view.
+- **Custom match** (`setup()`) is a full-screen matchup page in the same style: General Assault / Core Heist switch, your deck VS the rival deck as faction cards with crew + general (tap a card to open the native deck picker; Edit deck, Swap), then segmented choices for Opponent (Bot / Pass & play), Bot level (five levels + description), Arena and First turn, and a gold START MATCH with a one-line summary. The original `<select>` ids (`#objective-select`, `#squad-select`, `#rival-select`, `#mode-select`, `#difficulty-select`, `#map-select`, `#first-select`) remain the source of truth: deck selects are invisible overlays on the cards, the others are visually hidden and driven by the `[data-seg]` buttons, so tests and keyboard use keep working. Switching mode keeps opponent/arena/first-turn choices. Its × returns home when opened from home. Note: phones hide every `footer` and `h1` element, so new full-screen pages must use other tags.
+- BATTLE starts a solo match at once with the chosen deck against a random starter deck from another faction on a random arena (`quickBattle()`). Custom match (`#quick-play`) still opens the full setup (pass & play, arena, rival, bot, first turn). A saved unfinished match asks before it is replaced.
+- The chosen deck per mode is `settings.activeDeck = {assault, heist}`. Saving a deck in the workshop makes it the chosen deck. When the workshop/setup/rules/unit details are opened from the home screen, their × (and Escape) returns to the home screen (`returnHome`); the in-game ☰ menu has **Main menu**.
+- Keep these IDs, which tests use: `#battle`, `#quick-play`, `#customize`, `#learn-tutorial`, `#resume`, `#learn`, `#profile`, `[data-home-tab]`, `.welcome .intro` (keyword links), and the Rimebound mention on the Battle tab.
+- On phones the Battle tab fits one screen without scrolling (checked at 390×797, 390×664, 375×647 and 320×568); the other tabs scroll inside `.home-view` while the tab bar stays put.
+
+**Accounts** (`server/accounts.mjs`, `netlify/functions/relay-accounts.mjs`, `dist/account.js`): username + password (no email, no password reset yet). Passwords are hashed with scrypt (N=16384, r=8, p=1, 16-byte salt) and never stored or logged. Sessions are random 256-bit secrets (only their SHA-256 is stored), sent as `Bearer <username>.<secret>`, up to 10 per account, 180 days. Eight wrong passwords lock sign-in for 15 minutes; sign-ups are limited to 8 per network per hour (`x-nf-client-connection-ip`; the local dev server relaxes this). Requests from other origins are refused. The account stores the display name, the deck list (each deck re-validated with `E.validateDeck`, max 40) and the chosen decks, with a revision number: stale writes get 409 and the client merges and retries. Signing in merges decks made on the device into the account; afterwards every deck change uploads the full list. Offline or failed uploads keep `dirty` and retry on the next launch. Signed-out play is unchanged; the offline single-file copy shows that accounts need the online game. Netlify Blobs store: `relay-accounts-v1`. `package.json` again lists `@netlify/blobs` (an automated "Update Site source" commit had dropped it, which breaks function bundling).
+
+**Known gap:** the friend-room screens are no longer in app.js (`dist/online.js` exists but nothing imports it since an earlier "Update Site source" commit), so friend matches cannot be started from the UI. Restore deliberately if the owner asks; `MULTIPLAYER.md` describes the old flow.
+
+The Battle tab also shows the **Moonlit Garden arena** (built separately, see ARENA.md) as a `[data-open-arena]` row with cleared-stage pips from `window.RELAY_ARENA.summary()`; when opened from the home screen, the arena's × returns home. BATTLE uses the remembered AI difficulty (`difficultyProfile(settings.difficulty)`), which Custom match sets.
 
 ### v0.10 — The Rimebound and keyword help
 
@@ -270,6 +287,8 @@ Browser local storage:
 - relay.match.v7: current state, initial state and log.
 - relay.decks.v3: named decks; old short decks completed to 14 on load. One invalid sibling must not discard valid decks.
 - relay.crew.v1: legacy custom crew compatibility.
+- relay.account.v1: signed-in session (username, display name, token, revision, unsynced flag). Never put the token in URLs or logs.
+- relay.settings.v1 also keeps `activeDeck` ({assault, heist} deck ids) for the home screen's Battle button.
 - relay.settings.v1: settings.
 - Previous match keys are retained separately. v0.7 requires a fresh match.
 
@@ -342,7 +361,7 @@ Never persist credentials in this README, shell history, Git remotes or archives
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
 - The v0.9 action animations and interactive spotlight tutorial are implemented. Keep them during future art/layout changes. The first lesson introduces one action at a time; the optional buildings lesson covers Pylon power and general support. It does not teach every faction mechanic.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
-- No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
+- Accounts sync decks only. No rankings, progression, monetization, matchmaking, email/password reset or marketing automation. Friend rooms exist server-side but their UI is currently missing (see v0.12).
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
 - The six original Heist puzzles cover older fundamentals. The spotlight tutorial separately teaches General Assault with real engine orders. Replay it through How to play; its v2 save cannot overwrite the regular v7 match save.
 - No external social accounts/posts were created.

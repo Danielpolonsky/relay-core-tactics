@@ -23,7 +23,7 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   await page.keyboard.press('Escape');assert.equal(await page.locator('#back-builder').isVisible(),true);assert.ok(await page.locator('.signature-box [data-kw="charge"]').count());
   await page.locator('#back-builder').click();await page.locator('[data-peek="sentinel"]').click();await tap(page.locator('.signature-box strong [data-kw="passive_poweredArmor"]'));await pop(/Powered armor/);
   await tap(page.locator('#kw-pop [data-kw="circuit"]').first());await pop(/Circuit/);await tap(page.locator('#kw-pop [data-kw="building_charge_generator"]').first());await pop(/Charge Generator/);
-  await page.locator('#kw-close').click();await page.locator('#back-builder').click();await page.locator('#back-setup').click();await page.locator('#mode-select').selectOption('local');await page.locator('#start-match').click();
+  await page.locator('#kw-close').click();await page.locator('#back-builder').click();await page.locator('#back-setup').click();await page.locator('[data-home-tab="battle"]').click();await page.locator('#quick-play').click();await page.locator('#mode-select').selectOption('local');await page.locator('#start-match').click();
   const saved=await page.evaluate(()=>localStorage.getItem('relay.match.v7'));
   const layout=await page.evaluate(()=>{
    const instruction=document.querySelector('#instruction'),flow=instruction.querySelector('.kw-flow'),text=flow?.getBoundingClientRect(),parent=instruction.getBoundingClientRect();

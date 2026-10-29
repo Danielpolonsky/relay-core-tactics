@@ -14,7 +14,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
   const sab=Math.max(8,bottom-18);
   async function fit(){const r=await page.evaluate(()=>{const a=document.querySelector('#app'),b=a.getBoundingClientRect(),s=getComputedStyle(a);return {x:b.x,y:b.y,width:b.width,height:b.height,pt:parseFloat(s.paddingTop),pb:parseFloat(s.paddingBottom),scroll:document.documentElement.scrollWidth,innerHeight};});assert.equal(r.x,0);assert.equal(r.y,0);assert.equal(r.width,width);assert.equal(r.height,r.innerHeight);assert.equal(r.pt,top);assert.equal(r.pb,sab);assert.ok(r.scroll<=width);}
   async function inside(selector){const r=await page.locator(selector).boundingBox();assert.ok(r,selector+' visible');assert.ok(r.x>=-1&&r.y>=top-1&&r.x+r.width<=width+1&&r.y+r.height<=height-sab+1,selector+' inside safe screen: '+JSON.stringify(r));}
-  await fit();await inside('.modal');assert.ok(await page.locator('#learn-tutorial').count());assert.match(await page.locator('.modal').innerText(),/Rimebound/);
+  await fit();await inside('.home-top');await inside('.home-tabs button.active');await inside('[data-home-tab="learn"]');await inside('#battle');assert.ok(await page.locator('#learn-tutorial').count());assert.match(await page.locator('.modal').innerText(),/Rimebound/);
   await page.locator('#quick-play').tap();await page.locator('#start-match').tap();await fit();await inside('#end-turn');await inside('#hand');
   await page.screenshot({path:path.join(artifacts,'fullscreen-'+width+'.png')});
   await page.locator('#help').tap();await inside('.modal');await page.locator('#guided-tutorial').tap();await inside('.spotlight-card');await page.locator('#tutorial-next').tap();await inside('#spotlight-action');await inside('.spotlight-card');
