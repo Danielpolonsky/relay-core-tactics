@@ -59,12 +59,13 @@ h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Space Gro
 .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted)}
 
 /* ---------- desktop grid ---------- */
-.tutorial-guide{background:var(--paper);color:var(--ink);border:2px solid var(--ink-deep);border-radius:16px;padding:13px 16px;margin-bottom:12px;box-shadow:var(--hard-sm)}
+.tutorial-guide{order:-1;flex-shrink:0;background:var(--paper);color:var(--ink);border:2px solid var(--ink-deep);border-radius:16px;padding:13px 16px;margin-bottom:12px;box-shadow:var(--hard-sm)}
 .tutorial-guide[hidden]{display:none}
 .tutorial-heading{display:flex;align-items:center;gap:8px}
 .tutorial-heading .eyebrow{font-size:10px;flex:1}
 .tutorial-count{font-size:11px;font-weight:700;white-space:nowrap}
 .tutorial-heading button{border:0;background:none;color:var(--teal-d);font:700 12px 'DM Sans',sans-serif;text-decoration:underline;padding:5px}
+.tutorial-fold,.tutorial-details{display:none}
 .tutorial-guide progress{display:block;width:100%;height:5px;margin:6px 0 9px;accent-color:var(--teal);border:0;border-radius:4px;overflow:hidden}
 .tutorial-guide progress::-webkit-progress-bar{background:#d9d1bf}.tutorial-guide progress::-webkit-progress-value{background:var(--teal)}
 .tutorial-guide h3{font:700 19px 'Space Grotesk',sans-serif;line-height:1.15;margin:0 0 5px}
@@ -80,13 +81,21 @@ h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Space Gro
 .hex-wrap.tutorial-cue .hex-sel{stroke:#c48d16;stroke-width:4;fill:#f4c443;fill-opacity:.18;opacity:1}
 body.tutorial-active .command-card:disabled{opacity:.38;cursor:default}
 @media(max-width:700px){
- .tutorial-guide{flex:none;padding:8px 10px;margin:4px 0 7px;border-radius:12px;box-shadow:none}
- .tutorial-heading .eyebrow{font-size:9px}.tutorial-heading button{font-size:11px;padding:2px 4px}
+ /* The coach never participates in board layout. Only its own surface catches taps. */
+ .tutorial-guide{position:fixed;left:10px;top:140px;z-index:6;width:min(278px,calc(100vw - 20px));max-height:calc(100dvh - var(--dock-h) - 135px);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;margin:0!important;border-radius:14px;background:rgba(251,244,228,.9);box-shadow:0 3px 0 #10222580,0 6px 18px #10222526;backdrop-filter:blur(2px)}
+ .tutorial-heading .eyebrow{font-size:9px}.tutorial-heading button{font-size:11px;padding:3px 4px;min-height:28px}
+ .tutorial-fold,.tutorial-details{display:inline-flex;align-items:center;justify-content:center}
  .tutorial-guide progress{margin:4px 0 6px;height:4px}
  .tutorial-guide h3{font-size:15px;margin-bottom:4px}
- .tutorial-explanation{font-size:11px;line-height:1.35}
- .tutorial-task{gap:6px;margin-top:6px}.tutorial-task strong{font-size:11px;line-height:1.3}
- .tutorial-task button{font-size:11px;padding:6px 9px;min-height:34px}
+ .tutorial-explanation{font-size:12px;line-height:1.4}
+ .tutorial-guide[data-waiting="false"][data-expanded="false"] .tutorial-explanation{display:none}
+ .tutorial-task{flex-wrap:wrap;gap:6px;margin-top:6px}.tutorial-task strong{flex:1 0 100%;font-size:12px;line-height:1.4}
+ .tutorial-task button{font-size:12px;padding:6px 10px;min-height:34px}
+ .tutorial-details{border:0;background:transparent;color:var(--teal-d);font-weight:700;text-decoration:underline}
+ .tutorial-guide[data-folded="true"]{padding:6px 10px}
+ .tutorial-guide[data-folded="true"]>:not(.tutorial-heading){display:none}
+ .tutorial-guide[data-folded="true"] .tutorial-heading .eyebrow{font-size:0}
+ .tutorial-guide[data-folded="true"] .tutorial-heading .eyebrow::after{content:'TUTORIAL';font-size:9px}
  body.tutorial-active #turn-banner{display:none}
  body.tutorial-active .tutorial-cue:is(button){outline-width:2px;outline-offset:1px}
 }

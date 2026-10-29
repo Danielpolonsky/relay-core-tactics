@@ -6,11 +6,30 @@ const offline=process.argv.includes('--offline');
  const E=await import('../dist/engine.js');E.configure(JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json'))));
  const T=await import('../dist/tutorial.js');
  const browser=await playwright.chromium.launch(browserLaunchOptions()),errors=[];
- try{for(const width of [1365,390]){
-  const ctx=await browser.newContext({viewport:{width,height:width===390?844:950},offline});
+ try{for(const [width,height] of [[1365,950],[390,844],[360,640],[320,568]]){
+  const ctx=await browser.newContext({viewport:{width,height},offline});
   const page=await ctx.newPage(),requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});
   await page.goto(offline?pathToFileURL(path.join(__dirname,'../release/RELAY.html')).href:url);
   await page.locator('#learn-tutorial').click();await page.locator('#start-tutorial').click();
+  async function checkBoard(command,checkTargets=true){
+   const result=await page.evaluate(command=>{
+    const guide=document.querySelector('#tutorial-guide'),board=document.querySelector('#board');
+    const before=board.getBoundingClientRect();guide.hidden=true;const without=board.getBoundingClientRect();guide.hidden=false;
+    const selectors=[];if(command.actorId)selectors.push('[id="unit-'+command.actorId+'"] .unit-hit');if(command.targetId)selectors.push('[id="unit-'+command.targetId+'"] .unit-hit');
+    const p=command.hex||command.path?.at(-1);if(p)selectors.push('[data-hex="'+p.q+','+p.r+'"]');
+    const covered=selectors.filter(selector=>{const el=document.querySelector(selector);if(!el)return false;const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return top?.closest('#tutorial-guide');});
+    return {sameSize:Math.abs(before.height-without.height)<1&&Math.abs(before.width-without.width)<1&&Math.abs(before.y-without.y)<1,covered,step:guide.dataset.step,guide:guide.getBoundingClientRect().toJSON()};
+   },command);
+   assert.ok(result.sameSize,'Tutorial must keep the regular board dimensions');if(checkTargets)assert.deepEqual(result.covered,[],width+'px step '+result.step+': coach must leave the acting unit and target tappable '+JSON.stringify(result.guide));
+  }
+  await checkBoard(T.tutorialCommand(T.makeTutorial(),0));
+  await page.screenshot({path:path.join(artifacts,'tutorial-floating-'+width+(offline?'-offline':'')+'.png'),fullPage:true});
+  if(width<=700){
+   if(await page.locator('#tutorial-details').isHidden())await page.locator('#tutorial-fold').click();
+   await page.locator('#tutorial-details').click();assert.equal(await page.locator('.tutorial-explanation').isVisible(),true);await checkBoard(T.tutorialCommand(T.makeTutorial(),0),false);
+   await page.locator('#tutorial-fold').click();assert.equal(await page.locator('#tutorial-title').isVisible(),false);await checkBoard(T.tutorialCommand(T.makeTutorial(),0));
+   await page.locator('#tutorial-fold').click();await page.locator('#tutorial-details').click();
+  }
   assert.match(await page.locator('#tutorial-title').innerText(),/Move into position/);
   assert.equal(await page.locator('#end-turn').isDisabled(),true);
   assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),null);
@@ -26,12 +45,14 @@ const offline=process.argv.includes('--offline');
   for(let i=1;i<T.tutorialSteps.length;i++){
    assert.equal(Number(await page.locator('#tutorial-guide').getAttribute('data-step')),i);
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.tutorial.v1'))),command=T.tutorialCommand(saved.state,i);
+   await checkBoard(command);
    if(command.type==='end')await page.locator('#end-turn').click();
    else{
-    if(i===8)await page.locator('#tutorial-hint').click();
+    if(i===8){if(await page.locator('#tutorial-hint').isHidden())await page.locator('#tutorial-fold').click();await page.locator('#tutorial-hint').click();}
     else if(command.type==='general')await page.locator('#general-command').click();
     else if(command.cardId){await page.locator('[data-card="'+command.cardId+'"]').click();await page.locator('[id="unit-'+command.actorId+'"] .unit-hit').click();}
     else{await page.locator('[data-basic="'+command.action+'"]').click();await page.locator('[id="unit-'+command.actorId+'"] .unit-hit').click();}
+    await checkBoard(command);
     if(command.targetId)await page.locator('[id="unit-'+command.targetId+'"] .unit-hit').click();
     else if(command.hex||command.path){const p=command.hex||command.path.at(-1);await page.locator('[data-hex="'+p.q+','+p.r+'"]').click();}
     await page.locator('#confirm').click();

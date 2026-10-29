@@ -1,5 +1,11 @@
 # Testing
 
+## Tutorial board size and floating mobile coach (October 28, 2026)
+
+Tutorial text no longer takes height from the arena. Desktop guidance sits in the command panel; phones use a translucent fixed coach with target avoidance, Hide / Show step, and optional explanations. Short screens can fold it automatically while choosing an order. Tutorial progress and game rules are unchanged.
+
+The tutorial browser check now compares the board's width, height, and position with the coach visible and hidden, and hit-tests the required unit and destination before and after selection. The full flow, expandable text, hide/show, checkpoint resume, victory, starter match, and existing-save preservation are exercised at 1365×950, 390×844, 360×640, and 320×568, including the offline release. All 175 rules/server cases also pass.
+
 ## v0.9.1 synchronized release (October 28, 2026)
 
 This release combines the completed 14-order tutorial and 51-hex Assault board with private friend rooms and the double-click/hold controls on main. All 175 rules/server tests pass (157 board/game/tutorial cases plus 18 room API cases). The full tutorial passes at desktop and phone sizes both hosted locally and in the offline build. Multiplayer and shortcut checks are recorded below; the merged release is rebuilt from its actual modules, including both tutorial.js and online.js. Netlify builds run npm test before publishing. Older sections below retain their historical version counts.

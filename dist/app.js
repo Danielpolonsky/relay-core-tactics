@@ -19,6 +19,8 @@ const allDecks=()=>{const size=setupObjective==='assault'?4:3,presets=setupObjec
 let state=E.createMatch({objective:'assault'}),initial=structuredClone(state),log=[],selectedCard=null,mode='printed',actorId=null,selectedAction=null,available=[],focused=null,selectedBuilding=null,modalOpen=false,busy=false,ticket=0,botTimer,scene=null,sceneIndex=0,replay=null,restored=false,lastUndo=null;
 const TUTORIAL_SAVE='relay.tutorial.v1';
 let tutorial=null,tutorialReturn=null;
+let tutorialGuideKey=null,tutorialGuideExpanded=false,tutorialGuideFolded=false;
+let tutorialGuideSelection='',tutorialGuideOpened=false;
 let onlineEnabled=false,onlineView=null,onlineStatus='connected';
 const friendRoom=new FriendRoom({changed:receiveRoom,connection:status=>{onlineStatus=status;if(onlineEnabled&&onlineView?.state)render();}});
 function roomLink(){return location.origin+location.pathname+'#room='+onlineView.id;}
@@ -344,16 +346,21 @@ function tutorialSelfOrder(){const order=tutorial&&T.tutorialSteps[tutorial.step
 function renderTutorial(){
  const host=$('#tutorial-guide');document.body.classList.toggle('tutorial-active',!!tutorial);host.hidden=!tutorial;
  $$('.tutorial-cue').forEach(el=>el.classList.remove('tutorial-cue'));
- if(!tutorial){host.innerHTML='';return;}
+ if(!tutorial){host.innerHTML='';tutorialGuideKey=null;return;}
  const index=tutorial.step,step=T.tutorialSteps[index],waiting=tutorial.waiting;
+ const guideKey=index+':'+waiting;if(guideKey!==tutorialGuideKey){tutorialGuideKey=guideKey;tutorialGuideExpanded=false;tutorialGuideFolded=false;tutorialGuideOpened=false;}
+ const selectionKey=[actorId,selectedCard,mode].join(':');if(selectionKey!==tutorialGuideSelection){tutorialGuideSelection=selectionKey;tutorialGuideOpened=false;}
  host.dataset.step=index;host.dataset.waiting=String(waiting);
- host.innerHTML=`<div class="tutorial-heading"><span class="eyebrow">LEARN TO PLAY · ${step.chapter}/3</span><span class="tutorial-count">${index+1} / ${T.tutorialSteps.length}</span><button id="tutorial-pause" aria-label="Pause or exit tutorial">Pause</button></div><progress max="${T.tutorialSteps.length}" value="${index+(waiting?1:0)}" aria-label="Tutorial progress"></progress><h3 id="tutorial-title" tabindex="-1">${waiting?'✓ '+step.title:step.title}</h3><p class="tutorial-explanation" aria-live="polite">${waiting?step.success:step.why}</p><div class="tutorial-task">${waiting?'<button id="tutorial-next" class="primary">'+(index===13?'Finish tutorial →':index===8?'Go to the final push →':'Next step →')+'</button>':'<strong>'+step.instruction+'</strong><button id="tutorial-hint" class="secondary">Show me</button>'}</div>`;
+ host.dataset.expanded=String(tutorialGuideExpanded);host.dataset.folded=String(tutorialGuideFolded);
+ host.innerHTML=`<div class="tutorial-heading"><span class="eyebrow">LEARN TO PLAY · ${step.chapter}/3</span><span class="tutorial-count">${index+1} / ${T.tutorialSteps.length}</span><button id="tutorial-fold" class="tutorial-fold" aria-expanded="${!tutorialGuideFolded}" aria-label="${tutorialGuideFolded?'Show tutorial step':'Hide tutorial text'}">${tutorialGuideFolded?'Show step':'Hide'}</button><button id="tutorial-pause" aria-label="Pause or exit tutorial">Pause</button></div><progress max="${T.tutorialSteps.length}" value="${index+(waiting?1:0)}" aria-label="Tutorial progress"></progress><h3 id="tutorial-title" tabindex="-1">${waiting?'✓ '+step.title:step.title}</h3><p id="tutorial-explanation" class="tutorial-explanation" aria-live="polite">${waiting?step.success:step.why}</p><div class="tutorial-task">${waiting?'<button id="tutorial-next" class="primary">'+(index===13?'Finish tutorial →':index===8?'Go to the final push →':'Next step →')+'</button>':'<strong>'+step.instruction+'</strong><button id="tutorial-hint" class="secondary">Show me</button><button id="tutorial-details" class="tutorial-details" aria-controls="tutorial-explanation" aria-expanded="'+tutorialGuideExpanded+'">'+(tutorialGuideExpanded?'Less detail':'Why this move?')+'</button>'}</div>`;
  $('#tutorial-pause').onclick=tutorialMenu;if(waiting)$('#tutorial-next').onclick=nextTutorial;else $('#tutorial-hint').onclick=tutorialHint;
+ $('#tutorial-fold').onclick=()=>{tutorialGuideFolded=!tutorialGuideFolded;tutorialGuideOpened=!tutorialGuideFolded;renderTutorial();$('#tutorial-fold').focus({preventScroll:true});};
+ if(!waiting)$('#tutorial-details').onclick=()=>{tutorialGuideExpanded=!tutorialGuideExpanded;tutorialGuideOpened=true;renderTutorial();$('#tutorial-details').focus({preventScroll:true});};
  $('#coach').hidden=true;$('#undo').hidden=true;$('#cycle').disabled=true;$('#end-turn').disabled=waiting||step.order.type!=='end'||modalOpen;
  $$('[data-card]').forEach(el=>{el.disabled=waiting||state.cardInstances[el.dataset.card].definitionId!==step.order.definitionId;});
  $$('[data-basic]').forEach(el=>{el.disabled=waiting||step.order.type!=='basic'||el.dataset.basic!==step.order.action;});
  $('#general-command').disabled=waiting||step.order.type!=='general';
- if(waiting){$('#instruction').textContent='Read the result above, then continue.';return;}
+ if(waiting){$('#instruction').textContent='Read the tutorial result, then continue.';positionTutorialGuide();return;}
  const expected=T.tutorialCommand(state,index),cue=selector=>$(selector)?.classList.add('tutorial-cue');
  if(expected.type==='end')cue('#end-turn');else{
   cue('[id="unit-'+expected.actorId+'"]');cue('[data-crew="'+expected.actorId+'"]');
@@ -363,7 +370,28 @@ function renderTutorial(){
  }
  if(selectedAction)cue('#confirm');
  if(!selectedAction)$('#instruction').textContent=hasSelection()&&!available.length?'Follow the outlined unit and order, or tap Show me.':step.instruction;
+ positionTutorialGuide();
 }
+function positionTutorialGuide(){
+ const host=$('#tutorial-guide');if(!tutorial||!phoneMQ.matches||host.hidden)return;
+ const board=$('.board-wrap').getBoundingClientRect(),size=host.getBoundingClientRect(),gap=10;
+ const top=Math.max(96,board.top+gap),bottom=Math.max(top,Math.min(board.bottom,innerHeight)-size.height-gap);
+ const left=gap,right=Math.max(left,innerWidth-size.width-gap),middle=(top+bottom)/2;
+ // Protect the required unit and target even before the player selects an order.
+ const order=T.tutorialSteps[tutorial.step].order,selectors=['[id="unit-'+order.actorId+'"] .unit-hit'];
+ if(order.targetId)selectors.push('[id="unit-'+order.targetId+'"] .unit-hit');
+ const target=order.hex||order.path?.at(-1);if(target)selectors.push('[data-hex="'+E.key(target)+'"]');
+ for(const id of ['energy','end-turn'])if(id!=='end-turn'||!$('#end-turn').disabled)selectors.push('#'+id);
+ const protectedRects=selectors.map(s=>$(s)?.getBoundingClientRect()).filter(r=>r&&r.width&&r.height);
+ const overlap=(x,y,r)=>Math.max(0,Math.min(x+size.width,r.right+gap)-Math.max(x,r.left-gap))*Math.max(0,Math.min(y+size.height,r.bottom+gap)-Math.max(y,r.top-gap));
+ const candidates=[[right,top],[left,top],[left,bottom],[right,bottom],[left,middle],[right,middle],[right,44],[left,44]];
+ const best=candidates.map(([x,y],i)=>({x,y,overlap:protectedRects.reduce((n,r)=>n+overlap(x,y,r),0),rank:i})).sort((a,b)=>a.overlap-b.overlap||a.rank-b.rank)[0];
+ // On short screens, keep the step available as a pill until the player opens it.
+ // Selecting an order restores the automatic avoidance of its unit and target.
+ if(best.overlap>0&&!tutorial.waiting&&!tutorialGuideExpanded&&!tutorialGuideFolded&&!tutorialGuideOpened){tutorialGuideFolded=true;host.dataset.folded='true';const fold=$('#tutorial-fold');fold.textContent='Show step';fold.setAttribute('aria-expanded','false');fold.setAttribute('aria-label','Show tutorial step');positionTutorialGuide();return;}
+ host.style.left=best.x+'px';host.style.top=best.y+'px';
+}
+window.addEventListener('resize',()=>requestAnimationFrame(positionTutorialGuide));
 function finishTutorial(){
  settings.tutorialComplete=true;saveSettings();try{localStorage.removeItem(TUTORIAL_SAVE);}catch{}
  const hasMatch=!!savedGame||!!tutorialReturn?.restored;

@@ -6,6 +6,8 @@ Choose from 45 crew across robots, aliens and squirrels. Each character brings 0
 
 Open the hosted game or the included offline game at release/RELAY.html. New players should choose **Learn to play**: a guided General Assault tutorial teaches 14 orders across movement, attacks, shared energy, cards, a powered building, general support, and a coordinated victory. It uses a fixed Zip / Volt / Ram / Sentinel team, saves progress separately, and leads into an Easy bot match. Replay it from How to play. The six Core Heist puzzles remain optional practice for the other mode.
 
+The tutorial keeps the board at its regular size. On phones, a translucent floating coach moves away from the required unit and target. Use **Why this move?** for detail or **Hide / Show step** to clear the board. On short screens, the coach can automatically fold into a small step pill while you choose an order. Desktop guidance sits in the command panel beside the board.
+
 For a full match, start with Circuit · Forward Foundry, Bloom · Evolving Colony or Bramblefolk · Hidden Paths, or build your own deck. Click a building on the board or its name above the board for its actions. Select a unit and open its Info to inspect its passive, personal cards and evolution.
 
 v0.9.1 combines the guided tutorial, narrower 51-hex Assault board, private friend matches and current input controls with the v0.8 tabletop UI, command dock, readiness pips, keyword glossary, Enemy reach overlay and beginner tips.

@@ -59,12 +59,13 @@ h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Space Gro
 .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted)}
 
 /* ---------- desktop grid ---------- */
-.tutorial-guide{background:var(--paper);color:var(--ink);border:2px solid var(--ink-deep);border-radius:16px;padding:13px 16px;margin-bottom:12px;box-shadow:var(--hard-sm)}
+.tutorial-guide{order:-1;flex-shrink:0;background:var(--paper);color:var(--ink);border:2px solid var(--ink-deep);border-radius:16px;padding:13px 16px;margin-bottom:12px;box-shadow:var(--hard-sm)}
 .tutorial-guide[hidden]{display:none}
 .tutorial-heading{display:flex;align-items:center;gap:8px}
 .tutorial-heading .eyebrow{font-size:10px;flex:1}
 .tutorial-count{font-size:11px;font-weight:700;white-space:nowrap}
 .tutorial-heading button{border:0;background:none;color:var(--teal-d);font:700 12px 'DM Sans',sans-serif;text-decoration:underline;padding:5px}
+.tutorial-fold,.tutorial-details{display:none}
 .tutorial-guide progress{display:block;width:100%;height:5px;margin:6px 0 9px;accent-color:var(--teal);border:0;border-radius:4px;overflow:hidden}
 .tutorial-guide progress::-webkit-progress-bar{background:#d9d1bf}.tutorial-guide progress::-webkit-progress-value{background:var(--teal)}
 .tutorial-guide h3{font:700 19px 'Space Grotesk',sans-serif;line-height:1.15;margin:0 0 5px}
@@ -80,13 +81,21 @@ h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Space Gro
 .hex-wrap.tutorial-cue .hex-sel{stroke:#c48d16;stroke-width:4;fill:#f4c443;fill-opacity:.18;opacity:1}
 body.tutorial-active .command-card:disabled{opacity:.38;cursor:default}
 @media(max-width:700px){
- .tutorial-guide{flex:none;padding:8px 10px;margin:4px 0 7px;border-radius:12px;box-shadow:none}
- .tutorial-heading .eyebrow{font-size:9px}.tutorial-heading button{font-size:11px;padding:2px 4px}
+ /* The coach never participates in board layout. Only its own surface catches taps. */
+ .tutorial-guide{position:fixed;left:10px;top:140px;z-index:6;width:min(278px,calc(100vw - 20px));max-height:calc(100dvh - var(--dock-h) - 135px);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;margin:0!important;border-radius:14px;background:rgba(251,244,228,.9);box-shadow:0 3px 0 #10222580,0 6px 18px #10222526;backdrop-filter:blur(2px)}
+ .tutorial-heading .eyebrow{font-size:9px}.tutorial-heading button{font-size:11px;padding:3px 4px;min-height:28px}
+ .tutorial-fold,.tutorial-details{display:inline-flex;align-items:center;justify-content:center}
  .tutorial-guide progress{margin:4px 0 6px;height:4px}
  .tutorial-guide h3{font-size:15px;margin-bottom:4px}
- .tutorial-explanation{font-size:11px;line-height:1.35}
- .tutorial-task{gap:6px;margin-top:6px}.tutorial-task strong{font-size:11px;line-height:1.3}
- .tutorial-task button{font-size:11px;padding:6px 9px;min-height:34px}
+ .tutorial-explanation{font-size:12px;line-height:1.4}
+ .tutorial-guide[data-waiting="false"][data-expanded="false"] .tutorial-explanation{display:none}
+ .tutorial-task{flex-wrap:wrap;gap:6px;margin-top:6px}.tutorial-task strong{flex:1 0 100%;font-size:12px;line-height:1.4}
+ .tutorial-task button{font-size:12px;padding:6px 10px;min-height:34px}
+ .tutorial-details{border:0;background:transparent;color:var(--teal-d);font-weight:700;text-decoration:underline}
+ .tutorial-guide[data-folded="true"]{padding:6px 10px}
+ .tutorial-guide[data-folded="true"]>:not(.tutorial-heading){display:none}
+ .tutorial-guide[data-folded="true"] .tutorial-heading .eyebrow{font-size:0}
+ .tutorial-guide[data-folded="true"] .tutorial-heading .eyebrow::after{content:'TUTORIAL';font-size:9px}
  body.tutorial-active #turn-banner{display:none}
  body.tutorial-active .tutorial-cue:is(button){outline-width:2px;outline-offset:1px}
 }
@@ -874,7 +883,7 @@ footer b{padding:0 10px}
  <main class="game-layout">
   <aside class="squad-panel"><div class="panel-label">YOUR CREW <small>tap to select</small></div><div id="crew"></div><div class="aside-note"><span class="tiny-core">◆</span><strong>A little heist.<br>A lot of possibilities.</strong><p>Bring the core home.<br>Keep nearby enemies away.<br>Bank two to win.</p></div><button id="journal-toggle" class="text-btn">Match journal ↗</button></aside>
   <section class="arena" aria-label="Game arena">
-   <section id="tutorial-guide" class="tutorial-guide" hidden aria-label="Guided tutorial"></section><div class="scoreboard"><div class="score-side you"><span id="south-portrait" class="hud-portrait"></span><div class="hud-body"><span id="south-name">YOUR CREW</span><strong id="south-score">0 <i>/ 2</i></strong><span id="south-bar" class="hud-bar"></span><small class="score-caption">CORES BANKED</small></div></div><div class="vs-mark" aria-hidden="true">VS</div><div class="score-side rival"><div class="hud-body"><span id="north-name">RIVAL CREW</span><strong id="north-score">0 <i>/ 2</i></strong><span id="north-bar" class="hud-bar"></span><small class="score-caption">CORES BANKED</small></div><span id="north-portrait" class="hud-portrait"></span></div></div>
+   <div class="scoreboard"><div class="score-side you"><span id="south-portrait" class="hud-portrait"></span><div class="hud-body"><span id="south-name">YOUR CREW</span><strong id="south-score">0 <i>/ 2</i></strong><span id="south-bar" class="hud-bar"></span><small class="score-caption">CORES BANKED</small></div></div><div class="vs-mark" aria-hidden="true">VS</div><div class="score-side rival"><div class="hud-body"><span id="north-name">RIVAL CREW</span><strong id="north-score">0 <i>/ 2</i></strong><span id="north-bar" class="hud-bar"></span><small class="score-caption">CORES BANKED</small></div><span id="north-portrait" class="hud-portrait"></span></div></div>
    <div id="faction-status" class="faction-status" aria-label="Faction resources"></div>
    <div id="return-status" class="return-status" role="status" hidden></div>
    <div class="board-wrap"><div class="board-tools"><button id="threat-toggle" class="chip-btn" aria-pressed="false" title="Shade every hex an enemy could hit next turn with a basic Move + Jab">◎ Enemy reach</button><button id="undo" class="chip-btn" hidden>↶ Undo</button></div><svg id="board" viewBox="0 0 600 540" role="group" aria-label="Hex battle board"><defs><filter id="unitShadow" x="-70%" y="-50%" width="240%" height="230%"><feDropShadow dx="0" dy="3" stdDeviation="1.6" flood-color="#10262a" flood-opacity=".35"/></filter><filter id="coreGlow"><feGaussianBlur stdDeviation="5"/></filter><pattern id="hatchN" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f3d3c4"/><rect width="3" height="8" fill="#eec2ae"/></pattern><pattern id="hatchS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#cdeee5"/><rect width="3" height="8" fill="#b9e3d8"/></pattern><pattern id="threatHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#e0634a" fill-opacity=".16"/><rect width="2.4" height="7" fill="#d4513a" fill-opacity=".45"/></pattern></defs><g id="island"></g><g id="tiles"></g><g id="threat" pointer-events="none"></g><g id="route"></g><g id="tokens"></g><g id="objective"></g><g id="effects"></g></svg><div id="turn-banner" aria-live="polite"></div></div>
@@ -882,6 +891,7 @@ footer b{padding:0 10px}
   </section>
   <div class="bottom-dock">
   <aside class="command-panel">
+   <section id="tutorial-guide" class="tutorial-guide" hidden aria-label="Guided tutorial"></section>
    <div class="dock-head"><div class="phase-title"><h1 id="phase-title">Your move.</h1><span id="energy"></span></div><button id="end-turn" class="end-turn">End turn <span>→</span></button></div>
    <ol id="steps" class="steps" aria-hidden="true"><li data-step="1"><b>1</b>Pick a unit or card</li><li data-step="2"><b>2</b>Tap a glowing hex</li><li data-step="3"><b>3</b>Confirm</li></ol>
    <p id="instruction" aria-live="polite">Pick a card to give an order.</p>
@@ -6400,6 +6410,8 @@ const allDecks=()=>{const size=setupObjective==='assault'?4:3,presets=setupObjec
 let state=E.createMatch({objective:'assault'}),initial=structuredClone(state),log=[],selectedCard=null,mode='printed',actorId=null,selectedAction=null,available=[],focused=null,selectedBuilding=null,modalOpen=false,busy=false,ticket=0,botTimer,scene=null,sceneIndex=0,replay=null,restored=false,lastUndo=null;
 const TUTORIAL_SAVE='relay.tutorial.v1';
 let tutorial=null,tutorialReturn=null;
+let tutorialGuideKey=null,tutorialGuideExpanded=false,tutorialGuideFolded=false;
+let tutorialGuideSelection='',tutorialGuideOpened=false;
 let onlineEnabled=false,onlineView=null,onlineStatus='connected';
 const friendRoom=new FriendRoom({changed:receiveRoom,connection:status=>{onlineStatus=status;if(onlineEnabled&&onlineView?.state)render();}});
 function roomLink(){return location.origin+location.pathname+'#room='+onlineView.id;}
@@ -6725,16 +6737,21 @@ function tutorialSelfOrder(){const order=tutorial&&T.tutorialSteps[tutorial.step
 function renderTutorial(){
  const host=$('#tutorial-guide');document.body.classList.toggle('tutorial-active',!!tutorial);host.hidden=!tutorial;
  $$('.tutorial-cue').forEach(el=>el.classList.remove('tutorial-cue'));
- if(!tutorial){host.innerHTML='';return;}
+ if(!tutorial){host.innerHTML='';tutorialGuideKey=null;return;}
  const index=tutorial.step,step=T.tutorialSteps[index],waiting=tutorial.waiting;
+ const guideKey=index+':'+waiting;if(guideKey!==tutorialGuideKey){tutorialGuideKey=guideKey;tutorialGuideExpanded=false;tutorialGuideFolded=false;tutorialGuideOpened=false;}
+ const selectionKey=[actorId,selectedCard,mode].join(':');if(selectionKey!==tutorialGuideSelection){tutorialGuideSelection=selectionKey;tutorialGuideOpened=false;}
  host.dataset.step=index;host.dataset.waiting=String(waiting);
- host.innerHTML=`<div class="tutorial-heading"><span class="eyebrow">LEARN TO PLAY · ${step.chapter}/3</span><span class="tutorial-count">${index+1} / ${T.tutorialSteps.length}</span><button id="tutorial-pause" aria-label="Pause or exit tutorial">Pause</button></div><progress max="${T.tutorialSteps.length}" value="${index+(waiting?1:0)}" aria-label="Tutorial progress"></progress><h3 id="tutorial-title" tabindex="-1">${waiting?'✓ '+step.title:step.title}</h3><p class="tutorial-explanation" aria-live="polite">${waiting?step.success:step.why}</p><div class="tutorial-task">${waiting?'<button id="tutorial-next" class="primary">'+(index===13?'Finish tutorial →':index===8?'Go to the final push →':'Next step →')+'</button>':'<strong>'+step.instruction+'</strong><button id="tutorial-hint" class="secondary">Show me</button>'}</div>`;
+ host.dataset.expanded=String(tutorialGuideExpanded);host.dataset.folded=String(tutorialGuideFolded);
+ host.innerHTML=`<div class="tutorial-heading"><span class="eyebrow">LEARN TO PLAY · ${step.chapter}/3</span><span class="tutorial-count">${index+1} / ${T.tutorialSteps.length}</span><button id="tutorial-fold" class="tutorial-fold" aria-expanded="${!tutorialGuideFolded}" aria-label="${tutorialGuideFolded?'Show tutorial step':'Hide tutorial text'}">${tutorialGuideFolded?'Show step':'Hide'}</button><button id="tutorial-pause" aria-label="Pause or exit tutorial">Pause</button></div><progress max="${T.tutorialSteps.length}" value="${index+(waiting?1:0)}" aria-label="Tutorial progress"></progress><h3 id="tutorial-title" tabindex="-1">${waiting?'✓ '+step.title:step.title}</h3><p id="tutorial-explanation" class="tutorial-explanation" aria-live="polite">${waiting?step.success:step.why}</p><div class="tutorial-task">${waiting?'<button id="tutorial-next" class="primary">'+(index===13?'Finish tutorial →':index===8?'Go to the final push →':'Next step →')+'</button>':'<strong>'+step.instruction+'</strong><button id="tutorial-hint" class="secondary">Show me</button><button id="tutorial-details" class="tutorial-details" aria-controls="tutorial-explanation" aria-expanded="'+tutorialGuideExpanded+'">'+(tutorialGuideExpanded?'Less detail':'Why this move?')+'</button>'}</div>`;
  $('#tutorial-pause').onclick=tutorialMenu;if(waiting)$('#tutorial-next').onclick=nextTutorial;else $('#tutorial-hint').onclick=tutorialHint;
+ $('#tutorial-fold').onclick=()=>{tutorialGuideFolded=!tutorialGuideFolded;tutorialGuideOpened=!tutorialGuideFolded;renderTutorial();$('#tutorial-fold').focus({preventScroll:true});};
+ if(!waiting)$('#tutorial-details').onclick=()=>{tutorialGuideExpanded=!tutorialGuideExpanded;tutorialGuideOpened=true;renderTutorial();$('#tutorial-details').focus({preventScroll:true});};
  $('#coach').hidden=true;$('#undo').hidden=true;$('#cycle').disabled=true;$('#end-turn').disabled=waiting||step.order.type!=='end'||modalOpen;
  $$('[data-card]').forEach(el=>{el.disabled=waiting||state.cardInstances[el.dataset.card].definitionId!==step.order.definitionId;});
  $$('[data-basic]').forEach(el=>{el.disabled=waiting||step.order.type!=='basic'||el.dataset.basic!==step.order.action;});
  $('#general-command').disabled=waiting||step.order.type!=='general';
- if(waiting){$('#instruction').textContent='Read the result above, then continue.';return;}
+ if(waiting){$('#instruction').textContent='Read the tutorial result, then continue.';positionTutorialGuide();return;}
  const expected=T.tutorialCommand(state,index),cue=selector=>$(selector)?.classList.add('tutorial-cue');
  if(expected.type==='end')cue('#end-turn');else{
   cue('[id="unit-'+expected.actorId+'"]');cue('[data-crew="'+expected.actorId+'"]');
@@ -6744,7 +6761,28 @@ function renderTutorial(){
  }
  if(selectedAction)cue('#confirm');
  if(!selectedAction)$('#instruction').textContent=hasSelection()&&!available.length?'Follow the outlined unit and order, or tap Show me.':step.instruction;
+ positionTutorialGuide();
 }
+function positionTutorialGuide(){
+ const host=$('#tutorial-guide');if(!tutorial||!phoneMQ.matches||host.hidden)return;
+ const board=$('.board-wrap').getBoundingClientRect(),size=host.getBoundingClientRect(),gap=10;
+ const top=Math.max(96,board.top+gap),bottom=Math.max(top,Math.min(board.bottom,innerHeight)-size.height-gap);
+ const left=gap,right=Math.max(left,innerWidth-size.width-gap),middle=(top+bottom)/2;
+ // Protect the required unit and target even before the player selects an order.
+ const order=T.tutorialSteps[tutorial.step].order,selectors=['[id="unit-'+order.actorId+'"] .unit-hit'];
+ if(order.targetId)selectors.push('[id="unit-'+order.targetId+'"] .unit-hit');
+ const target=order.hex||order.path?.at(-1);if(target)selectors.push('[data-hex="'+E.key(target)+'"]');
+ for(const id of ['energy','end-turn'])if(id!=='end-turn'||!$('#end-turn').disabled)selectors.push('#'+id);
+ const protectedRects=selectors.map(s=>$(s)?.getBoundingClientRect()).filter(r=>r&&r.width&&r.height);
+ const overlap=(x,y,r)=>Math.max(0,Math.min(x+size.width,r.right+gap)-Math.max(x,r.left-gap))*Math.max(0,Math.min(y+size.height,r.bottom+gap)-Math.max(y,r.top-gap));
+ const candidates=[[right,top],[left,top],[left,bottom],[right,bottom],[left,middle],[right,middle],[right,44],[left,44]];
+ const best=candidates.map(([x,y],i)=>({x,y,overlap:protectedRects.reduce((n,r)=>n+overlap(x,y,r),0),rank:i})).sort((a,b)=>a.overlap-b.overlap||a.rank-b.rank)[0];
+ // On short screens, keep the step available as a pill until the player opens it.
+ // Selecting an order restores the automatic avoidance of its unit and target.
+ if(best.overlap>0&&!tutorial.waiting&&!tutorialGuideExpanded&&!tutorialGuideFolded&&!tutorialGuideOpened){tutorialGuideFolded=true;host.dataset.folded='true';const fold=$('#tutorial-fold');fold.textContent='Show step';fold.setAttribute('aria-expanded','false');fold.setAttribute('aria-label','Show tutorial step');positionTutorialGuide();return;}
+ host.style.left=best.x+'px';host.style.top=best.y+'px';
+}
+window.addEventListener('resize',()=>requestAnimationFrame(positionTutorialGuide));
 function finishTutorial(){
  settings.tutorialComplete=true;saveSettings();try{localStorage.removeItem(TUTORIAL_SAVE);}catch{}
  const hasMatch=!!savedGame||!!tutorialReturn?.restored;
