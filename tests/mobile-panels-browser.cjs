@@ -21,7 +21,7 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
  }
  async function open(viewport,s,tutorial=null){
   const ctx=await browser.newContext({viewport,offline});
-  await ctx.addInitScript(data=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}));localStorage.setItem(data.key,JSON.stringify(data.value));},tutorial?{key:'relay.tutorial.v1',value:{version:T.TUTORIAL_VERSION,step:tutorial.step,waiting:tutorial.waiting,state:s,initial:s,log:[]}}:{key:'relay.match.v7',value:{version:1,state:s,initial:s,log:[]}});
+  await ctx.addInitScript(data=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}));localStorage.setItem(data.key,JSON.stringify(data.value));},tutorial?{key:'relay.tutorial.v2',value:{version:T.TUTORIAL_VERSION,track:'buildings',step:tutorial.step,waiting:tutorial.waiting,state:s,initial:s,log:[]}}:{key:'relay.match.v7',value:{version:1,state:s,initial:s,log:[]}});
   const page=await ctx.newPage();page.on('pageerror',error=>errors.push(error.stack));await page.goto(url);
   if(tutorial){await page.locator('#learn-tutorial').click();await page.locator('#continue-tutorial').click();}else await page.locator('#resume').click();
   return {ctx,page};
@@ -48,15 +48,14 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
   let training=T.makeTutorial();for(let i=0;i<=4;i++)training=T.applyTutorial(training,i,T.tutorialCommand(training,i));
   const pylon=E.structures(training,'S')[0];
   // A completed-order checkpoint opens a bounded inspection dialog.
-  let {ctx,page}=await open(viewport,training,{step:4,waiting:true});if(await page.locator('#tutorial-title').isVisible())await page.locator('#tutorial-fold').click();await page.locator('[id="building-'+pylon.id+'"] .building-hit').click();
-  const modal=await page.locator('.modal').boundingBox();assert.ok(modal.y>=0&&modal.y+modal.height<=viewport.height+1);assert.match(await page.locator('.modal').innerText(),/Relay Pylon/);await page.locator('[data-close]').click();if(await page.locator('#tutorial-next').isHidden())await page.locator('#tutorial-fold').click();await page.locator('#tutorial-next').click();
-  // The next active step permits opening the building command pane.
-  if(await page.locator('#tutorial-title').isVisible())await page.locator('#tutorial-fold').click();const boardBefore=await page.locator('#board').boundingBox();await page.locator('[id="building-'+pylon.id+'"] .building-hit').click();await bounded(page);
-  assert.equal(await page.locator('.basic-tray').isVisible(),false,'Building menus do not waste space on crew-only orders');
-  await expand(page);
-  for(const button of await page.locator('#selected-details .building-actions button,#selected-details .actor-choices button').all())await reachable(page,button);
-  const boardAfter=await page.locator('#board').boundingBox();assert.equal(boardBefore.height,boardAfter.height,'Opening a details pane keeps the regular board size');
-  await page.screenshot({path:path.join(artifacts,'mobile-pylon-expanded-'+viewport.width+'.png')});await page.locator('#cancel').click();assert.equal(await page.locator('#selected-details').isVisible(),false);await ctx.close();
+  let {ctx,page}=await open(viewport,training,{step:0,waiting:true});
+  const boardBefore=await page.locator('#board').boundingBox(),hit=await page.locator('[id="building-'+pylon.id+'"] .building-hit').boundingBox();
+  await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);await page.mouse.down();await page.locator('.modal').waitFor();await page.mouse.up();
+  const modal=await page.locator('.modal').boundingBox();assert.ok(modal.y>=0&&modal.y+modal.height<=viewport.height+1);assert.match(await page.locator('.modal').innerText(),/Relay Pylon/);await page.locator('[data-close]').click();await page.locator('#tutorial-next').click();
+  // The current spotlight permits the authored End turn and keeps the board at its normal size.
+  await page.locator('#spotlight-action').click();await page.locator('#tutorial-guide[data-phase="result"]').waitFor();
+  const boardAfter=await page.locator('#board').boundingBox();assert.equal(boardBefore.height,boardAfter.height,'Tutorial inspection and construction keep the regular board size');
+  await page.screenshot({path:path.join(artifacts,'mobile-pylon-expanded-'+viewport.width+'.png')});await ctx.close();
   // Exercise every structure's real action menu, including paired entrances.
   for(const definition of C.buildings){
    const card=C.cards.find(card=>card.effect?.buildingId===definition.id);let s=fixture(definition.faction);s=build(s,card,point(1,0));

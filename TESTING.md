@@ -1,5 +1,17 @@
 # Testing
 
+## UI layout fixes (October 29, 2026)
+
+- Reserved close-button space in inspection/faction/workshop/help dialogs; moved held-unit/building faction labels above their portrait rows. Long names remain within the dialog.
+- Scaled End turn's arrow to its circle; separated desktop energy from End turn; bounded turn banners, phone toolbar, card titles and effect chips.
+- Fixed narrow arena encounter columns, faction/crew grids, friend-room form inputs, custom-match choices, workshop building descriptions and Save deck wrapping.
+- Extra drawn cards keep a readable width and scroll horizontally on phones. Expanded order descriptions scroll within the dock while Confirm/Cancel stay outside it. Building descriptions now expand on tap, and building menus omit crew-only actions.
+- `npm test`: all 236 cases pass. `ui-layout-browser.cjs` checks 320×568, 360×640, 390×844, 768×1024, 844×390 and 1365×950, including eight-card hands, dialog/arrow bounds and real navigation.
+- `hold-inspect-browser.cjs`, `spotlight-browser.cjs`, `keywords-browser.cjs`, `rimebound-browser.cjs`, `arena-browser.cjs`, `friend-entry-browser.cjs` and `home-browser.cjs` pass. Home/accounts were checked with a fresh current server; the previously running server did not serve the current account API.
+- Updated the stale `mobile-panels-browser.cjs` tutorial fixture to v2's buildings track and spotlight controls. All 11 building action menus, expanded descriptions, actor selection and inspection pass at 320×568, 360×640 and 390×844.
+- Rebuilt both standalone copies. Installed-app cache: `relay-v12-ui-layout-fixes`. No rules, content fingerprints or save keys changed.
+- Offline layout and native hold checks pass; the offline bot completes its reply with no network requests. `pwa-update-browser.cjs` verifies complete-release updates, the update notice, offline reload, failed-install rollback and save preservation.
+
 ## Friend-room release (0.12.1, October 29, 2026)
 
 - `npm test`: all 236 cases pass.
