@@ -4,7 +4,7 @@ The Cloudflare version includes the latest game files in `dist/`, private friend
 
 `wrangler.jsonc` defines the `relay-core-tactics` Worker, static assets, and the `RELAY_DB` D1 binding. The database table is defined in `migrations/0001_relay_records.sql`. It uses atomic conditional SQL writes so stale room or account updates cannot replace accepted changes. Reads start on the primary database. The existing Netlify handlers and local `npm start` server remain available.
 
-The Worker accepts `/api/rooms` and `/api/accounts`, plus the existing `/.netlify/functions/relay-rooms` and `relay-accounts` paths used by the browser. Static game assets bypass the Worker; only API requests use dynamic compute. No server source, account records, or deployment credentials belong in `dist/`.
+The Worker accepts `/api/rooms` and `/api/accounts`, plus the existing `/.netlify/functions/relay-rooms` and `relay-accounts` paths used by the browser. Static game assets bypass the Worker; only API requests use dynamic compute. No server source, account records, or deployment credentials belong in `dist/`. The service worker uses its cached root response for navigation: Cloudflare redirects `index.html`, and serving that redirected cached response causes browser reloads to fail.
 
 ## Publish updates
 

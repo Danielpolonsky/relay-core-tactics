@@ -1,5 +1,12 @@
 # Testing
 
+## Cloudflare migration (October 29, 2026)
+
+- All 236 existing Node cases pass; three added SQL storage cases pass for independent namespaces, conditional insert, stale updates and monotonically increasing versions.
+- `friend-entry-browser` and `home-browser` pass against Wrangler's local Worker with the real D1 adapter, including phone room-code entry, reconnect, account creation/sign-in, and deck sync.
+- `online-browser` passes against the local Cloudflare runtime: two seats, private hands, move/turn sync, refresh/reconnect, offline request retry and concession. This caught a Cloudflare `index.html` redirect interfering with cached navigation; using the cached root response fixes it.
+- `pwa-update-browser` passes with cache `relay-v14-cloudflare-refresh`, preserving exact saves through updates, offline reload and failed-install rollback.
+
 ## UI layout fixes (October 29, 2026)
 
 - Reserved close-button space in inspection/faction/workshop/help dialogs; moved held-unit/building faction labels above their portrait rows. Long names remain within the dialog.
