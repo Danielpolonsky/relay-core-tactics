@@ -1,5 +1,12 @@
 # Testing
 
+## Friend match perspective (October 29, 2026)
+
+- Each online seat now sees its own army and general/crew panel at the bottom. The North guest's hex-to-screen projection rotates by 180 degrees while unit art, text, hit targets, effects and buildings remain upright and aligned with canonical room coordinates. Solo/pass-and-play behavior and existing room records are unchanged.
+- `online-browser` checks both starting armies and panels, opposite projections, upright units, desktop/390px/320px views, real moves from both seats, exact shared board positions, turn changes, guest refresh/reconnect, offline retry, concession and returning to the normal solo view.
+- `friend-entry-browser` checks the same perspectives in Core Heist, including code-based guest reconnect and preserving the host's solo save. View assertions wait for the real movement transitions to settle.
+- All 239 Node tests pass. Spotlight tutorial, hold inspection (hosted and offline), keywords, Rimebound controls and atomic PWA update/save-preservation checks pass. Both standalone copies are rebuilt; release cache: `relay-v15-friend-perspective`.
+
 ## Cloudflare migration (October 29, 2026)
 
 - All 236 existing Node cases pass; three added SQL storage cases pass for independent namespaces, conditional insert, stale updates and monotonically increasing versions.

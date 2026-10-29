@@ -49,6 +49,8 @@ The owner asked for a neater home screen with deck building, multiple saved deck
 
 The Battle tab also shows the **Moonlit Garden arena** (built separately, see ARENA.md) as a `[data-open-arena]` row with cleared-stage pips from `window.RELAY_ARENA.summary()`; when opened from the home screen, the arena's × returns home. BATTLE uses the remembered AI difficulty (`difficultyProfile(settings.difficulty)`), which Custom match sets.
 
+**Friend perspective:** both online players must see their own army and general/crew panel at the bottom. `boardDirection()` rotates the North guest's coordinate projection in `xy()` by 180 degrees; keep artwork/text upright and preserve canonical server coordinates and team IDs. The perspective stays fixed to the browser's seat through turn changes and reconnects, and resets on leaving online play. This applies to Assault and Heist. Verify `online-browser` and `friend-entry-browser`; do not restore a shared North-up board.
+
 ### v0.10 — The Rimebound and keyword help
 
 The frost faction adds 12 original creature portraits, Wintermere, 24 personal spells, eight shared spells, and Winter Lock / Shatter Hunt decks for both modes. See [RIMEBOUND.md](RIMEBOUND.md) for the complete catalog and counterplay.

@@ -1,4 +1,5 @@
 const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs');
+const {assertOwnArmyBelow,assertOppositeBoards}=require('./friend-view.cjs');
 const assert=require('node:assert/strict'),path=require('node:path');
 const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
 (async()=>{
@@ -28,6 +29,8 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
   await guest.locator('#online-code').fill(code.toLowerCase());await guest.locator('#online-join').click();await guest.locator('#online-ready').click();
   await host.waitForFunction(()=>!document.querySelector('#online-start').disabled);await host.locator('#online-start').click();
   for(const page of [host,guest]){await page.locator('#online-bar').waitFor();assert.equal(await page.locator('.command-card').count(),5);assert.equal(await page.locator('[data-crew]').count(),3);}
+  for(const page of [host,guest])await assertOwnArmyBelow(page,{initial:true});await assertOppositeBoards(host,guest);
+  await guest.reload();await guest.locator('#play-friend').click();await guest.locator('#online-resume').click();await guest.locator('#online-bar').waitFor();await assertOwnArmyBelow(guest,{initial:true});await assertOppositeBoards(host,guest);
   await host.locator('#menu').click();await host.locator('#online-home').click();await host.locator('#play-friend').click();await host.locator('#online-resume').click();await host.locator('#online-bar').waitFor();
   assert.equal(await host.evaluate(()=>localStorage.getItem('relay.match.v7')),soloSave,'Online play preserves the solo save');
   assert.deepEqual(errors,[]);
