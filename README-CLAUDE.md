@@ -15,7 +15,7 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
 - Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
-- Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
+- Hosting: Netlify is the current friend-match host. The older owner-private OpenAI Sites project remains separate; preserve its identity and audience.
 - Solo/pass-and-play is a static browser game with deterministic rules and a local worker opponent. v0.9 adds private online friend rooms using Netlify Functions and Blobs. No accounts, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
 
 Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
@@ -64,7 +64,7 @@ A future commercial goal is to market gameplay with Reels, videos and tweets. No
 
 ## Run and edit
 
-Node.js 22+ is sufficient. The game and rules tests have no npm dependencies.
+Use Node.js 22.12+ and npm ci for the full Netlify project. The local game/rules server itself runs without npm dependencies; production functions require the pinned Netlify SDK.
 
 ~~~sh
 npm start

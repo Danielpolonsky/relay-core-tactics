@@ -6,6 +6,7 @@ export class FriendRoom{
  saved(){try{return JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{return null;}}
  persist(){localStorage.setItem(STORAGE,JSON.stringify(this.session));}
  async request(body=null){
+  if(location.protocol==='file:')throw new Error('Open the hosted game to play with a friend. This offline copy supports solo and pass-and-play.');
   const session=this.session,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
    const response=await fetch(ROOM_API+(body?'':'?room='+this.session.roomId),{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+this.session.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify({...body,roomId:this.session.roomId}):undefined,signal:controller.signal});
