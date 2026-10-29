@@ -2,6 +2,8 @@
 
 Choose **Play with a friend**, enter a name, pick a mode, deck and arena, then **Create room**. Share the invite link. Your friend opens it, joins, picks their own deck and presses **Use this deck**. The host starts when both players are ready. The first turn is random. Both General Assault and Core Heist work.
 
+The friend button is available on the home screen and in match setup. The lobby displays a room code in four groups; friends can paste that code (with or without hyphens) into **Invite link or room code** instead of opening a link. **Back to menu** keeps the saved seat for reconnecting, and online matches preserve the separate solo save. The current room service also accepts the Rimebound one-energy Thaw action.
+
 Each browser controls one seat and sees its own hand. The guest is North/coral and starts at the top of the board; the host is South/teal. The board keeps a shared orientation. Unit inspection and the normal action previews work while waiting. Online orders are final when sent; undo and local replay export are disabled for online rooms.
 
 Rooms and moves persist across page refreshes. Choose **Reconnect to my room** in the friend screen. Browser site data contains a random secret seat token; the invite contains only the room code. Keep using the same browser profile and site address to resume that seat. Clearing site data loses the seat. An offline move remains pending and retries with the same request ID; don't repeatedly issue it. Closing the page does not concede. Concede explicitly in the menu. Back to menu preserves the reconnect credential. Creating a new room replaces the saved seat in that browser.
@@ -54,6 +56,7 @@ npm test
 npm start
 # another terminal:
 node tests/online-browser.cjs
+node tests/friend-entry-browser.cjs
 ```
 
 Optional browser tests use the existing Playwright helper (see README-CLAUDE). `tests/online.test.mjs` covers 18 server interactions, including concurrent writes, retries, private information, illegal moves, both objectives, concession and expiry. The two-browser desktop/phone test covers invite, deck selection, actual move sync, own North controls, private hands, end turn, refresh/reconnect, offline pending retries and concession. The combined suite has 175 passing cases, including the current board and guided tutorial. The standalone bot/hand-refill test still passes after rebuilding.

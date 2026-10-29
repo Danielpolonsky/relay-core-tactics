@@ -1,5 +1,7 @@
 # RELAY — Moonlit Garden v0.11.0
 
+Choose **Play with a friend** on the home screen or match setup to create a private room. Share its invite link or the displayed room code; your friend can join from a separate device, choose a deck, and wait for the host to start. Both General Assault and Core Heist support friend matches. Reconnect from the same browser through the friend screen. Online play requires the full Netlify deployment (or `npm start` locally); standalone HTML supports solo and pass-and-play. See [MULTIPLAYER.md](MULTIPLAYER.md).
+
 Arena 1, **Moonlit Garden**, is a three-opponent solo journey: face squirrel flanks, an alien colony, and Wintermere’s frost crew. Choose any ready or saved four-unit deck, defeat each rival to open the next, and earn the Garden Champion badge. Arena progress and the resumable battle save separately from free play and the tutorial. Losses cost nothing. All cards and fixed stats stay available while we test. See [ARENA.md](ARENA.md).
 
 A mobile-friendly, deterministic tactics game. General Assault pits four crew and a general against another team on 51 hexes. Defeat the rival general; its 12 health cannot heal. Core Heist uses three crew on 37 hexes and the original extraction objective. Both modes use 14 cards, five-card hands and the 2 → 6 energy curve.

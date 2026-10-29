@@ -1172,3 +1172,11 @@ html.standalone .modal{max-height:calc(var(--app-h,100dvh) - 20px - env(safe-are
  .card-art.portrait{place-items:start center}
  .card-art.portrait svg{max-width:none;max-height:none;width:min(56px,120cqh);height:min(56px,120cqh);margin-top:6cqh}
 }
+
+/* Private friend rooms */
+.online-bar{padding:8px 12px;margin:8px 0;background:var(--teal-l,#d4eee8);color:var(--ink,#273f43);border:2px solid var(--ink,#273f43);border-radius:10px;font-weight:700;font-size:12px}
+.online-join{margin-top:24px;padding-top:18px;border-top:2px solid var(--line,#b6c6bf);display:grid;gap:12px}
+.room-players{background:#e6f3ec;padding:8px 14px;margin:16px 0;border-radius:10px;color:#273f43}
+.room-code{font-family:monospace;letter-spacing:1px;font-size:14px}
+#online-error{color:#ad332e;font-weight:600;min-height:1.5em}
+#online-invite{width:100%;font-size:12px;box-sizing:border-box}

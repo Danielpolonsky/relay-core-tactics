@@ -32,3 +32,13 @@ test('redacted state still supports legal own moves and previews',async()=>{cons
 test('reconnecting to a fresh service instance reads the same persisted game',async()=>{const x=await setup();await x.call(S,{op:'command',revision:3,requestId:'persist-request-01',command:{type:'end'}});const other=createRoomsHandler(x.store);const response=await other(new Request(url+'?room='+x.roomId,{headers:{Authorization:'Bearer '+N}}));const r=await response.json();assert.equal(r.state.activeTeam,'N');assert.equal(r.revision,4);});
 test('room expiry, wrong rules version and cross-origin writes have clear failures',async()=>{let now=1000;const x=await setup({clock:()=>now});assert.equal((await x.call(S,{op:'command',revision:3,requestId:'cross-origin-0001',command:{type:'end'}},{Origin:'https://other.test'})).status,403);x.room.contentHash='old';assert.equal((await x.call(S)).status,409);x.room.contentHash=E.CONTENT_HASH;now+=8*24*60*60*1000;assert.equal((await x.call(S)).status,410);});
 test('API health is public, while malformed tokens and oversized requests are rejected',async()=>{const x=await setup();const health=await x.handler(new Request(url+'?health=1'));assert.equal((await health.json()).contentHash,E.CONTENT_HASH);assert.equal((await x.call('bad')).status,401);const response=await x.handler(new Request(url,{method:'POST',headers:{Authorization:'Bearer '+S},body:'x'.repeat(33000)}));assert.equal(response.status,413);});
+
+
+test('online Thaw uses the authoritative cold rules and rejects enemy targets',async()=>{
+ const x=await setup(),id='S:'+x.deck.characters[0],enemy='N:'+x.deck.characters[0];
+ for(const target of [id,enemy])Object.assign(x.room.state.units[target],{chill:0,frozen:{untilOwnerTurn:x.room.state.players[target[0]].turnsStarted+1},warm:null});
+ const energy=x.room.state.players.S.energy;
+ assert.equal((await x.call(S,{op:'command',revision:3,requestId:'enemy-thaw-request',command:{type:'thaw',targetId:enemy}})).status,400);
+ const r=await x.call(S,{op:'command',revision:3,requestId:'friendly-thaw-request',command:{type:'thaw',targetId:id}});
+ assert.equal(r.status,200);assert.equal(r.data.state.players.S.energy,energy-1);assert.equal(E.frozen(r.data.state,r.data.state.units[id]),false);assert.ok(E.warmed(r.data.state,r.data.state.units[id]));
+});

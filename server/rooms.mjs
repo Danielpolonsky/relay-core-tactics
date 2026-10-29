@@ -73,7 +73,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}
     room.state=E.createMatch({south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.phase='playing';E.invariants(room.state);
    }else if(op==='command'){
     requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');
-    const command=body.command;requireThat(command&&['basic','play','general','structure','travel','cycle','end','concede'].includes(command.type),400,'Unknown game action.');
+    const command=body.command;requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede'].includes(command.type),400,'Unknown game action.');
     requireThat(command.type==='concede'||room.state.activeTeam===seat,403,'It is your friend’s turn.');
     try{const before=structuredClone(room.state);if(command.type==='concede')before.activeTeam=seat;room.state=E.apply(before,command);E.invariants(room.state);}catch(error){fail(400,error.message);}
     room.phase=room.state.phase==='ended'?'ended':'playing';room.receipts.push(seat+':'+body.requestId);room.receipts=room.receipts.slice(-200);

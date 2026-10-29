@@ -17,7 +17,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
  assert.equal(await active.locator('#end-turn').isEnabled(),true);assert.equal(await waiting.locator('#end-turn').isEnabled(),false);
  const activeSnapshot=await snapshot(active),move=Object.values(activeSnapshot.state.units).filter(u=>u.team===activeSnapshot.you&&!u.isGeneral).flatMap(u=>E.legalActions(activeSnapshot.state,{mode:'step',actorId:u.id}))[0];assert(move);
  const destination=move.path.at(-1),beforeTransform=await waiting.locator('[id="unit-'+move.actorId+'"]').evaluate(el=>el.style.transform);
- await active.locator('[data-basic="step"]').click();await active.locator('[data-actor="'+move.actorId+'"]').click();await active.locator('[data-hex="'+destination.q+','+destination.r+'"]').dblclick();
+ await active.locator('[data-basic="step"]').click();await active.locator('[data-actor="'+move.actorId+'"]').click();await active.locator('[data-hex="'+destination.q+','+destination.r+'"]').click();await active.locator('#confirm').click();
  try{await waiting.waitForFunction(({id,before})=>document.getElementById('unit-'+id).style.transform!==before,{id:move.actorId,before:beforeTransform});}
  catch(error){await active.screenshot({path:path.join(artifacts,'online-move-failure.png'),fullPage:true});console.error({move,serverPosition:(await snapshot(active)).state.units[move.actorId].position,instruction:await active.locator('#instruction').innerText(),toast:await active.locator('#toast').innerText(),modal:await active.locator('#modal-root').innerText(),errors});throw error;}
  h=await snapshot(host);g=await snapshot(guest);assert.deepEqual(h.state.units[move.actorId].position,destination);assert.deepEqual(h.state.units,g.state.units);
