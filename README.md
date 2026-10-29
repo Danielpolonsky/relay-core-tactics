@@ -1,4 +1,4 @@
-# RELAY — The Rimebound v0.10.1
+# RELAY — The Rimebound v0.10.2
 
 A mobile-friendly, deterministic tactics game. General Assault pits four crew and a general against another team on 51 hexes. Defeat the rival general; its 12 health cannot heal. Core Heist uses three crew on 37 hexes and the original extraction objective. Both modes use 14 cards, five-card hands and the 2 → 6 energy curve.
 

@@ -1,5 +1,14 @@
 # Testing
 
+## Phone fullscreen recovery (October 29, 2026)
+
+The fullscreen commit had replaced `app.js` and `style.css` with older copies, removing newer interfaces while retaining newer rules/data. Restored the complete 0.10.1 interfaces and merged only the intended installed-app viewport sizing and safe-area CSS. Rebuilt both standalone files from the current modules. Saves and content fingerprint remain unchanged.
+
+- All 211 rules tests pass. Hold inspection, global keywords, spotlight tutorial, Rimebound and paired Phase Gate browser regressions pass on desktop and phone sizes.
+- `node tests/fullscreen-browser.cjs` passes at 390×844, 430×932, 393×852 and 320×568, including simulated notch/home-indicator insets. Checks viewport edges, safe controls/modals, restored tutorial/faction, and live resize. These are browser simulations; physical iOS remains unverified.
+- `node tests/pwa-browser.cjs` passes: all 25 runtime assets cached, offline resume and bot reply.
+- `node tests/pwa-update-browser.cjs` checks complete A → B installation, notices compatible with older pages, preserved saves, offline B, and failed C installation retaining the complete B version. The service worker now keeps release assets together rather than individually refreshing them. Bump `VERSION` in `dist/sw.js` for every runtime release.
+
 ## Hold-to-inspect restoration and integration (October 29, 2026)
 
 `node tests/hold-inspect-browser.cjs` checks a 500 ms hold using native mouse and touch input at 1365×950, 390×844 and 320×568. Friendly/enemy units, generals and buildings open readable descriptions with working keywords. Release does not issue a tap. Dragging and touch cancellation abort inspection. Normal taps still select/target/open building actions. Descriptions preserve the exact match save and pending confirmation. Tutorial holds work through active targets and the faded result veil without advancing. `--offline` repeats the checks on the standalone.
