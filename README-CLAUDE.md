@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.10.2 (phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
+**Code version:** 0.10.3 (five AI difficulties + phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -285,7 +285,7 @@ npm test
 node --test --test-reporter=spec tests/*.test.mjs
 ~~~
 
-Current suite: **211 passing rules cases**, including 28 frost mechanic/content/bot cases. All 143 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, cold timing/immunity/counterplay, extraction interruption, bot Thaw/Shatter, path cache, general speed, invariants and exact replay.
+Current suite: **223 passing cases**, including 28 frost mechanic/content/bot cases and 12 additional AI cases. All 143 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, cold timing/immunity/counterplay, extraction interruption, bot Thaw/Shatter, path cache, general speed, hidden-information independence, worker-plan invalidation, invariants and exact replay.
 
 Browser testing needs optional Playwright, not a game runtime dependency:
 
@@ -310,7 +310,7 @@ node tests/infrastructure-selfplay.mjs
 
 This runs six mirrored Standard matches on three maps using the new starter teams. Every command is invariant-checked, and replay must exactly reproduce each final state. Read current result JSON and TESTING for actual statistics; six selected games do not prove parity or initiative balance. Results fingerprint content, engine and bot; keep those files unchanged during a final simulation batch.
 
-The bot uses public information and its own current hand, not opponent hands or unknown future draws. Standard beam-searches up to the turn budget; Easy searches one command. A worker keeps the UI responsive. Complex long-term infrastructure/transport planning remains limited. Preserve hidden-information independence tests when changing it. Average decisions are often below a second on the development machine, with peaks of several seconds.
+The bot has five profiles: Very Easy, Easy, Normal (`standard` in existing saves), Hard and Nightmare. Normal and above search enemy replies; Hard and Nightmare sample multiple legal enemy hands; Nightmare also searches its next turn. `createSearchState` excludes real enemy private definitions and RNG and randomizes the bot's unknown draw order. Root plans cannot spend undrawn cards. The worker reuses validated plans and replans after draws or changed visible state. Runtime remains offline; no external AI services. See AI.md and tests/bot.test.mjs, bot-browser.cjs and bot-selfplay.mjs. Nightmare can think longer and is not a perfect-play solver. Complex long-term infrastructure/transport planning remains limited. Preserve hidden-information independence tests when changing it.
 
 Always rebuild/check the offline release with networking disabled, actual interactions and a real bot reply when relevant. Preserve local art/fonts and licenses.
 

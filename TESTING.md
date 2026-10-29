@@ -1,5 +1,16 @@
 # Testing
 
+## Five AI difficulties (October 29, 2026, v0.10.3)
+
+- **223 Node tests pass**, including 12 new AI cases. Coverage includes an immediate general win, movement into a winning Jab, preventing a move-and-Jab counterattack, interrupting extraction, fair hypothetical decks, determinism, input immutability, worker-plan invalidation and exact validated successors for construction/infrastructure.
+- Hidden-information tests alter enemy private definitions, swap cards between hidden hand/draw zones, reverse both players' unknown draws, replace RNG and inject history/events. All five decisions and sampled search states remain independent of those changes. Known own cards and public discards/attached buildings remain available to planning.
+- `node tests/bot-browser.cjs` and `--offline` pass at 1365px and 390px: five options, descriptions, remembered choice, pass-and-play disabling, both game objectives and actual bot turns at every difficulty. The final standalone checks use the embedded classic worker with networking disabled and issue zero HTTP requests. Both offline release copies are rebuilt from the current modules.
+- Spotlight tutorial checks pass at 1365/390/360/320px, including the Easy match and separate saves. Rimebound and keyword browser regressions pass at 1365/390/320px. Atomic PWA update/offline/failed-install rollback checks pass with the new release cache.
+- `tests/bot-selfplay.mjs` runs identical-deck mirrored comparisons, invariant-checks every real command, and requires exact replay of every completed match. Reports and slow-position snapshots in `artifacts/` include content/source fingerprints, seeds and measured timings. See [AI.md](AI.md) for the current search budgets, reproduction commands and limitations.
+- Four selected final-source Assault games preserve invariants and replay exactly across **614 commands**. Nightmare beats the previous revision's Standard bot in both robot/atrium seats. Hard and Normal split the squirrel/crosscut pair; the Normal win reaches the turn cap. These small samples do not establish a universal ranking. Reproduce with `node tests/bot-selfplay.mjs --pair=nightmare,standard --baseline=b0f8867507898646fed5d5d29fc249d24e524202` and `node tests/bot-selfplay.mjs --pair=hard,standard --faction=squirrels --map=crosscut --seed=4963`. Fingerprinted evidence is in `ai-selfplay-results.json`. Wall-clock measurements include shared-host contention and a roughly 650-second host suspension; they are not phone benchmarks.
+
+These checks establish legal, fair, distinct planning profiles and selected tactical competence. They do not establish perfect play, human difficulty ratings, universal win rates or physical-phone thinking times. Nightmare may think noticeably longer. Rules/content fingerprints and existing match/deck save formats are unchanged; saved Standard matches use Normal.
+
 ## Phone fullscreen recovery (October 29, 2026)
 
 The fullscreen commit had replaced `app.js` and `style.css` with older copies, removing newer interfaces while retaining newer rules/data. Restored the complete 0.10.1 interfaces and merged only the intended installed-app viewport sizing and safe-area CSS. Rebuilt both standalone files from the current modules. Saves and content fingerprint remain unchanged.

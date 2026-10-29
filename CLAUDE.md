@@ -2,7 +2,7 @@
 
 Read [README-CLAUDE.md](README-CLAUDE.md) before making changes. It contains the product context, accepted rules, architecture, tests, deployment, save compatibility, limitations and unimplemented ideas.
 
-Current code: RELAY v0.10.1 (57 crew, four factions/generals, 143 cards; Rimebound frost mechanics on the 51-hex Assault board; Backyard After Dark art — see README-CLAUDE and RIMEBOUND.md). Runtime source is directly in dist/. Run npm test, then npm start. The ready offline game is release/RELAY.html.
+Current code: RELAY v0.10.3 (five AI difficulties; 57 crew, four factions/generals, 143 cards; Rimebound frost mechanics on the 51-hex Assault board; Backyard After Dark art — see README-CLAUDE, AI.md and RIMEBOUND.md). Runtime source is directly in dist/. Run npm test, then npm start. The ready offline game is release/RELAY.html.
 
 Current references: FACTIONS.md, BUILDINGS.md, GENERALS.md, TESTING.md. Historical design ideas are context rather than authorization to implement an entire roadmap.
 

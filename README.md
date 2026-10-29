@@ -1,6 +1,8 @@
-# RELAY — The Rimebound v0.10.2
+# RELAY — The Rimebound v0.10.3
 
 A mobile-friendly, deterministic tactics game. General Assault pits four crew and a general against another team on 51 hexes. Defeat the rival general; its 12 health cannot heal. Core Heist uses three crew on 37 hexes and the original extraction objective. Both modes use 14 cards, five-card hands and the 2 → 6 energy curve.
+
+Five solo opponents: **Very Easy, Easy, Normal, Hard and Nightmare**. Normal and above search enemy counterattacks; Hard and Nightmare consider several possible enemy hands, and Nightmare also plans its following turn. They use fair information and run offline. Nightmare is the strongest search, with longer thinking time; it does not promise perfect or unbeatable play. Existing Standard matches use Normal. See [AI.md](AI.md) for planning, difficulty and verification details.
 
 Choose from 57 crew across robots, aliens, squirrels, and the Rimebound frost creatures. Each character brings 0–2 personal cards locked to that unit; fill the rest of the deck with shared faction/neutral cards. Basic attacks have individual damage and ranges. Robot infrastructure creates powered networks; aliens consume infection to evolve; squirrels use light tunnels/caches and opposite-side flanks; the Rimebound stack Chill, Freeze crew, and Shatter cold targets. There are 143 cards, four generals, and 11 building types.
 
