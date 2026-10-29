@@ -1,8 +1,32 @@
 # Testing
 
-## v0.9.1 installable app (October 29, 2026)
+## Hold-to-inspect restoration and integration (October 29, 2026)
 
-npm test 154/154. Browser tests pass (infrastructure, assault, board-input, pacing) plus the new pwa-browser.cjs: manifest, icons and launch screens present; all runtime files cached by the service worker; game starts and the bot replies offline. Update notice verified by changing a served file and reloading. Offline release unchanged in behaviour and does not register a service worker.
+`node tests/hold-inspect-browser.cjs` checks a 500 ms hold using native mouse and touch input at 1365×950, 390×844 and 320×568. Friendly/enemy units, generals and buildings open readable descriptions with working keywords. Release does not issue a tap. Dragging and touch cancellation abort inspection. Normal taps still select/target/open building actions. Descriptions preserve the exact match save and pending confirmation. Tutorial holds work through active targets and the faded result veil without advancing. `--offline` repeats the checks on the standalone.
+
+The PWA installation additions are merged with the Rimebound, spotlight tutorial, global keyword help and paired-gate placement. The offline cache includes all three newer UI modules. Rules and browser regression scripts are rerun after the merge; prior version counts below are historical. Physical iOS/Android hardware remains unverified.
+
+## v0.10 Rimebound and global keyword help (October 28, 2026)
+
+- 208 Node tests pass. The 28 new frost checks cover all 32 spells in both modes, named ownership, all four 14-card decks, three-stack Freeze, exact Freeze/Warm expiry, one-stack decay, damage versus shield-only thawing, universal paid Thaw with all crew Frozen, Purge, group cleansing, cold passives, general/building immunity, line of sight, action restrictions, extraction interruption, knockout/respawn, lethal area spells, bot decisions, and exact replay.
+- `node tests/rimebound-browser.cjs` passes at 1365×950, 390×844 and 320×568. Actual clicks/taps build and reload a custom frost deck, start Wintermere, cast Chill → Freeze → Shatter with correct preview/payment, reload the resulting Warm target, and use universal Thaw before moving again. No horizontal overflow or page errors. The same script supports `--offline`.
+- `node tests/keywords-browser.cjs` passes at those three sizes: Bastion's full personal spell → Root explanation, related-term navigation, touch/keyboard/focus, tutorial, workshop, passives, stats, faction help, cards, rules, readable text colors and intact instruction layout. Opening help does not issue an order or alter a save.
+- Six selected Easy-bot games pit frost against each established faction in both seats. All six finish by general defeat; 614 commands preserve invariants and replay exactly. They exercise 38 Chill events, nine freezes, 27 thaws, 18 constructions and one evolution. Frost wins one of these six selected games; this is limited correctness evidence, not a balance verdict. Authored tests verify Shatter, including a Standard-bot finishing decision; the natural Easy sample did not cast it. Reproduce with `node tests/rimebound-selfplay.mjs`; fingerprinted results are in rimebound-selfplay-results.json.
+- Spotlight tutorial, normal match input, and standalone bot reply/refill remain covered separately below. The rebuilt offline release includes the faction and global glossary with zero HTTP requests.
+
+Content fingerprint changed: begin a new match/tutorial after this update. Named decks remain available. These checks simulate phone viewports/touch in Edge; physical iOS/Android testing and human faction balance remain unverified.
+
+## Spotlight tutorial restoration (October 28, 2026)
+
+The v0.9 art and regular board layout are preserved. The first lesson contains nine real orders covering movement, Jab, energy, a shield card and a general defeat. Buildings and general support are a separate optional five-order lesson. Older 14-order fixtures remain available to rules tests.
+
+- All 179 Node tests pass, including both tutorial tracks, engine legality, core victory, Pylon activation and general support.
+- `node tests/spotlight-browser.cjs` completes both lessons at 1365×950, 390×844, 360×640 and 320×568 through actual highlighted controls. Phones use touch input; the 390-pixel run has animations enabled.
+- At every prompt, the board has its normal dimensions, the instruction card stays inside the viewport without covering the highlighted target, and interactive targets measure at least 44 pixels. Faded controls are inactive. Keyboard focus stays in the guide.
+- Reload resumes between orders; pause, save/exit and restart work; completion offers an Easy match. Tutorial saves do not replace an existing regular match.
+- `node tests/spotlight-browser.cjs --offline` checks the same flow in the generated standalone with networking disabled. `node tests/offline-browser.cjs` additionally checks a real bot reply and five-card refill.
+
+Browser checks use headless Edge with simulated phone viewports/touch. Real iOS/Android hardware remains unverified. Captures are in artifacts/; representative images are in docs/screenshots/.
 
 ## v0.9 art direction (October 28, 2026)
 
@@ -116,9 +140,3 @@ Human fun, balance, long-term retention, real-device touch ergonomics, Safari/iO
 The new rules use relay.match.v3. Prior v0.2 data is preserved separately; start a new match for the expansion. Named decks are stored on the current browser/device. Balance still requires human playtesting; two of six sampled matches reached the 48-turn cap.
 
 Commands: `npm test`, `node tests/factions-browser.cjs`, `node tests/board-input.cjs`, `node tests/factions-selfplay.mjs`. Browser checks require Playwright and a supported browser (Edge by default).
-
-
-
-## Paired Phase Gate (October 29, 2026)
-
-The 3-energy card creates two gates in one atomic command. Rules cover payment, Architect discount, unique legal pairs, invalid placement/capacity without mutation, activation, power, travel, independent card copies, shared attachment/discard, and replay. `node tests/phase-gate-browser.cjs` exercises desktop and phone placement, partial selection, cancel, confirm, Undo, reload, powered travel and recycling.
