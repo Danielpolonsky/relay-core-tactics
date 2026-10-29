@@ -10,8 +10,10 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
   page.on('pageerror',e=>errors.push(e.stack));await page.goto(url+'?standalone=1');await page.locator('#quick-play').waitFor();
   const css=fs.readFileSync(path.join(__dirname,'../dist/style.css'),'utf8').replaceAll('env(safe-area-inset-top)',top+'px').replaceAll('env(safe-area-inset-bottom)',bottom+'px').replaceAll('env(safe-area-inset-left)','0px').replaceAll('env(safe-area-inset-right)','0px');
   await page.addStyleTag({content:css});
-  async function fit(){const r=await page.evaluate(()=>{const a=document.querySelector('#app'),b=a.getBoundingClientRect(),s=getComputedStyle(a);return {x:b.x,y:b.y,width:b.width,height:b.height,pt:parseFloat(s.paddingTop),pb:parseFloat(s.paddingBottom),scroll:document.documentElement.scrollWidth,innerHeight};});assert.equal(r.x,0);assert.equal(r.y,0);assert.equal(r.width,width);assert.equal(r.height,r.innerHeight);assert.equal(r.pt,top);assert.equal(r.pb,bottom);assert.ok(r.scroll<=width);}
-  async function inside(selector){const r=await page.locator(selector).boundingBox();assert.ok(r,selector+' visible');assert.ok(r.x>=-1&&r.y>=top-1&&r.x+r.width<=width+1&&r.y+r.height<=height-bottom+1,selector+' inside safe screen: '+JSON.stringify(r));}
+  // Home indicator: the installed app keeps a slim gap (inset - 18px, at least 8px) instead of the full inset.
+  const sab=Math.max(8,bottom-18);
+  async function fit(){const r=await page.evaluate(()=>{const a=document.querySelector('#app'),b=a.getBoundingClientRect(),s=getComputedStyle(a);return {x:b.x,y:b.y,width:b.width,height:b.height,pt:parseFloat(s.paddingTop),pb:parseFloat(s.paddingBottom),scroll:document.documentElement.scrollWidth,innerHeight};});assert.equal(r.x,0);assert.equal(r.y,0);assert.equal(r.width,width);assert.equal(r.height,r.innerHeight);assert.equal(r.pt,top);assert.equal(r.pb,sab);assert.ok(r.scroll<=width);}
+  async function inside(selector){const r=await page.locator(selector).boundingBox();assert.ok(r,selector+' visible');assert.ok(r.x>=-1&&r.y>=top-1&&r.x+r.width<=width+1&&r.y+r.height<=height-sab+1,selector+' inside safe screen: '+JSON.stringify(r));}
   await fit();await inside('.modal');assert.ok(await page.locator('#learn-tutorial').count());assert.match(await page.locator('.modal').innerText(),/Rimebound/);
   await page.locator('#quick-play').tap();await page.locator('#start-match').tap();await fit();await inside('#end-turn');await inside('#hand');
   await page.screenshot({path:path.join(artifacts,'fullscreen-'+width+'.png')});

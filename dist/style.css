@@ -1145,15 +1145,30 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
 /* ---- installed home-screen app: fill the whole phone screen edge to edge ---- */
 html.standalone,html.standalone body{height:100%;overflow:hidden;background-attachment:scroll}
-html.standalone #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;min-height:var(--app-h,100%);max-width:none;margin:0;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+html.standalone #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;max-width:none;margin:0;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 html.standalone .overlay{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 html.standalone .modal{max-height:calc(var(--app-h,100dvh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 @media(max-width:700px){
- html.standalone{--dock-h:clamp(184px,calc(var(--app-h,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 118vw - 104px),250px)}
- html.standalone #app{height:auto;padding-bottom:env(safe-area-inset-bottom)}
+ /* home indicator: a slim gap is enough (the full inset wastes ~20px; iOS may also keep it outside the window) */
+ html.standalone{--sab:max(8px,calc(env(safe-area-inset-bottom) - 18px));--dock-h:clamp(184px,calc(var(--app-h,100dvh) - env(safe-area-inset-top) - var(--sab) - 118vw - 104px),250px)}
+ html.standalone #app{height:auto;padding-bottom:var(--sab)}
  html.standalone .topbar{position:relative;z-index:4}
  html.standalone #toast{top:calc(46px + env(safe-area-inset-top))}
  html.standalone .coach{top:calc(118px + env(safe-area-inset-top))}
 }
 /* touch screens: no sticky hover lift after a tap */
 @media(hover:none){.command-card:hover:not(:disabled){transform:none}.crew-card:hover,.icon-btn:hover{filter:none}}
+/* phone: End turn and energy float beside your general's plaque (placeDock() sets top), never over the board */
+@media(max-width:700px){
+ .dock-head{align-items:center}
+ .panel-bottom{padding-right:10px} /* keep "1 free / turn" clear of the panel's rounded corner */
+ .dock-head.tight .end-turn{font-size:11px!important;padding:3px 4px 3px 9px!important;gap:4px}
+ .dock-head.tight .end-turn span{width:16px;height:16px;font-size:10px}
+ /* board spans the full screen width so it is truly centred (width:100% + negative margins left it 16px short, off to the left) */
+ .board-wrap{width:auto;align-self:stretch}
+ /* card icons scale to the art window so the name never covers them */
+ .card-art{container-type:size}
+ .card-art svg{max-width:80cqh;max-height:80cqh}
+ .card-art.portrait{place-items:start center}
+ .card-art.portrait svg{max-width:none;max-height:none;width:min(56px,120cqh);height:min(56px,120cqh);margin-top:6cqh}
+}
