@@ -5899,7 +5899,7 @@
       "maxHealth": 4,
       "energy": 3,
       "kind": "gate",
-      "text": "Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
+      "text": "One Phase Gate card builds two 4-HP gates. Both activate next own turn and need power. A nearby crew member can spend its basic Move and 1 energy to emerge beside another powered gate, gaining 1 shield. The card returns to discard after both gates it built are removed.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],

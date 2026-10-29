@@ -23,3 +23,6 @@ Node.js 22+, no packages to install. Run npm start for http://127.0.0.1:4173 and
 ## For Claude or another developer
 
 Start with README-CLAUDE.md for the full handoff: product goals, accepted rules, current implementation, code map, testing, publishing, limitations and future ideas. CLAUDE.md points to that document for automatic discovery. Current rules are in FACTIONS.md, BUILDINGS.md and GENERALS.md; TESTING.md records evidence and limitations.
+
+
+**Phase Gate:** one 3-energy card builds two 4-HP gates. Choose two distinct visible free hexes within 2 of the casting crew member, then confirm once. Both gates use building slots, activate next own turn, and need power. Travel costs 1 energy and the traveler’s basic Move, granting 1 shield. The card returns to discard only when both gates are removed. Architect’s construction discount still applies.

@@ -117,3 +117,8 @@ The new rules use relay.match.v3. Prior v0.2 data is preserved separately; start
 
 Commands: `npm test`, `node tests/factions-browser.cjs`, `node tests/board-input.cjs`, `node tests/factions-selfplay.mjs`. Browser checks require Playwright and a supported browser (Edge by default).
 
+
+
+## Paired Phase Gate (October 29, 2026)
+
+The 3-energy card creates two gates in one atomic command. Rules cover payment, Architect discount, unique legal pairs, invalid placement/capacity without mutation, activation, power, travel, independent card copies, shared attachment/discard, and replay. `node tests/phase-gate-browser.cjs` exercises desktop and phone placement, partial selection, cancel, confirm, Undo, reload, powered travel and recycling.
