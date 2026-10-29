@@ -1,15 +1,9 @@
+# Netlify: deploy the game straight from the repository. No build step — dist/ is the runtime source.
 [build]
-  command = "npm test"
   publish = "dist"
-  functions = "netlify/functions"
-
-[build.environment]
-  NODE_VERSION = "22"
-
-[functions]
-  node_bundler = "esbuild"
+  command = ""
 
 [[headers]]
-  for = "/.netlify/functions/*"
+  for = "/*"
   [headers.values]
-    Cache-Control = "no-store"
+    Cache-Control = "no-cache"

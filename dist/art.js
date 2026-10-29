@@ -109,3 +109,44 @@ export function robot(id,team='S',size=64){
   if(squirrelIds.has(id))return squirrel(id,team,size);
   return mech(id,team,size);
 }
+
+// ---- RELAY sticker icon set: ink outline, flat fill, one highlight. 24×24.
+const K='#102225',kw='stroke="#102225" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+export const inkIcons={
+ energy:`<path d="M14.2 1.8 4.6 13.6h6.1l-1.6 8.6 9.9-12.6h-6.3z" fill="#f4c443" ${kw}/><path d="M12.6 4.8 7.9 11" stroke="#fff6c9" stroke-width="1.6" stroke-linecap="round"/>`,
+ heart:`<path d="M12 21.2S2.6 15.4 2.6 8.9a4.9 4.9 0 0 1 9.4-1.9 4.9 4.9 0 0 1 9.4 1.9c0 6.5-9.4 12.3-9.4 12.3z" fill="#ef7a63" ${kw}/><path d="M6.4 7.2a2.2 2.2 0 0 1 2.4-1.4" stroke="#ffd6cb" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
+ shield:`<path d="M12 2.2 20 5v6.4c0 5.4-8 10.4-8 10.4S4 16.8 4 11.4V5z" fill="#4a8fc9" ${kw}/><path d="M12 5.2v13.4" stroke="#8cc7f5" stroke-width="1.8" stroke-linecap="round"/>`,
+ jab:`<path d="m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z" fill="#ff8f4a" ${kw}/><circle cx="12" cy="11.4" r="2.6" fill="#ffd9a8"/>`,
+ move:`<path d="M5 13.6c-.5-2.6.3-6.6 2.8-6.9s3.2 3.4 2.8 6.1z" fill="#3dafa5" ${kw}/><path d="M5.6 15.8h4.6l-.3 2.3a2.1 2.1 0 0 1-4.1 0z" fill="#3dafa5" ${kw}/><path d="M13.4 9.6c-.4-2.6.4-6.6 2.9-6.9s3.2 3.4 2.7 6.1z" fill="#3dafa5" ${kw}/><path d="M14 11.8h4.6l-.3 2.3a2.1 2.1 0 0 1-4.1 0z" fill="#3dafa5" ${kw}/>`,
+ range:`<circle cx="12" cy="12" r="8.6" fill="#b79be0" ${kw}/><circle cx="12" cy="12" r="4.6" fill="#fff" ${kw}/><circle cx="12" cy="12" r="1.6" fill="${K}"/>`,
+ spore:`<path d="M12 2.6c3 0 4 2 6.1 2.6s3.4 3.5 2.6 6.2.6 4.6-1.5 6.6-4.3 1.3-6.6 2.5-5.4-.3-6.5-2.6S2.4 14 3.4 11.4s.6-4.9 3-6.5 2.6-2.3 5.6-2.3z" fill="#8861a1" ${kw}/><circle cx="9" cy="9" r="2.1" fill="#d8c3ec"/><circle cx="15.4" cy="13" r="1.6" fill="#d8c3ec"/><circle cx="10" cy="15.6" r="1.2" fill="#d8c3ec"/>`,
+ acorn:`<path d="M5.4 12h13.2c0 5.4-3 8.6-6.6 9.8C8.4 20.6 5.4 17.4 5.4 12z" fill="#d79a4f" ${kw}/><path d="M3.8 11.6C4 7.4 7.6 5.4 12 5.4s8 2 8.2 6.2z" fill="#7a4f22" ${kw}/><path d="M12 5.4V2.4" ${kw}/><path d="M8.2 14.6c.4 2 1.4 3.4 2.8 4.2" stroke="#ffd9a8" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+ charge:`<circle cx="12" cy="12" r="9.6" fill="#24453d" ${kw}/><path d="m13.4 4.2-6 8.4h4.2l-1.2 7.2 6.4-8.8h-4.4z" fill="#f4c443" ${kw}/>`,
+ crown:`<path d="m2.6 18.6 1.6-11 4.9 4.3L12 4.2l2.9 7.7 4.9-4.3 1.6 11z" fill="#f4c443" ${kw}/><path d="M5 18.6h14" stroke="#fff3c4" stroke-width="1.6"/>`,
+ build:`<path d="m13 7.6 7.2 7.2-2.8 2.8-7.2-7.2z" fill="#c98b4c" ${kw}/><path d="M3.4 9.2 9 3.6c1.8-1.2 4-1.4 6 .2L12 6.8l2.8 2.8-2.6 2.6-2.8-2.8-3.4 3.4z" fill="#8fa3a0" ${kw}/>`,
+ card:`<rect x="5" y="2.8" width="14" height="18.4" rx="3" fill="#fbf4e4" ${kw}/><path d="m12 7.4 1.3 2.8 3 .4-2.2 2.1.6 3L12 14.2l-2.7 1.5.6-3-2.2-2.1 3-.4z" fill="#f4c443" ${kw}/>`,
+ info:`<circle cx="12" cy="12" r="9.6" fill="#fbf4e4" ${kw}/><path d="M12 10.8v6" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.2" r="1.6" fill="${K}"/>`,
+ root:`<path d="M12 2.8v10.4M12 13.2c-1 3.4-3.8 5.4-7 6M12 13.2c1 3.4 3.8 5.4 7 6M12 15.6v5.8" stroke="#7d5634" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M12 2.8v10.4M12 13.2c-1 3.4-3.8 5.4-7 6M12 13.2c1 3.4 3.8 5.4 7 6M12 15.6v5.8" stroke="#c99a68" stroke-width="1.4" stroke-linecap="round" fill="none"/>`,
+ power:`<path d="M5.6 10.6c0-2 1.4-3.4 3.2-3.4h6.4c2 0 3.4 1.4 3.4 3.4v4.6a5.6 5.6 0 0 1-5.6 5.6h-1.8a5.6 5.6 0 0 1-5.6-5.6z" fill="#f4c443" ${kw}/><path d="M9 7.2V4.6M12 7.2V3.6M15 7.2V4.6M8.4 12.4h7.2" ${kw} fill="none"/>`,
+ mark:`<circle cx="12" cy="12" r="6.6" fill="#f1d4ef" ${kw}/><path d="M12 1.8v5M12 17.2v5M1.8 12h5M17.2 12h5" stroke="#a24f9b" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#a24f9b"/>`,
+ push:`<path d="M3 12h13.6M12.2 6.6 17.6 12l-5.4 5.4" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M3 12h13.6M12.2 6.6 17.6 12l-5.4 5.4" stroke="#8fd3f0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20.6" cy="12" r="1.8" fill="${K}"/>`,
+ heal:`<path d="M12 21.2S2.6 15.4 2.6 8.9a4.9 4.9 0 0 1 9.4-1.9 4.9 4.9 0 0 1 9.4 1.9c0 6.5-9.4 12.3-9.4 12.3z" fill="#7fd6b3" ${kw}/><path d="M12 8.6v6.8M8.6 12h6.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`,
+ draw:`<rect x="3.2" y="5" width="11" height="15" rx="2.4" fill="#e7d9bb" ${kw} transform="rotate(-10 8.7 12.5)"/><rect x="9" y="3.6" width="11" height="15" rx="2.4" fill="#fbf4e4" ${kw}/><path d="M14.5 8v6.4M11.3 11.2h6.4" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`,
+ consume:`<path d="M3 9.4c3-4.6 15-4.6 18 0-1 7-4.4 11-9 11s-8-4-9-11z" fill="#8861a1" ${kw}/><path d="m6 10.2 1.6 2.4 1.6-2.4 1.4 2.4 1.4-2.4 1.4 2.4 1.4-2.4 1.6 2.4 1.6-2.4" fill="#fff" ${kw} stroke-width="1.2"/>`,
+ ready:`<path d="M19.4 12A7.4 7.4 0 1 1 15.6 5.5" stroke="${K}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M19.4 12A7.4 7.4 0 1 1 15.6 5.5" stroke="#7fd6b3" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="m14 2.4 4.8 2.2-2.6 4.6z" fill="#7fd6b3" ${kw}/>`,
+ eye:`<path d="M1.8 12C5 6.4 19 6.4 22.2 12 19 17.6 5 17.6 1.8 12z" fill="#fbf4e4" ${kw}/><circle cx="12" cy="12" r="4" fill="#df785e" ${kw}/><circle cx="12" cy="12" r="1.6" fill="${K}"/>`,
+ ko:`<circle cx="12" cy="12" r="9.6" fill="#d8cfba" ${kw}/><path d="m7 8.4 3 3m0-3-3 3m7-3 3 3m0-3-3 3M8.4 16.4c2.2-1.4 5-1.4 7.2 0" stroke="${K}" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
+ clock:`<circle cx="12" cy="12.6" r="8.8" fill="#fbf4e4" ${kw}/><path d="M12 7.6v5l3.4 2.2" stroke="${K}" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M9.4 2.4h5.2" ${kw}/>`
+};
+export const inkIcon=(id,size=20,cls='')=>`<svg class="ink-ico ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${inkIcons[id]||inkIcons.energy}</svg>`;
+// toolbar line icons (currentColor)
+Object.assign(icons,{
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
+ help:'<path d="M8.6 9a3.5 3.5 0 1 1 5.2 3c-1.1.7-1.8 1.4-1.8 2.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/><circle cx="12" cy="19.2" r="1.8" fill="currentColor"/>',
+ undo:'<path d="M9 6 4 11l5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M4.6 11H14a5.5 5.5 0 0 1 0 11h-2" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+ cycle:'<path d="M19.4 9.6A8 8 0 0 0 5 8M4.6 14.4A8 8 0 0 0 19 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="m5 3.4.2 4.8 4.6-.6M19 20.6l-.2-4.8-4.6.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+ x:'<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+ next:'<path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+ mute:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ eye:'<path d="M2 12c3.2-5.6 16.8-5.6 20 0-3.2 5.6-16.8 5.6-20 0z" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>'
+});

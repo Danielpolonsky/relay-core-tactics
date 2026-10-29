@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.9.1 (51-hex Assault board, guided tutorial, current UI/input controls and private friend rooms). **Handoff date:** October 28, 2026.
+**Code version:** 0.9.0 (v0.7 rules + v0.8 visual/clarity redesign). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -15,19 +15,10 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
 - Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
-- Current Netlify host: https://luxury-khapse-e7b03b.netlify.app/ . GitHub main is the combined source of truth; Netlify production follows main. Keep new features merged and pushed there rather than leaving the live host on a separate feature branch.
-- Hosting: Netlify is the current friend-match host. The older owner-private OpenAI Sites project remains separate; preserve its identity and audience.
-- Solo/pass-and-play is a static browser game with deterministic rules and a local worker opponent. v0.9 adds private online friend rooms using Netlify Functions and Blobs. No accounts, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
+- Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
+- This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
 
 Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
-
-## v0.9 online friend rooms
-
-Read [MULTIPLAYER.md](MULTIPLAYER.md) for the full player flow, server/client architecture, Netlify deployment, persistence, authentication and limitations. The owner's current host is https://luxury-khapse-e7b03b.netlify.app/ (existing Site ID 090720e2-a53a-49a3-98a3-c87ebf74f42d). Preserve both this identity and the older OpenAI Sites manifest; those are separate hosts. A single-file Netlify Drop upload cannot deploy the online backend.
-
-Source additions: server/rooms.mjs, server/local-store.mjs, netlify/functions/relay-rooms.mjs, netlify.toml, dist/online.js and tests/online*. The server reuses the deterministic engine, validates actual commands, checks turns and revisions, deduplicates retries, and uses strong reads/conditional writes. Hidden hands, future draws, real RNG and secret seat tokens must never enter opponent snapshots. Browser relay.online.v1 stores only that browser's room credential and pending request; offline relay.match.v7 saves remain separate. Online undo and local replay export are deliberately unavailable. Keep single-click preview, double-click confirmation and hold-to-inspect working in both modes.
-
-Node 22.12+ is required by the pinned Netlify SDK. Use npm ci to install the production function dependency. Local development has a persistent .relay-online directory (ignored); production uses site-wide Netlify Blobs. The offline builder now embeds online.js as a data module, while offline rooms remain unavailable without a backend.
 
 ## What the owner wants
 
@@ -41,6 +32,18 @@ The owner rejected generic games, exact copies of Stormbound, concepts that were
 
 Use original art, mechanics and names. Keep stats fixed and content unlocked.
 
+### v0.9 art direction — "The Backyard After Dark" (UI only, no rule changes)
+
+The owner wanted the UI to stop looking generic. Setting: robots, aliens and squirrels squabbling over a moonlit back garden.
+
+- **Typeface:** `dist/fonts/relay-display.ttf` is an original chunky rounded display face drawn for RELAY (capitals, digits, punctuation; lower case maps to capitals). Source: `tools/make-display-font.py` (fontTools; strokes centre-line skeletons with a round pen; overlapping contours). Edit the skeletons and rerun it to change letters. Used for titles, numbers, buttons, card names and all board text (`--display`, `.disp`). Body text stays DM Sans. Space Grotesk is no longer referenced.
+- **Icons:** `inkIcons` / `inkIcon(id,size)` in art.js — ink-outlined sticker icons (energy, heart, shield, jab, move, range, spore, acorn, charge, crown, build, card, info, root, power, mark, push, heal, draw, consume, ready, eye, ko, clock) plus line icons for the toolbar (menu, help, undo, cycle, x, next, mute, eye).
+- **Scene:** night sky with moon, stars, hedge silhouette and fireflies behind the app; the board is a lawn slab with stepping-stone tiles, grass, flowers, mushrooms, pebbles and a lantern around the edge (drawTiles/propAt). Home-zone tiles carry the faction's motif (bolts, goo, leaves). The rival's general plaque sits on a faction base (factionBase).
+- **Shapes:** candy buttons (lit top, dark lip, hard shadow), gem-cut numbers for energy and costs (`.energy-count`, `.cost-gem`, `.card-cost`), faction-framed cards (riveted robot plates, organic alien membrane, bark-and-leaf squirrel cards) that are art-first with effect icon chips computed from card data (`cardChips`), ribbon turn banner, ticket-style order card, stitched-paper modals, your general's portrait "speaking" the instruction line (`voiceFor`).
+- **Motion (`animateCommand`, called from commit):** card flies from hand to its target, units hop hex-by-hex along their path, melee lunges, ranged/building shots fire a faction projectile, hits flash/shake with an impact star and a popping damage number, knockouts leave a fading ghost and a puff, heals/shields/spores/evolution sparkle, buildings rise out of the ground, new cards are dealt in, units idle-breathe and the selected unit bounces. Everything respects the "Smooth animations" setting. Buildings are now keyed DOM nodes (not rebuilt each render) so animations survive re-renders.
+- **Personality:** generals speak short faction lines (`LINES`, `say`) at match start, sometimes at turn start, when hurt, and when their side knocks someone out. The result screen shows the winning team celebrating (or the loser slumped) with a quote and confetti (`celebrate`). Sounds are distinct procedural effects per action (step, jab, shot, card, build, KO, evolve, turn, win/lose); sound is still off by default.
+- Desktop now also uses the on-board plaques (HTML scoreboard hidden); faction meters remain for the extra detail.
+
 ### v0.8 visual and clarity redesign (UI only — no rule or content changes)
 
 The owner found the old beige UI generic and the many mechanics hard to follow. v0.8 restyles everything to match the ink-outlined sticker character art and adds explanation layers. CONTENT_HASH and save keys are unchanged, so v0.7 matches and decks still load.
@@ -48,13 +51,12 @@ The owner found the old beige UI generic and the many mechanics hard to follow. 
 - **Tabletop look:** dark table backdrop, cream card-stock panels with ink outlines and hard offset shadows (style.css tokens on :root). Board (v0.8 clean pass): rounded flat hex tiles with a soft slate plinth, gentle three-tone pattern, dashed team-tinted home zones, simple crates, no deco. Units are drawn to fit inside their own hex (no overlap): a single HP pill under the feet (team colour, gold outline for generals, blue ◆ shield segment, two dots for basic Move/Jab still ready on your turn), small status badges in the hex's upper corners (Spores/Root left, Power/Mark/Momentum right), name pill only on hover/selection. Selection, targets and Surround are rounded-hex outlines on the tile. Robot Circuits are thick ink-outlined links (bright yellow with a flowing highlight when powered, grey when not). Helpers: rhex(), hpPill(), badge() in app.js.
 - **Turn flow:** the command dock shows energy, End turn, a 3-step guide (pick unit/card → tap glowing hex → confirm), a plain-language instruction (red when blocked), the result preview and Confirm (which names the order) near the top, then a unit plate (portrait, stats, status tags, Info) and the card/basic text.
 - **Readiness pips** under your units show whether basic Move (teal) and Jab (coral) are still available; fully spent units desaturate. The roster shows the same as Move/Jab tags.
-- **Keywords:** dist/keywords.js supplies a shared glossary and annotates repeated rules terms throughout tutorial instructions, cards, unit/building details, deck workshop, faction help, stats, and rules. Building, passive, general-command, and evolved-form definitions use current content. Taps and keyboard activation open a bounded #kw-pop dialog without selecting cards or issuing commands; related words are also clickable. Plain action labels and card titles retain their normal selection behavior.
+- **Keywords:** card, passive and building text is auto-linked (linkify + GLOSSARY in app.js); tapping a dotted word or a status tag opens a definition popover (#kw-pop).
 - **◎ Enemy reach** toggle shades hexes rival units could hit next turn with basic Move + Jab (approximation, ignores line of sight).
 - **Beginner tips:** five contextual coach tips during the first turns (settings.coach in relay.settings.v1; reset from How to play).
 - **How to play** is tabbed: rules, board legend, factions, full keyword glossary. Tapping a faction meter explains that faction with its keywords.
 - Cards show a cost gem, owner portrait/building art and a faction colour band.
 - Phone layout (≤700px) is one non-scrolling screen built around the board (Stormbound-style). The board is drawn as a raised slab: tiles have a visible side face (rows spaced by KY=1.14 in xy()), sitting on a mossy terrain base; the viewBox is computed from the cells in drawTiles(). The HTML scoreboard and faction chips are hidden on phones; instead each side's general/score plaque (portrait, health, health bar, faction resource; tap for faction help) is drawn inside the SVG at the edge of its home zone (renderPlaques, #plaques layer, PLAQUE_H). Enemy reach floats top-left; energy / End turn float in the board's bottom corners; KO notices float over the board. Nothing that appears mid-match (buildings, KOs) changes the board's size — the old building HP strip above the board was removed (tests open buildings by tapping them). Below the board: one line of guidance or result chips, one row of action pills (Move / Jab / General, or ✕ + Confirm), then the whole hand (always fits). Choosing an order swaps the hand for a compact order card (actor portrait · name · cost · ⓘ, short effect with 'more', who-acts chips). .bottom-dock and .action-row are display:contents on desktop.
-- Tutorial guidance belongs to the command panel on desktop. On phones it is a fixed translucent coach, so it takes no board height. positionTutorialGuide() places it away from the required actor, destination/target, energy, and enabled End turn. Short screens fold the coach when no clear position exists; Hide / Show step and Why this move? provide manual control. Keep the board geometry independent of guide visibility and expansion.
 
 Existing ids/data-attributes used by browser tests were preserved. Fonts are still the bundled DM Sans / Space Grotesk (new font downloads were blocked in the build environment).
 
@@ -64,7 +66,7 @@ A future commercial goal is to market gameplay with Reels, videos and tweets. No
 
 ## Run and edit
 
-Use Node.js 22.12+ and npm ci for the full Netlify project. The local game/rules server itself runs without npm dependencies; production functions require the pinned Netlify SDK.
+Node.js 22+ is sufficient. The game and rules tests have no npm dependencies.
 
 ~~~sh
 npm start
@@ -97,8 +99,6 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | dist/bot.js | Public-state evaluation and turn-planning beam search. |
 | dist/bot-worker.js | Worker message adapter. |
 | dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
-| dist/tutorial.js | Guided General Assault steps, fixed starter deck, prepared positions, and engine-validated orders. Browser flow and separate progress storage are in app.js. |
-| dist/keywords.js | Shared glossary, longest-phrase/repeated keyword matching, UI annotation, and accessible explanation popovers. |
 | dist/fonts/ | Bundled fonts and licenses. |
 | dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
 | server.mjs | Local static server. |
@@ -302,6 +302,8 @@ Always rebuild/check the offline release with networking disabled, actual intera
 
 ## Hosting and publication
 
+**GitHub + Netlify (current owner workflow):** the owner wants every change committed and pushed to GitHub (Danielpolonsky/relay-core-tactics, branch main), which deploys to Netlify. `netlify.toml` publishes `dist/` with no build command. Netlify must be linked to the repository for pushes to deploy; a drag-and-drop Netlify site does not update from GitHub. `release/phone-upload/index.html` is the single-file build for manual drag-and-drop deploys.
+
 Existing opaque project ID, also in .openai/hosting.json:
 
 **appgprj_6ae04443089c8191ab053dfe59bece9f**
@@ -324,11 +326,11 @@ Never persist credentials in this README, shell history, Git remotes or archives
 
 - Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
-- Animation polish (attack/move effects) and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay. A 14-order General Assault tutorial now teaches basics, cards, powered construction, general support, and a coordinated win.
+- Animation polish (attack/move effects), a real interactive tutorial for v0.7 infrastructure rules and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
-- No public matchmaking, rankings, progression, monetization or marketing automation. Private online rooms and server persistence are implemented in v0.9; see MULTIPLAYER.md.
+- No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
-- The six original puzzles are labeled Core Heist practice. The guided Assault tutorial uses Robots; detailed alien evolution, squirrel transport/flanking, and other building actions remain in faction help, keyword explanations, and full-match practice.
+- Original tutorials cover older fundamentals, not all v0.7 infrastructure rules.
 - No external social accounts/posts were created.
 
 ## Recommended next-change workflow

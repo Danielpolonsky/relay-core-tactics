@@ -1,33 +1,8 @@
 # Testing
 
-## Global keyword help and bounded mobile panels (October 28, 2026)
+## v0.9 art direction (October 28, 2026)
 
-- Shared keyword help now covers repeated terms across the game, with 105 glossary entries including content-derived buildings, passives, commands, and evolved forms. Three new unit tests verify repeated/longest-phrase matching, content-derived definitions, abbreviations, text preservation, boundaries, and escaping. All 178 rules/server/keyword tests pass.
-- `tests/keywords-browser.cjs` checks desktop and 390×844 / 320×568 phones: welcome, tutorial, disabled tutorial-card descriptions, workshop, passives, resource help, stats, rules, nested explanations, Escape/close, viewport bounds, and unchanged saves. Keyword activation does not select cards or advance tutorial orders. Browser interaction tests select card titles and crew portraits when they intend to issue an order rather than open keyword/stat help.
-- `tests/mobile-panels-browser.cjs` checks 320×568, 360×640, and 390×844: tutorial Pylon inspection and active controls, all 11 buildings, powered gate/tunnel pairs, expanded card/building text, internal scrolling to action/actor buttons, bounded unit inspection, visible Cancel/Confirm, and unchanged board height. The cause was clipped overflow in the fixed-height details area plus irrelevant crew buttons taking space in building menus.
-- Claude’s raised tiles, terrain slab, in-board phone score plaques, and floating knockout notices are retained. Existing tutorial, friend rooms, double-click/hold controls, and save behavior are preserved. North/South plaques stay at their corresponding home zones for both online seats. Assault, infrastructure, input shortcuts, tutorial, and two-browser friend-room checks pass on the merged UI. Both offline releases embed keyword help and the current tutorial/online modules.
-
-## Tutorial board size and floating mobile coach (October 28, 2026)
-
-Tutorial text no longer takes height from the arena. Desktop guidance sits in the command panel; phones use a translucent fixed coach with target avoidance, Hide / Show step, and optional explanations. Short screens can fold it automatically while choosing an order. Tutorial progress and game rules are unchanged.
-
-The tutorial browser check now compares the board's width, height, and position with the coach visible and hidden, and hit-tests the required unit and destination before and after selection. The full flow, expandable text, hide/show, checkpoint resume, victory, starter match, and existing-save preservation are exercised at 1365×950, 390×844, 360×640, and 320×568, including the offline release. All 175 rules/server cases also pass.
-
-## v0.9.1 synchronized release (October 28, 2026)
-
-This release combines the completed 14-order tutorial and 51-hex Assault board with private friend rooms and the double-click/hold controls on main. All 175 rules/server tests pass (157 board/game/tutorial cases plus 18 room API cases). The full tutorial passes at desktop and phone sizes both hosted locally and in the offline build. Multiplayer and shortcut checks are recorded below; the merged release is rebuilt from its actual modules, including both tutorial.js and online.js. Netlify builds run npm test before publishing. Older sections below retain their historical version counts.
-
-## v0.9 private friend rooms (October 28, 2026)
-
-All 171 rules/server cases pass: the previous 153 plus 18 online interactions. tests/online-browser.cjs passes with two independent browser contexts, one at 1365px and one at 390px: invite/create/join, private deck selection and hands, real board move/double-click sync, North-side controls, turn handoff, page refresh and reconnect, a pending offline move retry, and concession observed by both players. No browser errors. Local development uses the same Request/Response handler as the production Netlify function, with a different storage adapter. Production Netlify verification is separate from these local results. The regenerated offline game still passes its bot reply/refill/no-network check.
-
-## Guided General Assault tutorial (October 28, 2026)
-
-- All 157 rules tests pass, including three new tutorial cases: valid fixed 14-card decks and both prepared positions, every guided order through real engine application and a general defeat, energy/card/support effects, rejected off-step commands, and serialized checkpoints. Gameplay rules and the content fingerprint are unchanged by this tutorial work.
-- `node tests/tutorial-browser.cjs` and `node tests/tutorial-browser.cjs --offline` pass at 1365×950 and 390×844. Checks play all 14 orders using the normal controls (plus the optional Show me helper), exercise both waiting and active checkpoint resume, verify completion and the Easy starter match, restart/exit, and preserve an existing match byte for byte. No page errors or horizontal overflow. Offline runs make no HTTP requests.
-- Both offline releases are rebuilt with the tutorial module embedded. Tutorial captures are in artifacts/tutorial-*.png. Intentional reference images are docs/screenshots/tutorial-desktop.png and tutorial-phone.png.
-- Existing Assault, infrastructure, knockout/undo/input, and standalone bot/refill browser regressions also pass. Match replacement after tutorial completion requires an in-game choice; keeping or resuming an existing match preserves its save.
-- Training rivals deliberately pass their replies. The final chapter explicitly loads a prepared endgame with a general already at 6/12 health. These teaching overrides do not change unit stats, action costs, targeting, construction, or victory rules. The tutorial covers one Robot starter team, not every faction mechanic; beginner comprehension still benefits from human playtesting.
+UI only; rules unchanged from the 51-hex board. npm test 154/154. Browser tests (infrastructure, assault, board-input, pacing) pass at 1365px and 390px with all animations on. Animation frames were captured mid-move and mid-attack to confirm hops, lunges, hit flashes and damage pop-ups play without page errors. Offline release verified with a real bot reply.
 
 ## v0.8 board reshape (October 28, 2026)
 
