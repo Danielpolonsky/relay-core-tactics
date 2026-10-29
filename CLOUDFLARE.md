@@ -1,5 +1,7 @@
 # Cloudflare hosting
 
+Live URL: **https://relay-core-tactics.daniel-polonsky22.workers.dev/**. Workers Free and D1 Free; no paid plan was enabled.
+
 The Cloudflare version includes the latest game files in `dist/`, private friend rooms, and username accounts with deck sync. The UI layout fixes from commit `72f215b` are preserved.
 
 `wrangler.jsonc` defines the `relay-core-tactics` Worker, static assets, and the `RELAY_DB` D1 binding. The database table is defined in `migrations/0001_relay_records.sql`. It uses atomic conditional SQL writes so stale room or account updates cannot replace accepted changes. Reads start on the primary database. The existing Netlify handlers and local `npm start` server remain available.
@@ -27,6 +29,8 @@ For an authorized manual production deployment, sign in using Cloudflare's offic
 Cloudflare gives the game a new origin. Existing Netlify home-screen shortcuts continue opening Netlify; open the Cloudflare URL in Safari/Chrome and add that address to the home screen. Browser-only matches, arena progress, saved decks and room-seat tokens remain in the browser storage of the original address. Changing hosts cannot copy that storage automatically. Do not clear or remove the old site's data.
 
 The old Netlify room records use an older content fingerprint and cannot be resumed by the current rules engine. Preserve their original records rather than changing fingerprints to force compatibility. Password hashes remain scrypt with the original parameters; this migration does not weaken password storage or expose an unauthenticated database API.
+
+Migration verification found no account files in Netlify's `relay-accounts-v1` store. All three existing Netlify room records were copied unchanged into the Cloudflare database, with local backups in ignored `artifacts/netlify-room-*.json`. Their older fingerprints remain intact. The old Netlify deployment and stores were not removed.
 
 ## Free plan
 

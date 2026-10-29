@@ -1,5 +1,7 @@
 # Private friend matches — v0.9
 
+**Current production:** https://relay-core-tactics.daniel-polonsky22.workers.dev/. Cloudflare Workers and D1 now provide the room and account services; GitHub main publishes after tests pass. See [CLOUDFLARE.md](CLOUDFLARE.md) for the current deployment workflow. The Netlify section below documents the retained legacy deployment.
+
 Choose **Play with a friend**, enter a name, pick a mode, deck and arena, then **Create room**. Share the invite link. Your friend opens it, joins, picks their own deck and presses **Use this deck**. The host starts when both players are ready. The first turn is random. Both General Assault and Core Heist work.
 
 The friend button is available on the home screen and in match setup. The lobby displays a room code in four groups; friends can paste that code (with or without hyphens) into **Invite link or room code** instead of opening a link. **Back to menu** keeps the saved seat for reconnecting, and online matches preserve the separate solo save. The current room service also accepts the Rimebound one-energy Thaw action.

@@ -2,6 +2,8 @@
 
 Read [README-CLAUDE.md](README-CLAUDE.md) before making changes. It contains the product context, accepted rules, architecture, tests, deployment, save compatibility, limitations and unimplemented ideas.
 
+Current production is Cloudflare: https://relay-core-tactics.daniel-polonsky22.workers.dev/. Read [CLOUDFLARE.md](CLOUDFLARE.md) for the Worker, D1 database and automatic publishing from GitHub main. Preserve the new Cloudflare adapter as well as the existing local server.
+
 Current code: RELAY v0.12.0 (home screen with Battle/Decks/Factions/Learn tabs and username accounts that sync decks — see README-CLAUDE v0.12; Moonlit Garden arena — see ARENA.md; five AI difficulties; 57 crew, four factions/generals, 143 cards; Rimebound frost mechanics on the 51-hex Assault board; Backyard After Dark art — see README-CLAUDE, AI.md and RIMEBOUND.md). Runtime source is directly in dist/. Run npm test, then npm start. The ready offline game is release/RELAY.html.
 
 Current references: FACTIONS.md, BUILDINGS.md, GENERALS.md, TESTING.md. Historical design ideas are context rather than authorization to implement an entire roadmap.

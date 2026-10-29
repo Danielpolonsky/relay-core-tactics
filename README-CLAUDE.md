@@ -14,8 +14,8 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Both modes use **14-card decks**, five-card hands and an independent 2-to-6 energy curve.
 - Roster: 57 crew (15 in each established faction, 12 Rimebound); four generals; 143 cards; 11 building types.
 - Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk, frost/The Rimebound.
-- Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
-- Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
+- Current hosted URL: https://relay-core-tactics.daniel-polonsky22.workers.dev/
+- Hosting: Cloudflare Workers with static assets and D1. GitHub main publishes automatically; see CLOUDFLARE.md. The earlier Netlify and owner-private OpenAI Sites deployments are retained as historical deployments; preserve their identities and data.
 - Static browser game with deterministic rules and a local worker opponent. Optional Netlify Functions on Netlify Blobs provide **player accounts** (`server/accounts.mjs`) and private friend rooms (`server/rooms.mjs`). No other database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies. Everything except accounts/rooms works offline and signed out.
 
 Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
@@ -335,7 +335,7 @@ Always rebuild/check the offline release with networking disabled, actual intera
 
 ## Hosting and publication
 
-**GitHub + Netlify (current owner workflow):** the owner wants every change committed and pushed to GitHub (Danielpolonsky/relay-core-tactics, branch main), which deploys to Netlify. `netlify.toml` publishes `dist/` with no build command. Netlify must be linked to the repository for pushes to deploy; a drag-and-drop Netlify site does not update from GitHub. `release/phone-upload/index.html` is the single-file build for manual drag-and-drop deploys.
+**GitHub + Cloudflare (current owner workflow):** commit and push changes to GitHub (Danielpolonsky/relay-core-tactics, branch main). Cloudflare Workers Builds runs `npm test`, then `npx wrangler deploy`, using Node 22. The Worker serves `dist/` and handles private rooms/accounts backed by D1. See `wrangler.jsonc`, `server/cloudflare-worker.mjs`, `server/cloudflare-store.mjs` and `CLOUDFLARE.md`. Both online services and real two-browser play were verified on the public Cloudflare URL. Netlify publishing is paused for exhausted deployment credits; its site remains as a fallback. `release/phone-upload/index.html` is the offline standalone and does not contain the server services.
 
 Existing opaque project ID, also in .openai/hosting.json:
 

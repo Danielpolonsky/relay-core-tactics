@@ -1,6 +1,8 @@
 # RELAY — Moonlit Garden v0.12.1
 
-Choose **Play with a friend** on the home screen or match setup to create a private room. Share its invite link or the displayed room code; your friend can join from a separate device, choose a deck, and wait for the host to start. Both General Assault and Core Heist support friend matches. Reconnect from the same browser through the friend screen. Online play requires the full Netlify deployment (or `npm start` locally); standalone HTML supports solo and pass-and-play. See [MULTIPLAYER.md](MULTIPLAYER.md).
+Play the current game at **https://relay-core-tactics.daniel-polonsky22.workers.dev/**. Cloudflare now hosts the full game, private rooms and accounts. GitHub `main` publishes automatically after the Node tests pass. See [CLOUDFLARE.md](CLOUDFLARE.md).
+
+Choose **Play with a friend** on the home screen or match setup to create a private room. Share its invite link or the displayed room code; your friend can join from a separate device, choose a deck, and wait for the host to start. Both General Assault and Core Heist support friend matches. Reconnect from the same browser through the friend screen. Online play requires the full Cloudflare deployment (or `npm start` locally); standalone HTML supports solo and pass-and-play. See [MULTIPLAYER.md](MULTIPLAYER.md).
 
 Arena 1, **Moonlit Garden**, is a three-opponent solo journey: face squirrel flanks, an alien colony, and Wintermere’s frost crew. Choose any ready or saved four-unit deck, defeat each rival to open the next, and earn the Garden Champion badge. Arena progress and the resumable battle save separately from free play and the tutorial. Losses cost nothing. All cards and fixed stats stay available while we test. See [ARENA.md](ARENA.md).
 
@@ -42,7 +44,7 @@ Start with README-CLAUDE.md for the full handoff: product goals, accepted rules,
 
 On the Battle tab, choose **Play with a friend → Create room** to get an invite link and room code. Your friend chooses **Play with a friend → Join room** and enters that code. Custom match also has a **Friend room** button. Choose pass-and-play in match setup for local play on one device.
 
-For an installed home-screen app, reopen while online and tap **New version ready · Tap to update** when it appears. The latest full repository must be deployed to Netlify first; pushing GitHub only updates the website when Netlify's Git integration is connected. Deploying just the standalone HTML does not include the room service.
+For an installed home-screen app, use the Cloudflare URL above and add it to your home screen. An existing Netlify shortcut still opens Netlify. Future updates appear as **New version ready · Tap to update**. Deploying just the standalone HTML does not include the room service. Browser-only saves remain with their original site address; keep the old site's data if you need those saves.
 
 ## Install on your phone
 

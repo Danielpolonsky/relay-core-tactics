@@ -6,6 +6,8 @@
 - `friend-entry-browser` and `home-browser` pass against Wrangler's local Worker with the real D1 adapter, including phone room-code entry, reconnect, account creation/sign-in, and deck sync.
 - `online-browser` passes against the local Cloudflare runtime: two seats, private hands, move/turn sync, refresh/reconnect, offline request retry and concession. This caught a Cloudflare `index.html` redirect interfering with cached navigation; using the cached root response fixes it.
 - `pwa-update-browser` passes with cache `relay-v14-cloudflare-refresh`, preserving exact saves through updates, offline reload and failed-install rollback.
+- Live Cloudflare verification: `friend-entry-browser`, `online-browser` and `home-browser` pass against https://relay-core-tactics.daniel-polonsky22.workers.dev/. Both service health endpoints return 200 with the current rules fingerprint. Cloudflare built and published commit `4065348` successfully. The public Worker URL is enabled, with D1 and static asset bindings attached.
+- Migrated all three legacy Netlify room records unchanged and verified the D1 record count. The legacy account store reports no files. Existing per-browser saves cannot move across origins automatically; the old site/data remain intact.
 
 ## UI layout fixes (October 29, 2026)
 
