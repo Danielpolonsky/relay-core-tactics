@@ -256,7 +256,9 @@ const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]standalone=1/.test(location.search));
 // iOS home-screen apps can disagree with 100dvh; keep the game fitted to the actual window.
 // Installed iOS apps can report a short innerHeight, so measure the pinned #app box instead.
-const fitApp=()=>{const h=document.documentElement.classList.contains('standalone')?($('#app').getBoundingClientRect().height||window.innerHeight):window.innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');};
+const fitApp=()=>{let h=window.innerHeight;if(document.documentElement.classList.contains('standalone')){document.documentElement.style.removeProperty('--app-h');h=Math.max(h,$('#app').getBoundingClientRect().height);
+ // An installed iPhone app always covers the whole screen, even when iOS reports a short window.
+ if(/iPhone|iPod/.test(navigator.userAgent)){const portrait=matchMedia('(orientation: portrait)').matches;h=Math.max(h,portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height));}}document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');};
 fitApp();requestAnimationFrame(fitApp);setTimeout(fitApp,400);addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.RELAY_STANDALONE){
  let controlled=!!navigator.serviceWorker.controller,registration;
