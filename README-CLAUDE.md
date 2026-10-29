@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.10.1 (Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 28, 2026.
+**Code version:** 0.9.1 (v0.7 rules + v0.8 visual/clarity redesign). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -12,8 +12,8 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Main mode: **General Assault**, four crew plus one faction general per side on 51 hexes (a radius-4 hexagon with the outer hex of each of the five middle rows removed, so the board is narrower and taller).
 - Secondary mode: **Core Heist**, three crew per side on 37 hexes.
 - Both modes use **14-card decks**, five-card hands and an independent 2-to-6 energy curve.
-- Roster: 57 crew (15 in each established faction, 12 Rimebound); four generals; 143 cards; 11 building types.
-- Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk, frost/The Rimebound.
+- Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
+- Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
 - Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
 - This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
@@ -32,15 +32,17 @@ The owner rejected generic games, exact copies of Stormbound, concepts that were
 
 Use original art, mechanics and names. Keep stats fixed and content unlocked.
 
-### v0.10 — The Rimebound and keyword help
+### Installable phone app (PWA, v0.9.1)
 
-The frost faction adds 12 original creature portraits, Wintermere, 24 personal spells, eight shared spells, and Winter Lock / Shatter Hunt decks for both modes. See [RIMEBOUND.md](RIMEBOUND.md) for the complete catalog and counterplay.
+RELAY installs from Safari/Chrome as a home-screen app (Share → Add to Home Screen on iPhone): full screen, its own icon and launch screen, works offline, updates itself.
 
-Three Chill freezes a crew member; lesser Chill loses one stack at the end of its own turn. Frozen blocks voluntary crew actions and Heist extraction through the end of its next own turn. Health damage, cleansing, or the universal one-energy `{type:'thaw',targetId}` action frees it. Thaw does not require an unfrozen caster, so an entirely Frozen crew can respond. Thawing grants Warm through the end of the target's next own turn; Warm blocks new Chill and repeat freezes. Generals and buildings are immune. Shatter consumes cold for damage. Frost has no extra currency or buildings. Rules and bot evaluation are shared across hosted and offline play.
-
-Keep `frozen(s,u)`, `warmed(s,u)`, and `cold(s,u)` timing in engine.js authoritative. Cold is shown in board badges, unit tags, faction plaques, result previews, journal and keyword help. The Thaw button lives in the commit row so it remains reachable when the phone's card view hides basic controls. Bot search includes cold state in deduplication and values thawing/control.
-
-`dist/keywords.js` now drives explanations throughout the UI, including Bastion's full spell descriptions. It enhances description text without stealing card-title selection, supports nested terms, touch, keyboard and focus return, and leaves user-written deck names alone. Instruction text must remain one flowing sentence beside its portrait; linked words inherit surrounding text color. Preserve the spotlight tutorial and both offline release copies.
+- `dist/manifest.webmanifest` (standalone, portrait, night colours, PNG + maskable icons) and iPhone meta tags in `index.html` between `<!--pwa-->` markers (status bar style, apple-touch-icon, `apple-touch-startup-image` per iPhone size). `build-standalone.mjs` strips that block and sets `window.RELAY_STANDALONE` so the offline file never registers a service worker.
+- `dist/sw.js` precaches every runtime file (ASSETS list; bump VERSION only when that list changes), serves from cache and refreshes in the background. When a refreshed file differs (ETag/Last-Modified), the page shows "New version ready · Tap to update" (`#update-chip`). The page asks the worker (`relay-check`) after load, so the notice is not lost.
+- `dist/icons/` and `dist/splash/` are rendered from the game's own art by `tools/make-app-assets.mjs` (needs optional Playwright). Rerun it after changing the general art or the logo.
+- Installed-app sizing: when launched from the home screen (`html.standalone`; `?standalone=1` forces it for testing) the app is position:fixed and sized from `window.innerHeight` (`--app-h`, updated on resize/rotation) instead of 100dvh, with padding for the status bar/notch, home bar and side insets; the dock height formula subtracts those insets. The Safari web version is untouched.
+- App feel: no pinch/double-tap zoom, no text selection or long-press callouts outside inputs, a "Turn your phone upright" screen in landscape on phones, `navigator.storage.persist()` to protect saves, and a one-time "Play it like an app" hint on the iPhone title screen.
+- `tests/pwa-browser.cjs` checks the manifest/icons/splash exist, every file the game requests is in the cache list, and that the game starts and the bot replies with the network off.
+- Not available as a web app on iPhone: App Store listing, haptics. A Capacitor wrapper is the planned next step for the App Store (needs an Apple Developer account and cloud Mac builds).
 
 ### v0.9 art direction — "The Backyard After Dark" (UI only, no rule changes)
 
@@ -109,9 +111,6 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | dist/bot.js | Public-state evaluation and turn-planning beam search. |
 | dist/bot-worker.js | Worker message adapter. |
 | dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
-| dist/tutorial.js | Authored engine positions/orders: nine-order first match and five-order optional Robot buildings lesson. |
-| dist/spotlight.js | Full-screen dimming, a single active target, arrow, short instructions, responsive placement and keyboard focus. App integration and separate progress storage live in app.js. |
-| dist/keywords.js | Global glossary, text linking, related-term navigation, touch/keyboard popup positioning and focus return. |
 | dist/fonts/ | Bundled fonts and licenses. |
 | dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
 | server.mjs | Local static server. |
@@ -126,7 +125,6 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | artifacts/ | Generated browser captures, ignored by Git. |
 | .openai/hosting.json | Existing Site identity and static deployment directory. Preserve it. |
 | FACTIONS.md | Full current unit/card catalog, stats, personal counts, passives and evolved forms. |
-| RIMEBOUND.md | Fourth faction's freezing rules, counterplay, complete roster, 32 spells and four decks. |
 | BUILDINGS.md | Infrastructure rules, structure catalog, faction interactions and limitations. |
 | GENERALS.md | Assault objective/restrictions and crew stats. |
 | TESTING.md | Current evidence followed by historical checks. |
@@ -285,7 +283,7 @@ npm test
 node --test --test-reporter=spec tests/*.test.mjs
 ~~~
 
-Current suite: **211 passing rules cases**, including 28 frost mechanic/content/bot cases. All 143 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, cold timing/immunity/counterplay, extraction interruption, bot Thaw/Shatter, path cache, general speed, invariants and exact replay.
+Current suite: **153 passing rules cases**, including 25 infrastructure/content cases. All 111 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, triggers/expiry, path cache, general speed, invariants and exact replay.
 
 Browser testing needs optional Playwright, not a game runtime dependency:
 
@@ -340,11 +338,11 @@ Never persist credentials in this README, shell history, Git remotes or archives
 
 - Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
-- The v0.9 action animations and interactive spotlight tutorial are implemented. Keep them during future art/layout changes. The first lesson introduces one action at a time; the optional buildings lesson covers Pylon power and general support. It does not teach every faction mechanic.
+- Animation polish (attack/move effects), a real interactive tutorial for v0.7 infrastructure rules and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
 - No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
-- The six original Heist puzzles cover older fundamentals. The spotlight tutorial separately teaches General Assault with real engine orders. Replay it through How to play; its v2 save cannot overwrite the regular v7 match save.
+- Original tutorials cover older fundamentals, not all v0.7 infrastructure rules.
 - No external social accounts/posts were created.
 
 ## Recommended next-change workflow
@@ -354,11 +352,3 @@ Read the relevant current data/rules and Git status. Follow the owner's next req
 Add meaningful interaction/regression tests for changed mechanics. Handle save compatibility deliberately. Verify both modes and offline worker where affected. Update release, current docs and intentional screenshots. Keep runtime tooling and test captures in ignored folders.
 
 Publish only through the requested available workflow and report what actually shipped and how it was verified. Resolve prose/behavior mismatches by checking the owner's latest instruction and the deterministic implementation, then correct them deliberately.
-
-## Restored hold input and installable app
-
-`installHoldInspection()` in app.js delegates pointer events for a 500 ms hold on units, generals and buildings, including through the tutorial veil. Drag/scroll/cancel abort it and the release click is consumed. Descriptions preserve selection/save state and use global keyword help. Run `node tests/hold-inspect-browser.cjs` or `--offline`. Keep this shortcut during future UI rewrites.
-
-The installable app uses dist/sw.js, the manifest, icons and iPhone splash images. The service-worker cache must include tutorial.js, spotlight.js and keywords.js as well as the engine/art/bot files. The standalone builder embeds those modules and removes web-install metadata; it must not register a service worker. Both release copies must be rebuilt after changing runtime files. Server MIME types include PNG and TTF.
-
-Phase Gate is a 3-energy two-hex placement. One card owns both gates and returns to discard after the last gate is removed. Keep the complete-pair target handling alongside the tutorial and frost controls.
