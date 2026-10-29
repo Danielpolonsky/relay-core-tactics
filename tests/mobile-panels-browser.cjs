@@ -17,7 +17,7 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
  }
  function build(s,card,hex){
   const actor=card.kind==='signature'?'S:'+card.actor:'S:'+s.players.S.characterIds[0],id=s.players.S.hand[0];
-  s.cardInstances[id].definitionId=card.id;s.players.S.energy=6;return E.apply(s,{type:'play',cardId:id,actorId:actor,hex});
+  s.cardInstances[id].definitionId=card.id;s.players.S.energy=6;return E.apply(s,{type:'play',cardId:id,actorId:actor,...(card.effect.count===2?{hexes:[hex,point(-1,2)]}:{hex})});
  }
  async function open(viewport,s,tutorial=null){
   const ctx=await browser.newContext({viewport,offline});
@@ -60,7 +60,7 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
   // Exercise every structure's real action menu, including paired entrances.
   for(const definition of C.buildings){
    const card=C.cards.find(card=>card.effect?.buildingId===definition.id);let s=fixture(definition.faction);s=build(s,card,point(1,0));
-   if(['gate','tunnel'].includes(definition.kind))s=build(s,card,point(-1,2));
+   if(definition.kind==='tunnel')s=build(s,card,point(-1,2));
    s=end(end(s));s.players.S.energy=6;const building=E.structures(s,'S').find(b=>b.characterId===definition.id);if(definition.faction==='robots')building.health--;
    ({ctx,page}=await open(viewport,s));await page.locator('[id="building-'+building.id+'"] .building-hit').click();await bounded(page);await expand(page);
    const modes=await page.locator('[data-building-mode]').evaluateAll(nodes=>nodes.map(n=>n.dataset.buildingMode));

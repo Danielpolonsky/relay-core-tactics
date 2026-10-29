@@ -3785,14 +3785,15 @@
       "kind": "common",
       "actor": "anyFriendly",
       "faction": "robots",
-      "energy": 2,
+      "energy": 3,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
-      "shortText": "4 HP · Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
+      "text": "Build TWO Phase Gates on distinct visible free hexes within 2 of the caster. Both activate next own turn and need power. Travel costs a nearby crew member its basic Move and 1 energy; gain 1 shield. Uses 2 building slots. This card stays attached until both gates are removed.",
+      "shortText": "Build 2 gates · 4 HP each. Both within 2 of the caster. Power both to travel for 1 energy + Move; gain 1 shield.",
       "effect": {
         "handler": "build",
         "range": 2,
-        "buildingId": "phase_gate"
+        "buildingId": "phase_gate",
+        "count": 2
       }
     },
     {
@@ -5896,7 +5897,7 @@
       "name": "Phase Gate",
       "faction": "robots",
       "maxHealth": 4,
-      "energy": 2,
+      "energy": 3,
       "kind": "gate",
       "text": "Pair two powered gates. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other gate, gaining 1 shield.",
       "isBuilding": true,

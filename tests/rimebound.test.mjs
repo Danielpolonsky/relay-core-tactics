@@ -145,7 +145,7 @@ test('Snowrunner uses the existing two-hex basic movement and shield-piercing ru
 });
 
 test('Frozen crew cannot repair buildings or use completed paired transport',()=>{
- let s=fixture(['patch','coil','volt']);s=play(s,'build_phase_gate','S:patch',{hex:p(-1,0)});s=play(s,'build_phase_gate','S:patch',{hex:p(0,-1)});s=end(end(s));const [entry,exit]=E.structures(s,'S');entry.health--;freeze(s,'S:patch');
+ let s=fixture(['patch','coil','volt']);s=play(s,'build_phase_gate','S:patch',{hexes:[p(-1,0),p(0,-1)]});s=end(end(s));const [entry,exit]=E.structures(s,'S');entry.health--;freeze(s,'S:patch');
  assert.throws(()=>E.apply(s,{type:'structure',action:'repair',actorId:'S:patch',buildingId:entry.id}),/Frozen/);
  assert.throws(()=>E.apply(s,{type:'travel',actorId:'S:patch',buildingId:entry.id,exitId:exit.id,hex:p(1,-2)}),/Frozen/);assert.deepEqual(E.legalActions(s,{mode:'repair',actorId:'S:patch',buildingId:entry.id}),[]);
 });
