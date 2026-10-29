@@ -1,5 +1,14 @@
 # Testing
 
+## Home screen and accounts (0.12.0, October 29, 2026)
+
+- `npm test`: 217 pass, including `tests/accounts.test.mjs` (sign up/in/out, sessions per device, wrong/forged tokens, lockout and recovery, sign-up rate limit, deck validation, revisions/conflicts, foreign origins).
+- `node tests/home-browser.cjs` (needs `npm start`) at 390×844 and 1280×800: tab bar, Battle tab fits a phone screen, Core Heist switch, copy/rename/save a deck (becomes the deck in use, survives reload), use a starter, two-tap delete, faction crew details, Custom match × back to home, BATTLE starts a solo match with the chosen deck, in-game Main menu, resume prompt; then accounts against the local server: validation error, create account (decks upload), sign out, wrong password, sign in on a second browser (deck and chosen deck arrive), reload keeps the session.
+- Updated for the new home: `fullscreen-browser` (home controls inside the safe screen), `keywords-browser` and `assault-browser` (workshop now returns to Decks; setup reached through Custom match).
+- Merged with the Moonlit Garden arena and five AI levels: `npm test` 235 pass; `arena-browser`, `bot-browser` (+`--offline`), hold-inspect (+`--offline`), spotlight, fullscreen, PWA, offline and the other browser suites pass. The Battle tab shows the arena row with progress and still fits one phone screen.
+- `arena-browser --offline` is flaky on the arena commit itself (fails at different steps on reruns, with or without the home screen), and `spotlight-browser --offline` waits for a removed `#continue-tutorial` there too.
+- Still failing exactly as before this change (pre-existing): `mobile-panels-browser` (waits for a removed `#continue-tutorial`), `input-shortcuts-browser`, `factions-browser` (expects 12 crew per faction; there are 15). `phase-gate-browser` passes with `RELAY_TEST_URL=http://127.0.0.1:4173/`.
+
 ## Arena 1 — Moonlit Garden (October 29, 2026)
 
 - All 229 Node tests pass, including six arena cases for legal distinct decks, ordered unlocks, losses/draws, replay clears, once-only settlement, champion completion, malformed progress and real-command/replay metadata. Existing AI/rule checks remain included.
