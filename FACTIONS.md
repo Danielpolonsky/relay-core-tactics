@@ -1,6 +1,10 @@
-# RELAY v0.7 — Factions, specialists and buildings
+# RELAY v0.10 — Factions, specialists and buildings
 
-45 crew units, three generals, 111 cards and 11 building types. All are unlocked and use fixed stats.
+57 crew units, four generals, 143 cards and 11 building types. All are unlocked and use fixed stats. The 12 new Rimebound crew, Wintermere, and all 32 frost spells are catalogued in [RIMEBOUND.md](RIMEBOUND.md); the three established factions are catalogued below.
+
+## The Rimebound — Frost creatures
+
+Stack three Chill to Freeze enemy crew. Frozen crew cannot voluntarily act or extract a core until thawed or the end of their next own turn. One Chill fades at the end of a Chilled crew member’s own turn. Every faction has a one-energy Thaw action; cold can also be cleansed, and health damage frees Frozen crew. Thawing grants Warm through the end of the crew member’s next own turn, preventing repeated freezing. Shatter trades that control for damage. Generals and buildings are immune to cold. The Rimebound use mobile crew and spells; they have no building cards or extra currency.
 
 ## Decks and basic rules
 

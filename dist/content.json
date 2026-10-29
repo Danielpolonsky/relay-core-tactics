@@ -1,8 +1,8 @@
 {
   "title": "RELAY",
-  "designVersion": "0.7",
+  "designVersion": "0.10",
   "contentSchemaVersion": 1,
-  "status": "Infrastructure, specialists and evolving factions; playtesting",
+  "status": "Four factions, frost control, infrastructure and evolving units; playtesting",
   "rules": {
     "boardRadius": 3,
     "squadSize": 3,
@@ -68,7 +68,8 @@
     "buildingLimits": {
       "robots": 4,
       "aliens": 2,
-      "squirrels": 2
+      "squirrels": 2,
+      "frost": 2
     }
   },
   "families": [
@@ -105,6 +106,12 @@
       "id": "bramble",
       "name": "Bramblefolk",
       "description": "Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells."
+    },
+    {
+      "id": "rime",
+      "name": "Rimebound",
+      "glyph": "snowflake",
+      "description": "Chill stacks to 3 on enemy crew, then becomes Frozen. Frozen crew cannot voluntarily act until the end of their next own turn, health damage, or Thaw. Thaw grants Warm through the end of the next own turn, blocking Chill. Chill loses 1 at the end of the affected crew’s turn. Generals and buildings cannot be Chilled or Frozen."
     }
   ],
   "characters": [
@@ -1076,6 +1083,246 @@
       "signatureCardIds": [
         "sig_waykeeper_decoy"
       ]
+    },
+    {
+      "id": "flurry",
+      "name": "Flurry",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 4,
+      "moveSpeed": 3,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "role": "snowhare scout",
+      "signatureCardIds": [
+        "sig_flurry_pounce",
+        "sig_flurry_snowball"
+      ],
+      "passive": {
+        "name": "Frost Touch",
+        "type": "frostTouch",
+        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+      }
+    },
+    {
+      "id": "sleet",
+      "name": "Sleet",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 4,
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "iceowl spotter",
+      "signatureCardIds": [
+        "sig_sleet_feather",
+        "sig_sleet_read"
+      ],
+      "passive": {
+        "name": "Frost Touch",
+        "type": "frostTouch",
+        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+      }
+    },
+    {
+      "id": "rimeguard",
+      "name": "Rimeguard",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 8,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "frosttortoise protector",
+      "signatureCardIds": [
+        "sig_rimeguard_shell",
+        "sig_rimeguard_shelter"
+      ],
+      "passive": {
+        "name": "Ice Armor",
+        "type": "armor",
+        "text": "The first enemy hit each global turn deals 1 less damage, to a minimum of 0."
+      }
+    },
+    {
+      "id": "icicle",
+      "name": "Icicle",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 5,
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "icemantis finisher",
+      "signatureCardIds": [
+        "sig_icicle_pierce",
+        "sig_icicle_cut"
+      ],
+      "passive": {
+        "name": "Icebreaker",
+        "type": "icebreaker",
+        "text": "Basic Jab deals +1 damage to a Chilled or Frozen enemy. Health damage Thaws Frozen crew and grants Warm."
+      }
+    },
+    {
+      "id": "snowcap",
+      "name": "Snowcap",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 5,
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "frost mushroom medic",
+      "signatureCardIds": [
+        "sig_snowcap_cocoa",
+        "sig_snowcap_blanket"
+      ],
+      "passive": {
+        "name": "Hearthkeeper",
+        "type": "frostMender",
+        "text": "When this unit uses a Thaw spell to remove Chill or Frozen from a crew ally, heal that ally for 1. General health cannot heal."
+      }
+    },
+    {
+      "id": "drift",
+      "name": "Drift",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 5,
+      "moveSpeed": 3,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "role": "snowfox skirmisher",
+      "signatureCardIds": [
+        "sig_drift_skate",
+        "sig_drift_froststep"
+      ],
+      "passive": {
+        "name": "Snowrunner",
+        "type": "runningShot",
+        "text": "After moving at least 2 hexes with a basic Move, the next basic Jab this turn pierces 1 shield."
+      }
+    },
+    {
+      "id": "hail",
+      "name": "Hail",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 6,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 2,
+      "role": "icebeetle bombardier",
+      "signatureCardIds": [
+        "sig_hail_storm",
+        "sig_hail_hailstone"
+      ],
+      "passive": {
+        "name": "Frost Touch",
+        "type": "frostTouch",
+        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+      }
+    },
+    {
+      "id": "permafrost",
+      "name": "Permafrost",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 8,
+      "moveSpeed": 1,
+      "basicAttack": 3,
+      "jabRange": 1,
+      "role": "icegolem bruiser",
+      "signatureCardIds": [
+        "sig_permafrost_fist",
+        "sig_permafrost_avalanche"
+      ],
+      "passive": {
+        "name": "Ice Armor",
+        "type": "armor",
+        "text": "The first enemy hit each global turn deals 1 less damage, to a minimum of 0."
+      }
+    },
+    {
+      "id": "glaze",
+      "name": "Glaze",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 6,
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "frostsnail shieldkeeper",
+      "signatureCardIds": [
+        "sig_glaze_polish",
+        "sig_glaze_compress"
+      ],
+      "passive": {
+        "name": "Crystal Shell",
+        "type": "thawShield",
+        "text": "When this unit is Thawed from Chill or Frozen, it gains 1 shield."
+      }
+    },
+    {
+      "id": "whiteout",
+      "name": "Whiteout",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 4,
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "frost moth controller",
+      "signatureCardIds": [
+        "sig_whiteout_deepfreeze",
+        "sig_whiteout_veil"
+      ],
+      "passive": {
+        "name": "Crystal Shell",
+        "type": "thawShield",
+        "text": "When this unit is Thawed from Chill or Frozen, it gains 1 shield."
+      }
+    },
+    {
+      "id": "hoarfang",
+      "name": "Hoarfang",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 6,
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "frostwolf hunter",
+      "signatureCardIds": [
+        "sig_hoarfang_fang",
+        "sig_hoarfang_howl"
+      ],
+      "passive": {
+        "name": "Icebreaker",
+        "type": "icebreaker",
+        "text": "Basic Jab deals +1 damage to a Chilled or Frozen enemy. Health damage Thaws Frozen crew and grants Warm."
+      }
+    },
+    {
+      "id": "meltwick",
+      "name": "Meltwick",
+      "faction": "frost",
+      "family": "rime",
+      "maxHealth": 5,
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "role": "lantern spirit guide",
+      "signatureCardIds": [
+        "sig_meltwick_trail",
+        "sig_meltwick_glow"
+      ],
+      "passive": {
+        "name": "Hearthkeeper",
+        "type": "frostMender",
+        "text": "When this unit uses a Thaw spell to remove Chill or Frozen from a crew ally, heal that ally for 1. General health cannot heal."
+      }
     }
   ],
   "cards": [
@@ -1534,7 +1781,7 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Remove Mark, Root and Spores from an ally within 3. Give 1 shield, or 2 if any status was removed.",
+      "text": "Remove Mark, Root, Spores, Chill and Frozen from an ally within 3. Removing cold also grants Warm. Give 1 shield, or 2 if any status was removed.",
       "effect": {
         "handler": "cleanse",
         "range": 3,
@@ -3659,6 +3906,874 @@
         "range": 2,
         "buildingId": "decoy_drey"
       }
+    },
+    {
+      "id": "sig_flurry_pounce",
+      "name": "Powder Pounce",
+      "kind": "signature",
+      "actor": "flurry",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Flurry up to 2 hexes, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier and pickup limits still apply. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Move 2, then Chill nearby enemy crew.",
+      "effect": {
+        "handler": "spell",
+        "target": "path",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "move",
+            "amount": 2
+          },
+          {
+            "type": "areaChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_flurry_snowball",
+      "name": "Snowball",
+      "kind": "signature",
+      "actor": "flurry",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Deal 1 damage to an enemy within 2, then add 1 Chill if it is crew. Health damage Thaws a Frozen target before Chill resolves; Warm prevents a repeat freeze. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Hit for 1 within 2. Add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1
+          },
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_sleet_feather",
+      "name": "Rime Feather",
+      "kind": "signature",
+      "actor": "sleet",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Add 2 Chill to an enemy crew within 3. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 2 Chill within 3.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_sleet_read",
+      "name": "Cold Read",
+      "kind": "signature",
+      "actor": "sleet",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Mark an enemy crew within 3, then add 1 Chill. Mark enables the neutral Overload spell’s bonus damage. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Mark a crew target and add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "mark"
+          },
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_rimeguard_shell",
+      "name": "Winter Shell",
+      "kind": "signature",
+      "actor": "rimeguard",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Give Rimeguard 2 shield, then add 1 Chill to each enemy crew within 1 with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Gain 2 shield. Chill adjacent enemy crew.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 1,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 2
+          },
+          {
+            "type": "areaChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_rimeguard_shelter",
+      "name": "Snow Shelter",
+      "kind": "signature",
+      "actor": "rimeguard",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Thaw a crew ally within 3 and give it 1 shield. May target Rimeguard. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Thaw an ally and grant 1 shield.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "thaw"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_icicle_pierce",
+      "name": "Shard Pierce",
+      "kind": "signature",
+      "actor": "icicle",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold, grant Warm, then deal 3 damage if Chilled or 4 if Frozen. A target with no cold is invalid.",
+      "shortText": "Consume cold to hit for 3; Frozen takes 4.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "shatter",
+            "amount": 2,
+            "chilledBonus": 1,
+            "frozenBonus": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_icicle_cut",
+      "name": "Glass Cut",
+      "kind": "signature",
+      "actor": "icicle",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Deal 1 damage to an adjacent enemy, plus 1 if Chilled or 2 if Frozen. Health damage Thaws Frozen crew and grants Warm.",
+      "shortText": "Hit for 1, 2 if Chilled, or 3 if Frozen.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 1,
+            "ifChilled": 1,
+            "ifFrozen": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_snowcap_cocoa",
+      "name": "Hot Cocoa",
+      "kind": "signature",
+      "actor": "snowcap",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Thaw a crew ally within 3 and heal it for 3. Hearthkeeper heals 1 more when cold was removed. May target Snowcap; no general healing. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Thaw and heal 3. Hearthkeeper can heal 1 more.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "thaw"
+          },
+          {
+            "type": "heal",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_snowcap_blanket",
+      "name": "Snow Blanket",
+      "kind": "signature",
+      "actor": "snowcap",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Give every crew ally within 2 of Snowcap 1 shield, then add 1 Chill to every enemy crew within 2 with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Shield nearby crew and Chill nearby enemies.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "teamShield",
+            "radius": 2,
+            "amount": 1,
+            "crewOnly": true
+          },
+          {
+            "type": "areaChill",
+            "radius": 2,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_drift_skate",
+      "name": "Ice Skate",
+      "kind": "signature",
+      "actor": "drift",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Drift up to 3 hexes, crossing friendly crew if necessary, then gain 1 shield. Heist carrier and pickup limits still apply.",
+      "shortText": "Move up to 3 through allies. Gain 1 shield.",
+      "effect": {
+        "handler": "spell",
+        "target": "path",
+        "range": 3,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "move",
+            "amount": 3,
+            "cross": true
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_drift_froststep",
+      "name": "Froststep",
+      "kind": "signature",
+      "actor": "drift",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Blink Drift to a free hex within 2 and Thaw it. Frozen Drift cannot cast this; an ally or the paid Thaw action must free it first. Heist carrier limits still apply. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Blink 2 and clear your Chill. Gain Warm.",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "blink"
+          },
+          {
+            "type": "thaw",
+            "who": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_hail_storm",
+      "name": "Hailstorm",
+      "kind": "signature",
+      "actor": "hail",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 1 damage to each enemy within 2 of Hail with clear sight, then add 1 Chill to surviving enemy crew in that area. Generals can take damage only from within 2; they never gain Chill.",
+      "shortText": "Hit nearby enemies for 1, then add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "areaHit",
+            "radius": 2,
+            "amount": 1
+          },
+          {
+            "type": "areaChill",
+            "radius": 2,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_hail_hailstone",
+      "name": "Hailstone",
+      "kind": "signature",
+      "actor": "hail",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 2 damage to an enemy within 2. If aligned, push it 1 hex directly away when space allows, then add 1 Chill if it is crew. Generals and buildings cannot be pushed or Chilled.",
+      "shortText": "Hit for 2. Push if aligned; add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "push",
+            "amount": 1
+          },
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_permafrost_fist",
+      "name": "Glacial Fist",
+      "kind": "signature",
+      "actor": "permafrost",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 3 damage to an adjacent enemy, then add 1 Chill if it is crew. Health damage Thaws Frozen crew first, granting Warm and blocking the new Chill.",
+      "shortText": "Hit adjacent enemy for 3. Add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 3
+          },
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_permafrost_avalanche",
+      "name": "Avalanche",
+      "kind": "signature",
+      "actor": "permafrost",
+      "faction": "frost",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Deal 2 damage to every adjacent enemy with clear sight, then add 1 Chill to surviving enemy crew. Allies are unharmed. Generals and buildings never gain Chill.",
+      "shortText": "Hit adjacent enemies for 2. Add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 1,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "areaHit",
+            "radius": 1,
+            "amount": 2
+          },
+          {
+            "type": "areaChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_glaze_polish",
+      "name": "Ice Polish",
+      "kind": "signature",
+      "actor": "glaze",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Give a crew ally within 3 one shield, then Thaw it. May target Glaze; its Crystal Shell grants an additional shield when cold is removed. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Grant 1 shield and Thaw a crew ally.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "thaw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_glaze_compress",
+      "name": "Cold Compress",
+      "kind": "signature",
+      "actor": "glaze",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Heal a crew ally within 3 for 2, give it 1 shield, and Thaw it. May target Glaze; general health cannot heal. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Heal 2, grant 1 shield, and Thaw an ally.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "heal",
+            "amount": 2
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          },
+          {
+            "type": "thaw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_whiteout_deepfreeze",
+      "name": "Deep Freeze",
+      "kind": "signature",
+      "actor": "whiteout",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Add 2 Chill to an enemy crew within 2, then draw a card. It does not Freeze a target with no prior Chill. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 2 Chill within 2. Draw a card.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 2
+          },
+          {
+            "type": "draw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_whiteout_veil",
+      "name": "White Veil",
+      "kind": "signature",
+      "actor": "whiteout",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Blink Whiteout to a free hex within 2, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier limits still apply. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Blink 2, then Chill adjacent enemy crew.",
+      "effect": {
+        "handler": "spell",
+        "target": "hex",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "blink"
+          },
+          {
+            "type": "areaChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_hoarfang_fang",
+      "name": "Shatter Fang",
+      "kind": "signature",
+      "actor": "hoarfang",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Shatter an adjacent Chilled or Frozen enemy crew: remove its cold and grant Warm, then deal 2 damage if Chilled or 3 if Frozen. A target with no cold is invalid.",
+      "shortText": "Consume cold: hit for 2; Frozen takes 3.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 1,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "shatter",
+            "amount": 1,
+            "chilledBonus": 1,
+            "frozenBonus": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_hoarfang_howl",
+      "name": "Winter Howl",
+      "kind": "signature",
+      "actor": "hoarfang",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Give every crew ally within 2 Power +1 for its next primary hit this turn. Add 1 Chill to each enemy crew within 1 of Hoarfang with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Power +1 to nearby crew. Chill adjacent enemies.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "teamPower",
+            "radius": 2,
+            "amount": 1,
+            "crewOnly": true
+          },
+          {
+            "type": "areaChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_meltwick_trail",
+      "name": "Lantern Trail",
+      "kind": "signature",
+      "actor": "meltwick",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Thaw a crew ally within 3 and ready its spent basic Move. May target Meltwick. Each unit can receive only one bonus readied Move per turn; moving still costs energy. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Thaw an ally. Ready its spent basic Move.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "thaw"
+          },
+          {
+            "type": "readyMove"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sig_meltwick_glow",
+      "name": "Guiding Glow",
+      "kind": "signature",
+      "actor": "meltwick",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Cleanse Mark, Root, Spores, Chill and Frozen from crew allies within 2 of Meltwick, then give them 1 shield. Removing cold grants Warm; Hearthkeeper heals each crew ally whose cold was removed for 1.",
+      "shortText": "Cleanse nearby crew and grant 1 shield.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "teamCleanse",
+            "radius": 2,
+            "crewOnly": true
+          },
+          {
+            "type": "teamShield",
+            "radius": 2,
+            "amount": 1,
+            "crewOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_frostbite",
+      "name": "Frostbite",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Add 1 Chill to an enemy crew within 3. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 1 Chill within 3.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_flashfreeze",
+      "name": "Flash Freeze",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Add 2 Chill to an enemy crew within 3. It does not Freeze a target with no prior Chill. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 2 Chill within 3.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_icebolt",
+      "name": "Icebolt",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Deal 2 damage to an enemy within 3, then add 1 Chill if it is crew. Enemy generals still require distance 2. Health damage Thaws Frozen crew first and Warm blocks the new Chill.",
+      "shortText": "Hit for 2 within 3. Add 1 Chill.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "hit",
+            "amount": 2
+          },
+          {
+            "type": "chill",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_shatter",
+      "name": "Shatter",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold and grant Warm, then deal 3 damage if Chilled or 4 if Frozen. A target with no cold is invalid.",
+      "shortText": "Consume cold to hit for 3; Frozen takes 4.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 2,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "shatter",
+            "amount": 2,
+            "chilledBonus": 1,
+            "frozenBonus": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_snowdrift",
+      "name": "Snowdrift",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Add 1 Chill to every enemy crew within 2 of the caster with clear sight. Allies are unaffected. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 1 Chill to enemy crew within 2.",
+      "effect": {
+        "handler": "spell",
+        "target": "self",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "areaChill",
+            "radius": 2,
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_shelter",
+      "name": "Hearth Shelter",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Thaw a crew ally within 3 and grant it 1 shield. May target the caster. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "shortText": "Thaw an ally and grant 1 shield.",
+      "effect": {
+        "handler": "spell",
+        "target": "ally",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "thaw"
+          },
+          {
+            "type": "shield",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_slide",
+      "name": "Snow Slide",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 1,
+      "maxCopies": 2,
+      "text": "Move a friendly Rimebound crew up to 2 hexes, optionally through friendly crew. Separate from basic Move. Heist carrier and pickup limits still apply.",
+      "shortText": "Move 2, optionally through friendly crew.",
+      "effect": {
+        "handler": "spell",
+        "target": "path",
+        "range": 2,
+        "requiresLOS": true,
+        "ops": [
+          {
+            "type": "move",
+            "amount": 2,
+            "cross": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fac_rime_whiteout",
+      "name": "Whiteout Squall",
+      "kind": "common",
+      "actor": "anyFriendly",
+      "faction": "frost",
+      "energy": 2,
+      "maxCopies": 2,
+      "text": "Add 1 Chill to an enemy crew within 3, then add 1 Chill to each other enemy crew within 1 of that target with clear sight from the caster and target. Allies are unaffected. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "shortText": "Add 1 Chill to a target and its neighbors.",
+      "effect": {
+        "handler": "spell",
+        "target": "enemy",
+        "range": 3,
+        "requiresLOS": true,
+        "crewOnly": true,
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 1
+          },
+          {
+            "type": "spreadChill",
+            "radius": 1,
+            "amount": 1
+          }
+        ]
+      }
     }
   ],
   "board": {
@@ -4024,6 +5139,46 @@
         "cmd_dash",
         "cmd_guard"
       ]
+    },
+    {
+      "id": "rime_control",
+      "name": "Rimebound · Winter Lock",
+      "faction": "frost",
+      "characters": [
+        "flurry",
+        "sleet",
+        "rimeguard"
+      ],
+      "commonCards": [
+        "fac_rime_frostbite",
+        "fac_rime_flashfreeze",
+        "fac_rime_whiteout",
+        "fac_rime_shelter",
+        "cmd_dash",
+        "cmd_cleanse",
+        "cmd_dash",
+        "cmd_guard"
+      ]
+    },
+    {
+      "id": "rime_shatter",
+      "name": "Rimebound · Shatter Hunt",
+      "faction": "frost",
+      "characters": [
+        "icicle",
+        "hoarfang",
+        "whiteout"
+      ],
+      "commonCards": [
+        "fac_rime_frostbite",
+        "fac_rime_flashfreeze",
+        "fac_rime_shatter",
+        "fac_rime_icebolt",
+        "cmd_dash",
+        "fac_rime_shelter",
+        "fac_rime_frostbite",
+        "cmd_dash"
+      ]
     }
   ],
   "prototype": {
@@ -4112,6 +5267,22 @@
         "pip",
         "hazel",
         "bramble"
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "The Rimebound",
+      "species": "Frost creatures",
+      "color": "#68bfe8",
+      "tagline": "Build the cold. Freeze the opening. Shatter the ice.",
+      "mechanic": "Chill",
+      "description": "Frost creatures escaped the garden’s forgotten freezer. Stack 3 Chill to Freeze enemy crew, then choose between holding them in place and Shattering the ice for damage. Health damage or Thaw frees Frozen crew and grants temporary Warm immunity. Chill fades by 1 at the end of its owner’s turn. Generals and buildings resist the cold; use ordinary attacks to break through.",
+      "resource": "Chill",
+      "cap": 3,
+      "starter": [
+        "flurry",
+        "sleet",
+        "icicle"
       ]
     }
   ],
@@ -4206,6 +5377,33 @@
         ]
       },
       "jabRange": 1
+    },
+    {
+      "id": "wintermere",
+      "name": "Wintermere",
+      "faction": "frost",
+      "family": "rime",
+      "isGeneral": true,
+      "maxHealth": 12,
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "role": "Rimebound commander",
+      "signatureCardIds": [],
+      "ability": {
+        "name": "Winter’s Grasp",
+        "energy": 2,
+        "target": "enemy",
+        "range": 3,
+        "crewOnly": true,
+        "text": "Spend 2 energy. Add 2 Chill to an enemy crew within 3 with clear sight. Once per turn. Generals and buildings cannot gain Chill; Warm blocks it.",
+        "ops": [
+          {
+            "type": "chill",
+            "amount": 2
+          }
+        ]
+      }
     }
   ],
   "assaultBoard": {
@@ -4604,6 +5802,46 @@
         "cmd_swap",
         "cmd_cleanse",
         "fac_barrage"
+      ]
+    },
+    {
+      "id": "assault_rime_control",
+      "name": "Rimebound · Winter Lock",
+      "faction": "frost",
+      "objective": "assault",
+      "characters": [
+        "flurry",
+        "sleet",
+        "rimeguard",
+        "snowcap"
+      ],
+      "commonCards": [
+        "fac_rime_frostbite",
+        "fac_rime_flashfreeze",
+        "fac_rime_whiteout",
+        "fac_rime_shelter",
+        "cmd_dash",
+        "cmd_cleanse"
+      ]
+    },
+    {
+      "id": "assault_rime_shatter",
+      "name": "Rimebound · Shatter Hunt",
+      "faction": "frost",
+      "objective": "assault",
+      "characters": [
+        "icicle",
+        "hoarfang",
+        "whiteout",
+        "meltwick"
+      ],
+      "commonCards": [
+        "fac_rime_frostbite",
+        "fac_rime_flashfreeze",
+        "fac_rime_shatter",
+        "fac_rime_icebolt",
+        "cmd_dash",
+        "fac_rime_shelter"
       ]
     }
   ],

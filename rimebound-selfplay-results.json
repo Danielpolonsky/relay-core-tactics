@@ -1,0 +1,200 @@
+{
+  "designVersion": "0.10",
+  "contentHash": "133733e8",
+  "engineHash": "df4f2b43084231900f6fa3b7bfa5b3845b6be526fb684beadfc0a63dacdcca0c",
+  "botHash": "f4b03fdd91397ccee8bcd662b2bea3d7aea42df058d931800fd176b57e4f5777",
+  "scope": "Six selected Easy-bot games, both frost seats against all three established factions. Correctness and replay evidence; not statistical balance validation.",
+  "summary": {
+    "matches": 6,
+    "generalDefeats": 6,
+    "turnCaps": 0,
+    "draws": 0,
+    "frostWins": 1,
+    "medianCompletedPlayerTurns": 19,
+    "commands": 614,
+    "mechanics": {
+      "chill": 38,
+      "freeze": 9,
+      "shatter": 0,
+      "thaw": 27,
+      "build": 18,
+      "evolve": 1
+    }
+  },
+  "results": [
+    {
+      "id": 0,
+      "frostSeat": "S",
+      "frostDeck": "assault_rime_control",
+      "opponent": "assault_circuit_foundry",
+      "mapId": "atrium",
+      "seed": 41028,
+      "difficulty": "easy",
+      "winner": "N",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "turns": 17,
+      "commands": 86,
+      "generalHealth": [
+        0,
+        10
+      ],
+      "mechanics": {
+        "chill": 7,
+        "freeze": 2,
+        "shatter": 0,
+        "thaw": 3,
+        "build": 4,
+        "evolve": 0
+      },
+      "spellsPlayed": 17,
+      "medianBotMs": 30,
+      "maxBotMs": 124
+    },
+    {
+      "id": 1,
+      "frostSeat": "N",
+      "frostDeck": "assault_rime_control",
+      "opponent": "assault_circuit_foundry",
+      "mapId": "atrium",
+      "seed": 41028,
+      "difficulty": "easy",
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "turns": 24,
+      "commands": 126,
+      "generalHealth": [
+        12,
+        0
+      ],
+      "mechanics": {
+        "chill": 12,
+        "freeze": 5,
+        "shatter": 0,
+        "thaw": 8,
+        "build": 4,
+        "evolve": 0
+      },
+      "spellsPlayed": 24,
+      "medianBotMs": 50,
+      "maxBotMs": 197
+    },
+    {
+      "id": 2,
+      "frostSeat": "S",
+      "frostDeck": "assault_rime_shatter",
+      "opponent": "assault_bloom_evolution",
+      "mapId": "depot",
+      "seed": 41141,
+      "difficulty": "easy",
+      "winner": "N",
+      "winningFaction": "aliens",
+      "reason": "generalDefeated",
+      "turns": 27,
+      "commands": 152,
+      "generalHealth": [
+        0,
+        1
+      ],
+      "mechanics": {
+        "chill": 9,
+        "freeze": 0,
+        "shatter": 0,
+        "thaw": 9,
+        "build": 3,
+        "evolve": 1
+      },
+      "spellsPlayed": 16,
+      "medianBotMs": 51,
+      "maxBotMs": 130
+    },
+    {
+      "id": 3,
+      "frostSeat": "N",
+      "frostDeck": "assault_rime_shatter",
+      "opponent": "assault_bloom_evolution",
+      "mapId": "depot",
+      "seed": 41141,
+      "difficulty": "easy",
+      "winner": "N",
+      "winningFaction": "frost",
+      "reason": "generalDefeated",
+      "turns": 11,
+      "commands": 54,
+      "generalHealth": [
+        0,
+        11
+      ],
+      "mechanics": {
+        "chill": 0,
+        "freeze": 0,
+        "shatter": 0,
+        "thaw": 0,
+        "build": 1,
+        "evolve": 0
+      },
+      "spellsPlayed": 5,
+      "medianBotMs": 43,
+      "maxBotMs": 118
+    },
+    {
+      "id": 4,
+      "frostSeat": "S",
+      "frostDeck": "assault_rime_control",
+      "opponent": "assault_bramble_paths",
+      "mapId": "crosscut",
+      "seed": 41254,
+      "difficulty": "easy",
+      "winner": "N",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "turns": 19,
+      "commands": 110,
+      "generalHealth": [
+        0,
+        3
+      ],
+      "mechanics": {
+        "chill": 6,
+        "freeze": 1,
+        "shatter": 0,
+        "thaw": 5,
+        "build": 3,
+        "evolve": 0
+      },
+      "spellsPlayed": 11,
+      "medianBotMs": 64,
+      "maxBotMs": 185
+    },
+    {
+      "id": 5,
+      "frostSeat": "N",
+      "frostDeck": "assault_rime_control",
+      "opponent": "assault_bramble_paths",
+      "mapId": "crosscut",
+      "seed": 41254,
+      "difficulty": "easy",
+      "winner": "S",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "turns": 16,
+      "commands": 86,
+      "generalHealth": [
+        7,
+        0
+      ],
+      "mechanics": {
+        "chill": 4,
+        "freeze": 1,
+        "shatter": 0,
+        "thaw": 2,
+        "build": 3,
+        "evolve": 0
+      },
+      "spellsPlayed": 12,
+      "medianBotMs": 62,
+      "maxBotMs": 159
+    }
+  ]
+}

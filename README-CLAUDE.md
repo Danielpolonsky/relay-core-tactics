@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.9.0 (v0.7 rules + v0.9 Backyard After Dark art + restored spotlight tutorial). **Handoff date:** October 28, 2026.
+**Code version:** 0.10.0 (Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -12,8 +12,8 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Main mode: **General Assault**, four crew plus one faction general per side on 51 hexes (a radius-4 hexagon with the outer hex of each of the five middle rows removed, so the board is narrower and taller).
 - Secondary mode: **Core Heist**, three crew per side on 37 hexes.
 - Both modes use **14-card decks**, five-card hands and an independent 2-to-6 energy curve.
-- Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
-- Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
+- Roster: 57 crew (15 in each established faction, 12 Rimebound); four generals; 143 cards; 11 building types.
+- Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk, frost/The Rimebound.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
 - Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
 - This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
@@ -31,6 +31,16 @@ The owner rejected generic games, exact copies of Stormbound, concepts that were
 - Squirrels prepare efficient movement routes and coordinated ambushes.
 
 Use original art, mechanics and names. Keep stats fixed and content unlocked.
+
+### v0.10 — The Rimebound and keyword help
+
+The frost faction adds 12 original creature portraits, Wintermere, 24 personal spells, eight shared spells, and Winter Lock / Shatter Hunt decks for both modes. See [RIMEBOUND.md](RIMEBOUND.md) for the complete catalog and counterplay.
+
+Three Chill freezes a crew member; lesser Chill loses one stack at the end of its own turn. Frozen blocks voluntary crew actions and Heist extraction through the end of its next own turn. Health damage, cleansing, or the universal one-energy `{type:'thaw',targetId}` action frees it. Thaw does not require an unfrozen caster, so an entirely Frozen crew can respond. Thawing grants Warm through the end of the target's next own turn; Warm blocks new Chill and repeat freezes. Generals and buildings are immune. Shatter consumes cold for damage. Frost has no extra currency or buildings. Rules and bot evaluation are shared across hosted and offline play.
+
+Keep `frozen(s,u)`, `warmed(s,u)`, and `cold(s,u)` timing in engine.js authoritative. Cold is shown in board badges, unit tags, faction plaques, result previews, journal and keyword help. The Thaw button lives in the commit row so it remains reachable when the phone's card view hides basic controls. Bot search includes cold state in deduplication and values thawing/control.
+
+`dist/keywords.js` now drives explanations throughout the UI, including Bastion's full spell descriptions. It enhances description text without stealing card-title selection, supports nested terms, touch, keyboard and focus return, and leaves user-written deck names alone. Instruction text must remain one flowing sentence beside its portrait; linked words inherit surrounding text color. Preserve the spotlight tutorial and both offline release copies.
 
 ### v0.9 art direction — "The Backyard After Dark" (UI only, no rule changes)
 
@@ -101,6 +111,7 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
 | dist/tutorial.js | Authored engine positions/orders: nine-order first match and five-order optional Robot buildings lesson. |
 | dist/spotlight.js | Full-screen dimming, a single active target, arrow, short instructions, responsive placement and keyboard focus. App integration and separate progress storage live in app.js. |
+| dist/keywords.js | Global glossary, text linking, related-term navigation, touch/keyboard popup positioning and focus return. |
 | dist/fonts/ | Bundled fonts and licenses. |
 | dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
 | server.mjs | Local static server. |
@@ -115,6 +126,7 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | artifacts/ | Generated browser captures, ignored by Git. |
 | .openai/hosting.json | Existing Site identity and static deployment directory. Preserve it. |
 | FACTIONS.md | Full current unit/card catalog, stats, personal counts, passives and evolved forms. |
+| RIMEBOUND.md | Fourth faction's freezing rules, counterplay, complete roster, 32 spells and four decks. |
 | BUILDINGS.md | Infrastructure rules, structure catalog, faction interactions and limitations. |
 | GENERALS.md | Assault objective/restrictions and crew stats. |
 | TESTING.md | Current evidence followed by historical checks. |
@@ -273,7 +285,7 @@ npm test
 node --test --test-reporter=spec tests/*.test.mjs
 ~~~
 
-Current suite: **153 passing rules cases**, including 25 infrastructure/content cases. All 111 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, triggers/expiry, path cache, general speed, invariants and exact replay.
+Current suite: **208 passing rules cases**, including 28 frost mechanic/content/bot cases. All 143 cards have reachable plays in both modes. Coverage includes actor locks, variable card counts, attached-card return, construction response, power disruption, paid fire/repair, caps/placement, travel/root/carrier restrictions, range/LOS, Surround, useful evolved forms, passives, cold timing/immunity/counterplay, extraction interruption, bot Thaw/Shatter, path cache, general speed, invariants and exact replay.
 
 Browser testing needs optional Playwright, not a game runtime dependency:
 

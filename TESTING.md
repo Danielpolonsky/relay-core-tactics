@@ -1,5 +1,15 @@
 # Testing
 
+## v0.10 Rimebound and global keyword help (October 28, 2026)
+
+- 208 Node tests pass. The 28 new frost checks cover all 32 spells in both modes, named ownership, all four 14-card decks, three-stack Freeze, exact Freeze/Warm expiry, one-stack decay, damage versus shield-only thawing, universal paid Thaw with all crew Frozen, Purge, group cleansing, cold passives, general/building immunity, line of sight, action restrictions, extraction interruption, knockout/respawn, lethal area spells, bot decisions, and exact replay.
+- `node tests/rimebound-browser.cjs` passes at 1365×950, 390×844 and 320×568. Actual clicks/taps build and reload a custom frost deck, start Wintermere, cast Chill → Freeze → Shatter with correct preview/payment, reload the resulting Warm target, and use universal Thaw before moving again. No horizontal overflow or page errors. The same script supports `--offline`.
+- `node tests/keywords-browser.cjs` passes at those three sizes: Bastion's full personal spell → Root explanation, related-term navigation, touch/keyboard/focus, tutorial, workshop, passives, stats, faction help, cards, rules, readable text colors and intact instruction layout. Opening help does not issue an order or alter a save.
+- Six selected Easy-bot games pit frost against each established faction in both seats. All six finish by general defeat; 614 commands preserve invariants and replay exactly. They exercise 38 Chill events, nine freezes, 27 thaws, 18 constructions and one evolution. Frost wins one of these six selected games; this is limited correctness evidence, not a balance verdict. Authored tests verify Shatter, including a Standard-bot finishing decision; the natural Easy sample did not cast it. Reproduce with `node tests/rimebound-selfplay.mjs`; fingerprinted results are in rimebound-selfplay-results.json.
+- Spotlight tutorial, normal match input, and standalone bot reply/refill remain covered separately below. The rebuilt offline release includes the faction and global glossary with zero HTTP requests.
+
+Content fingerprint changed: begin a new match/tutorial after this update. Named decks remain available. These checks simulate phone viewports/touch in Edge; physical iOS/Android testing and human faction balance remain unverified.
+
 ## Spotlight tutorial restoration (October 28, 2026)
 
 The v0.9 art and regular board layout are preserved. The first lesson contains nine real orders covering movement, Jab, energy, a shield card and a general defeat. Buildings and general support are a separate optional five-order lesson. Older 14-order fixtures remain available to rules tests.

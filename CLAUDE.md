@@ -2,10 +2,12 @@
 
 Read [README-CLAUDE.md](README-CLAUDE.md) before making changes. It contains the product context, accepted rules, architecture, tests, deployment, save compatibility, limitations and unimplemented ideas.
 
-Current code: RELAY v0.9.0 (v0.7 rules on a 51-hex Assault board; v0.8 clarity redesign + v0.9 "Backyard After Dark" art direction — see README-CLAUDE). Runtime source is directly in dist/. Run npm test, then npm start. The ready offline game is release/RELAY.html.
+Current code: RELAY v0.10.0 (57 crew, four factions/generals, 143 cards; Rimebound frost mechanics on the 51-hex Assault board; Backyard After Dark art — see README-CLAUDE and RIMEBOUND.md). Runtime source is directly in dist/. Run npm test, then npm start. The ready offline game is release/RELAY.html.
 
 Current references: FACTIONS.md, BUILDINGS.md, GENERALS.md, TESTING.md. Historical design ideas are context rather than authorization to implement an entire roadmap.
 
 Preserve the interactive spotlight tutorial when changing the UI. It starts at **Learn to play** and **How to play → Guided first match**; `dist/tutorial.js` authors real engine orders and `dist/spotlight.js` fades the screen around each required tap. Keep the board at its normal size, short prompts on the faded area, and `relay.tutorial.v2` separate from match saves. Verify `node tests/spotlight-browser.cjs` and rebuild both offline release copies after app/module changes.
+
+Preserve global keyword explanations via `dist/keywords.js`, including full personal-spell descriptions and Bastion’s Root. Terms must remain readable on dark surfaces and must not fragment the instruction sentence beside its portrait. Cold rules live in engine.js: three Chill freezes crew, health damage/cleanse/one-energy Thaw free it, Warm blocks repeat freezes. Generals/buildings are immune. Never implement these as UI-only flags. Verify `node tests/rimebound-browser.cjs` and `node tests/keywords-browser.cjs` after UI changes.
 
 Preserve personal-card ownership, fixed 14-card decks, distinct faction strategies, untimed controls, fixed unlocked stats, and the existing Site identity/audience. The owner's next request defines the next task.

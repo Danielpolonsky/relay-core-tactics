@@ -1073,3 +1073,51 @@ body.tutorial-active #coach,body.tutorial-active #turn-banner{display:none!impor
 body.tutorial-active #instruction{visibility:hidden}
 body.tutorial-active .unit-art,body.tutorial-active .stone{animation:none!important}
 @media(max-height:650px){.spotlight-card{padding:10px 14px 14px}.spotlight-top{margin-bottom:2px}.spotlight-card h2{font-size:21px;margin-bottom:5px}.spotlight-card p{font-size:14px}.spotlight-card>.primary{margin-top:12px}}
+
+/* Rimebound ice: bright frost faces, dark blue cut edges and small crystalline facets. */
+:root{--frost:#4986b4;--frost-d:#294f73;--frost-l:#dceff9;--frost-ice:#f1fbff}
+.faction-meter.frost{background-color:var(--frost-l);color:var(--frost-d)}
+.faction-banner.frost{background:linear-gradient(135deg,#f3fcff 0 64%,#d3ebf8 64% 82%,#e8f7ff 82%);border-color:var(--frost-d)}
+.faction-trio .frost{background:var(--frost-l)}
+.faction-trio:has(.frost){grid-template-columns:repeat(2,minmax(0,1fr))}
+.faction-tabs:has(.frost),.faction-tabs:has([data-faction="frost"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+.faction-tabs button.frost:not(.active){background:linear-gradient(135deg,#f5fcff,#dceff9);border-color:var(--frost-d)}
+.sel-card.frost{border-left:8px solid var(--frost);background:linear-gradient(120deg,#f5fcff,#e3f1f7)}
+.command-card.frost{--band:var(--frost);--band-l:var(--frost-l)}
+.command-card.frost .card-face{border-radius:6px 20px 6px 20px;background:linear-gradient(145deg,#f9feff 0 43%,#e1f1f9 43% 63%,#edf8fc 63%);border-color:#203f58}
+.command-card.frost .card-top{background:linear-gradient(160deg,#72afd0 0 64%,#4986b4 64%)!important;color:#fff}
+.command-card.frost .card-face::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent calc(100% - 24px),#acd6edaa calc(100% - 23px),transparent calc(100% - 20px)),linear-gradient(55deg,#b8def080 0 11px,transparent 12px)}
+.command-card.frost .card-art::before{content:'';position:absolute;right:5px;top:5px;width:17px;height:20px;opacity:.65;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 2v20M2 7l16 10M2 17 18 7M7 4l3 3 3-3M7 20l3-3 3 3' fill='none' stroke='%234986b4' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
+.card-ghost.frost::before{background:#72afd0}
+.status-tag.chill,.status-tag.frozen,.tag.chill,.tag.frozen{background:#dceff9;color:#294f73;border-color:#4986b4}
+.status-tag.warm,.tag.warm{background:#fff0cb;color:#805319;border-color:#d6a050}
+.unit.frozen .unit-art{filter:url(#unitShadow) saturate(.4) brightness(1.15)}
+@media(max-width:700px){
+ .faction-trio:has(.frost){grid-template-columns:1fr}
+ .faction-tabs:has(.frost),.faction-tabs:has([data-faction="frost"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .faction-tabs button.frost{flex-direction:row;text-align:left}
+ .sel-card.frost{border:0;border-radius:0;background:none;padding:0}
+}
+
+/* Clickable glossary terms remain readable over the guide and within small screens. */
+.kw-flow{display:contents}
+.kw{color:inherit}
+/* Keep the voice portrait beside one flowing sentence, not individual flex words. */
+#instruction>.kw-flow{display:block;flex:1;min-width:0}
+.unit-select>span.unit-stats{display:block!important}
+/* The meter's generic span styling is for its caption, not inline explanations. */
+.faction-meter .kw,.faction-meter .kw-flow{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+.faction-meter .kw{display:inline}
+.faction-meter .kw-flow{display:contents}
+.kw-pop{z-index:100;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;font-size:13px}
+.kw-pop-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kw-pop-head b{margin:0}
+#kw-close{min-width:36px;min-height:36px;padding:0;background:transparent;border:0;box-shadow:none;font:24px/1 sans-serif}
+.kw-pop-body{margin:8px 0}
+.kw-pop-tip{color:var(--muted)}
+.kw:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.spotlight-card .kw{color:inherit}
+
+.thaw-command{min-height:44px;background:linear-gradient(#e4f7ff,#b6ddec);color:#173b4f;font-size:13px;white-space:nowrap}
+.thaw-command[hidden]{display:none!important}
+@media(max-width:700px){.commit-row .thaw-command{padding:4px 7px;font-size:11px;min-height:38px;flex:none}.welcome-art:has(.stone:nth-child(4)){gap:0}.welcome-art:has(.stone:nth-child(4)) .stone{margin:0 -7px}.welcome-art:has(.stone:nth-child(4)) svg{width:96px;height:96px}}

@@ -1,6 +1,6 @@
 # RELAY v0.7 — General Assault
 
-Four crew units plus one general per side, 51 hexes, 45 crew units with individual health/Move/Jab stats, three faction generals, and 111 cards. Core Heist remains a separate mode with three-unit teams and 14-card decks on 37 hexes.
+Four crew units plus one general per side, 51 hexes, 57 crew units with individual health/Move/Jab stats, four faction generals, and 143 cards. Core Heist remains a separate mode with three-unit teams and 14-card decks on 37 hexes.
 
 ## Win and turn rules
 
@@ -8,13 +8,15 @@ Defeat the rival general. Each general begins with 12 health; health damage is p
 
 Each player receives 2 energy on their first own turn, then 3, 4, 5, and 6 on subsequent own turns, capped at 6. Unspent energy does not carry over. Both seats use this same curve regardless of initiative. All five friendly units share that energy. Each unit has one basic Move and one basic Jab per turn, each costing 1 energy without a card. Basic Move travels up to the unit’s Move stat (shorter paths allowed); Jab hits an enemy within its individual range for its Jab stat before existing Power/Momentum/shield rules. Spells use their printed movement/damage values instead of multiplying by base stats. Printed movement is separate from basic Move.
 
-Choose four different units from one faction. Their 0–2 personal cards each plus chosen faction/neutral cards form a 14-card deck; maximum two copies per chosen card. Personal cards are bound to their named crew member. The faction general is added separately and does not take a crew slot or add cards. End turn to refill to five cards; cycle one card free per turn. **Learn to play** now teaches General Assault through 14 guided orders with a fixed Robot team and a prepared final attack. The six original practice puzzles still use the Heist setup and are labeled separately.
+Choose four different units from one faction. Their 0–2 personal cards each plus chosen faction/neutral cards form a 14-card deck; maximum two copies per chosen card. Personal cards are bound to their named crew member. The faction general is added separately and does not take a crew slot or add cards. End turn to refill to five cards; cycle one card free per turn. **Learn to play** teaches General Assault through nine spotlight-guided orders with a fixed Robot team and a prepared final attack. A separate optional five-order lesson teaches buildings. The six original practice puzzles still use the Heist setup and are labeled separately.
 
 Generals move one hex per basic Move and must stay in their shaded home zone (the back two rows). They can Jab and use their faction command once per turn. They spend shared energy for all actions. Generals cannot cast crew cards, be pushed/pulled, or be swapped. Crew can heal, shield, buff and displace each other normally. Enemy direct effects on generals require an attacker within 2 hexes with line of sight. Area/chain damage and global infection cannot bypass that approach range; already placed traps can damage a general entering their hex. Units do not block ranged line of sight; crates do.
 
 At 64 completed player turns, remaining general health decides; equal health is a draw, regardless of shields or surviving crew. There is no real-time turn timer.
 
 ## Faction generals
+
+- **Wintermere (Rimebound)** — 12 health, Move 1, Jab 2. **Winter’s Grasp:** Spend 2 energy to add 2 Chill to enemy crew within 3 with clear sight, once per turn. Generals and buildings are immune to Chill/Frozen; Warm crew cannot gain Chill. See [RIMEBOUND.md](RIMEBOUND.md).
 
 - **Mechanarch (robots)** — 12 health, Move 1, Jab 2. **War Protocol:** Spend 1 Charge and 2 energy. Give a crew ally within 4 one shield and Power +1 for its next hit this turn. Once per turn.
 

@@ -7,7 +7,7 @@ export class TutorialSpotlight{
   document.body.append(this.root);this.card=this.root.querySelector('.spotlight-card');this.action=this.root.querySelector('#spotlight-action');this.next=this.root.querySelector('#tutorial-next');
   this.action.onclick=()=>this.onAction();this.next.onclick=()=>this.onNext();this.root.querySelector('#tutorial-pause').onclick=()=>this.onPause();
   document.addEventListener('keydown',e=>{
-   if(this.root.hidden)return;
+   if(this.root.hidden||!document.querySelector('#kw-pop')?.hidden)return;
    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();this.onPause();return;}
    if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();const items=[this.current?.interactive?this.action:this.next,this.root.querySelector('#tutorial-pause')].filter(el=>!el.hidden),i=items.indexOf(document.activeElement);items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus({preventScroll:true});}
   },true);
