@@ -34,3 +34,10 @@ test('Training rejects off-step orders atomically and survives a serialized chec
  const saved=JSON.parse(JSON.stringify(T.applyTutorial(s,0,T.tutorialCommand(s,0))));
  const resumed=T.applyTutorial(saved,1,T.tutorialCommand(saved,1));assert.equal(resumed.units['N:stalker'].health,0);E.invariants(resumed);
 });
+test('Short core lesson wins without infrastructure; the optional building lesson remains legal',()=>{
+ for(const track of ['core','buildings']){
+  let s=T.makeTrack(track);for(const i of T.tutorialTracks[track]){if(track==='core'&&i===9)s=T.makeTutorial(true);s=T.applyTutorial(s,i,T.tutorialCommand(s,i));E.invariants(s);}
+  if(track==='core'){assert.equal(s.phase,'ended');assert.equal(s.winner,'S');assert.equal(E.structures(s).length,0);}
+  else{assert.equal(E.structures(s).length,1);assert.ok(E.powered(s,E.structures(s)[0]));assert.equal(s.units['S:ram'].power,1);}
+ }
+});

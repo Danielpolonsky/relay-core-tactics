@@ -1052,3 +1052,24 @@ h1,h2,h3,.wordmark,.card-name,.sel-name,.selected-card-title,.end-turn,.primary,
  .card-summary{display:-webkit-box!important;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}
 }
 @media(max-width:700px){.welcome h2.logo{font-size:64px}.podium{margin:-22px -18px 12px}}
+
+/* One guided action above a dimmed, full-size game. No space is taken from the board. */
+.spotlight-tutorial{position:fixed;inset:0;z-index:70;isolation:isolate;overflow:hidden;touch-action:manipulation}
+.spotlight-tutorial[hidden]{display:none!important}
+.spotlight-veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.spotlight-shade{fill:rgba(4,12,19,.84)}
+.spotlight-ring{fill:none;stroke:#ffd76a;stroke-width:3;filter:drop-shadow(0 0 7px #ffd76a66)}
+.spotlight-arrow{fill:none;stroke:#ffd76a;stroke-width:2.5;stroke-linecap:round}
+.spotlight-action{position:absolute;display:block;min-width:44px;min-height:44px;padding:0!important;background:transparent!important;border:0!important;border-radius:13px;box-shadow:none!important;clip-path:none!important;transform:none!important;cursor:pointer}
+.spotlight-action:focus-visible{outline:2px solid #fff7d6;outline-offset:-5px}
+.spotlight-card{position:absolute;width:min(320px,calc(100vw - 28px));padding:14px 18px 18px;color:#fff8e7;background:#10232ef5;border:1px solid #fff4d538;border-radius:18px;box-shadow:0 10px 30px #0005}
+.spotlight-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.spotlight-top span{font:600 10px 'DM Sans',sans-serif;letter-spacing:1.2px;color:#e5c982}
+.spotlight-top button{font:600 12px 'DM Sans',sans-serif;min-width:44px;min-height:36px;padding:0 4px;color:#d1dbd8;background:transparent;border:0;box-shadow:none;text-decoration:underline}
+.spotlight-card h2{font:400 24px/1.15 var(--display,'Relay Display'),sans-serif;color:#ffd76a;letter-spacing:.04em;margin:0 0 8px}
+.spotlight-card p{font:400 15px/1.45 'DM Sans',sans-serif;color:#fff8e7;margin:0}
+.spotlight-card>.primary{margin-top:16px;min-height:44px;width:100%;font-size:16px}
+body.tutorial-active #coach,body.tutorial-active #turn-banner{display:none!important}
+body.tutorial-active #instruction{visibility:hidden}
+body.tutorial-active .unit-art,body.tutorial-active .stone{animation:none!important}
+@media(max-height:650px){.spotlight-card{padding:10px 14px 14px}.spotlight-top{margin-bottom:2px}.spotlight-card h2{font-size:21px;margin-bottom:5px}.spotlight-card p{font-size:14px}.spotlight-card>.primary{margin-top:12px}}

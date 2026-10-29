@@ -1,7 +1,7 @@
 import * as E from './engine.js';
 
 // Training positions and a fixed card order; every order still uses E.apply.
-export const TUTORIAL_VERSION=1;
+export const TUTORIAL_VERSION=2;
 export const starterDeck={id:'tutorial_circuit',name:'Circuit · First Steps',faction:'robots',objective:'assault',characters:['zip','volt','ram','sentinel'],commonCards:['cmd_guard','cmd_guard','cmd_strike','cmd_strike','cmd_dash','cmd_dash','build_relay_pylon','cmd_bolt','cmd_cleanse','cmd_repair']};
 const p=(q,r)=>({q,r});
 const basic=(action,actorId,extra)=>({type:'basic',action,actorId,...extra});
@@ -58,4 +58,26 @@ export function applyTutorial(s,index,command){
  let next=E.apply(s,command);E.invariants(next);
  if(command.type==='end'){next=E.apply(next,{type:'end'});E.invariants(next);}
  return next;
+}
+
+// Keep the first lesson focused. Infrastructure is a separate, optional lesson.
+export const tutorialTracks={core:[0,1,2,3,9,10,11,12,13],buildings:[4,5,6,7,8]};
+export const tutorialNotes={
+ 0:['Move Zip','Zip moved for 1 energy. You still have 1 energy to spend.'],
+ 1:['Make an attack','Nice hit. A unit can Move and Jab in the same turn.'],
+ 2:['Start a fresh turn','Next turn: 3 energy. End turn also refills your hand to 5.'],
+ 3:['Play a card','Formation added shield. Shield absorbs damage before health.'],
+ 4:['Build a Pylon','Your Pylon is being built. It finishes at the start of your next turn.'],
+ 5:['Power the team','The Pylon is ready. Gold links show its powered connection.'],
+ 6:['Move a teammate','Ram used its basic Move. A movement card can still move it again.'],
+ 7:['Your general can help','War Protocol gave Ram shield and Power for its next hit.'],
+ 8:['Go further with a card','Dash moved Ram again. Cards and basic actions work together.'],
+ 9:['Get within range','Volt is now close enough to attack the general.'],
+ 10:['Hit the general','The general lost 1 health. General health never heals.'],
+ 11:['Bring Ram closer','Ram hits harder, but it needs to be right beside the target.'],
+ 12:['Use a stronger hit','Ram dealt 3 damage. The rival general has just 2 health left.'],
+ 13:['Finish together','You defeated the general. That is how you win General Assault.']
+};
+export function makeTrack(track='core'){
+ let s=makeTutorial();if(track==='buildings')for(let i=0;i<4;i++)s=applyTutorial(s,i,tutorialCommand(s,i));return s;
 }

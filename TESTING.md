@@ -1,5 +1,17 @@
 # Testing
 
+## Spotlight tutorial restoration (October 28, 2026)
+
+The v0.9 art and regular board layout are preserved. The first lesson contains nine real orders covering movement, Jab, energy, a shield card and a general defeat. Buildings and general support are a separate optional five-order lesson. Older 14-order fixtures remain available to rules tests.
+
+- All 179 Node tests pass, including both tutorial tracks, engine legality, core victory, Pylon activation and general support.
+- `node tests/spotlight-browser.cjs` completes both lessons at 1365×950, 390×844, 360×640 and 320×568 through actual highlighted controls. Phones use touch input; the 390-pixel run has animations enabled.
+- At every prompt, the board has its normal dimensions, the instruction card stays inside the viewport without covering the highlighted target, and interactive targets measure at least 44 pixels. Faded controls are inactive. Keyboard focus stays in the guide.
+- Reload resumes between orders; pause, save/exit and restart work; completion offers an Easy match. Tutorial saves do not replace an existing regular match.
+- `node tests/spotlight-browser.cjs --offline` checks the same flow in the generated standalone with networking disabled. `node tests/offline-browser.cjs` additionally checks a real bot reply and five-card refill.
+
+Browser checks use headless Edge with simulated phone viewports/touch. Real iOS/Android hardware remains unverified. Captures are in artifacts/; representative images are in docs/screenshots/.
+
 ## v0.9 art direction (October 28, 2026)
 
 UI only; rules unchanged from the 51-hex board. npm test 154/154. Browser tests (infrastructure, assault, board-input, pacing) pass at 1365px and 390px with all animations on. Animation frames were captured mid-move and mid-attack to confirm hops, lunges, hit flashes and damage pop-ups play without page errors. Offline release verified with a real bot reply.

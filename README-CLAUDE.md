@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.9.0 (v0.7 rules + v0.8 visual/clarity redesign). **Handoff date:** October 28, 2026.
+**Code version:** 0.9.0 (v0.7 rules + v0.9 Backyard After Dark art + restored spotlight tutorial). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -99,6 +99,8 @@ This self-contained checkout was moved from a ChatGPT project mirror into the ow
 | dist/bot.js | Public-state evaluation and turn-planning beam search. |
 | dist/bot-worker.js | Worker message adapter. |
 | dist/lessons.js and lessons.json | Six original Heist practice puzzles; not a complete infrastructure tutorial. |
+| dist/tutorial.js | Authored engine positions/orders: nine-order first match and five-order optional Robot buildings lesson. |
+| dist/spotlight.js | Full-screen dimming, a single active target, arrow, short instructions, responsive placement and keyboard focus. App integration and separate progress storage live in app.js. |
 | dist/fonts/ | Bundled fonts and licenses. |
 | dist/manifest.webmanifest and icon.svg | Browser install metadata/icon. There is no service worker. |
 | server.mjs | Local static server. |
@@ -326,11 +328,11 @@ Never persist credentials in this README, shell history, Git remotes or archives
 
 - Playable prototype with automated validation, not certified competitive balance. Human feedback is still needed for rush versus infrastructure tempo and faction parity.
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
-- Animation polish (attack/move effects), a real interactive tutorial for v0.7 infrastructure rules and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay.
+- The v0.9 action animations and interactive spotlight tutorial are implemented. Keep them during future art/layout changes. The first lesson introduces one action at a time; the optional buildings lesson covers Pylon power and general support. It does not teach every faction mechanic.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
 - No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
-- Original tutorials cover older fundamentals, not all v0.7 infrastructure rules.
+- The six original Heist puzzles cover older fundamentals. The spotlight tutorial separately teaches General Assault with real engine orders. Replay it through How to play; its v2 save cannot overwrite the regular v7 match save.
 - No external social accounts/posts were created.
 
 ## Recommended next-change workflow
