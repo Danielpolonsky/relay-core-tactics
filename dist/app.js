@@ -125,7 +125,7 @@ function propAt(x,y,kind,s){const g=(t)=>`<g transform="translate(${x} ${y}) sca
  if(kind===2)return g(`<path d="M-3 8v-9h6v9z" fill="#efe3c6" stroke="#102225" stroke-width="2"/><path d="M-13 0c0-10 6-15 13-15s13 5 13 15z" fill="#df785e" stroke="#102225" stroke-width="2.2"/><circle cx="-5" cy="-7" r="2.4" fill="#fbf4e4"/><circle cx="5" cy="-4" r="1.8" fill="#fbf4e4"/>`);
  if(kind===3)return g(`<ellipse cx="0" cy="4" rx="11" ry="6" fill="#8d9a95" stroke="#102225" stroke-width="2"/><ellipse cx="9" cy="7" rx="6" ry="3.6" fill="#a5b1ab" stroke="#102225" stroke-width="2"/>`);
  return g(`<circle r="16" fill="#ffe27a" opacity=".16" class="firefly-glow"/><path d="M0 12V-8" stroke="#102225" stroke-width="3"/><rect x="-6" y="-17" width="12" height="13" rx="3" fill="#ffe9a0" stroke="#102225" stroke-width="2"/><path d="M-8-17h16l-3-5h-10z" fill="#3a4f52" stroke="#102225" stroke-width="2" stroke-linejoin="round"/>`);}
-function drawTiles(){const A=E.isAssault(state),ph=phoneMQ.matches,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?46:70,top=minY-(ph?52:62)-PL-26,bottom=maxY+(ph?68:76)+PL;
+function drawTiles(){const A=E.isAssault(state),ph=phoneMQ.matches,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?(document.documentElement.classList.contains('standalone')?16:46):70,top=minY-(ph?52:62)-PL-26,bottom=maxY+(ph?68:76)+PL;
  $('#board').setAttribute('viewBox',`${(minX-padX).toFixed(0)} ${top.toFixed(0)} ${(maxX-minX+2*padX).toFixed(0)} ${(bottom-top).toFixed(0)}`);Object.assign($('#board').dataset,{top,bottom,cx:(minX+maxX)/2,minY,maxY});
  const slab=(dy,r,fill,k=14)=>cells.map(p=>{const {x,y}=xy(p);return `<path d="${rhex(x,y+dy,r,k)}" fill="${fill}"/>`;}).join('');
  // ring of neighbouring off-board hexes → where props grow
@@ -255,8 +255,9 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigat
 const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]standalone=1/.test(location.search));
 // iOS home-screen apps can disagree with 100dvh; keep the game fitted to the actual window.
-const fitApp=()=>document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');
-fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
+// Installed iOS apps can report a short innerHeight, so measure the pinned #app box instead.
+const fitApp=()=>{const h=document.documentElement.classList.contains('standalone')?($('#app').getBoundingClientRect().height||window.innerHeight):window.innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');};
+fitApp();requestAnimationFrame(fitApp);setTimeout(fitApp,400);addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.RELAY_STANDALONE){
  let controlled=!!navigator.serviceWorker.controller,registration;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)$('#update-chip').hidden=false;controlled=true;});

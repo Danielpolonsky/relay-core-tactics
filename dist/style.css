@@ -1145,12 +1145,15 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
 /* ---- installed home-screen app: fill the whole phone screen edge to edge ---- */
 html.standalone,html.standalone body{height:100%;overflow:hidden;background-attachment:scroll}
-html.standalone #app{position:fixed;left:0;right:0;top:0;height:var(--app-h,100%);max-width:none;margin:0;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+html.standalone #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;max-width:none;margin:0;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 html.standalone .overlay{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 html.standalone .modal{max-height:calc(var(--app-h,100dvh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 @media(max-width:700px){
  html.standalone{--dock-h:clamp(184px,calc(var(--app-h,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 118vw - 104px),250px)}
- html.standalone #app{height:var(--app-h,100%);padding-bottom:env(safe-area-inset-bottom)}
+ html.standalone #app{height:auto;padding-bottom:env(safe-area-inset-bottom)}
+ html.standalone .topbar{position:relative;z-index:4}
  html.standalone #toast{top:calc(46px + env(safe-area-inset-top))}
  html.standalone .coach{top:calc(118px + env(safe-area-inset-top))}
 }
+/* touch screens: no sticky hover lift after a tap */
+@media(hover:none){.command-card:hover:not(:disabled){transform:none}.crew-card:hover,.icon-btn:hover{filter:none}}
