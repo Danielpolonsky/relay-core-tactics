@@ -30,7 +30,16 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
    // Factions: open one and inspect a crew member, then come back
    await tab(page,'factions');await page.locator('[data-open-faction="frost"]').click();assert.ok(await page.locator('.crew-tile').count()>=12);await page.locator('.crew-tile').first().click();await page.locator('#back-factions').click();await page.locator('.home-factions').waitFor();
    // Custom match setup closes back to the home screen
-   await tab(page,'battle');await page.locator('#quick-play').click();await page.locator('#start-match').waitFor();await page.locator('[data-close]').click();await page.locator('.modal.home').waitFor();
+   await tab(page,'battle');await page.locator('#quick-play').click();await page.locator('#start-match').waitFor();
+   // Custom match: segmented choices drive the real selects; Swap trades decks; choices survive a mode switch
+   const val=id=>page.locator('#'+id).inputValue();
+   await page.locator('[data-seg="mode-select"] [data-val="local"]').click();assert.equal(await val('mode-select'),'local');assert.ok(await page.locator('#difficulty-select').isDisabled());
+   await page.locator('[data-seg="map-select"] [data-val="depot"]').click();assert.match(await page.locator('#start-sub').innerText(),/Pass & play · Depot/);
+   const [a1,b1]=[await val('squad-select'),await val('rival-select')];await page.locator('#swap-decks').click();assert.deepEqual([await val('squad-select'),await val('rival-select')],[b1,a1]);
+   await page.locator('[data-seg="objective-select"] [data-val="heist"]').click();assert.equal(await val('objective-select'),'heist');assert.equal(await val('mode-select'),'local');assert.equal(await val('map-select'),'depot');
+   await page.locator('[data-seg="objective-select"] [data-val="assault"]').click();if(width<700){const fit=await page.evaluate(()=>{const v=document.querySelector('.setup-view');return v.scrollHeight-v.clientHeight;});assert.ok(fit<=1,'Custom match fits a phone screen: '+fit);}
+   await page.screenshot({path:path.join(artifacts,'custom-match-'+width+'.png')});
+   await page.locator('[data-close]').click();await page.locator('.modal.home').waitFor();
    // Battle starts a real match with the chosen deck, and the in-game menu returns home
    await page.locator('#battle').click();await page.locator('.modal.home').waitFor({state:'detached'});
    const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);assert.ok(state.units['S:waykeeper'],'Hidden Paths crew is on the board');assert.equal(state.mode,'solo');
