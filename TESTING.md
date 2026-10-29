@@ -1,5 +1,13 @@
 # Testing
 
+## v0.9.1 synchronized release (October 28, 2026)
+
+This release combines the completed 14-order tutorial and 51-hex Assault board with private friend rooms and the double-click/hold controls on main. All 175 rules/server tests pass (157 board/game/tutorial cases plus 18 room API cases). The full tutorial passes at desktop and phone sizes both hosted locally and in the offline build. Multiplayer and shortcut checks are recorded below; the merged release is rebuilt from its actual modules, including both tutorial.js and online.js. Netlify builds run npm test before publishing. Older sections below retain their historical version counts.
+
+## v0.9 private friend rooms (October 28, 2026)
+
+All 171 rules/server cases pass: the previous 153 plus 18 online interactions. tests/online-browser.cjs passes with two independent browser contexts, one at 1365px and one at 390px: invite/create/join, private deck selection and hands, real board move/double-click sync, North-side controls, turn handoff, page refresh and reconnect, a pending offline move retry, and concession observed by both players. No browser errors. Local development uses the same Request/Response handler as the production Netlify function, with a different storage adapter. Production Netlify verification is separate from these local results. The regenerated offline game still passes its bot reply/refill/no-network check.
+
 ## Guided General Assault tutorial (October 28, 2026)
 
 - All 157 rules tests pass, including three new tutorial cases: valid fixed 14-card decks and both prepared positions, every guided order through real engine application and a general defeat, energy/card/support effects, rejected off-step commands, and serialized checkpoints. Gameplay rules and the content fingerprint are unchanged by this tutorial work.

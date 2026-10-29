@@ -1,6 +1,6 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.8.0 (v0.7 rules + v0.8 visual/clarity redesign). **Handoff date:** October 28, 2026.
+**Code version:** 0.9.1 (51-hex Assault board, guided tutorial, current UI/input controls and private friend rooms). **Handoff date:** October 28, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 
@@ -15,10 +15,19 @@ This is an existing, working game. Continue it in place rather than replacing it
 - Roster: 45 crew, 15 per faction; three generals; 111 cards; 11 building types.
 - Factions: robots/The Circuit, aliens/The Bloom, squirrels/The Bramblefolk.
 - Hosted URL: https://relay-core-tactics.robustfrost11.chatgpt.site/
-- Hosting: an existing owner-private OpenAI Sites project. Preserve its identity and audience.
-- This is a static browser game with deterministic rules and a local worker opponent. No backend, accounts, database, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
+- Current Netlify host: https://luxury-khapse-e7b03b.netlify.app/ . GitHub main is the combined source of truth; Netlify production follows main. Keep new features merged and pushed there rather than leaving the live host on a separate feature branch.
+- Hosting: Netlify is the current friend-match host. The older owner-private OpenAI Sites project remains separate; preserve its identity and audience.
+- Solo/pass-and-play is a static browser game with deterministic rules and a local worker opponent. v0.9 adds private online friend rooms using Netlify Functions and Blobs. No accounts, payments, analytics, matchmaking, external AI calls or runtime CDN dependencies.
 
 Read [README.md](README.md), then the current [FACTIONS.md](FACTIONS.md), [BUILDINGS.md](BUILDINGS.md), [GENERALS.md](GENERALS.md), and [TESTING.md](TESTING.md). The authoritative data and behavior are in **dist/content.json** and **dist/engine.js**. Older TESTING sections and BALANCE.md describe historical versions.
+
+## v0.9 online friend rooms
+
+Read [MULTIPLAYER.md](MULTIPLAYER.md) for the full player flow, server/client architecture, Netlify deployment, persistence, authentication and limitations. The owner's current host is https://luxury-khapse-e7b03b.netlify.app/ (existing Site ID 090720e2-a53a-49a3-98a3-c87ebf74f42d). Preserve both this identity and the older OpenAI Sites manifest; those are separate hosts. A single-file Netlify Drop upload cannot deploy the online backend.
+
+Source additions: server/rooms.mjs, server/local-store.mjs, netlify/functions/relay-rooms.mjs, netlify.toml, dist/online.js and tests/online*. The server reuses the deterministic engine, validates actual commands, checks turns and revisions, deduplicates retries, and uses strong reads/conditional writes. Hidden hands, future draws, real RNG and secret seat tokens must never enter opponent snapshots. Browser relay.online.v1 stores only that browser's room credential and pending request; offline relay.match.v7 saves remain separate. Online undo and local replay export are deliberately unavailable. Keep single-click preview, double-click confirmation and hold-to-inspect working in both modes.
+
+Node 22.12+ is required by the pinned Netlify SDK. Use npm ci to install the production function dependency. Local development has a persistent .relay-online directory (ignored); production uses site-wide Netlify Blobs. The offline builder now embeds online.js as a data module, while offline rooms remain unavailable without a backend.
 
 ## What the owner wants
 
@@ -54,7 +63,7 @@ A future commercial goal is to market gameplay with Reels, videos and tweets. No
 
 ## Run and edit
 
-Node.js 22+ is sufficient. The game and rules tests have no npm dependencies.
+Use Node.js 22.12+ and npm ci for the full Netlify project. The local game/rules server itself runs without npm dependencies; production functions require the pinned Netlify SDK.
 
 ~~~sh
 npm start
@@ -315,7 +324,7 @@ Never persist credentials in this README, shell history, Git remotes or archives
 - Original crew mostly share faction/family passives plus their two personal cards. They are not 45 entirely different bespoke passive systems. The nine new specialists have distinct hooks; alien forms add differentiation.
 - Animation polish (attack/move effects) and further accessibility refinement remain future work. The v0.8 redesign added the visual system, guidance, glossary, coach tips and threat overlay. A 14-order General Assault tutorial now teaches basics, cards, powered construction, general support, and a coordinated win.
 - The general-purpose bot is heuristic, especially for long-term building placement, network connections and transport. Tests establish selected interactions/legality, not every strategy.
-- No online multiplayer, rankings, progression, monetization, marketing automation or server persistence.
+- No public matchmaking, rankings, progression, monetization or marketing automation. Private online rooms and server persistence are implemented in v0.9; see MULTIPLAYER.md.
 - Earlier brainstorming included larvae/summoning nests, siege/deploy toggles, collisions, general variants and further per-unit reworks. Not all shipped. Bastion has its actual current signatures, not an unimplemented siege toggle. Brood Pool is a spore field, not a summoning building.
 - The six original puzzles are labeled Core Heist practice. The guided Assault tutorial uses Robots; detailed alien evolution, squirrel transport/flanking, and other building actions remain in faction help, keyword explanations, and full-match practice.
 - No external social accounts/posts were created.

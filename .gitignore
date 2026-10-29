@@ -2,3 +2,8 @@
 # Local tooling and generated browser captures
 node_modules/
 artifacts/
+.relay-online/
+.netlify/
+.env
+.env.*
+!.env.example
