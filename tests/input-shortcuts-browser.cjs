@@ -28,7 +28,7 @@ const root=path.resolve(__dirname,'..'),url=process.env.RELAY_TEST_URL||'http://
  {
   const s=fixture(),dash=Object.keys(s.cardInstances).find(id=>s.cardInstances[id].owner==='S'&&s.cardInstances[id].definitionId==='cmd_dash');
   if(!s.players.S.hand.includes(dash)){s.players.S.drawPile=s.players.S.drawPile.filter(id=>id!==dash);s.players.S.drawPile.push(s.players.S.hand.pop());s.players.S.hand.push(dash);}E.invariants(s);
-  const {context,page}=await open(s);await page.locator('[data-card="'+dash+'"]').click();await page.locator('[data-actor="S:patch"]').click();await page.locator('[data-hex="1,0"]').dblclick();
+  const {context,page}=await open(s);await page.locator('[data-card="'+dash+'"]').locator('.card-name').click();await page.locator('[data-actor="S:patch"]').click();await page.locator('[data-hex="1,0"]').dblclick();
   const after=await saved(page);assert.deepEqual(after.units['S:patch'].position,{q:1,r:0});assert.equal(after.players.S.hand.includes(dash),false);assert.equal(after.history.length,s.history.length+1);await context.close();console.log('Card movement double-click spends the card once.');
  }
  {

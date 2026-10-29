@@ -50,7 +50,7 @@ const offline=process.argv.includes('--offline');
    else{
     if(i===8){if(await page.locator('#tutorial-hint').isHidden())await page.locator('#tutorial-fold').click();await page.locator('#tutorial-hint').click();}
     else if(command.type==='general')await page.locator('#general-command').click();
-    else if(command.cardId){await page.locator('[data-card="'+command.cardId+'"]').click();await page.locator('[id="unit-'+command.actorId+'"] .unit-hit').click();}
+    else if(command.cardId){await page.locator('[data-card="'+command.cardId+'"]').locator('.card-name').click();await page.locator('[id="unit-'+command.actorId+'"] .unit-hit').click();}
     else{await page.locator('[data-basic="'+command.action+'"]').click();await page.locator('[id="unit-'+command.actorId+'"] .unit-hit').click();}
     await checkBoard(command);
     if(command.targetId)await page.locator('[id="unit-'+command.targetId+'"] .unit-hit').click();

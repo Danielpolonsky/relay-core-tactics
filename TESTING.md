@@ -1,5 +1,12 @@
 # Testing
 
+## Global keyword help and bounded mobile panels (October 28, 2026)
+
+- Shared keyword help now covers repeated terms across the game, with 105 glossary entries including content-derived buildings, passives, commands, and evolved forms. Three new unit tests verify repeated/longest-phrase matching, content-derived definitions, abbreviations, text preservation, boundaries, and escaping. All 178 rules/server/keyword tests pass.
+- `tests/keywords-browser.cjs` checks desktop and 390×844 / 320×568 phones: welcome, tutorial, disabled tutorial-card descriptions, workshop, passives, resource help, stats, rules, nested explanations, Escape/close, viewport bounds, and unchanged saves. Keyword activation does not select cards or advance tutorial orders. Browser interaction tests select card titles and crew portraits when they intend to issue an order rather than open keyword/stat help.
+- `tests/mobile-panels-browser.cjs` checks 320×568, 360×640, and 390×844: tutorial Pylon inspection and active controls, all 11 buildings, powered gate/tunnel pairs, expanded card/building text, internal scrolling to action/actor buttons, bounded unit inspection, visible Cancel/Confirm, and unchanged board height. The cause was clipped overflow in the fixed-height details area plus irrelevant crew buttons taking space in building menus.
+- Claude’s raised tiles, terrain slab, in-board phone score plaques, and floating knockout notices are retained. Existing tutorial, friend rooms, double-click/hold controls, and save behavior are preserved. North/South plaques stay at their corresponding home zones for both online seats. Assault, infrastructure, input shortcuts, tutorial, and two-browser friend-room checks pass on the merged UI. Both offline releases embed keyword help and the current tutorial/online modules.
+
 ## Tutorial board size and floating mobile coach (October 28, 2026)
 
 Tutorial text no longer takes height from the arena. Desktop guidance sits in the command panel; phones use a translucent fixed coach with target avoidance, Hide / Show step, and optional explanations. Short screens can fold it automatically while choosing an order. Tutorial progress and game rules are unchanged.
