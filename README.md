@@ -1,4 +1,4 @@
-# RELAY — Moonlit Garden v0.11.0
+# RELAY — Moonlit Garden v0.12.1
 
 Choose **Play with a friend** on the home screen or match setup to create a private room. Share its invite link or the displayed room code; your friend can join from a separate device, choose a deck, and wait for the host to start. Both General Assault and Core Heist support friend matches. Reconnect from the same browser through the friend screen. Online play requires the full Netlify deployment (or `npm start` locally); standalone HTML supports solo and pass-and-play. See [MULTIPLAYER.md](MULTIPLAYER.md).
 
@@ -40,7 +40,9 @@ Start with README-CLAUDE.md for the full handoff: product goals, accepted rules,
 
 ## Play with a friend
 
-Choose pass-and-play in match setup for local play. The v0.9 app currently exposes solo and pass-and-play; older online modules and MULTIPLAYER.md remain in the repository but are not connected to this UI.
+On the Battle tab, choose **Play with a friend → Create room** to get an invite link and room code. Your friend chooses **Play with a friend → Join room** and enters that code. Custom match also has a **Friend room** button. Choose pass-and-play in match setup for local play on one device.
+
+For an installed home-screen app, reopen while online and tap **New version ready · Tap to update** when it appears. The latest full repository must be deployed to Netlify first; pushing GitHub only updates the website when Netlify's Git integration is connected. Deploying just the standalone HTML does not include the room service.
 
 ## Install on your phone
 

@@ -1,5 +1,13 @@
 # Testing
 
+## Friend-room release (0.12.1, October 29, 2026)
+
+- `npm test`: all 236 cases pass.
+- `node tests/friend-entry-browser.cjs`: visible friend entry at 320×568 and 390×844, Custom match entry, create/code join, invalid and lowercase codes, two-player Heist start, reconnect, and exact solo-save preservation pass.
+- `node tests/pwa-update-browser.cjs`: complete release update, visible update notice, offline use, failed-install rollback and exact save preservation pass. Release cache: `relay-v11-friend-rooms-release`.
+- Both standalone release copies were rebuilt from the current source and match the checked-in copies.
+- Publication blocker observed in the Netlify dashboard: production deploys are paused because the team has exhausted its available deployment credits for this billing cycle. Auto publishing from GitHub `main` is enabled, but the published commit remains `044726d`, before the friend-room restoration. GitHub pushes do not clear this account limit.
+
 ## Home screen and accounts (0.12.0, October 29, 2026)
 
 - `npm test`: 217 pass, including `tests/accounts.test.mjs` (sign up/in/out, sessions per device, wrong/forged tokens, lockout and recovery, sign-up rate limit, deck validation, revisions/conflicts, foreign origins).
