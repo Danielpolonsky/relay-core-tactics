@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const server=http.createServer((req,res)=>{
   const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html',target=path.resolve(root,file);
   if(!target.startsWith(root+path.sep)||broken&&file==='style.css'){res.writeHead(503).end();return;}
-  try{let body=fs.readFileSync(target);if(file==='sw.js')body=Buffer.from(body.toString().replace("relay-v4-five-difficulties",'relay-test-'+release));
+  try{let body=fs.readFileSync(target);if(file==='sw.js')body=Buffer.from(body.toString().replace(/const VERSION='[^']*'/,"const VERSION='relay-test-"+release+"'"));
    if(file==='app.js')body=Buffer.from(body.toString()+`\nwindow.testRelease='${release}';`);
    if(file==='style.css')body=Buffer.from(body.toString()+`\n:root{--test-release:${release}}`);
    const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.ttf':'font/ttf'}[path.extname(file)];res.writeHead(200,{'Content-Type':type||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
