@@ -12,7 +12,7 @@ const factions=['robots','aliens','squirrels','frost'],results=[];
 for(let g=0;g<games;g++){
  const faction=factions[g%4],presets=objective==='assault'?content.assaultPresets:content.presets,deck=presets.filter(d=>E.factionOf(d)===faction)[Math.floor(g/4)%2]||presets.find(d=>E.factionOf(d)===faction);
  const strong=g%2?'N':'S',levelOf=t=>t===strong?pair[0]:pair[1];
- let s=E.createMatch({objective,deploymentMode:'paid',south:deck,north:deck,seed:seed0+g*131,mapId:content.maps[g%content.maps.length].id,firstTeam:g%4<2?'S':'N'});
+ let s=E.createMatch({objective,deploymentMode:option('mode')||'paid',south:deck,north:deck,seed:seed0+g*131,mapId:content.maps[g%content.maps.length].id,firstTeam:g%4<2?'S':'N'});
  const bots={S:createBot(),N:createBot()},stats={S:{},N:{}};for(const t of ['S','N'])Object.assign(stats[t],{firstDeployTurn:null,deploys:0,redeploys:0,ko:0,permanent:0,unspent:0,turns:0,onBoardByTurn3:null,thinkMs:0,maxThinkMs:0,reserveTurns:0,koWaits:[]});
  const koAt={};let commands=0;
  while(s.phase==='actions'&&commands<700){

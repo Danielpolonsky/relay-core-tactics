@@ -1,5 +1,11 @@
 # Testing
 
+## Tutorial deployment and paid-mode bot calibration (October 29, 2026)
+
+- `npm test` 252 pass. `tests/tutorial.test.mjs` follows the core track under paid deployment (Volt in reserve, deploy step 14 to (−2,3), real energy each step) and the prepared buildings track.
+- `spotlight-browser` (+`--offline`) completes both lessons at four sizes through the new deploy step. `bot-browser` (+`--offline`), `deployment-browser`, `deploy-tray-browser`, `pacing-browser`, `pwa-browser` pass. `deployment-browser --offline` failed once at a reload step in a pass-and-play match and passed on rerun (timing flake; no bot involved).
+- Bot calibration in paid matches: see AI.md (`tests/deployment-calibration.mjs`).
+
 ## Deploy cards and crew info (October 29, 2026)
 
 - New `node tests/deploy-tray-browser.cjs` at 390×844, 320×568 and 1365×950: every reserve is a deploy card with the right price and two lives, affordable cards glow, the tray stays clear of the board and fits the width, unaffordable taps explain why, a tap lights exactly the free home hexes, choosing the last (non-default) hex deploys there with the right energy, a second tap cancels, and a reserve's crew info shows "In reserve · 2 lives" with full health.
