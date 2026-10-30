@@ -1,5 +1,12 @@
 # Testing
 
+## Optional action confirmation (October 30, 2026)
+
+- `npm test`: all **264 tests pass**, including eight new actual UI-source / real-engine cases in `tests/action-confirmation.test.mjs` for default previews, immediate movement, invalid targets, tutorial confirmation, pending-order safety, chosen-hex paid deployment, paired Phase Gates and target-free self spells. App syntax validation passed.
+- The five requested browser suites pass in hosted static UI **and offline**: `spotlight-browser`, `keywords-browser`, `hold-inspect-browser`, `deployment-browser` and `ui-layout-browser`. Spotlight completes both tracks at all four sizes; keywords and hold/deployment cover desktop and phones; layout covers all six sizes through 320×568 and 844×390.
+- New `node tests/action-confirmation-browser.cjs` and `--offline` pass at **390×844 and 1365×950**, checking the default preview, saved toggle, pending-order safety, hidden Confirm, first-target movement/payment, persistence after reload and re-enabled confirmation. [Before/after screenshots](docs/screenshots/optional-confirmation/README.md) cover play and pause/Preferences at both sizes, with additional offline captures. No page errors.
+- Both standalone copies were rebuilt with the actual project builder from current source, including Claude's latest all-faction art, and are byte-identical (Git blob `fbe9fa8ac6c0f0b794ac5217e69b8da1b637f1ae`). Cache: `relay-v29-optional-confirmation`. No engine, content, bot, art or stylesheet changes.
+- Verification used an isolated copy checked against every non-screenshot blob on latest GitHub parent `8c87d29`; no unexpected source differences remained. The shell launcher had an invalid sandbox-path configuration, so the recovered JavaScript runtime launched the real Node/npm commands. Browser tests used the existing opt-in exact-byte local route and the installed system Chrome executable via a temporary launcher preload; assertions and published browser runtime were unchanged. Cloudflare deployment is checked separately after publication.
 ## Integrated redesign and latest Claude source (October 30, 2026)
 
 - Merged all six remote commits through `932b9ff730128fd04dc0de58d4ac641cd66baeee`, retaining Claude's deploy tray and chosen-hex deployment, crew hero/lives, bold-only keyword deduplication and compact-label exclusions, paid tutorial and bot deployment-search calibration. No additional rule changes were introduced by the redesign.

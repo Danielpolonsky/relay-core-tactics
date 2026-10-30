@@ -1,5 +1,11 @@
 # RELAY — Complete handoff for Claude
 
+## October 30 - Optional action confirmation
+
+The pause menu's Preferences now includes **Confirm before acting**, on by default and saved as `settings.confirmActions` in the existing settings storage. Turn it off to hide Confirm and apply an order on the first legal target tap. Actor/card selection alone does not submit a targeted order; target-free self orders apply on their action tap. Phase Gate still needs two distinct hexes. Invalid taps, keyword help and hold inspection do not submit an order. The existing engine commit, undo and online command paths are retained, with no rules changes. Switching the setting off never submits an already pending order. Spotlight lessons always retain their authored confirmation steps.
+
+Built on Claude's latest `8c87d29` source, preserving all-faction card illustrations, floating phone controls, stat discs, inspection pages and bold-only keyword help. Both offline copies are rebuilt; installed-app cache is `relay-v29-optional-confirmation`.
+
 ## October 30 - Card art (all factions)
 
 Every spell card (132: Circuit, Bloom, Bramblefolk, Rimebound and neutral) now has its own hand-drawn SVG in `dist/card-art.js` (`CARD_ART`, `cardIllustration`, `hasCardArt`), shown in the hand, workshop, card sheet, crew info and card hold. Personal cards add an owner portrait coin; faction art windows carry a faint motif. Cards without art would fall back to the old portrait/icon art. Read **CARD_ART.md** before drawing art for new cards; `tests/card-art.test.mjs` lists finished factions in `DONE`, and `tools/card-art-sheet.cjs <faction>` renders a review sheet. `card-art.js` is in the service-worker assets and the standalone builder. Also this session: crew info uses stat discs, tiles use `miniStats()`, the faction overview/help/reserves/pause/home Learn/sign-in lost their boxed panels, and phones float the dock with a bigger board. Cache: `relay-v28-card-art-all`.
