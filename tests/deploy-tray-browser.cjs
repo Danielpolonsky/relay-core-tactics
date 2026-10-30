@@ -1,15 +1,15 @@
 // Deploy tray: reserve crew as deploy cards, tap → glowing home hexes → choose a hex → confirm.
 const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs');
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href:process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
 (async()=>{
  const E=await import('../dist/engine.js');E.configure(JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json'))));
  const browser=await playwright.chromium.launch(browserLaunchOptions()),errors=[];
  const read=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
  try{for(const [width,height] of [[390,844],[320,568],[1365,950]]){
-  const touch=width<700,ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,serviceWorkers:'block'});
+  const touch=width<700,ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,serviceWorkers:'block',offline});
   await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99})));
-  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack));await page.goto(url);await page.locator('.modal.home').waitFor();
+  const page=await ctx.newPage(),requests=[];page.on('pageerror',e=>errors.push(e.stack));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});await page.goto(url);await page.locator('.modal.home').waitFor();
   await page.locator('#quick-play').click();await page.locator('[data-seg="mode-select"] [data-val="local"]').click();await page.locator('[data-seg="first-select"] [data-val="S"]').click();await page.locator('#start-match').click();await page.locator('.deploy-tray').waitFor();
   let s=await read(page);const mine=E.units(s).filter(u=>u.team==='S'&&!u.isGeneral);
   // Every reserve is a deploy card with its own price and two lives; affordable ones glow
@@ -31,7 +31,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
   const next=E.units(s).find(v=>E.canDeploy(s,v));if(next){await page.locator(`[data-deploy-pick="${next.id}"]`).click();await page.locator(`[data-deploy-pick="${next.id}"]`).click();assert.equal(await page.evaluate(()=>document.body.classList.contains('deploy-mode')),false);}
   // Crew info for a reserve shows full health and lives, not 0 health
   const reserve=E.units(s).find(v=>v.team==='S'&&!v.isGeneral&&!v.position);if(reserve){await page.locator('.return-summary').click();await page.locator(`[data-return-inspect="${reserve.id}"]`).click();const info=await page.locator('.crew-inspection').innerText();assert.match(info,/In reserve · 2 lives/);assert.ok(!/\b0 \/ \d/.test(info),'No "0 / max" health for a reserve');assert.match(await page.locator('.crew-inspection .crew-deploy-price').innerText(),new RegExp('Deploy · '+E.deployCost(s,reserve)+' energy'));await page.locator('[data-close]').click();}
-  await ctx.close();
+  if(offline)assert.deepEqual(requests,[],'Standalone deployment works without HTTP requests');await ctx.close();
  }
  assert.deepEqual(errors,[]);console.log('Deploy tray: prices, lives, glow, chosen-hex deployment, cancel and reserve crew info passed.');
  }finally{await browser.close();}

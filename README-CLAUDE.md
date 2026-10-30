@@ -1,5 +1,21 @@
 # RELAY — Complete handoff for Claude
 
+## October 30 - Integrated Claude updates
+
+The match redesign is merged with all six GitHub commits through `932b9ff730128fd04dc0de58d4ac641cd66baeee`, rather than replacing that newer source with the earlier local checkout. Preserve Claude's deploy-card tray and chosen-home-hex flow, crew hero/lives display, bold-only keyword styling with per-block deduplication and compact-label exclusions, paid-deployment tutorial (`TUTORIAL_VERSION` 3), and bot deployment-search calibration. The corresponding engine, bot, tutorial and test updates remain authoritative; the redesign adds presentation without introducing additional rule changes.
+
+The active installed-app cache is `relay-v23-match-redesign-bold-keywords`; both standalone copies are rebuilt and identical. The GitHub integration is connected, and publication can use its Git data API when the local terminal cannot resolve GitHub or write the checkout's Git metadata. Build the final commit on the latest remote parent and use an expected-head, non-forced branch update. This handoff records the tested source; publication and production deployment still require their own successful results.
+
+## October 30 - Match UI and mobile sheets
+
+`dist/match-style.css` and `dist/match-sheets.css`, loaded after the existing visual system, restyle matches to match the lobby/workshop. Preserve both in `index.html`, the service-worker asset list and `build-standalone.mjs`. These changes do not modify rules, content, save keys or the Backyard After Dark board art.
+
+The phone dock now owns the energy count and a full-size End turn button, rather than floating them beside the general plaque. `placeDock()` clears the old positioning flags; responsive CSS owns its geometry. Keep the portrait board/dock/hand on one screen and Confirm reachable outside scrollable details. The old step list, repeated hints and coach panel stay out of the match presentation. Beginner tips still work through renderInstructionTip(), sharing the single guidance line; How to play retains the full rules, tip reset and optional spotlight lesson.
+
+Match pause, tutorial pause, results and card inspection use `match-sheet` bottom sheets on phones. How to play, crew/general/building inspection and Reserves use `page-sheet` full-screen pages. Preserve their IDs, handlers, complete ability text, bold keyword links, hold-to-inspect and return/deployment semantics. Mobile overlays use `overflow:clip`, and full pages have no translating entrance animation: otherwise keyboard focus can scroll the backdrop and immediately close a keyword explanation. The inner reading surface remains scrollable.
+
+Keyword help uses bold text without dotted borders or underlines, matching the owner's requested Claude styling. Keep click/touch/keyboard help and its visible focus outline. Both offline copies are rebuilt; cache version is `relay-v23-match-redesign-bold-keywords`. See the newest TESTING.md section for all checks and [the 76 before/after screenshots](docs/screenshots/match-redesign/README.md). The earlier terminal-only publication blocker is superseded by the connected GitHub workflow described above.
+
 ## v0.13 — Paid deployment, two lives, and readable inspection
 
 **Tutorial teaches deployment (owner request):** lessons now use `deploymentMode:'paid'` like real matches. `makeTutorial()` marks crew on the board as deployed once and starts **Volt in reserve**; the core track is `[0,1,2,3,14,9…13]`, where new step 14 (“Deploy a teammate”, turn 2, 2 energy beside Formation’s 1) deploys Volt to (−2,3) through the Deploy tray: spotlight → Volt’s card → glowing home hex → Confirm. Steps were appended so existing indices stay stable. The Stalker knockout text now explains paid returns. The optional buildings track starts from a prepared team with Volt already deployed. `TUTORIAL_VERSION` is 3, so lesson progress saved under the old classic rules is discarded (the `relay.tutorial.v2` storage key is unchanged). In the tutorial the deploy hex is never auto-selected, so the player taps it.

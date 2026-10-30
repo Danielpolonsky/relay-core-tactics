@@ -1,5 +1,31 @@
 # Testing
 
+## Integrated redesign and latest Claude source (October 30, 2026)
+
+- Merged all six remote commits through `932b9ff730128fd04dc0de58d4ac641cd66baeee`, retaining Claude's deploy tray and chosen-hex deployment, crew hero/lives, bold-only keyword deduplication and compact-label exclusions, paid tutorial and bot deployment-search calibration. No additional rule changes were introduced by the redesign.
+- `npm test`: all 252 cases pass. Hosted static UI and standalone checks pass for `spotlight-browser`, `keywords-browser`, `hold-inspect-browser`, `deployment-browser`, `ui-layout-browser`, `crew-info-browser`, `deploy-tray-browser` and `rimebound-browser`. The layout suite passes all six sizes, including 320x568 and short landscape 844x390. Spotlight completes both tracks, including the new paid-deployment lesson, at all four sizes.
+- Extended `deploy-tray-browser --offline` with a real standalone file URL, offline browser context and zero-HTTP assertion; all existing price, lives, glow, chosen-hex, cancellation and reserve-info assertions remain. `bot-browser --offline` passes both sizes with every difficulty, both objectives and actual worker replies.
+- Both offline copies are rebuilt and byte-identical (SHA-256 `BE62672624A0DD7286ADC5A1006704FA1924CAD94CE754DD5AF5FE6478818166`); active cache is `relay-v23-match-redesign-bold-keywords`. The existing exact-byte localhost routing is only a transport workaround for this restricted runner; no API is emulated or assertions weakened. Logs are in ignored `artifacts/merge-verify-*.log`.
+- The GitHub integration is now connected and the latest remote source has been retrieved and merged. Terminal Git metadata/DNS restrictions still apply, so publication uses the connected Git data API with a non-forced expected-head update. These test notes do not claim that the branch update or Cloudflare deployment has already completed.
+
+## Bold-only keyword help (October 30, 2026)
+
+- Preserved the owner's requested Claude styling: interactive keyword text stays bold, without dotted borders or underlines. Tap, keyboard activation, nested explanations, focus outlines and complete ability descriptions remain available. UI prompts now refer to bold keywords.
+- `npm test`: 252 pass. `keywords-browser.cjs` and `--offline` pass at 1365x950, 390x844 and 320x568. Added computed-style checks for bold text with no border/underline in the home screen and crew details, alongside the existing interaction and exact-save checks.
+- Both offline copies rebuilt and byte-identical. Release cache is `relay-v19-bold-keywords`. All 38 after screenshots in the match comparison were refreshed, retaining the 38 original before screenshots; capture geometry checks pass for Assault and Heist at both requested sizes.
+- Initial verification history, before the GitHub connection: terminal publication was blocked by `.git/index.lock` permissions and unavailable GitHub DNS. The integration verification above supersedes that earlier connection state.
+
+## Match screen and mobile sheets (October 30, 2026)
+
+- Presentation only: the engine, content fingerprint, deck rules, save keys, board art, deployment prices and turn rules are unchanged. The match uses quieter night surfaces, the existing display face for titles, DM Sans labels/body, a single guidance line, gold End turn/Confirm actions and workshop-style personal-card gold bands.
+- Portrait phones retain one screen, including 320x568. Energy and End turn now live in the bottom dock, clear of board tiles. Desktop keeps the complete hand visible; short desktop windows can scroll. Existing spotlight geometry, hold inspection, keyword focus/navigation, return trays and North-seat board projection remain intact.
+- Pause/results/card details are bottom sheets on phones. How to play, unit/general/building info and Reserves are full-screen pages. Full-screen overlay clipping prevents focus-induced background scrolling from dismissing keyword explanations; reading content still scrolls normally. Delayed modal autofocus respects a keyword or control the user has already focused, and cannot focus a replacement dialog.
+- `npm test`: all 252 cases pass. Hosted and standalone checks pass for `spotlight-browser`, `keywords-browser`, `hold-inspect-browser`, `deployment-browser`, `ui-layout-browser`, `crew-info-browser` and `returns-browser`; hosted `rimebound-browser` also passes. The layout suite covers 320x568, 360x640, 390x844, 768x1024, 844x390 and 1365x950. Standalone `bot-browser` verifies real replies from all five profiles in both modes, persistence and zero HTTP requests.
+- [Before/after screenshot index](docs/screenshots/match-redesign/README.md): 76 captures, covering 19 views at both 390x844 and 1365x950 before and after. Includes both objectives, Confirm, pause, all four help tabs, crew/general/building/card inspection, reserves, tutorial/lesson pause and results. `node tests/match-design-captures.cjs after` and `--heist` reproduce the final set with viewport, sheet-anchor, hand and action geometry assertions.
+- Both standalone copies are rebuilt and byte-identical. `dist/sw.js` caches both new stylesheets as part of release `relay-v18-match-sheets`.
+- Environment: headless Chrome with touch simulation. This restricted runner cannot connect to localhost, so hosted static UI suites use opt-in `RELAY_TEST_LOCAL_ROUTE=1` to serve exact `dist/` bytes at the normal origin; no API is emulated and assertions are unchanged. The capture tool accepts `RELAY_CAPTURE_LOCAL_ROUTE=1`. Offline tests use the real standalone file with networking disabled. Physical phone testing and live production verification remain unverified.
+- Initial verification history, before the GitHub connection: the original checkout's `.git` was read-only and fetching/pulling using a writable metadata copy could not resolve `github.com`. The integration verification above records the later connected publication workflow.
+
 ## Tutorial deployment and paid-mode bot calibration (October 29, 2026)
 
 - `npm test` 252 pass. `tests/tutorial.test.mjs` follows the core track under paid deployment (Volt in reserve, deploy step 14 to (−2,3), real energy each step) and the prepared buildings track.

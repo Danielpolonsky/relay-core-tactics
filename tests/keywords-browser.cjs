@@ -7,15 +7,18 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   const height=width===320?568:width===390?844:950,ctx=await browser.newContext({viewport:{width,height},hasTouch:width<=700,offline}),page=await ctx.newPage();
   page.on('pageerror',e=>errors.push(e.stack));await page.goto(offline?pathToFileURL(path.join(__dirname,'../release/RELAY.html')).href:url);
   async function tap(locator){if(width<=700)await locator.tap();else await locator.click();}
+  async function boldKeywords(selector){const styles=await page.locator(selector).evaluateAll(words=>words.map(word=>{const s=getComputedStyle(word);return {text:word.textContent,weight:Number(s.fontWeight),border:s.borderBottomWidth,decoration:s.textDecorationLine};}));assert.ok(styles.length,'Keyword styling is exercised');for(const style of styles){assert.ok(style.weight>=600,'Keywords stay bold: '+style.text);assert.equal(style.border,'0px','Keywords have no dotted border: '+style.text);assert.equal(style.decoration,'none','Keywords have no underline: '+style.text);}}
   async function pop(title){await page.locator('#kw-pop:not([hidden])').waitFor();assert.equal(await page.locator('#kw-pop').getAttribute('role'),'dialog');const box=await page.locator('#kw-pop').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,'Explanation fits the viewport');if(title)assert.match(await page.locator('#kw-title').innerText(),title);}
   await tap(page.locator('.welcome .intro [data-kw="move"]'));await pop(/Move/);await tap(page.locator('#kw-pop [data-kw="energy"]').first());await pop(/Energy/);
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('.welcome').isVisible(),true);
+  await boldKeywords('.welcome .intro [data-kw]');
   await page.locator('#learn-tutorial').click();const progress=await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2'));
   await tap(page.locator('#spotlight-prompt [data-kw="general"]').first());await pop(/General/);await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#kw-pop')));
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('#tutorial-guide').isVisible(),true);assert.equal(await page.locator('#exit-tutorial').count(),0,'Escape closes the explanation, not the lesson');
   assert.equal(await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2')),progress);await page.locator('#tutorial-pause').click();await page.locator('#exit-tutorial').click();
   await page.locator('#customize').click();assert.ok(await page.locator('.deck-builder [data-kw="circuit"]').count());await tap(page.locator('.deck-builder [data-kw="circuit"]').first());await pop(/Circuit/);await page.locator('#kw-close').click();
   await page.locator('[data-peek="bastion"]').click();
+  await boldKeywords('.crew-inspection .kw[data-kw]');
   const root=page.locator('.signature-box p [data-kw="root"]').first();assert.equal(await root.innerText(),'Root');await root.focus();await page.keyboard.press('Enter');await pop(/Root/);
   assert.match(await page.locator('.kw-pop-body').innerText(),/can still Jab/);assert.match(await page.locator('.kw-pop-body').innerText(),/next own turn/);
   await page.screenshot({path:path.join(artifacts,'keywords-bastion-'+width+(offline?'-offline':'')+'.png')});

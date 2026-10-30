@@ -1,0 +1,235 @@
+/* Match surfaces share the lobby's night palette and workshop's cream cards.
+   Geometry and art remain owned by the board; these rules only arrange the HUD. */
+#app{--match-surface:#172f38;--match-muted:#afc6c3;--match-line:#ffffff12}
+#app .topbar{gap:16px}
+#app .turn-pill{border:0;background:#10232c88;border-radius:8px;letter-spacing:.1em;padding:9px 14px}
+#app .top-actions .icon-btn{border:0;background:#284851;box-shadow:none!important}
+#app .local-label{display:none}
+#app .steps,#app .basic-label,#app .basic-status,#app .no-timer,#app .hand-sub,#app .aside-note,#app .objective-strip,#app #coach{display:none!important}
+#app .squad-panel>.panel-label small{display:none}
+#app .panel-label,#app .family-text,#app .hand-heading,#app .basic-value{font-family:'DM Sans',sans-serif;font-weight:700}
+#app .panel-label{font-size:10px;letter-spacing:.14em;color:var(--match-muted)}
+#app .crew-card{margin-top:6px;padding:10px 6px;border:0;border-radius:12px;background:transparent;color:var(--paper);box-shadow:none;gap:8px}
+#app .crew-card:hover{background:#ffffff08}
+#app .crew-card.selected{background:#3dafa522;outline:0;box-shadow:inset 3px 0 var(--gold)}
+#app .crew-card.knocked{opacity:.68;filter:saturate(.6)}
+#app .crew-name{font:400 15px var(--display);letter-spacing:.025em}
+#app .family-text{color:var(--match-muted);font-size:8px;letter-spacing:.07em}
+#app .crew-card .stat{background:transparent;border:0;color:var(--paper);padding:0 3px 0 0;font:700 10px 'DM Sans',sans-serif}
+#app .crew-card .crew-deploy-price{background:none;border:0;color:#f5d879;padding:0;margin-top:4px;font-size:10px}
+#app .crew-card .ready-tag{border:0;background:#75d6c41f;color:#a9e7d8;padding:2px 6px;font-size:8px}
+#app .crew-card .ready-tag.used{background:#ffffff08;color:#859b9b}
+#app .health-pips i{border:0;background:#ffffff1c;height:4px;width:7px}
+#app .health-pips i.full{background:#6ac7b5}
+#app .squad-panel .text-btn{font:700 11px 'DM Sans',sans-serif;color:var(--match-muted)}
+#app .faction-meter{border:0;border-radius:8px;background-color:#ffffff09;color:var(--paper);box-shadow:none;padding-block:7px}
+#app .faction-meter span,#app .faction-allowance{color:var(--match-muted)}
+#app .faction-meter strong{font:700 12px 'DM Sans',sans-serif}
+#app .return-summary{background:#142d36d9;color:var(--paper);border:0;border-radius:10px;padding:7px 10px;box-shadow:none}
+#app .return-legend{font:700 10px 'DM Sans',sans-serif;letter-spacing:.025em}
+#app .return-legend>span{color:var(--match-muted);font-size:9px}
+#app .return-legend>b{color:#f6d77b;font-size:10px}
+#app .return-group+.return-group{border-color:#ffffff16}
+#app .return-team,#app .return-none{color:var(--match-muted)}
+#app .return-chip{border:0;background:#6ac7b51a;border-radius:6px}
+#app .rival .return-chip{background:#df785e25}
+#app .return-chip b{border:0;border-radius:4px;background:#f5d879;color:#263c3e;line-height:16px}
+#app .return-chip.permanent b{background:#596b70;color:#fff}
+/* Claude's direct-deployment cards retain their prices, life pips and gold glow. */
+#app .deploy-tray{border:0;border-radius:10px;background:#142d36d9;box-shadow:none;padding:4px 5px}
+#app .deploy-cards{padding-top:9px;padding-bottom:8px}
+#app .deploy-label{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:.05em}
+#app .deploy-label small{font:500 8px/1.2 'DM Sans',sans-serif;color:var(--match-muted)}
+#app .deploy-more{border:0!important;border-radius:8px!important;background:#102a33!important}
+#app .chip-btn{border:0;background:#19353ee8;border-radius:8px;padding:8px 10px;box-shadow:none!important;font:700 10px 'DM Sans',sans-serif;color:var(--paper)}
+#app .chip-btn[aria-pressed="true"]{background:#a84b39}
+#app .board-tools #undo{background:#f6ead2;color:var(--ink)}
+#app .command-panel{border:0;background:linear-gradient(160deg,#25444de8,#162f38ed);color:var(--paper);box-shadow:0 18px 45px #08151c30;border-radius:22px;padding:18px;gap:12px}
+#app .phase-title h1{font:400 24px var(--display);color:var(--paper);line-height:1.1}
+#app .dock-head{gap:12px}
+#app #energy{background:transparent;border:0;padding:0;gap:3px;flex-wrap:nowrap}
+#app #energy .energy-count{font-size:16px;padding-inline:11px;margin:0 3px 0 0}
+#app #energy>span{width:12px}
+#app #energy>span svg{width:12px;height:16px}
+#app .end-turn,#app #confirm{min-height:48px;font:400 17px var(--display);letter-spacing:.04em;border:0;border-radius:12px;background:linear-gradient(180deg,#ffda6d,#efb633);color:#263b3c;text-shadow:none;box-shadow:inset 0 2px 0 #fff5,0 4px 0 #9a6c22,0 8px 18px #0003!important}
+#app .end-turn{padding:10px 16px;gap:12px}
+#app .end-turn>span{width:23px;height:23px}
+#app #instruction{font:500 12px/1.4 'DM Sans',sans-serif;color:#d7e5df;margin:0;min-height:28px;max-height:none}
+#app #instruction.has-voice{padding-left:36px;min-height:28px}
+#app #instruction.has-voice::before{width:27px;height:27px;border:0;background-size:34px;box-shadow:none}
+#app #instruction>.kw-flow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #instruction.warn{color:#ffd0a9}
+#app .basic-tray{border:0;padding:0;margin:0;gap:8px}
+#app #basic-actions{gap:8px}
+#app #basic-actions button,#app .general-command{border:0;box-shadow:none!important;border-radius:10px;min-height:44px;background:#35535a;color:#eef3e9}
+#app #basic-actions button.active,#app .general-command.active{background:#73cbb8;color:#183a3c}
+#app #basic-actions button.used{background:#ffffff09;color:#9aafb0}
+#app #basic-actions button b{border:0;background:#163139;color:#f8d875;border-radius:4px}
+#app .general-command{background:#f6de9b;color:#273f43}
+#app .general-command small{color:#63726a}
+#app .panel-bottom{border:0;padding-top:0;margin-top:0}
+#app .cycle-line .text-btn,#app .cycle-line span{font:700 11px 'DM Sans',sans-serif;color:var(--match-muted)}
+#app .cycle-line .text-btn:not(:disabled){color:#f5d879}
+#app #selected-details{margin:0;padding:12px;border:0;border-radius:12px;background:#f7edda;color:var(--ink);box-shadow:none}
+#app #selected-details:empty{display:none}
+#app .sel-card{border:0;border-radius:0;background:none;padding:0}
+#app .sel-name{font:400 18px/1.1 var(--display)}
+#app .sel-meta{font:700 10px/1.4 'DM Sans',sans-serif;color:#63726b}
+#app .sel-card .selected-card-text{font:400 12px/1.55 'DM Sans',sans-serif;color:#40575a}
+#app .unit-plate{border:0;background:none;padding:0 0 12px;border-radius:0;box-shadow:none;border-bottom:1px solid #263f4318}
+#app .unit-plate .plate-art{border:0}
+#app .mode-btn,#app .option-btn{border:0;background:#e4deca;box-shadow:none!important;border-radius:8px}
+#app .mode-btn.active,#app .option-btn.active{background:#2b6261;color:#fff;outline:0}
+#app #preview{border:0;border-radius:0;background:none;padding:0;margin:0;color:#eff4e7}
+#app #preview::before,#app #preview>strong{display:none}
+#app .preview-change{border:0;background:#b8e9d7;color:#264a44;font:700 11px/1.6 'DM Sans',sans-serif;padding:3px 8px;border-radius:6px}
+#app .preview-danger{background:#f4cfbc;color:#7e382a}
+#app .commit-row{gap:8px;margin:0}
+#app .commit-row .secondary{border:0;background:#36515a;color:var(--paper);box-shadow:none!important;border-radius:10px;min-height:44px}
+#app #confirm{flex:1}
+#app .confirm-what{font-size:10px;letter-spacing:0}
+#app .plate-info{border:0;border-radius:8px;background:#e2dccb;box-shadow:none!important}
+#app .hand-heading{margin-bottom:10px;align-items:center;color:var(--match-muted);font-size:10px}
+#app .hand{gap:8px}
+#app .card-face{box-shadow:inset 0 1px 0 #fff8;border-width:1.5px!important}
+#app .card-face::before{opacity:.35}
+#app .command-card:has(.card-owner-deploy) .card-face{border-color:#d8b057!important}
+#app .command-card:has(.card-owner-deploy) .card-top{background:linear-gradient(180deg,#f6d580,#d6ad59)!important}
+#app .command-card:has(.card-owner-deploy) .card-family,#app .card-owner-deploy{color:#3b4238;text-shadow:none}
+#app .card-chips .chip{border:0;background:#ffffffa8;box-shadow:none}
+#app .card-top{border:0}
+#app .card-summary{font:400 11px/1.45 'DM Sans',sans-serif;color:#40575a}
+#app .card-bottom{border:0;font-family:'DM Sans',sans-serif}
+#app .online-bar{background:#16343d;color:#d4e4df;border:0;font-size:10px;padding:5px 10px}
+#app+footer,#app>footer{display:none}
+
+@media(min-width:701px){
+ #app{max-width:1460px;padding:0 28px 16px}
+ #app .topbar{height:66px}
+ #app .game-layout{grid-template-columns:176px minmax(300px,1fr) 300px;grid-template-rows:minmax(0,1fr) 190px;column-gap:24px;row-gap:8px;min-height:0;height:calc(100dvh - 82px)}
+ #app .squad-panel{padding-top:18px}
+ #app .arena{align-self:stretch;height:100%;min-height:0;display:flex;flex-direction:column}
+ #app .board-wrap{margin-top:8px;flex:1;min-height:0;display:flex}
+ #app #board{height:100%;min-height:0;max-height:none}
+ #app .faction-status{margin-top:0;gap:10px}
+ #app .command-panel{top:12px;max-height:calc(100dvh - 88px);overflow-y:auto;margin-top:0}
+ #app .dock-head{display:flex;flex-wrap:wrap}
+ #app .phase-title{width:100%;flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #app .phase-title h1{font-size:22px}
+ #app #energy>span{display:none}
+ #app .end-turn{width:100%;justify-content:center;margin-top:4px}
+ #app .command-panel>*{margin-top:0}
+ #app #instruction{font-size:11px}
+ #app .hand-section{padding-top:0;display:flex;flex-direction:column;height:100%;min-height:0}
+ #app .hand{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;padding:4px 3px 4px;align-items:stretch}
+ #app .command-card{min-width:0;min-height:0;flex:1 1 0}
+ #app .card-summary{display:none!important}
+ #app .card-bottom{font-size:8px;padding-bottom:6px;line-height:1.2}
+ #app .card-family{font-size:7px;letter-spacing:.04em}
+ #app .card-owner-deploy{font-size:7px}
+ #app .card-name{font-size:13px!important;overflow-wrap:anywhere}
+ #app .card-art{flex:1 1 64px}
+ #app .card-art.portrait svg{width:76px;height:76px;margin-top:10px}
+ #app .card-cost{width:29px!important;height:24px!important;font-size:13px!important}
+}
+@media(min-width:701px) and (max-width:1050px){
+ #app{padding-inline:16px}
+ #app .game-layout{grid-template-columns:minmax(300px,1fr) 280px;column-gap:16px}
+ #app .squad-panel{display:none}
+ #app .command-panel{grid-column:2}
+ #app .hand-section{grid-column:1}
+}
+/* A short desktop window may scroll; portrait phones keep their one-screen dock. */
+@media(min-width:701px) and (max-height:680px){
+ #app .game-layout{height:auto;grid-template-rows:auto 190px}
+ #app .arena{height:auto}
+ #app .board-wrap{flex:none}
+ #app #board{height:460px}
+}
+@media(max-width:700px){
+ :root{--dock-h:270px}
+ html.standalone{--dock-h:270px}
+ #app .topbar{height:48px;padding:0 12px;gap:7px}
+ #app .wordmark{font-size:21px}
+ #app .wordmark>span:not(.version):not(.wm-mark){font-size:22px}
+ #app .turn-pill{padding:6px 7px;font-size:8px;gap:6px;background:none}
+ #app #map-label{display:none}
+ #app .top-actions{gap:5px}
+ #app .top-actions .icon-btn{width:34px;height:34px;border-radius:10px}
+ #app .top-actions .icon-btn svg{width:18px;height:18px}
+ #app .arena{padding-inline:10px}
+ #app .return-status{margin:0 0 2px}
+ #app .return-summary{padding:6px 8px}
+ #app .return-legend>span{font-size:8px}
+ #app .return-groups{margin-top:4px}
+ #app .return-chip{height:23px}
+ #app .board-wrap{margin-inline:-10px;margin-top:0}
+ #app .board-tools{inset:3px 12px auto}
+ #app .chip-btn{padding:7px 9px;font-size:9px}
+ #app .bottom-dock{height:var(--dock-h);position:relative;flex:none;padding:12px 12px 9px;gap:8px;background:linear-gradient(180deg,#203e48,#152e38);border-radius:20px 20px 0 0;box-shadow:0 -8px 32px #0c202640}
+ #app .command-panel{display:flex;background:none!important;border:0!important;border-radius:0;padding:0;gap:8px;overflow:hidden;box-shadow:none!important;flex:none}
+ #app .dock-head{position:static;inset:auto!important;order:0;display:flex;align-items:center;gap:12px;min-height:44px;pointer-events:auto}
+ #app .dock-head .phase-title{display:flex;align-items:center;flex:1;min-width:0}
+ #app .dock-head .phase-title h1{display:none}
+ #app #energy{gap:2px}
+ #app #energy .energy-count{font-size:17px;padding:1px 12px;min-height:28px;display:grid;place-items:center}
+ #app #energy>span{display:none}
+ #app .end-turn,#app .dock-head.tight .end-turn{font-size:16px!important;min-height:44px;padding:8px 17px!important;gap:10px;border-radius:11px}
+ #app .end-turn>span,#app .dock-head.tight .end-turn span{width:22px;height:22px}
+ #app #instruction{order:1;font-size:11px;min-height:22px;max-height:22px}
+ #app #instruction.has-voice{padding-left:29px;min-height:22px}
+ #app #instruction.has-voice::before{width:22px;height:22px;background-size:29px}
+ #app .action-row{order:2;min-height:44px;flex:none;gap:7px}
+ #app .basic-tray,#app #basic-actions{gap:7px}
+ #app #basic-actions button{font-size:13px;min-height:44px;padding:5px;gap:3px}
+ #app .basic-tray .general-command{min-height:44px;font-size:10px;padding:4px 6px;gap:3px;flex:1.25}
+ #app .general-command svg{width:26px;height:26px}
+ #app #basic-actions button .b-ico{display:block;width:16px;height:16px}
+ #app .commit-row .primary{min-height:44px;font-size:17px;padding:5px 12px}
+ #app #cancel{width:44px;min-height:44px;border-radius:10px}
+ #app .commit-row .thaw-command{min-height:44px}
+ #app .hand-section{min-height:0;flex:1;padding-top:2px}
+ #app .hand{padding:0 0 3px;gap:6px;min-height:0}
+ #app .command-card{min-width:0;min-height:0;filter:drop-shadow(0 3px 0 #07191f)}
+ #app .card-face{border-radius:9px!important}
+ #app .card-name{font-size:clamp(8px,2.3vw,10px)!important;padding:4px 3px 0!important;line-height:1.1!important}
+ #app .card-top{padding:3px!important}
+ #app .card-cost{width:24px!important;height:19px!important;font-size:11px!important}
+ #app .card-art{min-height:19px;flex:1 1 24px;border-bottom:0}
+ #app .card-chips{padding:3px;gap:2px}
+ #app .card-chips .chip{padding:1px 3px 1px 0;font-size:9px}
+ #app .card-chips .chip svg{width:11px;height:11px}
+ #app .card-owner-deploy{font-size:6px;line-height:1}
+ #app .card-owner-deploy b{font-size:6px}
+ #app #selected-details{order:3;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;border-radius:10px}
+ #app .sel-name{font-size:16px}
+ #app .sel-head{min-height:30px}
+ #app .sel-actor{width:32px;height:32px}
+ #app .actor-choices{gap:4px;flex-wrap:nowrap;margin-top:7px}
+ #app .actor-choices .mode-btn{padding:4px 2px;font-size:9px}
+ #app .building-actions{gap:5px}
+ #app .building-actions .mode-btn{padding:7px 3px}
+ #app .selected-card-text{font-size:11px!important;line-height:1.45!important}
+ #app .selected-card-text:not(.open):not(.fits)::after{background:linear-gradient(90deg,#f7edda00,#f7edda 40%)}
+ #app #preview{order:1;max-height:26px;flex:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+ #app .preview-change{font-size:10px;padding:2px 7px;margin-bottom:0}
+ #app .panel-bottom{padding:0 2px;flex:none}
+ #app .cycle-line .text-btn,#app .cycle-line span{font-size:10px}
+ body.selecting #app .command-panel{flex:1}
+ body.confirm-ready #app #instruction{display:none}
+ body.confirm-ready #app #selected-details{max-height:none}
+}
+@media(max-width:700px) and (max-height:740px){
+ :root{--dock-h:222px}
+ html.standalone{--dock-h:222px}
+ #app .topbar{height:40px}
+ #app .bottom-dock{padding-top:8px;gap:6px}
+ #app .command-panel{gap:6px}
+ #app .return-summary{padding:3px 7px 4px}
+ #app .return-groups{margin-top:2px}
+ #app .return-chip{height:21px}
+ #app .return-chip svg{height:21px;width:21px}
+ #app .return-legend>span{display:none}
+ #app .card-name{font-size:8px!important;padding-top:2px!important}
+ #app .card-chips{padding-top:2px}
+}

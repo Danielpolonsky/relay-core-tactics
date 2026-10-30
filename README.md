@@ -20,7 +20,7 @@ Open the hosted game or the included offline game at release/RELAY.html. Choose 
 
 The tutorial keeps the board at its regular size. The screen fades around one highlighted unit, card, button, or destination. A short prompt on the faded area points to the next tap; unrelated controls stay inactive. Each action still uses the real selection, preview, confirmation, and rules. **Exit → Save & exit** pauses the lesson without replacing your regular match.
 
-Dotted terms throughout the game open explanations, including unit descriptions, personal spells, passives, workshop, cards, rules, previews, and tutorial prompts. For example, **Root** in Bastion’s full spell descriptions explains what movement it blocks and what the unit can still do. Related terms inside explanations work too; touch, keyboard, and small screens are supported. Tap a card title to select the card and use its preview before confirming.
+Bold keywords throughout the game open explanations, including unit descriptions, personal spells, passives, workshop, cards, rules, previews, and tutorial prompts. For example, **Root** in Bastion’s full spell descriptions explains what movement it blocks and what the unit can still do. Related terms inside explanations work too; touch, keyboard, and small screens are supported. Tap a card title to select the card and use its preview before confirming.
 
 **Hold a unit or building for half a second** to read its description, stats, and abilities. This works for friendly and enemy pieces, generals, and the tutorial. Normal taps still select or target; dragging or scrolling cancels the hold. Descriptions preserve your pending order and saved match.
 
