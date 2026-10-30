@@ -95,6 +95,11 @@ function diverse(nodes,count){
  return chosen.concat(left.slice(0,count-chosen.length));
 }
 const endSearchTurn=s=>s.phase==='ended'?s:apply(s,{type:'end'},{record:false});
+// Paid deployment: consider a few distinct home hexes per reserve unit — its usual
+// slot, the one nearest the objective and the one nearest our general — instead of
+// every free hex. Keeps search time down and leaves budget for real tactics.
+const same=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
+function deployChoices(s,u,hexes){if(hexes.length<=3)return hexes;const objective=isAssault(s)?general(s,other(u.team))?.position:(s.core.mode==='carried'?s.units[s.core.carrierId]?.position:s.core.position),home=isAssault(s)?general(s,u.team)?.position:null,closest=t=>t?hexes.reduce((b,h)=>dist(h,t)<dist(b,t)?h:b,hexes[0]):null,pick=[hexes[0]];for(const h of [closest(objective),closest(home)])if(h&&!pick.some(p=>same(p,h)))pick.push(h);return pick;}
 
 function searchTurn(s,{width,depth,nodes,plans},hideDraws=false){
  const team=s.activeTeam,ended=endSearchTurn(s),initial={s:ended,first:{type:'end'},value:evaluate(ended,team),steps:0,commands:[]};
@@ -104,7 +109,7 @@ function searchTurn(s,{width,depth,nodes,plans},hideDraws=false){
   const next=[];
   for(const node of beam){
    const actions=new Set();
-   for(const {action:a,state:ns} of legalActions(node.s,{withStates:true})){
+   for(const {action:a,state:ns} of legalActions(node.s,{withStates:true,deployHexes:deployChoices})){
     const key=orderKey(node.s,a);if(actions.has(key))continue;actions.add(key);work++;
     // A real draw triggers another decision. Do not build root plans that rely
     // on the identity of a card that has not yet been drawn.
@@ -175,7 +180,8 @@ function choosePlan(state,{difficulty=state.difficulty||'standard'}={}){
  }else if(profile.id==='very-easy'){
   // Repeatable, bounded mistakes: choose a near-best purposeful order, never
   // a random illegal command or a pass while useful movement is available.
-  const alternatives=candidates.filter(c=>c.first.type!=='end'&&c.value>=best.value-45);
+  // When deploying is best, the mistake is a weaker deployment (unit or hex), never skipping crew.
+  const alternatives=candidates.filter(c=>c.first.type!=='end'&&c.value>=best.value-45&&(best.first.type!=='deploy'||c.first.type==='deploy'));
   if(alternatives.length){const random=randomSource(hashText(JSON.stringify([s.units,s.globalTurn,s.players[team].energy])));if(random()<.6)best=alternatives[Math.floor(random()*alternatives.length)];}
  }
  if(best.first.type==='end'){const id=cycleCard(s);if(id)return [{type:'cycle',cardId:id}];}
