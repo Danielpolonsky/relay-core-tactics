@@ -8,9 +8,15 @@
 - Native mouse/touch hold checks pass for hand cards and selected-card previews, units, generals and buildings, including drag/cancel/release safety, normal keyword taps, pending orders, exact saves and tutorial veils. Keyword and Rimebound suites pass all three desktop/phone sizes. Guided lessons retain their prepared boards and pass hosted and standalone checks.
 - Crowded classic return trays pass all 12 combinations of mode, viewer seat and desktop/phone size: all eight countdowns visible, complete roster, keyboard access, inspection and exact saves, with no board overlap. Normal matches use the same compact tray for paid reserves, costs and permanent losses.
 - Both friend browser suites pass, including paid deployment and real movement from both seats, opposite perspectives, private hands, North reconnect, request retry, concession, Heist reserves and solo-save preservation. PWA update checks pass complete-release replacement, offline reload, failed-install rollback and exact save preservation.
-- Both standalone copies are rebuilt and byte-identical. Offline deployment, crew-info, crowded-return, hold-inspection and spotlight suites pass with networking disabled; a separate standalone check verifies a real bot reply and five-card refill with zero HTTP requests. Installed-app release cache: `relay-v16-inspection-and-returns`.
+- Both standalone copies are rebuilt and byte-identical. Offline deployment, crew-info, crowded-return, hold-inspection and spotlight suites pass with networking disabled; a separate standalone check verifies a real bot reply and five-card refill with zero HTTP requests. Installed-app release cache: `relay-v17-deployment-and-workshop`.
 
 Browser checks use headless Edge with simulated phone sizes and touch. Physical phone testing remains unverified. The content fingerprint changed; start a new match after updating. Saved deck lists remain compatible.
+
+## Deck workshop redesign (October 29, 2026)
+
+- New `node tests/workshop-browser.cjs` at 390×844 and 1280×800: empty faction start, general fixed, crew picks add gold personal spells that are not removable slots, personal sheet names the owner, shared sheet adds copies and caps at two, + fills to 14, footer/average energy, removing shared and crew slots, save to Decks.
+- `ui-layout-browser` (and `--offline`) now checks the workshop card grid, footer clearance and the card sheet instead of the old rows. `assault`, `rimebound`, `infrastructure`, `keywords`, `home`, `spotlight`, `hold-inspect`, `bot`, `pwa`, `offline`, `arena` and `online` browser suites pass. `npm test`: 239 pass.
+- Pre-existing, not from this change: `factions-browser` (expects 12 crew per faction) and `fullscreen-browser` (expects "Rimebound" in the Battle tab text, hidden on short screens by the later overlap fix) fail identically on the previous commit.
 
 ## Friend match perspective (October 29, 2026)
 
