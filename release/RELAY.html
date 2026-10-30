@@ -2461,108 +2461,222 @@ body.reduced-motion.deploy-mode .available .hex{animation:none}
 /* Crew info, v2 (owner request: "still looks crappy"). One dark sheet with a faction-lit trading-card hero:
    portrait + gold deploy gem, name, sentence-case role; chips; a compact stat bar; ability and personal cards as
    dark rows (no cream boxes) with mini cards for each personal spell. Same hooks as before for tests and keywords. */
-.overlay .modal.crew-inspection.match-sheet{--fc:#3dafa5;padding:22px 20px 20px;max-width:560px}
-.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.aliens){--fc:#a67cc2}
-.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.squirrels){--fc:#d0904a}
-.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.frost){--fc:#6aa7d6}
-.overlay .modal.crew-inspection.match-sheet .close-modal{top:14px;right:14px;width:36px;height:36px;background:#0000002e}
-.overlay .modal.crew-inspection .crew-hero{margin:-22px -20px 0;padding:22px 20px 14px;border-radius:26px 26px 0 0;background:radial-gradient(110% 120% at 16% 38%,color-mix(in srgb,var(--fc) 42%,transparent),transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
-.overlay .modal.crew-inspection .crew-hero.enemy{background:radial-gradient(110% 120% at 16% 38%,#e0705a55,transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
-.overlay .modal.crew-inspection .crew-hero .crew-info-hero{display:flex;align-items:center;gap:16px;margin:0;padding-right:40px}
-.overlay .modal.crew-inspection .crew-hero-portrait{position:relative;flex:none;display:grid;place-items:center;width:100px;height:100px;border-radius:26px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) 60%,#ffffff 12%),color-mix(in srgb,var(--fc) 22%,#0d2530) 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc) 75%,#ffffff 10%),inset 0 -10px 18px #00000030,0 10px 24px #0006}
-.overlay .modal.crew-inspection .crew-hero-portrait svg{width:94px;height:94px;filter:drop-shadow(0 4px 3px #0004)}
-.overlay .modal.crew-inspection .crew-hero-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 19px/1 var(--display);box-shadow:0 2px 0 var(--ink-deep)}
-.overlay .modal.crew-inspection .crew-hero-gem.crown svg{width:18px;height:18px}
-.overlay .modal.crew-inspection .crew-hero-text{min-width:0}
-.overlay .modal.crew-inspection .crew-hero-kicker{font:700 9.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;color:color-mix(in srgb,var(--fc) 45%,#ffe9a8);margin:0 0 4px}
-.overlay .modal.crew-inspection .crew-hero h2{margin:0;font:400 30px/1.02 var(--display);letter-spacing:.03em;color:var(--paper);text-shadow:0 2px 0 #0003;overflow-wrap:anywhere}
-.overlay .modal.crew-inspection .crew-hero .crew-info-role{margin:6px 0 0;font:500 13px/1.4 'DM Sans',sans-serif;color:#d3e4e0;text-transform:none}
-.overlay .modal.crew-inspection .crew-hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-.overlay .modal.crew-inspection .crew-hero .crew-deploy-price,.overlay .modal.crew-inspection .crew-general-chip,.overlay .modal.crew-inspection .crew-status{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px 3px 4px;border:0;border-radius:999px;font:700 11px/1.2 'DM Sans',sans-serif;box-shadow:none}
-.overlay .modal.crew-inspection .crew-hero .crew-deploy-price{background:#f4c4432b;color:#ffe18a}
-.overlay .modal.crew-inspection .crew-deploy-price>i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#f4c443;color:var(--ink)}
-.overlay .modal.crew-inspection .crew-deploy-price>i svg{width:12px;height:12px}
-.overlay .modal.crew-inspection .crew-general-chip{background:#f4c4432b;color:#ffe18a;padding-left:9px}
-.overlay .modal.crew-inspection .crew-status{background:#ffffff14;color:var(--paper);padding-left:9px}
-.overlay .modal.crew-inspection .crew-status.out,.overlay .modal.crew-inspection .crew-status.last{background:#e0705a2e;color:#ffc2b3}
+.overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet{--fc:#3dafa5;padding:22px 20px 20px;max-width:560px}
+.overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet:has(.crew-hero.aliens){--fc:#a67cc2}
+.overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet:has(.crew-hero.squirrels){--fc:#d0904a}
+.overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet:has(.crew-hero.frost){--fc:#6aa7d6}
+.overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet .close-modal{top:14px;right:14px;width:36px;height:36px;background:#0000002e}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero{margin:-22px -20px 0;padding:22px 20px 14px;border-radius:26px 26px 0 0;background:radial-gradient(110% 120% at 16% 38%,color-mix(in srgb,var(--fc) 42%,transparent),transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero.enemy{background:radial-gradient(110% 120% at 16% 38%,#e0705a55,transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero .crew-info-hero{display:flex;align-items:center;gap:16px;margin:0;padding-right:40px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait{position:relative;flex:none;display:grid;place-items:center;width:100px;height:100px;border-radius:26px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) 60%,#ffffff 12%),color-mix(in srgb,var(--fc) 22%,#0d2530) 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc) 75%,#ffffff 10%),inset 0 -10px 18px #00000030,0 10px 24px #0006}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait svg{width:94px;height:94px;filter:drop-shadow(0 4px 3px #0004)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 19px/1 var(--display);box-shadow:0 2px 0 var(--ink-deep)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-gem.crown svg{width:18px;height:18px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-text{min-width:0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-kicker{font:700 9.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;color:color-mix(in srgb,var(--fc) 45%,#ffe9a8);margin:0 0 4px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero h2{margin:0;font:400 30px/1.02 var(--display);letter-spacing:.03em;color:var(--paper);text-shadow:0 2px 0 #0003;overflow-wrap:anywhere}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero .crew-info-role{margin:6px 0 0;font:500 13px/1.4 'DM Sans',sans-serif;color:#d3e4e0;text-transform:none}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero .crew-deploy-price,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-general-chip,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-status{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px 3px 4px;border:0;border-radius:999px;font:700 11px/1.2 'DM Sans',sans-serif;box-shadow:none}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero .crew-deploy-price{background:#f4c4432b;color:#ffe18a}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-deploy-price>i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#f4c443;color:var(--ink)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-deploy-price>i svg{width:12px;height:12px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-general-chip{background:#f4c4432b;color:#ffe18a;padding-left:9px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-status{background:#ffffff14;color:var(--paper);padding-left:9px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-status.out,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-status.last{background:#e0705a2e;color:#ffc2b3}
 /* Stat bar: one strip, numbers first */
-.overlay .modal.crew-inspection .crew-info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 0;padding:0;border-radius:16px;background:#071a2266;box-shadow:inset 0 0 0 1px #ffffff0d;overflow:hidden}
-.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
-.overlay .modal.crew-inspection .crew-info-stat{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px;row-gap:3px;padding:10px 2px 9px;border:0;border-right:1px solid #ffffff0d;border-radius:0;background:none;box-shadow:none;color:var(--paper);cursor:help}
-.overlay .modal.crew-inspection .crew-info-stat:last-child{border-right:0}
-.overlay .modal.crew-inspection .crew-info-stat>svg{width:18px;height:18px}
-.overlay .modal.crew-inspection .crew-info-stat>b{font:400 21px/1 var(--display);white-space:nowrap}
-.overlay .modal.crew-inspection .crew-info-stat>span{grid-column:1/-1;margin:0;text-align:center;font:600 9.5px/1.2 'DM Sans',sans-serif;letter-spacing:.4px;color:var(--sheet-muted)}
-.overlay .modal.crew-inspection .crew-info-state{margin-top:10px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 0;padding:0;border-radius:16px;background:#071a2266;box-shadow:inset 0 0 0 1px #ffffff0d;overflow:hidden}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px;row-gap:3px;padding:10px 2px 9px;border:0;border-right:1px solid #ffffff0d;border-radius:0;background:none;box-shadow:none;color:var(--paper);cursor:help}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat:last-child{border-right:0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>svg{width:18px;height:18px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>b{font:400 21px/1 var(--display);white-space:nowrap}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>span{grid-column:1/-1;margin:0;text-align:center;font:600 9.5px/1.2 'DM Sans',sans-serif;letter-spacing:.4px;color:var(--sheet-muted)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-state{margin-top:10px}
 /* Sections */
-.overlay .modal.crew-inspection .crew-info-section{margin-top:20px}
-.overlay .modal.crew-inspection .crew-info-section h3{display:block;margin:0 0 8px;font:700 10.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--sheet-muted)}
-.overlay .modal.crew-inspection .crew-info-section h3 small{font:600 11px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:#8fb0ab}
-.overlay .modal.crew-inspection .crew-info-abilities,.overlay .modal.crew-inspection .crew-info-spells{display:grid;grid-template-columns:1fr;gap:8px}
-.overlay .modal.crew-inspection .signature-box{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 14px;border:0;border-radius:16px;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff0c;color:var(--paper);min-width:0}
-.overlay .modal.crew-inspection .signature-box>div{min-width:0;flex:1}
-.overlay .modal.crew-inspection .signature-box strong{display:inline;font:700 15px/1.3 'DM Sans',sans-serif;color:var(--paper)}
-.overlay .modal.crew-inspection .signature-box p{margin:5px 0 0;font:400 13px/1.55 'DM Sans',sans-serif;color:#c9dbd7}
-.overlay .modal.crew-inspection .signature-box .kw{color:#fff3cf}
-.overlay .modal.crew-inspection .crew-ability-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--fc) 30%,transparent);color:color-mix(in srgb,var(--fc) 40%,#fff)}
-.overlay .modal.crew-inspection .evolution-box .crew-ability-icon{background:#a67cc240;color:#e3cdf2}
-.overlay .modal.crew-inspection .command-box .crew-ability-icon{background:#f4c44333;color:#ffe18a}
-.overlay .modal.crew-inspection .crew-ability-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.overlay .modal.crew-inspection .crew-info-kind{display:inline;margin:0;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--fc) 50%,#cfe3df)}
-.overlay .modal.crew-inspection .crew-info-note{margin:0;color:var(--sheet-muted);font-size:12.5px;line-height:1.55}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-section{margin-top:20px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-section h3{display:block;margin:0 0 8px;font:700 10.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--sheet-muted)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-section h3 small{font:600 11px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:#8fb0ab}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-abilities,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-spells{display:grid;grid-template-columns:1fr;gap:8px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 14px;border:0;border-radius:16px;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff0c;color:var(--paper);min-width:0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box>div{min-width:0;flex:1}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box strong{display:inline;font:700 15px/1.3 'DM Sans',sans-serif;color:var(--paper)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box p{margin:5px 0 0;font:400 13px/1.55 'DM Sans',sans-serif;color:#c9dbd7}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box .kw{color:#fff3cf}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-ability-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--fc) 30%,transparent);color:color-mix(in srgb,var(--fc) 40%,#fff)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .evolution-box .crew-ability-icon{background:#a67cc240;color:#e3cdf2}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .command-box .crew-ability-icon{background:#f4c44333;color:#ffe18a}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-ability-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-kind{display:inline;margin:0;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--fc) 50%,#cfe3df)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-note{margin:0;color:var(--sheet-muted);font-size:12.5px;line-height:1.55}
 /* Personal cards: a mini game card beside the full rules text */
-.overlay .modal.crew-inspection .signature-box.crew-spell{background:linear-gradient(135deg,#f4c44314,#ffffff08 60%)!important;box-shadow:inset 0 0 0 1px #f4c44326}
-.overlay .modal.crew-inspection .crew-spell-card{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:70px;margin:2px 0 0 4px;border:2px solid var(--ink-deep);border-radius:11px;background:linear-gradient(180deg,#fff7df,#f3df9f);box-shadow:0 3px 0 var(--ink-deep)}
-.overlay .modal.crew-inspection .crew-spell.building .crew-spell-card{background:linear-gradient(180deg,#f4fbf8,#cdeee6)}
-.overlay .modal.crew-inspection .crew-spell-card .wb-art{display:grid;place-items:center;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:var(--ink)}
-.overlay .modal.crew-inspection .crew-spell-card .wb-art svg{width:30px;height:30px}
-.overlay .modal.crew-inspection .crew-spell.building .crew-spell-card .wb-art svg{width:40px;height:40px}
-.overlay .modal.crew-inspection .crew-spell-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 13px/1 var(--display);box-shadow:0 1px 0 var(--ink-deep)}
-.overlay .modal.crew-inspection .crew-spell-type{position:absolute;bottom:4px;font:800 7.5px/1 'DM Sans',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#7b6a3e}
-.overlay .modal.crew-inspection .crew-spell.building .crew-spell-type{color:#2b6f6a}
-.overlay .modal.crew-inspection .crew-spell-body{min-width:0;flex:1}
-.overlay .modal.crew-inspection .crew-spell-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.overlay .modal.crew-inspection .crew-spell-cost{flex:none;display:inline-flex;align-items:baseline;gap:3px;min-width:0;padding:0;border:0;background:none;color:#ffe18a;font:400 15px/1 var(--display)}
-.overlay .modal.crew-inspection .crew-spell-cost small{font:700 9px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#d8bf79}
-.overlay .modal.crew-inspection .crew-spell-kind{display:block;margin-top:3px;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:#d8bf79}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box.crew-spell{background:linear-gradient(135deg,#f4c44314,#ffffff08 60%)!important;box-shadow:inset 0 0 0 1px #f4c44326}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:70px;margin:2px 0 0 4px;border:2px solid var(--ink-deep);border-radius:11px;background:linear-gradient(180deg,#fff7df,#f3df9f);box-shadow:0 3px 0 var(--ink-deep)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell.building .crew-spell-card{background:linear-gradient(180deg,#f4fbf8,#cdeee6)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card .wb-art{display:grid;place-items:center;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:var(--ink)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card .wb-art svg{width:30px;height:30px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell.building .crew-spell-card .wb-art svg{width:40px;height:40px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 13px/1 var(--display);box-shadow:0 1px 0 var(--ink-deep)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-type{position:absolute;bottom:4px;font:800 7.5px/1 'DM Sans',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#7b6a3e}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell.building .crew-spell-type{color:#2b6f6a}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-body{min-width:0;flex:1}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-cost{flex:none;display:inline-flex;align-items:baseline;gap:3px;min-width:0;padding:0;border:0;background:none;color:#ffe18a;font:400 15px/1 var(--display)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-cost small{font:700 9px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#d8bf79}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-kind{display:block;margin-top:3px;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:#d8bf79}
 /* General rules and faction trait */
-.overlay .modal.crew-inspection .crew-general-rules{padding:13px 14px 4px;border-radius:16px;background:#ffffff0b}
-.overlay .modal.crew-inspection .crew-general-rules ul{margin:0;padding-left:18px;color:#c9dbd7;font-size:13px;line-height:1.6}
-.overlay .modal.crew-inspection .crew-info-family{margin-top:16px;padding:0;border:0;border-radius:14px;background:#ffffff08}
-.overlay .modal.crew-inspection .crew-info-family summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;list-style:none;cursor:pointer;font:600 12px/1.3 'DM Sans',sans-serif;color:var(--sheet-muted)}
-.overlay .modal.crew-inspection .crew-info-family summary::-webkit-details-marker{display:none}
-.overlay .modal.crew-inspection .crew-info-family summary>span{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:1.2px;color:var(--gold)}
-.overlay .modal.crew-inspection .crew-info-family summary::after{content:'+';margin-left:auto;font:400 18px/1 var(--display);color:var(--sheet-muted)}
-.overlay .modal.crew-inspection .crew-info-family[open] summary::after{content:'−'}
-.overlay .modal.crew-inspection .crew-info-family p{margin:0;padding:0 14px 14px;font-size:13px;line-height:1.55;color:#c9dbd7}
-.overlay .modal.crew-inspection .modal-actions{margin-top:18px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-general-rules{padding:13px 14px 4px;border-radius:16px;background:#ffffff0b}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-general-rules ul{margin:0;padding-left:18px;color:#c9dbd7;font-size:13px;line-height:1.6}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family{margin-top:16px;padding:0;border:0;border-radius:14px;background:#ffffff08}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;list-style:none;cursor:pointer;font:600 12px/1.3 'DM Sans',sans-serif;color:var(--sheet-muted)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family summary::-webkit-details-marker{display:none}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family summary>span{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:1.2px;color:var(--gold)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family summary::after{content:'+';margin-left:auto;font:400 18px/1 var(--display);color:var(--sheet-muted)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family[open] summary::after{content:'−'}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-family p{margin:0;padding:0 14px 14px;font-size:13px;line-height:1.55;color:#c9dbd7}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .modal-actions{margin-top:18px}
 @media(max-width:700px){
- .overlay:has(.crew-inspection){padding:0}
- .overlay .modal.crew-inspection.match-sheet{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
- .overlay .modal.crew-inspection .crew-hero{margin:-18px -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 12px}
- .overlay .modal.crew-inspection .crew-hero-portrait{width:88px;height:88px;border-radius:22px}
- .overlay .modal.crew-inspection .crew-hero-portrait svg{width:82px;height:82px}
- .overlay .modal.crew-inspection .crew-hero h2{font-size:26px}
- .overlay .modal.crew-inspection .crew-info-stat>b{font-size:19px}
+ .overlay:has(.crew-inspection,.faction-sheet){padding:0}
+ .overlay .modal:is(.crew-inspection,.faction-sheet).match-sheet{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero{margin:-18px -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 12px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait{width:88px;height:88px;border-radius:22px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait svg{width:82px;height:82px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero h2{font-size:26px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>b{font-size:19px}
 }
 @media(max-width:360px){
- .overlay .modal.crew-inspection .crew-hero .crew-info-hero{gap:12px}
- .overlay .modal.crew-inspection .crew-hero-portrait{width:74px;height:74px}
- .overlay .modal.crew-inspection .crew-hero-portrait svg{width:70px;height:70px}
- .overlay .modal.crew-inspection .crew-hero h2{font-size:23px}
- .overlay .modal.crew-inspection .crew-info-stat{grid-template-columns:1fr;justify-items:center}
- .overlay .modal.crew-inspection .crew-info-stat>svg{width:16px;height:16px}
- .overlay .modal.crew-inspection .crew-info-stat>b{font-size:17px}
- .overlay .modal.crew-inspection .signature-box{padding:12px;gap:10px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero .crew-info-hero{gap:12px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait{width:74px;height:74px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero-portrait svg{width:70px;height:70px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-hero h2{font-size:23px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat{grid-template-columns:1fr;justify-items:center}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>svg{width:16px;height:16px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>b{font-size:17px}
+ .overlay .modal:is(.crew-inspection,.faction-sheet) .signature-box{padding:12px;gap:10px}
 }
-.overlay .modal.crew-inspection .crew-info-section h3{background:none;padding:0;border:0;border-radius:0;box-shadow:none;width:auto}
-.overlay .modal.crew-inspection .crew-spell-cost{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.overlay .modal.crew-inspection .crew-spell-type{color:#6b5a2e}
-.overlay .modal.crew-inspection .crew-spell-card .wb-art{margin-top:-8px}
-.overlay .modal.crew-inspection .crew-info-section h3>span{display:inline;min-width:0;height:auto;padding:0;border-radius:0;background:none;color:inherit;font:inherit}
-.overlay .modal.crew-inspection .crew-spell-type{font-size:8px;color:#5e4d22}
-.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat{grid-template-columns:1fr;justify-items:center}
-.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat>b{font-size:18px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-section h3{background:none;padding:0;border:0;border-radius:0;box-shadow:none;width:auto}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-cost{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-type{color:#6b5a2e}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card .wb-art{margin-top:-8px}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-section h3>span{display:inline;min-width:0;height:auto;padding:0;border-radius:0;background:none;color:inherit;font:inherit}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-type{font-size:8px;color:#5e4d22}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat{grid-template-columns:1fr;justify-items:center}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat>b{font-size:18px}
+
+/* ===== Polish pass 2 (owner: "stats still ugly", "get rid of vibe-coded boxes") ===== */
+/* Crew info stats: no strip, no dividers. Each stat is a tinted icon disc with its label and a big number. */
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin:18px 0 0;padding:0 2px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat{--st:#e0705a;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"i l" "i v";justify-content:start;justify-items:start;align-items:center;column-gap:10px;row-gap:2px;padding:0;border:0;border-radius:0;background:none;text-align:left}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat.move{--st:#3dafa5}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat.jab{--st:#f08a3c}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat.range{--st:#9a7fd0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat.shield{--st:#5aa0e0}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>svg,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat>svg{grid-area:i;box-sizing:border-box;width:40px;height:40px;padding:9px;border-radius:13px;background:color-mix(in srgb,var(--st) 24%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--st) 45%,transparent)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>span{grid-area:l;align-self:end;text-align:left;font:700 9.5px/1 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--sheet-muted)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>b,.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat>b{grid-area:v;align-self:start;font:400 22px/1.05 var(--display);color:var(--paper)}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:12px}
+@media(max-width:360px){.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat{grid-template-columns:34px minmax(0,1fr);column-gap:8px}.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>svg{width:34px;height:34px;padding:7px}}
+
+/* Mini icon stats on crew tiles */
+.mini-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 7px;font:400 12px/1 var(--display);color:var(--ink)}
+.mini-stats .ms{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.mini-stats svg{width:12px;height:12px;flex:none}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini-stats{gap:3px 6px;margin-top:3px}
+.modal .mini-stats svg,.modal .unit-select .mini-stats svg,.modal.deck-builder .wb-unit .unit-select .mini-stats svg{width:12px;height:12px}
+.modal.deck-builder .wb-unit .mini-stats{max-width:100%;padding:0 2px;font-size:12px}
+.modal.deck-builder .wb-unit .personal-count{display:inline-flex;align-items:center;gap:3px;margin-top:5px;padding:2px 7px;border:0;background:#f4c44340;color:#6b4a10;font:700 9.5px/1.2 'DM Sans',sans-serif}
+.modal.deck-builder .wb-unit .personal-count svg{width:11px;height:11px}
+.modal.deck-builder .wb-unit .personal-count.none{background:#0000000d;color:#5d6f72}
+/* Faction crew tiles: gold deploy gem on the corner, icon stats underneath */
+.crew-tile{position:relative;padding:8px 2px 8px}
+.crew-tile .ct-gem{position:absolute;left:-5px;top:-6px;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 12px/1 var(--display);box-shadow:0 1px 0 var(--ink-deep)}
+.crew-tile .mini-stats{font-size:11px;gap:2px 5px}
+.crew-tile .mini-stats svg{width:11px;height:11px}
+
+/* Faction overview: same dark sheet as crew info; family rows and key terms flow without outlined boxes. */
+.overlay .modal.faction-sheet .faction-plays{display:block;padding:0;background:none;box-shadow:none}
+.overlay .modal.faction-sheet .faction-plays p{margin:0;font-size:13.5px;line-height:1.6}
+.overlay .modal.faction-sheet .glossary,.overlay .modal.match-help .glossary{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.overlay .modal.faction-sheet .glossary>div,.overlay .modal.match-help .glossary>div{padding:11px 0;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:none;box-shadow:none;font-size:13px;line-height:1.55;color:#c9dbd7}
+.overlay .modal.faction-sheet .glossary>div:last-child{border-bottom:0}
+.overlay .modal.faction-sheet .glossary b,.overlay .modal.match-help .glossary b{display:block;margin-bottom:2px;font:700 14px/1.35 'DM Sans',sans-serif;color:var(--paper)}
+.overlay .modal.faction-sheet .corner-tip{margin:16px 0 0;font-size:12px;color:var(--sheet-muted)}
+
+/* How to play: text sits on the sheet itself (no cream panel); extra links are quiet text buttons. */
+.overlay .modal.match-help .help-body{padding:0 2px 10px;border-radius:0;background:none;color:var(--paper);scrollbar-color:#ffffff2a transparent}
+.overlay .modal.match-help .how-step,.overlay .modal.match-help .legend-row,.overlay .modal.match-help .family-block{border-bottom-color:#ffffff10;color:#c9dbd7}
+.overlay .modal.match-help .how-step strong,.overlay .modal.match-help .family-block strong{color:var(--paper)}
+.overlay .modal.match-help .how-step p,.overlay .modal.match-help .family-block p,.overlay .modal.match-help .help-body .corner-tip{color:#c9dbd7}
+.overlay .modal.match-help .how-step .num{background:#3dafa533;color:#9fe3d9}
+.overlay .modal.match-help .help-body .kw{color:#fff3cf}
+.overlay .modal.match-help .help-tabs{margin:16px 0 10px}
+.overlay .modal.match-help .modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:12px}
+.overlay .modal.match-help .modal-actions>.primary{flex:1 0 100%;margin-bottom:6px}
+.overlay .modal.match-help .modal-actions>.secondary{flex:none;min-height:36px;padding:6px 10px;background:none;color:var(--sheet-muted);font:600 12px 'DM Sans',sans-serif;text-decoration:underline;text-decoration-color:#ffffff30;text-underline-offset:3px}
+.overlay .modal.match-help .modal-actions>.secondary:hover{color:var(--paper)}
+
+/* Reserves: list rows separated by hairlines; a compact Deploy button on the right instead of a boxed card each. */
+.overlay .modal.returns-modal .return-row,.overlay .modal.returns-modal .reserve-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;margin:0;padding:12px 2px;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:none;box-shadow:none}
+.overlay .modal.returns-modal .return-roster-team .return-row:last-child{border-bottom:0}
+.overlay .modal.returns-modal .reserve-inspect{display:flex;align-items:center;gap:12px;min-width:0;padding:0;border:0;background:none;box-shadow:none;text-align:left}
+.overlay .modal.returns-modal .reserve-inspect>span:last-child{display:none}
+.overlay .modal.returns-modal .reserve-inspect>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}
+.overlay .modal.returns-modal .reserve-inspect strong{font:700 15px/1.2 'DM Sans',sans-serif}
+.overlay .modal.returns-modal .reserve-inspect small{font:500 11.5px/1.35 'DM Sans',sans-serif;color:var(--sheet-muted)}
+.overlay .modal.returns-modal .reserve-action{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:0}
+.overlay .modal.returns-modal .reserve-action button{min-height:38px;width:auto;padding:8px 14px;border-radius:12px;font-size:13px;white-space:nowrap}
+.overlay .modal.returns-modal .reserve-action .reserve-reason{max-width:120px;margin:0;text-align:right;font-size:10px;line-height:1.3}
+.overlay .modal.returns-modal .reserve-action .reserve-reason:empty{display:none}
+.overlay .modal.returns-modal .reserve-row.permanent{opacity:.6;background:none}
+.overlay .modal.returns-modal .return-roster-team h3{margin:0 0 2px;font:700 10.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--sheet-muted)}
+.overlay .modal.returns-modal .return-roster-team h3 span{letter-spacing:0;text-transform:none;font-weight:600}
+.overlay .modal.returns-modal .reserve-energy{display:inline-flex;margin:4px 0 14px;border-radius:999px;padding:6px 12px}
+
+/* Pause menu: one grouped list of actions instead of a grid of grey boxes. */
+.overlay .modal.pause-sheet .pause-links{display:flex;flex-direction:column;gap:0;padding:0 14px;border-radius:16px;background:#071c2545}
+.overlay .modal.pause-sheet .pause-links>.secondary{justify-content:space-between;display:flex;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid #ffffff0c;border-radius:0;background:none;text-align:left;font:500 14px 'DM Sans',sans-serif;color:#e6efdf}
+.overlay .modal.pause-sheet .pause-links>.secondary:last-child{border-bottom:0}
+.overlay .modal.pause-sheet .pause-links>.secondary::after{content:'›';font:400 20px/1 'DM Sans',sans-serif;color:var(--sheet-muted)}
+.overlay .modal.pause-sheet .pause-links>.secondary:hover{background:none;color:#fff}
+.overlay .modal.pause-sheet>[data-open-arena]{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 0 10px;padding:0 14px;border-radius:16px;background:#f4c4431a;color:#ffe18a;font:600 14px 'DM Sans',sans-serif}
+.overlay .modal.returns-modal .reserve-energy{display:inline-block}
+.overlay .modal.returns-modal .return-roster-team h3{text-transform:none;letter-spacing:.2px;font:700 12px/1.4 'DM Sans',sans-serif;color:var(--paper)}
+.overlay .modal.returns-modal .reserve-action button:not(:disabled)+.reserve-reason{display:none}
+.overlay .modal.returns-modal .return-roster-team.rival .reserve-action button{display:none}
+
+/* Home: quick modes as icon medallions, not four boxed tiles. */
+.modal.home .home-tiles .home-tile{gap:5px;padding:2px 0 0;border:0;border-radius:0;background:none;box-shadow:none}
+.modal.home .home-tiles .home-tile svg{box-sizing:border-box;width:48px;height:48px;margin:0 0 2px;padding:12px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3a6670,#1f3d46);box-shadow:inset 0 0 0 2px #ffffff1c,0 4px 10px #0004}
+.modal.home .friend-enabled .home-tile svg{width:46px;height:46px;padding:12px}
+.modal.home .home-tiles .home-tile:hover svg{box-shadow:inset 0 0 0 2px var(--gold),0 4px 10px #0004}
+.modal.home .home-tiles .home-tile b{min-height:0;font-size:11px}
+.modal.home .home-tiles .home-tile small{font-size:10px;color:#8fb0ab}
+/* Learn: the guided match stays the gold call to action; the rest is one quiet list. */
+.modal.home .learn-list{gap:0}
+.modal.home .learn-row{gap:14px;padding:12px 4px;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:none;box-shadow:none;color:var(--paper);text-align:left}
+.modal.home .learn-row:last-child{border-bottom:0}
+.modal.home .learn-row b{color:var(--paper);font-size:14px}
+.modal.home .learn-row small{color:#a9c4bd}
+.modal.home .learn-row i{color:#8fb0ab}
+.modal.home .learn-row .learn-icon{width:42px;height:42px;border:0;border-radius:50%;background:#3dafa52e;color:#9fe3d9}
+.modal.home .learn-row:first-child{margin-bottom:10px;padding:12px 14px 12px 12px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffe07a,#f3bc35);box-shadow:0 4px 0 #956a19;color:var(--ink)}
+.modal.home .learn-row:first-child b,.modal.home .learn-row:first-child i{color:var(--ink)}
+.modal.home .learn-row:first-child small{color:#5b4a1c}
+.modal.home .learn-row:first-child .learn-icon{background:#fff6d6;color:var(--ink)}
+/* Account: the form sits on the night background, no cream card. */
+.modal.home .account-card{padding:4px 0 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--paper)}
+.modal.home .account-card>p,.modal.home .account-card .account-fine{color:#a9c4bd!important}
+.modal.home .account-form label{color:#a9c4bd}
+.modal.home .account-form input{border:0;background:#0a1c24;color:var(--paper);box-shadow:inset 0 0 0 1.5px #ffffff1f}
+.modal.home .account-form input::placeholder{color:#6f8c88}
+.modal.home .account-form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--gold)}
+.modal.home .account-who small{color:#a9c4bd}
+.modal.home .home-tiles .home-tile svg{background:radial-gradient(circle at 50% 30%,#fff7dc,#ecd9a0);color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff80,0 3px 0 #0006}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>span{text-transform:none;letter-spacing:.3px;font-size:11px}
+.modal.match-sheet .kw:hover,.modal.home .kw:hover{background:#ffffff1a;border-radius:4px}
 </style></head><body>
 <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="app">
@@ -9741,7 +9855,8 @@ function render(){renderReturns();document.body.classList.toggle('assault',E.isA
  $$('.score-caption').forEach(el=>el.textContent=A?'GENERAL HEALTH':'CORES BANKED');$('#round-label').textContent='ROUND '+String(Math.ceil(state.globalTurn/2)).padStart(2,'0');$('#map-label').textContent=C.maps.find(m=>m.id===state.mapId).name.toUpperCase();const carrier=state.core.mode==='carried'&&state.units[state.core.carrierId];$('#objective-text').textContent=A?'Goal: defeat the rival general. Its health never heals, and it can only be targeted from within 2 hexes.':state.extraction?name(state.extraction.carrierId)+' is extracting. Keep adjacent enemies away!':carrier&&E.onPad(carrier)&&E.contested(state,carrier)?name(carrier.id)+' is contested. Clear nearby enemies to extract.':carrier?name(carrier.id)+' carries the core · Exposed (+1 damage) · '+(E.coreCanTravel(state)?E.coreTravelLeft(state)+' / 2 travel left':'Travel used'):state.core.mode==='pendingRespawn'?'Core banked. A new core arrives at turn end.':'Goal: take the core, escort it home, keep the pad clear.';$('#south-name').textContent=state.mode==='local'?'SOUTH':A?'YOUR GENERAL':'YOUR CREW';$('#north-name').textContent=state.mode==='local'?'NORTH':A?'RIVAL GENERAL':'RIVAL CREW';renderTutorial();renderOnline();renderInstructionTip();}
 function renderFactionStatus(){const host=$('#faction-status');if(host)host.innerHTML=['S','N'].map(t=>{const p=state.players[t],f=faction(p.faction),spores=E.alive(state,E.other(t)).reduce((n,u)=>n+(u.spores||0),0);return '<button class="faction-meter '+p.faction+'" data-faction-help="'+p.faction+'" title="'+esc(f.description)+'">'+svgIcon(p.faction==='frost'?'chill':p.faction==='robots'?'bolt':p.faction==='aliens'?'spore':'acorn','fm-icon').replace('<svg ','<svg style="color:'+(p.faction==='robots'?'#c48d16':p.faction==='aliens'?'#8861a1':p.faction==='frost'?'#3a8caf':'#a8702b')+'" ')+'<span>'+(t===viewTeam()?'Your ':'Rival ')+f.species+' · ?</span><strong>'+ (p.faction==='frost'?E.alive(state,E.other(t)).filter(u=>u.chill).length+' Chilled · '+E.alive(state,E.other(t)).filter(u=>E.frozen(state,u)).length+' Frozen':p.faction==='aliens'?spores+' Spores seeded':p.resource+' / '+f.cap+' '+f.resource)+'</strong><small class="faction-allowance">'+E.structures(state,t).length+' / '+C.rules.buildingLimits[p.faction]+' buildings</small>'+ (p.faction==='aliens'?'<small class="faction-allowance">Symbiosis: '+Math.max(0,C.rules.symbiosisHealsPerTurn-(p.symbiosisTurn===state.globalTurn?(p.symbiosisUsed||0):0))+' / 2 heals left</small>':p.faction==='squirrels'?'<small class="faction-allowance">Forage: '+Math.max(0,C.rules.forageUnitsPerTurn-(p.forageTurn===state.globalTurn?(p.forageUsed||0):0))+' / 2 gatherers left</small>':'')+'</button>';}).join('');$$('[data-faction-help]').forEach(el=>el.onclick=()=>factionHelp(el.dataset.factionHelp));$('#fields')?.remove();const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='fields';layer.setAttribute('pointer-events','none');layer.innerHTML=(state.zones||[]).map(z=>{const p=xy(z.position),color=z.kind==='spore'?'#8861a1':'#b07932';return '<g transform="translate('+p.x+' '+p.y+')"><polygon points="'+hexPts(0,0,34)+'" fill="'+color+'" fill-opacity=".18" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="5 4"/><text y="6" text-anchor="middle" fill="'+color+'" font-size="20">'+(z.kind==='spore'?'✿':'✦')+'</text><text y="26" text-anchor="middle" fill="'+color+'" font-size="8" font-weight="700">'+(z.team===viewTeam()?'YOUR':'RIVAL')+' FIELD</text></g>';}).join('');$('#tiles').after(layer);}
 const FACTION_KW={robots:['charge','circuit','building','link','pulse','momentum'],aliens:['spores','consume','evolve','symbiosis','root','building'],squirrels:['acorns','forage','surround','building']};
-function factionHelp(id){const f=faction(id),fams=C.families.filter(m=>C.characters.some(c=>c.faction===id&&c.family===m.id));modal(closeButton()+'<div class="eyebrow">'+f.species.toUpperCase()+' · '+f.mechanic.toUpperCase()+'</div><div class="inspect-row">'+robot(C.generals.find(g=>g.faction===id).id,'S',90)+'<div><h2>'+f.name+'</h2><p class="corner-tip" style="margin-top:6px">'+f.tagline+'</p></div></div><div class="signature-box"><strong>How this faction plays</strong><p>'+linkify(f.description)+'</p></div>'+fams.map(m=>'<div class="signature-box"><strong>'+m.name+' family</strong><p>'+linkify(m.description)+'</p></div>').join('')+'<div class="glossary">'+(FACTION_KW[id]||['chill','frozen','thaw','warm','shatter']).map(k=>'<div><b>'+GLOSSARY[k][0]+'</b>'+GLOSSARY[k][1]+'</div>').join('')+'</div><p class="corner-tip">Spores, shields, fields and resources are public to both players.</p>');wireClose();}
+function factionHelp(id){const f=faction(id),g=C.generals.find(x=>x.faction===id),fams=C.families.filter(m=>C.characters.some(c=>c.faction===id&&c.family===m.id));
+ modal(closeButton()+`<div class="crew-hero ${id}"><div class="inspect-row crew-info-hero"><span class="crew-hero-portrait">${robot(g.id,'S',112)}<span class="crew-hero-gem crown" aria-hidden="true">${inkIcon('crown',16)}</span></span><div class="crew-hero-text"><div class="crew-hero-kicker" data-user-text>${f.species.toUpperCase()} · ${f.mechanic.toUpperCase()}</div><h2>${f.name}</h2><p class="crew-info-role">${f.tagline}</p></div></div></div><section class="crew-info-section"><h3>How this faction plays</h3><div class="signature-box faction-plays"><p>${linkify(f.description)}</p></div></section><section class="crew-info-section"><h3>Families</h3><div class="crew-info-abilities">${fams.map(m=>`<article class="signature-box crew-ability"><span class="crew-ability-icon" aria-hidden="true">${inkIcon('power',18)}</span><div><div class="crew-ability-head"><strong>${m.name}</strong><span class="crew-info-kind">family</span></div><p>${linkify(m.description)}</p></div></article>`).join('')}</div></section><section class="crew-info-section"><h3>Key terms</h3><div class="glossary">${(FACTION_KW[id]||['chill','frozen','thaw','warm','shatter']).map(k=>'<div><b>'+GLOSSARY[k][0]+'</b>'+GLOSSARY[k][1]+'</div>').join('')}</div></section><p class="corner-tip">Spores, shields, fields and resources are public to both players.</p>`,'match-sheet faction-sheet page-sheet');wireClose();}
 function eventText(e){if(e.type==='deploy')return name(e.unitId)+(e.redeployment?' was redeployed':' was deployed')+' for '+e.cost+' energy.';if(e.type==='freeze')return name(e.unitId)+' is Frozen until thawed or the end of its next own turn.';if(e.type==='chill')return name(e.unitId)+' has '+e.amount+' / 3 Chill.';if(e.type==='chillDecay')return name(e.unitId)+' has '+e.amount+' Chill after turn-end decay.';if(e.type==='thaw')return name(e.unitId)+' Thaws and gains Warm.';if(e.type==='shatter')return name(e.unitId)+' had its ice Shattered.';if(e.type==='build')return name(e.actorId)+' started building '+e.name+'.';if(e.type==='buildingReady')return name(e.unitId)+' finished construction.';if(e.type==='buildingDestroyed')return e.name+' was destroyed. Its card returns to discard.';if(e.type==='evolve')return name(e.unitId)+' evolved into '+e.name+'.';if(e.type==='surround')return name(e.unitId)+' took Surround bonus damage.';if(e.type==='fire')return name(e.unitId)+' fired at '+name(e.targetId)+'.';if(e.type==='travel')return name(e.unitId)+' used '+name(e.entryId)+'.';if(e.type==='repairBuilding')return name(e.unitId)+' repaired '+e.amount+' health.';if(e.type==='ready')return name(e.unitId)+' readied basic '+(e.action==='step'?'Move':'Jab')+'.';if(e.type==='general')return name(e.actorId)+' used '+CH[state.units[e.actorId].characterId].ability.name+'.';if(e.type==='resource')return teamName(e.team)+' '+(e.amount>0?'gained ':'spent ')+Math.abs(e.amount)+' '+faction(state.players[e.team].faction).resource+'.';if(e.type==='spore')return name(e.unitId)+' gained '+e.amount+' Spores.';if(e.type==='consume')return name(e.unitId)+' had '+e.amount+' Spores consumed.';if(e.type==='root')return name(e.unitId)+' is Rooted through its next turn.';if(e.type==='power')return name(e.unitId)+' gains Power +'+e.amount+'.';if(e.type==='fieldTriggered')return name(e.unitId)+' triggered a '+e.kind+' field.';if(e.type==='basic')return (e.team==='S'?'South':'North')+' · '+name(e.actorId)+' used basic '+({step:'Move',jab:'Jab',handoff:'Pass'}[e.mode])+'.';if(e.type==='play')return `${e.team==='S'?'South':'North'} · ${name(e.actorId)} used ${e.mode==='printed'?CA[e.cardId].name:e.mode}.`;if(e.type==='damage')return `${name(e.unitId)} took ${e.amount} damage${e.absorbed?` (${e.absorbed} shielded)`:''}.`;if(e.type==='ko')return state.deploymentMode==='paid'?`${name(e.unitId)} ${e.permanent?'is permanently knocked out.':'was knocked out and can be redeployed once.'}`:`${name(e.unitId)} is returning.`;if(e.type==='bank')return `${teamName(e.team)} banked a core!`;if(e.type==='armed')return `${name(e.unitId)} began extraction.`;if(e.type==='pickup')return `${name(e.unitId)} took the core.`;if(e.type==='respawn')return `${name(e.unitId)} returned.`;if(e.type==='echo')return `Signal echoed to ${name(e.unitId)}.`;if(e.type==='disarmed')return 'Extraction interrupted.';if(e.type==='turn')return `—— ${teamName(e.team)} · turn ${Math.ceil(state.globalTurn/2)} ——`;return null;}
 function effects(events,delay=0){setTimeout(()=>{for(const e of events.filter(e=>['damage','heal','shield'].includes(e.type))){const p=e.position||E.entity(state,e.unitId)?.position;if(!p)continue;const v=xy(p),text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('x',v.x);text.setAttribute('y',v.y-34);text.setAttribute('class',`float-text ${e.type}`);text.setAttribute('text-anchor','middle');text.textContent=e.type==='damage'?`−${e.amount}`:`+${e.amount}${e.type==='shield'?' ◆':''}`;text.style.transformOrigin=`${v.x}px ${v.y-40}px`;$('#effects').append(text);setTimeout(()=>text.remove(),1100);}},delay);if(events.some(e=>e.type==='bank')){sound('bank');banner('CORE BANKED');}}
 function commit(command,fromBot=false){if(onlineEnabled){if(!fromBot&&humanTurn())sendOnline(command);return;}if(tutorial){if(!fromBot)commitTutorial(command);return;}if(!fromBot&&!humanTurn())return;try{const previous=state.activeTeam,prevState=state,cardRect=command.type==='play'?document.querySelector('[data-card="'+command.cardId+'"]')?.getBoundingClientRect():null,next=E.apply(state,command);E.invariants(next);lastUndo=['play','basic','structure','travel','deploy'].includes(command.type)&&!next.events.some(e=>e.type==='draw')&&!fromBot?{state:structuredClone(state),log:[...log]}:null;state=next;if(!scene)restored=true;if(!fromBot&&!scene){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});clearSelection();render();let hitAt=0;try{hitAt=animateCommand(command,prevState,state,cardRect)||0;if(command.type==='deploy')deployFx(command);}catch(err){console.warn(err);}effects(state.events,hitAt);save();if(state.phase==='ended'){setTimeout(()=>{if(state.phase==='ended')result();},700);return;}if(scene){if(lessonComplete(state,scene)){setTimeout(()=>{if(scene&&lessonComplete(state,scene))lessonWon();},600);return;}if(state.activeTeam==='N'){setTimeout(()=>commit({type:'end'},true),700);}return;}if(previous!==state.activeTeam){banner(state.mode==='local'?(state.activeTeam==='S'?'SOUTH TURN':'NORTH TURN'):state.activeTeam==='S'?'YOUR TURN':'RIVAL TURN');if(Math.random()<.4)setTimeout(()=>say(state.activeTeam,'turn'),1300);if(state.mode==='local')handover();}scheduleBot();}catch(err){toast(err.message);busy=false;render();}}
@@ -9818,7 +9933,7 @@ const homeViews={
   ${account.signedIn?'':`<button class="sync-nudge" id="nudge-signin">${inkIcon('ready',18)}<span>Sign in to keep your decks on every device</span></button>`}
   <h3 class="home-sub" data-user-text>Starter decks</h3><div class="deck-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)).map(d=>deckCard(d,act,false)).join('')}</div>`;},
  factions(){return `<div class="home-head"><h2 data-user-text>Factions</h2></div><p class="home-note">All ${C.characters.length} crew and ${C.generals.length} generals are unlocked. Stats never level up — tap a faction to meet its crew.</p>${C.factions.map(f=>{const g=C.generals.find(x=>x.faction===f.id),open=openFaction===f.id;
-  return `<section class="faction-panel ${f.id} ${open?'open':''}"><button class="faction-head" data-open-faction="${f.id}" aria-expanded="${open}"><span class="faction-portrait">${robot(g.id,'S',72)}</span><span class="faction-text"><small>${f.species.toUpperCase()} · ${f.mechanic.toUpperCase()}</small><b>${f.name}</b><em>${f.tagline}</em></span><i>${open?'−':'+'}</i></button>${open?`<div class="faction-body"><p>${f.description}</p><div class="crew-grid">${C.characters.filter(c=>c.faction===f.id).map(c=>`<button class="crew-tile" data-unit-info="${c.id}">${robot(c.id,'S',52)}<b>${c.name}</b><span class="crew-deploy-price">Deploy ${c.deploymentCost} energy</span><small>${c.maxHealth} HP · ${c.signatureCardIds.length} spell${c.signatureCardIds.length===1?'':'s'}</small></button>`).join('')}</div></div>`:''}</section>`;}).join('')}`;},
+  return `<section class="faction-panel ${f.id} ${open?'open':''}"><button class="faction-head" data-open-faction="${f.id}" aria-expanded="${open}"><span class="faction-portrait">${robot(g.id,'S',72)}</span><span class="faction-text"><small>${f.species.toUpperCase()} · ${f.mechanic.toUpperCase()}</small><b>${f.name}</b><em>${f.tagline}</em></span><i>${open?'−':'+'}</i></button>${open?`<div class="faction-body"><p>${f.description}</p><div class="crew-grid">${C.characters.filter(c=>c.faction===f.id).map(c=>`<button class="crew-tile" data-unit-info="${c.id}" aria-label="${c.name}: deploy ${c.deploymentCost} energy"><span class="ct-gem" aria-hidden="true">${c.deploymentCost}</span>${robot(c.id,'S',52)}<b>${c.name}</b>${miniStats(c)}</button>`).join('')}</div></div>`:''}</section>`;}).join('')}`;},
  learn(){const row=(id,ic,title,text)=>`<button class="learn-row" data-learn="${id}"><span class="learn-icon">${inkIcon(ic,26)}</span><span><b>${title}</b><small>${text}</small></span><i>›</i></button>`;
   return `<div class="home-head"><h2 data-user-text>Learn</h2></div><div class="learn-list">${row('tutorial','ready','Guided first match','A real match, one tap at a time. About ten minutes.')}${row('rules','info','How to play','Turns, energy, Move, Jab, cards and winning.')}${row('factions','crown','Faction guide','What each faction does best.')}${row('keywords','card','Keyword glossary','Every bold game term, explained.')}${row('puzzles','jab','Practice puzzles','Six short setups that teach clever moves.')}</div>${installHint()}`;},
  account(){
@@ -9966,7 +10081,7 @@ function crewBuilder(draft=structuredClone(custom&&custom.characters.length===(s
   </section>
   <section class="wb-collection">
    <div class="wb-sub" data-user-text><h3>${f.species} crew</h3><small>Pick ${size} units · tap to add · ⓘ details</small></div>
-   <div class="wb-crew-grid">${C.characters.filter(c=>c.faction===fid).map(c=>{const n=draft.characters.indexOf(c.id),sp=c.signatureCardIds.length;return `<article class="wb-unit ${n>=0?'active':''}"><button class="unit-select" data-robot="${c.id}" aria-pressed="${n>=0}">${n>=0?`<span class="pick-number">${n+1}</span>`:''}<span class="wb-cost dc"><span class="sr-only">Deploy for </span>${c.deploymentCost}<span class="sr-only"> energy</span></span>${robot(c.id,'S',56)}<b class="wb-unit-name">${c.name}</b><span class="unit-stats"><span class="wb-hp">${c.maxHealth} HP</span> · <span>Move ${c.moveSpeed}</span> · <span>Jab ${c.basicAttack}</span> · <span>Range ${c.jabRange}</span></span><span class="personal-count ${sp?'':'none'}" data-user-text>${sp?sp+' personal spell'+(sp>1?'s':''):'no personal spells'}</span></button><button class="wb-info" data-peek="${c.id}" aria-label="${c.name}: abilities and spells">i</button></article>`;}).join('')}</div>
+   <div class="wb-crew-grid">${C.characters.filter(c=>c.faction===fid).map(c=>{const n=draft.characters.indexOf(c.id),sp=c.signatureCardIds.length;return `<article class="wb-unit ${n>=0?'active':''}"><button class="unit-select" data-robot="${c.id}" aria-pressed="${n>=0}">${n>=0?`<span class="pick-number">${n+1}</span>`:''}<span class="wb-cost dc"><span class="sr-only">Deploy for </span>${c.deploymentCost}<span class="sr-only"> energy</span></span>${robot(c.id,'S',56)}<b class="wb-unit-name">${c.name}</b>${miniStats(c)}<span class="personal-count ${sp?'':'none'}" data-user-text>${sp?inkIcon('card',11)+sp+' personal':'no personal cards'}</span></button><button class="wb-info" data-peek="${c.id}" aria-label="${c.name}: abilities and spells">i</button></article>`;}).join('')}</div>
    <div class="wb-sub" data-user-text><h3>Shared cards <b>${draft.commonCards.length}/${slots}</b></h3><small>Tap a card to read it</small></div>
    <div class="seg wb-tabs" role="tablist"><button data-tab="faction" role="tab" aria-checked="${tab==='faction'}" aria-selected="${tab==='faction'}">${f.species} · ${C.cards.filter(c=>c.kind==='common'&&c.faction===fid).length}</button><button data-tab="neutral" role="tab" aria-checked="${tab==='neutral'}" aria-selected="${tab==='neutral'}">Neutral · ${C.cards.filter(c=>c.kind==='common'&&!c.faction).length}</button></div>
    <div class="spell-library wb-lib">${library.map(c=>{const n=count(c.id),k=cardKind(c);return `<article class="wb-card ${k} ${c.faction||'neutral'} ${n?'in-deck':''}"><button class="wb-face" data-card-info="${c.id}" aria-label="${esc(c.name)}: read card"><span class="wb-cost">${c.energy}</span><span class="wb-type">${k==='building'?'BUILDING':'SPELL'}</span><span class="wb-art ${k}">${workshopArt(c,44)}</span><b class="wb-name">${c.name}</b><span class="card-chips">${chipHTML(cardChips(c))}</span></button><div class="wb-count"><button data-minus="${c.id}" aria-label="Remove ${esc(c.name)}" ${!n?'disabled':''}>−</button><span class="pips" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button data-plus="${c.id}" aria-label="Add ${esc(c.name)}" ${n>=2||remaining<=0?'disabled':''}>+</button></div></article>`;}).join('')}</div>
@@ -10005,6 +10120,8 @@ function unitAbilities(c,u=null){return (c.passive?'<div class="signature-box"><
 
 
 // Shared, scannable unit reference for the faction library and match inspection.
+// Compact icon stats for crew tiles (health, move, jab, range) instead of a sentence of numbers.
+function miniStats(c){return `<span class="mini-stats" aria-label="${c.maxHealth} health, move ${c.moveSpeed}, jab ${c.basicAttack}, range ${c.jabRange}"><span class="ms hp">${inkIcon('heart',12)}${c.maxHealth}</span><span class="ms mv">${inkIcon('move',12)}${c.moveSpeed}</span><span class="ms jb">${inkIcon('jab',12)}${c.basicAttack}</span><span class="ms rg">${inkIcon('range',12)}${c.jabRange}</span></span>`;}
 function crewInfoHeader(c,u=null){const enemy=u&&u.team!==viewTeam(),fid=unitFaction(c.id).id,paid=state.deploymentMode==='paid',reserve=u&&!u.position&&!c.isGeneral,health=u&&!reserve?u.health+' / '+c.maxHealth:c.maxHealth,move=u&&u.position?E.moveRange(state,u):u?E.speed(u):c.moveSpeed,jab=u?E.jabPower(u):c.basicAttack,range=u?E.jabRange(u):c.jabRange,stats=[['health','heart','Health',health],['move','move','Move',move],['jab','jab','Jab',jab],['range','range','Range',range],...(u&&!reserve?[['shield','shield','Shield',u.shield+' / '+(u.isGeneral?2:3)]]:[])];
  // Where this unit stands right now (only inside a match).
  const status=!u||c.isGeneral?'':paid?(u.position?(livesLeft(u)>1?['live','In play · 1 return left']:['last','In play · final life']):u.deployments>=2?['out','Permanently out']:u.deployments?['ko','Knocked out · 1 paid return left']:['reserve','In reserve · 2 lives']):(u.position?['live','In play']:['ko',returnLabel(u)]);
