@@ -1,5 +1,11 @@
 # Testing
 
+## Deploy cards and crew info (October 29, 2026)
+
+- New `node tests/deploy-tray-browser.cjs` at 390×844, 320×568 and 1365×950: every reserve is a deploy card with the right price and two lives, affordable cards glow, the tray stays clear of the board and fits the width, unaffordable taps explain why, a tap lights exactly the free home hexes, choosing the last (non-default) hex deploys there with the right energy, a second tap cancels, and a reserve's crew info shows "In reserve · 2 lives" with full health.
+- `deployment`, `crew-info`, `returns`, `workshop`, `ui-layout`, `hold-inspect`, `keywords`, `rimebound`, `home`, `spotlight`, `tutorial`, `pacing`, `board-input`, `friend-view`, `bot`, `pwa`, `offline` browser suites pass; `npm test` 252 pass.
+- Failing on the v0.13 commit before this change, not caused by it: `assault-browser` and `infrastructure-browser` (expect old crew-info text such as "3 HEALTH · MOVE 1" / "Far Seer · EVOLVED"), `online-browser` (waits for `#online-invite`), `arena-browser` (fixture sets `jabUsedTurn` on a unit that now starts in reserve).
+
 ## Paid crew deployment and inspection (October 29, 2026, v0.13.0)
 
 - `npm test`: all 252 cases pass. New deployment coverage verifies all 57 prices, affordable openings for all 29 starters, general-only Assault starts, empty Heist reserves, authoritative energy charges, home-space fallback and total blockage, invalid-action immutability, exact next-turn eligibility, no free returns, one paid return, permanent second KO, status clearing, replay/save fidelity, all five bot openings, and exhausted-crew endgames. Friend-room tests cover deployment authorization, server prices, private previews and duplicate-request safety.
