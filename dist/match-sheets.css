@@ -182,3 +182,109 @@
 }
 .reduced-motion .match-sheet{animation:none}
 @media(prefers-reduced-motion:reduce){.match-sheet{animation:none}.match-sheet .toggle-line input::after{transition:none}}
+
+/* Crew info, v2 (owner request: "still looks crappy"). One dark sheet with a faction-lit trading-card hero:
+   portrait + gold deploy gem, name, sentence-case role; chips; a compact stat bar; ability and personal cards as
+   dark rows (no cream boxes) with mini cards for each personal spell. Same hooks as before for tests and keywords. */
+.overlay .modal.crew-inspection.match-sheet{--fc:#3dafa5;padding:22px 20px 20px;max-width:560px}
+.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.aliens){--fc:#a67cc2}
+.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.squirrels){--fc:#d0904a}
+.overlay .modal.crew-inspection.match-sheet:has(.crew-hero.frost){--fc:#6aa7d6}
+.overlay .modal.crew-inspection.match-sheet .close-modal{top:14px;right:14px;width:36px;height:36px;background:#0000002e}
+.overlay .modal.crew-inspection .crew-hero{margin:-22px -20px 0;padding:22px 20px 14px;border-radius:26px 26px 0 0;background:radial-gradient(110% 120% at 16% 38%,color-mix(in srgb,var(--fc) 42%,transparent),transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
+.overlay .modal.crew-inspection .crew-hero.enemy{background:radial-gradient(110% 120% at 16% 38%,#e0705a55,transparent 62%),linear-gradient(180deg,#ffffff0a,#ffffff00)}
+.overlay .modal.crew-inspection .crew-hero .crew-info-hero{display:flex;align-items:center;gap:16px;margin:0;padding-right:40px}
+.overlay .modal.crew-inspection .crew-hero-portrait{position:relative;flex:none;display:grid;place-items:center;width:100px;height:100px;border-radius:26px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) 60%,#ffffff 12%),color-mix(in srgb,var(--fc) 22%,#0d2530) 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc) 75%,#ffffff 10%),inset 0 -10px 18px #00000030,0 10px 24px #0006}
+.overlay .modal.crew-inspection .crew-hero-portrait svg{width:94px;height:94px;filter:drop-shadow(0 4px 3px #0004)}
+.overlay .modal.crew-inspection .crew-hero-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 19px/1 var(--display);box-shadow:0 2px 0 var(--ink-deep)}
+.overlay .modal.crew-inspection .crew-hero-gem.crown svg{width:18px;height:18px}
+.overlay .modal.crew-inspection .crew-hero-text{min-width:0}
+.overlay .modal.crew-inspection .crew-hero-kicker{font:700 9.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;color:color-mix(in srgb,var(--fc) 45%,#ffe9a8);margin:0 0 4px}
+.overlay .modal.crew-inspection .crew-hero h2{margin:0;font:400 30px/1.02 var(--display);letter-spacing:.03em;color:var(--paper);text-shadow:0 2px 0 #0003;overflow-wrap:anywhere}
+.overlay .modal.crew-inspection .crew-hero .crew-info-role{margin:6px 0 0;font:500 13px/1.4 'DM Sans',sans-serif;color:#d3e4e0;text-transform:none}
+.overlay .modal.crew-inspection .crew-hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.overlay .modal.crew-inspection .crew-hero .crew-deploy-price,.overlay .modal.crew-inspection .crew-general-chip,.overlay .modal.crew-inspection .crew-status{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px 3px 4px;border:0;border-radius:999px;font:700 11px/1.2 'DM Sans',sans-serif;box-shadow:none}
+.overlay .modal.crew-inspection .crew-hero .crew-deploy-price{background:#f4c4432b;color:#ffe18a}
+.overlay .modal.crew-inspection .crew-deploy-price>i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#f4c443;color:var(--ink)}
+.overlay .modal.crew-inspection .crew-deploy-price>i svg{width:12px;height:12px}
+.overlay .modal.crew-inspection .crew-general-chip{background:#f4c4432b;color:#ffe18a;padding-left:9px}
+.overlay .modal.crew-inspection .crew-status{background:#ffffff14;color:var(--paper);padding-left:9px}
+.overlay .modal.crew-inspection .crew-status.out,.overlay .modal.crew-inspection .crew-status.last{background:#e0705a2e;color:#ffc2b3}
+/* Stat bar: one strip, numbers first */
+.overlay .modal.crew-inspection .crew-info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 0;padding:0;border-radius:16px;background:#071a2266;box-shadow:inset 0 0 0 1px #ffffff0d;overflow:hidden}
+.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+.overlay .modal.crew-inspection .crew-info-stat{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px;row-gap:3px;padding:10px 2px 9px;border:0;border-right:1px solid #ffffff0d;border-radius:0;background:none;box-shadow:none;color:var(--paper);cursor:help}
+.overlay .modal.crew-inspection .crew-info-stat:last-child{border-right:0}
+.overlay .modal.crew-inspection .crew-info-stat>svg{width:18px;height:18px}
+.overlay .modal.crew-inspection .crew-info-stat>b{font:400 21px/1 var(--display);white-space:nowrap}
+.overlay .modal.crew-inspection .crew-info-stat>span{grid-column:1/-1;margin:0;text-align:center;font:600 9.5px/1.2 'DM Sans',sans-serif;letter-spacing:.4px;color:var(--sheet-muted)}
+.overlay .modal.crew-inspection .crew-info-state{margin-top:10px}
+/* Sections */
+.overlay .modal.crew-inspection .crew-info-section{margin-top:20px}
+.overlay .modal.crew-inspection .crew-info-section h3{display:block;margin:0 0 8px;font:700 10.5px/1.4 'DM Sans',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--sheet-muted)}
+.overlay .modal.crew-inspection .crew-info-section h3 small{font:600 11px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:#8fb0ab}
+.overlay .modal.crew-inspection .crew-info-abilities,.overlay .modal.crew-inspection .crew-info-spells{display:grid;grid-template-columns:1fr;gap:8px}
+.overlay .modal.crew-inspection .signature-box{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 14px;border:0;border-radius:16px;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff0c;color:var(--paper);min-width:0}
+.overlay .modal.crew-inspection .signature-box>div{min-width:0;flex:1}
+.overlay .modal.crew-inspection .signature-box strong{display:inline;font:700 15px/1.3 'DM Sans',sans-serif;color:var(--paper)}
+.overlay .modal.crew-inspection .signature-box p{margin:5px 0 0;font:400 13px/1.55 'DM Sans',sans-serif;color:#c9dbd7}
+.overlay .modal.crew-inspection .signature-box .kw{color:#fff3cf}
+.overlay .modal.crew-inspection .crew-ability-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--fc) 30%,transparent);color:color-mix(in srgb,var(--fc) 40%,#fff)}
+.overlay .modal.crew-inspection .evolution-box .crew-ability-icon{background:#a67cc240;color:#e3cdf2}
+.overlay .modal.crew-inspection .command-box .crew-ability-icon{background:#f4c44333;color:#ffe18a}
+.overlay .modal.crew-inspection .crew-ability-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.overlay .modal.crew-inspection .crew-info-kind{display:inline;margin:0;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--fc) 50%,#cfe3df)}
+.overlay .modal.crew-inspection .crew-info-note{margin:0;color:var(--sheet-muted);font-size:12.5px;line-height:1.55}
+/* Personal cards: a mini game card beside the full rules text */
+.overlay .modal.crew-inspection .signature-box.crew-spell{background:linear-gradient(135deg,#f4c44314,#ffffff08 60%)!important;box-shadow:inset 0 0 0 1px #f4c44326}
+.overlay .modal.crew-inspection .crew-spell-card{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:70px;margin:2px 0 0 4px;border:2px solid var(--ink-deep);border-radius:11px;background:linear-gradient(180deg,#fff7df,#f3df9f);box-shadow:0 3px 0 var(--ink-deep)}
+.overlay .modal.crew-inspection .crew-spell.building .crew-spell-card{background:linear-gradient(180deg,#f4fbf8,#cdeee6)}
+.overlay .modal.crew-inspection .crew-spell-card .wb-art{display:grid;place-items:center;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:var(--ink)}
+.overlay .modal.crew-inspection .crew-spell-card .wb-art svg{width:30px;height:30px}
+.overlay .modal.crew-inspection .crew-spell.building .crew-spell-card .wb-art svg{width:40px;height:40px}
+.overlay .modal.crew-inspection .crew-spell-gem{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink-deep);background:radial-gradient(circle at 40% 35%,#ffe88f,#f0b42c);color:var(--ink);font:400 13px/1 var(--display);box-shadow:0 1px 0 var(--ink-deep)}
+.overlay .modal.crew-inspection .crew-spell-type{position:absolute;bottom:4px;font:800 7.5px/1 'DM Sans',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#7b6a3e}
+.overlay .modal.crew-inspection .crew-spell.building .crew-spell-type{color:#2b6f6a}
+.overlay .modal.crew-inspection .crew-spell-body{min-width:0;flex:1}
+.overlay .modal.crew-inspection .crew-spell-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.overlay .modal.crew-inspection .crew-spell-cost{flex:none;display:inline-flex;align-items:baseline;gap:3px;min-width:0;padding:0;border:0;background:none;color:#ffe18a;font:400 15px/1 var(--display)}
+.overlay .modal.crew-inspection .crew-spell-cost small{font:700 9px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#d8bf79}
+.overlay .modal.crew-inspection .crew-spell-kind{display:block;margin-top:3px;font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;color:#d8bf79}
+/* General rules and faction trait */
+.overlay .modal.crew-inspection .crew-general-rules{padding:13px 14px 4px;border-radius:16px;background:#ffffff0b}
+.overlay .modal.crew-inspection .crew-general-rules ul{margin:0;padding-left:18px;color:#c9dbd7;font-size:13px;line-height:1.6}
+.overlay .modal.crew-inspection .crew-info-family{margin-top:16px;padding:0;border:0;border-radius:14px;background:#ffffff08}
+.overlay .modal.crew-inspection .crew-info-family summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;list-style:none;cursor:pointer;font:600 12px/1.3 'DM Sans',sans-serif;color:var(--sheet-muted)}
+.overlay .modal.crew-inspection .crew-info-family summary::-webkit-details-marker{display:none}
+.overlay .modal.crew-inspection .crew-info-family summary>span{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:1.2px;color:var(--gold)}
+.overlay .modal.crew-inspection .crew-info-family summary::after{content:'+';margin-left:auto;font:400 18px/1 var(--display);color:var(--sheet-muted)}
+.overlay .modal.crew-inspection .crew-info-family[open] summary::after{content:'−'}
+.overlay .modal.crew-inspection .crew-info-family p{margin:0;padding:0 14px 14px;font-size:13px;line-height:1.55;color:#c9dbd7}
+.overlay .modal.crew-inspection .modal-actions{margin-top:18px}
+@media(max-width:700px){
+ .overlay:has(.crew-inspection){padding:0}
+ .overlay .modal.crew-inspection.match-sheet{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+ .overlay .modal.crew-inspection .crew-hero{margin:-18px -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 12px}
+ .overlay .modal.crew-inspection .crew-hero-portrait{width:88px;height:88px;border-radius:22px}
+ .overlay .modal.crew-inspection .crew-hero-portrait svg{width:82px;height:82px}
+ .overlay .modal.crew-inspection .crew-hero h2{font-size:26px}
+ .overlay .modal.crew-inspection .crew-info-stat>b{font-size:19px}
+}
+@media(max-width:360px){
+ .overlay .modal.crew-inspection .crew-hero .crew-info-hero{gap:12px}
+ .overlay .modal.crew-inspection .crew-hero-portrait{width:74px;height:74px}
+ .overlay .modal.crew-inspection .crew-hero-portrait svg{width:70px;height:70px}
+ .overlay .modal.crew-inspection .crew-hero h2{font-size:23px}
+ .overlay .modal.crew-inspection .crew-info-stat{grid-template-columns:1fr;justify-items:center}
+ .overlay .modal.crew-inspection .crew-info-stat>svg{width:16px;height:16px}
+ .overlay .modal.crew-inspection .crew-info-stat>b{font-size:17px}
+ .overlay .modal.crew-inspection .signature-box{padding:12px;gap:10px}
+}
+.overlay .modal.crew-inspection .crew-info-section h3{background:none;padding:0;border:0;border-radius:0;box-shadow:none;width:auto}
+.overlay .modal.crew-inspection .crew-spell-cost{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.overlay .modal.crew-inspection .crew-spell-type{color:#6b5a2e}
+.overlay .modal.crew-inspection .crew-spell-card .wb-art{margin-top:-8px}
+.overlay .modal.crew-inspection .crew-info-section h3>span{display:inline;min-width:0;height:auto;padding:0;border-radius:0;background:none;color:inherit;font:inherit}
+.overlay .modal.crew-inspection .crew-spell-type{font-size:8px;color:#5e4d22}
+.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat{grid-template-columns:1fr;justify-items:center}
+.overlay .modal.crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)) .crew-info-stat>b{font-size:18px}
