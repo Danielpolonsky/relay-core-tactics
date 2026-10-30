@@ -102,22 +102,26 @@ export function createKeywords(content,base=BASE_GLOSSARY){
  const unique=[...new Map(aliases.filter(a=>glossary[a.key]).map(a=>[a.word.toLowerCase(),a])).values()].sort((a,b)=>b.word.length-a.word.length);
  const pattern=new RegExp('\\b(?:'+unique.map(a=>escapeRE(a.word)).join('|')+')\\b','gi'),lookup=new Map(unique.map(a=>[a.word.toLowerCase(),a.key]));
  function parts(text,exclude=null){const input=String(text),out=[];let end=0;for(const match of input.matchAll(pattern)){const key=lookup.get(match[0].toLowerCase());const prefix=input.slice(0,match.index);if(key===exclude||key==='link'&&(/\b(?:invite|room)\s+$/i.test(prefix)||match[0]==='link'&&!/[·•]\s*$/.test(prefix)))continue;if(match.index>end)out.push({text:input.slice(end,match.index)});out.push({text:match[0],key});end=match.index+match[0].length;}if(end<input.length)out.push({text:input.slice(end)});return out;}
- const html=(text,exclude=null)=>parts(text,exclude).map(p=>p.key?'<span class="kw" data-kw="'+p.key+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Explain '+escapeHTML(p.text)+'">'+escapeHTML(p.text)+'</span>':escapeHTML(p.text)).join('');
+ const html=(text,exclude=null)=>{const seen=new Set();return parts(text,exclude).map(p=>p.key&&!seen.has(p.key)&&seen.add(p.key)?'<span class="kw" data-kw="'+p.key+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Explain '+escapeHTML(p.text)+'">'+escapeHTML(p.text)+'</span>':escapeHTML(p.text)).join('');};
  return {glossary,parts,html};
 }
 
 export function installKeywordHelp(keywords,{root=document.body,popover=document.querySelector('#kw-pop')}={}){
- const scope='.modal,#tutorial-guide,#selected-details,#instruction,#objective-text,#basic-status,#coach,.hand-sub,.card-summary,.card-family,.card-bottom,.family-text,.plate-role,.faction-meter strong,.faction-allowance,.preview-change,.return-status,.basic-label';
- const buttonText='p,.card-summary,.card-family,.card-bottom,.family-text,.unit-stats,.personal-count,.stat,.faction-meter strong,.faction-allowance';
+ // Compact labels (stat lines, card family/footers, counts) stay plain; keywords show as bold, once per block.
+ const scope='.modal,#tutorial-guide,#selected-details,#instruction,#objective-text,#basic-status,#coach,.hand-sub,.card-summary,.family-text,.plate-role,.faction-meter strong,.faction-allowance,.preview-change,.return-status';
+ const buttonText='p,.card-summary,.family-text,.faction-meter strong,.faction-allowance';
+ const plain='.unit-stats,.personal-count,.stat,.card-family,.card-bottom,.basic-label,.chip,.tag,.crew-info-kind,.crew-spell-kind,.wb-legend,.wb-head,.setup-label,.slot-name small';
+ const blockOf=el=>el.closest('p,li,dd,h2,h3,h4,.card-summary,.signature-box,.how-step,#instruction,#objective-text,#basic-status,#coach,.preview-change,.faction-meter,.faction-allowance,.plate-role,.hand-sub,.family-text,.glossary>div,.kw-pop-body')||el;
  let pending=false,returnAnchor=null,currentKey=null,keywordPointer=null,openedAt=0;
  function enhance(){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(node){
-   if(node.nodeType===1)return node.matches('svg,script,style,select,option,input,textarea,[data-kw],#kw-pop,.room-players,[data-user-text]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
+   if(node.nodeType===1)return node.matches('svg,script,style,select,option,input,textarea,[data-kw],#kw-pop,.room-players,[data-user-text],'+plain)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
    const parent=node.parentElement;if(!node.textContent.trim()||!parent?.closest(scope))return NodeFilter.FILTER_REJECT;
    if(parent.closest('button,a,summary')&&!parent.closest(buttonText))return NodeFilter.FILTER_REJECT;
    return NodeFilter.FILTER_ACCEPT;
   }}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){const pieces=keywords.parts(node.textContent);if(!pieces.some(p=>p.key))continue;const flow=document.createElement('span');flow.className='kw-flow';for(const piece of pieces){if(!piece.key)flow.append(document.createTextNode(piece.text));else{const span=document.createElement('span');span.className='kw';span.dataset.kw=piece.key;span.setAttribute('role','button');span.tabIndex=0;span.setAttribute('aria-haspopup','dialog');span.setAttribute('aria-label','Explain '+piece.text);span.textContent=piece.text;flow.append(span);}}node.replaceWith(flow);}
+  const seenIn=new Map();const seenFor=block=>{if(!seenIn.has(block))seenIn.set(block,new Set([...block.querySelectorAll('[data-kw]')].map(e=>e.dataset.kw)));return seenIn.get(block);};
+  for(const node of nodes){const seen=seenFor(blockOf(node.parentElement)),pieces=keywords.parts(node.textContent).map(p=>p.key&&seen.has(p.key)?{text:p.text}:(p.key&&seen.add(p.key),p));if(!pieces.some(p=>p.key))continue;const flow=document.createElement('span');flow.className='kw-flow';for(const piece of pieces){if(!piece.key)flow.append(document.createTextNode(piece.text));else{const span=document.createElement('span');span.className='kw';span.dataset.kw=piece.key;span.setAttribute('role','button');span.tabIndex=0;span.setAttribute('aria-haspopup','dialog');span.setAttribute('aria-label','Explain '+piece.text);span.textContent=piece.text;flow.append(span);}}node.replaceWith(flow);}
  }
  function schedule(){if(!pending){pending=true;queueMicrotask(()=>{pending=false;enhance();});}}
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,characterData:true});
@@ -126,7 +130,7 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
   const key=anchor.dataset.kw,entry=keywords.glossary[key];if(!entry)return;
   const inside=popover.contains(anchor),rect=anchor.getBoundingClientRect();if(!inside)returnAnchor=anchor;
   currentKey=key;openedAt=performance.now();popover.setAttribute('role','dialog');popover.setAttribute('aria-modal','false');popover.setAttribute('aria-labelledby','kw-title');
-  popover.innerHTML='<div class="kw-pop-head"><b id="kw-title">'+escapeHTML(entry[0])+'</b><button type="button" id="kw-close" aria-label="Close explanation">×</button></div><p class="kw-pop-body">'+keywords.html(entry[1],key)+'</p><small class="kw-pop-tip">Dotted words open more explanations.</small>';
+  popover.innerHTML='<div class="kw-pop-head"><b id="kw-title">'+escapeHTML(entry[0])+'</b><button type="button" id="kw-close" aria-label="Close explanation">×</button></div><p class="kw-pop-body">'+keywords.html(entry[1],key)+'</p><small class="kw-pop-tip">Tap a bold term for more.</small>';
   popover.hidden=false;popover.scrollTop=0;const width=Math.min(340,innerWidth-24);popover.style.width=width+'px';
   const height=popover.getBoundingClientRect().height;
   if(!inside){popover.style.left=Math.min(Math.max(12,rect.left+rect.width/2-width/2),innerWidth-width-12)+'px';const below=rect.bottom+8;popover.style.top=Math.max(12,Math.min(below+height<=innerHeight-12?below:rect.top-height-8,innerHeight-height-12))+'px';}

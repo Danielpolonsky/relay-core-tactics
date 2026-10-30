@@ -2005,3 +2005,6 @@ body.reduced-motion.deploy-mode .available .hex{animation:none}
 .modal.deck-builder .wb-crew-slot.general-preview{flex-direction:column;align-items:center;justify-content:flex-end;gap:0;margin:0;padding:2px 2px 5px;border-top:2.5px solid var(--ink-deep)}
 .modal.deck-builder .wb-crew-slot.general-preview svg{width:auto;height:auto;max-height:44px}
 .modal.deck-builder .wb-crew-slot.general-preview small{font-size:9px}
+/* keywords: plain bold, no dotted underline; still tappable for an explanation */
+.kw{border-bottom:0!important;text-decoration:none!important;font-weight:700;cursor:help;border-radius:3px}
+@media(hover:hover){.kw:hover{background:#f4c44333;box-shadow:0 0 0 2px #f4c44333}}
