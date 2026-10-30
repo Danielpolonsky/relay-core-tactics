@@ -12,6 +12,8 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
   const page=await ctx.newPage(),requests=[];page.on('pageerror',e=>errors.push(e.stack));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});await page.goto(url);await page.locator('.modal.home').waitFor();
   await page.locator('#quick-play').click();await page.locator('[data-seg="mode-select"] [data-val="local"]').click();await page.locator('[data-seg="first-select"] [data-val="S"]').click();await page.locator('#start-match').click();await page.locator('.deploy-tray').waitFor();
   let s=await read(page);const mine=E.units(s).filter(u=>u.team==='S'&&!u.isGeneral);
+  // Whose turn is always on screen
+  assert.match(await page.locator('#turn-who').innerText(),/south.s turn/i);assert.ok(await page.locator('#turn-who').isVisible(),'Turn pill visible');
   // Every reserve is a deploy card with its own price and two lives; affordable ones glow
   assert.equal(await page.locator('.deploy-cards [data-deploy-pick]').count(),mine.length);
   for(const u of mine){const card=page.locator(`[data-deploy-pick="${u.id}"]`);assert.equal(await card.locator('.dc-cost').innerText(),String(E.deployCost(s,u)));assert.equal(await card.locator('.dc-lives i.on').count(),2);assert.equal(await card.evaluate(e=>e.classList.contains('ready')),E.canDeploy(s,u));}

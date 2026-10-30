@@ -554,3 +554,95 @@
 }
 .overlay .modal.match-sheet:has(>.crew-showcase) .cs-title{container-type:inline-size}
 @supports(font-size:1cqi){.overlay .modal.match-sheet:has(>.crew-showcase) .cs-title h2{font-size:min(38px,calc(136cqi / var(--n,6)));overflow-wrap:normal}}
+/* ===== Match pass 3: whose turn, attacks, selected card, board size ===== */
+/* Turn pill: gold "Your turn", coral "Opponent's turn" (with thinking dots), teal/coral in pass & play. */
+#app .turn-pill{display:flex;align-items:center;gap:10px;padding:0;background:none;letter-spacing:0}
+#app .turn-who{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 14px 0 11px;border-radius:999px;font:400 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:#ffffff14;color:var(--paper);transition:background .25s,color .25s}
+#app .turn-who::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+#app .turn-pill.mine .turn-who{background:linear-gradient(180deg,#ffe18a,#f4c443);color:#25383d;box-shadow:0 3px 0 #956a19}
+#app .turn-pill.mine .turn-who::before{background:#2f9e7f;box-shadow:0 0 0 3px #2f9e7f40;animation:turnPulse 1.6s ease-in-out infinite}
+#app .turn-pill.theirs .turn-who,#app .turn-pill.north .turn-who{background:#df785e;color:#fff;box-shadow:0 3px 0 #9c4635}
+#app .turn-pill.north.mine .turn-who{background:#df785e;color:#fff;box-shadow:0 3px 0 #9c4635}
+#app .turn-pill.thinking .turn-who::after{content:'';width:18px;height:6px;margin-left:2px;background:radial-gradient(circle,#fff 2.2px,transparent 2.6px) 0 0/6px 6px repeat-x;animation:turnDots 1s steps(4) infinite}
+#app .turn-pill.over .turn-who{background:#ffffff1f}
+#app #round-label{font:700 10px 'DM Sans',sans-serif;letter-spacing:.12em;color:#a9c4bd;white-space:nowrap}
+#app #map-label{display:none}
+@keyframes turnPulse{50%{box-shadow:0 0 0 6px #2f9e7f00}}
+@keyframes turnDots{from{width:0}to{width:18px}}
+body.reduced-motion #app .turn-pill .turn-who::before,body.reduced-motion #app .turn-pill .turn-who::after{animation:none}
+/* Opponent's turn: your hand rests and says so. */
+body.rival-turn #app .hand{opacity:.5;filter:saturate(.6)}
+body.rival-turn #app .hand-section{position:relative}
+body.rival-turn #app .hand-section:has(.command-card)::after{content:'Opponent’s turn';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:#df785e;color:#fff;font:400 13px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 3px 0 #9c4635;pointer-events:none;white-space:nowrap}
+/* Enemy reach lives in the top bar now. */
+#app .top-actions #threat-toggle{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:0;border-radius:10px;background:#284851;color:var(--paper);font:700 11px 'DM Sans',sans-serif;box-shadow:none}
+#app .top-actions #threat-toggle svg{width:18px;height:18px}
+#app .top-actions #threat-toggle[aria-pressed="true"]{background:#df785e;color:#fff}
+@media(max-width:700px){
+ #app .topbar{padding:0 10px;gap:6px}
+ #app .topbar .wordmark{display:none}
+ #app .turn-pill{flex:1;min-width:0;gap:7px}
+ #app .turn-who{font-size:14px;min-height:32px;padding:0 12px 0 10px}
+ #app #round-label{font-size:9px;letter-spacing:.08em}
+ #app .top-actions #threat-toggle{width:34px;height:34px;min-height:0;padding:0;justify-content:center}
+ #app .top-actions #threat-toggle .tt-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media(max-width:360px){#app .turn-who{font-size:12px;padding:0 10px 0 8px}#app #round-label{display:none}}
+/* The deploy tray sits above the rival plaque's dome now that the board starts higher. */
+@media(max-width:700px){#app .return-status{position:relative;z-index:8}}
+/* Selected card/unit (phones): compact × beside the instruction, full text that fits without scrolling. */
+@media(max-width:700px){
+ body.selecting #app .command-panel{position:relative;gap:6px}
+ body.selecting #app #instruction{padding-right:40px}
+ body.selecting #app #cancel{position:absolute;top:-5px;right:0;z-index:4;width:32px!important;min-width:0;height:32px;min-height:0!important;padding:0;border-radius:50%!important;display:grid;place-items:center;background:#36515a;color:var(--paper);font-size:0}
+ body.selecting #app #cancel::before{content:'×';font:700 20px/1 'DM Sans',sans-serif}
+ body.selecting #app #cancel[hidden]{display:none}
+ body.selecting.card-mode:not(.confirm-ready) #app .action-row{height:0;min-height:0;margin:0;overflow:visible}
+ body.selecting.card-mode:not(.confirm-ready) #app .command-panel{gap:6px}
+ body.selecting #app .action-row{min-height:0}
+ body.confirm-ready #app .action-row{order:4}
+ body.confirm-ready #app .commit-row .primary{flex:1;min-height:42px}
+ #app #selected-details{overflow:hidden!important;padding:8px 10px;font-size:var(--sel-fs,11.5px)}
+ #app #selected-details .selected-card-text{max-height:none!important;overflow:visible!important;font-size:var(--sel-fs,11.5px)!important;line-height:1.38!important;cursor:default}
+ #app #selected-details .selected-card-text::after{display:none!important}
+ #app #selected-details .sel-head{min-height:0;gap:8px}
+ #app #selected-details .sel-actor{width:30px;height:30px}
+ #app #selected-details .sel-name{font-size:15px}
+ #app #selected-details .sel-meta{font-size:10px}
+ #app #selected-details.squeeze .sel-meta,#app #selected-details.squeeze .pi-label{display:none}
+ body.selecting #app .panel-bottom{margin-top:-2px}
+}
+@media(max-width:700px){
+ #app .topbar{position:relative;z-index:9}
+ #app .action-row,#app .commit-row{position:static}
+ #app .commit-row .primary .confirm-what{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #app .commit-row .primary{min-width:0;overflow:hidden}
+}
+/* Attack caption: who hit whom, for how much. Gold edge for yours, coral for the opponent's. */
+#app .board-wrap{position:relative}
+#app .action-caption{position:absolute;left:50%;top:8px;z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:4px 14px 4px 4px;border-radius:999px;background:#10232cee;color:var(--paper);box-shadow:0 6px 18px #0007,inset 0 0 0 2px #ffd34d;font:600 13px/1.25 'DM Sans',sans-serif;transform:translate(-50%,-8px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#app .action-caption[hidden]{display:none}
+#app .action-caption.show{opacity:1;transform:translate(-50%,0)}
+#app .action-caption.theirs{box-shadow:0 6px 18px #0007,inset 0 0 0 2px #ff6b4a}
+#app .action-caption .ac-who{flex:none;display:grid;place-items:center;width:32px;height:32px;overflow:hidden;border-radius:50%;background:#fff6d6}
+#app .action-caption.theirs .ac-who{background:#ffd9cf}
+#app .action-caption .ac-who svg{width:40px;height:40px;margin-top:10px}
+#app .action-caption .ac-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .action-caption b{font-weight:800}
+#app .action-caption .ac-dmg{display:inline-block;padding:0 6px;border-radius:6px;background:#ff5a3c;color:#fff;font:400 13px/1.4 var(--display)}
+#app .action-caption .ac-ko{display:inline-block;padding:0 5px;border-radius:6px;background:#f4c443;color:#25383d;font:400 12px/1.4 var(--display)}
+body.reduced-motion #app .action-caption{transition:none}
+/* Damage numbers read from across the board. */
+.float-text.damage{font-size:34px;fill:#ff6a4d;stroke-width:7px}
+@media(max-width:700px){.float-text.damage{font-size:30px}#app .action-caption{top:4px;font-size:12px}}
+.aim .aim-line{animation:aimDash .5s linear infinite}
+@keyframes aimDash{to{stroke-dashoffset:-18}}
+.float-text.damage{font-size:42px}
+@media(max-width:700px){.float-text.damage{font-size:40px}}
+@media(max-width:700px){#app .turn-pill.theirs #round-label,#app .turn-pill.north #round-label{display:none}#app .turn-pill{overflow:hidden}}
+/* Phones: the board tucks its empty top margin under the deploy tray, and the top bar is a little slimmer. */
+@media(max-width:700px){
+ #app .return-status:not([hidden])+.board-wrap{margin-top:0}
+ #app .topbar{height:44px}
+}
+@media(max-width:700px) and (max-height:740px){#app .topbar{height:40px}#app .turn-who{min-height:30px;font-size:13px}}
