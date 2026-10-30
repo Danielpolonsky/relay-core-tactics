@@ -111,7 +111,7 @@ function renderDeployTray(host,crew,view){
 // Tap a reserve card: home hexes glow; tap one, check the preview, confirm.
 function selectDeploy(id){const u=state.units[id];if(!u)return;if(mode==='deploy'&&actorId===id){clearSelection();render();return;}
  if(!humanTurn()||u.team!==state.activeTeam){toast(reserveReason(u,humanTurn()));return;}if(!E.canDeploy(state,u)){toast(CH[u.characterId].name+': '+reserveReason(u,true));return;}
- clearSelection();mode='deploy';actorId=id;recompute();const hexes=available.map(a=>a.hex);if(hexes.length===1){focused=hexes[0];selectedAction=available[0];}render();}
+ clearSelection();mode='deploy';actorId=id;recompute();const hexes=available.map(a=>a.hex);if(hexes.length===1&&!tutorial){focused=hexes[0];selectedAction=available[0];}render();}
 function deployFx(command){if(!settings.motion)return;const u=state.units[command.unitId];if(!u?.position)return;const {x,y}=xy(u.position),el=document.getElementById('unit-'+u.id),again=u.deployments>1;
  el?.animate([{transform:`translate(${x}px,${y-90}px) scale(.55)`,opacity:0},{transform:`translate(${x}px,${y+6}px) scale(1.15,.82)`,opacity:1,offset:.62},{transform:`translate(${x}px,${y-4}px) scale(.96,1.05)`,offset:.8},{transform:`translate(${x}px,${y}px) scale(1)`}],{duration:620,easing:'cubic-bezier(.2,.9,.3,1.1)'});
  setTimeout(()=>{ring(u.position,'#f4c443',0,42);burst(u.position,again?'#df785e':'#f4c443',10,34,560);const text=svgEl('text',{x,y:y-44,class:'float-text deploy','text-anchor':'middle'});text.textContent=again?'BACK IN!':'DEPLOYED!';text.style.transformOrigin=`${x}px ${y-50}px`;$('#effects').append(text);setTimeout(()=>text.remove(),1100);},380);}
@@ -711,7 +711,7 @@ function tutorialMenu(){spotlight.hide();modal(closeButton()+'<div class="eyebro
 function tutorialSelfOrder(){const a=tutorial&&T.tutorialSteps[tutorialOrder()].order;return !!a&&a.type==='play'&&!a.path&&!a.hex&&!a.targetId;}
 function commitTutorial(command){
  if(tutorial.waiting||tutorial.intro||modalOpen)return;
- try{const before=state,rect=command.cardId?$('[data-card="'+command.cardId+'"]')?.getBoundingClientRect():null;state=T.applyTutorial(state,tutorialOrder(),command);tutorial.waiting=true;clearSelection();render();saveTutorial();let delay=0;try{delay=animateCommand(command,before,state,rect)||0;}catch(error){console.warn(error);}effects(state.events,delay);}catch(error){toast(error.message);}
+ try{const before=state,rect=command.cardId?$('[data-card="'+command.cardId+'"]')?.getBoundingClientRect():null;state=T.applyTutorial(state,tutorialOrder(),command);tutorial.waiting=true;clearSelection();render();saveTutorial();let delay=0;try{delay=animateCommand(command,before,state,rect)||0;if(command.type==='deploy')deployFx(command);}catch(error){console.warn(error);}effects(state.events,delay);}catch(error){toast(error.message);}
 }
 function nextTutorial(){
  if(!tutorial)return;
@@ -725,10 +725,14 @@ function nextTutorial(){
 function tutorialView(){
  const i=tutorialOrder(),order=T.tutorialSteps[i].order,actor=state.units[order.actorId],unit=id=>$('[id="unit-'+id+'"] .unit-hit'),total=T.tutorialTracks[tutorial.track].length,base={step:tutorial.step,progress:(tutorial.track==='core'?'FIRST MATCH':'ROBOT BUILDINGS')+' · '+(tutorial.step+1)+' / '+total,title:T.tutorialNotes[i][0],interactive:false};
  if(tutorial.intro){const intro={goal:['The goal','Defeat the rival general. Keep your own general safe.','Let’s play',unit(E.general(state,'N').id)],finish:['The final push','Let’s try a prepared finishing position. This general has 6 health left.','Show me',unit(E.general(state,'N').id)],buildings:['Build some support','This optional lesson starts with a prepared Robot team. Let’s build a powered Pylon.','Start practice',unit('S:volt')] }[tutorial.intro];return {...base,phase:'intro',title:intro[0],prompt:intro[1],nextLabel:intro[2],target:intro[3]};}
- if(tutorial.waiting){const building=(i===4||i===5)&&E.structures(state,'S')[0],target=building?$('[id="building-'+building.id+'"] .building-hit'):unit(order.type==='general'?order.targetId:order.actorId)||$('#energy');return {...base,phase:'result',title:i===13?'You did it!':'Nice move',prompt:T.tutorialNotes[i][1],nextLabel:tutorial.step===total-1?'Finish lesson':'Continue',target};}
+ if(tutorial.waiting){const building=(i===4||i===5)&&E.structures(state,'S')[0],target=building?$('[id="building-'+building.id+'"] .building-hit'):unit(order.type==='general'?order.targetId:order.type==='deploy'?order.unitId:order.actorId)||$('#energy');return {...base,phase:'result',title:i===13?'You did it!':'Nice move',prompt:T.tutorialNotes[i][1],nextLabel:tutorial.step===total-1?'Finish lesson':'Continue',target};}
  const command=T.tutorialCommand(state,i),ready={...base,interactive:true};
  if(command.type==='end')return {...ready,phase:'end',prompt:i===5?'End your turn to finish construction.':'You spent your energy. Tap End turn to refill.',target:$('#end-turn')};
  if(command.type==='play'&&selectedCard!==command.cardId)return {...ready,phase:'card',prompt:i===3?'Tap Formation. This card gives a teammate shield.':i===4?'Tap Relay Pylon to build your first structure.':i===8?'Tap Dash to give Ram another move.':'Tap Crossfire for a finishing attack.',target:$('[data-card="'+command.cardId+'"]')};
+ if(command.type==='deploy'){const name=CH[state.units[command.unitId].characterId].name,cost=E.deployCost(state,state.units[command.unitId]);
+  if(!(mode==='deploy'&&actorId===command.unitId))return {...ready,phase:'card',prompt:name+' waits in your Deploy tray. Tap its card to deploy it for '+cost+' energy.',target:$('[data-deploy-pick="'+command.unitId+'"]')};
+  if(selectedAction)return {...ready,phase:'confirm',prompt:'Deploy '+name+' here. Confirm to spend '+cost+' energy.',target:$('#confirm')};
+  return {...ready,phase:'target',prompt:'Tap the glowing home hex to place '+name+'.',target:$('[data-hex="'+E.key(command.hex)+'"]')};}
  if(command.type==='general'&&mode!=='general')return {...ready,phase:'order',prompt:'Tap War Protocol. Your general can support a teammate.',target:$('#general-command')};
  if(command.type==='basic'&&command.action==='jab'&&mode!=='jab')return {...ready,phase:'order',prompt:'Tap Jab. It is your basic attack and costs 1 energy.',target:$('[data-basic="jab"]')};
  if(actorId!==command.actorId)return {...ready,phase:'actor',prompt:i===0?'Your crew is teal. Tap Zip to select it.':'Tap '+CH[actor.characterId].name+' to act.',target:unit(command.actorId)};
