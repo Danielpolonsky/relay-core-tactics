@@ -19,8 +19,7 @@ async function assertOwnArmyBelow(page,{initial=false}={}){
  if(initial){
   const ys=async label=>page.locator('#tokens .unit[aria-label^="'+label+'"]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return r.y+r.height/2;}));
   const ownUnits=await ys('Your'),rivalUnits=await ys('Rival');
-  assert.ok(ownUnits.length>=3&&rivalUnits.length>=3,'Both starting armies are visible');
-  assert.ok(Math.min(...ownUnits)>Math.max(...rivalUnits),'Your starting army is below the rival army');
+  if(ownUnits.length&&rivalUnits.length){assert.ok(Math.min(...ownUnits)>Math.max(...rivalUnits),'Your deployed army is below the rival army');}else{assert.equal(ownUnits.length,0,'Heist crew start in reserve');assert.equal(rivalUnits.length,0,'Heist rival crew start in reserve');assert.ok(await page.locator('.return-summary').isVisible(),'Crew reserves remain accessible');}
  }
  const upright=await page.locator('#tokens .unit').evaluateAll(els=>els.every(el=>{const m=new DOMMatrix(getComputedStyle(el).transform);return m.a===1&&m.b===0&&m.c===0&&m.d===1;}));
  assert.ok(upright,'Unit artwork and labels remain upright');

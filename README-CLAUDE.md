@@ -1,6 +1,15 @@
 # RELAY — Complete handoff for Claude
 
-**Code version:** 0.12.0 (home screen + player accounts + Moonlit Garden arena + five AI difficulties + phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
+## v0.13 — Paid deployment, two lives, and readable inspection
+
+The owner chose general-only Assault openings and individually priced crew. Normal matches now use `deploymentMode: 'paid'`: all crew begin in reserve, pay their authored `deploymentCost` (1–4 energy) from the normal shared energy budget to enter at full health on a free rear home hex. After a first KO, pay the same cost for one return, from the next own turn. The second KO is permanent; waiting never returns crew for free. Heist also starts with reserves and ends if a crew has no lives left. When both Assault crews are permanently exhausted, general health decides immediately. See [DEPLOYMENT.md](DEPLOYMENT.md) for all 57 prices and exact rules. These are first playtest prices. All 29 starters have an affordable opening. Deck construction was left for Claude; this change only adds price labels to its unit choices.
+
+`engine.js` provides `deployCost`, `canDeploy`, `deploymentHexes` and `apply({type:'deploy',unitId,hex?})`. Units track `deployments` (0/1/2) and `deployAvailableOwnerTurn`. Normal `app.start()` and friend-room creation select paid mode explicitly. `createMatch()` defaults to classic for prepared tutorials/puzzles and existing authored rule fixtures; do not accidentally switch those to empty boards. Server deployments use authoritative prices/life counts and the same deterministic engine. Bots consider deployments and permanent losses. New matches are required because the content fingerprint changed; decks remain compatible.
+
+The compact **Reserves** tray shows every offboard unit, deployment costs, remaining lives and permanent losses without covering board tiles, including North online perspective and 320px phones. Its roster explains unavailable actions. Classic training countdowns use the same tray with all countdown chips visible. Hold a hand card or its selected-card preview for full details; a hold preserves the pending order and cancels on dragging. Personal spell cards clearly separate **Deploy** owner price from the spell's cast cost, including Architect's effective discount. Crew info uses labeled stats, ability sections, full spell text and expandable family background. Preserve `tests/deployment.test.mjs`, `tests/deployment-browser.cjs`, `tests/crew-info-browser.cjs`, `tests/returns-browser.cjs` and the expanded hold tests.
+
+
+**Code version:** 0.13.0 (home screen + player accounts + Moonlit Garden arena + five AI difficulties + phone fullscreen + Rimebound faction + Backyard After Dark art + spotlight tutorial + global keyword help). **Handoff date:** October 29, 2026.
 
 This document describes the actual implementation. It does not assume every idea from the design conversation was built. The owner's next request defines the next task; the roadmap below is context, not blanket authorization to implement everything.
 

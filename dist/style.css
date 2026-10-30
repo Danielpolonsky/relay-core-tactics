@@ -137,7 +137,7 @@ h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Relay Dis
 .structure-strip:empty{display:none}
 .structure-strip button{font-size:10px;font-weight:700;padding:5px 9px;border:2px solid var(--ink-deep);border-radius:9px;background:var(--teal-l);color:var(--ink);box-shadow:var(--hard-sm)}
 .structure-strip button.enemy{background:var(--coral-l)}
-.return-status{font-size:11px;line-height:1.5;border:2px solid var(--ink-deep);background:var(--gold-l);color:var(--ink);border-radius:10px;padding:6px 10px;margin:8px 0 0;font-weight:600}
+.return-status{font-size:11px;line-height:1.5;margin:8px 0 0;font-weight:600}
 .return-status[hidden]{display:none}
 
 /* ---------- board ---------- */
@@ -625,7 +625,7 @@ footer b{padding:0 10px}
  .faction-meter strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  .structure-strip{flex:none;flex-wrap:nowrap;overflow-x:auto;margin:4px 0 0;gap:5px;scrollbar-width:none}
  .structure-strip button{flex:none;font-size:9px;padding:2px 7px;box-shadow:none}
- .return-status{flex:none;margin:4px 0 0;padding:2px 8px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .return-status{flex:none;margin:4px 0 0;font-size:10px}
 
  /* board: edge to edge */
  .board-wrap{flex:1;min-height:0;margin:2px -8px 0;display:flex;align-items:center;justify-content:center}
@@ -848,7 +848,6 @@ footer b{padding:0 10px}
 }
 
 /* phone: knockout notices float over the board instead of pushing it down */
-@media(max-width:700px){.return-status{position:absolute;left:8px;right:8px;top:30px;z-index:3;margin:0;box-shadow:var(--hard-sm)}}
 
 /* =====================================================================
    v0.9 ART DIRECTION — "The Backyard After Dark"
@@ -1563,4 +1562,136 @@ html.standalone .overlay:has(.modal.match-setup){padding:env(safe-area-inset-top
  .friend-enabled .home-tile svg{width:18px;height:18px}
  .friend-enabled .home-tile b{font-size:10px}
  .modal.home .intro{font-size:10px;line-height:1.35;margin-block:2px}
+}
+
+/* Returning crew: fixed-size portrait counters above the board, full roster on tap. */
+.return-summary{display:block;width:100%;padding:4px 8px 5px;text-align:left;color:var(--ink);background:var(--paper);border:2px solid var(--ink-deep);border-radius:11px;box-shadow:var(--hard-sm)}
+.return-legend{display:flex;align-items:center;gap:4px;font-size:10px;line-height:1.2;font-weight:700}
+.return-legend>span{font-weight:500;color:#55676a}
+.return-legend>b{margin-left:auto;font-size:9px;color:var(--teal-d)}
+.return-groups{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px}
+.return-group{display:flex;align-items:center;gap:4px;min-width:0}
+.return-group+.return-group{border-left:1px solid var(--paper-edge);padding-left:8px}
+.return-team{font-size:10px;width:28px;flex:none}
+.return-chips{display:flex;gap:5px;align-items:center;min-width:0}
+.return-chip{position:relative;width:30px;height:28px;flex:none;border-radius:7px;background:var(--teal-l);border:1px solid var(--teal-d)}
+.rival .return-chip{background:var(--coral-l);border-color:var(--coral-d)}
+.return-chip svg{position:absolute;left:0;top:-1px;width:26px;height:26px}
+.return-chip b{position:absolute;right:-3px;bottom:-2px;min-width:15px;height:16px;line-height:14px;text-align:center;font-size:11px;background:var(--paper);border:1px solid var(--ink-deep);border-radius:5px;z-index:1}
+.return-none{font-size:10px;color:var(--muted)}
+.returns-modal .return-help{font-size:12px;line-height:1.55;margin:8px 0 16px;color:#55676a}
+.return-roster{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.return-roster-team{min-width:0}
+.return-roster-team h3{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:9px}
+.return-roster-team h3 span{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;color:var(--muted)}
+.return-row{display:flex;width:100%;align-items:center;gap:9px;text-align:left;background:#fff;border:1.5px solid var(--paper-edge);border-radius:12px;color:var(--ink);padding:6px;margin:6px 0}
+.return-row>svg{flex:none;background:var(--teal-l);border-radius:9px}
+.rival .return-row>svg{background:var(--coral-l)}
+.return-row>span{min-width:0;flex:1}
+.return-row strong{display:block;font-size:13px}
+.return-row small{display:block;font-size:11px;line-height:1.45;color:#55676a;margin-top:2px;overflow-wrap:anywhere}
+.return-row>b{font-size:16px;color:var(--teal-d);margin-right:3px}
+.return-all-ready{font-size:12px;color:var(--muted);padding:8px 0}
+@media(max-width:700px){
+ .return-status{position:static;margin:2px 0 4px;padding:0;overflow:visible;white-space:normal;z-index:auto}
+ .return-summary{padding:3px 6px 4px}
+ .return-groups{gap:5px;margin-top:2px}
+ .return-group{gap:3px}
+ .return-group+.return-group{padding-left:5px}
+ .return-chips{gap:3px}
+ .return-chip{width:24px;height:24px}
+ .return-chip svg{width:23px;height:23px}
+ .return-chip b{font-size:10px;min-width:13px;height:14px;line-height:12px;right:-2px;bottom:-2px}
+ .return-team{width:26px;font-size:9px}
+ .return-legend{font-size:9px}
+ .return-legend>b{font-size:8px}
+ .return-roster{grid-template-columns:1fr;gap:14px}
+}
+
+/* Crew reference: labeled stats, separated abilities and full personal-card text. */
+.crew-inspection{max-width:720px}
+.crew-inspection>.eyebrow{padding-right:28px;line-height:1.5}
+.crew-inspection .crew-info-hero{gap:16px;margin:14px 0 18px}
+.crew-inspection .crew-info-hero>svg{width:100px;height:100px}
+.crew-inspection .crew-info-hero h2{margin:0 0 6px;font-size:32px;line-height:1.05;overflow-wrap:anywhere}
+.crew-inspection .crew-info-role{font-size:13px;line-height:1.5;color:#55676a;margin:0;text-transform:capitalize}
+.crew-info-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.crew-info-stats:has(>.crew-info-stat:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+.crew-info-stat{min-width:0;display:grid;grid-template-columns:22px auto;justify-content:center;align-items:center;column-gap:5px;padding:10px 4px 8px;background:#fffdf7;border:2px solid #d9cebb;border-radius:12px;cursor:pointer}
+.crew-info-stat>b{min-width:0;font:700 21px var(--display);white-space:nowrap}
+.crew-info-stat>span{grid-column:1/-1;font-size:10px;font-weight:700;color:#55676a;text-align:center;margin-top:5px}
+.crew-info-stat:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.crew-info-state{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.crew-info-state:has(.status-tags:empty):not(:has(>.tag)){display:none}
+.crew-info-state .status-tags{display:contents}
+.crew-info-section{margin-top:22px}
+.crew-info-section h3{font:700 15px var(--display);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.crew-info-section h3>span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:#e3d9c7;font:700 12px var(--display)}
+.crew-info-abilities{display:grid;gap:9px}
+.crew-inspection .signature-box{margin:0;padding:13px 15px;border-color:#cfbfa5;background:#fffdf8;box-shadow:none;min-width:0}
+.crew-inspection .crew-ability{border-left:5px solid var(--teal)}
+.crew-inspection .evolution-box{border-left-color:#9b77af}
+.crew-info-kind{display:block;font-size:9px;letter-spacing:.7px;font-weight:800;text-transform:uppercase;color:#586a64;margin-bottom:5px}
+.crew-inspection .signature-box strong{display:block;font-size:15px;line-height:1.3}
+.crew-inspection .signature-box p{font-size:13px;line-height:1.6;margin:7px 0 0;color:#40575a}
+.crew-info-note{font-size:11px;line-height:1.5;color:#637271;margin:0 0 9px}
+.crew-info-spells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.crew-info-spells:has(>.crew-spell:only-child){grid-template-columns:1fr}
+.crew-spell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.crew-spell-cost{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:42px;padding:5px 4px;background:#f9e5ac;border:1px solid #debf77;border-radius:9px;font:700 20px var(--display);line-height:1}
+.crew-spell-cost>small{font:700 8px 'DM Sans',sans-serif;margin-top:4px}
+.crew-general-rules{padding:13px 15px;border-radius:12px;background:#efe5cf}
+.crew-general-rules ul{padding-left:18px;margin:0;font-size:12px;line-height:1.6;color:#40575a}
+.crew-general-rules li+li{margin-top:4px}
+.crew-info-family{margin-top:20px;padding-top:13px;border-top:1px solid #d8cbb7}
+.crew-info-family summary{cursor:pointer;font-size:11px;font-weight:700;color:#526965;line-height:1.5}
+.crew-info-family p{font-size:12px;line-height:1.65;margin:9px 0 0;color:#55676a}
+@media(max-width:700px){
+ .crew-inspection .crew-info-hero{gap:12px;margin:12px 0 14px}
+ .crew-inspection .crew-info-hero>svg{width:78px;height:78px;border-radius:16px}
+ .crew-inspection .crew-info-hero h2{font-size:clamp(21px,6.9vw,27px)}
+ .crew-inspection .crew-info-role{font-size:12px}
+ .crew-info-stats{gap:4px}
+ .crew-info-stat{padding:9px 2px 7px;grid-template-columns:1fr;justify-items:center;row-gap:4px;border-radius:10px}
+ .crew-info-stat>b{font-size:19px}
+ .crew-info-stat>svg{width:20px;height:20px}
+ .crew-info-stat>span{font-size:9px;margin-top:0}
+ .crew-info-section{margin-top:18px}
+ .crew-info-spells{grid-template-columns:1fr}
+ .crew-inspection .signature-box{padding:11px 12px}
+}
+/* Unit deployment costs are separate from personal spell casting costs. */
+.crew-deploy-price{display:inline-block;align-self:center;width:fit-content;margin-top:6px;padding:4px 7px;border:1px solid #c99e44;border-radius:7px;background:#f8e5ad;color:#654613;font-size:10px;font-weight:800;line-height:1.3}
+.crew-tile .crew-deploy-price{font-size:9px;margin-top:1px;padding:3px 5px}
+.unit-choice .unit-select .crew-deploy-price{display:inline-block;color:#654613;font-size:10px}
+.crew-inspection .crew-info-state .tag.out{white-space:normal;line-height:1.5}
+.card-owner-deploy{display:grid;flex-shrink:0;gap:1px;margin-left:auto;color:#fff;font:500 9px/1.05 'DM Sans',sans-serif;text-align:right;letter-spacing:0;text-transform:none;text-shadow:0 1px 1px #0005}
+.card-owner-deploy b{font-weight:800;white-space:nowrap}
+.card-inspection .card-owner-price{font-size:12px;line-height:1.45}
+@media(max-width:700px){.card-owner-deploy{font-size:6px;gap:0}.card-owner-deploy b{font-size:7px}}
+
+/* Paid reserves share the compact tray with classic training countdowns. */
+.return-chip.permanent{opacity:.55;filter:grayscale(1)}
+.return-chip.permanent b{color:var(--coral-d);font-size:14px}
+.return-chip.waiting{border-style:dashed}
+.reserve-energy{display:inline-block;margin:0 0 14px;padding:6px 10px;border-radius:9px;background:var(--gold-l);font-size:12px;font-weight:700}
+.reserve-row{display:block;padding:8px}
+.reserve-inspect{display:flex;align-items:center;gap:8px;width:100%;padding:0;color:var(--ink);text-align:left;border:0;background:transparent;box-shadow:none}
+.reserve-inspect>svg{flex:none;background:var(--teal-l);border-radius:9px}
+.rival .reserve-inspect>svg{background:var(--coral-l)}
+.reserve-inspect>span:first-of-type{flex:1;min-width:0}
+.reserve-inspect>span:last-child{color:var(--teal-d)}
+.reserve-action{margin:7px 0 0}
+.reserve-action button{display:block;width:100%;padding:7px 9px;font-size:12px;border-radius:9px;box-shadow:0 2px 0 var(--ink-deep)}
+.reserve-action button:disabled{opacity:1;background:var(--paper-3);color:#59645e;box-shadow:none;border-color:#aaa18e}
+.reserve-action .reserve-reason{margin:6px 0 1px;font-size:10px;line-height:1.45;color:#55676a}
+.reserve-row.permanent{background:#eee8dc}
+.reserve-row.permanent .reserve-inspect>svg{filter:grayscale(1);opacity:.65}
+.reserve-back{margin-top:18px}
+
+@media(max-width:360px){
+ /* Five live stats need a second row on the narrowest phones. */
+ .crew-inspection .crew-info-stats:has(>.crew-info-stat:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .crew-inspection .crew-info-hero>svg{width:68px;height:68px}
+ .crew-inspection .crew-info-hero{gap:10px}
 }

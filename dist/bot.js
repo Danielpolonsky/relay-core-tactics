@@ -16,11 +16,13 @@ function tacticsValue(s,t){let score=0;for(const u of visibleAlive(s,t).filter(u
  // are already penalized above; their shields still protect the next thaw.
  if(s.players[other(t)].faction==='aliens')score-=(u.spores||0)*1.5;
  }return score;}
+// Reserves retain value; losing a unit's final life is a permanent material loss.
+function reserveValue(s,t){if(s.deploymentMode!=='paid')return 0;return Object.values(s.units).filter(u=>u.team===t&&!u.isGeneral).reduce((n,u)=>n+(u.position?30:u.deployments>=2?-40:u.deployments===1?8:16),0);}
 function assaultValue(s,team){let score=0;for(const t of [team,other(team)]){const sign=t===team?1:-1,g=general(s,t),enemy=general(s,other(t)),crew=visibleAlive(s,t).filter(u=>!u.isGeneral),foes=visibleAlive(s,other(t)).filter(u=>!u.isGeneral);score+=sign*(infrastructureValue(s,t)+g.health*65+g.shield*3+(s.players[t].resource||0)*2+crew.reduce((n,u)=>n+u.health*3+u.shield*2+(u.evolved?10:0)+(u.power||0)*3+(u.momentum?3:0)-(u.spores||0)*2-(u.root?3:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)-(4-crew.length)*30);
  const goals=cells(s).filter(p=>dist(p,enemy.position)<=2&&(!Object.values(s.units).some(v=>v.isGeneral&&v.position&&v.position.q===p.q&&v.position.r===p.r)));
  for(const u of crew){const d=shortestDistance(s,u.position,goals);score-=sign*d*7;const range=dist(u.position,enemy.position);if(range<=2&&los(s,u.position,enemy.position))score+=sign*(10+Math.min(jabPower(u),2)*3);}
  const threats=foes.map(u=>{const d=dist(u.position,g.position);return d<=2&&los(s,u.position,g.position)?jabPower(u)+2:d<=speed(u)+1?1:0;}).sort((a,b)=>b-a);const pressure=(threats[0]||0)+(threats[1]||0)*.6;score-=sign*(pressure*8+Math.max(0,pressure-g.health-g.shield)*35);if(pressure>0)for(const u of crew)if(dist(u.position,g.position)<=2)score+=sign*4;
- }return score+tacticsValue(s,team)-tacticsValue(s,other(team));}
+ }return score+tacticsValue(s,team)-tacticsValue(s,other(team))+reserveValue(s,team)-reserveValue(s,other(team));}
 function infrastructureValue(s,t){let score=0;for(const b of visibleStructures(s,t)){const active=buildingActive(s,b),on=powered(s,b),enemies=visibleAlive(s,other(t)).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=3&&los(s,b.position,u.position));score+=b.health*.5+(active?2:0);if(['turret','cannon'].includes(b.kind))score+=(on?6:0)+enemies.length*(on?12:2);if(b.kind==='generator')score+=(circuit(s,b).some(u=>!u.isBuilding&&!u.isGeneral)?4:0)+circuit(s,b).filter(u=>['turret','cannon'].includes(u.kind)).length*8;if(b.kind==='pylon')score+=on?5:1;if(['gate','tunnel'].includes(b.kind)){const exits=visibleStructures(s,t).filter(v=>v.id!==b.id&&v.kind===b.kind);score+=exits.length?Math.min(12,dist(exits[0].position,b.position)*2):1;}if(b.kind==='organ')score+=enemies.length*4;if(b.kind==='root')score+=visibleAlive(s,t).filter(u=>dist(u.position,b.position)<=2&&u.health<CH[u.characterId].maxHealth).length*3;if(b.kind==='cache')score+=visibleAlive(s,t).some(u=>dist(u.position,b.position)===1)?6:1;}return score;}
 export function evaluate(s,team){
  if(s.phase==='ended')return s.winner===team?1e6:s.winner===other(team)?-1e6:0;
@@ -35,7 +37,7 @@ function evaluatePosition(s,team){const foe=other(team);if(isAssault(s))return a
  for(const u of us.filter(u=>u.id!==carrier.id)){const near=dist(u.position,carrier.position);score+=sign*(near===1?8:-Math.min(5,near)*2);}
  }else{const goal=carrier?.position||(s.core.mode==='ground'?s.core.position:{q:0,r:0});const distances=us.map(u=>shortestDistance(s,u.position,[goal])).sort((a,b)=>a-b);score-=sign*((distances[0]??12)*10+(distances[1]??12)*2+(distances[2]??12));
  if(carrier)for(const u of us){const d=dist(u.position,carrier.position);if(d===1)score+=sign*16;else if(d===2)score+=sign*5;}}
- }return score+tacticsValue(s,team)-tacticsValue(s,foe);
+ }return score+tacticsValue(s,team)-tacticsValue(s,foe)+reserveValue(s,team)-reserveValue(s,foe);
 }
 // Fixed work budgets make decisions reproducible, including on slower phones.
 // 'standard' remains the saved-game ID for Normal.

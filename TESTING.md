@@ -1,5 +1,17 @@
 # Testing
 
+## Paid crew deployment and inspection (October 29, 2026, v0.13.0)
+
+- `npm test`: all 252 cases pass. New deployment coverage verifies all 57 prices, affordable openings for all 29 starters, general-only Assault starts, empty Heist reserves, authoritative energy charges, home-space fallback and total blockage, invalid-action immutability, exact next-turn eligibility, no free returns, one paid return, permanent second KO, status clearing, replay/save fidelity, all five bot openings, and exhausted-crew endgames. Friend-room tests cover deployment authorization, server prices, private previews and duplicate-request safety.
+- `deployment-selfplay.mjs`: four selected paid matches finish across both objectives and starting seats, using all four factions. All 791 commands preserve invariants and all four replays match exactly. The runs exercise 28 first deployments, 17 paid returns, 30 knockouts and 11 permanent losses. Results are in `artifacts/deployment-selfplay.json`; these are correctness examples, not broad balance evidence. Individual prices remain initial playtest values.
+- Browser checks pass for paid deployment/redeployment, waiting and permanent states, separate unit/spell prices (including Architect's discount), save/reload and full-health/status reset at 1365px, 390px and 320px. Crew inspection checks verify labeled stats, complete spells, keyword help, long names and general layouts. The overall layout suite passes 320×568, 360×640, 390×844, 768×1024, 844×390 and 1365×950.
+- Native mouse/touch hold checks pass for hand cards and selected-card previews, units, generals and buildings, including drag/cancel/release safety, normal keyword taps, pending orders, exact saves and tutorial veils. Keyword and Rimebound suites pass all three desktop/phone sizes. Guided lessons retain their prepared boards and pass hosted and standalone checks.
+- Crowded classic return trays pass all 12 combinations of mode, viewer seat and desktop/phone size: all eight countdowns visible, complete roster, keyboard access, inspection and exact saves, with no board overlap. Normal matches use the same compact tray for paid reserves, costs and permanent losses.
+- Both friend browser suites pass, including paid deployment and real movement from both seats, opposite perspectives, private hands, North reconnect, request retry, concession, Heist reserves and solo-save preservation. PWA update checks pass complete-release replacement, offline reload, failed-install rollback and exact save preservation.
+- Both standalone copies are rebuilt and byte-identical. Offline deployment, crew-info, crowded-return, hold-inspection and spotlight suites pass with networking disabled; a separate standalone check verifies a real bot reply and five-card refill with zero HTTP requests. Installed-app release cache: `relay-v16-inspection-and-returns`.
+
+Browser checks use headless Edge with simulated phone sizes and touch. Physical phone testing remains unverified. The content fingerprint changed; start a new match after updating. Saved deck lists remain compatible.
+
 ## Friend match perspective (October 29, 2026)
 
 - Each online seat now sees its own army and general/crew panel at the bottom. The North guest's hex-to-screen projection rotates by 180 degrees while unit art, text, hit targets, effects and buildings remain upright and aligned with canonical room coordinates. Solo/pass-and-play behavior and existing room records are unchanged.

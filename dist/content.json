@@ -1,6 +1,6 @@
 {
   "title": "RELAY",
-  "designVersion": "0.10",
+  "designVersion": "0.13",
   "contentSchemaVersion": 1,
   "status": "Four factions, frost control, infrastructure and evolving units; playtesting",
   "rules": {
@@ -60,6 +60,9 @@
     "energyGrowthPerOwnerTurn": 1,
     "maxEnergy": 6,
     "respawnMissedOwnerTurns": 3,
+    "normalMatchDeploymentMode": "paid",
+    "maxCrewDeployments": 2,
+    "crewRedeployment": "payUnitCostFromNextOwnTurn",
     "maxBonusBasicMovesPerUnitPerTurn": 1,
     "maxBonusBasicJabsPerUnitPerTurn": 1,
     "symbiosisHealsPerTurn": 2,
@@ -117,6 +120,7 @@
   "characters": [
     {
       "id": "patch",
+      "deploymentCost": 1,
       "name": "Patch",
       "family": "link",
       "maxHealth": 5,
@@ -137,6 +141,7 @@
     },
     {
       "id": "coil",
+      "deploymentCost": 3,
       "name": "Coil",
       "family": "link",
       "maxHealth": 7,
@@ -157,6 +162,7 @@
     },
     {
       "id": "loom",
+      "deploymentCost": 2,
       "name": "Loom",
       "family": "link",
       "maxHealth": 5,
@@ -177,6 +183,7 @@
     },
     {
       "id": "spark",
+      "deploymentCost": 2,
       "name": "Spark",
       "family": "pulse",
       "maxHealth": 5,
@@ -197,6 +204,7 @@
     },
     {
       "id": "fuse",
+      "deploymentCost": 2,
       "name": "Fuse",
       "family": "pulse",
       "maxHealth": 4,
@@ -217,6 +225,7 @@
     },
     {
       "id": "glint",
+      "deploymentCost": 3,
       "name": "Glint",
       "family": "pulse",
       "maxHealth": 5,
@@ -237,6 +246,7 @@
     },
     {
       "id": "zip",
+      "deploymentCost": 2,
       "name": "Zip",
       "family": "drive",
       "maxHealth": 4,
@@ -257,6 +267,7 @@
     },
     {
       "id": "hook",
+      "deploymentCost": 3,
       "name": "Hook",
       "family": "drive",
       "maxHealth": 6,
@@ -277,6 +288,7 @@
     },
     {
       "id": "rook",
+      "deploymentCost": 3,
       "name": "Rook",
       "family": "drive",
       "maxHealth": 6,
@@ -297,6 +309,7 @@
     },
     {
       "id": "volt",
+      "deploymentCost": 2,
       "name": "Volt",
       "faction": "robots",
       "family": "pulse",
@@ -317,6 +330,7 @@
     },
     {
       "id": "relay",
+      "deploymentCost": 3,
       "name": "Relay",
       "faction": "robots",
       "family": "link",
@@ -337,6 +351,7 @@
     },
     {
       "id": "bastion",
+      "deploymentCost": 4,
       "name": "Bastion",
       "faction": "robots",
       "family": "link",
@@ -357,6 +372,7 @@
     },
     {
       "id": "vesper",
+      "deploymentCost": 2,
       "name": "Vesper",
       "faction": "aliens",
       "family": "bloom",
@@ -383,6 +399,7 @@
     },
     {
       "id": "mycel",
+      "deploymentCost": 2,
       "name": "Mycel",
       "faction": "aliens",
       "family": "bloom",
@@ -409,6 +426,7 @@
     },
     {
       "id": "leech",
+      "deploymentCost": 3,
       "name": "Leech",
       "faction": "aliens",
       "family": "bloom",
@@ -435,6 +453,7 @@
     },
     {
       "id": "oracle",
+      "deploymentCost": 2,
       "name": "Oracle",
       "faction": "aliens",
       "family": "bloom",
@@ -461,6 +480,7 @@
     },
     {
       "id": "wisp",
+      "deploymentCost": 2,
       "name": "Wisp",
       "faction": "aliens",
       "family": "bloom",
@@ -487,6 +507,7 @@
     },
     {
       "id": "brood",
+      "deploymentCost": 3,
       "name": "Brood",
       "faction": "aliens",
       "family": "bloom",
@@ -513,6 +534,7 @@
     },
     {
       "id": "thorn",
+      "deploymentCost": 3,
       "name": "Thorn",
       "faction": "aliens",
       "family": "bloom",
@@ -539,6 +561,7 @@
     },
     {
       "id": "maw",
+      "deploymentCost": 4,
       "name": "Maw",
       "faction": "aliens",
       "family": "bloom",
@@ -565,6 +588,7 @@
     },
     {
       "id": "prism",
+      "deploymentCost": 3,
       "name": "Prism",
       "faction": "aliens",
       "family": "bloom",
@@ -591,6 +615,7 @@
     },
     {
       "id": "molt",
+      "deploymentCost": 2,
       "name": "Molt",
       "faction": "aliens",
       "family": "bloom",
@@ -617,6 +642,7 @@
     },
     {
       "id": "nexus",
+      "deploymentCost": 2,
       "name": "Nexus",
       "faction": "aliens",
       "family": "bloom",
@@ -643,6 +669,7 @@
     },
     {
       "id": "eclipse",
+      "deploymentCost": 3,
       "name": "Eclipse",
       "faction": "aliens",
       "family": "bloom",
@@ -669,6 +696,7 @@
     },
     {
       "id": "pip",
+      "deploymentCost": 1,
       "name": "Pip",
       "faction": "squirrels",
       "family": "bramble",
@@ -689,6 +717,7 @@
     },
     {
       "id": "hazel",
+      "deploymentCost": 2,
       "name": "Hazel",
       "faction": "squirrels",
       "family": "bramble",
@@ -709,6 +738,7 @@
     },
     {
       "id": "bramble",
+      "deploymentCost": 3,
       "name": "Bramble",
       "faction": "squirrels",
       "family": "bramble",
@@ -729,6 +759,7 @@
     },
     {
       "id": "flint",
+      "deploymentCost": 2,
       "name": "Flint",
       "faction": "squirrels",
       "family": "bramble",
@@ -749,6 +780,7 @@
     },
     {
       "id": "tuck",
+      "deploymentCost": 3,
       "name": "Tuck",
       "faction": "squirrels",
       "family": "bramble",
@@ -769,6 +801,7 @@
     },
     {
       "id": "willow",
+      "deploymentCost": 2,
       "name": "Willow",
       "faction": "squirrels",
       "family": "bramble",
@@ -789,6 +822,7 @@
     },
     {
       "id": "scout",
+      "deploymentCost": 2,
       "name": "Scout",
       "faction": "squirrels",
       "family": "bramble",
@@ -809,6 +843,7 @@
     },
     {
       "id": "burrow",
+      "deploymentCost": 2,
       "name": "Burrow",
       "faction": "squirrels",
       "family": "bramble",
@@ -829,6 +864,7 @@
     },
     {
       "id": "oak",
+      "deploymentCost": 4,
       "name": "Oak",
       "faction": "squirrels",
       "family": "bramble",
@@ -849,6 +885,7 @@
     },
     {
       "id": "nib",
+      "deploymentCost": 2,
       "name": "Nib",
       "faction": "squirrels",
       "family": "bramble",
@@ -869,6 +906,7 @@
     },
     {
       "id": "maple",
+      "deploymentCost": 2,
       "name": "Maple",
       "faction": "squirrels",
       "family": "bramble",
@@ -889,6 +927,7 @@
     },
     {
       "id": "kingnut",
+      "deploymentCost": 4,
       "name": "Kingnut",
       "faction": "squirrels",
       "family": "bramble",
@@ -909,6 +948,7 @@
     },
     {
       "id": "ram",
+      "deploymentCost": 3,
       "name": "Ram",
       "faction": "robots",
       "family": "drive",
@@ -926,6 +966,7 @@
     },
     {
       "id": "sentinel",
+      "deploymentCost": 2,
       "name": "Sentinel",
       "faction": "robots",
       "family": "link",
@@ -943,6 +984,7 @@
     },
     {
       "id": "architect",
+      "deploymentCost": 2,
       "name": "Architect",
       "faction": "robots",
       "family": "link",
@@ -962,6 +1004,7 @@
     },
     {
       "id": "stalker",
+      "deploymentCost": 3,
       "name": "Stalker",
       "faction": "aliens",
       "family": "bloom",
@@ -985,6 +1028,7 @@
     },
     {
       "id": "carapace",
+      "deploymentCost": 4,
       "name": "Carapace",
       "faction": "aliens",
       "family": "bloom",
@@ -1008,6 +1052,7 @@
     },
     {
       "id": "grafter",
+      "deploymentCost": 2,
       "name": "Grafter",
       "faction": "aliens",
       "family": "bloom",
@@ -1033,6 +1078,7 @@
     },
     {
       "id": "scrapper",
+      "deploymentCost": 2,
       "name": "Scrapper",
       "faction": "squirrels",
       "family": "bramble",
@@ -1050,6 +1096,7 @@
     },
     {
       "id": "dart",
+      "deploymentCost": 1,
       "name": "Dart",
       "faction": "squirrels",
       "family": "bramble",
@@ -1067,6 +1114,7 @@
     },
     {
       "id": "waykeeper",
+      "deploymentCost": 2,
       "name": "Waykeeper",
       "faction": "squirrels",
       "family": "bramble",
@@ -1086,6 +1134,7 @@
     },
     {
       "id": "flurry",
+      "deploymentCost": 2,
       "name": "Flurry",
       "faction": "frost",
       "family": "rime",
@@ -1106,6 +1155,7 @@
     },
     {
       "id": "sleet",
+      "deploymentCost": 2,
       "name": "Sleet",
       "faction": "frost",
       "family": "rime",
@@ -1126,6 +1176,7 @@
     },
     {
       "id": "rimeguard",
+      "deploymentCost": 4,
       "name": "Rimeguard",
       "faction": "frost",
       "family": "rime",
@@ -1146,6 +1197,7 @@
     },
     {
       "id": "icicle",
+      "deploymentCost": 2,
       "name": "Icicle",
       "faction": "frost",
       "family": "rime",
@@ -1166,6 +1218,7 @@
     },
     {
       "id": "snowcap",
+      "deploymentCost": 2,
       "name": "Snowcap",
       "faction": "frost",
       "family": "rime",
@@ -1186,6 +1239,7 @@
     },
     {
       "id": "drift",
+      "deploymentCost": 2,
       "name": "Drift",
       "faction": "frost",
       "family": "rime",
@@ -1206,6 +1260,7 @@
     },
     {
       "id": "hail",
+      "deploymentCost": 3,
       "name": "Hail",
       "faction": "frost",
       "family": "rime",
@@ -1226,6 +1281,7 @@
     },
     {
       "id": "permafrost",
+      "deploymentCost": 4,
       "name": "Permafrost",
       "faction": "frost",
       "family": "rime",
@@ -1246,6 +1302,7 @@
     },
     {
       "id": "glaze",
+      "deploymentCost": 2,
       "name": "Glaze",
       "faction": "frost",
       "family": "rime",
@@ -1266,6 +1323,7 @@
     },
     {
       "id": "whiteout",
+      "deploymentCost": 3,
       "name": "Whiteout",
       "faction": "frost",
       "family": "rime",
@@ -1286,6 +1344,7 @@
     },
     {
       "id": "hoarfang",
+      "deploymentCost": 3,
       "name": "Hoarfang",
       "faction": "frost",
       "family": "rime",
@@ -1306,6 +1365,7 @@
     },
     {
       "id": "meltwick",
+      "deploymentCost": 2,
       "name": "Meltwick",
       "faction": "frost",
       "family": "rime",
