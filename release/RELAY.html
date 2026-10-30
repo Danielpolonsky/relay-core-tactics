@@ -1983,6 +1983,28 @@ body.reduced-motion.deploy-mode .available .hex{animation:none}
 .wb-crew-slot svg{max-height:50px;width:auto}
 .wb-crew-slot.general svg{max-height:46px}
 .modal.crew-inspection>.close-modal,.modal.crew-inspection [data-close]{z-index:4}
+
+/* ---- cost gems: one size and centring everywhere; never clipped by their card ---- */
+.wb-cost,.dc-cost,.wb-cost.dc,.deck-unit i,.slot-cost,.crew-deploy-price i{line-height:1;font-family:var(--display);font-weight:400;font-style:normal;text-align:center;padding:1px 0 0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.wb-cost{width:22px;height:22px;font-size:13px}
+.wb-face .wb-cost,.wb-cost.dc{width:28px;height:28px;font-size:16px;left:-7px;top:-8px;border-width:2.5px}
+.wb-big .wb-cost{width:32px;height:32px;font-size:18px}
+.dc-cost{width:22px;height:22px;font-size:13px}
+.modal.deck-builder .wb-slot .wb-cost{width:22px;height:22px;font-size:13px;left:-6px;top:-7px}
+.deck-unit i{width:17px;height:17px;font-size:10px}
+.slot-cost{width:16px;height:16px;font-size:9.5px}
+.crew-deploy-price i{font-size:13px}
+/* crew row: let the gem sit on the corner instead of being cut off */
+.wb-crew-slot{overflow:visible}
+.wb-crew-slot .wb-cost.dc{width:24px;height:24px;font-size:14px;left:-7px;top:-8px;z-index:2}
+.wb-crew-slot b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.wb-crew-slot svg{max-height:48px}
+.wb-crew-slot.general svg{max-height:44px}
+/* old workshop rules that still match the new cards */
+.modal.deck-builder .wb-unit .unit-select>.wb-cost.dc{display:grid;place-items:center;margin:0;font-size:16px;line-height:1;color:var(--ink);font-weight:400}
+.modal.deck-builder .wb-crew-slot.general-preview{flex-direction:column;align-items:center;justify-content:flex-end;gap:0;margin:0;padding:2px 2px 5px;border-top:2.5px solid var(--ink-deep)}
+.modal.deck-builder .wb-crew-slot.general-preview svg{width:auto;height:auto;max-height:44px}
+.modal.deck-builder .wb-crew-slot.general-preview small{font-size:9px}
 </style></head><body>
 <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="app">
