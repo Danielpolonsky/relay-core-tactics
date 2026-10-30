@@ -402,3 +402,56 @@
 .modal.home .home-tiles .home-tile svg{background:radial-gradient(circle at 50% 30%,#fff7dc,#ecd9a0);color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff80,0 3px 0 #0006}
 .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-info-stat>span{text-transform:none;letter-spacing:.3px;font-size:11px}
 .modal.match-sheet .kw:hover,.modal.home .kw:hover{background:#ffffff1a;border-radius:4px}
+
+/* ===== Card art frames (CARD_ART.md) ===== */
+/* Each faction's art window carries a faint motif: circuit traces, spores, leaves, frost, or diamonds for neutral. */
+.command-card.robots .card-art,.wb-card.robots .wb-art,.wb-slot.robots .wb-art,.wb-big.robots .wb-art,.inspect-card-art.robots{background-image:url("data:image/svg+xml,%3Csvg opacity='.34' xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23267e7d' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 12h14l6 6v14M48 30H34l-6-6V8M20 48v-8l8-8h20'/%3E%3Ccircle cx='20' cy='32' r='2.4' fill='%23267e7d'/%3E%3Ccircle cx='28' cy='8' r='2.4' fill='%23267e7d'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 80%,#ffffffb0,transparent 70%);background-size:44px 44px,100% 100%;background-position:center}
+.command-card.robots .card-art,.wb-card.robots .wb-art,.wb-slot.robots .wb-art,.wb-big.robots .wb-art{--motif:#267e7d}
+.command-card.aliens .card-art,.wb-card.aliens .wb-art,.wb-slot.aliens .wb-art,.wb-big.aliens .wb-art,.inspect-card-art.aliens{background-image:url("data:image/svg+xml,%3Csvg opacity='.34' xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='%238861a1'%3E%3Ccircle cx='8' cy='9' r='3.2'/%3E%3Ccircle cx='30' cy='6' r='1.8'/%3E%3Ccircle cx='24' cy='26' r='4'/%3E%3Ccircle cx='6' cy='34' r='2'/%3E%3Ccircle cx='38' cy='36' r='2.6'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 80%,#ffffffb0,transparent 70%);background-size:44px 44px,100% 100%;background-position:center}
+.command-card.aliens .card-art,.wb-card.aliens .wb-art,.wb-slot.aliens .wb-art,.wb-big.aliens .wb-art{--motif:#8861a1}
+.command-card.squirrels .card-art,.wb-card.squirrels .wb-art,.wb-slot.squirrels .wb-art,.wb-big.squirrels .wb-art,.inspect-card-art.squirrels{background-image:url("data:image/svg+xml,%3Csvg opacity='.34' xmlns='http://www.w3.org/2000/svg' width='46' height='46' fill='%23a8702b'%3E%3Cpath d='M8 18q0-10 10-12 0 10-10 12zM32 40q0-10 10-12 0 10-10 12z'/%3E%3Cpath d='M8 18 15 9M32 40l7-9' stroke='%23a8702b' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='12' r='2'/%3E%3Ccircle cx='12' cy='36' r='1.6'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 80%,#ffffffb0,transparent 70%);background-size:44px 44px,100% 100%;background-position:center}
+.command-card.squirrels .card-art,.wb-card.squirrels .wb-art,.wb-slot.squirrels .wb-art,.wb-big.squirrels .wb-art{--motif:#a8702b}
+.command-card.frost .card-art,.wb-card.frost .wb-art,.wb-slot.frost .wb-art,.wb-big.frost .wb-art,.inspect-card-art.frost{background-image:url("data:image/svg+xml,%3Csvg opacity='.34' xmlns='http://www.w3.org/2000/svg' width='46' height='46' fill='none' stroke='%234986b4' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 9l12 6M6 15l12-6M34 26v12M28 29l12 6M28 35l12-6'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 80%,#ffffffb0,transparent 70%);background-size:44px 44px,100% 100%;background-position:center}
+.command-card.frost .card-art,.wb-card.frost .wb-art,.wb-slot.frost .wb-art,.wb-big.frost .wb-art{--motif:#4986b4}
+.command-card.neutral .card-art,.wb-card.neutral .wb-art,.wb-slot.neutral .wb-art,.wb-big.neutral .wb-art,.inspect-card-art.neutral{background-image:url("data:image/svg+xml,%3Csvg opacity='.34' xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='%236f8781'%3E%3Cpath d='M10 6l3 4-3 4-3-4zM30 26l3 4-3 4-3-4z'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 80%,#ffffffb0,transparent 70%);background-size:44px 44px,100% 100%;background-position:center}
+.command-card.neutral .card-art,.wb-card.neutral .wb-art,.wb-slot.neutral .wb-art,.wb-big.neutral .wb-art{--motif:#6f8781}
+.command-card .card-art::before{opacity:.0}
+.command-card .card-art{background-color:var(--band-l)}
+.wb-art{position:relative}
+.wb-card .wb-art,.wb-slot .wb-art,.wb-big .wb-art{border-radius:9px;background-color:#eef7f3}
+.wb-card.robots .wb-art,.wb-slot.robots .wb-art,.wb-big.robots .wb-art{background-color:#dcf1eb}
+.wb-card.aliens .wb-art,.wb-slot.aliens .wb-art,.wb-big.aliens .wb-art{background-color:#ece2f3}
+.wb-card.squirrels .wb-art,.wb-slot.squirrels .wb-art,.wb-big.squirrels .wb-art{background-color:#f4e7d0}
+.wb-card.frost .wb-art,.wb-slot.frost .wb-art,.wb-big.frost .wb-art{background-color:#e3f1f9}
+.wb-card.neutral .wb-art,.wb-slot.neutral .wb-art,.wb-big.neutral .wb-art{background-color:#eef0ea}
+/* Illustrated art: sized like a picture, not pinned to the top like a portrait. */
+.card-illo{display:block;filter:drop-shadow(0 2px 0 #10222530)}
+.wb-art.illo,.wb-slot .wb-art.illo{place-items:center}
+.wb-slot .wb-art.illo svg.card-illo{max-width:96%;max-height:96%;margin:0}
+.wb-face .wb-art.illo svg.card-illo{width:50px;height:50px}
+/* Owner badge on personal cards: a small portrait coin in the art's corner. */
+.card-owner-badge{position:absolute;right:3px;bottom:3px;z-index:1;display:grid;place-items:center;width:22px;height:22px;overflow:hidden;border-radius:50%;border:2px solid var(--ink-deep);background:#fff6d6;box-shadow:0 1px 0 var(--ink-deep);pointer-events:none}
+.card-owner-badge svg,.card-art .card-owner-badge svg,.wb-art .card-owner-badge svg{width:30px!important;height:30px!important;max-width:none!important;max-height:none!important;margin:2px 0 0!important;filter:none}
+.wb-slot .card-owner-badge{right:1px;bottom:1px;width:15px;height:15px;border-width:1.5px}
+.wb-slot .card-owner-badge svg{width:21px!important;height:21px!important;margin-top:1px!important}
+.wb-big .card-owner-badge{width:28px;height:28px}
+.wb-big .card-owner-badge svg{width:38px!important;height:38px!important}
+.inspect-card-art{position:relative;flex:none;display:grid;place-items:center;width:104px;height:104px;border:2.5px solid var(--ink-deep);border-radius:18px;background-color:#eef7f3;box-shadow:0 3px 0 var(--ink-deep)}
+.inspect-card-art.robots{background-color:#dcf1eb}.inspect-card-art.aliens{background-color:#ece2f3}.inspect-card-art.squirrels{background-color:#f4e7d0}.inspect-card-art.frost{background-color:#e3f1f9}
+.inspect-card-art .card-owner-badge{width:30px;height:30px;right:-6px;bottom:-6px}
+.inspect-card-art .card-owner-badge svg{width:40px!important;height:40px!important}
+@media(max-width:700px){.card-owner-badge{width:18px;height:18px;border-width:1.5px}.card-owner-badge svg{width:25px!important;height:25px!important}}
+@media(max-width:700px) and (max-height:740px){.card-art .card-owner-badge{width:15px;height:15px}.card-art .card-owner-badge svg{width:21px!important;height:21px!important}}
+/* Badge portrait: zoom to the head and shoulders, whatever the coin size. */
+.card-owner-badge svg,.card-art .card-owner-badge svg,.wb-art .card-owner-badge svg,.wb-slot .card-owner-badge svg,.wb-big .card-owner-badge svg,.inspect-card-art .card-owner-badge svg{width:135%!important;height:135%!important;margin:34% 0 0!important;flex:none}
+/* Hand: illustrations fill the art window. */
+.command-card .card-art.illo svg.card-illo{width:70px;height:70px;max-width:98cqh;max-height:98cqh}
+@media(max-width:700px){.command-card .card-art.illo svg.card-illo{width:52px;height:52px}}
+@media(max-width:700px) and (max-height:740px){.command-card .card-art.illo svg.card-illo{width:38px;height:38px}}
+/* Library cards: a full-width art window under the type tag. */
+.wb-face .wb-type{z-index:2}
+.wb-face .wb-art{align-self:stretch;width:auto;height:64px;margin:6px 6px 0}
+.wb-face .wb-art svg.card-illo{width:58px;height:58px}
+/* Long card names shrink instead of breaking mid-word ("RECALIBRAT / E"). */
+@media(max-width:700px){#app .command-card .card-name.long{font-size:clamp(7px,1.95vw,9px)!important;letter-spacing:0!important;overflow-wrap:normal}}
+.overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card .wb-art svg.card-illo{width:48px;height:48px}

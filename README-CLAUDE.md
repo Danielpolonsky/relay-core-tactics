@@ -1,5 +1,9 @@
 # RELAY — Complete handoff for Claude
 
+## October 30 - Card art (Circuit + neutral pilot)
+
+Every Circuit spell and every neutral card now has its own hand-drawn SVG in `dist/card-art.js` (`CARD_ART`, `cardIllustration`, `hasCardArt`), shown in the hand, workshop, card sheet, crew info and card hold. Personal cards add an owner portrait coin; faction art windows carry a faint motif. Uncovered factions fall back to the old portrait/icon art. Read **CARD_ART.md** before adding the Bloom, Bramblefolk and Rimebound batches; `tests/card-art.test.mjs` lists finished factions in `DONE`, and `tools/card-art-sheet.cjs <faction>` renders a review sheet. `card-art.js` is in the service-worker assets and the standalone builder. Also this session: crew info uses stat discs, tiles use `miniStats()`, the faction overview/help/reserves/pause/home Learn/sign-in lost their boxed panels, and phones float the dock with a bigger board. Cache: `relay-v27-card-art-circuit`.
+
 ## October 30 - Integrated Claude updates
 
 The match redesign is merged with all six GitHub commits through `932b9ff730128fd04dc0de58d4ac641cd66baeee`, rather than replacing that newer source with the earlier local checkout. Preserve Claude's deploy-card tray and chosen-home-hex flow, crew hero/lives display, bold-only keyword styling with per-block deduplication and compact-label exclusions, paid-deployment tutorial (`TUTORIAL_VERSION` 3), and bot deployment-search calibration. The corresponding engine, bot, tutorial and test updates remain authoritative; the redesign adds presentation without introducing additional rule changes.
