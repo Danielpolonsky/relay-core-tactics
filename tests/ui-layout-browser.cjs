@@ -44,9 +44,12 @@ const url=offline?pathToFileURL(path.resolve(__dirname,'../release/RELAY.html'))
     await page.locator(`[data-open-faction="${faction}"]`).click();await page.locator('.faction-panel.'+faction+' .crew-tile').first().click();await dialog(page);await page.locator('[data-close]').click();
    }
    await page.locator('[data-home-tab="battle"]').click();await page.locator('#customize').click();await dialog(page);
-   await page.locator('.modal').evaluate(e=>e.scrollTop=e.scrollHeight);
-   await contained(page,'.deck-item,.deck-slots,.builder-footer,#save-crew');
-   if(width<700){for(const text of await page.locator('.spell-library .deck-item:has(>svg)>div').all()){assert.ok((await text.boundingBox()).width>=120,'Building descriptions retain a readable column');}}
+   await page.locator('.wb-view').evaluate(e=>e.scrollTop=e.scrollHeight);
+   await contained(page,'.wb-slots,.wb-crew-row,.wb-unit,.wb-card,.wb-name,.wb-count,.builder-footer,#save-crew');
+   // Card grid: every card keeps a readable width and the footer never covers the last row.
+   for(const card of await page.locator('.wb-lib .wb-card').all()){assert.ok((await card.boundingBox()).width>=(width<=360?120:96),'Collection cards stay readable');}
+   const lastCard=await page.locator('.wb-lib .wb-card').last().boundingBox(),footer=await page.locator('.builder-footer').boundingBox();assert.ok(lastCard.y+lastCard.height<=footer.y+1,'Footer does not cover the collection');
+   await page.locator('.wb-lib [data-card-info]').first().click();const sheet=await page.locator('.wb-sheet-card').boundingBox();assert.ok(sheet.x>=0&&sheet.x+sheet.width<=width+1&&sheet.y>=0&&sheet.y+sheet.height<=height+1,'Card sheet fits the screen');await page.locator('.wb-sheet-close').click();
    await page.screenshot({path:path.join(artifacts,`ui-builder-${width}${offline?'-offline':''}.png`)});await page.locator('[data-close]').click();
    await page.locator('#quick-play').click();await contained(page,'.seg,.seg button,.setup-pair');await page.locator('[data-close]').click();
    await page.locator('[data-open-arena]').click();await dialog(page);await contained(page,'.arena-stop,.arena-stop>div');
