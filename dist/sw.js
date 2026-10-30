@@ -1,6 +1,6 @@
 // Cache a complete release together so old controls never load new rules or styles.
 // Bump VERSION for every published runtime change, including CSS and content.
-const VERSION='relay-v23-match-redesign-bold-keywords';
+const VERSION='relay-v24-floating-dock-big-board';
 const ASSETS=['./','index.html','style.css','match-style.css','match-sheets.css','app.js','online.js','engine.js','art.js','bot.js','bot-worker.js','lessons.js','tutorial.js','spotlight.js','keywords.js','account.js','arena.js','arena-style.js','arena-ui.js','content.json','lessons.json','manifest.webmanifest','icon.svg','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','fonts/dm-sans-400.ttf','fonts/dm-sans-500.ttf','fonts/dm-sans-600.ttf','fonts/dm-sans-700.ttf','fonts/relay-display.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
