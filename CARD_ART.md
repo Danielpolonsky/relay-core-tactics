@@ -1,10 +1,6 @@
 # Card art
 
-Every spell card gets its own hand-drawn illustration. Done so far: **The Circuit (30 spells)** and **the 10 neutral cards** that every faction can use.
-
-Still to draw, one batch per faction: **The Bloom (30)**, **The Bramblefolk (30)** and **The Rimebound (32)**.
-
-Building cards keep their building drawing from `art.js`.
+Every spell card has its own hand-drawn illustration: all 132 spells across The Circuit (30), The Bloom (30), The Bramblefolk (30), The Rimebound (32) and the 10 neutral cards. Building cards keep their building drawing from `art.js`. New cards need a drawing before they ship: `tests/card-art.test.mjs` fails for any finished faction (now all of them) with a spell missing art.
 
 ## Where it lives
 

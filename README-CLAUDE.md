@@ -1,8 +1,8 @@
 # RELAY — Complete handoff for Claude
 
-## October 30 - Card art (Circuit + neutral pilot)
+## October 30 - Card art (all factions)
 
-Every Circuit spell and every neutral card now has its own hand-drawn SVG in `dist/card-art.js` (`CARD_ART`, `cardIllustration`, `hasCardArt`), shown in the hand, workshop, card sheet, crew info and card hold. Personal cards add an owner portrait coin; faction art windows carry a faint motif. Uncovered factions fall back to the old portrait/icon art. Read **CARD_ART.md** before adding the Bloom, Bramblefolk and Rimebound batches; `tests/card-art.test.mjs` lists finished factions in `DONE`, and `tools/card-art-sheet.cjs <faction>` renders a review sheet. `card-art.js` is in the service-worker assets and the standalone builder. Also this session: crew info uses stat discs, tiles use `miniStats()`, the faction overview/help/reserves/pause/home Learn/sign-in lost their boxed panels, and phones float the dock with a bigger board. Cache: `relay-v27-card-art-circuit`.
+Every spell card (132: Circuit, Bloom, Bramblefolk, Rimebound and neutral) now has its own hand-drawn SVG in `dist/card-art.js` (`CARD_ART`, `cardIllustration`, `hasCardArt`), shown in the hand, workshop, card sheet, crew info and card hold. Personal cards add an owner portrait coin; faction art windows carry a faint motif. Cards without art would fall back to the old portrait/icon art. Read **CARD_ART.md** before drawing art for new cards; `tests/card-art.test.mjs` lists finished factions in `DONE`, and `tools/card-art-sheet.cjs <faction>` renders a review sheet. `card-art.js` is in the service-worker assets and the standalone builder. Also this session: crew info uses stat discs, tiles use `miniStats()`, the faction overview/help/reserves/pause/home Learn/sign-in lost their boxed panels, and phones float the dock with a bigger board. Cache: `relay-v28-card-art-all`.
 
 ## October 30 - Integrated Claude updates
 

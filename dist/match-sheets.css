@@ -455,3 +455,5 @@
 /* Long card names shrink instead of breaking mid-word ("RECALIBRAT / E"). */
 @media(max-width:700px){#app .command-card .card-name.long{font-size:clamp(7px,1.95vw,9px)!important;letter-spacing:0!important;overflow-wrap:normal}}
 .overlay .modal:is(.crew-inspection,.faction-sheet) .crew-spell-card .wb-art svg.card-illo{width:48px;height:48px}
+/* Illustrated cards drop the old corner decorations so the picture stays clean. */
+.command-card .card-art.illo::before,.command-card .card-art.illo::after,.command-card.frost .card-art.illo::before,.command-card.aliens .card-art.illo::before{display:none}
