@@ -1,5 +1,17 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass 3: the board as a floating island
+
+All of this is in `drawTiles()` and is presentation only.
+
+- **Island cliff.** Stacked rounded-hex slabs under every cell (`slab(dy,…)` from +62 up to the grass lip) form a deep earth cliff. Each layer shows as one scalloped stratum, darker with depth. A soft ink shadow sits beneath.
+- **Hanging rock.** Bottom-edge cells (an off-board ring cell sits directly below them on screen) get a hanging rock tip and sometimes a root (`drips`). This uses screen positions, so it also works for the flipped North view.
+- **Props.** Garden props no longer spawn below the bottom edge, where the cliff now hangs.
+- **Glow.** A moonlit glow (`#islandGlow`) sits behind the island. It is sized to the board's viewBox so it never shows a hard edge.
+- **Lighting.** Each tile top gets one overlay path filled with `#boardLight`, a `userSpaceOnUse` gradient over the whole board: slightly lighter at the rival end, slightly darker at yours. It is under units, highlights and threat shading, and has no pointer events.
+- **Unit shadows.** Units have a larger, darker contact shadow.
+- **Cache.** `relay-v34-island-diorama`; both offline copies rebuilt.
+
 ## October 31 - Stormbound pass 2: signature button, one palette, quieter copy
 
 - **Signature button.** Every `.primary`, `.end-turn` and `.battle-btn` now shares one shape: a gold bar with hexagonal end caps, an ink outline and a hard lip. The block is "Signature button" near the end of `match-sheets.css`. The shape is drawn by `::before` (ink) and `::after` (fill) clip-paths, so markup, ids and tests are unchanged. The selector suffix `:not(#_):not(#__)` only raises specificity above older rules, including `!important` ones and the arena styles injected at runtime. Use `--fill` to recolour it: disabled is slate, and End turn turns slate while Confirm is showing.
