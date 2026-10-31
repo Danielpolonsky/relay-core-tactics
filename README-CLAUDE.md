@@ -1,5 +1,30 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass 4: installed-app edges, compact hand, cycle tab
+
+Owner requests: the home-screen app showed blank bands at the top and bottom; the cards were too tall; the board should take that space; the deploy tray overlapped the top of the board and the End turn row overlapped its bottom; cycling should work like Stormbound.
+
+- **Installed app edges.**
+  - `apple-mobile-web-app-status-bar-style` is now `black-translucent`, so the night backdrop runs under the clock.
+  - `theme-color` and the manifest colours match the backdrop.
+  - `html,body` have a solid `background-color` (#102a24, the dark hill at the bottom of the backdrop). WebKit fills any band around a home-screen app, and overscroll, with that colour, so nothing shows as an unrelated blank strip.
+  - The old v0.10.2 note chose `black` because iOS 26 blurred content under a translucent bar. The top bar already pads with `env(safe-area-inset-top)`, so only backdrop sits under the clock.
+  - iOS may only pick up the new status-bar style after the app is removed and re-added to the Home Screen. If the bottom band still appears on a device, it is now the same colour as the backdrop.
+- **Board clearance (phones).** `drawTiles()` adds more space above the board (under the deploy tray) and a deeper bottom lane. The phone cliff is shallower (three strata, no hanging rocks), so the energy/End turn row sits fully below the island.
+- **Compact hand (phones).**
+  - `--dock-h` is 136px (124px on short phones), down from about 194px, and the board takes the height.
+  - Cards are about 3:4 with a new frame: a faction-coloured inner rim (gold for personal cards), a hexagonal cost gem on the corner, the art window, the name (`fitCardNames()` shrinks a long single word to fit) and the stat chips.
+  - The owner's "Deploy N energy" tag is a small dark pill; on 320px phones it is one line under the gem.
+- **Compact order panel (phones).**
+  - It has the same height as the hand, so the board never moves.
+  - It shows one guidance line, the card name and cost, two lines of rules (hold the card for the full text), then "who acts".
+  - For basic Move/Jab/General with an actor chosen, the details step aside (tap another unit to switch).
+  - In the Confirm state only Confirm and × show.
+- **Cycle tab.** `#cycle-side` is in `index.html`, beside `#hand`. It is visible only while `canCycle()`: your turn, actions phase, not tutorial/lesson/replay, `cyclesUsed===0`. Tap it to arm `cycleMode` (cards wiggle, prompt "Tap a card to swap it for a new one"), then tap a card to cycle it. Tapping it with a card already selected cycles that card. Selecting a unit or card cancels it. It disappears after use and comes back next turn. The old "↻ Cycle selected card" text button stays in the DOM but is hidden. New test: `tests/cycle-browser.cjs` (390 and 1365).
+- **Overfull hands** (6+ cards) show about 4½ cards and scroll.
+- **Tests.** npm test (264), the new cycle test and 22 browser suites pass. The same 9 suites as before (failing since `59ab4be`) fail the same way.
+- **Cache.** `relay-v35-compact-hand-cycle`; both offline copies rebuilt.
+
 ## October 31 - Stormbound pass 3: the board as a floating island
 
 All of this is in `drawTiles()` and is presentation only.

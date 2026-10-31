@@ -753,3 +753,138 @@ body.confirm-ready #app #end-turn:not(#_){--fill:linear-gradient(180deg,#45636b,
 #modal-root .arena-page h2{text-shadow:0 3px 0 #0b1a1f}
 /* Eyebrow labels: quieter tracking, so they read as labels instead of shouting. */
 .eyebrow:not(#_){letter-spacing:.05em}
+/* ── Installed app edges (Stormbound pass 4) ──────────────────────────────────────────────
+   The game now runs under a translucent status bar (index.html). WebKit fills any area outside
+   the page — the band iOS can leave under a home-screen app, overscroll — with the page's solid
+   background colour, which used to be unset (gradients only). Match it to the dark hill at the
+   bottom of the night backdrop so those bands blend in. */
+html,body{background-color:#102a24}
+/* ── Compact dock + card frame (Stormbound pass 4, owner request) ─────────────────────────
+   Phones: the hand is a single row of short cards (about 3:4), the dock shrinks to fit it, and
+   the board takes the height. Choosing an order still swaps the hand for a compact panel of the
+   SAME height, so the board never moves when you tap something. */
+@media(max-width:700px){
+ :root,html.standalone{--dock-h:128px}
+ #app .bottom-dock{padding:4px 10px 6px;gap:4px}
+ #app .hand-section{padding:0}
+ #app .hand{padding:4px 2px 3px;gap:6px}
+ /* Card frame: faction-coloured rim, cost gem in the corner, art window, name, stats. */
+ #app .command-card:not(#_){filter:drop-shadow(0 3px 0 #07191f)}
+ #app .command-card .card-face:not(#_){border:2px solid #102225!important;border-radius:10px!important;background:linear-gradient(180deg,#fffaf0,#efe4cb);box-shadow:inset 0 0 0 2.5px var(--band),inset 0 0 0 3.5px #fff6;padding:3px;gap:0}
+ #app .command-card:has(.card-owner-deploy) .card-face:not(#_){box-shadow:inset 0 0 0 2.5px #e2b54e,inset 0 0 0 3.5px #fff6}
+ #app .command-card .card-top:not(#_){position:absolute;top:-1px;left:-1px;right:-1px;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;padding:0!important;background:none!important;min-height:0!important;pointer-events:none}
+ #app .command-card .card-cost:not(#_){width:24px!important;height:22px!important;font-size:12.5px!important;border:2px solid #102225;border-radius:0;background:linear-gradient(180deg,#ffe795,#f4c443);color:#25383d;box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+ #app .command-card .card-cost:not(#_){filter:none;outline:none}
+ #app .command-card .card-owner-deploy:not(#_){margin:2px 2px 0 auto;padding:1px 4px;border-radius:6px;background:#102225d9;color:#ffe08a!important;font:600 6.5px/1.05 'DM Sans',sans-serif;text-align:center;display:grid}
+ #app .command-card .card-owner-deploy b{font-size:6.5px;color:#fff}
+ #app .command-card .card-art:not(#_){flex:1 1 auto;min-height:0;margin:0;border-radius:7px 7px 3px 3px;border:0;background-color:var(--band-l)}
+ #app .command-card .card-art.illo svg.card-illo:not(#_),body.quiet-dock #app .command-card .card-art.illo svg.card-illo:not(#_){width:46px;height:46px;max-width:92cqh;max-height:92cqh}
+ #app .command-card .card-name:not(#_){flex:none;padding:3px 1px 0!important;font-size:clamp(7.5px,2.25vw,9.5px)!important;line-height:1.05!important;text-align:center;letter-spacing:.01em!important;min-height:2.1em;display:flex;align-items:center;justify-content:center}
+ #app .command-card .card-chips:not(#_){flex:none;justify-content:center;padding:1px 0 1px;gap:2px}
+ #app .command-card .card-chips .chip{font-size:8.5px;padding:0 3px 0 1px}
+ #app .command-card .card-chips .chip svg{width:10px;height:10px}
+ #app .command-card.active .card-face:not(#_){outline:3px solid #ffd34d;outline-offset:1px}
+ /* Compact order panel: one guidance line, then the row that matters right now. */
+ body.selecting #app .command-panel{gap:4px;overflow:hidden}
+ body.selecting #app #instruction{min-height:0;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
+ body.selecting #app #preview,body.selecting #app #steps,body.selecting #app .panel-bottom .cycle-line,body.selecting #app #basic-status{display:none!important}
+ body.selecting #app #cancel{top:-3px!important;width:28px!important;height:28px!important}
+ body.selecting #app #basic-actions button,body.selecting #app .basic-tray .general-command{min-height:40px}
+ /* Basic Move/Jab/General: the tapped unit already acts, so its long description and actor list step aside. */
+ body.selecting.basic-mode:not(.confirm-ready) #app #selected-details:not(:has(.actor-choices)){display:none}
+ body.selecting.basic-mode #app #selected-details .sel-card>p,body.selecting.basic-mode #app #selected-details .unit-plate{display:none}
+ body.confirm-ready #app .basic-tray{display:none!important}
+ body.confirm-ready #app .commit-row .primary{min-height:40px}
+ body.confirm-ready #app #selected-details .actor-choices{display:none}
+ #app #selected-details{flex:1 1 auto;min-height:0;padding:6px 8px}
+}
+@media(max-width:700px) and (max-height:740px){:root,html.standalone{--dock-h:118px}}
+@media(max-width:700px){
+ :root,html.standalone{--dock-h:136px}
+ /* Order panel: name + cost on one line, two lines of rules (hold for all of it), then who acts. */
+ body.selecting #app #selected-details{padding:5px 8px 6px}
+ body.selecting #app #selected-details .sel-head{min-height:0;gap:6px;padding:0;margin:0}
+ body.selecting #app #selected-details .sel-actor{width:24px;height:24px}
+ body.selecting #app #selected-details .sel-name{font-size:14px}
+ body.selecting #app #selected-details .sel-meta,body.selecting #app #selected-details .pi-label{display:none}
+ body.selecting #app #selected-details .cost-gem{transform:scale(.85);transform-origin:right center}
+ body.selecting #app #selected-details .sel-card{padding:0;border:0;background:none;box-shadow:none}
+ body.selecting #app #selected-details .sel-card>.sel-head{border-bottom:0}
+ body.selecting #app #selected-details .selected-card-text{margin:2px 0 0!important;padding:0!important;border:0!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;font-size:11px!important;line-height:1.3!important}
+ body.selecting #app #selected-details .actor-choices{margin-top:5px;gap:4px}
+ body.selecting #app #selected-details .actor-choices::before{display:none}
+ body.selecting #app #selected-details .actor-choices .mode-btn{min-height:30px;padding:2px 4px;font-size:11px}
+ body.selecting #app #selected-details .actor-choices .mode-btn svg{width:18px;height:18px}
+}
+@media(max-width:700px) and (max-height:740px){:root,html.standalone{--dock-h:124px}}
+@media(max-width:700px){
+ body.selecting #app .command-panel{gap:2px}
+ body.selecting #app #selected-details{gap:0}
+ body.selecting #app #selected-details .actor-choices{flex:none}
+ body.selecting #app #selected-details .sel-card{flex:none}
+ /* Basic Move/Jab/General with the actor already chosen (tap another unit to switch): nothing more to show. */
+ body.selecting.basic-mode #app #selected-details:has(.actor-choices .mode-btn.active){display:none}
+ body.selecting.basic-mode #app #selected-details .sel-card{display:none}
+ body.confirm-ready.basic-mode #app #selected-details{display:none}
+ body.confirm-ready #app .command-panel{gap:5px}
+}
+@media(max-width:700px) and (max-height:740px){body.selecting #app #selected-details .selected-card-text{-webkit-line-clamp:1}}
+@media(max-width:700px){body.selecting.card-mode:not(.confirm-ready) #app .command-panel,body.selecting:not(.confirm-ready) #app .command-panel{gap:2px}}
+@media(max-width:700px){body.confirm-ready #app .commit-row{padding-right:36px}body.confirm-ready #app #cancel{top:8px!important}}
+/* ── Cycle tab (Stormbound-style) ──────────────────────────────────────────────────────────
+   A tall tab at the left of the hand while this turn's free cycle is unused; it disappears once
+   used. Tap it, then a card (or tap it with a card already selected). The old text button in the
+   command panel stays in the DOM but is no longer shown. */
+#app .cycle-line{display:none!important}
+#app .hand-section{display:flex;flex-wrap:wrap;align-items:stretch}
+#app .hand-section>.hand-heading{flex:1 0 100%}
+#app .hand-section>#hand{flex:1 1 0;min-width:0}
+#app .cycle-side{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:40px;margin:4px 6px 3px 0;padding:0;border:2px solid #102225;border-radius:10px;background:linear-gradient(180deg,#3f6870,#2a4b53);color:#ffe08a;box-shadow:0 3px 0 #07191f,inset 0 1px 0 #ffffff30;font:400 9px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+#app .cycle-side[hidden]{display:none}
+#app .cycle-side svg{flex:none}
+#app .cycle-side span{writing-mode:vertical-rl;transform:rotate(180deg)}
+#app .cycle-side:active{transform:translateY(2px);box-shadow:0 1px 0 #07191f}
+#app .cycle-side.armed{background:linear-gradient(180deg,#ffe795,#f4c443);color:#25383d}
+#app .cycle-side.armed svg{animation:spin 1.4s linear infinite}
+body.cycle-mode #app .command-card:not(:disabled){animation:cycleWiggle .9s ease-in-out infinite}
+body.cycle-mode #app .command-card:nth-child(2n){animation-delay:-.45s}
+@keyframes cycleWiggle{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+body.reduced-motion #app .cycle-side.armed svg,body.reduced-motion.cycle-mode #app .command-card{animation:none}
+body.selecting #app .cycle-side{display:none}
+@media(min-width:701px){#app .cycle-side{width:52px;font-size:11px;margin:0 10px 0 0}}
+#app .hand-section{flex-wrap:nowrap}
+#app .hand-section:has(>.hand-heading:not([hidden])){flex-wrap:wrap}
+@media(max-width:700px){#app .hand-section{flex-wrap:nowrap!important}#app .hand-section>.hand-heading{display:none}}
+#app .hand-section>#hand{width:auto!important;max-width:none}
+/* Choosing which card to cycle: just the prompt and the hand. */
+@media(max-width:700px){body.cycle-mode #app .basic-tray,body.cycle-mode #app #steps{display:none!important}body.cycle-mode #app .action-row:not(:has(.commit-row button:not([hidden]))){display:none}}
+#app .hand-section:not(#_){flex-direction:row}
+@media(min-width:701px){#app .hand-section:not(#_){flex-wrap:wrap;align-content:flex-start}#app .hand-section>.hand-heading{flex:1 0 100%}}
+@media(max-width:700px){
+ #app .cycle-side{width:30px;margin-right:4px;font-size:8px;border-radius:8px}
+ #app .cycle-side svg{width:18px;height:18px}
+ #app .hand{gap:4px}
+ #app .command-card .card-name:not(#_){display:block;overflow:hidden;white-space:normal;overflow-wrap:normal;word-break:keep-all;padding:3px 0 0!important;letter-spacing:0!important;align-content:center}
+}
+@media(max-width:700px){
+ #app .command-card .card-owner-deploy:not(#_){margin:2px 2px 0 0;padding:1px 3px 1px;border-radius:5px;font-size:5.5px!important;line-height:1.1;max-width:calc(100% - 26px);overflow:hidden}
+ #app .command-card .card-owner-deploy b:not(#_){font-size:6px!important;white-space:nowrap}
+}
+@media(max-width:360px){#app .command-card .card-owner-deploy:not(#_){max-width:calc(100% - 19px);padding:1px 2px;margin:1px 1px 0 0;font-size:5px!important}#app .command-card .card-owner-deploy b:not(#_){font-size:5.2px!important}#app .command-card .card-face:not(#_){padding:2px}}
+@media(max-width:700px){#app .command-card .card-face:not(#_){box-sizing:border-box;min-width:0}#app .command-card{min-width:0;overflow:visible}}
+@media(max-width:360px){
+ #app .command-card .card-owner-deploy:not(#_){max-width:calc(100% - 16px);padding:1px 2px;font-size:4.6px!important;letter-spacing:-.1px}
+ #app .command-card .card-owner-deploy b:not(#_){font-size:5px!important}
+ #app .command-card .card-chips:not(#_){gap:1px}
+ #app .command-card .card-chips .chip:not(#_){font-size:7.5px;padding:0 1px 0 0}
+ #app .command-card .card-chips .chip svg{width:9px;height:9px}
+ #app .cycle-side{width:26px}
+}
+/* Tiny phones: the owner's deploy price becomes one line under the cost gem instead of squeezing beside it. */
+@media(max-width:360px){
+ #app .command-card .card-top:not(#_){flex-wrap:wrap}
+ #app .command-card .card-owner-deploy:not(#_){display:block;flex:1 0 calc(100% - 4px);max-width:none;margin:1px 2px 0;padding:1px 0;text-align:center;white-space:nowrap;font-size:5px!important;letter-spacing:0}
+ #app .command-card .card-owner-deploy b:not(#_){font-size:5px!important}
+}
+/* Overfull hand (6+ cards after extra draws): ~4½ cards across, so the cut-off one says "scroll". */
+@media(max-width:700px){#app .hand:has(.command-card:nth-child(6)) .command-card:not(#_){flex:0 0 calc((100% - 16px)/4.5)}}
