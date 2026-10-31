@@ -8,14 +8,17 @@ async function waitForUnitsSettled(page){
 }
 
 async function assertOwnArmyBelow(page,{initial=false}={}){
- await page.locator('[data-plaque][aria-label^="Your"]').waitFor({state:'visible'});
+ // Phones show a small faction chip per side (rival up top, yours by your energy); desktop shows faction meters instead.
+ await page.waitForFunction(()=>!!document.querySelector('#own-chip [data-plaque]'));
  await waitForUnitsSettled(page);
- const {own,rival}=await page.locator('#plaques').evaluate(el=>{
-  const box=label=>{const r=el.querySelector('[aria-label^="'+label+'"]').getBoundingClientRect();return {y:r.y,height:r.height};};
-  return {own:box('Your'),rival:box('Rival')};
- });
- assert.ok(own.y>rival.y,'Your general/crew panel is at the bottom');
- assert.ok(await page.locator('[data-plaque][aria-label^="Your"]').evaluate(el=>el.classList.contains('bottom')));
+ if(await page.locator('[data-plaque][aria-label^="Your"]').isVisible()){
+  const {own,rival}=await page.evaluate(()=>{
+   const box=label=>{const r=document.querySelector('[data-plaque][aria-label^="'+label+'"]').getBoundingClientRect();return {y:r.y,height:r.height};};
+   return {own:box('Your'),rival:box('Rival')};
+  });
+  assert.ok(own.y>rival.y,'Your faction chip is at the bottom');
+  assert.ok(await page.locator('[data-plaque][aria-label^="Your"]').evaluate(el=>el.classList.contains('bottom')));
+ }
  if(initial){
   const ys=async label=>page.locator('#tokens .unit[aria-label^="'+label+'"]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return r.y+r.height/2;}));
   const ownUnits=await ys('Your'),rivalUnits=await ys('Rival');

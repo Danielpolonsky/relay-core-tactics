@@ -594,7 +594,7 @@ body.rival-turn #app .hand-section:has(.command-card)::after{content:'Opponent�
 @media(max-width:700px){
  body.selecting #app .command-panel{position:relative;gap:6px}
  body.selecting #app #instruction{padding-right:40px}
- body.selecting #app #cancel{position:absolute;top:-5px;right:0;z-index:4;width:32px!important;min-width:0;height:32px;min-height:0!important;padding:0;border-radius:50%!important;display:grid;place-items:center;background:#36515a;color:var(--paper);font-size:0}
+ body.selecting #app #cancel{position:absolute;top:-1px;right:0;z-index:4;width:32px!important;min-width:0;height:32px;min-height:0!important;padding:0;border-radius:50%!important;display:grid;place-items:center;background:#36515a;color:var(--paper);font-size:0}
  body.selecting #app #cancel::before{content:'×';font:700 20px/1 'DM Sans',sans-serif}
  body.selecting #app #cancel[hidden]{display:none}
  body.selecting.card-mode:not(.confirm-ready) #app .action-row{height:0;min-height:0;margin:0;overflow:visible}
@@ -646,3 +646,48 @@ body.reduced-motion #app .action-caption{transition:none}
  #app .topbar{height:44px}
 }
 @media(max-width:700px) and (max-height:740px){#app .topbar{height:40px}#app .turn-who{min-height:30px;font-size:13px}}
+/* ── Stormbound pass (Oct 31, owner request) ─────────────────────────────────────────────
+   No general plaques: health reads on the general's own token and the board takes the room.
+   Each side keeps one small faction chip (rival: board's top corner; yours: beside energy).
+   Gold now means "press me": End turn and Confirm. Whose-turn and the general's command go quiet.
+   Phones, idle: the guidance line and Move/Jab row step aside so the hand gets the height;
+   tap a unit (or anything) and they come back exactly as before. */
+#app .side-chip-host{display:contents}
+#app #rival-chip{display:block;position:absolute;top:6px;right:8px;z-index:6}
+#app .side-chip{display:inline-flex;align-items:center;gap:4px;height:28px;min-height:0;padding:0 10px 0 5px;border:0;border-radius:999px;background:#10232cd9;color:var(--paper);box-shadow:inset 0 0 0 1.5px #ffffff26;font:400 15px/1 var(--display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+#app .side-chip.top{box-shadow:inset 0 0 0 1.5px #e0907b99}
+#app .side-chip.bottom{box-shadow:inset 0 0 0 1.5px #5fb3a299}
+#app .side-chip small{font-size:10px;opacity:.65;margin-left:1px}
+#app .side-chip .sc-ico{flex:none}
+#app .side-chip .sc-score{display:inline-flex;align-items:center;gap:3px;margin-right:3px;padding-right:7px;border-right:1px solid #ffffff2e}
+#app .side-chip:focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
+#app .dock-head .phase-title{display:flex;align-items:center;gap:6px}
+#app #plaques{display:none}
+/* One gold button. */
+#app .turn-pill.mine .turn-who{background:#ffffff14;color:var(--paper);box-shadow:inset 0 0 0 2px #5fd0b666}
+#app .turn-pill.mine .turn-who::before{background:#5fd0b6;box-shadow:0 0 0 3px #5fd0b640}
+#app .turn-pill.theirs .turn-who,#app .turn-pill.north .turn-who,#app .turn-pill.north.mine .turn-who{background:#ffffff14;color:#ffc2b3;box-shadow:inset 0 0 0 2px #df785e88}
+#app .turn-pill.theirs .turn-who::before,#app .turn-pill.north .turn-who::before{background:#ff8a6e}
+#app .basic-tray .general-command,#app .general-command{background:#35535a;color:#eef3e9;border:0;box-shadow:none}
+#app .general-command small{color:#b9c9c4}
+#app .general-command.active{background:#73cbb8;color:#183a3c}
+body.confirm-ready #app #end-turn{background:#35535a;color:#eef3e9;box-shadow:none}
+@media(max-width:700px){
+ body.quiet-dock #app #instruction,body.quiet-dock #app .basic-tray,body.quiet-dock #app #steps{display:none!important}
+ body.quiet-dock #app .command-panel{gap:0}
+ body.quiet-dock #app .commit-row:not(:has(button:not([hidden]))){display:none}
+ body.quiet-dock #app .action-row:not(:has(.commit-row button:not([hidden]))){display:none}
+ /* Taller hand cards: the art window takes the extra height. */
+ body.quiet-dock #app .hand{padding-top:6px}
+ body.quiet-dock .command-card .card-art.illo svg.card-illo{width:64px;height:64px}
+}
+/* General command reads like Move/Jab: name + the same small cost tag. */
+#app .general-command{position:relative}
+#app .general-command>b{display:inline-flex;align-items:center;flex:none;margin-left:auto;height:16px;padding:0 4px;border-radius:4px;background:#163139;color:#f8d875;font:700 10px/1 'DM Sans',sans-serif}
+#app .general-command>b svg{width:10px;height:10px;margin-left:1px}
+@media(max-width:700px){#app .basic-tray .general-command>b,#app .basic-tray .general-command>.used-badge{position:absolute;right:3px;top:2px}#app .basic-tray .general-command{justify-content:center}}
+/* Desktop keeps its faction meters above the board, so the chips would only repeat them. */
+@media(min-width:701px){#app .side-chip-host{display:none!important}}
+/* Phones: a fixed lane under the board for energy, your faction chip and End turn (placeDock centres them in it). */
+@media(max-width:700px){#app .board-wrap{padding-bottom:46px;box-sizing:border-box}}
+@media(max-width:700px) and (max-height:620px){#app .board-wrap{padding-bottom:40px}#app .end-turn{min-height:34px}}

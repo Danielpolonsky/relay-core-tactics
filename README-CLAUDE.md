@@ -1,5 +1,15 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass: quieter match HUD, bigger board
+
+Owner request (after a Stormbound comparison): cut the match HUD and remove the general health plaques, since health already reads on the general's token, so the board can grow.
+
+- **No general plaques.** `renderPlaques()` (name kept for its call sites) no longer draws the SVG plaques; `PLAQUE_H` is 0 and `#plaques` stays empty. Each side gets one small **faction chip** (`.side-chip`, keeps `data-plaque`, `top`/`bottom` and the "Your …/Rival …" aria-label, taps open `factionHelp`): resource count, plus cores banked in Heist. Rival chip: `#rival-chip`, top-right corner of `.board-wrap`. Yours: `#own-chip`, right after `#energy`. Desktop hides both chips because its faction meters already show the same thing.
+- **Bottom lane (phones).** `.board-wrap` has a fixed `padding-bottom` lane; `placeDock()` centres the energy pill, your chip and End turn in it, so nothing covers a hex at any phone size. Phone tiles grew ≈ 8–10% (390×844: hex 46→50px; 375×667: 32→34px).
+- **One gold button.** The whose-turn pill is now a dark pill with a teal (you) or coral (rival / North) ring and dot. The general's command is styled like Move/Jab, with the same small cost tag instead of "· 2 energy". End turn goes dark while Confirm is showing, so only one gold button is visible at a time.
+- **Quiet dock (phones).** `body.quiet-dock` is set at the end of `render()` when nothing is selected and there is no lesson, replay, beginner tip or warning. In that state `#instruction`, `#steps` and the Move/Jab/General row are hidden, and the hand cards take the height (bigger art). Tapping a unit, card or deploy card brings everything back exactly as before. The tutorial and coach tips always keep the guidance line. The board size never changes between these states.
+- Tests: `tests/friend-view.cjs` now checks the faction chips on phones (desktop has none), and `tests/online-browser.cjs` starts a move by tapping the unit. Passing: npm test (264), board-input, ui-layout, spotlight, keywords, rimebound, hold-inspect (+offline), deployment, deploy-tray, returns, online, friend-entry, crew-info, home, pacing, tutorial, workshop, action-confirmation, offline, bot, pwa. These already failed on `59ab4be` before this change and fail the same way after it: assault, arena, balance, factions, infrastructure, input-shortcuts, phase-gate, fullscreen, mobile-panels. Cache `relay-v32-stormbound-hud`; both offline copies rebuilt.
+
 ## October 30 - Turns, attacks, selected card, board size
 
 - **Whose turn:** `#turn-pill` shows `#turn-who` (gold "Your turn", coral "Opponent's turn" with thinking dots, teal/coral South/North in pass & play) via `renderTurnPill()`; `body.rival-turn` dims your hand. On phones the pill replaces the wordmark and Enemy reach (`#threat-toggle`) moves into the top bar.
