@@ -691,3 +691,65 @@ body.confirm-ready #app #end-turn{background:#35535a;color:#eef3e9;box-shadow:no
 /* Phones: a fixed lane under the board for energy, your faction chip and End turn (placeDock centres them in it). */
 @media(max-width:700px){#app .board-wrap{padding-bottom:46px;box-sizing:border-box}}
 @media(max-width:700px) and (max-height:620px){#app .board-wrap{padding-bottom:40px}#app .end-turn{min-height:34px}}
+/* ── Signature button (Stormbound pass 2) ───────────────────────────────────────────────
+   Every primary action uses ONE shape: a gold bar with hexagonal end caps, an ink outline and
+   a hard lip. It echoes the hex board and replaces the mix of teal pills, gold pills and
+   rounded boxes. The :not(#_):not(#__) suffix only raises specificity above older rules
+   (including ones marked !important), so this block wins everywhere without editing them.
+   The shape lives in ::before (ink) and ::after (fill) clip-paths; the button itself stays a
+   normal box, so layouts, ids, labels and tests are untouched. */
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__){--cap:13px;--fill:linear-gradient(180deg,#fff0b0 0,#ffd75e 16%,#f4c443 58%,#e5a92a 100%);--ink-line:#102225;
+ position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#25383d!important;text-shadow:none!important;
+ padding-left:calc(var(--cap) + 12px)!important;padding-right:calc(var(--cap) + 12px)!important;filter:drop-shadow(0 3px 0 #08161b);transition:transform .08s,filter .15s}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__)::before,:is(.primary,.end-turn,.battle-btn):not(#_):not(#__)::after{content:'';position:absolute;z-index:-1;pointer-events:none;
+ clip-path:polygon(var(--cap) 0,calc(100% - var(--cap)) 0,100% 50%,calc(100% - var(--cap)) 100%,var(--cap) 100%,0 50%)}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__)::before{inset:0;background:var(--ink-line)}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__)::after{inset:2.5px;--cap:11.5px;background:var(--fill)}
+.battle-btn:not(#_):not(#__){--cap:24px}
+.battle-btn:not(#_):not(#__)::after{--cap:22px;inset:3px}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__):hover:not(:disabled){filter:drop-shadow(0 3px 0 #08161b) brightness(1.05)}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__):active:not(:disabled){transform:translateY(2px);filter:drop-shadow(0 1px 0 #08161b)}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__):focus-visible{outline:none;filter:drop-shadow(0 3px 0 #08161b) drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 2px #fff)}
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__):disabled{--fill:linear-gradient(180deg,#58707a,#435a63);color:#c3d0cd!important;filter:none;cursor:default}
+/* While Confirm is up, End turn steps back to slate so only one gold button shows. */
+body.confirm-ready #app #end-turn:not(#_){--fill:linear-gradient(180deg,#45636b,#35535a);color:#eef3e9!important}
+/* The ink arrow disc inside End turn stays; small labels inside buttons inherit the ink colour. */
+:is(.primary,.end-turn,.battle-btn):not(#_):not(#__) small{color:#5d4511}
+.end-turn.nudge:not(#_):not(#__){animation:nudge 1.6s ease-in-out infinite}
+/* ── One palette (Stormbound pass 2) ────────────────────────────────────────────────────
+   Navy night backdrop everywhere, cream for things you can press or read, gold only for the
+   signature button, teal/coral only for your side/the rival. */
+/* Home: the deck, arena row, mode switch and tab bar stop competing for colour. */
+.deck-pill small{font:600 11px/1.2 'DM Sans',sans-serif;letter-spacing:0;color:#6b7b7d}
+.arena-row:not(#_){background:linear-gradient(180deg,#2c4c55,#1f3a42);color:var(--paper)}
+.arena-row-text small{font:600 11px/1.2 'DM Sans',sans-serif!important;letter-spacing:0!important;color:#a9c4bd!important}
+.arena-row .go{background:var(--paper)!important;color:var(--ink)!important}
+.arena-row .arena-pips i{background:#ffffff26}.arena-row .arena-pips i.on{background:#ffd34d}
+.mode-switch button{letter-spacing:.02em}
+.mode-switch button[aria-checked="true"]:not(#_){background:var(--paper);color:var(--ink);text-shadow:none;box-shadow:inset 0 -2px 0 #0002}
+.home-tabs button.active:not(#_){color:var(--paper);background:#ffffff12;border-color:transparent;box-shadow:inset 0 -3px 0 #ffd34d}
+.home-tile b{letter-spacing:.02em}
+/* Arena: the cream paper sheet becomes the same night page as the rest of the app. */
+#modal-root .modal.arena-page{background:#17303a;color:var(--paper);border-color:#0d1f25}
+#modal-root .arena-page .arena-intro,#modal-root .arena-page .arena-stop small,#modal-root .arena-page .arena-note,#modal-root .arena-page .arena-deck-detail,#modal-root .arena-page .arena-resume small,#modal-root .arena-page .arena-result-stat small{color:#a9c4bd}
+#modal-root .arena-page .arena-progress{background:#ffffff0d;border-color:#ffffff1f}
+#modal-root .arena-page progress{background:#ffffff1f}#modal-root .arena-page progress::-webkit-progress-bar{background:#ffffff1f}
+#modal-root .arena-page .arena-stop{background:#21404a;border-color:#0d1f25;box-shadow:0 4px 0 #0b1a1f;color:var(--paper)}
+#modal-root .arena-page .arena-stop.ready{border-color:#5fd0b6;box-shadow:0 4px 0 #2f8f80}
+#modal-root .arena-page .arena-stop.cleared{background:#1e4744}
+#modal-root .arena-page .arena-stop.locked{background:#1a3138;border-color:#2e464d;box-shadow:none;color:#c7d3cf}
+#modal-root .arena-page .arena-node{background:var(--paper);color:var(--ink);border-color:#0d1f25}
+#modal-root .arena-page .cleared .arena-node{background:#5fd0b6}
+#modal-root .arena-page .locked .arena-node{background:#2e464d;color:#9db3ad;border-color:#2e464d}
+#modal-root .arena-page .arena-status{color:#6fd6c0;letter-spacing:.03em}#modal-root .arena-page .locked .arena-status{color:#9db3ad}
+#modal-root .arena-page .arena-portrait,#modal-root .arena-page .frost .arena-portrait,#modal-root .arena-page .aliens .arena-portrait{background:radial-gradient(ellipse,#ffffff17 45%,transparent 46%)}
+#modal-root .arena-page .arena-resume{background:#1e4744;border-color:#5fd0b6}
+#modal-root .arena-page .arena-versus{background:#ffffff0d;border-color:#ffffff1f}
+#modal-root .arena-page .arena-tip{background:#ffffff0d;border-left-color:#5fd0b6}
+#modal-root .arena-page .arena-reward{background:#3a3420;border-color:#b99236}
+#modal-root .arena-page .arena-result-stat{border-color:#ffffff1f}
+#modal-root .arena-page label.arena-deck-label{letter-spacing:.03em}
+#modal-root .arena-page h2,#modal-root .arena-page h3{color:var(--paper)}
+#modal-root .arena-page h2{text-shadow:0 3px 0 #0b1a1f}
+/* Eyebrow labels: quieter tracking, so they read as labels instead of shouting. */
+.eyebrow:not(#_){letter-spacing:.05em}

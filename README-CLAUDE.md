@@ -1,5 +1,27 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass 2: signature button, one palette, quieter copy
+
+- **Signature button.** Every `.primary`, `.end-turn` and `.battle-btn` now shares one shape: a gold bar with hexagonal end caps, an ink outline and a hard lip. The block is "Signature button" near the end of `match-sheets.css`. The shape is drawn by `::before` (ink) and `::after` (fill) clip-paths, so markup, ids and tests are unchanged. The selector suffix `:not(#_):not(#__)` only raises specificity above older rules, including `!important` ones and the arena styles injected at runtime. Use `--fill` to recolour it: disabled is slate, and End turn turns slate while Confirm is showing.
+- **One palette.** Navy backdrop, cream for things you press or read, gold only on the signature button, teal and coral only for the two sides. Changes:
+  - The home arena row is navy instead of purple, and its Play pill is cream.
+  - The mode switch's active side is cream instead of teal.
+  - The active home tab is a gold underline instead of a gold fill.
+  - The arena page is the same night page as the rest of the app, instead of a cream paper sheet. These overrides are prefixed `#modal-root` so they win over `arena-style.js`.
+- **Copy.** Removed:
+  - the home tagline under the logo;
+  - the "YOUR DECK · FACTION" eyebrow, now just the faction name;
+  - the home tile subtitles. "Play with a friend" is now **Friend match**; its aria-label is unchanged.
+
+  Battle reads "General Assault vs Normal bot". Other copy changes:
+  - The arena row says "Arena 1" plus the name. Its aria-label carries the progress.
+  - The arena header says "Arena 1". Encounters show their difficulty, "Cleared" or "Clear X to unlock".
+  - The result sheet's eyebrow is just the mode name.
+
+  Eyebrow tracking is tighter everywhere. The home `.intro` sentence stays, because it carries the tappable keywords that new players and `keywords-browser` use.
+- Tests: `home-browser` and `fullscreen-browser` checked for the removed tagline and now check the logo. Same pass/fail picture as pass 1: npm test (264) and 22 browser suites pass. The 9 suites that already failed on `59ab4be` fail the same way: assault, arena, balance, factions, infrastructure, input-shortcuts, phase-gate, fullscreen and mobile-panels.
+- Cache `relay-v33-signature-button`; both offline copies rebuilt.
+
 ## October 31 - Stormbound pass: quieter match HUD, bigger board
 
 Owner request (after a Stormbound comparison): cut the match HUD and remove the general health plaques, since health already reads on the general's token, so the board can grow.
