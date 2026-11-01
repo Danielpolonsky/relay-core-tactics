@@ -1,5 +1,38 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass 5: ornate kit (buttons, settings panel, energy, cards)
+
+Owner request: "the cards and end turn button and the settings screen and energy counter all look crappy still. Take more inspiration from the complexity of Stormbound's buttons and settings screen." RELAY uses its own hex motif instead of Stormbound's diamonds.
+
+- **Kit.** `tools/make-ornate-kit.py` generates SVGs as CSS custom properties on one `:root{--orn-…}` line in `match-sheets.css` (regenerate and replace that line):
+  - chevron buttons in four fills (`--orn-gold/cream/red/slate`), layered as ink outline, brass rim, ink hairline and face, with hex studs at both tips;
+  - a notched brass panel frame (`--orn-frame`);
+  - hex toggles (`--orn-toggle-off/on`) and a hex close button (`--orn-close`);
+  - a faceted energy crystal (`--orn-crystal`) and a faceted cost gem (`--orn-cost`).
+
+  Data URIs must escape `"` and `#`; the button and frame SVGs need explicit `width`/`height` for 9-slice.
+- **Buttons.** `.primary`, `.end-turn` and `.battle-btn` draw their face as a 9-slice `border-image` (`0 48 fill / 0 var(--cap)`), so the chevron ends keep their shape at any width. Size them with `--cap` (about 0.8 × height). The disabled state, and End turn while Confirm shows, use slate. The Section-2 clip-path layers are switched off.
+- **Cream and red buttons.** Cream chevrons: pause-menu links, the arena button in pause, and match-sheet `.modal-actions>.secondary`. Red: Concede. Confirm is now two lines on one face (`.confirm-main` and `.confirm-what`).
+- **Pause / settings.** The pause screen is a centred framed panel (border-image frame) instead of a bottom sheet:
+  - a dark header band titled "Paused" with ruled hex ornaments, and the hex close button on the band;
+  - a gold "Back to game";
+  - cream chevrons in a 2-column grid. Labels shortened to **Rules** and **Replay**; their aria-labels keep "How to play" and "Watch replay";
+  - a ruled "Preferences" label and hex checkbox rows, with all ids and inputs unchanged;
+  - a red Concede.
+- **Energy.** `.energy-count` is now `<span class="ec-now">` (on the faceted teal crystal) plus `<span class="ec-max"> / N</span>` (a brass-outlined dark tab). `innerText` is still "N / M", which pacing-browser relies on. The faction chip and cycle tab use the same brass-outline style.
+- **Cards (phones).**
+  - a thick faction-coloured frame (gold for personal cards);
+  - a faceted gold cost gem breaking the corner, greyed when unaffordable;
+  - a brass ring around the art and a cream name ribbon with notched ends across the bottom of the art;
+  - cream stat studs.
+- **Also.**
+  - The hand stays hidden while an order is being chosen; a pass-4 rule had outranked that.
+  - The result sheet says "1 ROUND" when the match lasted one round.
+- **Tests.** npm test (264), cycle and 22 browser suites pass; the same 9 suites as before (failing since `59ab4be`) fail the same way. Constraints learned:
+  - Nothing in the pause panel may stick past its padding edge (action-confirmation checks `scrollWidth`).
+  - `.ec-now` and `.ec-max` must stay inline-block inside an inline-block `.energy-count`. Flex children are blockified and would add a newline to `innerText`.
+- **Cache.** `relay-v36-ornate-kit`; both offline copies rebuilt.
+
 ## October 31 - Stormbound pass 4: installed-app edges, compact hand, cycle tab
 
 Owner requests: the home-screen app showed blank bands at the top and bottom; the cards were too tall; the board should take that space; the deploy tray overlapped the top of the board and the End turn row overlapped its bottom; cycling should work like Stormbound.
