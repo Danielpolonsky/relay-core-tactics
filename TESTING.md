@@ -1,5 +1,11 @@
 # Testing
 
+## Pause heading and UI audit (October 31, 2026)
+
+- Visually verified the heading fix at 320×568, 390×844 and 1365×950. Negative margins had placed its glyphs above the modal's scrollport; the separate close-icon clipping is recorded as UI-01 and remains unchanged.
+- The audit inspected 89 screenshots across five viewports, local friend-room flows, both match objectives, menus, deck building, inspections, lessons, replays and results. [The report](docs/UI-AUDIT-2026-10-31.md) keeps 50 open findings separate from the single implemented heading fix. Physical-device and soft-keyboard behaviour were not tested.
+- `npm test`: all 265 pass. `action-confirmation-browser` passes hosted-static and offline at 390×844 and 1365×950. Heading geometry and screenshots pass at 320×568, 390×844 and 1365×950. Both standalone copies are rebuilt and byte-identical; cache is `relay-v39-pause-heading`.
+
 ## First-tap default (October 31, 2026)
 
 - Applied on latest GitHub main `060927a`, preserving the newer cycle control, settings and button styling. `npm test`: all **265 tests pass**; app syntax validation passes.

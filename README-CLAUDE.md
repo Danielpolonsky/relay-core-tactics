@@ -1,5 +1,9 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Pause heading fix and UI audit
+
+The owner's delegated pause-heading fix removes negative `.panel-band` top margins and increases its heading line height, keeping Paused inside the menu's scrollport at 320px, 390px and desktop sizes. No other audit finding is fixed. [UI-AUDIT-2026-10-31.md](docs/UI-AUDIT-2026-10-31.md) records 50 open layout, copy, readability and consistency findings with 43 evidence screenshots from the wider walkthrough. Preserve that backlog until the owner requests fixes. Both standalone copies are rebuilt; cache is `relay-v39-pause-heading`.
+
 ## October 31 - First-tap actions by default
 
 New players now start with **Confirm before acting** off. The first legal target tap applies an action; existing saved on/off preferences still take precedence. Guided spotlight lessons keep their authored confirmation steps. Help text describes the new default. Both standalone copies are rebuilt; installed-app cache is `relay-v38-first-tap-default`. Browser fixtures that exercise previews now opt into confirmation explicitly.

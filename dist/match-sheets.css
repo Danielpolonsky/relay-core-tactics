@@ -918,8 +918,8 @@ body.confirm-ready #app #end-turn:not(#_):not(#__){border-image-source:var(--orn
 .overlay:has(.pause-sheet):not(#_){align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
 .overlay .modal.pause-sheet:not(#_):not(#__){position:relative;width:min(440px,100%);max-width:440px;max-height:calc(var(--app-h,100dvh) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:0 8px 6px;
  border-style:solid;border-width:30px;border-radius:0;border-image:var(--orn-frame) 30 fill / 30px stretch;background:none;box-shadow:0 30px 80px #000c;overflow-y:auto;overflow-x:hidden;animation:none}
-.overlay .modal.pause-sheet .panel-band{margin:-16px -14px 8px;padding:12px 8px 11px;background:linear-gradient(180deg,#0f2630,#132d38);border-bottom:1.5px solid #e9d9a644;text-align:center}
-.overlay .modal.pause-sheet .panel-band h2{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;color:#fbf2d4;font:400 20px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
+.overlay .modal.pause-sheet .panel-band{margin:0 -14px 8px;padding:12px 8px 11px;background:linear-gradient(180deg,#0f2630,#132d38);border-bottom:1.5px solid #e9d9a644;text-align:center}
+.overlay .modal.pause-sheet .panel-band h2{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;color:#fbf2d4;font:400 20px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
 .overlay .modal.pause-sheet .panel-band h2::before,.overlay .modal.pause-sheet .panel-band h2::after,.overlay .modal.pause-sheet .panel-rule::before,.overlay .modal.pause-sheet .panel-rule::after{content:'';flex:0 1 46px;height:12px;background:linear-gradient(#e9d9a6,#e9d9a6) left center/calc(100% - 12px) 1.5px no-repeat,conic-gradient(from 45deg,#e9d9a6 0 25%,transparent 0 50%,#e9d9a6 0 75%,transparent 0) right center/9px 9px no-repeat}
 .overlay .modal.pause-sheet .panel-band h2::before,.overlay .modal.pause-sheet .panel-rule::before{transform:scaleX(1)}
 .overlay .modal.pause-sheet .panel-band h2::after,.overlay .modal.pause-sheet .panel-rule::after{transform:scaleX(-1)}
@@ -939,7 +939,7 @@ body.confirm-ready #app #end-turn:not(#_):not(#__){border-image-source:var(--orn
 .overlay .modal.pause-sheet .toggle-line input:not(#_):checked{background-image:var(--orn-toggle-on)}
 .overlay .modal.pause-sheet .toggle-line input:focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
 .overlay .modal.pause-sheet .toggle-line:has(input:not(:checked)){color:#c9bf9f}
-@media(max-width:380px){.overlay .modal.pause-sheet:not(#_):not(#__){border-width:24px;border-image-width:24px;padding:0 4px 4px}.overlay .modal.pause-sheet .close-modal:not(#_){top:-24px;right:-24px;width:40px;height:40px}.overlay .modal.pause-sheet .panel-band{margin:-10px -8px 8px}.ornate-cream,.overlay .modal.pause-sheet .pause-links>.secondary:not(#_):not(#__){font-size:13px;--cap:26px}}
+@media(max-width:380px){.overlay .modal.pause-sheet:not(#_):not(#__){border-width:24px;border-image-width:24px;padding:0 4px 4px}.overlay .modal.pause-sheet .close-modal:not(#_){top:-24px;right:-24px;width:40px;height:40px}.overlay .modal.pause-sheet .panel-band{margin:0 -8px 8px}.ornate-cream,.overlay .modal.pause-sheet .pause-links>.secondary:not(#_):not(#__){font-size:13px;--cap:26px}}
 /* ── Energy crystal ── */
 #app #energy:not(#_){display:inline-flex;align-items:center;gap:0;padding:0;background:none;box-shadow:none;border:0}
 #app #energy .energy-count:not(#_){display:inline-flex;align-items:center;min-height:0;padding:0;background:none;border:0;box-shadow:none;color:#fff}
@@ -1004,9 +1004,9 @@ body.confirm-ready #app #end-turn:not(#_):not(#__){border-image-source:var(--orn
 .overlay .modal.match-sheet .modal-actions>.secondary:not(#_):not(#__):active{transform:translateY(2px);filter:drop-shadow(0 1px 0 #06141a)}
 /* Test fixes: nothing in the panel may overflow sideways; energy text stays one line for innerText. */
 .overlay .modal.pause-sheet:not(#_):not(#__){padding:0 12px 6px}
-.overlay .modal.pause-sheet .panel-band{margin:-16px -12px 8px}
+.overlay .modal.pause-sheet .panel-band{margin:0 -12px 8px}
 .overlay .modal.pause-sheet .close-modal:not(#_){right:0;top:-12px}
-@media(max-width:380px){.overlay .modal.pause-sheet:not(#_):not(#__){padding:0 8px 4px}.overlay .modal.pause-sheet .panel-band{margin:-10px -8px 8px}}
+@media(max-width:380px){.overlay .modal.pause-sheet:not(#_):not(#__){padding:0 8px 4px}.overlay .modal.pause-sheet .panel-band{margin:0 -8px 8px}}
 #app #energy .energy-count:not(#_):not(#__){display:inline-block;white-space:nowrap;line-height:1}
 #app #energy .ec-now{display:inline-block;vertical-align:middle;text-align:center;line-height:45px}
 #app #energy .ec-max{display:inline-block;vertical-align:middle;line-height:24px}
