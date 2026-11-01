@@ -1,0 +1,329 @@
+{
+  "label": "before-local",
+  "source": "C:\\Users\\danie\\OneDrive\\Documents\\RELAY-Core-Tactics\\dist",
+  "offline": false,
+  "baseline": true,
+  "fixture": {
+    "seed": 314159,
+    "contentHash": "1542e9d7",
+    "hand": [
+      "build_charge_generator",
+      "fac_overcharge",
+      "cmd_dash",
+      "sig_volt_arc",
+      "sig_architect_siege"
+    ]
+  },
+  "screens": [
+    {
+      "screen": "home",
+      "width": 320,
+      "height": 568,
+      "file": "before-local-home-320x568.png",
+      "pageWidth": 320,
+      "viewport": 320,
+      "modal": [
+        {
+          "className": "modal welcome home",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 568,
+            "top": 0,
+            "right": 320,
+            "bottom": 568,
+            "left": 0
+          },
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 196.640625,
+            "y": 393,
+            "width": 114.359375,
+            "height": 38,
+            "top": 393,
+            "right": 311,
+            "bottom": 431,
+            "left": 196.640625
+          }
+        }
+      ]
+    },
+    {
+      "screen": "match",
+      "width": 320,
+      "height": 568,
+      "file": "before-local-match-320x568.png",
+      "pageWidth": 320,
+      "viewport": 320,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 196.640625,
+            "y": 393,
+            "width": 114.359375,
+            "height": 38,
+            "top": 393,
+            "right": 311,
+            "bottom": 431,
+            "left": 196.640625
+          }
+        }
+      ]
+    },
+    {
+      "screen": "home",
+      "width": 390,
+      "height": 844,
+      "file": "before-local-home-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [
+        {
+          "className": "modal welcome home",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "clientWidth": 390,
+          "scrollWidth": 390
+        }
+      ],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 266.640625,
+            "y": 655,
+            "width": 114.359375,
+            "height": 38,
+            "top": 655,
+            "right": 381,
+            "bottom": 693,
+            "left": 266.640625
+          }
+        }
+      ]
+    },
+    {
+      "screen": "match",
+      "width": 390,
+      "height": 844,
+      "file": "before-local-match-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 266.640625,
+            "y": 655,
+            "width": 114.359375,
+            "height": 38,
+            "top": 655,
+            "right": 381,
+            "bottom": 693,
+            "left": 266.640625
+          }
+        }
+      ]
+    },
+    {
+      "screen": "home",
+      "width": 768,
+      "height": 1024,
+      "file": "before-local-home-768x1024.png",
+      "pageWidth": 768,
+      "viewport": 768,
+      "modal": [
+        {
+          "className": "modal welcome home",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 768,
+            "height": 1024,
+            "top": 0,
+            "right": 768,
+            "bottom": 1024,
+            "left": 0
+          },
+          "clientWidth": 768,
+          "scrollWidth": 768
+        }
+      ],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 485,
+            "y": 171,
+            "width": 254,
+            "height": 48,
+            "top": 171,
+            "right": 739,
+            "bottom": 219,
+            "left": 485
+          }
+        },
+        {
+          "id": "cycle",
+          "rect": {
+            "x": 485,
+            "y": 404,
+            "width": 72.125,
+            "height": 44,
+            "top": 404,
+            "right": 557.125,
+            "bottom": 448,
+            "left": 485
+          }
+        }
+      ]
+    },
+    {
+      "screen": "match",
+      "width": 768,
+      "height": 1024,
+      "file": "before-local-match-768x1024.png",
+      "pageWidth": 768,
+      "viewport": 768,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 485,
+            "y": 171,
+            "width": 254,
+            "height": 48,
+            "top": 171,
+            "right": 739,
+            "bottom": 219,
+            "left": 485
+          }
+        },
+        {
+          "id": "cycle",
+          "rect": {
+            "x": 485,
+            "y": 404,
+            "width": 72.125,
+            "height": 44,
+            "top": 404,
+            "right": 557.125,
+            "bottom": 448,
+            "left": 485
+          }
+        }
+      ]
+    },
+    {
+      "screen": "home",
+      "width": 1365,
+      "height": 950,
+      "file": "before-local-home-1365x950.png",
+      "pageWidth": 1365,
+      "viewport": 1365,
+      "modal": [
+        {
+          "className": "modal welcome home",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1365,
+            "height": 950,
+            "top": 0,
+            "right": 1365,
+            "bottom": 950,
+            "left": 0
+          },
+          "clientWidth": 1365,
+          "scrollWidth": 1365
+        }
+      ],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 1064,
+            "y": 191,
+            "width": 256,
+            "height": 48,
+            "top": 191,
+            "right": 1320,
+            "bottom": 239,
+            "left": 1064
+          }
+        },
+        {
+          "id": "cycle",
+          "rect": {
+            "x": 1064,
+            "y": 424,
+            "width": 72.125,
+            "height": 44,
+            "top": 424,
+            "right": 1136.125,
+            "bottom": 468,
+            "left": 1064
+          }
+        }
+      ]
+    },
+    {
+      "screen": "match",
+      "width": 1365,
+      "height": 950,
+      "file": "before-local-match-1365x950.png",
+      "pageWidth": 1365,
+      "viewport": 1365,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 1064,
+            "y": 191,
+            "width": 256,
+            "height": 48,
+            "top": 191,
+            "right": 1320,
+            "bottom": 239,
+            "left": 1064
+          }
+        },
+        {
+          "id": "cycle",
+          "rect": {
+            "x": 1064,
+            "y": 424,
+            "width": 72.125,
+            "height": 44,
+            "top": 424,
+            "right": 1136.125,
+            "bottom": 468,
+            "left": 1064
+          }
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

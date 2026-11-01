@@ -24,7 +24,7 @@
 #modal-root .standard-sheet .secondary:disabled{color:#a5b5b2;opacity:.65}
 
 /* Fixed-height gem faces need deliberate, non-colliding label rows. */
-.battle-btn:not(#_):not(#__):not(#___):not(#____):not(#_____){display:flex!important;margin-inline:auto!important}
+.battle-btn{display:flex!important;margin-inline:auto!important}
 .battle-btn>span{white-space:nowrap}
 #modal-root #start-match{--h:80px!important;gap:4px!important}
 #modal-root #start-match>span{font-size:26px!important;line-height:1.2!important;letter-spacing:.06em!important}
@@ -115,6 +115,10 @@
 #app #hand .command-card{min-width:0;min-height:0;height:100%;flex:1 1 0;max-width:220px}
 #app #hand .card-face{box-sizing:border-box;min-height:0;height:100%}
 #app #hand{box-sizing:border-box;min-width:0;min-height:0}
+@media(max-width:700px){
+ #app #hand:has(.command-card:nth-child(6)){overflow-x:auto}
+ #app #hand:has(.command-card:nth-child(6)) .command-card{flex:0 0 calc((100% - 16px)/4.5);min-width:50px}
+}
 #app #board-zoom{display:none}
 .reduced-motion .confetti{display:none!important}
 @media(prefers-reduced-motion:reduce){.confetti{display:none!important}}
@@ -142,22 +146,22 @@
  #app #board-zoom .zoom-label{display:none}
  body.card-mode{--dock-h:230px}
  #app .bottom-dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
- #app .hand-section:not(#_){flex:1;min-height:0;overflow:hidden}
+ #app .hand-section{flex:1;min-height:0;overflow:hidden}
  #app .deploy-tray{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:5px;min-width:0}
- #app .deploy-tray .deploy-yours{display:flex;flex-direction:column;align-items:stretch;min-width:0;width:auto;gap:0}
- #app .deploy-tray .deploy-label{display:flex;align-items:center;gap:5px;padding-left:6px;line-height:12px;font-size:8px}
- #app .deploy-tray .deploy-label small{display:inline;line-height:12px;font-size:8px}
- #app .deploy-tray .deploy-cards{gap:4px;padding-left:6px;padding-top:7px}
+ #app .deploy-tray .deploy-yours{display:flex;flex-direction:row;align-items:center;min-width:0;width:auto;gap:4px}
+ #app .deploy-tray .deploy-label{display:flex;flex-direction:column;align-items:center;gap:3px;padding-left:0;line-height:11px;font-size:8px;max-width:40px}
+ #app .deploy-tray .deploy-label small{display:block;line-height:10px;font-size:7px;white-space:normal;text-align:center;margin:0}
+ #app .deploy-tray .deploy-cards{gap:4px;padding-left:6px;padding-top:7px;align-items:center}
  #app .deploy-tray .deploy-card{flex:0 0 44px;width:44px}
  #app .deploy-cards{min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d6bb73 #102a34;padding-bottom:8px}
- #app .deploy-more{position:static!important;min-width:0;width:66px!important;padding:5px 3px!important;margin:0!important}
- body.selecting #app .command-panel:not(#_){overflow:visible;min-height:0;gap:6px}
+ #app .deploy-more{position:static!important;min-width:0;width:66px!important;max-height:68px;padding:5px 3px!important;margin:0!important}
+ body.selecting #app .command-panel{overflow:visible;min-height:0;gap:6px}
  body.selecting #app #instruction{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;min-height:36px}
  body.selecting #app #instruction>.kw-flow{white-space:normal;overflow:visible;text-overflow:clip}
  body.card-mode #app .basic-tray{display:none!important}
  body.card-mode #app .unit-plate{display:none!important}
- body.selecting #app #selected-details:not(#_){display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;max-height:none}
- body.selecting #app #selected-details .selected-card-text:not(#_){display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important;font-size:12px!important;line-height:1.5!important}
+ body.selecting #app #selected-details{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;max-height:none}
+ body.selecting #app #selected-details .selected-card-text{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important;font-size:12px!important;line-height:1.5!important}
  body.selecting #app #selected-details .sel-name{font-size:15px}
  body.selecting #app #selected-details .actor-choices .mode-btn{min-height:44px}
  body.selecting #app #selected-details .actor-choices{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
@@ -227,7 +231,7 @@
  #app #instruction{font-size:11px}
  #app .command-panel .basic-tray{gap:4px}
  #app .command-panel #basic-actions button{min-height:44px}
- #app .hand-section:not(#_){grid-column:1/-1;grid-row:2;align-self:end;min-height:0;height:126px;overflow:hidden;flex-wrap:nowrap;align-content:stretch}
+ #app .hand-section{grid-column:1/-1;grid-row:2;align-self:end;min-height:0;height:126px;overflow:hidden;flex-wrap:nowrap;align-content:stretch}
  #app .hand-heading{display:none}
  #app #hand{height:100%;padding:3px 2px 7px;flex:1 1 0}
  #app .cycle-side{max-height:100%;width:40px;margin-right:5px;font-size:10px}
@@ -235,7 +239,7 @@
  #app #hand .card-top{padding:2px;min-height:20px}
  #app #hand .card-owner-deploy{display:none}
  #app #hand .card-art{min-height:22px}
- #app #hand .card-name:not(#_){font:700 11px/1.2 'DM Sans',sans-serif;min-height:2.4em}
+ #app #hand .card-name{font:700 11px/1.2 'DM Sans',sans-serif;min-height:2.4em}
  #app #hand .card-chips .chip{font-size:10px}
  #app #board-zoom{display:inline-flex}
  .home-view.home-battle{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
@@ -274,3 +278,32 @@ body.board-focus #app .board-tools{position:fixed!important;inset:6px 10px auto!
 body.board-focus #app #board-zoom{display:grid!important;place-items:center;width:44px;height:44px;min-height:44px;background:#244651;color:#fff4d8;border:2px solid #d6bb73;border-radius:12px;order:-1}
 body.board-focus #app #rival-chip,body.board-focus #app .dock-head{display:none!important}
 body.board-focus #app #turn-banner{display:none!important}
+
+/* The shortest phones reserve space for five complete cards, then give the rest to terrain. */
+@media(max-width:700px) and (max-height:620px){
+ :root,html.standalone{--dock-h:126px}
+ #app .topbar{height:42px}
+ #app .top-actions .icon-btn{height:36px}
+ #app .deploy-tray{padding:2px 4px;grid-template-columns:minmax(0,1fr) 56px;gap:3px}
+ #app .deploy-tray .deploy-label{max-width:30px;font-size:7px}
+ #app .deploy-tray .deploy-label small{font-size:6px;line-height:8px}
+ #app .deploy-tray .deploy-cards{padding-top:5px;padding-bottom:6px;gap:3px}
+ #app .deploy-tray .deploy-card{height:44px;flex-basis:40px;width:40px}
+ #app .deploy-tray .deploy-card .dc-art svg{width:32px;height:32px;margin-bottom:3px}
+ #app .deploy-tray .deploy-more{width:56px!important;max-height:58px;padding-block:3px!important;gap:1px}
+ #app .deploy-rivals .rival-face{width:14px;height:16px}
+ #app .deploy-rivals .rival-face svg{width:14px;height:14px}
+ #app .deploy-rival-label{font-size:7px}
+ #app .deploy-more b{font-size:7px}
+ #app .board-wrap{padding-bottom:40px}
+ #app #end-turn{min-height:38px;padding:7px 12px!important;font-size:12px!important}
+ #app #end-turn>span{width:21px;height:21px}
+ #app #energy .ec-now{width:37px;height:37px;font-size:20px}
+ #app .bottom-dock{padding-top:3px;padding-bottom:5px}
+ #app .hand{padding-top:3px;padding-bottom:3px}
+ #app .command-card .card-name{font-size:7px!important;min-height:2.2em}
+ body.card-mode{--dock-h:228px}
+ body.selecting #app .hand-section{display:none}
+ body.learning-match,body:not(.quiet-dock):not(.selecting){--dock-h:216px}
+ body.learning-match #app .hand-section,body:not(.quiet-dock):not(.selecting) #app .hand-section{min-height:108px}
+}

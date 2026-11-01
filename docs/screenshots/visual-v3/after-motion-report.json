@@ -1,0 +1,157 @@
+{
+  "label": "after-motion",
+  "source": "C:\\Users\\danie\\.codex\\visualizations\\2026\\11\\01\\01a198c9-d429-7fa1-a805-45d18565fdba\\RELAY-versions\\RELAY-visual-v3\\dist",
+  "offline": false,
+  "baseline": false,
+  "fixture": {
+    "seed": 314159,
+    "contentHash": "1542e9d7",
+    "hand": [
+      "build_charge_generator",
+      "fac_overcharge",
+      "cmd_dash",
+      "sig_volt_arc",
+      "sig_architect_siege"
+    ]
+  },
+  "screens": [
+    {
+      "screen": "home",
+      "width": 390,
+      "height": 844,
+      "file": "after-motion-home-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [
+        {
+          "className": "modal welcome home",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "clientWidth": 390,
+          "scrollWidth": 390
+        }
+      ],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 243.296875,
+            "y": 639,
+            "width": 136.703125,
+            "height": 44,
+            "top": 639,
+            "right": 380,
+            "bottom": 683,
+            "left": 243.296875
+          }
+        }
+      ]
+    },
+    {
+      "screen": "match",
+      "width": 390,
+      "height": 844,
+      "file": "after-motion-match-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 243.296875,
+            "y": 639,
+            "width": 136.703125,
+            "height": 44,
+            "top": 639,
+            "right": 380,
+            "bottom": 683,
+            "left": 243.296875
+          }
+        }
+      ]
+    },
+    {
+      "screen": "motion-midstep",
+      "width": 390,
+      "height": 844,
+      "file": "after-motion-motion-midstep-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 243.296875,
+            "y": 639,
+            "width": 136.703125,
+            "height": 44,
+            "top": 639,
+            "right": 380,
+            "bottom": 683,
+            "left": 243.296875
+          }
+        }
+      ]
+    },
+    {
+      "screen": "motion-landing",
+      "width": 390,
+      "height": 844,
+      "file": "after-motion-motion-landing-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 243.296875,
+            "y": 639,
+            "width": 136.703125,
+            "height": 44,
+            "top": 639,
+            "right": 380,
+            "bottom": 683,
+            "left": 243.296875
+          }
+        }
+      ]
+    },
+    {
+      "screen": "motion-disabled",
+      "width": 390,
+      "height": 844,
+      "file": "after-motion-motion-disabled-390x844.png",
+      "pageWidth": 390,
+      "viewport": 390,
+      "modal": [],
+      "controls": [
+        {
+          "id": "end-turn",
+          "rect": {
+            "x": 243.296875,
+            "y": 639,
+            "width": 136.703125,
+            "height": 44,
+            "top": 639,
+            "right": 380,
+            "bottom": 683,
+            "left": 243.296875
+          }
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

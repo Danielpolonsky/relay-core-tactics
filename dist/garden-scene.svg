@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" fill="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#0c1928"/><stop offset="1" stop-color="#234947"/></linearGradient>
+  <radialGradient id="moon"><stop stop-color="#d4e8d4" stop-opacity=".14"/><stop offset="1" stop-color="#d4e8d4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fence" x2="0" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#426565"/><stop offset="1" stop-color="#244645"/></linearGradient>
+  <linearGradient id="lawn" x2="0" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#426d5a"/><stop offset="1" stop-color="#163c36"/></linearGradient>
+  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#78948a"/><stop offset="1" stop-color="#3c655d"/></linearGradient>
+  <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#658381"/><stop offset="1" stop-color="#344f58"/></linearGradient>
+  <linearGradient id="pot" x2="1" y2="1"><stop stop-color="#b57f5c"/><stop offset="1" stop-color="#6c5347"/></linearGradient>
+  <radialGradient id="lamp"><stop stop-color="#f8d17e" stop-opacity=".23"/><stop offset="1" stop-color="#f8d17e" stop-opacity="0"/></radialGradient>
+  <g id="picket"><path d="M0 24 18 7l18 17v154H0z" fill="url(#fence)"/><path d="M2 26 18 11l14 14" stroke="#7a9390" stroke-opacity=".38" stroke-width="3"/><path d="M11 49v77m14-89v82" stroke="#1b3c3e" stroke-opacity=".4" stroke-width="2"/><circle cx="18" cy="61" r="2" fill="#94a599" fill-opacity=".4"/></g>
+  <g id="fern"><path d="M0 0q-9-49 5-84" stroke="#456e58" stroke-width="4"/><path d="M2-15q-35 0-37-23 28-4 37 23M1-30q26-7 28-29-24 1-28 29M1-45q-24-1-24-20 18 1 24 20M2-58q18-6 16-22-15 4-16 22" fill="#4e8064"/><path d="m2-18-26-16m26 2 19-19M1-47l-17-13" stroke="#81a77e" stroke-width="2" stroke-opacity=".6"/></g>
+  <g id="mushroom"><path d="m-4-5-2 25h12L4-5" fill="#b1baa1"/><path d="M-24-4q4-29 24-29T24-4q-22 11-48 0" fill="#8e80a4"/><path d="M-21-7q21 9 42 0" stroke="#c0adca" stroke-width="3"/><path d="M-13-17q3-6 6-5m12-3 4 4" stroke="#d8cbd8" stroke-width="4" stroke-linecap="round"/><path d="M-2 0v17" stroke="#d7d5b8" stroke-width="3"/></g>
+  <g id="lantern"><ellipse cy="48" rx="70" ry="31" fill="url(#lamp)"/><circle r="65" fill="url(#lamp)"/><path d="M-13-10 0-20l13 10-2 31h-22z" fill="#25454a"/><path d="M-10-7h20v24h-20z" fill="#ebbc70"/><path d="M-5-5h8v19h-8z" fill="#fff0b2"/><path d="M0-18v-9m-13 48h26" stroke="#729083" stroke-width="4"/><path d="M0-6v23" stroke="#6d6e4b" stroke-width="3"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h960v480H0z"/>
+ <circle cx="760" cy="81" r="160" fill="url(#moon)"/><circle cx="760" cy="81" r="34" fill="#d8dfbd"/><path d="M749 59q-19 23 2 46" stroke="#f0edd0" stroke-width="5" opacity=".7"/>
+ <g fill="#c5d9c4" opacity=".5"><circle cx="282" cy="73" r="1.6"/><circle cx="513" cy="33" r="1.4"/><circle cx="618" cy="112" r="1.8"/><circle cx="899" cy="52" r="1.4"/><circle cx="58" cy="92" r="1.2"/><circle cx="411" cy="121" r="1.2"/></g>
+ <path d="M0 231q27-85 83-44 24-80 94-39 43-63 93 9 51-30 79 33 54-79 104-16 51-54 98 6 44-69 100-11 37-76 95-33 43-42 68 3 76-78 129 12 51-51 67 25V480H0" fill="#193a3b"/>
+ <path d="M0 262q70-53 143-15t160-13 155 13 168-18 182 18 152-3v236H0z" fill="#1d4140"/>
+ <g transform="translate(0 196)" opacity=".78">
+  <path d="M0 52h960v19H0zm0 78h960v17H0z" fill="#173838"/>
+  <use href="#picket" x="0"/><use href="#picket" x="43"/><use href="#picket" x="86"/><use href="#picket" x="129"/><use href="#picket" x="172"/><use href="#picket" x="215"/><use href="#picket" x="258"/><use href="#picket" x="301"/><use href="#picket" x="344"/><use href="#picket" x="387"/><use href="#picket" x="430"/><use href="#picket" x="473"/><use href="#picket" x="516"/><use href="#picket" x="559"/><use href="#picket" x="602"/><use href="#picket" x="645"/><use href="#picket" x="688"/><use href="#picket" x="731"/><use href="#picket" x="774"/><use href="#picket" x="817"/><use href="#picket" x="860"/><use href="#picket" x="903"/><use href="#picket" x="946"/>
+  <path d="M0 166h960v12H0z" fill="#23433e"/>
+ </g>
+ <!-- A tiny potting shed: painted timber, slate roof and a warm window. -->
+ <g transform="translate(54 135)">
+  <ellipse cx="90" cy="231" rx="131" ry="27" fill="#102d30"/>
+  <path d="M3 87h175v151H3z" fill="#3e635c"/><path d="M13 93h155v138H13z" fill="#466e61"/>
+  <path d="M23 105v117m24-117v117m24-117v117m24-117v117m24-117v117m24-117v117" stroke="#2d554e" stroke-width="3"/>
+  <path d="m-13 89 99-72 108 72z" fill="url(#roof)"/><path d="m-15 91 101-74 110 74" stroke="#73938b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m3 86 82-57 90 57M43 74l43-31 49 32" stroke="#345458" stroke-width="3"/>
+  <path d="M26 121h51v64H26z" fill="#244747"/><path d="M31 126h41v54H31z" fill="#d7b677"/><path d="M36 130h13v44H36z" fill="#f0d799"/><path d="M51 126v54m-20-27h41" stroke="#46665b" stroke-width="4"/>
+  <path d="M105 125h51v107h-51z" fill="#254b47"/><path d="M112 132h36v96h-36z" fill="#355a4e"/><circle cx="139" cy="183" r="3" fill="#d0b27c"/>
+  <path d="M97 234h68v8H97z" fill="#648276"/><path d="M0 235h88" stroke="#73907b" stroke-width="5"/>
+ </g>
+ <path d="M0 381q141-36 293-8 158-30 306 2 174-37 361 6v99H0z" fill="url(#lawn)"/>
+ <path d="M265 480 420 373h73L405 480" fill="#294f45"/>
+ <g fill="url(#stone)" stroke="#1f453f" stroke-width="3"><path d="m407 398 14-17 62 1-10 16-32 5z"/><path d="m369 426 18-18 65 2-11 19-34 4z"/><path d="m321 466 26-26 79-1-16 30-42 6z"/></g>
+ <path d="M0 435q74-57 156-3 66-60 125 11 35-35 67-10 121 52 254-2 70-40 118 6 61-80 117-14 67-39 123-1v58H0" fill="#153a33"/>
+ <g transform="translate(120 427)"><path d="m-34-39 8 55h48l9-55z" fill="url(#pot)"/><ellipse cy="-39" rx="35" ry="9" fill="#c49369"/><ellipse cy="-40" rx="28" ry="5" fill="#3e4638"/><use href="#fern" transform="translate(0 -37) scale(.9)"/><use href="#fern" transform="translate(0 -37) rotate(-37) scale(.65)"/></g>
+ <use href="#fern" transform="translate(35 470) scale(1.4)"/><use href="#fern" transform="translate(70 459) rotate(27)"/>
+ <use href="#fern" transform="translate(853 463) scale(1.5)"/><use href="#fern" transform="translate(900 469) rotate(28) scale(1.15)"/>
+ <use href="#mushroom" transform="translate(795 431) scale(.75)"/><use href="#mushroom" transform="translate(829 446) scale(.5)"/>
+ <use href="#lantern" transform="translate(274 347) scale(.9)"/><use href="#lantern" transform="translate(712 358) scale(.85)"/>
+ <g fill="#b6cf83"><circle cx="336" cy="297" r="2"/><circle cx="607" cy="331" r="2"/><circle cx="696" cy="264" r="1.7"/><circle cx="234" cy="253" r="1.4"/><circle cx="884" cy="326" r="1.5"/></g>
+ <g stroke="#568467" stroke-width="2" stroke-linecap="round"><path d="m182 426-5-15m5 15 7-14m396 39-4-16m4 16 8-12m170-33-6-11m6 11 5-16M57 400l-5-13m5 13 6-10"/></g>
+</svg>

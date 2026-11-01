@@ -5,21 +5,28 @@
 @font-face{font-family:'Relay Display';font-style:normal;font-weight:100 900;font-display:swap;src:url('fonts/relay-display.ttf')}
 
 /* ============================================================
-   RELAY · Tabletop visual system
-   The character art is ink-outlined sticker vinyl: 2.8px #273f43
-   ink, flat team fills, cream highlights. Every UI surface follows
-   the same rules: ink outline, card-stock fill, hard offset shadow.
+   RELAY · Moonlit Garden visual system
+   Miniature garden materials: moonlit pine, warm brass, softly lit
+   parchment and faction-tinted glass. Shared tokens below own
+   colour, spacing, depth and interaction timing.
    ============================================================ */
 :root{
- --table:#1b2f33;--table-2:#223b40;--table-3:#2c4a4f;--table-line:#35565b;
- --ink:#273f43;--ink-deep:#102225;
- --paper:#fbf4e4;--paper-2:#f3e9d2;--paper-3:#e7d9bb;--paper-edge:#cdbb97;
+ --night:#0c1928;--night-raised:#122b35;--surface:#193b43;--surface-lit:#274b51;
+ --moon:#c9e4dc;--mist:#9db9b5;--brass:#d9b56b;--brass-light:#f5df9d;
+ --edge:#b5cabc26;--edge-lit:#e6f3d842;--shadow-color:#030e18;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;
+ --ease-out:cubic-bezier(.2,.7,.2,1);--motion-fast:140ms;--motion-enter:260ms;
+ --surface-shadow:0 12px 32px #030e184d,inset 0 1px 0 #ecf8d91a;
+ --action-shadow:0 3px 0 #785521,0 7px 14px #030e1840,inset 0 1px 0 #fff5ca;
+ --table:var(--night);--table-2:var(--night-raised);--table-3:var(--surface);--table-line:var(--edge);
+ --ink:#233e43;--ink-deep:#0a1d26;
+ --paper:#f3efdc;--paper-2:#e8e3cd;--paper-3:#d8d6bd;--paper-edge:#b7b89e;
  --teal:#3dafa5;--teal-d:#267e7d;--teal-l:#cdeee6;
  --coral:#df785e;--coral-d:#ad4c3e;--coral-l:#f9d9cd;
- --gold:#f4c443;--gold-d:#c48d16;--gold-l:#fcebb6;
+ --gold:var(--brass);--gold-d:#aa7f39;--gold-l:#f5e7b8;
  --spore:#8861a1;--spore-l:#e8dcf0;--acorn:#a8702b;--acorn-l:#f2e0c0;--shield:#4a8fc9;
  --muted:#6c7b74;--on-table:#e9e2cf;--on-table-muted:#93aaa5;
- --radius:16px;--hard:0 4px 0 var(--ink-deep);--hard-sm:0 2px 0 var(--ink-deep);
+ --radius:12px;--hard:0 5px 14px #030e183d;--hard-sm:0 2px 5px #030e1833;
  font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--table);font-synthesis:none;-webkit-tap-highlight-color:transparent
 }
 *{box-sizing:border-box}
@@ -31,7 +38,7 @@ button,select,input{font:inherit}
 button{cursor:pointer;touch-action:manipulation;color:inherit}
 button:disabled{cursor:default;opacity:.42}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-button{transition:background .15s,box-shadow .12s,transform .12s,filter .15s}
+button{transition:background var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast),transform var(--motion-fast) var(--ease-out),filter var(--motion-fast)}
 button[hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
 h1,h2,h3,.wordmark,.score-side strong,.card-name,.display{font-family:'Relay Display',system-ui,sans-serif}
@@ -855,7 +862,7 @@ footer b{padding:0 10px}
    Shapes: candy buttons with a lip, gem-cut numbers, faction-framed cards,
    banners and speech bubbles — not one rounded box repeated everywhere.
    ===================================================================== */
-:root{--display:'Relay Display','DM Sans',sans-serif;--night-1:#15253c;--night-2:#183440;--night-3:#16362f;--lip:inset 0 -4px 0 #0000002e,inset 0 2px 0 #ffffff70}
+:root{--display:'Relay Display','DM Sans',sans-serif;--night-1:#0c1928;--night-2:#15323b;--night-3:#102d2c;--lip:inset 0 -4px 0 #0000002e,inset 0 2px 0 #ffffff70}
 body{background:
  radial-gradient(circle at 86% 64px,#fff8dc 0 20px,#fff3c499 21px,#fff3c422 44px,transparent 90px),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='20' cy='30' r='1.1' opacity='.5'/%3E%3Ccircle cx='140' cy='18' r='.8' opacity='.4'/%3E%3Ccircle cx='190' cy='90' r='1.2' opacity='.35'/%3E%3Ccircle cx='70' cy='120' r='.9' opacity='.3'/%3E%3Ccircle cx='110' cy='170' r='1' opacity='.25'/%3E%3Ccircle cx='30' cy='200' r='.8' opacity='.2'/%3E%3C/g%3E%3C/svg%3E"),
@@ -876,34 +883,11 @@ h1,h2,h3,.wordmark,.card-name,.sel-name,.selected-card-title,.end-turn,.primary,
 .eyebrow{letter-spacing:.14em}
 .modal .eyebrow{display:inline-block;background:var(--gold);color:var(--ink);border:2px solid var(--ink-deep);border-radius:6px 16px 16px 6px;padding:3px 12px 2px;font-family:var(--display);font-weight:400;font-size:11px;letter-spacing:.12em;box-shadow:var(--hard-sm)}
 
-/* candy buttons: ink outline, lit top, dark lip, hard shadow */
-.primary,.secondary,.end-turn,#basic-actions button,.general-command,.mode-btn,.option-btn,.chip-btn,.icon-btn,.help-tabs button,.spell-tabs button,.faction-tabs button,.lesson-row,.plate-info,.deck-item button{box-shadow:var(--lip),0 3px 0 var(--ink-deep)!important}
-.primary{background:linear-gradient(180deg,#5fcfc3,#2f9f94);color:#fff;text-shadow:0 2px 0 #10222566;border-radius:16px}
-.primary:hover:not(:disabled){background:linear-gradient(180deg,#6fdcd0,#35aca1)}
-.secondary{background:linear-gradient(180deg,#fffaf0,#efe3c8);border-radius:16px}
-.end-turn{background:linear-gradient(180deg,#ffd75e,#f0b42c);border-radius:999px;padding-left:16px;gap:10px}
-.end-turn span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--gold);font-size:14px}
-.end-turn span{flex:none}
+/* Action materials are defined once in match-sheets.css. */
+.end-turn span{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--gold);font-size:14px}
 .end-turn span svg{display:block;width:70%;height:70%}
-.icon-btn{background:linear-gradient(180deg,#3e6168,#2a474c);border-radius:14px}
-.chip-btn{background:linear-gradient(180deg,#3e6168,#2a474c);border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.chip-btn{display:inline-flex;align-items:center;gap:5px}
 .chip-btn svg{width:15px;height:15px}
-.chip-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ef8c71,#cf5d43)}
-#basic-actions button{background:linear-gradient(180deg,#fffdf6,#f0e5cc);border-radius:16px}
-#basic-actions button.active{background:linear-gradient(180deg,#355a5f,#1f3a3e);color:#fff}
-#basic-actions button.used{background:linear-gradient(180deg,#eee6d4,#ddd2bb)}
-.general-command{background:linear-gradient(180deg,#fff2c2,#f5d985);border-radius:16px}
-.general-command.active{background:linear-gradient(180deg,#355a5f,#1f3a3e)}
-.mode-btn,.option-btn{background:linear-gradient(180deg,#fffdf6,#f0e5cc);border-radius:12px}
-.mode-btn.active,.help-tabs button.active,.spell-tabs button.active,.faction-tabs button.active{background:linear-gradient(180deg,#355a5f,#1f3a3e);color:#fff}
-.primary:active:not(:disabled),.secondary:active:not(:disabled),.end-turn:active:not(:disabled),#basic-actions button:active:not(:disabled),.mode-btn:active,.icon-btn:active,.chip-btn:active{transform:translateY(3px);box-shadow:var(--lip),0 0 0 var(--ink-deep)!important}
-
-/* gem-cut numbers (energy, costs) */
-.energy-count,.cost-gem,.card-cost{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' preserveAspectRatio='none'%3E%3Cpath d='M8 1.5h24L38.5 15 32 28.5H8L1.5 15z' fill='%23f4c443' stroke='%23102225' stroke-width='2.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3Cpath d='M9 4h22l2.6 5.6H6.4z' fill='%23fff3c4' opacity='.75'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)}
-.energy-count{padding:2px 12px 1px;font-size:15px;margin-right:6px}
-.cost-gem{min-width:34px;height:26px;padding:0 6px}
-#energy svg{color:var(--gold)}
-
 /* panels */
 .command-panel{background:linear-gradient(180deg,#fffaf0,#f6ead2);border-radius:22px}
 .crew-card{border-radius:16px;background:linear-gradient(180deg,#fffaf0,#f3e8cf)}
@@ -930,17 +914,7 @@ h1,h2,h3,.wordmark,.card-name,.sel-name,.selected-card-title,.end-turn,.primary,
 .chip{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--ink-deep);border-radius:999px;padding:1px 6px 1px 2px;font-family:var(--display);font-size:12px;line-height:1}
 .chip svg{width:16px;height:16px}
 .card-summary{padding:4px 8px 0!important;margin-top:0!important}
-/* faction frames */
-.command-card.robots .card-face{border-radius:7px;background:linear-gradient(180deg,#f7f4ec,#e5e8e3)}
-.command-card.robots .card-top{background:linear-gradient(180deg,#54b9ae,#2d8b82)!important}
-.command-card.robots .card-face::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 7px calc(100% - 7px),#8fa3a0 0 2.4px,#102225 2.6px 3.4px,transparent 3.6px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#8fa3a0 0 2.4px,#102225 2.6px 3.4px,transparent 3.6px)}
-.command-card.aliens .card-face{border-radius:22px 22px 12px 12px/28px 28px 12px 12px;background:linear-gradient(180deg,#fbf6ff,#ece0f3)}
-.command-card.aliens .card-top{background:linear-gradient(180deg,#9b72b6,#73508d)!important;padding-top:7px!important}
-.command-card.aliens .card-art::before{content:'';position:absolute;top:0;left:0;right:0;height:9px;background:radial-gradient(circle at 15% 0,#73508d 0 7px,transparent 7.5px),radial-gradient(circle at 48% 0,#73508d 0 5px,transparent 5.5px),radial-gradient(circle at 80% 0,#73508d 0 8px,transparent 8.5px)}
-.command-card.squirrels .card-face{border-radius:12px;background:linear-gradient(180deg,#fffaf0,#f2e2c4)}
-.command-card.squirrels .card-top{background:repeating-linear-gradient(176deg,#a8702b 0 6px,#9a6524 6px 9px)!important}
-.command-card.squirrels .card-face::before{content:'';position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 26C6 12 16 6 28 4c-1 13-9 22-24 22z' fill='%235a9b5e' stroke='%23102225' stroke-width='2'/%3E%3Cpath d='M4 26 20 12' stroke='%23102225' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat}
-.command-card.neutral .card-top{background:linear-gradient(180deg,#9aa9a5,#76868a)!important}
+/* Faction card frames share geometry; faction colours are token accents. */
 .card-family{color:#fff!important}
 .command-card.dealt{animation:dealIn .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*70ms)}
 @keyframes dealIn{from{transform:translateY(60px) rotate(8deg) scale(.7);opacity:0}to{transform:none;opacity:1}}

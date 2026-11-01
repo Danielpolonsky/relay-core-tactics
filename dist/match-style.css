@@ -1,6 +1,6 @@
 /* Match surfaces share the lobby's night palette and workshop's cream cards.
    Geometry and art remain owned by the board; these rules only arrange the HUD. */
-#app{--match-surface:#172f38;--match-muted:#afc6c3;--match-line:#ffffff12}
+#app{--match-surface:var(--night-raised);--match-muted:#afc6c3;--match-line:#ffffff12}
 #app .topbar{gap:16px}
 #app .turn-pill{border:0;background:#10232c88;border-radius:8px;letter-spacing:.1em;padding:9px 14px}
 #app .top-actions .icon-btn{border:0;background:#284851;box-shadow:none!important}
@@ -16,7 +16,7 @@
 #app .crew-name{font:400 15px var(--display);letter-spacing:.025em}
 #app .family-text{color:var(--match-muted);font-size:8px;letter-spacing:.07em}
 #app .crew-card .stat{background:transparent;border:0;color:var(--paper);padding:0 3px 0 0;font:700 10px 'DM Sans',sans-serif}
-#app .crew-card .crew-deploy-price{background:none;border:0;color:#f5d879;padding:0;margin-top:4px;font-size:10px}
+#app .crew-card .crew-deploy-price{background:none;border:0;color:#f0d58e;padding:0;margin-top:4px;font-size:10px}
 #app .crew-card .ready-tag{border:0;background:#75d6c41f;color:#a9e7d8;padding:2px 6px;font-size:8px}
 #app .crew-card .ready-tag.used{background:#ffffff08;color:#859b9b}
 #app .health-pips i{border:0;background:#ffffff1c;height:4px;width:7px}
@@ -33,7 +33,7 @@
 #app .return-team,#app .return-none{color:var(--match-muted)}
 #app .return-chip{border:0;background:#6ac7b51a;border-radius:6px}
 #app .rival .return-chip{background:#df785e25}
-#app .return-chip b{border:0;border-radius:4px;background:#f5d879;color:#263c3e;line-height:16px}
+#app .return-chip b{border:0;border-radius:4px;background:#f0d58e;color:#263c3e;line-height:16px}
 #app .return-chip.permanent b{background:#596b70;color:#fff}
 /* Claude's direct-deployment cards retain their prices, life pips and gold glow. */
 #app .deploy-tray{border:0;border-radius:10px;background:#142d36d9;box-shadow:none;padding:4px 5px}
@@ -64,12 +64,12 @@
 #app #basic-actions button,#app .general-command{border:0;box-shadow:none!important;border-radius:10px;min-height:44px;background:#35535a;color:#eef3e9}
 #app #basic-actions button.active,#app .general-command.active{background:#73cbb8;color:#183a3c}
 #app #basic-actions button.used{background:#ffffff09;color:#9aafb0}
-#app #basic-actions button b{border:0;background:#163139;color:#f8d875;border-radius:4px}
+#app #basic-actions button b{border:0;background:#163139;color:#f0d58e;border-radius:4px}
 #app .general-command{background:#f6de9b;color:#273f43}
 #app .general-command small{color:#63726a}
 #app .panel-bottom{border:0;padding-top:0;margin-top:0}
 #app .cycle-line .text-btn,#app .cycle-line span{font:700 11px 'DM Sans',sans-serif;color:var(--match-muted)}
-#app .cycle-line .text-btn:not(:disabled){color:#f5d879}
+#app .cycle-line .text-btn:not(:disabled){color:#f0d58e}
 #app #selected-details{margin:0;padding:12px;border:0;border-radius:12px;background:#f7edda;color:var(--ink);box-shadow:none}
 #app #selected-details:empty{display:none}
 #app .sel-card{border:0;border-radius:0;background:none;padding:0}

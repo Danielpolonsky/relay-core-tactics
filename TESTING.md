@@ -1,3 +1,16 @@
+# Visual Version 3 verification - November 1, 2026
+
+- Starting source: preserved GitHub main `df70bc68d9f15335bbb3b837b0af49d87c561347`; both originals were backed up and recovery refs pushed before redesign edits. Main remained unchanged on the final remote check. Original local HEAD/status and all 7,033 file hashes were rechecked unchanged.
+- Rules: `npm test` passes **265/265** on both the original GitHub baseline and Version 3. Engine, content, bot, tutorial, network and save-schema sources are unchanged. App/art syntax and `git diff --check` pass.
+- Visual review: **96 final screens** at 320x568, 390x844, 768x1024 and 1365x950, plus 16 immutable before captures, a representative art sheet and five motion captures. Exact-save, bounds, hand, keyword and page-error checks pass. Real movement midpoint/landing and motion-disabled equivalence pass. A 24-screen standalone phone review makes zero HTTP requests. See [gallery](docs/screenshots/visual-v3/README.md) and [full QA](docs/visual-v3-QA.md).
+- `cards-crosses-browser.cjs`: all nine viewport sizes pass, including five complete normal hand cards and original close/reopen behavior. `ui-audit-fixes-browser.cjs`: all five sizes pass. Its **pre-existing** tablet Confirm-summary overflow was reproduced on untouched main, then corrected in Version 3.
+- Real HTTP `online-browser.cjs` passes both seats, phone/desktop projection, moves in both directions, turn synchronization, private hands, reconnect, offline retry and concession. The unchanged baseline also passes this check.
+- Real HTTP `pwa-browser.cjs` passes: all **35 runtime assets** cached, network-disabled reload, saved match and actual bot reply. The new garden SVG is cached. `bot-browser.cjs --offline` passes five difficulty profiles and both objectives on desktop and phone.
+- Both standalone files were rebuilt from final runtime and are byte-identical: SHA-256 `3AC471B216023A4F1C41D2037D2177F889FF5BB036EAEE5FDCE45695488A0791`. The builder embeds the native garden scene; installed cache is `relay-visual-v3-moonlit-garden-1`.
+- Additional hosted/standalone UI suite results are recorded in the full QA document. Checks use Chrome with simulated touch; physical iPhone/Android and Safari performance remain unverified. No production deployment was performed.
+
+---
+
 # Testing
 
 ## Cross rollback and complete hand (October 31, 2026)

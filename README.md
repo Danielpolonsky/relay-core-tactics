@@ -1,3 +1,7 @@
+# RELAY Visual V3 - Moonlit Garden
+
+This branch is an independent visual overhaul. It is not the production version. See [VERSION-RECOVERY.md](VERSION-RECOVERY.md) for all three preserved versions, exact commits, launch ports and recovery instructions. Run `node server.mjs` with `PORT=4175` for this version, or open `release/RELAY.html` for offline play. Production `main` requires the owner's later explicit approval before merging.
+
 # RELAY — Moonlit Garden v0.12.1
 
 Play the current game at **https://relay-core-tactics.daniel-polonsky22.workers.dev/**. Cloudflare now hosts the full game, private rooms and accounts. GitHub `main` publishes automatically after the Node tests pass. See [CLOUDFLARE.md](CLOUDFLARE.md).

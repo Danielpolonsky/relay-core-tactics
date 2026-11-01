@@ -9,7 +9,7 @@ const artifacts=path.resolve(__dirname,'../artifacts');fs.mkdirSync(artifacts,{r
 // Serve the exact current dist bytes at the usual origin; no API is emulated.
 // This is only for static UI suites, not rooms/accounts or service-worker QA.
 if(process.env.RELAY_TEST_LOCAL_ROUTE==='1'){
- const launch=playwright.chromium.launch.bind(playwright.chromium),root=path.resolve(__dirname,'../dist');
+ const launch=playwright.chromium.launch.bind(playwright.chromium),root=process.env.RELAY_TEST_STATIC_SOURCE?path.resolve(process.env.RELAY_TEST_STATIC_SOURCE):path.resolve(__dirname,'../dist');
  const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'};
  playwright.chromium.launch=async options=>{
   const browser=await launch(options),newContext=browser.newContext.bind(browser);

@@ -1,3 +1,7 @@
+# Visual Version 3 checkout
+
+This independent checkout uses `redesign/visual-v3`. The two original versions are preserved; read [VERSION-RECOVERY.md](VERSION-RECOVERY.md). Push this branch for safekeeping. Do not merge or deploy to production `main` until the owner explicitly approves it later. Read [visual design](docs/VISUAL-DESIGN.md) and [verification](docs/visual-v3-QA.md) before further presentation edits.
+
 # Claude project entry point
 
 Read [README-CLAUDE.md](README-CLAUDE.md) before making changes. It contains the product context, accepted rules, architecture, tests, deployment, save compatibility, limitations and unimplemented ideas.
