@@ -14,7 +14,9 @@ Keep this whole directory together: Version 1 and Version 3 are independent Git 
 | --- | --- | --- | --- |
 | 1: Claude / production at the start | `RELAY-claude-v1` | `backup/claude-before-visual-v3` | `df70bc68d9f15335bbb3b837b0af49d87c561347` |
 | 2: Codex local redesign | `RELAY-codex-local-v2` | `backup/codex-local-before-visual-v3` | `dd8d8f2e71c5e86738a466bf4dbfc78eacf3a4dc` |
-| 3: new Moonlit Garden design | `RELAY-visual-v3` | `redesign/visual-v3` | Use `git rev-parse HEAD` in this directory for the latest tested commit. |
+| 3: new Moonlit Garden design | `RELAY-visual-v3` | `redesign/visual-v3` | `2e3d1c8e7175d1935f3e9ce46ccdba54c123ebed` (tested implementation) |
+
+The Version 3 commit above contains the tested runtime and screenshots. The branch can also contain a later documentation-only commit recording these recovery details. Use `git rev-parse HEAD` for that checkout's latest commit.
 
 The **original local project** remains at `C:\Users\danie\OneDrive\Documents\RELAY-Core-Tactics`. Its original HEAD is `6d1d439cf42c37543fb6e670b1a3bf05f9d46870`; its uncommitted and untracked work was preserved, not discarded or checked out. Git status there is intentionally still dirty. The complete Version 2 directory includes ignored files, dependencies, generated assets, and local runtime data. These private ignored files were **not** included in the GitHub snapshot. A SHA-256 manifest of 7,033 original project files is saved beside the versions as `codex-local-file-manifest.json`.
 
