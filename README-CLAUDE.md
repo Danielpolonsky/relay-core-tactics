@@ -1,5 +1,21 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Stormbound pass 6: buttons v2, energy shows only the number
+
+Owner: "the buttons still look shitty … make them smooth and neat. All the text in them should be clean and well spaced and sized." Also: drop the "/ 2" from energy.
+
+- **Why pass 5 looked rough.** Its SVG chevrons were scaled bitmaps-in-effect. Outlines came out uneven, the arrow points were long and spiky, the hex studs floated off the tips, and the text was not sized to the face.
+- **Buttons v2 (end of `match-sheets.css`, "Buttons v2" block).** Pure CSS geometry drawn at screen resolution. The button element itself is the dark outline plus a 3px lip. It is clipped to a short-ended gem bar (`--k:.62` point slope) with a diamond stud fused to each tip; the gold dots are in its background. `::before` is the brass rim and `::after` is the face, with a gloss band over a gradient. Their insets use the 1.18× tip factor so every edge runs parallel and lines stay an even 2px on the slants.
+- **Text scale.** One scale: Battle 32, Back to game 18, Confirm 17, default 16, End turn 15, red 14, menus 13 (11.5 under 380px). All uppercase display at .07em tracking; sub-labels in DM Sans 11–11.5px, sentence case. Text centres on the face; the lip is padding.
+- **Layering.** The base rule is `:where(…)` plus 3 `:not(#…)` ids, which beats every older button rule. Colours (cream, red, slate for disabled or End turn during Confirm) and sizes use 5 ids, so they always win over the base. Set sizes with `--h`/`--fs` only and colours with the colour variables only. The pass-5 `--orn-gold/cream/red/slate` SVGs are unused now but left in the kit line.
+- **Coverage.** The result sheet's "Watch replay" (`.start-row>.secondary`) is now a cream button.
+- **Energy.** Only the crystal number shows. `.ec-max` stays in the DOM at `font-size:0`, so `innerText` is still "N / M" (pacing-browser) and assistive tech still reads the maximum. The `#energy` title keeps the full text.
+- **Gotchas fixed.**
+  - The base forces `display`, so a `[hidden]` rule (6 ids) keeps hidden buttons hidden.
+  - Reserve-row Deploy/Redeploy (`.reserve-action .primary`) are compact and sentence case; deployment-browser reads "Redeploy" from `innerText`.
+- **Tests.** npm test (264), cycle and 22 browser suites pass; the same 9 pre-existing suites fail the same way.
+- **Cache.** `relay-v37-buttons-v2`; both offline copies rebuilt.
+
 ## October 31 - Stormbound pass 5: ornate kit (buttons, settings panel, energy, cards)
 
 Owner request: "the cards and end turn button and the settings screen and energy counter all look crappy still. Take more inspiration from the complexity of Stormbound's buttons and settings screen." RELAY uses its own hex motif instead of Stormbound's diamonds.
