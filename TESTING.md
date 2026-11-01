@@ -1,5 +1,13 @@
 # Testing
 
+## Complete UI audit repairs (October 31, 2026)
+
+- All 50 original observations are resolved in [the repair checklist](docs/UI-AUDIT-FIXES.md), with after screenshots. The original audit below records the earlier state.
+- `npm test`: all 265 pass. `ui-audit-fixes-browser.cjs` passes hosted-static and offline at 320×568, 390×844, 768×1024, 844×390 and 1365×950. It checks text/viewport geometry, 44px inset close controls, whole crew names, card/quantity/tool sizing, explicit cancellable deck deletion, paid home rules, effective personal spell costs, construction status, enlarged-board focus/targeting and both result actions. An emulated iPhone checks the installation-tip cross.
+- Spotlight passes hosted and offline at four sizes. Hosted native mouse/touch hold, crew inspection, keyword navigation, Rimebound, workshop, cycle, deploy tray and six-size layout suites pass. Hold tests wait for the target to enter view before pressing. Home checks use the new explicit delete/cancel flow. Actual-gesture dismissal prevents delayed focus scrolling from closing nested keyword explanations or unrelated pane movement from cancelling holds.
+- Home browser checks pass, including deck deletion, chosen-deck persistence, custom setup and local account/deck sync. A disposable local friend server verifies create/join/readiness, current-home-deck defaults, long player names, North reserves, room-code display, pause and results. No production room/account changes. Physical phones and real software keyboards were not available.
+- Atomic PWA update/reload/offline/failed-install rollback checks preserve exact saves. Cache: `relay-v40-ui-audit-fixes`, including `ui-layout.css`. Both standalone files are rebuilt and byte-identical. Hosted browser suites use the existing exact-byte local route; offline suites use the standalone file with networking disabled.
+
 ## Pause heading and UI audit (October 31, 2026)
 
 - Visually verified the heading fix at 320×568, 390×844 and 1365×950. Negative margins had placed its glyphs above the modal's scrollport; the separate close-icon clipping is recorded as UI-01 and remains unchanged.

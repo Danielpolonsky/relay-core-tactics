@@ -24,9 +24,9 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
    assert.match(await page.locator('.deck-card.in-use').first().innerText(),/Night Bloom/);
    await tab(page,'battle');assert.match(await page.locator('#change-deck').innerText(),/Night Bloom/);
    await page.reload();await page.locator('.modal.home').waitFor();assert.match(await page.locator('#change-deck').innerText(),/Night Bloom/,'chosen deck remembered');
-   // Use a starter instead, then delete the custom deck (two taps)
+   // Use a starter instead, then explicitly confirm deletion of the custom deck
    await tab(page,'decks');await page.locator('[data-use-deck="assault_bramble_paths"]').click();assert.match(await page.locator('.deck-card.in-use').innerText(),/Hidden Paths/);
-   const id=mine[0].id;await page.locator(`[data-delete-deck="${id}"]`).click();assert.equal(await page.locator(`[data-delete-deck="${id}"]`).innerText(),'Delete?');await page.locator(`[data-delete-deck="${id}"]`).click();assert.equal((await decks(page)).length,0);
+   const id=mine[0].id;await page.locator(`[data-delete-deck="${id}"]`).click();await page.locator(`[data-cancel-delete]`).waitFor();assert.match(await page.locator('.deck-delete-confirm').innerText(),/Night Bloom/);await page.locator(`[data-confirm-delete="${id}"]`).click();assert.equal((await decks(page)).length,0);
    // Factions: open one and inspect a crew member, then come back
    await tab(page,'factions');await page.locator('[data-open-faction="frost"]').click();assert.ok(await page.locator('.crew-tile').count()>=12);await page.locator('.crew-tile').first().click();await page.locator('#back-factions').click();await page.locator('.home-factions').waitFor();
    // Custom match setup closes back to the home screen

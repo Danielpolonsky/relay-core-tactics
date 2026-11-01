@@ -1,7 +1,7 @@
 import * as A from './arena.js';
 import {ARENA_CSS} from './arena-style.js';
 
-export function createArena({engine:E,content,robot,modal,closeModal,home,launch,resume,snapshot,decks,watchReplay,toast}){
+export function createArena({engine:E,content,robot,modal,closeModal,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck}){
  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let progress=A.emptyProgress(),match=null,storageError=false,staleMatch=false;
  const style=document.createElement('style');style.id='arena-styles';style.textContent=ARENA_CSS;document.head.append(style);
@@ -18,7 +18,7 @@ export function createArena({engine:E,content,robot,modal,closeModal,home,launch
  function show(html){modal(close()+html+note(),'arena-page');$('[data-arena-close]').onclick=closeModal;}
  const portrait=(o,size=96)=>`<div class="arena-portrait">${robot(o.portrait,'N',size)}</div>`;
  function options(){const list=[...content.assaultPresets,...decks()].filter(d=>{try{E.validateDeck(E.completeDeck(d),{size:4});return true;}catch{return false;}});return [...new Map(list.map(d=>[d.id,d])).values()];}
- function chooseDeck(){const list=options();return list.find(d=>d.id===progress.selectedDeckId)||list[0];}
+ function chooseDeck(){const list=options();return list.find(d=>d.id===activeDeck?.()?.id)||list.find(d=>d.id===progress.selectedDeckId)||list[0];}
  function attachMatch(state,run){if(!run)return;if(!A.validRun(run)||A.stageStatus(readProgress(),run.stageId)==='locked')throw Error('Clear the previous opponent first.');state.arenaRun=structuredClone(run);}
  function isArena(state){return A.validRun(state?.arenaRun);}
  function saveMatch(value){if(!isArena(value.state))return false;match=structuredClone({version:1,state:value.state,initial:value.initial,log:value.log});write(A.MATCH_KEY,match);$('#save-status').textContent=storageError?'SAVE UNAVAILABLE':'● ARENA SAVED';return true;}

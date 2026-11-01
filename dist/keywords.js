@@ -110,7 +110,7 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
  // Compact labels (stat lines, card family/footers, counts) stay plain; keywords show as bold, once per block.
  const scope='.modal,#tutorial-guide,#selected-details,#instruction,#objective-text,#basic-status,#coach,.hand-sub,.card-summary,.family-text,.plate-role,.faction-meter strong,.faction-allowance,.preview-change,.return-status';
  const buttonText='p,.card-summary,.family-text,.faction-meter strong,.faction-allowance';
- const plain='.unit-stats,.personal-count,.stat,.card-family,.card-bottom,.basic-label,.chip,.tag,.crew-info-kind,.crew-spell-kind,.wb-legend,.wb-head,.setup-label,.slot-name small';
+ const plain='.mini-stats,.unit-stats,.personal-count,.stat,.card-family,.card-bottom,.basic-label,.chip,.tag,.crew-info-kind,.crew-spell-kind,.wb-legend,.wb-head,.setup-label,.slot-name small';
  const blockOf=el=>el.closest('p,li,dd,h2,h3,h4,.card-summary,.signature-box,.how-step,#instruction,#objective-text,#basic-status,#coach,.preview-change,.faction-meter,.faction-allowance,.plate-role,.hand-sub,.family-text,.glossary>div,.kw-pop-body')||el;
  let pending=false,returnAnchor=null,currentKey=null,keywordPointer=null,openedAt=0;
  function enhance(){
@@ -130,7 +130,7 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
   const key=anchor.dataset.kw,entry=keywords.glossary[key];if(!entry)return;
   const inside=popover.contains(anchor),rect=anchor.getBoundingClientRect();if(!inside)returnAnchor=anchor;
   currentKey=key;openedAt=performance.now();popover.setAttribute('role','dialog');popover.setAttribute('aria-modal','false');popover.setAttribute('aria-labelledby','kw-title');
-  popover.innerHTML='<div class="kw-pop-head"><b id="kw-title">'+escapeHTML(entry[0])+'</b><button type="button" id="kw-close" aria-label="Close explanation">×</button></div><p class="kw-pop-body">'+keywords.html(entry[1],key)+'</p><small class="kw-pop-tip">Tap a bold term for more.</small>';
+  popover.innerHTML='<div class="kw-pop-head"><b id="kw-title">'+escapeHTML(entry[0])+'</b><button type="button" id="kw-close" class="close-control" aria-label="Close explanation"><svg class="close-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div><p class="kw-pop-body">'+keywords.html(entry[1],key)+'</p><small class="kw-pop-tip">Tap a bold term for more.</small>';
   popover.hidden=false;popover.scrollTop=0;const width=Math.min(340,innerWidth-24);popover.style.width=width+'px';
   const height=popover.getBoundingClientRect().height;
   if(!inside){popover.style.left=Math.min(Math.max(12,rect.left+rect.width/2-width/2),innerWidth-width-12)+'px';const below=rect.bottom+8;popover.style.top=Math.max(12,Math.min(below+height<=innerHeight-12?below:rect.top-height-8,innerHeight-height-12))+'px';}
@@ -148,6 +148,7 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();hide(true);return;}
   if(event.key==='Tab'){const items=[...popover.querySelectorAll('button,[data-kw]')],index=items.indexOf(document.activeElement);event.preventDefault();event.stopImmediatePropagation();items[(index+(event.shiftKey?-1:1)+items.length)%items.length]?.focus();}
  },true);
- root.addEventListener('scroll',event=>{if(!popover.contains(event.target)&&performance.now()-openedAt>100)hide();},true);window.addEventListener('resize',()=>hide());
+ // Dismiss on an actual outside scroll gesture, not delayed focus/smooth-scroll layout events.
+ root.addEventListener('wheel',event=>{if(!popover.contains(event.target))hide();},{capture:true,passive:true});root.addEventListener('touchmove',event=>{if(!popover.contains(event.target))hide();},{capture:true,passive:true});window.addEventListener('resize',()=>hide());
  enhance();return {enhance,hide,show,get currentKey(){return currentKey;},disconnect:()=>observer.disconnect()};
 }

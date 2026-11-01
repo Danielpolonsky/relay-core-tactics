@@ -1,5 +1,13 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Complete UI audit repairs
+
+The owner requested fixes for every close cross and all 50 findings in the preceding audit. All are addressed; [UI-AUDIT-FIXES.md](docs/UI-AUDIT-FIXES.md) maps each finding to its resolution and after screenshot. The original report and before evidence remain historical references, not an open backlog.
+
+Close controls use inset SVG crosses with 44px targets and stay reachable while sheets scroll. `dist/ui-layout.css` contains the scoped layout/readability repairs, including phone deck controls, complete card text, tablet hands, short landscape play, friend lobbies and result actions. Enlarge supplies a pannable board with full-sized hex targets, keyboard focus containment and return to normal action controls after targeting. Sound remains available in pause preferences on small phones. Home rules now describe paid deployment; effective personal-card costs and construction status match the engine.
+
+The new stylesheet is included by the hosted page, atomic service-worker cache and standalone builder. Both standalone copies are rebuilt; cache is `relay-v40-ui-audit-fixes`. Rules, content and save schemas are unchanged. Preserve authored tutorial confirmations, first-tap defaults, native hold inspection and keyword navigation. Hold/keyword dismissal now reacts to relevant user scrolling rather than unrelated delayed pane movement. See TESTING.md for the verification matrix.
+
 ## October 31 - Pause heading fix and UI audit
 
 The owner's delegated pause-heading fix removes negative `.panel-band` top margins and increases its heading line height, keeping Paused inside the menu's scrollport at 320px, 390px and desktop sizes. No other audit finding is fixed. [UI-AUDIT-2026-10-31.md](docs/UI-AUDIT-2026-10-31.md) records 50 open layout, copy, readability and consistency findings with 43 evidence screenshots from the wider walkthrough. Preserve that backlog until the owner requests fixes. Both standalone copies are rebuilt; cache is `relay-v39-pause-heading`.
