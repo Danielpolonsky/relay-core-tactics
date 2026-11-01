@@ -1,5 +1,11 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - Restore original crosses; fit the hand
+
+The owner rejected the broad UI pass and explicitly limited this follow-up to crosses and hand cards. Original cross markup/styling is restored in pause/help/inspection, workshop, keyword explanations, tips, installation prompts, selection cancellation and reserve marks. The SVG replacement and fixed-position close observer are removed. Do not resume the general UI cleanup without an owner request.
+
+The normal five-card hand fits the available width again instead of forcing every phone card to 112px. Original compact card typography/name fitting returns. Short landscape gives the hand a full-width bottom row. Both standalone files are rebuilt; cache is `relay-v41-restore-crosses-hand-fit`. The previous all-50-resolved claim is superseded by the owner's regression report. See TESTING.md for the narrow verification and the broader suite's remaining failure.
+
 ## October 31 - Complete UI audit repairs
 
 The owner requested fixes for every close cross and all 50 findings in the preceding audit. All are addressed; [UI-AUDIT-FIXES.md](docs/UI-AUDIT-FIXES.md) maps each finding to its resolution and after screenshot. The original report and before evidence remain historical references, not an open backlog.

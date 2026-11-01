@@ -38,11 +38,10 @@ const output=path.join(artifacts,'ui-fixes-verification'+(offline?'-offline':'')
  }
  async function closes(p){
   await frame(p);
-  for(const el of await p.locator('.close-control:visible').all()){
-   const b=await el.boundingBox(),svg=await el.locator('svg.close-icon').boundingBox(),v=p.viewportSize();
-   assert.ok(b.width>=44&&b.height>=44,'Close target is at least 44px');
-   assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,'Close stays reachable');
-   assert.ok(svg&&svg.x>=b.x+4&&svg.y>=b.y+4&&svg.x+svg.width<=b.x+b.width-4&&svg.y+svg.height<=b.y+b.height-4,'Inset SVG cross is not clipped');
+  assert.equal(await p.locator('.close-control,.close-icon').count(),0,'The rejected SVG close redesign stays removed');
+  for(const el of await p.locator('.close-modal:visible,.wb-sheet-close:visible,#hide-install:visible,body.board-focus #board-zoom').all()){
+   assert.equal(await el.innerText(),'×','Close uses its original cross');
+   if(await el.evaluate(e=>e.matches('.close-modal,.wb-sheet-close')))assert.equal(await el.getAttribute('style'),null,'Close uses its original CSS positioning');
   }
  }
  async function hold(p,selector){const el=p.locator(selector).first();await el.scrollIntoViewIfNeeded();const b=await el.boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.locator('.modal h2').waitFor();await p.mouse.up();}

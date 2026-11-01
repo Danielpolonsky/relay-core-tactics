@@ -1,5 +1,13 @@
 # Testing
 
+## Cross rollback and complete hand (October 31, 2026)
+
+- Scope is only the owner's requested original crosses and hand-card clipping correction. No further general UI repairs. The previous all-50-resolved claim below is historical and was rejected by the owner.
+- `cards-crosses-browser.cjs` passes hosted-static and offline at 320×568, 360×640, 390×664, 390×844, 430×932, 768×1024, 844×390, 1365×768 and 1365×950. Every normal hand card fits both the hand and viewport, with no card-face content overflow. Phone checks include beginner tips on/off. Original pause/help/keyword crosses close and reopen successfully; an emulated iPhone checks the original installation-tip cross.
+- `npm test`: 265 pass. Hosted `action-confirmation-browser` passes both sizes for first-tap behavior, confirmation, pending-order safety and persisted settings. Both standalone files are rebuilt and byte-identical; cache is `relay-v41-restore-crosses-hand-fit`.
+- The broader `ui-audit-fixes-browser` passes its 320px and 390px cases but still reports tablet Confirm summary overflow. This remains outside the requested cards/crosses scope; the broader UI is not claimed fixed. No physical-device verification.
+- [Phone hand](docs/screenshots/cards-crosses/hand-390.png), [small phone hand](docs/screenshots/cards-crosses/hand-320.png), [landscape hand](docs/screenshots/cards-crosses/hand-landscape.png), [restored pause cross](docs/screenshots/cards-crosses/pause-390.png).
+
 ## Complete UI audit repairs (October 31, 2026)
 
 - All 50 original observations are resolved in [the repair checklist](docs/UI-AUDIT-FIXES.md), with after screenshots. The original audit below records the earlier state.

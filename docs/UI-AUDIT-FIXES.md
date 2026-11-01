@@ -1,6 +1,6 @@
-# UI audit repairs
+# UI audit repair pass — historical
 
-All 50 findings from [the original audit](UI-AUDIT-2026-10-31.md) are addressed. The original before screenshots remain available for comparison.
+The owner reported regressions after this pass and rejected the claim that all 50 findings were fixed. The follow-up restores the original crosses and corrects the five-card hand only; see [current verification](../TESTING.md). The resolutions and screenshots below record the earlier attempted repair, rather than the current state or a claim that the general UI is fixed. The [original audit](UI-AUDIT-2026-10-31.md) and before screenshots remain available for comparison.
 
 ## What changed
 
