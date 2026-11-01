@@ -1,5 +1,11 @@
 # Testing
 
+## First-tap default (October 31, 2026)
+
+- Applied on latest GitHub main `060927a`, preserving the newer cycle control, settings and button styling. `npm test`: all **265 tests pass**; app syntax validation passes.
+- `action-confirmation-browser` passes hosted-static and offline at 390×844 and 1365×950. Missing preferences default off; first target taps commit once and spend energy; undo restores the state; pending orders remain safe when toggling; both saved choices survive reloads. Preview-focused fixtures now enable confirmation explicitly.
+- Both standalone builds are rebuilt and byte-identical. Cache: `relay-v38-first-tap-default`. Browser checks use installed Chrome and the existing exact-byte static route.
+
 ## Optional action confirmation (October 30, 2026)
 
 - `npm test`: all **264 tests pass**, including eight new actual UI-source / real-engine cases in `tests/action-confirmation.test.mjs` for default previews, immediate movement, invalid targets, tutorial confirmation, pending-order safety, chosen-hex paid deployment, paired Phase Gates and target-free self spells. App syntax validation passed.

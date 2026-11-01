@@ -1,5 +1,10 @@
 # RELAY — Complete handoff for Claude
 
+## October 31 - First-tap actions by default
+
+New players now start with **Confirm before acting** off. The first legal target tap applies an action; existing saved on/off preferences still take precedence. Guided spotlight lessons keep their authored confirmation steps. Help text describes the new default. Both standalone copies are rebuilt; installed-app cache is `relay-v38-first-tap-default`. Browser fixtures that exercise previews now opt into confirmation explicitly.
+
+
 ## October 31 - Stormbound pass 6: buttons v2, energy shows only the number
 
 Owner: "the buttons still look shitty … make them smooth and neat. All the text in them should be clean and well spaced and sized." Also: drop the "/ 2" from energy.
@@ -131,7 +136,7 @@ Owner request: the crew info page should look like Clash Royale's unit page and 
 
 ## October 30 - Optional action confirmation
 
-The pause menu's Preferences now includes **Confirm before acting**, on by default and saved as `settings.confirmActions` in the existing settings storage. Turn it off to hide Confirm and apply an order on the first legal target tap. Actor/card selection alone does not submit a targeted order; target-free self orders apply on their action tap. Phase Gate still needs two distinct hexes. Invalid taps, keyword help and hold inspection do not submit an order. The existing engine commit, undo and online command paths are retained, with no rules changes. Switching the setting off never submits an already pending order. Spotlight lessons always retain their authored confirmation steps.
+The pause menu's Preferences now includes **Confirm before acting**, off by default for new players (existing saved choices are preserved) and saved as `settings.confirmActions` in the existing settings storage. Turn it off to hide Confirm and apply an order on the first legal target tap. Actor/card selection alone does not submit a targeted order; target-free self orders apply on their action tap. Phase Gate still needs two distinct hexes. Invalid taps, keyword help and hold inspection do not submit an order. The existing engine commit, undo and online command paths are retained, with no rules changes. Switching the setting off never submits an already pending order. Spotlight lessons always retain their authored confirmation steps.
 
 Built on Claude's latest `8c87d29` source, preserving all-faction card illustrations, floating phone controls, stat discs, inspection pages and bold-only keyword help. Both offline copies are rebuilt; installed-app cache is `relay-v29-optional-confirmation`.
 

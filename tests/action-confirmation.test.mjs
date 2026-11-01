@@ -4,11 +4,15 @@ import fs from 'node:fs';
 import * as E from '../dist/engine.js';
 E.configure(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url),'utf8')));
 const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+const defaults=source.split('\n').find(l=>l.startsWith('let settings='));
 const functions=['needsConfirmation','selfActionSelected','finishSelection','actionFocus','pickHex'];
 const ui=functions.map(name=>{const line=source.split('\n').find(l=>l.startsWith('function '+name+'('));assert.ok(line,name);return line;}).join('\n');
 function controls(state,options={}){
  return new Function('E','state','options',`
- let settings=options.settings||{},tutorial=options.tutorial||null,modalOpen=false,replay=null;
+ const matchMedia=()=>({matches:false});
+ ${defaults}
+ settings={...settings,...options.settings};
+ let tutorial=options.tutorial||null,modalOpen=false,replay=null;
  let actorId=options.actorId||null,mode=options.mode||'step',selectedCard=options.cardId||null,selectedAction=null,firstBuildHex=null,focused=null;
  const cardDef=id=>E.CA[state.cardInstances[id]?.definitionId],hasSelection=()=>!!selectedCard||mode!=='printed',humanTurn=()=>state.phase==='actions';
  let available=E.legalActions(state,{mode,actorId,cardId:selectedCard}),commits=0,renders=0,toasts=0;
@@ -30,8 +34,14 @@ function spell(definitionId){
  s.cardInstances[cardId].definitionId=definitionId;
  return controls(s,{actorId:actor.id,mode:'printed',cardId,settings:{confirmActions:false}});
 }
-test('Action confirmation defaults to a preview without spending energy',()=>{
- const h=movement(),before=h.snapshot(),a=before.available[0];h.tap(a.path.at(-1));
+test('Action confirmation defaults to applying the first legal target tap',()=>{
+ const h=movement(),before=h.snapshot(),a=before.available[0],p=a.path.at(-1);h.tap(p);
+ assert.equal(h.needs(),false);assert.equal(h.snapshot().commits,1);
+ assert.ok(E.eq(h.snapshot().state.units[a.actorId].position,p));
+ assert.equal(h.snapshot().state.players.S.energy,before.state.players.S.energy-1);
+});
+test('A saved confirmation preference keeps previews without spending energy',()=>{
+ const h=movement({settings:{confirmActions:true}}),before=h.snapshot(),a=before.available[0];h.tap(a.path.at(-1));
  assert.equal(h.needs(),true);assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);
  assert.equal(h.snapshot().state.players.S.energy,before.state.players.S.energy);
 });
@@ -50,7 +60,7 @@ test('The spotlight tutorial keeps confirmation even with the preference off',()
  assert.equal(h.needs(),true);assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);
 });
 test('Turning confirmation off preserves a pending order until another target tap',()=>{
- const h=movement(),a=h.snapshot().available[0];h.tap(a.path.at(-1));h.setConfirm(false);
+ const h=movement({settings:{confirmActions:true}}),a=h.snapshot().available[0];h.tap(a.path.at(-1));h.setConfirm(false);
  assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);h.tap(a.path.at(-1));assert.equal(h.snapshot().commits,1);
 });
 test('Direct deployment still uses the chosen home hex and its authored price',()=>{

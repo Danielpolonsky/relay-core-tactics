@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   s.players.N.characterIds.forEach((id,i)=>s.units['N:'+id].position=[p(2,-1),p(3,-2),p(1,-2),p(2,-3)][i]);s.events=[];s.history=[];
   const cardId=s.players.S.hand[0];s.cardInstances[cardId].definitionId='build_phase_gate';E.invariants(s);
   const ctx=await browser.newContext({viewport:{width,height:950}});
-  await ctx.addInitScript(s=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}));if(!localStorage.getItem('relay.match.v7'))localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state:s,initial:s,log:[]}));},s);
+  await ctx.addInitScript(s=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false,confirmActions:true}));if(!localStorage.getItem('relay.match.v7'))localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state:s,initial:s,log:[]}));},s);
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack));await page.goto(process.env.RELAY_TEST_URL||'http://127.0.0.1:4182');await page.locator('#resume').click();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
   const select=async()=>{await page.locator('[data-card="'+cardId+'"] .card-name').click();await page.locator('[data-actor="S:ram"]').click();};

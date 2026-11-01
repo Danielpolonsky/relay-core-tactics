@@ -18,9 +18,19 @@ const shots=path.join(root,'docs/screenshots/optional-confirmation');fs.mkdirSyn
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack));
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
   await page.goto(url);await page.locator('#resume').click();await page.evaluate(()=>document.fonts.ready);
+  if(!before){
+   await page.locator('#menu').click();assert.equal(await page.locator('#setting-confirm').isChecked(),false,'Missing confirmation preference defaults off');await page.locator('#return-game').click();
+   await page.locator('[id="unit-'+actor.id+'"] .unit-hit').click();
+   await page.locator('[data-hex="'+target.q+','+target.r+'"]').click();
+   await page.waitForFunction(({id,target})=>{const u=JSON.parse(localStorage.getItem('relay.match.v7')).state.units[id];return u.position.q===target.q&&u.position.r===target.r;},{id:actor.id,target});
+   const direct=await read();assert.equal(direct.players.S.energy,5);assert.equal(direct.history.length,s.history.length+1);E.invariants(direct);
+   assert.equal(await page.locator('#confirm').isVisible(),false,'Default first tap commits without Confirm');
+   await page.locator('#undo').click();assert.deepEqual(await read(),s);
+   await page.locator('#menu').click();await page.locator('#setting-confirm').check();await page.locator('#return-game').click();
+  }
   await page.locator('[id="unit-'+actor.id+'"] .unit-hit').click();
   await page.locator('[data-hex="'+target.q+','+target.r+'"]').click();
-  await page.locator('#confirm').waitFor({state:'visible'});assert.deepEqual(await read(),s,'Default target taps only preview');
+  await page.locator('#confirm').waitFor({state:'visible'});assert.deepEqual(await read(),s,'Enabled confirmation makes target taps preview');
   const suffix=width+'x'+height+(offline?'-offline':'');
   if(before)await page.screenshot({path:path.join(shots,'before-match-'+suffix+'.png')});
   await page.locator('#menu').click();
@@ -43,7 +53,8 @@ const shots=path.join(root,'docs/screenshots/optional-confirmation');fs.mkdirSyn
   const other=E.alive(after,'S').find(u=>u.id!==actor.id&&!u.isGeneral&&E.legalActions(after,{mode:'step',actorId:u.id}).length),next=E.legalActions(after,{mode:'step',actorId:other.id})[0];
   await page.locator('[id="unit-'+other.id+'"] .unit-hit').click();const p=next.path.at(-1);await page.locator('[data-hex="'+p.q+','+p.r+'"]').click();
   await page.locator('#confirm').waitFor({state:'visible'});assert.deepEqual(await read(),after,'Re-enabling confirmation restores previews');
-  await ctx.close();console.log(suffix+': confirmation toggle, pending order, first tap, persistence, restored confirmation passed');
+  await page.reload();await page.locator('#resume').click();await page.locator('#menu').click();assert.equal(await page.locator('#setting-confirm').isChecked(),true,'Saved confirmation-on preference survives reload');
+  await ctx.close();console.log(suffix+': first-tap default, confirmation toggle, pending order, persistence of both choices passed');
  }
  assert.deepEqual(errors,[]);
  }finally{await browser.close();}

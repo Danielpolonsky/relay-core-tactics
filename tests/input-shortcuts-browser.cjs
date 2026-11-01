@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..'),url=process.env.RELAY_TEST_URL||'http://
  const unit=(page,id)=>page.locator('[id="unit-'+id+'"] .unit-hit');
  async function open(s,width=1365,touch=false){
   const context=await browser.newContext({viewport:{width,height:950},hasTouch:touch});
-  await context.addInitScript(save=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:5,motion:false}));localStorage.setItem('relay.match.v7',JSON.stringify(save));},{version:1,state:s,initial:s,log:[]});
+  await context.addInitScript(save=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:5,motion:false,confirmActions:true}));localStorage.setItem('relay.match.v7',JSON.stringify(save));},{version:1,state:s,initial:s,log:[]});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.locator('#resume').click();return {context,page};
  }
  async function chooseMove(page){await page.locator('[data-basic="step"]').click();await page.locator('[data-actor="S:patch"]').click();}

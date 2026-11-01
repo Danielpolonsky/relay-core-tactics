@@ -7,7 +7,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
  const browser=await playwright.chromium.launch(browserLaunchOptions()),errors=[];
  const hostContext=await browser.newContext({viewport:{width:1365,height:950}}),guestContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const host=await hostContext.newPage(),guest=await guestContext.newPage();
- for(const p of [host,guest]){p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({coach:5,motion:false})));}
+ for(const p of [host,guest]){p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({coach:5,motion:false,confirmActions:true})));}
  const snapshot=page=>page.evaluate(async()=>{const s=JSON.parse(localStorage.getItem('relay.online.v1'));return (await fetch('/.netlify/functions/relay-rooms?room='+s.roomId,{headers:{Authorization:'Bearer '+s.token}})).json();});
  await host.goto(url);await host.locator('#play-friend').click();await host.locator('#online-name').fill('Host player');await host.locator('#online-create').click();await host.locator('#online-invite').waitFor();const link=await host.locator('#online-invite').inputValue();assert.match(link,/#room=[A-F0-9]{16}$/);
  await guest.goto(link);await guest.locator('#online-name').fill('Friend player');await guest.locator('#online-join').click();await guest.locator('#online-lobby-deck').selectOption({index:12});await guest.locator('#online-ready').click();await host.locator('#online-start').waitFor({state:'visible'});await host.waitForFunction(()=>!document.querySelector('#online-start').disabled);await host.locator('#online-start').click();

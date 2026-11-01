@@ -8,7 +8,7 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
  const read=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
  try{for(const [width,height] of [[390,844],[320,568],[1365,950]]){
   const touch=width<700,ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,serviceWorkers:'block',offline});
-  await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99})));
+  await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:true})));
   const page=await ctx.newPage(),requests=[];page.on('pageerror',e=>errors.push(e.stack));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});await page.goto(url);await page.locator('.modal.home').waitFor();
   await page.locator('#quick-play').click();await page.locator('[data-seg="mode-select"] [data-val="local"]').click();await page.locator('[data-seg="first-select"] [data-val="S"]').click();await page.locator('#start-match').click();await page.locator('.deploy-tray').waitFor();
   let s=await read(page);const mine=E.units(s).filter(u=>u.team==='S'&&!u.isGeneral);
