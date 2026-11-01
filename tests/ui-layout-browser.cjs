@@ -33,7 +33,7 @@ const url=offline?pathToFileURL(path.resolve(__dirname,'../release/RELAY.html'))
    if(width<700&&height<=600){
     const stage=await page.locator('.arena-stage').boundingBox();
     for(const portrait of await page.locator('.stage-unit svg,.stage-general svg').all()){const r=await portrait.boundingBox();assert.ok(r.y>=stage.y&&r.y+r.height<=stage.y+stage.height+1,'Home crew artwork stays inside its stage');}
-    const intro=await page.locator('.home-battle>.intro').boundingBox(),tabs=await page.locator('.home-tabs').boundingBox();assert.ok(intro.y+intro.height<=tabs.y,'Home instructions stay above navigation');
+    const battle=await page.locator('#battle').boundingBox(),tabs=await page.locator('.home-tabs').boundingBox();assert.ok(battle.y+battle.height<=tabs.y,'Primary battle control stays above navigation');
     await page.screenshot({path:path.join(artifacts,`ui-home-${width}${offline?'-offline':''}.png`)});
    }
    await page.locator('[data-home-tab="factions"]').click();await page.locator('[data-open-faction="frost"]').click();

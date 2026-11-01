@@ -20,7 +20,7 @@ test('Keyword matching preserves text, phrase boundaries and safe HTML',()=>{
  assert.equal(words.parts('chargeback rootstock bookmark').some(p=>p.key),false);
  assert.equal(words.parts('Share the invite link.').some(p=>p.key),false);
  const text='<img src=x onerror="alert(1)"> Shield & shield';
- const html=words.html(text);assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img'));assert.equal((html.match(/data-kw="shield"/g)||[]).length,2);
+ const html=words.html(text);assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img'));assert.equal((html.match(/data-kw="shield"/g)||[]).length,1,'a term is marked once per text');assert.ok(html.endsWith('&amp; shield'),'later mentions stay plain text');
  const excluded=words.parts('Shield absorbs damage.', 'shield');assert.equal(excluded.some(p=>p.key==='shield'),false);assert.equal(excluded.map(p=>p.text).join(''),'Shield absorbs damage.');
  for(const c of content.cards){for(const text of [c.text,c.assaultText,c.shortText].filter(Boolean))assert.equal(words.parts(text).map(p=>p.text).join(''),text);}
 });

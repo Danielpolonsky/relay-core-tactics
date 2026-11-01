@@ -41,3 +41,24 @@ node tests/bot-selfplay.mjs --pair=standard,easy --objective=heist --seeds=2
 Browser tests require the optional Playwright installation described in TESTING.md and a running `npm start` server for hosted tests. Bot browser checks exercise all five profiles in both objectives at desktop and phone sizes, including real replies from the bundled offline worker. Tactical tests cover winning moves, movement preparation, a losing counterattack, extraction interruption, hidden-information independence, input immutability, sampling, cache invalidation and validated successors.
 
 Self-play uses identical decks and switches each difficulty between South and North. Every action is invariant-checked and each completed game must replay exactly. JSON reports in `artifacts/` record content/source fingerprints, seeds, outcomes and timing. Use `--baseline=<git SHA>` to compare against an older revision's Standard bot. Selected automated matches are correctness and calibration evidence; they do not prove faction balance, universal difficulty ordering, or human win rates.
+
+## Paid deployment calibration (October 29, 2026)
+
+The difficulty levels were originally calibrated with classic (free-return) matches. After paid deployment became the normal rule, `node tests/deployment-calibration.mjs --pair=<strong>,<weak> --games=8 [--objective=heist] [--mode=classic]` measures paid matches: mirrored decks across all four factions, alternating seats, with deployment timing, unspent energy, idle affordable reserves, paid returns, permanent losses and think time.
+
+**Problem found:** every reserve unit × every free home hex was a separate search branch (up to ~40). That slowed the bots (single decisions up to ~7 s for Normal and ~16 s for Hard on a shared 2-core server) and spent their fixed search budget on near-identical deployments, so Easy and Very Easy played the same (4–4).
+
+**Change:** `legalActions` accepts an optional `deployHexes(s, unit, hexes)` filter. The bot's search (`deployChoices`) considers at most three hexes per reserve unit: its usual slot, the hex nearest the objective, and the hex nearest its own general. Rules and the player's choices are unchanged. Very Easy's deliberate near-best mistakes stay deployments when deploying is best, so it never skips its crew.
+
+**Results after the change (General Assault, paid, 8 games per pair):**
+
+| Pair | Result for the stronger level | Slowest decision (stronger / weaker) |
+| --- | --- | --- |
+| Easy vs Very Easy | 6–2 | 0.4 s / 0.2 s |
+| Normal vs Easy | 8–0 | 2.0 s / 0.3 s |
+| Hard vs Normal | 7–1 | 4.3 s / 2.0 s |
+| Nightmare vs Hard | 6–2 | 10.4 s / 4.6 s |
+
+All levels deploy all crew, leave essentially no energy unspent in Assault, never end a turn with an affordable deployable reserve unused, and redeploy on the first allowed turn. Times are server measurements; phones will be slower, especially Nightmare.
+
+**Observations, not changed here:** paid Assault games are often short (13–20 player turns; one robot mirror ended in 8), because generals start alone and an early push is strong — a rules/balance question for playtesting. In Core Heist, bots rarely bank cores and often reach the 48-turn cap; classic-rule Heist does the same or worse (6 of 8 capped), so that is an existing Heist evaluation weakness rather than a deployment one. Normal vs Easy in paid Heist: 5 wins, 5 draws, 2 losses over 12 games.

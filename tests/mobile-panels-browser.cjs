@@ -21,7 +21,7 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
  }
  async function open(viewport,s,tutorial=null){
   const ctx=await browser.newContext({viewport,offline});
-  await ctx.addInitScript(data=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}));localStorage.setItem(data.key,JSON.stringify(data.value));},tutorial?{key:'relay.tutorial.v2',value:{version:T.TUTORIAL_VERSION,track:'buildings',step:tutorial.step,waiting:tutorial.waiting,state:s,initial:s,log:[]}}:{key:'relay.match.v7',value:{version:1,state:s,initial:s,log:[]}});
+  await ctx.addInitScript(data=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false,confirmActions:true}));localStorage.setItem(data.key,JSON.stringify(data.value));},tutorial?{key:'relay.tutorial.v2',value:{version:T.TUTORIAL_VERSION,track:'buildings',step:tutorial.step,waiting:tutorial.waiting,state:s,initial:s,log:[]}}:{key:'relay.match.v7',value:{version:1,state:s,initial:s,log:[]}});
   const page=await ctx.newPage();page.on('pageerror',error=>errors.push(error.stack));await page.goto(url);
   if(tutorial){await page.locator('#learn-tutorial').click();await page.locator('#continue-tutorial').click();}else await page.locator('#resume').click();
   return {ctx,page};

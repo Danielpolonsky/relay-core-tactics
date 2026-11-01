@@ -12,7 +12,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
   for(const width of [390,1280]){
    let {ctx,page}=await fresh(width,width<700?844:800);
    // Battle tab: logo, chosen deck, big Battle button, everything on one screen on phones
-   assert.match(await page.locator('.modal.home').innerText(),/Rimebound/);
+   assert.match(await page.locator('.modal.home .home-logo').innerText(),/R.*LAY/);
    assert.match(await page.locator('#change-deck').innerText(),/FORWARD FOUNDRY/i);
    const fit=await page.evaluate(()=>{const v=document.querySelector('.home-view');return v.scrollHeight-v.clientHeight;});if(width<700)assert.ok(fit<=1,'Battle tab fits without scrolling: '+fit);
    for(const t of ['decks','factions','learn','battle']){await tab(page,t);assert.equal(await page.locator(`[data-home-tab="${t}"]`).getAttribute('aria-current'),'page');}

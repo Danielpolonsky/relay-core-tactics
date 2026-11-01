@@ -1,0 +1,201 @@
+/* Painted workshop signs. The garden and its crew share these flat inks. */
+#modal-root .modal.home{
+ --home-ink:#273f43;--home-shadow:#183438;--home-paper:#ecdfba;
+ --home-wood:#c8ad7e;--home-sage:#afc5aa;--home-mint:#72b9a7;
+}
+#modal-root .modal.home .home-control-icon{flex:none;filter:none;overflow:visible}
+#modal-root .modal.home .home-top{border-bottom-color:#273f43;background:#24464b}
+#modal-root .modal.home:has(.home-battle) .home-top{background:none}
+#modal-root .modal.home .profile-chip,
+#modal-root .modal.home .home-actions .icon-btn{
+ border:3px solid var(--home-ink);border-radius:11px;clip-path:none;
+ background:var(--home-paper);color:var(--home-ink);backdrop-filter:none;
+ box-shadow:inset 0 2px #fff1ce,inset 0 -3px #cabb97,0 3px var(--home-shadow);
+ text-shadow:none;transition:transform .12s,background-color .12s;
+}
+#modal-root .modal.home .profile-chip{padding:5px 12px 6px 6px;gap:9px}
+#modal-root .modal.home .profile-chip .avatar{
+ border:2px solid var(--home-ink);border-radius:7px;background:#91b6a6;box-shadow:none;
+}
+#modal-root .modal.home .profile-chip .who b{font-family:'DM Sans',sans-serif;color:var(--home-ink);letter-spacing:0}
+#modal-root .modal.home .profile-chip .who small{color:#4c665f;font-family:'DM Sans',sans-serif}
+#modal-root .modal.home .home-actions .icon-btn{width:44px;height:44px;padding:8px;display:grid;place-items:center}
+#modal-root .modal.home .home-actions .icon-btn svg{width:26px;height:26px}
+
+#modal-root .modal.home .world-battle-controls .battle-btn{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ width:100%;border:3px solid var(--home-ink);border-radius:13px;
+ background:#efd391;clip-path:none;filter:none;color:var(--home-ink);
+ box-shadow:inset 0 3px #fff0bf,inset 0 -5px #c6a66b,0 5px var(--home-shadow);
+ min-height:82px;padding:13px 18px 14px;margin:0 0 9px;text-shadow:none;
+ transition:transform .12s,background-color .12s;
+}
+#modal-root .modal.home .world-battle-controls .battle-btn::before,
+#modal-root .modal.home .world-battle-controls .battle-btn::after{
+ content:'';position:absolute;inset:auto;top:50%;width:5px;height:5px;
+ border:1.5px solid #68715a;border-radius:50%;background:#ad9d71;transform:translateY(-50%);
+}
+#modal-root .modal.home .world-battle-controls .battle-btn::before{left:10px}
+#modal-root .modal.home .world-battle-controls .battle-btn::after{right:10px;left:auto}
+#modal-root .modal.home .world-battle-controls .battle-btn>span{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ font:800 29px/1 'DM Sans',sans-serif;letter-spacing:.035em;color:var(--home-ink);
+}
+#modal-root .modal.home .world-battle-controls .battle-btn .home-control-icon{width:33px;height:33px}
+#modal-root .modal.home .world-battle-controls .battle-btn>small{font:600 10px/1.3 'DM Sans',sans-serif;color:#59664e;letter-spacing:0;margin-top:5px}
+#modal-root .modal.home .world-battle-controls .mode-switch{
+ display:flex;max-width:94%;min-height:38px;border:2px solid var(--home-ink);
+ padding:3px;gap:3px;border-radius:9px;background:#5d7970;
+ box-shadow:0 3px var(--home-shadow);backdrop-filter:none;overflow:visible;
+}
+#modal-root .modal.home .world-battle-controls .mode-switch button{
+ border:0;border-radius:5px;min-height:30px;padding:7px 5px;
+ font:700 10px/1.15 'DM Sans',sans-serif;letter-spacing:0;
+ background:transparent;color:#f0e6c7;box-shadow:none;text-shadow:none;
+}
+#modal-root .modal.home .world-battle-controls .mode-switch button[aria-checked=true]{
+ background:#d2d7b0;color:var(--home-ink);box-shadow:inset 0 2px #e9ebcb;
+}
+
+#modal-root .modal.home .home-battle .world-portals .home-tile{
+ width:112px;min-height:88px;height:auto;justify-content:center;gap:4px;padding:9px 6px 10px;
+ border:3px solid var(--home-ink);border-radius:12px;background:var(--home-sage);
+ color:var(--home-ink);text-shadow:none;
+ box-shadow:inset 0 2px #d2dfc3,inset 0 -4px #819c87,0 4px var(--home-shadow);
+ transition:transform .12s,background-color .12s;
+}
+#modal-root .modal.home .home-battle .world-portals .home-tile::before,
+#modal-root .modal.home .home-battle .world-portals .home-tile::after{content:none}
+#modal-root .modal.home .home-battle .world-portals .home-tile>svg{
+ display:block;width:32px;height:32px;margin:0;padding:0;filter:none;
+}
+#modal-root .modal.home .home-battle .world-portals .home-tile b{
+ display:block;min-height:0;font:800 12px/1.15 'DM Sans',sans-serif;
+ color:var(--home-ink);letter-spacing:0;max-width:100%;
+}
+#modal-root .modal.home .home-battle .world-portals .world-learn{background:#e2d2a6;box-shadow:inset 0 2px #f5e8c8,inset 0 -4px #b7a783,0 4px var(--home-shadow)}
+#modal-root .modal.home .home-battle .world-portals .world-decks{background:#b7d0bd}
+
+#modal-root .modal.home .home-battle>.arena-row,
+#modal-root .modal.home .home-battle>.deck-pill,
+#modal-root .modal.home .world-status .resume-card{
+ border:3px solid var(--home-ink);border-radius:11px;background:var(--home-paper);
+ box-shadow:inset 0 2px #fff1d0,inset 0 -3px #c7b68c,0 4px var(--home-shadow);
+ color:var(--home-ink);backdrop-filter:none;text-shadow:none;
+}
+#modal-root .modal.home .home-battle>.arena-row .arena-row-icon,
+#modal-root .modal.home .home-battle>.deck-pill .deck-pill-icon,
+#modal-root .modal.home .world-status .resume-icon{
+ display:grid;place-items:center;background:none;border:0;box-shadow:none;
+ transform:none;border-radius:0;flex:none;
+}
+#modal-root .modal.home .home-battle>.deck-pill .deck-pill-icon{background:none!important;border:0!important;clip-path:none}
+#modal-root .modal.home .home-battle>.arena-row .arena-row-icon svg,
+#modal-root .modal.home .home-battle>.deck-pill .deck-pill-icon svg{width:30px;height:30px;transform:none;filter:none}
+#modal-root .modal.home .home-battle>.arena-row .arena-row-text small,
+#modal-root .modal.home .home-battle>.deck-pill small,
+#modal-root .modal.home .world-status .resume-card small{color:#5a6b58;font-family:'DM Sans',sans-serif;font-weight:600}
+#modal-root .modal.home .home-battle>.arena-row .arena-row-text b,
+#modal-root .modal.home .home-battle>.deck-pill b,
+#modal-root .modal.home .world-status .resume-card b{color:var(--home-ink);font-family:'DM Sans',sans-serif;font-weight:800;letter-spacing:0}
+#modal-root .modal.home .world-status .resume-card{background:#b8d0b8;box-shadow:inset 0 2px #d5e4c9,inset 0 -3px #8da98e,0 4px var(--home-shadow)}
+#modal-root .modal.home .world-status .resume-card>i{color:#526b5b}
+#modal-root .modal.home .home-battle>.deck-pill>i{color:#526b5b;font-weight:700}
+#modal-root .modal.home .arena-pips i{border-color:#7c8a71;border-radius:50%;transform:none;background:#cfcaa8}
+#modal-root .modal.home .arena-pips i.on{background:#79a58e}
+
+#modal-root .modal.home .home-tabs{
+ gap:8px;padding:10px 16px calc(12px + var(--sab,env(safe-area-inset-bottom)));
+ border:3px solid var(--home-ink);border-bottom:0;border-radius:15px 15px 0 0;
+ background:#648477;box-shadow:inset 0 3px #86a18b;backdrop-filter:none;
+}
+#modal-root .modal.home .home-tabs button{
+ gap:4px;padding:7px 10px;border:2px solid transparent;border-radius:9px;
+ background:none;color:#f2e7c4;font:800 10px/1.15 'DM Sans',sans-serif;
+ letter-spacing:.025em;min-width:0;text-shadow:none;transition:transform .12s,background-color .12s;
+}
+#modal-root .modal.home .home-tabs button svg{width:26px;height:26px;filter:none}
+#modal-root .modal.home .home-tabs button.active{
+ color:var(--home-ink);border-color:var(--home-ink);background:#d8ddba;
+ box-shadow:inset 0 2px #f1edce,0 2px #3b5a54;
+}
+#modal-root .modal.home .home-tabs button.active::before{content:none}
+#modal-root .modal.home .home-tabs button:hover{background:#8da98f}
+#modal-root .modal.home .home-tabs button.active:hover{background:#e7e8c5}
+#modal-root .modal.home .home-battle button:focus-visible,
+#modal-root .modal.home .home-top button:focus-visible,
+#modal-root .modal.home .home-tabs button:focus-visible{outline:3px solid #fff1bd;outline-offset:4px}
+@media(hover:hover){
+ #modal-root .modal.home .home-battle .home-tile:hover,
+ #modal-root .modal.home .world-battle-controls .battle-btn:hover,
+ #modal-root .modal.home .home-top button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+ #modal-root .modal.home .home-battle>.arena-row:hover,
+ #modal-root .modal.home .home-battle>.deck-pill:hover,
+ #modal-root .modal.home .world-status .resume-card:hover{filter:brightness(1.05)}
+}
+#modal-root .modal.home .home-battle .home-tile:active,
+#modal-root .modal.home .world-battle-controls .battle-btn:active,
+#modal-root .modal.home .home-top button:active{transform:translateY(2px)}
+
+@media(max-width:700px){
+ #modal-root .modal.home .profile-chip{padding:4px 7px 5px 4px;gap:6px;border-width:2px;border-radius:9px}
+ #modal-root .modal.home .profile-chip .who b{font-size:11px}
+ #modal-root .modal.home .profile-chip .who small{font-size:6.5px}
+ #modal-root .modal.home .home-actions{gap:7px;padding-top:0}
+ #modal-root .modal.home .home-actions .icon-btn{width:42px;height:42px;padding:7px;border-width:2px;border-radius:10px}
+ #modal-root .modal.home .home-actions .icon-btn svg{width:26px;height:26px}
+ #modal-root .modal.home .world-battle-controls{width:250px;max-width:calc(100% - 156px)}
+ #modal-root .modal.home .world-battle-controls .battle-btn{min-height:65px;padding:10px 12px 12px;margin-bottom:7px;border-radius:11px}
+ #modal-root .modal.home .world-battle-controls .battle-btn>span{font-size:25px;gap:7px}
+ #modal-root .modal.home .world-battle-controls .battle-btn .home-control-icon{width:28px;height:28px}
+ #modal-root .modal.home .world-battle-controls .battle-btn>small{font-size:7px;line-height:1.2;margin-top:3px}
+ #modal-root .modal.home .world-battle-controls .battle-btn::before{left:7px;width:3px;height:3px}
+ #modal-root .modal.home .world-battle-controls .battle-btn::after{right:7px;width:3px;height:3px}
+ #modal-root .modal.home .world-battle-controls .mode-switch{max-width:100%;min-height:34px;padding:2px;gap:2px}
+ #modal-root .modal.home .world-battle-controls .mode-switch button{min-height:26px;font-size:8px;padding:5px 2px}
+ #modal-root .modal.home .world-status{max-width:calc(100% - 174px)}
+ #modal-root .modal.home .home-battle .world-portals .home-tile{width:66px;min-height:68px;padding:6px 3px 8px;gap:3px;border-width:2px;border-radius:9px}
+ #modal-root .modal.home .home-battle .world-portals .home-tile>svg{width:27px;height:27px;margin:0}
+ #modal-root .modal.home .home-battle .world-portals .home-tile b{font-size:9px;line-height:1.15}
+ #modal-root .modal.home .home-battle .world-portals .world-custom{left:6px}
+ #modal-root .modal.home .home-battle .world-portals .world-decks{right:6px}
+ #modal-root .modal.home .home-battle>.arena-row,
+ #modal-root .modal.home .home-battle>.deck-pill,
+ #modal-root .modal.home .world-status .resume-card{border-width:2px;border-radius:9px}
+ #modal-root .modal.home .home-battle>.arena-row .arena-row-icon svg,
+ #modal-root .modal.home .home-battle>.deck-pill .deck-pill-icon svg{width:25px;height:25px}
+ #modal-root .modal.home .home-battle>.arena-row .arena-pips{display:none}
+ #modal-root .modal.home .home-battle>.arena-row .arena-row-text small,
+ #modal-root .modal.home .home-battle>.deck-pill small{font-size:6.5px;letter-spacing:0}
+ #modal-root .modal.home .home-battle>.arena-row .arena-row-text b,
+ #modal-root .modal.home .home-battle>.deck-pill b{font-size:10px}
+ #modal-root .modal.home .home-tabs{gap:6px;padding:7px 10px calc(9px + var(--sab,env(safe-area-inset-bottom)));border-width:2px;border-radius:13px 13px 0 0;min-height:67px}
+ #modal-root .modal.home .home-tabs button{padding:5px 3px;gap:3px;font-size:8px;letter-spacing:.01em}
+ #modal-root .modal.home .home-tabs button svg{width:24px;height:24px}
+}
+@media(max-width:360px){
+ #modal-root .modal.home .world-battle-controls .battle-btn>span{font-size:21px;gap:5px}
+ #modal-root .modal.home .world-battle-controls .battle-btn .home-control-icon{width:25px;height:25px}
+ #modal-root .modal.home .world-battle-controls .battle-btn>small{font-size:6.5px}
+ #modal-root .modal.home .world-battle-controls .mode-switch button{font-size:8px}
+ #modal-root .modal.home .home-tabs{min-height:61px;padding-top:5px;padding-bottom:7px}
+ #modal-root .modal.home .home-tabs button{font-size:7px;padding:4px 2px}
+ #modal-root .modal.home .home-tabs button svg{width:22px;height:22px}
+}
+@media(min-width:701px) and (max-height:620px){
+ #modal-root .modal.home .world-battle-controls .battle-btn{min-height:55px;padding:8px 15px 10px;margin-bottom:6px}
+ #modal-root .modal.home .world-battle-controls .battle-btn>span{font-size:23px;gap:7px}
+ #modal-root .modal.home .world-battle-controls .battle-btn .home-control-icon{width:27px;height:27px}
+ #modal-root .modal.home .world-battle-controls .battle-btn>small{font-size:7px;margin-top:3px}
+ #modal-root .modal.home .world-battle-controls .mode-switch{min-height:31px;padding:2px}
+ #modal-root .modal.home .world-battle-controls .mode-switch button{min-height:23px;padding:4px;font-size:8px}
+ #modal-root .modal.home .home-battle .world-portals .home-tile{width:80px;min-height:69px;padding:6px;gap:3px}
+ #modal-root .modal.home .home-battle .world-portals .home-tile>svg{width:27px;height:27px}
+ #modal-root .modal.home .home-battle .world-portals .home-tile b{font-size:10px}
+ #modal-root .modal.home .home-tabs{min-height:53px;padding:5px 14px 6px}
+ #modal-root .modal.home .home-tabs button{padding:3px 7px;font-size:8px;gap:2px}
+ #modal-root .modal.home .home-tabs button svg{width:21px;height:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal-root .modal.home button{transition:none!important}
+}
