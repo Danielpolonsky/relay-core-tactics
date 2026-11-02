@@ -1,0 +1,309 @@
+/* Shared control and responsive-layout corrections from the October UI audit.
+   Keep the existing night palette, card art, and brass gem buttons. */
+
+/* A consistent reading surface, visible scrollbars, and an explicit short-sheet cue. */
+.modal,.modal .help-body,.modal .setup-view,.modal .wb-view,.modal .crew-page,
+#app #selected-details,#app .command-panel {scrollbar-width:thin;scrollbar-color:#c4a967 #102b34;overscroll-behavior:contain}
+.modal::-webkit-scrollbar,.modal :is(.help-body,.setup-view,.wb-view,.crew-page)::-webkit-scrollbar{width:7px;height:7px}
+.modal::-webkit-scrollbar-thumb,.modal :is(.help-body,.setup-view,.wb-view,.crew-page)::-webkit-scrollbar-thumb{background:#c4a967;border:2px solid #102b34;border-radius:8px}
+.sheet-scroll-hint{position:fixed;z-index:1200;transform:translateX(-50%);font:600 10px/12px 'DM Sans',sans-serif;color:#ffe08a;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
+.sheet-scroll-hint[hidden]{display:none}
+#modal-root .modal.standard-sheet{background:linear-gradient(155deg,#23454e,#102a34);color:#fbf4e4;border:1px solid #d9c78b55;border-radius:22px;padding:28px;max-height:calc(100dvh - 40px);overflow-y:auto}
+#modal-root .overlay:has(>.standard-sheet){align-items:center!important;justify-content:center!important;padding:14px 12px!important}
+#modal-root .modal.standard-sheet{width:min(680px,100%);margin:auto!important;max-height:calc(100dvh - 28px)}
+#modal-root .standard-sheet>.eyebrow{background:none;border:0;padding:0;color:#ffe08a;box-shadow:none}
+#modal-root .standard-sheet :is(h2,h3,label){color:#fbf4e4}
+#modal-root .standard-sheet h2{font-size:32px;line-height:1.15;margin-top:10px}
+#modal-root .standard-sheet p{color:#bfd2ce}
+#modal-root .standard-sheet .journal-empty{color:#bfd2ce;font-size:13px}
+#modal-root .standard-sheet .room-code{color:#e6d9ad}
+#modal-root .standard-sheet .lesson-row{background:#24434c;color:#fff6de;border-color:#628180}
+#modal-root .standard-sheet .lesson-row span{color:#c6d7d3}
+#modal-root .standard-sheet .lesson-row .lesson-num{color:#253b3e;background:#ffe08a}
+#modal-root .standard-sheet .secondary{background:#304e57;color:#fff4d8;border-color:#98aaa0}
+#modal-root .standard-sheet .secondary:disabled{color:#a5b5b2;opacity:.65}
+
+/* Fixed-height gem faces need deliberate, non-colliding label rows. */
+.battle-btn{display:flex!important;margin-inline:auto!important}
+.battle-btn>span{white-space:nowrap}
+#modal-root #start-match{--h:80px!important;gap:4px!important}
+#modal-root #start-match>span{font-size:26px!important;line-height:1.2!important;letter-spacing:.06em!important}
+#modal-root #start-match>small{font-size:11px!important;line-height:1.3!important;white-space:normal;max-width:100%}
+#app #confirm{--h:64px!important;min-width:0!important}
+#app #confirm .confirm-main{display:flex!important;align-items:center;justify-content:center;gap:6px;font-size:15px!important;line-height:1.2!important;white-space:nowrap}
+#app #confirm .confirm-main span{display:inline!important;margin:0!important;font:inherit!important}
+#app #confirm .confirm-what{line-height:1.3!important;max-width:100%;font-size:11px!important}
+#app .commit-row{align-items:center}
+#app .sel-meta{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+#modal-root .pause-sheet .pause-links>.secondary{white-space:nowrap!important;line-height:1.2!important;letter-spacing:.03em!important;--h:48px!important;--fs:12px!important;padding-inline:18px!important}
+#modal-root .pause-sheet .modal-actions>.secondary{line-height:1.2!important;white-space:normal!important}
+
+/* Home names retain their full words. The chosen deck is shared by every entrance. */
+.home-view .deck-pill-text{flex:1}
+.home-view .deck-pill b,.home-view .arena-row-text b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.2}
+.home-view .deck-pill b{font-size:14px}
+.home-view .arena-row-text b{font-size:14px}
+.home-view .deck-pill i{padding:4px 8px}
+.home-view .arena-row-text{flex:1}
+.home-view .arena-pips{gap:3px}
+.home-view .arena-row{gap:6px}
+.home-view .arena-row .go{padding-inline:8px}
+.setup-view .seg button{overflow-wrap:normal;word-break:normal;hyphens:none}
+.setup-view .seg.levels button{font:700 10px/1.3 'DM Sans',sans-serif!important;letter-spacing:0!important;white-space:nowrap;padding-inline:2px!important}
+.setup-view [data-seg="map-select"] button{font:700 10px/1.3 'DM Sans',sans-serif!important;letter-spacing:0!important;white-space:nowrap;padding-inline:4px!important}
+
+/* Online forms use the same padded controls and scan-friendly player rows. */
+#modal-root .modal :is(input:not([type="checkbox"]),select){box-sizing:border-box;max-width:100%}
+#modal-root .standard-sheet :is(input:not([type="checkbox"]),select),
+#modal-root .arena-page select{display:block;width:100%;min-height:44px;padding:10px 32px 10px 12px;border:2px solid #728f8e;border-radius:12px;background-color:#102a34;color:#fbf4e4;font:500 13px/1.3 'DM Sans',sans-serif}
+#modal-root .standard-sheet label{display:block;font:700 11px/1.4 'DM Sans',sans-serif;letter-spacing:.04em}
+#modal-root .standard-sheet label :is(input,select){margin-top:6px}
+#modal-root .standard-sheet .setup-grid{gap:16px}
+#modal-root .standard-sheet #online-copy{margin-top:10px;min-height:44px}
+#modal-root .room-players{display:grid;gap:10px;background:none;padding:0;margin:16px 0}
+#modal-root .room-player{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px;border:1px solid #8eaaa455;border-radius:12px;background:#ffffff08;min-width:0}
+.room-player>small{grid-column:1/-1;color:#b9cec9;font:700 10px/1.3 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.room-player>strong{font:700 14px/1.4 'DM Sans',sans-serif;overflow-wrap:anywhere;min-width:0;color:#fbf4e4}
+.room-ready{align-self:start;color:#e4cfa3;font:600 11px/1.4 'DM Sans',sans-serif;max-width:100px}
+.room-ready.ready{color:#9de4cf}
+.room-code-label{margin-block:12px;font:600 12px/1.4 'DM Sans',sans-serif}
+.room-code-value{display:block;margin-top:6px;font:700 15px/1.5 monospace;color:#ffdf88;overflow-wrap:anywhere;letter-spacing:.05em;text-transform:none}
+#modal-root .standard-sheet .modal-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+#modal-root .standard-sheet .modal-actions>button{width:100%;margin:0}
+#modal-root .standard-sheet #online-error:empty{display:none}
+
+/* Deck controls grow with readable labels rather than shrinking text. */
+.modal.deck-builder .wb-crew-slot b{font:700 11px/1.2 'DM Sans',sans-serif;letter-spacing:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal}
+.modal.deck-builder .wb-crew-slot{padding:6px 3px!important;gap:2px;min-height:96px}
+.modal.deck-builder .wb-crew-slot.general-preview{padding:6px 3px!important;gap:2px}
+.modal.deck-builder .wb-crew-slot.general-preview b{font:700 11px/1.2 'DM Sans',sans-serif}
+.modal.deck-builder .wb-unit .unit-select{padding-bottom:50px}
+.modal.deck-builder .wb-info{position:absolute;top:auto;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;min-height:44px;border:0;border-top:1px solid #10222533;border-radius:0 0 12px 12px;background:#d8e8de;font:700 12px 'DM Sans',sans-serif;font-style:normal;box-shadow:none}
+.modal.deck-builder .wb-info svg{width:18px;height:18px}
+.mini-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;width:100%;max-width:132px;margin:8px auto!important;font:700 13px/1.2 'DM Sans',sans-serif!important}
+.mini-stats .ms{display:grid!important;grid-template-columns:16px auto;justify-content:center;align-items:center;gap:2px 5px;min-width:0}
+.mini-stats .ms svg{width:14px;height:14px}
+.mini-stats .ms small{grid-column:1/-1;display:block;color:#596e6b;font:600 10px/1.2 'DM Sans',sans-serif!important;letter-spacing:0}
+.faction-panel .crew-tile{height:auto;min-height:168px;padding:10px 6px}
+.modal.deck-builder .wb-count{gap:6px;padding:6px}
+.modal.deck-builder .wb-count button{width:44px;height:44px;min-width:44px;min-height:44px;font-size:22px}
+.modal.deck-builder .wb-count .pips{gap:4px;flex:none}
+.modal.deck-builder .builder-footer{padding:8px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;align-items:center}
+.modal.deck-builder .builder-footer b{font:700 12px/1.35 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
+.modal.deck-builder .builder-footer small{font:500 10px/1.4 'DM Sans',sans-serif}
+.modal.deck-builder #save-crew{--h:48px!important;--fs:13px!important;padding-inline:22px!important}
+.deck-use .deck-crew{margin-top:22px}
+.deck-card .in-use-tag{top:6px;right:8px}
+.deck-tools{flex-wrap:wrap;gap:5px;padding:4px 6px 8px}
+.deck-tools button{min-width:44px;min-height:44px;font-size:12px;flex:1 1 44px;line-height:1.2}
+.deck-delete-confirm{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-top:2px solid #b35037;background:#ffe8dc;color:#3b322b}
+.deck-delete-confirm p{grid-column:1/-1;margin:0;font:500 12px/1.5 'DM Sans',sans-serif}
+.deck-delete-confirm button{min-height:44px;padding:7px;border:1px solid #744e3f;border-radius:8px;background:#fff9ef;color:#273d3e;font:700 12px 'DM Sans',sans-serif}
+.deck-delete-confirm .danger{background:#ad3e36;color:#fff}
+
+/* Inspection content stays complete, including long family names and live prices. */
+#modal-root .modal.match-sheet .cs-card-ribbon{font:700 10px/1.25 'DM Sans',sans-serif;letter-spacing:0;white-space:normal;overflow:visible;text-overflow:clip;padding:3px 2px;text-shadow:0 1px 1px #402359}
+#modal-root .modal.match-sheet .cs-title{padding-right:36px;min-width:0}
+#modal-root .modal.match-sheet .cs-title h2{font-size:clamp(18px,calc((100vw - 170px) / var(--n) * 1.25),34px);overflow-wrap:normal;word-break:normal}
+#modal-root .crew-spell-head{gap:12px}
+#modal-root .crew-spell-cost{display:flex!important;gap:4px;align-items:baseline;flex:none;font:700 13px 'DM Sans',sans-serif;color:#ffdf88}
+#modal-root .crew-spell-cost small{font-size:10px}
+#modal-root .crew-spell-kind{line-height:1.5}
+#modal-root .building-info-meta>div:last-child b{font:700 15px/1.4 'DM Sans',sans-serif;white-space:normal;overflow-wrap:normal}
+
+/* The standard five-card hand fits its available width. Extra draws retain horizontal scrolling. */
+#app #hand .command-card{min-width:0;min-height:0;height:100%;flex:1 1 0;max-width:220px}
+#app #hand .card-face{box-sizing:border-box;min-height:0;height:100%}
+#app #hand{box-sizing:border-box;min-width:0;min-height:0}
+@media(max-width:700px){
+ #app #hand:has(.command-card:nth-child(6)){overflow-x:auto}
+ #app #hand:has(.command-card:nth-child(6)) .command-card{flex:0 0 calc((100% - 16px)/4.5);min-width:50px}
+}
+#app #board-zoom{display:none}
+.reduced-motion .confetti{display:none!important}
+@media(prefers-reduced-motion:reduce){.confetti{display:none!important}}
+
+@media(min-width:701px){
+ #app .hand-section{min-height:0;overflow:hidden}
+ #app #hand{height:calc(100% - 28px);flex:1 1 0;padding-bottom:8px}
+ #app .cycle-side{max-height:calc(100% - 28px)}
+}
+@media(min-width:701px) and (max-width:1050px){
+ #app .hand-section{grid-column:1/-1;grid-row:2}
+ #app .game-layout{grid-template-rows:minmax(0,1fr) 190px}
+}
+
+@media(max-width:700px){
+ :root,html.standalone{--dock-h:160px}
+ #app .topbar{height:48px;padding-inline:8px;gap:6px}
+ #app .top-actions{gap:4px;margin-left:auto}
+ #app .top-actions #sound{display:none}
+ #app .top-actions .icon-btn{width:36px;height:40px}
+ #app .top-actions #board-zoom{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+ #app #turn-pill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0;flex:none;min-width:0}
+ #app #turn-who{font-size:12px;line-height:1.2;padding:4px 7px;letter-spacing:.025em;white-space:nowrap}
+ #app #round-label{display:block!important;font:700 8px/10px 'DM Sans',sans-serif;letter-spacing:.04em;margin:0;padding:0}
+ #app #board-zoom .zoom-label{display:none}
+ body.card-mode{--dock-h:230px}
+ #app .bottom-dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ #app .hand-section{flex:1;min-height:0;overflow:hidden}
+ #app .deploy-tray{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:5px;min-width:0}
+ #app .deploy-tray .deploy-yours{display:flex;flex-direction:row;align-items:center;min-width:0;width:auto;gap:4px}
+ #app .deploy-tray .deploy-label{display:flex;flex-direction:column;align-items:center;gap:3px;padding-left:0;line-height:11px;font-size:8px;max-width:40px}
+ #app .deploy-tray .deploy-label small{display:block;line-height:10px;font-size:7px;white-space:normal;text-align:center;margin:0}
+ #app .deploy-tray .deploy-cards{gap:4px;padding-left:6px;padding-top:7px;align-items:center}
+ #app .deploy-tray .deploy-card{flex:0 0 44px;width:44px}
+ #app .deploy-cards{min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d6bb73 #102a34;padding-bottom:8px}
+ #app .deploy-more{position:static!important;min-width:0;width:66px!important;max-height:68px;padding:5px 3px!important;margin:0!important}
+ body.selecting #app .command-panel{overflow:visible;min-height:0;gap:6px}
+ body.selecting #app #instruction{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;min-height:36px}
+ body.selecting #app #instruction>.kw-flow{white-space:normal;overflow:visible;text-overflow:clip}
+ body.card-mode #app .basic-tray{display:none!important}
+ body.card-mode #app .unit-plate{display:none!important}
+ body.selecting #app #selected-details{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;max-height:none}
+ body.selecting #app #selected-details .selected-card-text{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important;font-size:12px!important;line-height:1.5!important}
+ body.selecting #app #selected-details .sel-name{font-size:15px}
+ body.selecting #app #selected-details .actor-choices .mode-btn{min-height:44px}
+ body.selecting #app #selected-details .actor-choices{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+ body.selecting #app #selected-details .actor-choices .mode-btn{flex:none}
+ body.learning-match{--dock-h:232px}
+ body.learning-match #app #instruction{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4;font-size:12px;min-height:36px;max-height:none}
+ body.learning-match #app #instruction>.kw-flow{white-space:normal;overflow:visible;text-overflow:clip}
+ body.learning-match #app .hand-section{min-height:120px}
+ body.learning-match #app .basic-tray{min-height:44px}
+ body.learning-match #app .bottom-dock{gap:4px}
+ body:not(.quiet-dock):not(.selecting){--dock-h:232px}
+ body:not(.quiet-dock):not(.selecting) #app .hand-section{min-height:120px}
+ .modal.deck-builder .wb-crew-grid,.modal.deck-builder .wb-lib{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modal.deck-builder .wb-crew-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modal-root .modal.match-help .modal-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+ #modal-root .modal.match-help .modal-actions>.primary{grid-column:1/-1;min-height:44px;--h:44px!important;--fs:14px!important;margin:0}
+ #modal-root .modal.match-help .modal-actions>.secondary{min-width:0;--h:44px!important;--fs:11px!important;min-height:44px!important;padding-inline:14px!important;text-decoration:none}
+ #modal-root .modal.standard-sheet{padding:24px 18px;max-height:calc(100dvh - 28px)}
+ #modal-root .standard-sheet h2{font-size:28px}
+ #modal-root .standard-sheet .setup-grid{grid-template-columns:1fr}
+ #modal-root .standard-sheet .room-player{grid-template-columns:1fr}
+ .room-ready{max-width:none}
+ #modal-root .modal.result-sheet{padding:18px 16px;max-height:calc(100dvh - 28px)}
+ #modal-root .result-sheet .podium{margin-top:8px;padding-top:10px;padding-bottom:10px}
+ #modal-root .result-sheet .podium-row{min-height:92px}
+ #modal-root .result-sheet .pod-unit>svg{max-height:78px}
+ #modal-root .result-sheet .pod-say{font-size:11px;padding:5px 8px}
+ #modal-root .result-sheet h2{font-size:32px;margin-top:10px}
+ #modal-root .result-sheet .result-score{margin-top:12px}
+ #modal-root .result-sheet>p{margin:8px 0 12px}
+ #modal-root .result-sheet .start-row{margin-top:10px;gap:6px}
+ #modal-root .result-sheet .start-row button{--h:44px!important;--fs:13px!important}
+}
+@media(max-width:380px){
+ :root,html.standalone{--dock-h:146px}
+ #modal-root #start-match>span{font-size:23px!important}
+ .home-view .deck-pill{gap:6px;padding-right:8px}
+ .home-view .deck-pill b{font-size:12px}
+ .home-view .arena-row-text b{font-size:12px}
+ .home-view .arena-pips{display:none}
+ .modal.deck-builder .wb-crew-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .modal.deck-builder .wb-slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .modal.deck-builder .builder-footer{display:grid;grid-template-columns:1fr;gap:6px}
+ .modal.deck-builder .builder-footer>span{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 8px}
+ .modal.deck-builder #save-crew{width:100%}
+ #modal-root .pause-sheet .modal-actions{grid-template-columns:1fr}
+}
+
+/* Short landscape gives the full hand its own row rather than a narrow, clipped sidebar. */
+@media(min-width:701px) and (max-width:1100px) and (max-height:500px){
+ #app{padding:0 10px;height:var(--app-h,100dvh);overflow:hidden}
+ #app .topbar{height:48px;gap:8px}
+ #app .wordmark .version{display:none}
+ #app .game-layout{height:calc(var(--app-h,100dvh) - 48px)!important;min-height:0!important;grid-template-columns:minmax(0,1fr) 264px;grid-template-rows:minmax(0,1fr) 132px!important;gap:0 10px;overflow:hidden}
+ #app .squad-panel,#app .faction-status{display:none}
+ #app .arena{grid-column:1;grid-row:1;min-height:0;height:100%;overflow:hidden}
+ #app .board-wrap{flex:1;min-height:0;margin:0;padding-bottom:0}
+ #app #board{width:100%;height:100%!important;min-height:0;max-height:100%}
+ #app .return-status{flex:none;margin:0;height:62px}
+ #app .deploy-tray{height:62px;padding:0}
+ #app .deploy-card{width:40px;height:48px}
+ #app .command-panel{position:relative;grid-column:2;grid-row:1;align-self:start;height:100%;max-height:none;top:0;padding:10px;gap:8px;overflow:auto}
+ #app .command-panel .dock-head{position:sticky;top:-10px;background:#1c3c46;z-index:5;padding-top:4px;padding-bottom:4px;gap:4px}
+ #app .phase-title h1{font-size:16px}
+ #app .phase-title{flex-wrap:nowrap}
+ #app #energy .ec-now{width:32px;height:31px;line-height:31px;font-size:17px}
+ #app #instruction{font-size:11px}
+ #app .command-panel .basic-tray{gap:4px}
+ #app .command-panel #basic-actions button{min-height:44px}
+ #app .hand-section{grid-column:1/-1;grid-row:2;align-self:end;min-height:0;height:126px;overflow:hidden;flex-wrap:nowrap;align-content:stretch}
+ #app .hand-heading{display:none}
+ #app #hand{height:100%;padding:3px 2px 7px;flex:1 1 0}
+ #app .cycle-side{max-height:100%;width:40px;margin-right:5px;font-size:10px}
+ #app #hand .card-bottom{display:none}
+ #app #hand .card-top{padding:2px;min-height:20px}
+ #app #hand .card-owner-deploy{display:none}
+ #app #hand .card-art{min-height:22px}
+ #app #hand .card-name{font:700 11px/1.2 'DM Sans',sans-serif;min-height:2.4em}
+ #app #hand .card-chips .chip{font-size:10px}
+ #app #board-zoom{display:inline-flex}
+ .home-view.home-battle{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
+ .home-battle .home-brand{display:none}
+ .home-battle .arena-stage{display:none}
+ .home-battle .resume-card{grid-column:1/-1;margin:0;max-width:none;padding:6px 12px}
+ .home-battle .deck-pill{grid-column:1;margin:0;align-self:center}
+ .home-battle .battle-btn{grid-column:2;grid-row:2;--h:64px!important;max-width:100%;width:100%;margin:0!important}
+ .home-battle .battle-btn>span{font-size:26px!important}
+ .home-battle .arena-row,.home-battle>.mode-switch{grid-column:1;margin:0;max-width:none}
+ .home-battle .home-tiles{grid-column:2;grid-row:3/5;margin:0;align-content:center}
+ .home-battle .intro{grid-column:1/-1;margin:0;font-size:11px}
+ #modal-root .result-sheet:has(.result-score){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:16px 38px 18px 34px minmax(96px,auto);gap:0 24px;width:min(760px,100%);max-width:760px;max-height:calc(100dvh - 28px);padding:16px 24px;margin:auto;align-items:center}
+ #modal-root .result-sheet:has(.result-score)>.eyebrow{grid-column:1;grid-row:1;margin:0}
+ #modal-root .result-sheet:has(.result-score)>h2{grid-column:1;grid-row:2;font-size:30px;line-height:1.1;margin:0}
+ #modal-root .result-sheet:has(.result-score)>.result-rounds{grid-column:1;grid-row:3;margin:0}
+ #modal-root .result-sheet:has(.result-score)>.podium{grid-column:1;grid-row:4/6;margin:0;padding:6px}
+ #modal-root .result-sheet:has(.result-score) .podium-row{min-height:74px}
+ #modal-root .result-sheet:has(.result-score) .pod-unit>svg{max-height:70px}
+ #modal-root .result-sheet:has(.result-score) .pod-say{font-size:10px;line-height:1.3;padding:4px 8px}
+ #modal-root .result-sheet:has(.result-score)>.result-score{grid-column:2;grid-row:1/4;margin:0}
+ #modal-root .result-sheet:has(.result-score)>.result-score>div{padding:8px}
+ #modal-root .result-sheet:has(.result-score)>p{grid-column:2;grid-row:4;margin:0;font-size:12px}
+ #modal-root .result-sheet:has(.result-score)>.start-row{grid-column:2;grid-row:5;margin:0;gap:8px}
+ #modal-root .result-sheet:has(.result-score)>.start-row button{--h:44px!important;--fs:13px!important}
+}
+
+/* A dedicated board view supplies full-sized hexes without hiding card and turn controls in the normal overview. */
+@media(max-width:380px){#app #board-zoom{display:inline-flex;min-width:44px;min-height:44px}}
+#app #board-zoom{min-width:44px;min-height:44px;align-items:center;justify-content:center;gap:6px}
+#app #board-zoom .zoom-label{font:600 10px 'DM Sans',sans-serif}
+body.learning-match #app #board-zoom{display:none!important}
+body.board-focus #app .board-wrap{position:fixed!important;inset:0!important;z-index:60;background:#132c36;display:block!important;overflow:auto!important;overscroll-behavior:contain;margin:0!important;padding:54px 0 20px!important;width:100vw!important;height:100dvh!important;box-sizing:border-box}
+body.board-focus #app #board{display:block!important;width:max(390px,100vw)!important;height:auto!important;min-height:0!important;max-height:none!important;touch-action:pan-x pan-y}
+body.board-focus #app .board-tools{position:fixed!important;inset:6px 10px auto!important;z-index:65;display:flex!important;justify-content:flex-start;gap:8px;pointer-events:auto}
+body.board-focus #app #board-zoom{display:grid!important;place-items:center;width:44px;height:44px;min-height:44px;background:#244651;color:#fff4d8;border:2px solid #d6bb73;border-radius:12px;order:-1}
+body.board-focus #app #rival-chip,body.board-focus #app .dock-head{display:none!important}
+body.board-focus #app #turn-banner{display:none!important}
+
+/* The shortest phones reserve space for five complete cards, then give the rest to terrain. */
+@media(max-width:700px) and (max-height:620px){
+ :root,html.standalone{--dock-h:126px}
+ #app .topbar{height:42px}
+ #app .top-actions .icon-btn{height:36px}
+ #app .deploy-tray{padding:2px 4px;grid-template-columns:minmax(0,1fr) 56px;gap:3px}
+ #app .deploy-tray .deploy-label{max-width:30px;font-size:7px}
+ #app .deploy-tray .deploy-label small{font-size:6px;line-height:8px}
+ #app .deploy-tray .deploy-cards{padding-top:5px;padding-bottom:6px;gap:3px}
+ #app .deploy-tray .deploy-card{height:44px;flex-basis:40px;width:40px}
+ #app .deploy-tray .deploy-card .dc-art svg{width:32px;height:32px;margin-bottom:3px}
+ #app .deploy-tray .deploy-more{width:56px!important;max-height:58px;padding-block:3px!important;gap:1px}
+ #app .deploy-rivals .rival-face{width:14px;height:16px}
+ #app .deploy-rivals .rival-face svg{width:14px;height:14px}
+ #app .deploy-rival-label{font-size:7px}
+ #app .deploy-more b{font-size:7px}
+ #app .board-wrap{padding-bottom:40px}
+ #app #end-turn{min-height:38px;padding:7px 12px!important;font-size:12px!important}
+ #app #end-turn>span{width:21px;height:21px}
+ #app #energy .ec-now{width:37px;height:37px;font-size:20px}
+ #app .bottom-dock{padding-top:3px;padding-bottom:5px}
+ #app .hand{padding-top:3px;padding-bottom:3px}
+ #app .command-card .card-name{font-size:7px!important;min-height:2.2em}
+ body.card-mode{--dock-h:228px}
+ body.selecting #app .hand-section{display:none}
+ body.learning-match,body:not(.quiet-dock):not(.selecting){--dock-h:216px}
+ body.learning-match #app .hand-section,body:not(.quiet-dock):not(.selecting) #app .hand-section{min-height:108px}
+}

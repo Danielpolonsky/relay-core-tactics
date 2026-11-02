@@ -1,0 +1,10 @@
+
+# Local tooling and generated browser captures
+node_modules/
+artifacts/
+.relay-online/
+.netlify/
+.wrangler/
+.env
+.env.*
+!.env.example

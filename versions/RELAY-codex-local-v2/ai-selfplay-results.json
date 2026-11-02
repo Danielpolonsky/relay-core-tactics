@@ -1,0 +1,185 @@
+{
+  "date": "2026-10-29",
+  "contentHash": "bfd18fba",
+  "sourceHash": "cebf2de4df7bc118bbbc73856e24dc7281a3eee9",
+  "engineHash": "8483c46083d1066d1439673634fdeea31d9413f9",
+  "profiles": [
+    {
+      "id": "very-easy",
+      "name": "Very Easy",
+      "description": "A forgiving rival that sometimes overlooks a better move.",
+      "width": 1,
+      "depth": 1,
+      "nodes": 300,
+      "plans": 6,
+      "replies": 0,
+      "samples": 1
+    },
+    {
+      "id": "easy",
+      "name": "Easy",
+      "description": "Spots simple attacks and short combinations.",
+      "width": 2,
+      "depth": 2,
+      "nodes": 700,
+      "plans": 3,
+      "replies": 0,
+      "samples": 1
+    },
+    {
+      "id": "standard",
+      "name": "Normal",
+      "description": "Plans a turn and checks enemy counterattacks.",
+      "width": 5,
+      "depth": 6,
+      "nodes": 1800,
+      "plans": 3,
+      "replies": 2,
+      "replyNodes": 300,
+      "samples": 1
+    },
+    {
+      "id": "hard",
+      "name": "Hard",
+      "description": "Searches wider, weighs possible enemy hands and checks its next response.",
+      "width": 8,
+      "depth": 6,
+      "nodes": 2600,
+      "plans": 4,
+      "replies": 3,
+      "replyNodes": 400,
+      "samples": 2
+    },
+    {
+      "id": "nightmare",
+      "name": "Nightmare",
+      "description": "Our strongest rival. Anticipates replies and plans its following turn. May think longer.",
+      "width": 12,
+      "depth": 6,
+      "nodes": 3600,
+      "plans": 4,
+      "replies": 4,
+      "replyNodes": 600,
+      "samples": 3
+    }
+  ],
+  "timingNote": "Wall-clock measurements include shared-host contention and a host suspension of about 650 seconds. They are not physical-phone performance benchmarks.",
+  "results": [
+    {
+      "pair": [
+        "hard",
+        "standard"
+      ],
+      "baseline": null,
+      "objective": "assault",
+      "faction": "squirrels",
+      "map": "crosscut",
+      "seed": 4963,
+      "strongTeam": "S",
+      "winner": "S",
+      "strongWon": true,
+      "reason": "generalDefeated",
+      "turns": 14,
+      "commands": 88,
+      "timing": {
+        "strong": {
+          "mean": 731,
+          "p95": 4614,
+          "max": 4741
+        },
+        "weak": {
+          "mean": 231,
+          "p95": 1230,
+          "max": 1904
+        }
+      }
+    },
+    {
+      "pair": [
+        "hard",
+        "standard"
+      ],
+      "baseline": null,
+      "objective": "assault",
+      "faction": "squirrels",
+      "map": "crosscut",
+      "seed": 4963,
+      "strongTeam": "N",
+      "winner": "S",
+      "strongWon": false,
+      "reason": "generalTurnCap",
+      "turns": 64,
+      "commands": 400,
+      "timing": {
+        "strong": {
+          "mean": 1139,
+          "p95": 7198,
+          "max": 21885
+        },
+        "weak": {
+          "mean": 3801,
+          "p95": 2774,
+          "max": 653463
+        }
+      }
+    },
+    {
+      "pair": [
+        "nightmare",
+        "standard"
+      ],
+      "baseline": "b0f8867507898646fed5d5d29fc249d24e524202",
+      "objective": "assault",
+      "faction": "robots",
+      "map": "atrium",
+      "seed": 4817,
+      "strongTeam": "S",
+      "winner": "S",
+      "strongWon": true,
+      "reason": "generalDefeated",
+      "turns": 12,
+      "commands": 67,
+      "timing": {
+        "strong": {
+          "mean": 1678,
+          "p95": 10632,
+          "max": 14596
+        },
+        "weak": {
+          "mean": 326,
+          "p95": 884,
+          "max": 1163
+        }
+      }
+    },
+    {
+      "pair": [
+        "nightmare",
+        "standard"
+      ],
+      "baseline": "b0f8867507898646fed5d5d29fc249d24e524202",
+      "objective": "assault",
+      "faction": "robots",
+      "map": "atrium",
+      "seed": 4817,
+      "strongTeam": "N",
+      "winner": "N",
+      "strongWon": true,
+      "reason": "generalDefeated",
+      "turns": 11,
+      "commands": 59,
+      "timing": {
+        "strong": {
+          "mean": 22382,
+          "p95": 12506,
+          "max": 664226
+        },
+        "weak": {
+          "mean": 622,
+          "p95": 1303,
+          "max": 5283
+        }
+      }
+    }
+  ]
+}

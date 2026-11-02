@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "version": "v2",
+    "matches": 8,
+    "rushFirstWins": 0,
+    "rushFirstMatches": 4,
+    "firstSeatWins": 4,
+    "firstPickupWins": 3,
+    "draws": 0
+  },
+  "results": [
+    {
+      "version": "v2",
+      "seed": 0,
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 29,
+      "score": [
+        0,
+        2
+      ],
+      "rushFirst": true,
+      "rushWon": false,
+      "damage": 13,
+      "drops": 2
+    },
+    {
+      "version": "v2",
+      "seed": 0,
+      "firstTeam": "N",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        0,
+        1
+      ],
+      "rushFirst": false,
+      "rushWon": false,
+      "damage": 25,
+      "drops": 2
+    },
+    {
+      "version": "v2",
+      "seed": 1,
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 35,
+      "score": [
+        0,
+        2
+      ],
+      "rushFirst": true,
+      "rushWon": false,
+      "damage": 16,
+      "drops": 2
+    },
+    {
+      "version": "v2",
+      "seed": 1,
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 12,
+      "score": [
+        0,
+        2
+      ],
+      "rushFirst": false,
+      "rushWon": false,
+      "damage": 1,
+      "drops": 0
+    },
+    {
+      "version": "v2",
+      "seed": 2,
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        0,
+        1
+      ],
+      "rushFirst": true,
+      "rushWon": false,
+      "damage": 24,
+      "drops": 2
+    },
+    {
+      "version": "v2",
+      "seed": 2,
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 12,
+      "score": [
+        0,
+        2
+      ],
+      "rushFirst": false,
+      "rushWon": false,
+      "damage": 1,
+      "drops": 0
+    },
+    {
+      "version": "v2",
+      "seed": 3,
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        0,
+        1
+      ],
+      "rushFirst": true,
+      "rushWon": false,
+      "damage": 22,
+      "drops": 2
+    },
+    {
+      "version": "v2",
+      "seed": 3,
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 14,
+      "score": [
+        0,
+        2
+      ],
+      "rushFirst": false,
+      "rushWon": false,
+      "damage": 0,
+      "drops": 0
+    }
+  ]
+}

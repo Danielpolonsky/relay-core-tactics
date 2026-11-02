@@ -1,0 +1,110 @@
+[
+  {
+    "decks": [
+      "circuit_engine",
+      "bloom_colony"
+    ],
+    "map": "atrium",
+    "difficulty": "standard",
+    "commands": 62,
+    "turns": 18,
+    "score": [
+      2,
+      1
+    ],
+    "reason": "twoCores",
+    "distinctSpellsPlayed": 12,
+    "meanBotMs": 54,
+    "maxBotMs": 222
+  },
+  {
+    "decks": [
+      "bloom_colony",
+      "bramble_pack"
+    ],
+    "map": "depot",
+    "difficulty": "standard",
+    "commands": 91,
+    "turns": 25,
+    "score": [
+      1,
+      2
+    ],
+    "reason": "twoCores",
+    "distinctSpellsPlayed": 18,
+    "meanBotMs": 46,
+    "maxBotMs": 238
+  },
+  {
+    "decks": [
+      "bramble_stash",
+      "circuit_engine"
+    ],
+    "map": "crosscut",
+    "difficulty": "standard",
+    "commands": 177,
+    "turns": 48,
+    "score": [
+      1,
+      1
+    ],
+    "reason": "turnCap",
+    "distinctSpellsPlayed": 21,
+    "meanBotMs": 46,
+    "maxBotMs": 283
+  },
+  {
+    "decks": [
+      "bloom_rupture",
+      "bramble_ambush"
+    ],
+    "map": "atrium",
+    "difficulty": "easy",
+    "commands": 90,
+    "turns": 26,
+    "score": [
+      2,
+      1
+    ],
+    "reason": "twoCores",
+    "distinctSpellsPlayed": 19,
+    "meanBotMs": 6,
+    "maxBotMs": 24
+  },
+  {
+    "decks": [
+      "bloom_rift",
+      "bramble_pack"
+    ],
+    "map": "depot",
+    "difficulty": "easy",
+    "commands": 114,
+    "turns": 32,
+    "score": [
+      2,
+      1
+    ],
+    "reason": "twoCores",
+    "distinctSpellsPlayed": 21,
+    "meanBotMs": 6,
+    "maxBotMs": 21
+  },
+  {
+    "decks": [
+      "bramble_stash",
+      "bloom_colony"
+    ],
+    "map": "crosscut",
+    "difficulty": "easy",
+    "commands": 170,
+    "turns": 48,
+    "score": [
+      0,
+      0
+    ],
+    "reason": "turnCap",
+    "distinctSpellsPlayed": 21,
+    "meanBotMs": 6,
+    "maxBotMs": 16
+  }
+]

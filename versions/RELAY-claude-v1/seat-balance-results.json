@@ -1,0 +1,131 @@
+{
+  "summary": {
+    "matches": 8,
+    "firstSeatWins": 5,
+    "secondSeatWins": 3,
+    "draws": 0,
+    "firstPickupWins": 6
+  },
+  "results": [
+    {
+      "seed": 0,
+      "map": "atrium",
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "S",
+      "reason": "twoCores",
+      "turns": 26,
+      "score": [
+        2,
+        1
+      ],
+      "hits": 14,
+      "drops": 0
+    },
+    {
+      "seed": 0,
+      "map": "atrium",
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "S",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        1,
+        0
+      ],
+      "hits": 32,
+      "drops": 2
+    },
+    {
+      "seed": 1,
+      "map": "depot",
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 21,
+      "score": [
+        1,
+        2
+      ],
+      "hits": 12,
+      "drops": 0
+    },
+    {
+      "seed": 1,
+      "map": "depot",
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "N",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        0,
+        1
+      ],
+      "hits": 43,
+      "drops": 1
+    },
+    {
+      "seed": 2,
+      "map": "crosscut",
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "S",
+      "reason": "twoCores",
+      "turns": 24,
+      "score": [
+        2,
+        1
+      ],
+      "hits": 11,
+      "drops": 0
+    },
+    {
+      "seed": 2,
+      "map": "crosscut",
+      "firstTeam": "N",
+      "firstPickup": "S",
+      "winner": "S",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        1,
+        0
+      ],
+      "hits": 38,
+      "drops": 0
+    },
+    {
+      "seed": 3,
+      "map": "atrium",
+      "firstTeam": "S",
+      "firstPickup": "S",
+      "winner": "S",
+      "reason": "turnCap",
+      "turns": 48,
+      "score": [
+        1,
+        0
+      ],
+      "hits": 37,
+      "drops": 1
+    },
+    {
+      "seed": 3,
+      "map": "atrium",
+      "firstTeam": "N",
+      "firstPickup": "N",
+      "winner": "N",
+      "reason": "twoCores",
+      "turns": 26,
+      "score": [
+        1,
+        2
+      ],
+      "hits": 19,
+      "drops": 0
+    }
+  ]
+}

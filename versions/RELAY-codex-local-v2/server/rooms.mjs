@@ -1,0 +1,85 @@
+import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
+import * as E from '../dist/engine.js';
+import content from '../dist/content.json' with {type:'json'};
+E.configure(content);
+export const PROTOCOL=1;
+const TTL=7*24*60*60*1000;
+const hash=value=>createHash('sha256').update(value).digest('hex');
+const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
+const requireThat=(ok,status,message)=>{if(!ok)fail(status,message);};
+const cleanName=value=>String(value||'Player').trim().slice(0,24)||'Player';
+const roomKey=id=>'rooms/'+id;
+const tokenValid=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token);
+function seatFor(room,token){const digest=hash(token);return ['S','N'].find(t=>room.players[t]&&timingSafeEqual(Buffer.from(digest),Buffer.from(room.players[t].tokenHash)));}
+function deckFor(value,objective){
+ requireThat(value&&Array.isArray(value.characters)&&Array.isArray(value.commonCards),400,'Choose a valid deck.');
+ const deck={name:String(value.name||'My crew').slice(0,50),characters:value.characters,commonCards:value.commonCards};
+ try{E.validateDeck(deck,{size:objective==='assault'?4:3});}catch(error){fail(400,error.message);}
+ return deck;
+}
+// Neither hand identities, future draw order, RNG nor unrevealed deck lists leave the server.
+export function playerView(room,seat){
+ const out={id:room.id,revision:room.revision,phase:room.phase,objective:room.objective,mapId:room.mapId,expiresAt:room.expiresAt,contentHash:room.contentHash,you:seat,players:{},state:null};
+ for(const t of ['S','N']){const p=room.players[t];out.players[t]=p?{name:p.name,ready:!!p.deck,...(t===seat?{deck:p.deck}:{} )}:null;}
+ if(!room.state)return out;
+ const s=structuredClone(room.state),known=new Set();s.history=[];s.rngByTeam={S:1,N:1};
+ for(const t of ['S','N']){
+  const p=s.players[t];p.discardPile.forEach(id=>known.add(id));
+  if(t===seat)p.hand.forEach(id=>known.add(id));else p.hand=p.hand.map((_,i)=>`${t}:hidden-hand:${i}`);
+  p.drawPile=p.drawPile.map((_,i)=>`${t}:hidden-draw:${i}`);
+ }
+ E.structures(s).forEach(b=>known.add(b.cardId));
+ s.cardInstances=Object.fromEntries(Object.entries(s.cardInstances).filter(([id])=>known.has(id)));
+ out.state=s;return out;
+}
+export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}={}){
+ const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
+ return async request=>{
+  try{
+   const url=new URL(request.url);
+   if(request.method==='GET'&&url.searchParams.has('health'))return response({ok:true,protocol:PROTOCOL,contentHash:E.CONTENT_HASH});
+   requireThat(['GET','POST'].includes(request.method),405,'Use GET or POST.');
+   requireThat(!request.headers.get('origin')||request.headers.get('origin')===url.origin,403,'Use the game on the same site as this room.');
+   const token=request.headers.get('authorization')?.replace(/^Bearer /,'');requireThat(tokenValid(token),401,'Rejoin using the browser that created your player seat.');
+   let body={};if(request.method==='POST'){const raw=await request.text();requireThat(raw.length<=32768,413,'Request is too large.');try{body=JSON.parse(raw);}catch{fail(400,'Invalid request.');}requireThat(body&&typeof body==='object'&&!Array.isArray(body),400,'Invalid request.');}
+   const op=request.method==='GET'?'get':body.op;
+   if(op==='create'){
+    requireThat(body.contentHash===E.CONTENT_HASH,409,'The game was updated. Refresh before creating a room.');
+    const id=hash(token).slice(0,16).toUpperCase(),key=roomKey(id),existing=await store.getWithMetadata(key,{type:'json'});
+    if(existing?.data){requireThat(existing.data.expiresAt>now(),410,'This room expired. Create a new player seat.');return response(playerView(existing.data,'S'));}
+    const objective=body.objective||'assault';requireThat(['assault','heist'].includes(objective),400,'Unknown game mode.');requireThat(content.maps.some(m=>m.id===body.mapId),400,'Unknown arena.');
+    const room={id,revision:0,phase:'lobby',objective,mapId:body.mapId,createdAt:now(),expiresAt:now()+TTL,contentHash:E.CONTENT_HASH,players:{S:{name:cleanName(body.name),tokenHash:hash(token),deck:deckFor(body.deck,objective)},N:null},state:null,receipts:[]};
+    const result=await store.set(key,JSON.stringify(room),{onlyIfNew:true});requireThat(result.modified,409,'Room creation is already in progress. Try again.');return response(playerView(room,'S'),201);
+   }
+   const id=String(body.roomId||url.searchParams.get('room')||'').replaceAll('-','').toUpperCase();requireThat(/^[A-F0-9]{16}$/.test(id),400,'Enter a valid room code.');
+   const key=roomKey(id),entry=await store.getWithMetadata(key,{type:'json'});requireThat(entry?.data,404,'Room not found. Check the invite link or code.');
+   const room=entry.data;requireThat(room.expiresAt>now(),410,'This room has expired. Create a new one.');requireThat(room.contentHash===E.CONTENT_HASH,409,'This match uses an older game version. Start a new room.');
+   let seat=seatFor(room,token);
+   if(op==='join'&&seat)return response(playerView(room,seat));
+   if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};seat='N';}
+   else requireThat(seat,403,'This browser does not own a player seat in that room.');
+   if(op==='get')return response(playerView(room,seat));
+   if(op==='command'){
+    requireThat(typeof body.requestId==='string'&&/^[\w-]{16,80}$/.test(body.requestId),400,'Invalid move request.');
+    if(room.receipts.includes(seat+':'+body.requestId))return response(playerView(room,seat));
+   }
+   // Conceding your own seat does not depend on a board position or whose turn it is.
+   const conceding=op==='command'&&body.command?.type==='concede';
+   if(op!=='join')requireThat(Number.isInteger(body.revision)&&(body.revision===room.revision||conceding),409,'The room changed. Syncing the latest position.');
+   if(op==='deck'){
+    requireThat(room.phase==='lobby',409,'The match already started.');room.players[seat].deck=deckFor(body.deck,room.objective);room.players[seat].name=cleanName(body.name||room.players[seat].name);
+   }else if(op==='start'){
+    requireThat(seat==='S',403,'Only the host can start the match.');requireThat(room.phase==='lobby'&&room.players.S.deck&&room.players.N?.deck,409,'Both players must choose a deck first.');
+    room.state=E.createMatch({deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.phase='playing';E.invariants(room.state);
+   }else if(op==='command'){
+    requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');
+    const command=body.command;requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type),400,'Unknown game action.');
+    requireThat(command.type==='concede'||room.state.activeTeam===seat,403,'It is your friend’s turn.');
+    try{const before=structuredClone(room.state);if(command.type==='concede')before.activeTeam=seat;room.state=E.apply(before,command);E.invariants(room.state);}catch(error){fail(400,error.message);}
+    room.phase=room.state.phase==='ended'?'ended':'playing';room.receipts.push(seat+':'+body.requestId);room.receipts=room.receipts.slice(-200);
+   }else requireThat(op==='join',400,'Unknown room action.');
+   room.revision++;room.expiresAt=now()+TTL;
+   const result=await store.set(key,JSON.stringify(room),{onlyIfMatch:entry.etag});requireThat(result.modified,409,'Another request updated the room. Syncing the latest position.');return response(playerView(room,seat));
+  }catch(error){if(!error.status)console.error('Room service:',error);return response({error:error.status?error.message:'Room service is unavailable. Please retry.'},error.status||503);}
+ };
+}

@@ -1,0 +1,341 @@
+{
+  "summary": {
+    "matches": 12,
+    "generalDefeats": 12,
+    "turnCaps": 0,
+    "firstPlayerWins": 7,
+    "draws": 0,
+    "commands": 1352,
+    "factionWins": {
+      "robots": 6,
+      "aliens": 1,
+      "squirrels": 5
+    }
+  },
+  "results": [
+    {
+      "id": 0,
+      "pair": [
+        4,
+        5
+      ],
+      "firstTeam": "S",
+      "mapId": "atrium",
+      "seed": 30717,
+      "difficulty": "standard",
+      "decks": [
+        "Circuit · Charge Engine",
+        "Bloom · Colony Drain"
+      ],
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        9,
+        0
+      ],
+      "turns": 20,
+      "commands": 111,
+      "spellsPlayed": 20,
+      "meanBotMs": 241,
+      "maxBotMs": 1262
+    },
+    {
+      "id": 1,
+      "pair": [
+        4,
+        5
+      ],
+      "firstTeam": "N",
+      "mapId": "atrium",
+      "seed": 30717,
+      "difficulty": "standard",
+      "decks": [
+        "Circuit · Charge Engine",
+        "Bloom · Colony Drain"
+      ],
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        3,
+        0
+      ],
+      "turns": 15,
+      "commands": 85,
+      "spellsPlayed": 12,
+      "meanBotMs": 271,
+      "maxBotMs": 1390
+    },
+    {
+      "id": 2,
+      "pair": [
+        5,
+        8
+      ],
+      "firstTeam": "S",
+      "mapId": "depot",
+      "seed": 30914,
+      "difficulty": "standard",
+      "decks": [
+        "Bloom · Colony Drain",
+        "Bramblefolk · Pack Feast"
+      ],
+      "winner": "S",
+      "winningFaction": "aliens",
+      "reason": "generalDefeated",
+      "health": [
+        6,
+        0
+      ],
+      "turns": 16,
+      "commands": 87,
+      "spellsPlayed": 17,
+      "meanBotMs": 196,
+      "maxBotMs": 1031
+    },
+    {
+      "id": 3,
+      "pair": [
+        5,
+        8
+      ],
+      "firstTeam": "N",
+      "mapId": "depot",
+      "seed": 30914,
+      "difficulty": "standard",
+      "decks": [
+        "Bloom · Colony Drain",
+        "Bramblefolk · Pack Feast"
+      ],
+      "winner": "N",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        9
+      ],
+      "turns": 20,
+      "commands": 112,
+      "spellsPlayed": 20,
+      "meanBotMs": 224,
+      "maxBotMs": 1119
+    },
+    {
+      "id": 4,
+      "pair": [
+        8,
+        4
+      ],
+      "firstTeam": "S",
+      "mapId": "crosscut",
+      "seed": 31111,
+      "difficulty": "standard",
+      "decks": [
+        "Bramblefolk · Pack Feast",
+        "Circuit · Charge Engine"
+      ],
+      "winner": "N",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        5
+      ],
+      "turns": 15,
+      "commands": 78,
+      "spellsPlayed": 17,
+      "meanBotMs": 212,
+      "maxBotMs": 1589
+    },
+    {
+      "id": 5,
+      "pair": [
+        8,
+        4
+      ],
+      "firstTeam": "N",
+      "mapId": "crosscut",
+      "seed": 31111,
+      "difficulty": "standard",
+      "decks": [
+        "Bramblefolk · Pack Feast",
+        "Circuit · Charge Engine"
+      ],
+      "winner": "N",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        3
+      ],
+      "turns": 16,
+      "commands": 86,
+      "spellsPlayed": 17,
+      "meanBotMs": 163,
+      "maxBotMs": 927
+    },
+    {
+      "id": 6,
+      "pair": [
+        0,
+        6
+      ],
+      "firstTeam": "S",
+      "mapId": "atrium",
+      "seed": 31308,
+      "difficulty": "easy",
+      "decks": [
+        "First Crew",
+        "Bloom · Host Rupture"
+      ],
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        3,
+        0
+      ],
+      "turns": 26,
+      "commands": 145,
+      "spellsPlayed": 22,
+      "meanBotMs": 17,
+      "maxBotMs": 91
+    },
+    {
+      "id": 7,
+      "pair": [
+        0,
+        6
+      ],
+      "firstTeam": "N",
+      "mapId": "atrium",
+      "seed": 31308,
+      "difficulty": "easy",
+      "decks": [
+        "First Crew",
+        "Bloom · Host Rupture"
+      ],
+      "winner": "S",
+      "winningFaction": "robots",
+      "reason": "generalDefeated",
+      "health": [
+        7,
+        0
+      ],
+      "turns": 19,
+      "commands": 97,
+      "spellsPlayed": 19,
+      "meanBotMs": 22,
+      "maxBotMs": 92
+    },
+    {
+      "id": 8,
+      "pair": [
+        6,
+        9
+      ],
+      "firstTeam": "S",
+      "mapId": "depot",
+      "seed": 31505,
+      "difficulty": "easy",
+      "decks": [
+        "Bloom · Host Rupture",
+        "Bramblefolk · Stash Volley"
+      ],
+      "winner": "N",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        2
+      ],
+      "turns": 31,
+      "commands": 172,
+      "spellsPlayed": 20,
+      "meanBotMs": 13,
+      "maxBotMs": 57
+    },
+    {
+      "id": 9,
+      "pair": [
+        6,
+        9
+      ],
+      "firstTeam": "N",
+      "mapId": "depot",
+      "seed": 31505,
+      "difficulty": "easy",
+      "decks": [
+        "Bloom · Host Rupture",
+        "Bramblefolk · Stash Volley"
+      ],
+      "winner": "N",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        0,
+        7
+      ],
+      "turns": 22,
+      "commands": 118,
+      "spellsPlayed": 21,
+      "meanBotMs": 17,
+      "maxBotMs": 65
+    },
+    {
+      "id": 10,
+      "pair": [
+        9,
+        0
+      ],
+      "firstTeam": "S",
+      "mapId": "crosscut",
+      "seed": 31702,
+      "difficulty": "easy",
+      "decks": [
+        "Bramblefolk · Stash Volley",
+        "First Crew"
+      ],
+      "winner": "S",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        7,
+        0
+      ],
+      "turns": 18,
+      "commands": 92,
+      "spellsPlayed": 19,
+      "meanBotMs": 19,
+      "maxBotMs": 64
+    },
+    {
+      "id": 11,
+      "pair": [
+        9,
+        0
+      ],
+      "firstTeam": "N",
+      "mapId": "crosscut",
+      "seed": 31702,
+      "difficulty": "easy",
+      "decks": [
+        "Bramblefolk · Stash Volley",
+        "First Crew"
+      ],
+      "winner": "S",
+      "winningFaction": "squirrels",
+      "reason": "generalDefeated",
+      "health": [
+        10,
+        0
+      ],
+      "turns": 33,
+      "commands": 169,
+      "spellsPlayed": 20,
+      "meanBotMs": 18,
+      "maxBotMs": 69
+    }
+  ]
+}

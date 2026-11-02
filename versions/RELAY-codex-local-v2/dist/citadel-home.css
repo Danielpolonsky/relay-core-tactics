@@ -1,0 +1,345 @@
+/* The Skyward Front. Local visual experiment, with original citadel artwork. */
+.overlay:has(>.modal.home){background:radial-gradient(ellipse at 28% 54%,#1c8495 0,transparent 48%),radial-gradient(ellipse at 70% 95%,#72d4cd55 0,transparent 50%),linear-gradient(145deg,#072633,#0d5267 56%,#087285);padding:0;align-items:stretch;backdrop-filter:none}
+.overlay:has(>.modal.home)::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.24;background:repeating-linear-gradient(135deg,transparent 0 99px,#98ded114 100px 101px,transparent 102px 198px)}
+.overlay .modal.home{max-width:1280px;width:100%;height:100%;max-height:none;padding:0;margin:auto;border:0;border-radius:0;box-shadow:none;background:none;color:#fff7de;overflow:hidden;--citadel-gold:#e6d394;--citadel-cream:#fff1c3;--citadel-ink:#082c39;--display:'Space Grotesk',sans-serif}
+.modal.home .home-shell{position:relative;isolation:isolate}
+.modal.home .home-top{min-height:80px;padding:14px 36px;gap:24px;border-bottom:1px solid #e6d3944d;background:#082b3d77;z-index:2;position:relative}
+.modal.home .home-top::after{content:'◆';position:absolute;bottom:-8px;left:50%;color:#e6d394;font-size:13px;background:#0b394c;padding:0 8px;line-height:14px}
+.modal.home .profile-chip{border:0;box-shadow:none;background:none;border-radius:0;padding:0;gap:12px;color:#fff6dd}
+.modal.home .profile-chip .avatar{border:2px solid #e6d394;border-radius:10px;width:43px;height:48px;background:#1c6f7c;box-shadow:0 0 0 3px #112d3b}
+.modal.home .profile-chip .who b{font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.02em}
+.modal.home .profile-chip .who small{font:500 10px 'DM Sans',sans-serif;color:#a5c7c8;max-width:190px}
+.modal.home .citadel-topmark{display:flex;align-items:center;gap:13px;margin-left:auto;margin-right:auto;font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.24em;color:#d9d4b9}
+.modal.home .citadel-topmark>span{color:#d9c98c;letter-spacing:0}
+.modal.home .home-actions{gap:10px}
+.modal.home .home-actions .icon-btn{width:38px;height:38px;border:1px solid #e6d39488;border-radius:0;background:#143b4a;color:#ecdfb1;box-shadow:none;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.modal.home .home-actions .icon-btn:hover{background:#2b6471}
+.modal.home .home-view{padding:34px 42px 28px;scrollbar-width:thin;scrollbar-color:#c0c79a66 transparent}
+.modal.home .home-view.home-battle{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);grid-template-rows:auto 1fr;column-gap:36px;padding:30px 58px 28px;position:relative;overflow-x:hidden}
+.modal.home .home-brand{grid-column:1;grid-row:1;position:relative;z-index:1;margin:0 0 -30px;text-align:center;align-self:start}
+.modal.home .citadel-eyebrow{display:flex;align-items:center;justify-content:center;gap:11px;font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.3em;color:#e7dbaa;margin-bottom:10px}
+.modal.home .citadel-eyebrow i{width:37px;height:1px;background:#d6cc9e;position:relative}
+.modal.home .citadel-eyebrow i::after{content:'';position:absolute;width:4px;height:4px;transform:rotate(45deg);background:#e7dbaa;right:0;top:-2px}
+.modal.home .home-logo{font:700 clamp(68px,7.7vw,106px)/.92 'Space Grotesk',sans-serif;letter-spacing:.115em;color:#fff2ca;-webkit-text-stroke:0;text-shadow:0 3px 0 #193746,0 7px 24px #00243166;margin-left:.1em}
+.modal.home .home-logo span{color:#6de6d3;letter-spacing:0}
+.modal.home .home-tag{display:block!important;font:500 10px 'Space Grotesk',sans-serif;letter-spacing:.48em;color:#a5d5d3;margin:12px 0 0;max-width:none}
+.modal.home .citadel-scene{grid-column:1;grid-row:2;position:relative;align-self:center;min-height:320px;height:clamp(380px,58dvh,540px);aspect-ratio:auto;margin:22px -58px -10px;overflow:visible;-webkit-mask-image:none;mask-image:none;pointer-events:none;--banner:#68d7c7}
+.modal.home .citadel-scene.aliens{--banner:#c99bef}.modal.home .citadel-scene.squirrels{--banner:#e9bb6a}.modal.home .citadel-scene.frost{--banner:#8bd5ef}
+.modal.home .citadel-scene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 28px 20px #002f3b55);z-index:1}
+.modal.home .citadel-orbit{position:absolute;inset:10% 9% 13%;border:1px solid #b0d9c333;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 0 28px #4bdac109,0 0 0 29px #b0d9c312}
+.modal.home .citadel-orbit::after{content:'◆';position:absolute;top:8%;right:15%;font-size:18px;color:#e8d799;text-shadow:0 0 15px #ffe286}
+.modal.home .citadel-champion{position:absolute;z-index:2;left:50%;top:18%;transform:translateX(-50%);filter:drop-shadow(0 8px 0 #092a3d44)}
+.modal.home .citadel-champion svg{width:clamp(80px,8vw,112px)!important;height:clamp(80px,8vw,112px)!important}
+.modal.home .citadel-retinue{display:flex;position:absolute;left:50%;top:51%;z-index:2;transform:translateX(-50%);gap:5px;filter:drop-shadow(0 5px 2px #062d3888)}
+.modal.home .citadel-retinue>span{display:block;transform:translateY(calc(var(--i) * 2px))}
+.modal.home .citadel-scene-label{position:absolute;bottom:1%;left:50%;z-index:2;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;text-shadow:0 2px 8px #082d3e}
+.modal.home .citadel-scene-label span{font:600 8px 'Space Grotesk',sans-serif;letter-spacing:.3em;color:#a9c7bc}
+.modal.home .citadel-scene-label b{font:500 16px 'Space Grotesk',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#f6eac4}
+.modal.home .citadel-scene-label i{font:normal 12px/1 serif;color:var(--banner);margin-top:4px}
+.modal.home .citadel-command{grid-column:2;grid-row:1/3;align-self:center;min-width:0;max-width:410px;width:100%;margin:auto;padding-top:10px;position:relative;z-index:3}
+.modal.home .citadel-command-title{display:flex;align-items:center;gap:13px;color:#b6d0c6;font:500 9px 'Space Grotesk',sans-serif;letter-spacing:.2em;margin-bottom:16px}
+.modal.home .citadel-command-title::before{content:'';flex:1;height:1px;background:#ddcf9255}
+.modal.home .citadel-command-title i{font-style:normal;color:#d8ca93;font-size:10px}
+.modal.home .battle-btn{position:relative;width:100%;max-width:none;margin:0 0 14px;min-height:91px;padding:18px 16px 15px;border:0;border-radius:0;color:#08333f;background:linear-gradient(132deg,#fff4cb 0 47%,#f6e2a5 47% 67%,#fff0be 67%);box-shadow:none;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);transition:filter .18s}
+.modal.home .battle-btn::before{content:'';position:absolute;inset:5px 10px;border:2px solid #46606a88;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);pointer-events:none}
+.modal.home .battle-btn::after{content:'◆';position:absolute;left:17px;top:50%;transform:translateY(-50%);color:#476d77;font-size:17px}
+.modal.home .battle-btn>span{font:700 35px/1 'Space Grotesk',sans-serif;letter-spacing:.13em;text-shadow:none}
+.modal.home .battle-btn>small{font:600 10px 'DM Sans',sans-serif;letter-spacing:.025em;color:#5a6a62;margin-top:7px}
+.modal.home .battle-btn:active{transform:translateY(2px);box-shadow:none}
+.modal.home .battle-btn:hover{filter:brightness(1.08)}
+.modal.home .mode-switch{padding:0;gap:0;border:1px solid #c5caa83d;border-radius:0;background:#092e3b55;max-width:none;margin:0 0 13px;width:100%}
+.modal.home .mode-switch button{padding:10px 7px;border:0;border-radius:0;color:#a5c7c8;background:none;font:500 10px 'Space Grotesk',sans-serif;letter-spacing:.025em;min-height:39px;box-shadow:none}
+.modal.home .mode-switch button[aria-checked=true]{background:#75cdb920;color:#fff0bf;box-shadow:inset 0 -2px #e9d592}
+.modal.home .resume-card{margin:0 0 13px;border:1px solid #74c7b988;border-radius:0;max-width:none;padding:8px 11px;background:#0e536477;box-shadow:none;color:#f2edce}
+.modal.home .resume-card .resume-icon{width:29px;height:29px;border:0;border-radius:0;background:#2d6e73;color:#e7d699}
+.modal.home .resume-card b{font:600 12px 'Space Grotesk',sans-serif}.modal.home .resume-card small{font-size:10px;color:#9ec5c4}.modal.home .resume-card i{color:#ddcf9c}
+.modal.home .arena-row{max-width:none;border:1px solid #a5c7b74d;border-radius:0;background:linear-gradient(115deg,#1b5863aa,#183f54aa);box-shadow:none;padding:9px;margin:0 0 14px;gap:10px}
+.modal.home .arena-row-icon{width:32px;height:32px;transform:rotate(45deg);border:1px solid #e0cc8d;background:#1a5360;border-radius:0;color:#f4dc92}
+.modal.home .arena-row-icon svg{transform:rotate(-45deg);width:24px;height:24px}
+.modal.home .arena-row-text small{font:500 8px 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#a2c7be}
+.modal.home .arena-row-text b{font:600 13px 'Space Grotesk',sans-serif;color:#f5e8bc;margin-top:3px;letter-spacing:.01em}
+.modal.home .arena-row .go{padding:5px 9px;border:1px solid #e2ce96;border-radius:0;background:none;color:#f0dfad;font:600 9px 'Space Grotesk',sans-serif}
+.modal.home .arena-pips{gap:4px}.modal.home .arena-pips i{border:1px solid #b3c8af66;border-radius:0;transform:rotate(45deg);width:7px;height:7px;background:#062b3777}.modal.home .arena-pips i.on{background:#a9e1ac}
+.modal.home .deck-pill{max-width:none;width:100%;padding:9px 10px;border:1px solid #b8c6aa66;border-radius:0;background:#082e3b77;color:#f9edcc;box-shadow:none;margin:0;gap:12px}
+.modal.home .deck-pill-icon{border:1px solid #e8d59c!important;border-radius:0;width:34px;height:43px;background:linear-gradient(135deg,#336d72,#163d4b)!important;clip-path:polygon(10% 0,90% 0,100% 8%,100% 92%,90% 100%,10% 100%,0 92%,0 8%);color:#f2dfac}
+.modal.home .deck-pill.aliens .deck-pill-icon{background:linear-gradient(135deg,#785886,#392d59)!important}.modal.home .deck-pill.squirrels .deck-pill-icon{background:linear-gradient(135deg,#92734a,#4d432e)!important}.modal.home .deck-pill.frost .deck-pill-icon{background:linear-gradient(135deg,#698995,#263e5e)!important}
+.modal.home .deck-pill small{font:500 8px 'Space Grotesk',sans-serif;letter-spacing:.11em;color:#93b7b8}
+.modal.home .deck-pill b{font:600 13px 'Space Grotesk',sans-serif;letter-spacing:.01em;margin-top:3px}
+.modal.home .deck-pill i{font:600 10px 'DM Sans',sans-serif;color:#e6d6a3;border:0;border-radius:0;background:none;padding:0}
+.modal.home .home-tiles.friend-enabled{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:6px;margin:17px 0 13px}
+.modal.home .home-tile{padding:11px 2px 7px;border:0;border-radius:0;background:none;box-shadow:none;color:#ebdfb4;gap:6px;position:relative;min-width:0}
+.modal.home .home-tile::before{content:'';position:absolute;top:0;left:calc(50% - 18px);width:36px;height:36px;transform:rotate(45deg);border:1px solid #d8cf9855;background:#154b5e55;z-index:-1}
+.modal.home .home-tile>svg{width:24px;height:24px;margin:0 0 7px;color:#e8d59a}
+.modal.home .home-tile b{font:600 9px/1.4 'Space Grotesk',sans-serif;color:#e2e7cd;white-space:normal}
+.modal.home .home-tile small{display:none}
+.modal.home .home-tile:hover{color:#fff;background:#43877c22}
+.modal.home .intro{font:400 10px/1.8 'DM Sans',sans-serif;color:#90b6b5;margin:8px 0 0;text-align:center}
+.modal.home .intro br{display:block}
+.modal.home .install-hint{background:#e5dcbb;border:0;border-radius:0;box-shadow:none;font-size:10px;max-width:410px;margin:8px auto 0}
+.modal.home .home-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px;width:100%;margin:0 auto;border:0;border-top:1px solid #ddce8c66;border-radius:0;background:#092c3dcc;box-shadow:0 -14px 50px #072d3911;padding:8px 20px calc(8px + var(--sab,env(safe-area-inset-bottom)));gap:16px;min-height:72px;z-index:2}
+.modal.home .home-tabs button{font:600 9px 'Space Grotesk',sans-serif;letter-spacing:.1em;gap:6px;padding:4px 0;color:#85b3b6;background:none;border:0;border-radius:0;box-shadow:none;position:relative}
+.modal.home .home-tabs button.active{color:#fff0bb;background:none;border:0;box-shadow:none}
+.modal.home .home-tabs button.active::before{content:'';position:absolute;top:-9px;left:12%;right:12%;height:2px;background:#f4dea0;box-shadow:0 0 18px #ffe0a8}
+.modal.home .home-tabs button svg{width:24px;height:24px;opacity:1}
+.modal.home .home-tabs button.active svg{transform:none}
+/* The collection uses faction card backs and a visible crew lineup. */
+.modal.home .home-head{margin:0 0 17px;gap:16px;align-items:center}
+.modal.home .home-head h2{font:600 28px 'Space Grotesk',sans-serif;letter-spacing:.05em;text-shadow:none;text-transform:uppercase;color:#fff0c5}
+.modal.home .home-head .mode-switch{margin:0;max-width:300px}
+.modal.home .home-note{font-size:12px;line-height:1.65;color:#a9c8c6;margin-bottom:23px}
+.modal.home .home-sub{font:500 12px 'Space Grotesk',sans-serif;letter-spacing:.17em;text-transform:uppercase;margin:30px 0 16px;color:#e8d8aa}
+.modal.home .deck-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.modal.home .deck-card{border:1px solid #a2b6a14d;border-radius:0;background:#0b2d3b55;box-shadow:none;color:#eee6c7;overflow:visible;padding:9px 8px}
+.modal.home .deck-card::before{display:none}
+.modal.home .deck-card.in-use{outline:2px solid #8ddbb4;outline-offset:3px;background:#20574977}
+.modal.home .deck-use{padding:0;border:0;gap:5px}
+.modal.home .citadel-deck-back{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:154px;border:2px solid #e5d6ad;border-radius:10px;background:linear-gradient(135deg,#4f8784a6 0 43%,transparent 43%),repeating-linear-gradient(45deg,transparent 0 13px,#97c2a914 14px 15px),linear-gradient(160deg,#315a59,#102d39);box-shadow:inset 0 0 0 4px #173e47,inset 0 0 0 5px #e5d6ad88;color:#f5e9bc;overflow:hidden;isolation:isolate}
+.modal.home .citadel-deck-back::before,.modal.home .citadel-deck-back::after{content:'◆';position:absolute;left:50%;transform:translateX(-50%);font:normal 12px/1 serif;color:#e5d6ad;top:5px}.modal.home .citadel-deck-back::after{top:auto;bottom:5px}
+.modal.home .citadel-deck-crest{display:grid;place-items:center;position:relative;z-index:1;width:53px;height:53px;transform:rotate(45deg);border:3px double #f5e9bc;background:#2e6263;box-shadow:0 0 0 6px #142e38,0 0 0 7px #e5d6ad88}
+.modal.home .citadel-deck-crest svg{transform:rotate(-45deg);width:38px;height:38px}
+.modal.home .citadel-deck-back>i{font:normal 10px serif;margin-top:17px;color:#d1d4ad}.modal.home .citadel-deck-back>small{font:500 8px 'Space Grotesk',sans-serif;letter-spacing:.15em;text-transform:uppercase;margin-top:3px}
+.modal.home .deck-card.aliens .citadel-deck-back{background:linear-gradient(135deg,#a68abc66 0 43%,transparent 43%),repeating-linear-gradient(45deg,transparent 0 13px,#b899ce14 14px 15px),linear-gradient(160deg,#5c456c,#25273f)}
+.modal.home .deck-card.aliens .citadel-deck-crest{background:#765281}
+.modal.home .deck-card.squirrels .citadel-deck-back{background:linear-gradient(135deg,#cbb17e66 0 43%,transparent 43%),repeating-linear-gradient(45deg,transparent 0 13px,#dec59014 14px 15px),linear-gradient(160deg,#765b37,#383d32)}
+.modal.home .deck-card.squirrels .citadel-deck-crest{background:#8b6a3c}
+.modal.home .deck-card.frost .citadel-deck-back{background:linear-gradient(135deg,#9abfd266 0 43%,transparent 43%),repeating-linear-gradient(45deg,transparent 0 13px,#a5c8e014 14px 15px),linear-gradient(160deg,#3d576d,#1d2a42)}
+.modal.home .deck-card.frost .citadel-deck-crest{background:#49788d}
+.modal.home .deck-crew{position:relative;z-index:2;margin-top:-23px;margin-bottom:5px}.modal.home .deck-crew svg{filter:drop-shadow(0 3px 3px #061f35);width:40px;height:40px}
+.modal.home .deck-unit>i{border-radius:0;border:1px solid #d9cf9f;background:#08627a;color:#fff3cd;box-shadow:none;font-size:9px}
+.modal.home .deck-info{padding:0 4px 6px;text-align:center;gap:6px}
+.modal.home .deck-info b{font:600 12px/1.35 'Space Grotesk',sans-serif;letter-spacing:.015em;min-height:32px}
+.modal.home .deck-info small{font:400 9px/1.5 'DM Sans',sans-serif;color:#9fbcba}
+.modal.home .in-use-tag{top:7px;right:7px;border:0;border-radius:0;padding:4px 6px;background:#8ddbb4;color:#0e3e44;font:700 8px 'Space Grotesk',sans-serif}
+.modal.home .deck-tools{padding:0;gap:5px}.modal.home .deck-tools button{border:1px solid #c3ccab66;border-radius:0;background:#29546144;color:#d5d8bd;box-shadow:none;font:500 9px 'Space Grotesk',sans-serif;min-height:32px;padding:6px 2px}
+.modal.home .deck-tools button.danger{color:#e6a496}.modal.home .deck-tools button.danger:active{background:#6b383b}
+.modal.home .new-deck{min-height:273px;border-style:dashed;background:#0b2d3b33;padding:18px;gap:9px}.modal.home .new-deck .plus{border:1px solid #e6d394;background:none;border-radius:0;transform:rotate(45deg);color:#efe4bc;box-shadow:none;font-family:serif}.modal.home .new-deck b{font:600 12px 'Space Grotesk',sans-serif}.modal.home .new-deck small{font-size:10px;line-height:1.6}
+.modal.home .sync-nudge{border:1px solid #c3ccab44;border-radius:0;background:#315a5744;color:#c4caaa;font-size:11px;box-shadow:none}
+.modal.home .faction-panel{border:1px solid #b8c6aa55;border-radius:0;box-shadow:none;background:#113b4b;color:#d6e4d6;margin-bottom:14px}
+.modal.home .faction-head{padding:15px;background:linear-gradient(100deg,#346e6d88,transparent);color:#e9e6c4}
+.modal.home .faction-panel.aliens .faction-head{background:linear-gradient(100deg,#815b8d88,transparent)}.modal.home .faction-panel.squirrels .faction-head{background:linear-gradient(100deg,#8b734a88,transparent)}.modal.home .faction-panel.frost .faction-head{background:linear-gradient(100deg,#6e96a488,transparent)}
+.modal.home .faction-head .faction-text b{font-family:'Space Grotesk',sans-serif;letter-spacing:.03em}.modal.home .faction-text em,.modal.home .faction-body p{color:#a8c6bf}.modal.home .faction-body{border-top-color:#9eae9633}
+.modal.home .learn-row{border-radius:0;border:0;border-bottom:1px solid #bdc8a733;background:none;box-shadow:none;padding:18px 0;color:#ece8c8}.modal.home .learn-row small{color:#a6c5c2}.modal.home .learn-row i{color:#e1d19b}
+.modal.home .learn-icon{border:1px solid #c9c99a88;border-radius:0;background:#2b6265;color:#e8d9a6;box-shadow:none}
+.modal.home .account-card{border:1px solid #c8cca866;border-radius:0;box-shadow:none;background:#103a4d;color:#e7e5c7}.modal.home .account-card label{color:#becfc4}.modal.home .account-form input{border-radius:0;background:#082c3a;color:#f5edcc;border:1px solid #aab99c88}
+@media(min-width:1500px){.modal.home .home-view.home-battle{padding-top:46px;padding-bottom:42px}.modal.home .home-brand{margin-bottom:-5px}.modal.home .citadel-scene{max-height:530px}}
+@media(max-width:1000px) and (min-width:701px){.modal.home .home-view.home-battle{column-gap:24px;padding:32px 26px}.modal.home .citadel-scene{margin-inline:-26px}.modal.home .home-logo{font-size:72px}.modal.home .deck-list{grid-template-columns:repeat(3,minmax(0,1fr))}.modal.home .home-top{padding-inline:24px}.modal.home .citadel-champion{top:20%}.modal.home .citadel-champion svg{width:78px!important;height:78px!important}.modal.home .citadel-retinue{top:52%}.modal.home .citadel-retinue svg{width:44px!important;height:44px!important}}
+@media(max-width:700px){
+ .overlay .modal.home{max-width:620px}.modal.home .home-top{min-height:65px;padding:9px 17px;gap:8px}.modal.home .profile-chip{gap:8px}.modal.home .profile-chip .avatar{width:34px;height:40px}.modal.home .profile-chip .avatar svg{width:42px;height:42px}.modal.home .profile-chip .who b{font-size:12px}.modal.home .profile-chip .who small{font-size:8px;max-width:165px}.modal.home .citadel-topmark{display:none}.modal.home .home-actions{gap:7px}.modal.home .home-actions .icon-btn{width:32px;height:32px}.modal.home .home-actions .icon-btn svg{width:17px;height:17px}
+ .modal.home .home-view{padding:24px 19px 24px}.modal.home .home-view.home-battle{display:flex;flex-direction:column;align-items:stretch;padding:20px 25px 22px;gap:0}.modal.home .home-brand{margin:0;flex:none}.modal.home .citadel-eyebrow{font-size:8px;letter-spacing:.23em;gap:9px;margin-bottom:8px}.modal.home .citadel-eyebrow i{width:25px}.modal.home .home-logo{font-size:64px;letter-spacing:.12em}.modal.home .home-tag{font-size:8px;margin-top:8px;letter-spacing:.36em}
+ .modal.home .citadel-scene{width:calc(100% + 50px);height:clamp(206px,28.5dvh,300px);aspect-ratio:auto;min-height:0;flex:none;margin:0 -25px -4px;align-self:center}.modal.home .citadel-scene>svg{overflow:visible}.modal.home .citadel-orbit{inset:3% 12% 12%}.modal.home .citadel-champion{top:14%}.modal.home .citadel-champion svg{width:70px!important;height:70px!important}.modal.home .citadel-retinue{top:49%;gap:1px}.modal.home .citadel-retinue svg{width:39px!important;height:39px!important}.modal.home .citadel-scene-label{bottom:0;gap:2px}.modal.home .citadel-scene-label span{font-size:6px}.modal.home .citadel-scene-label b{font-size:10px}.modal.home .citadel-scene-label i{display:none}
+ .modal.home .citadel-command{max-width:390px;padding-top:12px;flex:none;align-self:stretch}.modal.home .citadel-command-title{display:none}.modal.home .battle-btn{min-height:73px;padding:14px 12px;margin-bottom:10px}.modal.home .battle-btn>span{font-size:29px}.modal.home .battle-btn>small{font-size:9px;margin-top:5px}.modal.home .battle-btn::before{inset:4px 8px}.modal.home .battle-btn::after{left:15px;font-size:12px}
+ .modal.home .mode-switch{margin-bottom:9px}.modal.home .mode-switch button{padding:8px 4px;font-size:9px;min-height:35px}.modal.home .arena-row{padding:7px 8px;margin-bottom:10px;gap:10px}.modal.home .arena-row-icon{width:27px;height:27px}.modal.home .arena-row-icon svg{width:20px;height:20px}.modal.home .arena-row-text small{font-size:7px;display:block}.modal.home .arena-row-text b{font-size:11px;margin-top:2px}.modal.home .arena-row .go{font-size:8px;padding:4px 8px}.modal.home .deck-pill{padding:7px 9px}.modal.home .deck-pill-icon{width:29px;height:36px}.modal.home .deck-pill small{font-size:7px}.modal.home .deck-pill b{font-size:11px;margin-top:2px}.modal.home .deck-pill i{font-size:9px}.modal.home .home-tiles.friend-enabled{gap:2px;margin:13px 0 8px}.modal.home .home-tile{padding:8px 1px 5px;gap:2px}.modal.home .home-tile::before{left:calc(50% - 15px);width:30px;height:30px}.modal.home .home-tile>svg{width:21px;height:21px;margin-bottom:8px}.modal.home .home-tile b{font-size:8px}.modal.home .intro{font-size:9px;line-height:1.6;margin:3px 0 0}.modal.home .intro br{display:none}.modal.home .intro br::after{content:' · '}.modal.home .resume-card{margin-bottom:9px}.modal.home .resume-card b{font-size:11px}.modal.home .resume-card small{font-size:9px}
+ .modal.home .home-tabs{max-width:none;min-height:62px;padding:7px 15px calc(7px + var(--sab,env(safe-area-inset-bottom)));gap:9px}.modal.home .home-tabs button{font-size:8px;gap:5px}.modal.home .home-tabs button svg{width:22px;height:22px}.modal.home .home-tabs button.active::before{top:-8px;left:17%;right:17%}
+ .modal.home .home-head{flex-wrap:wrap;gap:12px}.modal.home .home-head h2{font-size:23px}.modal.home .home-head .mode-switch{max-width:none}.modal.home .home-note{font-size:10px;margin-bottom:18px}.modal.home .deck-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.modal.home .citadel-deck-back{height:157px}.modal.home .deck-card{padding:8px 7px}.modal.home .deck-info b{font-size:10px;min-height:28px}.modal.home .deck-info small{font-size:8px}.modal.home .deck-crew svg{width:34px;height:34px}.modal.home .deck-crew{margin-top:-19px}.modal.home .in-use-tag{font-size:7px;padding:3px 4px}.modal.home .deck-tools button{font-size:8px}.modal.home .new-deck{min-height:260px;padding:12px}
+}
+@media(max-width:700px) and (max-height:740px){.modal.home .home-top{min-height:58px;padding-block:6px}.modal.home .home-view.home-battle{padding-top:14px}.modal.home .citadel-eyebrow{font-size:7px;margin-bottom:6px}.modal.home .home-logo{font-size:53px}.modal.home .home-tag{font-size:7px;margin-top:5px}.modal.home .citadel-scene{height:175px;margin-bottom:-4px}.modal.home .citadel-champion svg{width:59px!important;height:59px!important}.modal.home .citadel-retinue svg{width:32px!important;height:32px!important}.modal.home .citadel-command{padding-top:9px}.modal.home .battle-btn{min-height:65px;padding:11px 12px}.modal.home .battle-btn>span{font-size:25px}.modal.home .battle-btn>small{font-size:8px}.modal.home .home-tiles.friend-enabled{margin:11px 0 4px}.modal.home .intro{font-size:8px}.modal.home .home-tabs{min-height:57px}.modal.home .home-tabs button svg{width:20px;height:20px}.modal.home .arena-row{padding:6px 8px}.modal.home .mode-switch button{min-height:32px;padding:7px 4px}}
+/* Keep the primary lobby controls in view on compact phones. */
+@media(max-width:700px){.modal.home .citadel-scene{height:clamp(190px,26dvh,265px)}.modal.home .citadel-command .intro{display:none}.modal.home .home-view.home-battle{padding-bottom:12px}}
+@media(max-width:700px) and (max-height:740px){.modal.home .citadel-scene{height:145px}.modal.home .home-logo{font-size:48px}.modal.home .citadel-eyebrow{margin-bottom:4px}.modal.home .home-tag{margin-top:4px}.modal.home .home-tiles.friend-enabled{margin-top:7px}.modal.home .citadel-scene-label{display:none}.modal.home .citadel-champion svg{width:50px!important;height:50px!important}}
+@media(max-width:700px) and (max-height:740px){.modal.home .home-view.home-battle{padding-bottom:3px}}
+@media(prefers-reduced-motion:no-preference){.modal.home .citadel-scene>svg{animation:citadel-drift 8s ease-in-out infinite}.modal.home .citadel-orbit{animation:citadel-orbit 16s ease-in-out infinite}.modal.home .citadel-champion,.modal.home .citadel-retinue{animation:citadel-crew-drift 8s ease-in-out infinite}}
+@keyframes citadel-drift{50%{transform:translateY(-7px)}}@keyframes citadel-orbit{50%{transform:rotate(-14deg)}}@keyframes citadel-crew-drift{50%{margin-top:-7px}}
+
+/* A quiet backyard home base, using the same simple vector art as the crew. */
+.overlay:has(>.modal.home:has(.home-battle)){background:#082c39}
+.overlay:has(>.modal.home:has(.home-battle))::before{display:none}
+.overlay .modal.home:has(.home-battle){max-width:none;width:100%;background:#082c39;overflow:hidden}
+.modal.home:has(.home-battle) .home-shell{height:100%;min-height:0;overflow:hidden;position:relative}
+.modal.home .home-view.home-battle{position:absolute;inset:0;display:block;padding:0;margin:0;width:100%;height:100%;overflow:hidden;isolation:isolate}
+.modal.home .home-battle>.relay-world-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;min-height:0;aspect-ratio:auto;margin:0;overflow:hidden;background:#193b45;filter:none;transform:none;animation:none;pointer-events:none}
+.modal.home .home-battle::after{content:'';position:absolute;z-index:-1;inset:0;background:none;pointer-events:none}
+.modal.home:has(.home-battle) .home-top{position:absolute;inset:0 0 auto;z-index:8;min-height:76px;padding:14px 26px;border:0;background:linear-gradient(180deg,#041a2be8,#041a2b88 50%,transparent);align-items:flex-start}
+.modal.home:has(.home-battle) .home-top::after{display:none}
+.modal.home:has(.home-battle) .citadel-topmark{display:none}
+.modal.home:has(.home-battle) .profile-chip{padding:4px 7px;background:#072b3b88;border:1px solid #b7bb9166;backdrop-filter:blur(5px);border-radius:5px;gap:9px}
+.modal.home:has(.home-battle) .profile-chip .avatar{width:35px;height:42px;border-radius:6px;background:#0c4c59;border-width:1px;box-shadow:none}
+.modal.home:has(.home-battle) .profile-chip .who b{font-size:13px;color:#fff3cf}
+.modal.home:has(.home-battle) .profile-chip .who small{font-size:8px;color:#c4d2c7}
+.modal.home:has(.home-battle) .home-actions{margin-left:auto;padding-top:4px}
+.modal.home:has(.home-battle) .home-actions .icon-btn{width:39px;height:39px;background:#082e3dd9;border:1px solid #e6d394b3;box-shadow:inset 0 0 0 3px #082e3d88;backdrop-filter:blur(5px)}
+.modal.home .home-battle>.home-brand{position:absolute;z-index:2;left:50%;top:7%;transform:translateX(-50%);width:max-content;max-width:90%;margin:0;pointer-events:none;text-align:center}
+.modal.home .home-battle .citadel-eyebrow{font:600 8px 'Space Grotesk','DM Sans',sans-serif;letter-spacing:.28em;margin-bottom:8px;gap:12px;color:#f0dfa8;text-shadow:0 2px 6px #03131a}
+.modal.home .home-battle .citadel-eyebrow i{width:31px;background:#e1c98b}
+.modal.home .home-battle .home-logo{font:700 clamp(60px,6.8vw,96px)/.9 'Space Grotesk','DM Sans',sans-serif;letter-spacing:.14em;color:#fff1c7;margin-left:.14em;text-shadow:0 2px 0 #173b43}
+.modal.home .home-battle .home-logo span{color:#82dcc7;text-shadow:0 2px 0 #173b43}
+.modal.home .home-battle .home-tag{font:600 8px 'Space Grotesk','DM Sans',sans-serif;letter-spacing:.46em;color:#e8d8b0;margin:10px 0 0;text-shadow:0 2px 4px #07212b}
+.modal.home .world-battle-controls{position:absolute;z-index:5;left:50%;bottom:15.5%;transform:translateX(-50%);width:330px;max-width:58%}
+.modal.home .world-battle-controls .battle-btn{min-height:76px;margin:0 0 5px;padding:15px 14px 12px;background:linear-gradient(115deg,#fff5cf 0,#f9dfa1 42%,#eac179 75%,#fff0bd);filter:drop-shadow(0 4px 0 #062734) drop-shadow(0 10px 15px #051e2b88);clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
+.modal.home .world-battle-controls .battle-btn::before{inset:5px 10px;border-color:#9f7d3caa;border-width:1px}
+.modal.home .world-battle-controls .battle-btn::after{left:17px;font-size:11px;color:#8d713c}
+.modal.home .world-battle-controls .battle-btn>span{font:700 29px/1 'Space Grotesk','DM Sans',sans-serif;letter-spacing:.13em;color:#143b43}
+.modal.home .world-battle-controls .battle-btn>small{font:600 9px/1.2 'DM Sans',sans-serif;color:#6a653e;margin-top:5px}
+.modal.home .world-battle-controls .mode-switch{margin:0 auto;min-height:33px;max-width:87%;border:1px solid #e3ce96a8;background:#092f3eec;box-shadow:0 4px 12px #031a2c66;backdrop-filter:blur(5px)}
+.modal.home .world-battle-controls .mode-switch button{font-size:9px;min-height:33px;padding:7px 6px;color:#c8d6cf}
+.modal.home .world-battle-controls .mode-switch button[aria-checked=true]{color:#fff1c7;background:#7b9b752b;box-shadow:inset 0 -2px #e8c57c}
+.modal.home .world-status{position:absolute;z-index:5;left:50%;top:58%;transform:translateX(-50%);width:224px}
+.modal.home .world-status .resume-card{min-height:42px;margin:0;padding:6px 10px;background:#0a3846df;border:1px solid #d9ce98;box-shadow:0 5px 15px #031a2b66;backdrop-filter:blur(5px)}
+.modal.home .world-status .resume-icon{background:none;color:#e8d398;width:23px;height:23px}
+.modal.home .world-status .resume-card b{font-size:11px;letter-spacing:.025em}
+.modal.home .world-status .resume-card small{font-size:8px;line-height:1.3;color:#b9d0c9}
+.modal.home .home-battle>.arena-row{position:absolute;z-index:5;left:5%;bottom:14.5%;width:220px;min-height:51px;margin:0;padding:8px 11px;gap:9px;background:linear-gradient(100deg,#082f3fe8,#143d45e8);border:1px solid #d7c489a6;box-shadow:0 5px 15px #031a2b66;backdrop-filter:blur(5px)}
+.modal.home .home-battle>.arena-row .arena-row-icon{width:29px;height:29px;flex:none;background:#1f504c;border:1px solid #d9c386;transform:rotate(45deg)}
+.modal.home .home-battle>.arena-row .arena-row-icon svg{width:20px;height:20px;transform:rotate(-45deg);color:#f4d58f}
+.modal.home .home-battle>.arena-row .arena-row-text{min-width:0}
+.modal.home .home-battle>.arena-row .arena-row-text small{font-size:7px;color:#c0cfae;letter-spacing:.055em}
+.modal.home .home-battle>.arena-row .arena-row-text b{font:600 11px/1.3 'Space Grotesk','DM Sans',sans-serif;color:#f5e2b2}
+.modal.home .home-battle>.arena-row .arena-row-pips,.modal.home .home-battle>.arena-row .go{display:none}
+.modal.home .home-battle>.deck-pill{position:absolute;z-index:5;right:5%;bottom:14.5%;width:244px;max-width:none;min-height:51px;margin:0;padding:7px 11px;gap:9px;background:linear-gradient(100deg,#143d45eb,#082f3feb);border:1px solid #d7c489a6;box-shadow:0 5px 15px #031a2b66;backdrop-filter:blur(5px)}
+.modal.home .home-battle>.deck-pill .deck-pill-icon{width:27px;height:34px;flex:none;background:#254e4a;border:1px solid #d8cd9b;box-shadow:inset 0 0 0 2px #163d45}
+.modal.home .home-battle>.deck-pill .deck-pill-icon svg{width:18px;height:18px;color:#e7cf96}
+.modal.home .home-battle>.deck-pill small{font-size:7px;color:#c5d4bc}
+.modal.home .home-battle>.deck-pill b{font:600 11px/1.25 'Space Grotesk','DM Sans',sans-serif;margin-top:3px;color:#fff0c7}
+.modal.home .home-battle>.deck-pill i{font-size:9px;color:#e2cc91}
+.modal.home .home-battle .world-portals{display:contents;margin:0;padding:0}
+.modal.home .home-battle .world-portals .home-tile{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:116px;height:auto;min-height:85px;padding:5px 2px;border:0;background:none;box-shadow:none;color:#f8e6bd;text-shadow:0 2px 4px #041b28,0 0 12px #041b28;overflow:visible}
+.modal.home .home-battle .world-portals .home-tile::before{content:'';position:absolute;left:calc(50% - 26px);top:0;width:52px;height:52px;border:1px solid #d6bc79;border-radius:50%;transform:none;background:radial-gradient(circle at 34% 25%,#548175e8,#143d42ed 53%,#0b2b3ce8);box-shadow:inset 0 0 0 3px #133b44,inset 0 0 0 4px #c4af7366,0 3px 0 #041d2b,0 7px 16px #041b2888;backdrop-filter:blur(4px)}
+.modal.home .home-battle .world-portals .home-tile::after{content:'';position:absolute;top:55px;left:50%;width:1px;height:9px;background:linear-gradient(#e6d19b,transparent)}
+.modal.home .home-battle .world-portals .home-tile>svg{width:29px;height:29px;margin:7px 0 15px;padding:0;background:none;border-radius:0;box-shadow:none;z-index:1;color:#f2d793;filter:drop-shadow(0 1px 0 #0b2935)}
+.modal.home .home-battle .world-portals .home-tile b{font:700 12px/1.2 'Space Grotesk','DM Sans',sans-serif;letter-spacing:.015em;color:#fff0ca;max-width:100%}
+.modal.home .home-battle .world-portals .home-tile small{display:none}
+.modal.home .home-battle .world-portals .home-tile:hover::before{filter:brightness(1.14);border-color:#fff0bd}
+.modal.home .home-battle .world-portals .home-tile:hover{transform:translateY(-3px)}
+.modal.home .home-battle .world-portals .world-friends{left:9%;top:43%}
+.modal.home .home-battle .world-portals .world-learn{right:9%;top:43%}
+.modal.home .home-battle .world-portals .world-custom{left:24%;top:68%}
+.modal.home .home-battle .world-portals .world-decks{right:24%;top:68%}
+.modal.home .home-battle>.intro{display:none}
+.modal.home .world-install{position:absolute;right:16px;top:85px;z-index:6;max-width:190px}
+.modal.home .world-install .install-hint{background:#092e3de8;border:1px solid #c6b77d77;border-radius:0;color:#d9e3d3;font-size:9px}
+.modal.home:has(.home-battle) .home-tabs{position:absolute;z-index:7;bottom:0;left:50%;transform:translateX(-50%);width:min(680px,82%);min-height:72px;margin:0;padding:9px 20px calc(12px + var(--sab,env(safe-area-inset-bottom)));border:0;border-top:1px solid #dfc88c88;background:linear-gradient(180deg,#082d3dd9,#031b2deb);box-shadow:0 -8px 30px #031b2b33;backdrop-filter:blur(8px)}
+.modal.home:has(.home-battle) .home-tabs button{font:600 9px/1.2 'Space Grotesk','DM Sans',sans-serif;color:#afc7c4;letter-spacing:.13em;gap:6px}
+.modal.home:has(.home-battle) .home-tabs button svg{width:24px;height:24px;filter:drop-shadow(0 2px 1px #031a2b)}
+.modal.home:has(.home-battle) .home-tabs button.active{color:#f9e4af}
+.modal.home:has(.home-battle) .home-tabs button.active::before{top:-10px;background:#f3d28b;box-shadow:0 0 16px #f3d28b77}
+@media(max-width:1050px) and (min-width:701px){
+ .modal.home .world-battle-controls{width:276px;bottom:17%}
+ .modal.home .home-battle .world-portals .world-custom{left:14%;top:66%}
+ .modal.home .home-battle .world-portals .world-decks{right:14%;top:66%}
+ .modal.home .home-battle>.arena-row{width:175px;left:3%;bottom:13.5%}
+ .modal.home .home-battle>.deck-pill{width:196px;right:3%;bottom:13.5%}
+ .modal.home .home-battle>.deck-pill i{display:none}
+}
+@media(max-width:700px){
+ .modal.home .home-battle>.relay-world-art{background:#193b45;height:100%;width:100%;margin:0;min-height:0}
+ .modal.home:has(.home-battle) .home-top{min-height:63px;padding:10px 12px;background:linear-gradient(180deg,#041a2bed,#041a2b77 65%,transparent)}
+ .modal.home:has(.home-battle) .profile-chip{padding:3px 5px;gap:7px}
+ .modal.home:has(.home-battle) .profile-chip .avatar{width:27px;height:32px;border-radius:4px}
+ .modal.home:has(.home-battle) .profile-chip .avatar svg{width:34px;height:34px}
+ .modal.home:has(.home-battle) .profile-chip .who b{font-size:10px}
+ .modal.home:has(.home-battle) .profile-chip .who small{font-size:6px;max-width:135px}
+ .modal.home:has(.home-battle) .home-actions{gap:6px;padding-top:3px}
+ .modal.home:has(.home-battle) .home-actions .icon-btn{width:32px;height:32px}
+ .modal.home .home-battle>.home-brand{top:10%;max-width:94%}
+ .modal.home .home-battle .citadel-eyebrow{font-size:6px;letter-spacing:.25em;gap:8px;margin-bottom:6px}
+ .modal.home .home-battle .citadel-eyebrow i{width:19px}
+ .modal.home .home-battle .home-logo{font-size:58px;letter-spacing:.13em;margin-left:.13em}
+ .modal.home .home-battle .home-tag{font-size:6px;letter-spacing:.4em;margin-top:7px}
+ .modal.home .world-battle-controls{bottom:25%;width:250px;max-width:65%}
+ .modal.home .world-battle-controls .battle-btn{min-height:64px;padding:12px 9px 10px;margin-bottom:4px}
+ .modal.home .world-battle-controls .battle-btn>span{font-size:25px;letter-spacing:.1em}
+ .modal.home .world-battle-controls .battle-btn>small{font-size:7px;margin-top:5px}
+ .modal.home .world-battle-controls .battle-btn::before{inset:4px 7px}
+ .modal.home .world-battle-controls .battle-btn::after{left:11px;font-size:8px}
+ .modal.home .world-battle-controls .mode-switch{min-height:29px;max-width:91%}
+ .modal.home .world-battle-controls .mode-switch button{min-height:29px;font-size:7px;line-height:1.2;padding:6px 2px}
+ .modal.home .world-status{top:46%;width:180px}
+ .modal.home .world-status .resume-card{min-height:36px;padding:4px 8px;gap:7px}
+ .modal.home .world-status .resume-card b{font-size:9px}
+ .modal.home .world-status .resume-card small{font-size:7px}
+ .modal.home .world-status .resume-icon{width:20px;height:20px}
+ .modal.home .world-status .resume-icon svg{width:17px;height:17px}
+ .modal.home .home-battle>.arena-row{left:14px;bottom:92px;width:143px;min-height:46px;padding:7px;gap:7px}
+ .modal.home .home-battle>.arena-row .arena-row-icon{width:22px;height:22px}
+ .modal.home .home-battle>.arena-row .arena-row-icon svg{width:16px;height:16px}
+ .modal.home .home-battle>.arena-row .arena-row-text small{font-size:5.5px;letter-spacing:.03em}
+ .modal.home .home-battle>.arena-row .arena-row-text b{font-size:8.5px;line-height:1.25;margin-top:3px}
+ .modal.home .home-battle>.deck-pill{right:14px;bottom:92px;width:177px;min-height:46px;padding:6px 7px;gap:6px}
+ .modal.home .home-battle>.deck-pill .deck-pill-icon{width:22px;height:29px}
+ .modal.home .home-battle>.deck-pill .deck-pill-icon svg{width:15px;height:15px}
+ .modal.home .home-battle>.deck-pill small{font-size:5.5px;letter-spacing:.02em}
+ .modal.home .home-battle>.deck-pill b{font-size:9px;margin-top:3px}
+ .modal.home .home-battle>.deck-pill i{display:none}
+ .modal.home .home-battle .world-portals .home-tile{width:64px;min-height:64px;gap:3px;padding:3px 0}
+ .modal.home .home-battle .world-portals .home-tile::before{left:calc(50% - 20px);width:40px;height:40px;box-shadow:inset 0 0 0 2px #133b44,inset 0 0 0 3px #c4af7366,0 3px 0 #041d2b,0 5px 11px #041b2888}
+ .modal.home .home-battle .world-portals .home-tile::after{top:43px;height:6px}
+ .modal.home .home-battle .world-portals .home-tile>svg{width:23px;height:23px;margin:5px 0 11px}
+ .modal.home .home-battle .world-portals .home-tile b{font-size:9px;line-height:1.2;letter-spacing:0}
+ .modal.home .home-battle .world-portals .world-friends{left:4%;top:34.5%}
+ .modal.home .home-battle .world-portals .world-learn{right:4%;top:39.5%}
+ .modal.home .home-battle .world-portals .world-custom{left:1%;top:63%}
+ .modal.home .home-battle .world-portals .world-decks{right:1%;top:66%}
+ .modal.home .world-install{display:none}
+ .modal.home:has(.home-battle) .home-tabs{width:100%;min-height:62px;padding:8px 14px calc(10px + var(--sab,env(safe-area-inset-bottom)));background:linear-gradient(180deg,#082d3dd9,#031b2bf2);box-shadow:none}
+ .modal.home:has(.home-battle) .home-tabs button{font-size:7px;gap:5px;letter-spacing:.08em}
+ .modal.home:has(.home-battle) .home-tabs button svg{width:21px;height:21px}
+ .modal.home:has(.home-battle) .home-tabs button.active::before{top:-9px}
+}
+@media(max-width:360px){
+ .modal.home .home-battle .home-logo{font-size:50px}
+ .modal.home .home-battle>.home-brand{top:12%}
+ .modal.home .world-battle-controls{width:211px;max-width:66%}
+ .modal.home .world-battle-controls .battle-btn{min-height:57px;padding:10px 8px 8px}
+ .modal.home .world-battle-controls .battle-btn>span{font-size:23px}
+ .modal.home .world-battle-controls .battle-btn>small{font-size:6px;letter-spacing:0}
+ .modal.home .world-battle-controls .mode-switch button{font-size:6px;min-height:27px}
+ .modal.home .home-battle>.arena-row{left:11px;bottom:78px;width:132px;min-height:42px;padding:6px}
+ .modal.home .home-battle>.deck-pill{right:11px;bottom:78px;width:150px;min-height:42px;padding:5px 6px}
+ .modal.home .home-battle>.deck-pill b{font-size:8px}
+ .modal.home .home-battle>.deck-pill small{font-size:5px}
+ .modal.home .home-battle .world-portals .home-tile{width:51px;min-height:59px}
+ .modal.home .home-battle .world-portals .home-tile::before{left:calc(50% - 17px);width:34px;height:34px}
+ .modal.home .home-battle .world-portals .home-tile::after{top:37px}
+ .modal.home .home-battle .world-portals .home-tile>svg{width:20px;height:20px;margin:4px 0 9px}
+ .modal.home .home-battle .world-portals .home-tile b{font-size:8px}
+ .modal.home .home-battle .world-portals .world-custom{left:.5%;top:63%}
+ .modal.home .home-battle .world-portals .world-decks{right:.5%;top:66%}
+ .modal.home:has(.home-battle) .home-tabs{min-height:56px;padding-top:7px;padding-bottom:8px}
+}
+@media(min-width:701px) and (max-height:620px){
+ .modal.home:has(.home-battle) .home-shell{overflow:hidden}
+ .modal.home .home-view.home-battle{height:100%;min-height:0}
+ .modal.home .home-battle>.relay-world-art{background-position:50% 42%}
+ .modal.home:has(.home-battle) .home-top{min-height:60px;padding:10px 16px;background:none}
+ .modal.home:has(.home-battle) .home-top .profile-chip .avatar{width:27px;height:32px}
+ .modal.home:has(.home-battle) .home-top .profile-chip .who b{font-size:10px}
+ .modal.home:has(.home-battle) .home-top .profile-chip .who small{font-size:7px}
+ .modal.home:has(.home-battle) .home-actions .icon-btn{width:32px;height:32px}
+ .modal.home .home-battle>.home-brand{top:14px}
+ .modal.home .home-battle .citadel-eyebrow{display:none}
+ .modal.home .home-battle .home-logo{font-size:44px}
+ .modal.home .home-battle .home-tag{font-size:6px;margin-top:5px}
+ .modal.home .world-battle-controls{width:260px;max-width:38%;bottom:67px}
+ .modal.home .world-battle-controls .battle-btn{min-height:52px;padding:9px 12px 8px;margin-bottom:4px}
+ .modal.home .world-battle-controls .battle-btn>span{font-size:24px}
+ .modal.home .world-battle-controls .battle-btn>small{font-size:7px;margin-top:4px}
+ .modal.home .world-battle-controls .mode-switch button{min-height:27px;font-size:8px;padding:5px 3px}
+ .modal.home .world-battle-controls .mode-switch{min-height:27px}
+ .modal.home .world-status{top:44%;width:190px}
+ .modal.home .world-status .resume-card{min-height:34px;padding:4px 8px}
+ .modal.home .world-status .resume-card b{font-size:9px}
+ .modal.home .world-status .resume-card small{font-size:7px}
+ .modal.home .world-status .resume-icon{width:20px;height:20px}
+ .modal.home .home-battle .world-portals .home-tile{width:80px;min-height:67px;gap:4px}
+ .modal.home .home-battle .world-portals .home-tile::before{left:calc(50% - 18px);width:36px;height:36px}
+ .modal.home .home-battle .world-portals .home-tile::after{top:39px;height:6px}
+ .modal.home .home-battle .world-portals .home-tile>svg{width:21px;height:21px;margin:4px 0 9px}
+ .modal.home .home-battle .world-portals .home-tile b{font-size:10px}
+ .modal.home .home-battle .world-portals .world-friends{left:5%;top:29%}
+ .modal.home .home-battle .world-portals .world-learn{right:5%;top:29%}
+ .modal.home .home-battle .world-portals .world-custom{left:20%;top:52%}
+ .modal.home .home-battle .world-portals .world-decks{right:20%;top:52%}
+ .modal.home .home-battle>.arena-row{left:12px;bottom:65px;width:175px;min-height:42px;padding:6px 8px}
+ .modal.home .home-battle>.deck-pill{right:12px;bottom:65px;width:190px;min-height:42px;padding:5px 8px}
+ .modal.home .home-battle>.arena-row .arena-row-text b,.modal.home .home-battle>.deck-pill b{font-size:10px}
+ .modal.home .home-battle>.arena-row .arena-row-icon{width:24px;height:24px}
+ .modal.home .home-battle>.deck-pill .deck-pill-icon{width:23px;height:30px}
+ .modal.home .home-battle>.deck-pill i{display:none}
+ .modal.home:has(.home-battle) .home-tabs{min-height:48px;padding:5px 20px 6px}
+ .modal.home:has(.home-battle) .home-tabs button{font-size:7px;gap:3px}
+ .modal.home:has(.home-battle) .home-tabs button svg{width:20px;height:20px}
+}
+
+/* Keep the hand-drawn garden still and the menu's silhouettes simple. */
+#modal-root .modal.home .home-battle>.relay-world-art>.home-garden-art{display:block;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;animation:none!important;transform:none;filter:none}
+.modal.home .home-battle .world-portals .home-tile::before{background:#2b5557;border-color:#c9bb8e;box-shadow:0 3px 0 #17353c,inset 0 0 0 3px #365f5e;backdrop-filter:none}
+.modal.home .home-battle .world-portals .home-tile{text-shadow:0 2px 0 #193b45}
