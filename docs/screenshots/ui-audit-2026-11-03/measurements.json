@@ -1,0 +1,394 @@
+{
+  "home_and_deck": {
+    "home": {
+      "dialogLabel": null,
+      "dialogLabelledby": null,
+      "samples": [
+        {
+          "text": "Sign in to save decks online",
+          "size": "10.5px",
+          "weight": "700",
+          "color": "rgb(58, 36, 20)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 87,
+            "y": 33.703125,
+            "width": 144.453125,
+            "height": 12.59375,
+            "top": 33.703125,
+            "right": 231.453125,
+            "bottom": 46.296875,
+            "left": 87
+          }
+        },
+        {
+          "text": "Forward Foundry",
+          "size": "10.0844px",
+          "weight": "900",
+          "color": "rgb(30, 22, 32)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 139.0234375,
+            "y": 300.7293701171875,
+            "width": 96.109375,
+            "height": 11.578125,
+            "top": 300.7293701171875,
+            "right": 235.1328125,
+            "bottom": 312.3074951171875,
+            "left": 139.0234375
+          }
+        },
+        {
+          "text": "Assault",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(247, 232, 200)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 10,
+            "y": 431.34375,
+            "width": 62.890625,
+            "height": 80.03125,
+            "top": 431.34375,
+            "right": 72.890625,
+            "bottom": 511.375,
+            "left": 10
+          }
+        },
+        {
+          "text": "Heist",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(247, 232, 200)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 317.109375,
+            "y": 431.34375,
+            "width": 62.890625,
+            "height": 80.03125,
+            "top": 431.34375,
+            "right": 380,
+            "bottom": 511.375,
+            "left": 317.109375
+          }
+        },
+        {
+          "text": "Battle",
+          "size": "12px",
+          "weight": "900",
+          "color": "rgb(255, 246, 224)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 35.3125,
+            "y": 826,
+            "width": 37.359375,
+            "height": 12,
+            "top": 826,
+            "right": 72.671875,
+            "bottom": 838,
+            "left": 35.3125
+          }
+        },
+        {
+          "text": "Decks",
+          "size": "12px",
+          "weight": "900",
+          "color": "rgb(247, 232, 200)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 130.796875,
+            "y": 826,
+            "width": 34.40625,
+            "height": 12,
+            "top": 826,
+            "right": 165.203125,
+            "bottom": 838,
+            "left": 130.796875
+          }
+        },
+        {
+          "text": "Factions",
+          "size": "12px",
+          "weight": "900",
+          "color": "rgb(247, 232, 200)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 216.359375,
+            "y": 826,
+            "width": 51.28125,
+            "height": 12,
+            "top": 826,
+            "right": 267.640625,
+            "bottom": 838,
+            "left": 216.359375
+          }
+        },
+        {
+          "text": "Learn",
+          "size": "12px",
+          "weight": "900",
+          "color": "rgb(247, 232, 200)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 318.625,
+            "y": 826,
+            "width": 34.734375,
+            "height": 12,
+            "top": 826,
+            "right": 353.359375,
+            "bottom": 838,
+            "left": 318.625
+          }
+        }
+      ]
+    },
+    "modeKeyboard": {
+      "before": "true",
+      "after": "true"
+    },
+    "deck": {
+      "cardNames": [
+        {
+          "text": "Siege Cannon",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Capacitor",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Arc Network",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Charge Generator",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Arc Turret",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Relay Pylon",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Crossfire",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Formation",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Dash",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Field Repair",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Overcharge",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Recalibrate",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "Rail Lance",
+          "font": "9.5px",
+          "weight": "900",
+          "width": 72.5,
+          "scrollWidth": 73,
+          "clientWidth": 73
+        }
+      ],
+      "crew": "true",
+      "cardTag": "<div class=\"sb-dcard robots\" role=\"img\" aria-label=\"Siege Cannon, 4 energy. 6 HP · Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or ",
+      "newDeckY": 889.6875
+    },
+    "factionScrollBefore": 689,
+    "factionScrollAfter": 0
+  },
+  "pause_keyboard_and_motion": {
+    "dialog": {
+      "label": null,
+      "labelledby": null,
+      "modal": "true"
+    },
+    "backTab": {
+      "tag": "BUTTON",
+      "id": "concede",
+      "inDialog": true
+    },
+    "forwardTab": {
+      "tag": "BUTTON",
+      "id": "",
+      "inDialog": true
+    },
+    "targets": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "×",
+        "w": 44,
+        "h": 44,
+        "font": "22px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "return-game",
+        "text": "BACK TO GAME",
+        "w": 324,
+        "h": 48,
+        "font": "18px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "arena-pause-entry",
+        "text": "Play Arena 1",
+        "w": 324,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "rules-menu",
+        "text": "Rules",
+        "w": 159,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "main-menu",
+        "text": "Main menu",
+        "w": 159,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "new-match",
+        "text": "New match",
+        "w": 159,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "review",
+        "text": "Replay",
+        "w": 159,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "export",
+        "text": "Export replay",
+        "w": 324,
+        "h": 44,
+        "font": "15px"
+      },
+      {
+        "tag": "LABEL",
+        "id": "",
+        "text": "CONFIRM BEFORE ACTING",
+        "w": 178,
+        "h": 18,
+        "font": "15px"
+      },
+      {
+        "tag": "LABEL",
+        "id": "",
+        "text": "SMOOTH ANIMATIONS",
+        "w": 154,
+        "h": 18,
+        "font": "15px"
+      },
+      {
+        "tag": "LABEL",
+        "id": "",
+        "text": "STRONGER OUTLINES",
+        "w": 147.6,
+        "h": 18,
+        "font": "15px"
+      },
+      {
+        "tag": "LABEL",
+        "id": "",
+        "text": "SOFT SOUND EFFECTS",
+        "w": 153.4,
+        "h": 18,
+        "font": "15px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "concede",
+        "text": "Concede match",
+        "w": 101.6,
+        "h": 31,
+        "font": "11px"
+      }
+    ],
+    "motion": [
+      {
+        "target": "turn-who",
+        "name": "turnPulse",
+        "duration": 1600,
+        "iterations": null
+      }
+    ]
+  }
+}
