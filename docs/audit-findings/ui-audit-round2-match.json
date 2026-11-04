@@ -1,0 +1,680 @@
+[
+  {
+    "id": "UI-005",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Standard dialogs have no accessible name.",
+    "observed": "Pause dialog is labelled by modal-title-3 (measured DOM); 366 x 709.6 px at 390 x 844.",
+    "change": "Associate each dialog with its visible heading; give the home container appropriate named page/navigation semantics.",
+    "evidence": [
+      "pause-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Pause dialog is labelled by modal-title-3 (measured DOM); 366 x 709.6 px at 390 x 844."
+  },
+  {
+    "id": "UI-006",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Operating-system reduced motion leaves the turn pulse running.",
+    "observed": "With OS reduced motion emulated and stored motion true, computed turn-who animation-name is none.",
+    "change": "Suppress nonessential looping animation under reduced motion, including the turn indicator.",
+    "evidence": [
+      "reduced-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-008",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "The home mode radios do not implement radio-group arrow navigation.",
+    "observed": "Home/account-only finding; no applicable in-match control was identified.",
+    "change": "Implement the expected arrow-key selection and roving focus behavior, or choose semantics matching the implemented interaction.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Out of scope",
+    "original_observed": "Home/account-only finding; no applicable in-match control was identified."
+  },
+  {
+    "id": "UI-052",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "The normal board becomes impractically small on short phones.",
+    "observed": "At 320 x 568 the board fits, but measured hex bounds remain 25.17 x 31.91 px. Zoom helps but ordinary play still requires small targets.",
+    "change": "Budget the phone HUD around a usable minimum board size rather than letting every fixed panel take its full height first.",
+    "evidence": [
+      "match-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed",
+    "original_observed": "At 320 x 568 the board fits, but measured hex bounds remain 25.17 x 31.91 px. Zoom helps but ordinary play still requires small targets."
+  },
+  {
+    "id": "UI-053",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "The Core Heist board clips outer hexes at 390px.",
+    "observed": "Heist outer rows fit inside the 390 px viewport.",
+    "change": "Fit the full board width to the available viewport while preserving a usable target size.",
+    "evidence": [
+      "heist-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Heist outer rows fit inside the 390 px viewport."
+  },
+  {
+    "id": "UI-054",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "Core Heist can push End turn beyond the right edge.",
+    "observed": "Heist resource and End turn row fits on the phone.",
+    "change": "Let this row reflow or shrink supporting chips before the main action overflows.",
+    "evidence": [
+      "heist-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Heist resource and End turn row fits on the phone."
+  },
+  {
+    "id": "UI-055",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "Cancel is visibly clipped to a fragment.",
+    "observed": "Cancel is fully readable in deployment, card selection and pending confirmation.",
+    "change": "Use a complete readable label or a clear accessible icon within the allocated width.",
+    "evidence": [
+      "confirm-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Cancel is fully readable in deployment, card selection and pending confirmation."
+  },
+  {
+    "id": "UI-056",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "Confirm and End turn both retain the dominant gold treatment.",
+    "observed": "Pending Thaw dims End turn while Confirm remains gold.",
+    "change": "Make Confirm the unambiguous primary action for a pending order and clearly subordinate End turn.",
+    "evidence": [
+      "thaw-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Pending Thaw dims End turn while Confirm remains gold."
+  },
+  {
+    "id": "UI-057",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "The zero-energy remedy points at a hidden control.",
+    "observed": "Cycle is visible beside Cancel in selected-card states. A zero-energy selection was not reproduced, so the original trigger remains unverified.",
+    "change": "Keep cycling available from the selected-card state or explain the required cancel-and-cycle sequence.",
+    "evidence": [
+      "cardsel-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed",
+    "original_observed": "Cycle is visible beside Cancel in selected-card states. A zero-energy selection was not reproduced, so the original trigger remains unverified."
+  },
+  {
+    "id": "UI-058",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Reserve crew have no visible names in the deployment tray.",
+    "observed": "Tray portraits have visible crew names.",
+    "change": "Keep crew identity readable or provide an obvious inspection affordance before deploying.",
+    "evidence": [
+      "match-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Tray portraits have visible crew names."
+  },
+  {
+    "id": "UI-059",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "The deployment tray spends substantial height on empty wood.",
+    "observed": "Tray is a compact portrait row with a rival summary.",
+    "change": "Use a compact single-row tray or a collapsible reserve summary.",
+    "evidence": [
+      "match-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Tray is a compact portrait row with a rival summary."
+  },
+  {
+    "id": "UI-060",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P3",
+    "title": "The life pips have no visible explanation in the primary tray.",
+    "observed": "Life markers are hearts, and Reserves explains two lives.",
+    "change": "Introduce the two-life convention in place or use a more self-explanatory visual.",
+    "evidence": [
+      "reserves2-390x844.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Life markers are hearts, and Reserves explains two lives."
+  },
+  {
+    "id": "UI-061",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Reserve Deploy labels run into the decorative end caps.",
+    "observed": "Deploy labels fit within their buttons at 320 and 390 px.",
+    "change": "Give the label enough inner width or simplify the decorative geometry for these compact actions.",
+    "evidence": [
+      "reserves2-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Deploy labels fit within their buttons at 320 and 390 px."
+  },
+  {
+    "id": "UI-062",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Rival reserves display disabled Deploy buttons.",
+    "observed": "Rival entries show reserve status rather than disabled Deploy controls.",
+    "change": "Use noninteractive status/cost text for rival reserves and reserve Deploy controls for the player\u2019s own crew.",
+    "evidence": [
+      "reserves2-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Rival entries show reserve status rather than disabled Deploy controls."
+  },
+  {
+    "id": "UI-063",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "The two deployment entry points have different placement behavior.",
+    "observed": "Clicking Deploy in Reserves closes the sheet and highlights home hexes; it does not auto-place the crew.",
+    "change": "Make both entry points follow the same placement flow or state the difference explicitly.",
+    "evidence": [
+      "reservepick-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-064",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P3",
+    "title": "The empty battlefield is visually louder than the units.",
+    "observed": "Resting tile outlines still dominate the small board. This is the previous design judgement, not a new art-direction objection.",
+    "change": "Quiet the resting tiles and spend contrast on units, legal targets, threats and objectives.",
+    "evidence": [
+      "match-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Partly fixed",
+    "original_observed": "Resting tile outlines still dominate the small board. This is the previous design judgement, not a new art-direction objection."
+  },
+  {
+    "id": "UI-065",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "On-board names and health become too small to identify units reliably.",
+    "observed": "General health and identity remain miniature on the 320 px board; the 25.17 px-wide hex is also shared with the portrait and label.",
+    "change": "Keep essential identity/health readable and provide selection or inspection without requiring precise taps on miniature art.",
+    "evidence": [
+      "frozen-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Not fixed",
+    "original_observed": "General health and identity remain miniature on the 320 px board; the 25.17 px-wide hex is also shared with the portrait and label."
+  },
+  {
+    "id": "UI-066",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Hand cards compress meaning into tiny names and unexplained chips.",
+    "observed": "Cards remain readable through hold inspection, but five narrow phone cards still compress names and effect chips. Personal reserve Deploy tags are accepted owner intent.",
+    "change": "Prioritize the card name, cast cost and one clear effect cue; keep a discoverable route to complete details.",
+    "evidence": [
+      "match-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed",
+    "original_observed": "Cards remain readable through hold inspection, but five narrow phone cards still compress names and effect chips. Personal reserve Deploy tags are accepted owner intent."
+  },
+  {
+    "id": "UI-067",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "The main instruction is truncated even on larger layouts.",
+    "observed": "Desktop command instruction wraps across lines instead of truncating the deployment verb.",
+    "change": "Allow the main instruction to wrap and use the available command-panel width/height.",
+    "evidence": [
+      "deploy-768x1024.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Desktop command instruction wraps across lines instead of truncating the deployment verb."
+  },
+  {
+    "id": "UI-068",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Basic-action buttons crowd their own labels and cost badges.",
+    "observed": "Move/Jab/general controls fit better, but the Frozen general-command cost badge sits at the far right edge, detached from its label on 320 px.",
+    "change": "Use a responsive action layout that preserves complete labels and separates cost badges from text.",
+    "evidence": [
+      "frozen-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed",
+    "original_observed": "Move/Jab/general controls fit better, but the Frozen general-command cost badge sits at the far right edge, detached from its label on 320 px."
+  },
+  {
+    "id": "UI-069",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "North\u2019s ownership colors conflict with the turn indicator.",
+    "observed": "North active-turn indicator follows the coral ownership color in the guest match.",
+    "change": "Use consistent ownership semantics across the turn marker, unit colors, home zones and tutorial language, or clearly teach the side-dependent mapping.",
+    "evidence": [
+      "online-match-1.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "North active-turn indicator follows the coral ownership color in the guest match."
+  },
+  {
+    "id": "UI-070",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Enlarged-board mode does not explain panning or offscreen content.",
+    "observed": "Zoom explicitly says to drag and tap minus to fit again.",
+    "change": "Introduce panning clearly and provide orientation/edge cues or a fit-to-board option.",
+    "evidence": [
+      "zoom-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Zoom explicitly says to drag and tap minus to fit again."
+  },
+  {
+    "id": "UI-071",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P3",
+    "title": "The opening banner temporarily covers the central objective.",
+    "observed": "Assault ribbon is above the central objective region; Heist opening animation was not separately captured, so its original trigger remains unverified.",
+    "change": "Move the announcement outside the tactical area or shorten its visual dominance.",
+    "evidence": [
+      "banner-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Partly fixed",
+    "original_observed": "Opening ribbon sits above the central objective region in the captured Assault opening. Heist opening animation was not separately captured."
+  },
+  {
+    "id": "UI-072",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P1",
+    "title": "Frozen-state instructions are overlapped by the action rows.",
+    "observed": "Frozen instruction wraps above its action controls without the former energy-strip overlap.",
+    "change": "Make status explanations and their recovery controls fit before rendering ordinary action choices.",
+    "evidence": [
+      "frozen-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Frozen instruction wraps above its action controls without the former energy-strip overlap."
+  },
+  {
+    "id": "UI-073",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Frozen units retain ordinary action controls that cannot be used.",
+    "observed": "Frozen selection omits Move/Jab and exposes Thaw.",
+    "change": "Disable or hide impossible actions with a clear explanation and prioritize Thaw.",
+    "evidence": [
+      "frozen-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Frozen selection omits Move/Jab and exposes Thaw."
+  },
+  {
+    "id": "UI-074",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P2",
+    "title": "Selected building instructions are cut off at the bottom of the phone.",
+    "observed": "Selected turret ability and costs fit in the lower panel.",
+    "change": "Allocate a readable selected-building area and keep action costs and targeting requirements visible.",
+    "evidence": [
+      "building-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Selected turret ability and costs fit in the lower panel."
+  },
+  {
+    "id": "UI-075",
+    "section": "Battlefield, targeting and deployment",
+    "priority": "P3",
+    "title": "Building inspection stretches a short explanation into a full-height empty sheet.",
+    "observed": "Turret inspection is content-sized at 390 x 844.",
+    "change": "Use a content-sized sheet with an appropriate maximum height.",
+    "evidence": [
+      "buildinginfo-390x844.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Turret inspection is content-sized at 390 x 844."
+  },
+  {
+    "id": "UI-076",
+    "section": "Pause, match results and replay",
+    "priority": "P1",
+    "title": "Concede ends the match immediately with no confirmation.",
+    "observed": "Concede opens a separate Keep playing / Concede confirmation.",
+    "change": "Confirm the destructive action, especially because nearby menu interactions are routine and harmless.",
+    "evidence": [
+      "concede-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Concede opens a separate Keep playing / Concede confirmation."
+  },
+  {
+    "id": "UI-077",
+    "section": "Pause, match results and replay",
+    "priority": "P2",
+    "title": "The concede target is much smaller than ordinary menu actions.",
+    "observed": "Concede is a full-width red pause action with a confirmation step.",
+    "change": "Use a deliberate, adequately sized danger action with spacing and confirmation.",
+    "evidence": [
+      "pause-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Concede is a full-width red pause action with a confirmation step."
+  },
+  {
+    "id": "UI-078",
+    "section": "Pause, match results and replay",
+    "priority": "P3",
+    "title": "Preferences give no explanation of their effects.",
+    "observed": "All four preferences have supporting descriptions.",
+    "change": "Add concise supporting descriptions where the effect is not obvious.",
+    "evidence": [
+      "pause-390x844.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "All four preferences have supporting descriptions."
+  },
+  {
+    "id": "UI-079",
+    "section": "Pause, match results and replay",
+    "priority": "P3",
+    "title": "The checked preference glyph reads like a slash.",
+    "observed": "Checked preference still displays a single diagonal stroke inside its approximately 28 px box rather than a recognizable tick.",
+    "change": "Use a clear selected-state symbol and keep the label/checkbox relationship simple.",
+    "evidence": [
+      "checked-390x844.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Not fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-080",
+    "section": "Pause, match results and replay",
+    "priority": "P2",
+    "title": "Results offer no direct route back to the home screen.",
+    "observed": "Results include Main menu.",
+    "change": "Include a direct Main menu/Home action on results.",
+    "evidence": [
+      "result-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Results include Main menu."
+  },
+  {
+    "id": "UI-081",
+    "section": "Pause, match results and replay",
+    "priority": "P2",
+    "title": "The winning rival delivers a losing quote after player defeat.",
+    "observed": "Briar winner quote is now The Oak stands after concession.",
+    "change": "Choose celebration state and dialogue from the displayed team\u2019s outcome, not only the viewer\u2019s outcome.",
+    "evidence": [
+      "result-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Briar winner quote is now The Oak stands after concession."
+  },
+  {
+    "id": "UI-082",
+    "section": "Pause, match results and replay",
+    "priority": "P3",
+    "title": "The concession result gives tied health more prominence than its explanation.",
+    "observed": "Match conceded appears directly beneath Defeat above the tied health plaques.",
+    "change": "Make the result reason part of the primary outcome explanation.",
+    "evidence": [
+      "result-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Match conceded appears directly beneath Defeat above the tied health plaques."
+  },
+  {
+    "id": "UI-083",
+    "section": "Pause, match results and replay",
+    "priority": "P2",
+    "title": "Replay navigation hides the board being reviewed.",
+    "observed": "Replay controls form a bottom toolbar over an unobscured board.",
+    "change": "Provide replay controls alongside the board or in a compact nonblocking toolbar.",
+    "evidence": [
+      "replay-390x844.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Replay controls form a bottom toolbar over an unobscured board."
+  },
+  {
+    "id": "UI-084",
+    "section": "Pause, match results and replay",
+    "priority": "P3",
+    "title": "Replay says to close a panel that has no close control.",
+    "observed": "Obsolete instruction about closing a panel is absent.",
+    "change": "Use the same action name in the instruction and its control.",
+    "evidence": [
+      "replay-390x844.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Obsolete instruction about closing a panel is absent."
+  },
+  {
+    "id": "UI-085",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Password entry has no reveal control.",
+    "observed": "Home/account-only finding; no applicable in-match control was identified.",
+    "change": "Add an accessible show/hide-password control.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Out of scope",
+    "original_observed": "Home/account-only finding; no applicable in-match control was identified."
+  },
+  {
+    "id": "UI-086",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Username validation is displayed away from the offending field.",
+    "observed": "Home/account-only finding; no applicable in-match control was identified.",
+    "change": "Associate the message with Username and direct focus to the field needing correction.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Out of scope",
+    "original_observed": "Home/account-only finding; no applicable in-match control was identified."
+  },
+  {
+    "id": "UI-087",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Password-recovery limitations are hidden from the sign-in task.",
+    "observed": "Home/account-only finding; no applicable in-match control was identified.",
+    "change": "Make the account limitation clear at signup and provide useful recovery guidance at sign-in.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Out of scope",
+    "original_observed": "Home/account-only finding; no applicable in-match control was identified."
+  },
+  {
+    "id": "UI-088",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "The lobby repeats Use this deck after the host already appears ready.",
+    "observed": "Locked deck is reflected in the action label.",
+    "change": "Reflect readiness in the action state and highlight what still needs to happen.",
+    "evidence": [
+      "online-lobby-390.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Locked deck is reflected in the action label."
+  },
+  {
+    "id": "UI-089",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "Disabled Start match has no adjacent reason.",
+    "observed": "Waiting for your friend to join appears next to disabled Start.",
+    "change": "State Waiting for your friend / Waiting for ready decks next to the disabled start control.",
+    "evidence": [
+      "online-lobby-390.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Waiting for your friend to join appears next to disabled Start."
+  },
+  {
+    "id": "UI-090",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "The short-phone lobby has no quickly reachable exit.",
+    "observed": "320 x 568 lobby keeps Menu at the top while room content scrolls.",
+    "change": "Keep a clear back/close action visible while the lobby scrolls.",
+    "evidence": [
+      "online-lobby-320.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-091",
+    "section": "Private friend rooms and connection states",
+    "priority": "P3",
+    "title": "The invite field hides the useful part of the link.",
+    "observed": "Prominent grouped room code has a dedicated Copy code control.",
+    "change": "Emphasize a readable/copyable room code and avoid making the truncated host prefix the main invitation display.",
+    "evidence": [
+      "online-lobby-390.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Prominent grouped room code has a dedicated Copy code control."
+  },
+  {
+    "id": "UI-092",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "The waiting player cannot hold a hand card for details.",
+    "observed": "650 ms holds opened card detail sheets for both active and waiting players.",
+    "change": "Disable playing while retaining read-only card inspection.",
+    "evidence": [
+      "online-hold-0.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "650 ms holds opened card detail sheets for both active and waiting players."
+  },
+  {
+    "id": "UI-093",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "The waiting-state treatment makes the hand difficult to study.",
+    "observed": "Waiting hand is unobscured by a central turn badge.",
+    "change": "Communicate unavailable actions without obscuring card information.",
+    "evidence": [
+      "online-match-0.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Waiting hand is unobscured by a central turn badge."
+  },
+  {
+    "id": "UI-094",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "The online opening prompt omits deployment guidance.",
+    "observed": "Runtime online prompt now uses the same deploy-and-hearts wording as solo (app.js line 74); the compact mobile HUD does not expose it as a persistent full sentence.",
+    "change": "Use the same state-aware deployment guidance in online play.",
+    "evidence": [
+      "online-match-1.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-095",
+    "section": "Private friend rooms and connection states",
+    "priority": "P3",
+    "title": "Reconnection is communicated by a very small, unchanged-looking status line.",
+    "observed": "Offline guest gets a prominent red reconnect banner; reconnect restores Connected.",
+    "change": "Give the connection state enough visual prominence and explain how pending actions behave.",
+    "evidence": [
+      "online-offline.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Offline guest gets a prominent red reconnect banner; reconnect restores Connected."
+  },
+  {
+    "id": "UI-096",
+    "section": "Private friend rooms and connection states",
+    "priority": "P2",
+    "title": "Mobile friend-match pause omits most preferences available in solo play.",
+    "observed": "Online pause now includes Smooth animations as well as Confirm; shared prefsHTML supplies all four preferences, with scrolling on 320 px.",
+    "change": "Offer the same applicable presentation/accessibility preferences in both play modes.",
+    "evidence": [
+      "online-pause-320.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed",
+    "original_observed": "Not verified in this pass; no fixed/open claim is made."
+  },
+  {
+    "id": "UI-097",
+    "section": "Private friend rooms and connection states",
+    "priority": "P3",
+    "title": "Friend identity disappears once the match starts.",
+    "observed": "Status bar retains Audit Host/Audit Guest identity.",
+    "change": "Retain a compact opponent identity in the match or its accessible status.",
+    "evidence": [
+      "online-match-1.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed",
+    "original_observed": "Status bar retains Audit Host/Audit Guest identity."
+  }
+]

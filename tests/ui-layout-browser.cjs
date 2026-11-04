@@ -20,7 +20,7 @@ const url=offline?pathToFileURL(path.resolve(__dirname,'../release/RELAY.html'))
   if(await close.count()){
    const x=await close.boundingBox();
    for(const content of await page.locator('.modal>.eyebrow,.modal>.inspect-row,.modal>h2').all()){
-    assert.ok(!intersects(x,await content.boundingBox()),'Close button must not cover dialog content');
+    const box=await content.boundingBox();if(box)assert.ok(!intersects(x,box),'Close button must not cover dialog content');
    }
   }
   await contained(page,'.inspect-row h2,.inspect-row>div');

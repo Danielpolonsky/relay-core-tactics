@@ -1,0 +1,644 @@
+[
+  {
+    "id": "UI-001",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Body copy is set in the same heavy decorative face as display text.",
+    "observed": "Re-check pending: Grandstander is used for dense rules, small labels, inputs and card metadata as well as titles. The result is especially hard to scan in rules, faction descriptions and small cards.",
+    "change": "Keep the expressive display face for titles and short game labels; give long explanations and compact metadata a quieter, more readable treatment.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-002",
+    "section": "Shared visual system and accessibility",
+    "priority": "P3",
+    "title": "Too many outlines, lips, ribbons and panel borders compete at once.",
+    "observed": "Re-check pending: The home, workshop and match HUD stack dark outlines, hard shadows, wooden frames, label ribbons and inset panels. Secondary controls attract almost as much attention as the board or primary action.",
+    "change": "Reduce decoration on supporting surfaces and reserve the strongest treatment for the current main action.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-003",
+    "section": "Shared visual system and accessibility",
+    "priority": "P3",
+    "title": "The control system has several competing visual languages.",
+    "observed": "Re-check pending: Gold planked buttons, cream paper buttons, dark teal pills, rounded brown action capsules and brass coins coexist. Similar operations such as starting a battle, changing a deck and deploying use different construction and typography.",
+    "change": "Define a small set of button roles and make each role consistent across home, setup, workshop, reserves and play.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-004",
+    "section": "Shared visual system and accessibility",
+    "priority": "P3",
+    "title": "The close glyph is visually weak inside its oversized coin.",
+    "observed": "Re-check pending: The small, heavily outlined times character looks like a tiny flower or blob inside a 44px coin on help, pause and card details. The clickable area is adequate; recognizing the symbol is the problem.",
+    "change": "Retain the familiar close cross while giving its actual glyph a clear silhouette and optical weight.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-005",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Standard dialogs have no accessible name.",
+    "observed": "Re-check pending: The inspected pause dialog has role=\"dialog\" and aria-modal=\"true\", but both aria-label and aria-labelledby are absent. The same generic modal template is used for the other ordinary sheets and the home screen.",
+    "change": "Associate each dialog with its visible heading; give the home container appropriate named page/navigation semantics.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-006",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Operating-system reduced motion leaves the turn pulse running.",
+    "observed": "Re-check pending: With prefers-reduced-motion: reduce emulated, the turn-who element still runs turnPulse with a 1600ms duration and infinite iterations. The in-game animation preference is not a substitute for honoring the OS setting.",
+    "change": "Suppress nonessential looping animation under reduced motion, including the turn indicator.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-007",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "Forced-colors mode makes the home sound/help icons hard to see.",
+    "observed": "Forced colors shows utility glyphs against light surfaces and an explicit active-tab outline.",
+    "change": "Supply system-color-aware control surfaces, glyphs and explicit active-state cues.",
+    "evidence": [
+      "forced-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-008",
+    "section": "Shared visual system and accessibility",
+    "priority": "P2",
+    "title": "The home mode radios do not implement radio-group arrow navigation.",
+    "observed": "ArrowRight changes Assault aria-checked to false and Heist to true at 320, 390 and 844px.",
+    "change": "Implement the expected arrow-key selection and roving focus behavior, or choose semantics matching the implemented interaction.",
+    "evidence": [
+      "radio-arrow-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-009",
+    "section": "Home screen and navigation",
+    "priority": "P2",
+    "title": "Short landscape moves key home actions below the fold without a clear cue.",
+    "observed": "Landscape now uses two columns; Battle, arena and all four shortcuts fit above the bottom navigation.",
+    "change": "Use a compact short-height layout or make the need to scroll for these actions clear.",
+    "evidence": [
+      "home-844x390.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-010",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "The account helper text truncates on small phones.",
+    "observed": "Short helper now reads Sign in to sync without ellipsis.",
+    "change": "Shorten or adapt the helper and allocate the profile chip width around the two adjacent utility buttons.",
+    "evidence": [
+      "home-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-011",
+    "section": "Home screen and navigation",
+    "priority": "P2",
+    "title": "The theatre scales useful information down to miniature size.",
+    "observed": "Re-check pending: At 320\u00d7568 and when a Resume match card is present, the cast, deck plaque and scene lettering become extremely small. The selected deck name is legible on tall phones but becomes decoration on shorter screens.",
+    "change": "Set minimum sizes for the deck control and meaningful cast details, and let decorative scenery absorb the height reduction.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-012",
+    "section": "Home screen and navigation",
+    "priority": "P2",
+    "title": "The Change deck target is below the intended touch size.",
+    "observed": "Deck plaque target measures 156?44px at 320px; prior target was 148?30px.",
+    "change": "Keep a visible deck plaque while making its actual target at least a comfortable 44px high.",
+    "evidence": [
+      "home-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-013",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "The home cast does not identify the actual crew.",
+    "observed": "Re-check pending: The lineup displays a general and crew silhouettes but no visible crew names or roles, and the figures do not lead to inspection. Players must recognize the artwork or leave the screen to learn who is selected.",
+    "change": "Provide a compact route from the lineup to the current deck and individual crew details.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-014",
+    "section": "Home screen and navigation",
+    "priority": "P2",
+    "title": "The difficulty badge looks separate but starts the battle.",
+    "observed": "Separate Bot badge opens a Bot difficulty sheet rather than starting a match.",
+    "change": "Make the setting visibly informational, or give it its own clearly separate difficulty control.",
+    "evidence": [
+      "difficulty-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-015",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "The unselected game mode resembles a disabled control.",
+    "observed": "Re-check pending: Heist uses a dark grey medallion and muted ribbon while Assault is brightly colored. The inactive appearance does not clearly distinguish an available alternate mode from a locked one.",
+    "change": "Use an explicit selected-state marker and keep both available modes visibly active.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-016",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "Arena progress is represented by unexplained acorns.",
+    "observed": "Arena explicitly says 0 of 3 rivals beaten.",
+    "change": "Give the progress a small visible label or clearly introduce the meaning of the three marks.",
+    "evidence": [
+      "home-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-017",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "Home shortcuts overlap the bottom navigation with different meanings.",
+    "observed": "Coasters now read Friend, Tutorial, Custom, New deck; the Learn tab remains distinct.",
+    "change": "Use explicit labels such as Build deck and My decks, and make duplicated learning entry points purposeful.",
+    "evidence": [
+      "home-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-018",
+    "section": "Home screen and navigation",
+    "priority": "P2",
+    "title": "Scrolling content runs behind the floating home header without a clear boundary.",
+    "observed": "Re-check pending: On scrolled Decks and Factions screens, card artwork and body text continue into the top utility row. The profile chip and coins obscure fragments while other fragments remain visible around them.",
+    "change": "Give the fixed header an opaque backing or a deliberate mask and keep the scroll viewport below it.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-019",
+    "section": "Home screen and navigation",
+    "priority": "P3",
+    "title": "Desktop home and collection screens remain a narrow phone column.",
+    "observed": "Re-check pending: At 1365\u00d7950 the main home and Decks surface is capped at 520px, leaving large navy side areas. Card names remain small and collections require long scrolling despite the available width.",
+    "change": "Design a desktop arrangement that uses extra width for readable cards, deck selection or supporting context.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-020",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "The four-column deck grid makes names too small and truncates them.",
+    "observed": "Re-check pending: Card names are 9.5px at 390px. At 320px, examples become \"Capaci...\", \"Charge Gener...\" and \"Crossfi...\". Important distinctions disappear in the overview.",
+    "change": "Adapt the column count or card composition to preserve readable full names.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-021",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Even the current deck title truncates at 320px.",
+    "observed": "Forward Foundry wraps to two complete lines at 320px.",
+    "change": "Allow the title to wrap or move supporting controls so the current deck can be identified.",
+    "evidence": [
+      "decks-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-022",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "The showcase lineup spills outside its frame on a small phone.",
+    "observed": "All five lineup figures fit within the showcase frame at 320px.",
+    "change": "Scale or reflow the lineup while preserving readable deployment costs and complete silhouettes.",
+    "evidence": [
+      "decks-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-023",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Showcase crew cannot be identified or inspected.",
+    "observed": "Lineup now carries names and the harness opens Architect details by tapping data-lineup-info.",
+    "change": "Expose named crew controls and connect them to the existing inspection pages.",
+    "evidence": [
+      "crewpage-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-024",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Showcase cards offer no route to their complete rules.",
+    "observed": "The first showcase card opens a full Siege Cannon detail sheet through data-def-info.",
+    "change": "Make the overview cards inspectable with pointer, touch and keyboard input.",
+    "evidence": [
+      "defsheet-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-025",
+    "section": "Deck collection and workshop",
+    "priority": "P3",
+    "title": "Personal-card owner coins are repeated on the same tiny card.",
+    "observed": "Re-check pending: For cards such as Siege Cannon and Capacitor, the illustration already has an owner coin at the bottom-right and the showcase adds another at the top-right. Two miniature portraits consume valuable art and label space.",
+    "change": "Keep one consistent ownership indicator at small sizes.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-026",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Managing decks is pushed below the full current-deck display.",
+    "observed": "Re-check pending: At 390\u00d7844 the New deck control begins around document y=890; starter selection is lower still. The Decks tab first requires scrolling through the current deck before reaching deck management.",
+    "change": "Bring deck selection and creation closer to the top, or make the large showcase collapsible.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-027",
+    "section": "Deck collection and workshop",
+    "priority": "P3",
+    "title": "The final grid row leaves a large unexplained empty area.",
+    "observed": "Re-check pending: Thirteen distinct cards are shown as a four-column grid, with one card alone in the final row and a large blank cream area. The composition does not explain the relationship between unique cards and the 14-card total.",
+    "change": "Tighten the ending of the grid and make copy counts visually clear.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-028",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Starter decks are a long sideways shelf with little wayfinding.",
+    "observed": "Starter shelf now has faction chips and visible previous/next arrows.",
+    "change": "Add useful filtering or a more scannable collection layout and an explicit horizontal navigation cue.",
+    "evidence": [
+      "decksbottom-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-029",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Current deck slots show artwork and costs without card names.",
+    "observed": "Architect, Volt, Ram, Sentinel and Mechanarch names are visible in the selected slots.",
+    "change": "Make slot identity available visibly or through a safe inspection step before removal.",
+    "evidence": [
+      "workshop-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-030",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Card inspection and removal use inconsistent tap behavior.",
+    "observed": "Re-check pending: A library card face opens information, but tapping a current shared-card slot removes it. Crew slots also remove the crew and its associated personal cards. There is no local undo affordance for an accidental draft change.",
+    "change": "Separate inspect and remove actions clearly, and make accidental draft removal easy to undo.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-031",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "The small-phone workshop begins with almost no usable library area.",
+    "observed": "Re-check pending: At 320\u00d7568, the title, faction tabs, two-row crew area and deck strip fill the screen. The fixed Save footer intersects the beginning of the card strip; the crew/card library is entirely below the initial view.",
+    "change": "Compress or collapse the selected-deck summary and preserve a useful browsing viewport.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-032",
+    "section": "Deck collection and workshop",
+    "priority": "P3",
+    "title": "Selected-order numbers compete with deployment-cost gems.",
+    "observed": "Re-check pending: Selected crew in the library can show an additional yellow selection-order badge above the existing yellow deployment-cost gem. Numbers with different meanings use nearly the same treatment.",
+    "change": "Use a different symbol or shape for selection order, or remove numbering where selection highlighting is sufficient.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-033",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Disabled plus controls do not explain why a card cannot be added.",
+    "observed": "Re-check pending: In a full deck, several pale plus buttons remain visible in the library while the footer only says Ready. The interface does not state whether adding is blocked by total deck size, copy limit or another condition.",
+    "change": "Show the blocking reason at the relevant control or on attempted addition.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-034",
+    "section": "Deck collection and workshop",
+    "priority": "P2",
+    "title": "Personal-card details bury the effect beneath a long ownership explanation.",
+    "observed": "What it does precedes the short ownership explanation; the effect is visible in the initial sheet.",
+    "change": "Lead with the effect and costs; move repeated deck-management instructions into a concise secondary explanation.",
+    "evidence": [
+      "defsheet-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-035",
+    "section": "Deck collection and workshop",
+    "priority": "P3",
+    "title": "Card artwork changes its surrounding language across screens.",
+    "observed": "Re-check pending: The deck showcase uses dark night windows and ribbons; workshop cards use pale technical patterns; the in-match detail sheet uses a pale square illustration without the card frame. The same card feels like three different objects.",
+    "change": "Preserve a recognizable card identity while adapting its density to each use.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-036",
+    "section": "Factions and crew inspection",
+    "priority": "P2",
+    "title": "Closing a crew inspection loses the collection scroll position.",
+    "observed": "Re-check pending: I opened the last Rimebound crew after scrolling the faction collection to scrollTop=689. Closing inspection recreated the page at scrollTop=0, forcing the player to find that part of the roster again.",
+    "change": "Restore the scroll position and focus of the crew that opened the detail page.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-037",
+    "section": "Factions and crew inspection",
+    "priority": "P2",
+    "title": "The Factions roster does not provide equivalent general inspection.",
+    "observed": "Re-check pending: The introduction advertises 57 crew and 4 generals, but expanded panels contain only crew tiles. The large general portrait belongs to the faction accordion button and does not open that general\u2019s abilities/stats.",
+    "change": "Give each faction\u2019s general an explicit inspection entry alongside its crew.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-038",
+    "section": "Factions and crew inspection",
+    "priority": "P3",
+    "title": "Faction introductions are dense blocks before the roster.",
+    "observed": "How the Circuit works is folded above the roster.",
+    "change": "Lead with a short tactical summary and make detailed faction rules an optional expansion.",
+    "evidence": [
+      "factionopen-320x568.png"
+    ],
+    "kind": "Design judgement",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-039",
+    "section": "Factions and crew inspection",
+    "priority": "P2",
+    "title": "Crew showcase art consumes too much of the small-phone detail sheet.",
+    "observed": "Compact hero leaves ability content visible and the personal-card section starts in the first viewport.",
+    "change": "Reduce or collapse the hero as the player reads and preserve more vertical space for abilities and spells.",
+    "evidence": [
+      "crewpage-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-040",
+    "section": "Factions and crew inspection",
+    "priority": "P2",
+    "title": "The crew detail scroll area has weak continuation cues.",
+    "observed": "The card sheet supplies Scroll for more; crew content visibly continues beyond the bottom reading area.",
+    "change": "Make the inner scroll region evident and ensure content ends cleanly above the fixed footer.",
+    "evidence": [
+      "defsheet-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-041",
+    "section": "Factions and crew inspection",
+    "priority": "P2",
+    "title": "Related-unit names truncate and do not provide navigation.",
+    "observed": "Re-check pending: The About page shows \"Mechanar...\" in its small related-family strip. These portraits/names do not behave like the roster\u2019s inspectable unit tiles, so the truncated identity cannot be resolved there.",
+    "change": "Use readable related-unit labels and link them to the existing unit pages.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-042",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "The Keyword glossary opens a page titled How to play.",
+    "observed": "Visible heading is Keyword glossary.",
+    "change": "Give the glossary a clear title or make the relationship between the entry point and the help tab explicit.",
+    "evidence": [
+      "glossary-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-043",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "The glossary is a long unsearchable list.",
+    "observed": "Re-check pending: It starts Energy, Jab, Basic Move, Shield, Power, Mark and continues through dozens of terms. There is no search, alphabetic index or topic navigation.",
+    "change": "Provide a search/filter and a stable ordering or topic grouping.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-044",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "Help actions consume too much of the short-phone reading area.",
+    "observed": "Also links are compact, but at 320?568 they occupy two rows above the 48px Back to home action; Basics reading area remains roughly 240px high. Reduce footer wrapping on the shortest viewport.",
+    "change": "Reduce persistent secondary actions and keep the rule-reading viewport larger.",
+    "evidence": [
+      "rules-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed"
+  },
+  {
+    "id": "UI-045",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P3",
+    "title": "Rules teach the longer deployment route without introducing the tray.",
+    "observed": "Re-check pending: The deployment rule says to open Reserves and pay a cost, while the main match prominently presents glowing deployment cards that select a home hex. New players are not told how those two routes differ.",
+    "change": "Describe the primary deployment tray first and explain the Reserves list as the alternate route.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-046",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "The tutorial spotlight becomes ambiguous on a short phone.",
+    "observed": "Re-check pending: At 320\u00d7568 the minimum-sized spotlight around Zip covers several neighboring miniature hexes and units. The instruction says Tap Zip, but the artwork being identified is only a few pixels high.",
+    "change": "Provide a readable target presentation on short screens without covering unrelated units.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-047",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P3",
+    "title": "Tutorial exit is visually minor compared with other exit controls.",
+    "observed": "Re-check pending: The spotlight uses a small underlined Exit word while ordinary sheets use large brass close coins. In an unfamiliar guided flow, the escape route is much less prominent.",
+    "change": "Give the tutorial a clearly recognizable, consistently placed exit control.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-048",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "Practice puzzles do not clearly announce their change to Core Heist.",
+    "observed": "Intro explicitly explains Core Heist pickup, carry/pass and banking before puzzle selection.",
+    "change": "Label the puzzle set by objective and explain the switch before entering it.",
+    "evidence": [
+      "puzzles-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-049",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "Puzzle descriptions are unusually small and cramped.",
+    "observed": "Re-check pending: The explanatory sentences in puzzle rows are much smaller than the surrounding body copy and wrap into tightly packed lines at 320px. These are instructions the player needs to read before choosing a lesson.",
+    "change": "Increase instruction size and spacing, accepting a scrollable list when necessary.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-050",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P2",
+    "title": "Keyword matching explains an ordinary verb as a game action.",
+    "observed": "Re-check pending: In the pass-and-play handover, tapping Pass in \"Pass the device\" opens the core-handoff definition, including its energy and travel costs. PASS in the PASS & PLAY heading is also marked as a keyword.",
+    "change": "Exclude ordinary-language uses and non-rule labels from automatic keyword matching.",
+    "evidence": [],
+    "kind": "Observed UI/interaction issue",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-051",
+    "section": "Learning, explanations and tutorial",
+    "priority": "P3",
+    "title": "Some player-facing explanations use implementation-style language.",
+    "observed": "Re-check pending: The Circuit family explanation ends Pulse with \"No recursion\" and uses terms such as \"first positive primary hit\" without a plain-language summary at that point.",
+    "change": "Lead with the effect a player sees and retain exact timing terms as supporting detail.",
+    "evidence": [],
+    "kind": "Design judgement",
+    "status": "Unverified"
+  },
+  {
+    "id": "UI-085",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Password entry has no reveal control.",
+    "observed": "Show password is a named 64?44px button; activating it changes password type to text in sign-in and signup across the three tested viewports.",
+    "change": "Add an accessible show/hide-password control.",
+    "evidence": [
+      "signup-show-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-086",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Username validation is displayed away from the offending field.",
+    "observed": "Username error appears beneath Username; input exposes aria-invalid=true and aria-describedby=acct-user-err.",
+    "change": "Associate the message with Username and direct focus to the field needing correction.",
+    "evidence": [
+      "account-empty-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Fixed"
+  },
+  {
+    "id": "UI-087",
+    "section": "Account screens",
+    "priority": "P2",
+    "title": "Password-recovery limitations are hidden from the sign-in task.",
+    "observed": "Sign-in now states there is no reset yet, but guidance continues below the first 320?568 viewport; full signup recovery presentation remains unverified.",
+    "change": "Make the account limitation clear at signup and provide useful recovery guidance at sign-in.",
+    "evidence": [
+      "account-320x568.png"
+    ],
+    "kind": "Observed UI/interaction issue",
+    "status": "Partly fixed"
+  }
+]

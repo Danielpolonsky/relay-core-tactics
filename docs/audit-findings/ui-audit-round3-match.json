@@ -1,0 +1,2352 @@
+{
+  "inProgress": false,
+  "baseline": {
+    "branch": "storybook-v4",
+    "commit": "4466192",
+    "date": "2026-11-04",
+    "runtime": "dist/",
+    "url": "http://127.0.0.1:4179/",
+    "mainObserved": "49446140f4d1909b2cf1aa89b8015cadef135615",
+    "hashes": {
+      "dist/app.js": "ac032ac6878ec4393887f6face8a7523b6eeed05d090c67b966ce6a334ddad78",
+      "dist/storybook.css": "ffa5f24bb29e84ce0b2ff64f9c0eee9eb007875865fadd44b91d2cd621bfcc9e",
+      "dist/engine.js": "880d57bd436f86fed8cc21835011c5b49bfa23948a3d137be5584ba7a56044ce"
+    }
+  },
+  "counts": {
+    "statuses": {
+      "Fixed": 3,
+      "Partly": 5,
+      "Not fixed": 0
+    },
+    "newFindings": {
+      "P1": 0,
+      "P2": 3,
+      "P3": 1
+    }
+  },
+  "statuses": [
+    {
+      "id": "UI-052",
+      "priority": "P1",
+      "status": "Fixed",
+      "kind": "Observed-issue",
+      "observed": "51 Assault hexes and all five hand cards fit at both requested short portrait sizes. At 320×568, hex paths are 25.39×27.98 px, board bounds x60.45–259.93/y145.76–402.91, and hand y462–562 (100 px tall). At 360×640, hexes are 30.51×33.62 px and the complete hand remains visible. Enlarge is available. Accepted as usable with zoom under the owner’s explicit short-phone constraint; no 44 px requirement is imposed. Landscape sizing is separately M3-002.",
+      "suggested": "No further change required for the specified 320/360 portrait board-and-hand fit; retain zoom.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/match-320x568.png",
+        "screenshots/ui-audit-round3-match/match-320x568.json",
+        "screenshots/ui-audit-round3-match/match-360x640.png",
+        "screenshots/ui-audit-round3-match/zoom-320x568.png"
+      ]
+    },
+    {
+      "id": "UI-057",
+      "priority": "P2",
+      "status": "Partly",
+      "kind": "Observed-issue",
+      "observed": "Actually deployed Architect for the opening 2 energy, reaching 0 while retaining a five-card hand. Ordinary card selection says “Not enough energy. Tap Cycle to swap this card.” Cycle is visible and successfully replaces a card for 0 energy (cyclesUsed becomes 1). However, selecting Arc Network with Volt still in reserve instead says “Volt is in reserve. Ready to deploy · 2 energy. Open Reserves to deploy it.” It omits Cycle and directs an unaffordable deployment; Cycle remains visible and works.",
+      "suggested": "When a card is selected at zero energy and the free cycle is available, include the Cycle remedy even when the owner is in reserve.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/zerocard-320x568.png",
+        "screenshots/ui-audit-round3-match/zerocard-320x568.json",
+        "screenshots/ui-audit-round3-match/zero-reserve-360x640.png",
+        "screenshots/ui-audit-round3-match/zero-reserve-360x640.json"
+      ]
+    },
+    {
+      "id": "UI-064",
+      "priority": "P3",
+      "status": "Partly",
+      "kind": "Design-judgement",
+      "observed": "Compact boards now reduce the two dark tile-path outlines to 2 SVG px (verified computed styles); a noncompact 768 px board retains 3 SVG px. The extruded dark edge plus inner/outer rings still creates more repeated contrast than the small unit identities, particularly on the empty desktop board. Improvement is real, but the original contrast-hierarchy judgement is only partly resolved; this does not reject the approved storybook art direction.",
+      "suggested": "Within the approved style, reduce secondary resting-edge/inner-ring contrast and keep stronger contrast for units and legal-target highlights.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/match-320x568.png",
+        "screenshots/ui-audit-round3-match/match-1365x950.png",
+        "screenshots/ui-audit-round3-match/exercise-320x568.json",
+        "screenshots/ui-audit-round3-match/exercise-768x1024.json"
+      ]
+    },
+    {
+      "id": "UI-065",
+      "priority": "P2",
+      "status": "Partly",
+      "kind": "Observed-issue",
+      "observed": "Health/name scaling improves phone markers, but rendered SVG text at 320×568 is still approximately 6.52 px for names and 8.07 px for HP; at 360×640 it is about 6.53/8.09 px. Crowded fixture identities remain difficult to read without inspection/zoom. The tiny landscape default is tracked separately as M3-002.",
+      "suggested": "Keep essential identity/health larger on the fitted board, or expose a clear selected-unit identity/health summary without needing a precise miniature-art hold.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/frozen-320x568.png",
+        "screenshots/ui-audit-round3-match/frozen-320x568.json",
+        "screenshots/ui-audit-round3-match/statuses-360x640.png",
+        "screenshots/ui-audit-round3-match/match-360x640.json"
+      ]
+    },
+    {
+      "id": "UI-066",
+      "priority": "P2",
+      "status": "Partly",
+      "kind": "Observed-issue",
+      "observed": "All five cards fit, and holds open legible full details. On 320×568, card names are 6.5–7.5 CSS px (“Overcharge” 6.5 px); the 100 px hand makes the tiny effect chips and names hard to scan. 360 px names are about 8.1 px. Personal reserve “Deploy N energy” tags are accepted owner intent and are not reported as an issue.",
+      "suggested": "Improve the small-hand name/effect hierarchy or offer a readable focused-card peek while keeping the approved reserve tags and the full five-card hand.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/match-320x568.png",
+        "screenshots/ui-audit-round3-match/match-320x568.json",
+        "screenshots/ui-audit-round3-match/cardhold-320x568.png",
+        "screenshots/ui-audit-round3-match/match-360x640.png"
+      ]
+    },
+    {
+      "id": "UI-068",
+      "priority": "P2",
+      "status": "Partly",
+      "kind": "Observed-issue",
+      "observed": "The general-command cost now sits beside its label on phones. At 360, 390 and 430 px, Frozen Thaw, Cancel and War Protocol share a row. At 320×568, Thaw and Cancel are at y441 (38 px high), while War Protocol wraps to y490 (50 px high); the requested shared row is not achieved. Tablet/landscape horizontal overflow is separately M3-001.",
+      "suggested": "Budget the 320 px Frozen action row explicitly (shorter button content, tighter spacing or a compact general-command variant) while keeping the cost attached to the name.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/frozen-320x568.png",
+        "screenshots/ui-audit-round3-match/frozen-320x568.json",
+        "screenshots/ui-audit-round3-match/frozen-360x640.png",
+        "screenshots/ui-audit-round3-match/frozen-390x844.png"
+      ]
+    },
+    {
+      "id": "UI-071",
+      "priority": "P3",
+      "status": "Fixed",
+      "kind": "Design-judgement",
+      "observed": "Captured the opening ribbon for both Assault and Core Heist at all seven viewports, 350 ms after Battle. The core is clear: at 320×568 the ribbon ends at y204.55 while the Heist core begins at y258.22 (53.67 px gap); at 844×390 the ribbon ends at y166.3 and the core begins at y183.42 (17.12 px gap).",
+      "suggested": "No change required for central-objective occlusion.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/banner-320x568.png",
+        "screenshots/ui-audit-round3-match/heistbanner-320x568.png",
+        "screenshots/ui-audit-round3-match/heistbanner-320x568.json",
+        "screenshots/ui-audit-round3-match/heistbanner-844x390.png",
+        "screenshots/ui-audit-round3-match/heistbanner-844x390.json"
+      ]
+    },
+    {
+      "id": "UI-079",
+      "priority": "P3",
+      "status": "Fixed",
+      "kind": "Observed-issue",
+      "observed": "All four checked pause preferences display recognizable two-segment ticks. Checked-state computed background uses the SVG path M5 12.5l4.5 4.5L19 7, rather than a diagonal slash. Verified phone, tablet, landscape and desktop captures.",
+      "suggested": "No change required.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/checked-390x844.png",
+        "screenshots/ui-audit-round3-match/checked-320x568.png",
+        "screenshots/ui-audit-round3-match/checked-844x390.png",
+        "screenshots/ui-audit-round3-match/exercise-390x844.json"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "M3-001",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Narrow desktop command column clips Confirm, Jab and the general command",
+      "viewport": "768×1024 and 844×390; pending deployment and selected unit/card/Frozen commands",
+      "observed": "At 768×1024 the command panel ends at x752, while Confirm ends at x778.64: 26.64 px outside its visible panel (10.64 px beyond the viewport). Selected-unit Jab and War Protocol end at x770.83, 18.83 px past the panel. At 844×390 the panel ends at x834; Confirm ends at x868.64 (34.64 px past the panel and 24.64 past the viewport); Jab/general end at x860.83. The right end cap and parts of the caption/cost are visibly cut. The panel has horizontal overflow (scrollWidth 299/clientWidth 280 at 768; 291/264 at 844), so vertical scrolling does not solve the width budget. Commands can still execute from the visible portion.",
+      "suggested": "Constrain each row and its flex children to the command column’s inner width; allow labels to wrap and remove intrinsic minimum widths. Keep the full Confirm caption, cost and right edge inside the panel.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/confirm-768x1024.png",
+        "screenshots/ui-audit-round3-match/confirm-768x1024.json",
+        "screenshots/ui-audit-round3-match/confirm-844x390.png",
+        "screenshots/ui-audit-round3-match/confirm-844x390.json",
+        "screenshots/ui-audit-round3-match/fixture-orders-844x390.png",
+        "screenshots/ui-audit-round3-match/fixtureexercise-768x1024.json",
+        "screenshots/ui-audit-round3-match/fixtureexercise-844x390.json"
+      ]
+    },
+    {
+      "id": "M3-002",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Landscape fit makes the battlefield a miniature despite unused horizontal space",
+      "viewport": "844×390; opening Assault, Heist, unit selection and online matches",
+      "observed": "The normal Assault board occupies only x236.52–333.66/y125.5–250.72 (97.14×125.22 px), with 51 hex paths measuring 12.36×13.63 px. General name text renders at about 3.50 px and HP at 4.34 px. The deploy tray and hand remain large while most of the central board column is empty horizontally. Heist hexes are 15.4×16.97 px. Selected fixture hexes grow to 17.76×19.57 px but remain hard to target/read. The same layout occurs online. Enlarge is available, but the default tactical view is substantially less usable than the accepted 320 px portrait compromise.",
+      "suggested": "Give short landscape a dedicated space budget: reduce or collapse the deploy tray/hand when appropriate, or default to a readable pannable board with compact hand access. Use the available width instead of scaling the tall board to a small leftover-height slot.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/match-844x390.png",
+        "screenshots/ui-audit-round3-match/match-844x390.json",
+        "screenshots/ui-audit-round3-match/heist-844x390.png",
+        "screenshots/ui-audit-round3-match/unitsel-844x390.png",
+        "screenshots/ui-audit-round3-match/online-match-host-844x390.png",
+        "screenshots/ui-audit-round3-match/online-match-guest-844x390.png"
+      ]
+    },
+    {
+      "id": "M3-003",
+      "priority": "P3",
+      "kind": "Observed-issue",
+      "title": "Replay calls the first deployment a redeployment",
+      "viewport": "All seven viewports; replay after one first-time Architect deployment followed by a cycle",
+      "observed": "Started a fresh paid-deployment match, confirmed Architect’s first placement for 2 energy, and cycled one card. Replay toolbar sequence is Command 0 of 2 / Start of match, Command 1 of 2 / “Redeploy Architect · 2 energy”, Command 2 of 2 / Cycle a card. Stepping back repeats the incorrect redeployment caption. Navigation and board playback work. The original command was the first life/first placement, not a return after knockout. replayWhat delegates to describe, whose deployment wording reads the already-applied live unit deployments count.",
+      "suggested": "Describe the recorded deployment from its before-command state or recorded redeployment metadata, so first placement says Deploy and only a second-life return says Redeploy.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/exercise-320x568.json",
+        "screenshots/ui-audit-round3-match/exercise-360x640.json",
+        "screenshots/ui-audit-round3-match/exercise-768x1024.json",
+        "screenshots/ui-audit-round3-match/exercise-replay-first-320x568.png"
+      ]
+    },
+    {
+      "id": "M3-004",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Enlarged-board hint promises dragging, but mouse dragging does not pan",
+      "viewport": "320×568 and 844×390; enlarged board, mouse input",
+      "observed": "The hint says “Drag to look around the board. Tap × to fit it again.” A 100×100 px mouse drag leaves the board wrapper at scrollLeft=0/scrollTop=0 at both sizes. At 320 px the enlarged content is 390×582 inside a 320×568 wrapper; at 844 px it is 844×1157 inside 844×390. As a positive control, a wheel event immediately moves the same wrapper to (70,14) at 320 and (0,180) at 844. Offscreen content is scrollable, but the advertised mouse interaction does nothing. Source inspection confirms board pointer handlers suppress accidental clicks after dragging but do not adjust scroll offsets. Touch dragging was not certified by this mouse-input probe.",
+      "suggested": "Implement pointer dragging for mouse input, or give input-appropriate scrolling instructions alongside a working pan affordance. Preserve the fit button and avoid treating a pan as a board target tap.",
+      "evidence": [
+        "screenshots/ui-audit-round3-match/pan-before-320x568.png",
+        "screenshots/ui-audit-round3-match/pan-after-drag-320x568.png",
+        "screenshots/ui-audit-round3-match/pan-after-wheel-320x568.png",
+        "screenshots/ui-audit-round3-match/panprobe-320x568.json",
+        "screenshots/ui-audit-round3-match/pan-before-844x390.png",
+        "screenshots/ui-audit-round3-match/pan-after-drag-844x390.png",
+        "screenshots/ui-audit-round3-match/pan-after-wheel-844x390.png",
+        "screenshots/ui-audit-round3-match/panprobe-844x390.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "local": [
+      {
+        "file": "banner-1365x950.json",
+        "scenario": "banner",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "banner-320x568.json",
+        "scenario": "banner",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "banner-360x640.json",
+        "scenario": "banner",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "banner-390x844.json",
+        "scenario": "banner",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "banner-430x932.json",
+        "scenario": "banner",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "banner-768x1024.json",
+        "scenario": "banner",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "banner-844x390.json",
+        "scenario": "banner",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "building-1365x950.json",
+        "scenario": "building",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "building-320x568.json",
+        "scenario": "building",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "building-360x640.json",
+        "scenario": "building",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "building-390x844.json",
+        "scenario": "building",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "building-430x932.json",
+        "scenario": "building",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "building-768x1024.json",
+        "scenario": "building",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "building-844x390.json",
+        "scenario": "building",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "buildinginfo-1365x950.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "buildinginfo-320x568.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "buildinginfo-360x640.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "buildinginfo-390x844.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "buildinginfo-430x932.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "buildinginfo-768x1024.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "buildinginfo-844x390.json",
+        "scenario": "buildinginfo",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "cardhold-1365x950.json",
+        "scenario": "cardhold",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "cardhold-320x568.json",
+        "scenario": "cardhold",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "cardhold-360x640.json",
+        "scenario": "cardhold",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "cardhold-390x844.json",
+        "scenario": "cardhold",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "cardhold-430x932.json",
+        "scenario": "cardhold",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "cardhold-768x1024.json",
+        "scenario": "cardhold",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "cardhold-844x390.json",
+        "scenario": "cardhold",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "cardsel-1365x950.json",
+        "scenario": "cardsel",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "cardsel-320x568.json",
+        "scenario": "cardsel",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "cardsel-360x640.json",
+        "scenario": "cardsel",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "cardsel-390x844.json",
+        "scenario": "cardsel",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "cardsel-430x932.json",
+        "scenario": "cardsel",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "cardsel-768x1024.json",
+        "scenario": "cardsel",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "cardsel-844x390.json",
+        "scenario": "cardsel",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "checked-1365x950.json",
+        "scenario": "checked",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "checked-320x568.json",
+        "scenario": "checked",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "checked-360x640.json",
+        "scenario": "checked",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "checked-390x844.json",
+        "scenario": "checked",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "checked-430x932.json",
+        "scenario": "checked",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "checked-768x1024.json",
+        "scenario": "checked",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "checked-844x390.json",
+        "scenario": "checked",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "concede-1365x950.json",
+        "scenario": "concede",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "concede-320x568.json",
+        "scenario": "concede",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "concede-360x640.json",
+        "scenario": "concede",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "concede-390x844.json",
+        "scenario": "concede",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "concede-430x932.json",
+        "scenario": "concede",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "concede-768x1024.json",
+        "scenario": "concede",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "concede-844x390.json",
+        "scenario": "concede",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "confirm-1365x950.json",
+        "scenario": "confirm",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "confirm-320x568.json",
+        "scenario": "confirm",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "confirm-360x640.json",
+        "scenario": "confirm",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "confirm-390x844.json",
+        "scenario": "confirm",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "confirm-430x932.json",
+        "scenario": "confirm",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "confirm-768x1024.json",
+        "scenario": "confirm",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "confirm-844x390.json",
+        "scenario": "confirm",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "deploy-1365x950.json",
+        "scenario": "deploy",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "deploy-320x568.json",
+        "scenario": "deploy",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "deploy-360x640.json",
+        "scenario": "deploy",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "deploy-390x844.json",
+        "scenario": "deploy",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "deploy-430x932.json",
+        "scenario": "deploy",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "deploy-768x1024.json",
+        "scenario": "deploy",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "deploy-844x390.json",
+        "scenario": "deploy",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "exercise-1365x950.json",
+        "scenario": "exercise",
+        "viewport": [
+          1365,
+          950
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-320x568.json",
+        "scenario": "exercise",
+        "viewport": [
+          320,
+          568
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-360x640.json",
+        "scenario": "exercise",
+        "viewport": [
+          360,
+          640
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-390x844.json",
+        "scenario": "exercise",
+        "viewport": [
+          390,
+          844
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-430x932.json",
+        "scenario": "exercise",
+        "viewport": [
+          430,
+          932
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-768x1024.json",
+        "scenario": "exercise",
+        "viewport": [
+          768,
+          1024
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "exercise-844x390.json",
+        "scenario": "exercise",
+        "viewport": [
+          844,
+          390
+        ],
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "fixtureexercise-1365x950.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "fixtureexercise-320x568.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "fixtureexercise-360x640.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "fixtureexercise-390x844.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "fixtureexercise-430x932.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "fixtureexercise-768x1024.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "fixtureexercise-844x390.json",
+        "scenario": "fixtureexercise",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "frozen-1365x950.json",
+        "scenario": "frozen",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "frozen-320x568.json",
+        "scenario": "frozen",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "frozen-360x640.json",
+        "scenario": "frozen",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "frozen-390x844.json",
+        "scenario": "frozen",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "frozen-430x932.json",
+        "scenario": "frozen",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "frozen-768x1024.json",
+        "scenario": "frozen",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "frozen-844x390.json",
+        "scenario": "frozen",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "handover-1365x950.json",
+        "scenario": "handover",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "handover-320x568.json",
+        "scenario": "handover",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "handover-360x640.json",
+        "scenario": "handover",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "handover-390x844.json",
+        "scenario": "handover",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "handover-430x932.json",
+        "scenario": "handover",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "handover-768x1024.json",
+        "scenario": "handover",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "handover-844x390.json",
+        "scenario": "handover",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "heist-1365x950.json",
+        "scenario": "heist",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "heist-320x568.json",
+        "scenario": "heist",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "heist-360x640.json",
+        "scenario": "heist",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "heist-390x844.json",
+        "scenario": "heist",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "heist-430x932.json",
+        "scenario": "heist",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "heist-768x1024.json",
+        "scenario": "heist",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "heist-844x390.json",
+        "scenario": "heist",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "heistbanner-1365x950.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "heistbanner-320x568.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "heistbanner-360x640.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "heistbanner-390x844.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "heistbanner-430x932.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "heistbanner-768x1024.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "heistbanner-844x390.json",
+        "scenario": "heistbanner",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "match-1365x950.json",
+        "scenario": "match",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "match-320x568.json",
+        "scenario": "match",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "match-360x640.json",
+        "scenario": "match",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "match-390x844.json",
+        "scenario": "match",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "match-430x932.json",
+        "scenario": "match",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "match-768x1024.json",
+        "scenario": "match",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "match-844x390.json",
+        "scenario": "match",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "panprobe-320x568.json",
+        "scenario": "panprobe",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "panprobe-844x390.json",
+        "scenario": "panprobe",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "pause-1365x950.json",
+        "scenario": "pause",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "pause-320x568.json",
+        "scenario": "pause",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "pause-360x640.json",
+        "scenario": "pause",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "pause-390x844.json",
+        "scenario": "pause",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "pause-430x932.json",
+        "scenario": "pause",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "pause-768x1024.json",
+        "scenario": "pause",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "pause-844x390.json",
+        "scenario": "pause",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "replay-1365x950.json",
+        "scenario": "replay",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "replay-320x568.json",
+        "scenario": "replay",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "replay-360x640.json",
+        "scenario": "replay",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "replay-390x844.json",
+        "scenario": "replay",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "replay-430x932.json",
+        "scenario": "replay",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "replay-768x1024.json",
+        "scenario": "replay",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "replay-844x390.json",
+        "scenario": "replay",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "reservepick-1365x950.json",
+        "scenario": "reservepick",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "reservepick-320x568.json",
+        "scenario": "reservepick",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "reservepick-360x640.json",
+        "scenario": "reservepick",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "reservepick-390x844.json",
+        "scenario": "reservepick",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "reservepick-430x932.json",
+        "scenario": "reservepick",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "reservepick-768x1024.json",
+        "scenario": "reservepick",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "reservepick-844x390.json",
+        "scenario": "reservepick",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "reserves2-1365x950.json",
+        "scenario": "reserves2",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "reserves2-320x568.json",
+        "scenario": "reserves2",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "reserves2-360x640.json",
+        "scenario": "reserves2",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "reserves2-390x844.json",
+        "scenario": "reserves2",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "reserves2-430x932.json",
+        "scenario": "reserves2",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "reserves2-768x1024.json",
+        "scenario": "reserves2",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "reserves2-844x390.json",
+        "scenario": "reserves2",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "result-1365x950.json",
+        "scenario": "result",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "result-320x568.json",
+        "scenario": "result",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "result-360x640.json",
+        "scenario": "result",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "result-390x844.json",
+        "scenario": "result",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "result-430x932.json",
+        "scenario": "result",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "result-768x1024.json",
+        "scenario": "result",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "result-844x390.json",
+        "scenario": "result",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "statuses-1365x950.json",
+        "scenario": "statuses",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "statuses-320x568.json",
+        "scenario": "statuses",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "statuses-360x640.json",
+        "scenario": "statuses",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "statuses-390x844.json",
+        "scenario": "statuses",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "statuses-430x932.json",
+        "scenario": "statuses",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "statuses-768x1024.json",
+        "scenario": "statuses",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "statuses-844x390.json",
+        "scenario": "statuses",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "thaw-1365x950.json",
+        "scenario": "thaw",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "thaw-320x568.json",
+        "scenario": "thaw",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "thaw-360x640.json",
+        "scenario": "thaw",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "thaw-390x844.json",
+        "scenario": "thaw",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "thaw-430x932.json",
+        "scenario": "thaw",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "thaw-768x1024.json",
+        "scenario": "thaw",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "thaw-844x390.json",
+        "scenario": "thaw",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "unitsel-1365x950.json",
+        "scenario": "unitsel",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "unitsel-320x568.json",
+        "scenario": "unitsel",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "unitsel-360x640.json",
+        "scenario": "unitsel",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "unitsel-390x844.json",
+        "scenario": "unitsel",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "unitsel-430x932.json",
+        "scenario": "unitsel",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "unitsel-768x1024.json",
+        "scenario": "unitsel",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "unitsel-844x390.json",
+        "scenario": "unitsel",
+        "viewport": [
+          844,
+          390
+        ]
+      },
+      {
+        "file": "zerocard-1365x950.json",
+        "scenario": "zerocard",
+        "viewport": [
+          1365,
+          950
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-320x568.json",
+        "scenario": "zerocard",
+        "viewport": [
+          320,
+          568
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-360x640.json",
+        "scenario": "zerocard",
+        "viewport": [
+          360,
+          640
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-390x844.json",
+        "scenario": "zerocard",
+        "viewport": [
+          390,
+          844
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-430x932.json",
+        "scenario": "zerocard",
+        "viewport": [
+          430,
+          932
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-768x1024.json",
+        "scenario": "zerocard",
+        "viewport": [
+          768,
+          1024
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zerocard-844x390.json",
+        "scenario": "zerocard",
+        "viewport": [
+          844,
+          390
+        ],
+        "steps": [
+          {},
+          {}
+        ]
+      },
+      {
+        "file": "zoom-1365x950.json",
+        "scenario": "zoom",
+        "viewport": [
+          1365,
+          950
+        ]
+      },
+      {
+        "file": "zoom-320x568.json",
+        "scenario": "zoom",
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "file": "zoom-360x640.json",
+        "scenario": "zoom",
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "file": "zoom-390x844.json",
+        "scenario": "zoom",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "file": "zoom-430x932.json",
+        "scenario": "zoom",
+        "viewport": [
+          430,
+          932
+        ]
+      },
+      {
+        "file": "zoom-768x1024.json",
+        "scenario": "zoom",
+        "viewport": [
+          768,
+          1024
+        ]
+      },
+      {
+        "file": "zoom-844x390.json",
+        "scenario": "zoom",
+        "viewport": [
+          844,
+          390
+        ]
+      }
+    ],
+    "online": [
+      {
+        "file": "online-run-1365x950.json",
+        "steps": [
+          {
+            "key": "online-intro-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-join-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-start-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-1365x950",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-0-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-1365x950",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-1-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-offline-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-restored-1365x950",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-1365x950",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-320x568.json",
+        "steps": [
+          {
+            "key": "online-intro-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-join-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-start-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-320x568",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-0-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-320x568",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-1-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-offline-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-restored-320x568",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-320x568",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-360x640.json",
+        "steps": [
+          {
+            "key": "online-intro-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-join-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-start-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-360x640",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-0-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-360x640",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-1-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-offline-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-restored-360x640",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-360x640",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-390x844.json",
+        "steps": [
+          {
+            "key": "online-intro-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-join-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-start-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-390x844",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-0-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-390x844",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-1-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-offline-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-restored-390x844",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-390x844",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-430x932.json",
+        "steps": [
+          {
+            "key": "online-intro-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-join-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-start-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-430x932",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-0-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-430x932",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-1-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-offline-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-restored-430x932",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-430x932",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-768x1024.json",
+        "steps": [
+          {
+            "key": "online-intro-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-join-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-start-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-768x1024",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-0-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-768x1024",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-1-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-offline-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-restored-768x1024",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-768x1024",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "online-run-844x390.json",
+        "steps": [
+          {
+            "key": "online-intro-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-lobby-bottom-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-join-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-start-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-match-guest-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-hold-0-844x390",
+            "ok": true,
+            "waiting": true
+          },
+          {
+            "key": "online-pause-0-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-hold-1-844x390",
+            "ok": true,
+            "waiting": false
+          },
+          {
+            "key": "online-pause-1-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-offline-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-host-during-offline-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-restored-844x390",
+            "ok": true
+          },
+          {
+            "key": "online-reload-reconnect-844x390",
+            "ok": true
+          }
+        ]
+      }
+    ]
+  }
+}
