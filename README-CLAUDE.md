@@ -1,5 +1,11 @@
 # RELAY — Complete handoff for Claude
 
+## November 3 - Version 4 follow-up: theatre home, one-page home, deck showcase
+
+- **Home art.** `yardScene()` is now a puppet theatre: wooden proscenium, red velvet drapes and valance, a painted night backdrop (moon, hanging stars, hedges with faction eyes), planked stage with footlights, and the hex stump pedestal where the deck's general and crew stand.
+- **One page.** The "Lead four crew and a general…" intro paragraph is removed from the Battle tab, so the whole home fits above the navigation at 320×568 with no scrolling. The keyword test now checks home keywords in the Factions tab.
+- **Decks tab.** `homeViews.decks` opens with `.sb-deckshow`: deck name plank, edit coin (`data-sb-edit`, opens the workshop), mode switch, the crew and general lineup with deploy-cost gems, then all of the deck's cards as framed tiles **four per row** (`.sb-card-grid`, faction frame, night art window, cost gem, owner coin on signature cards, ribbon name, chips, copy count). Your decks and starters follow as sideways wooden shelves; `#new-deck` and the deck-card test hooks are unchanged.
+
 ## November 3 - Version 4: Storybook backyard art direction (this folder)
 
 The owner chose the "painted backyard" storybook direction (mockups in `docs/design-directions/home-storybook.html` and `storybook-screens.html`) and asked for it across the whole game as a fourth version. This folder is production `e37bdd2` plus a presentation layer; engine, content, saves, accounts, rooms, tutorial, keywords, hold inspection and arena hooks are unchanged.

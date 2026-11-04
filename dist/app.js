@@ -492,10 +492,19 @@ const homeViews={
    <div class="sb-modes" role="radiogroup" aria-label="Game mode"><button class="sb-medal-btn" role="radio" data-objective="assault" aria-checked="${A}" aria-label="General Assault: defeat the rival general">${SB.medal('assault','Assault')}</button><button class="sb-medal-btn" role="radio" data-objective="heist" aria-checked="${!A}" aria-label="Core Heist: bank two cores">${SB.medal('heist','Heist')}</button></div></div>
   ${arenaRow()}
   <div class="home-tiles sb-coasters friend-enabled"><button id="play-friend" class="home-tile" aria-label="Play with a friend">${SB.coaster('friend','Friend')}</button><button id="learn-tutorial" class="home-tile" aria-label="Learn to play">${SB.coaster('learn','Learn')}</button><button id="quick-play" class="home-tile" aria-label="Custom match">${SB.coaster('custom','Custom')}</button><button id="customize" class="home-tile" aria-label="Build a deck">${SB.coaster('deck','Deck')}</button></div>
-  ${installHint()}</div><p class="intro sb-intro">Lead ${A?'four crew and a general':'three crew'}. Each turn, move, Jab and play cards to ${A?'defeat the rival general':'bank two cores'}.</p>`;},
- decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=setupObjective==='assault'?C.assaultPresets:C.presets;
-  return `<div class="home-head"><h2 data-user-text>Your decks</h2>${modeSwitch()}</div>
-  <p class="home-note">Tap a deck to use it in Battle. Every deck: ${size} crew from one faction · exactly 14 cards.</p>
+  ${installHint()}</div>`;},
+ decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=setupObjective==='assault'?C.assaultPresets:C.presets,fid=E.factionOf(act),f=faction(fid),A=setupObjective==='assault',g=C.generals.find(x=>x.faction===fid),own=savedDecks.some(d=>d.id===act.id);
+  const counts=new Map();for(const id of [...E.personalCards(act),...act.commonCards])counts.set(id,(counts.get(id)||0)+1);const total=[...counts.values()].reduce((a,b)=>a+b,0);
+  const tile=([id,n])=>{const d=CA[id];if(!d)return '';const fac=factionOfDef(d)||'neutral',sig=d.kind==='signature';return `<div class="sb-dcard ${fac}" role="img" aria-label="${esc(d.name)}, ${d.energy} energy${n>1?', '+n+' copies':''}. ${esc(summary(d))}"><span class="sb-dc-art">${cardArt(d,'S',58)}</span><span class="sb-dc-cost">${d.energy}</span>${sig?`<span class="sb-dc-owner">${robot(d.actor,'S',22)}</span>`:''}<span class="sb-dc-name">${esc(d.name)}</span><span class="sb-dc-chips">${chipHTML(cardChips(d))}</span>${n>1?`<i class="sb-dc-copies">×${n}</i>`:''}</div>`;};
+  const unit=(id,gen)=>`<span class="sb-lu ${gen?'gen':''}">${robot(id,'S',gen?84:62)}${gen?'':`<i>${CH[id].deploymentCost}</i>`}</span>`;
+  return `<section class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
+   <div class="sb-deck-sign"><span class="sb-deck-crest" aria-hidden="true">${inkIcon(factionIcon(fid),24)}</span><h2 data-user-text>${esc(shortDeckName(act))}</h2><button class="sb-deck-edit" data-sb-edit="${esc(act.id)}" aria-label="${own?'Edit':'Copy and edit'} ${esc(act.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M9 3H15V18H9Z" fill="#f2b25c" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 18H15L12 23Z" fill="#f3d9ab" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 3Q9 0 12 0Q15 0 15 3Z" fill="#e0533c" stroke="#1e1620" stroke-width="2"/></g></svg></button></div>
+   ${modeSwitch()}
+   <div class="sb-lineup" aria-hidden="true">${act.characters.slice(0,Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}${A&&g?unit(g.id,true):''}${act.characters.slice(Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}</div>
+   <div class="sb-cards-head"><span class="sb-cards-label">${f.name} cards</span><span class="sb-cards-count">${total} / 14</span></div>
+   <div class="sb-card-grid">${[...counts].map(tile).join('')}</div>
+  </section>
+  <h3 class="home-sub" data-user-text>Your decks</h3>
   <div class="deck-list">${mine.map(d=>deckCard(d,act,true)).join('')}<button class="deck-card new-deck" id="new-deck"><span class="plus">+</span><b>New deck</b><small>Pick ${size} crew, then fill to 14 cards</small></button></div>
   ${account.signedIn?'':`<button class="sync-nudge" id="nudge-signin">${inkIcon('ready',18)}<span>Sign in to keep your decks on every device</span></button>`}
   <h3 class="home-sub" data-user-text>Starter decks</h3><div class="deck-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)).map(d=>deckCard(d,act,false)).join('')}</div>`;},
@@ -545,6 +554,7 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
   $$('[data-edit-deck]').forEach(el=>el.onclick=()=>{returnHome=true;builderFrom='home';crewBuilder(structuredClone(find(el.dataset.editDeck)));});
   $$('[data-copy-deck]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.copyDeck);returnHome=true;builderFrom='home';crewBuilder({...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   $$('[data-delete-deck]').forEach(el=>el.onclick=()=>{deleteArmed=el.dataset.deleteDeck;welcome('decks');});$$('[data-cancel-delete]').forEach(el=>el.onclick=()=>{deleteArmed=null;welcome('decks');});$$('[data-confirm-delete]').forEach(el=>el.onclick=()=>{const id=el.dataset.confirmDelete,d=find(id);deleteArmed=null;savedDecks=savedDecks.filter(v=>v.id!==id);if(custom?.id===id)custom=null;storeDecks();toast((d?.name||'Deck')+' deleted.');welcome('decks');});
+  $$('[data-sb-edit]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.sbEdit);if(!d)return;returnHome=true;builderFrom='home';crewBuilder(savedDecks.some(v=>v.id===d.id)?structuredClone(d):{...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   $('#new-deck').onclick=()=>{returnHome=true;builderFrom='home';const f=faction(E.factionOf(activeDeck()));crewBuilder({id:null,name:f.name+' deck',faction:f.id,characters:[],commonCards:[]});};
   if($('#nudge-signin'))$('#nudge-signin').onclick=()=>welcome('account');
  }

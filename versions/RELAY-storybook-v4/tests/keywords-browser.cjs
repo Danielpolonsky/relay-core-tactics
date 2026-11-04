@@ -9,9 +9,11 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   async function tap(locator){if(width<=700)await locator.tap();else await locator.click();}
   async function boldKeywords(selector){const styles=await page.locator(selector).evaluateAll(words=>words.map(word=>{const s=getComputedStyle(word);return {text:word.textContent,weight:Number(s.fontWeight),border:s.borderBottomWidth,decoration:s.textDecorationLine};}));assert.ok(styles.length,'Keyword styling is exercised');for(const style of styles){assert.ok(style.weight>=600,'Keywords stay bold: '+style.text);assert.equal(style.border,'0px','Keywords have no dotted border: '+style.text);assert.equal(style.decoration,'none','Keywords have no underline: '+style.text);}}
   async function pop(title){await page.locator('#kw-pop:not([hidden])').waitFor();assert.equal(await page.locator('#kw-pop').getAttribute('role'),'dialog');const box=await page.locator('#kw-pop').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,'Explanation fits the viewport');if(title)assert.match(await page.locator('#kw-title').innerText(),title);}
-  await tap(page.locator('.welcome .intro [data-kw="move"]'));await pop(/Move/);await tap(page.locator('#kw-pop [data-kw="energy"]').first());await pop(/Energy/);
+  // The home Battle tab has no rules paragraph; the Factions tab's faction text carries the home keywords.
+  await page.locator('[data-home-tab="factions"]').click();await page.locator('[data-open-faction="squirrels"]').click();
+  await tap(page.locator('.welcome .faction-body [data-kw]').first());await pop();
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('.welcome').isVisible(),true);
-  await boldKeywords('.welcome .intro [data-kw]');
+  await boldKeywords('.welcome .faction-body [data-kw]');await page.locator('[data-home-tab="battle"]').click();
   await page.locator('#learn-tutorial').click();const progress=await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2'));
   await tap(page.locator('#spotlight-prompt [data-kw="general"]').first());await pop(/General/);await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#kw-pop')));
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('#tutorial-guide').isVisible(),true);assert.equal(await page.locator('#exit-tutorial').count(),0,'Escape closes the explanation, not the lesson');

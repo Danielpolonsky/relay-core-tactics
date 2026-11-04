@@ -30,30 +30,41 @@ export function logoSign(){
  <g class="sb-t" font-size="48" stroke-width="7" text-anchor="middle"><g fill="${INK}" transform="translate(0 4)">${txt()}</g><g fill="#f7e8c8">${txt()}</g></g>${gem(101,28)+gem(115,28)+gem(101,43)+gem(115,43)}</svg>`;
 }
 
-// ---- the night yard behind the home crew (faction eyes peek from the hedges)
+// ---- the home stage: a wooden puppet theatre with a painted night-garden backdrop
 export function yardScene(){
- seed=11;let stars='';for(let i=0;i<30;i++)stars+=`<circle cx="${(rnd()*390).toFixed(1)}" cy="${(rnd()*250).toFixed(1)}" r="${(.6+rnd()*.9).toFixed(2)}" fill="#e9e2cc" opacity="${(.4+rnd()*.5).toFixed(2)}"/>`;
- [[30,110],[200,160],[120,80],[372,110]].forEach(([x,y])=>stars+=`<path fill="#f7e8c8" d="M${x} ${y-5}L${x+1.2} ${y-1.2}L${x+5} ${y}L${x+1.2} ${y+1.2}L${x} ${y+5}L${x-1.2} ${y+1.2}L${x-5} ${y}L${x-1.2} ${y-1.2}Z"/>`);
- let fence='';for(let x=-8;x<394;x+=24){const t=260+rnd()*4;fence+=`<path ${k(2.2)} fill="#2c3f60" d="M${x} 312V${t+8}L${x+10.5} ${t}L${x+21} ${t+8}V312Z"/><rect x="${x+3}" y="${t+10}" width="3.5" height="38" fill="#3b527a"/>`;}
- const grass=[[96,402],[118,400],[260,402],[300,400],[20,402],[360,402],[180,404]].map(([x,y])=>`<path ${k(1.6)} fill="#2f5a4c" d="M${x} ${y}L${x+3} ${y-11}L${x+5} ${y-3}L${x+8} ${y-14}L${x+10} ${y-2}L${x+13} ${y-9}L${x+15} ${y}Z"/>`).join('');
- const fly=(x,y,d,r=7)=>`<g class="sb-fly" style="--d:${d}s"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#sb-glow)"/><circle cx="${x}" cy="${y}" r="${r/4}" fill="#fff6c8"/></g>`;
- return `<svg class="sb-yard" viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="-400" width="390" height="720" fill="url(#sb-sky)"/>${stars}${W(`
- <circle ${k()} cx="334" cy="172" r="28" fill="#f4e6c0"/><path fill="#dcc994" d="M356 156A26 26 0 0 1 330 198A30 30 0 0 0 356 156Z"/><circle ${k(2.2)} cx="326" cy="164" r="4.5" fill="#e6d4a4"/><circle ${k(2.2)} cx="340" cy="182" r="3" fill="#e6d4a4"/>
- <path ${k(2.2)} fill="#2d4470" d="M276 192C278 184 290 182 296 188C302 180 316 182 318 192C328 192 332 200 326 204H280C272 204 270 196 276 192Z"/>
- <path ${k()} fill="#1a2a47" d="M-4 266Q60 228 130 248Q200 216 270 242Q330 222 394 236V280H-4Z"/>${fence}
- <rect ${k(2.2)} x="-4" y="276" width="398" height="5" fill="#24354f"/><rect ${k(2.2)} x="-4" y="296" width="398" height="5" fill="#24354f"/>
- <rect ${k(2.2)} x="-4" y="310" width="398" height="140" fill="#24453a"/><ellipse cx="195" cy="356" rx="150" ry="22" fill="#2b5245"/>
- <path ${k()} fill="#1f3b34" d="M-14 356C-14 324 4 306 24 312C32 296 56 296 64 312C76 312 82 324 78 338C80 348 74 356 68 356Z"/>
- <path d="M2 320C8 314 18 314 22 320M38 306C44 302 52 302 56 308" stroke="#2f5a4c" stroke-width="3" fill="none" stroke-linecap="round"/>
- <g class="sb-eyes" style="--d:.3s" fill="#6FF0D8"><rect x="8" y="330" width="8" height="3" rx="1.4"/><rect x="20" y="330" width="8" height="3" rx="1.4"/></g>
- <ellipse cx="114" cy="316" rx="22" ry="10" fill="url(#sb-vglow)"/><rect ${k(2.2)} x="106" y="308" width="5" height="10" fill="#e9dcc0"/><path ${k(2.2)} fill="#7a4c9a" d="M98 310Q108 294 120 310Z"/><rect ${k(2.2)} x="122" y="312" width="4" height="7" fill="#e9dcc0"/><path ${k(2.2)} fill="#9a62bd" d="M116 314Q124 303 132 314Z"/>
- <g class="sb-eyes" style="--d:1.6s" fill="#d6a8ff"><circle cx="102" cy="322" r="1.6"/><circle cx="107" cy="320" r="1.4"/><circle cx="111" cy="323" r="1.7"/></g>
- <path ${k()} fill="#1f3b34" d="M306 358C300 334 316 314 338 318C348 302 376 304 384 320C398 322 402 342 396 358Z"/><path d="M330 326C336 320 346 320 350 326" stroke="#2f5a4c" stroke-width="3" fill="none" stroke-linecap="round"/>
- <g class="sb-eyes" style="--d:2.4s" fill="#BFEFFF"><ellipse cx="358" cy="336" rx="2.6" ry="2.2"/><ellipse cx="368" cy="336" rx="2.6" ry="2.2"/></g>
+ seed=11;let stars='';for(let i=0;i<16;i++)stars+=`<circle cx="${(60+rnd()*270).toFixed(1)}" cy="${(92+rnd()*120).toFixed(1)}" r="${(.7+rnd()*.9).toFixed(2)}" fill="#e9e2cc" opacity="${(.5+rnd()*.4).toFixed(2)}"/>`;
+ const star=(x,y,len)=>`<path d="M${x} 78V${y-6}" stroke="#c9b48a" stroke-width="1.4"/><path ${k(2)} fill="#f6d27a" d="M${x} ${y-6}L${x+1.8} ${y-1.8}L${x+6} ${y-1.2}L${x+2.8} ${y+1.8}L${x+3.8} ${y+6}L${x} ${y+3.6}L${x-3.8} ${y+6}L${x-2.8} ${y+1.8}L${x-6} ${y-1.2}L${x-1.8} ${y-1.8}Z"/>`;
+ let planks='';for(let i=0;i<9;i++){const xt=60+i*33.75,xb=-40+i*58.75;planks+=`<path d="M${xt} 336L${xb} 420" stroke="#5a3820" stroke-width="2"/>`;}
+ const bulbs=[40,100,160,230,290,350].map(x=>`<circle cx="${x}" cy="410" r="11" fill="url(#sb-glow)"/><path ${k(2)} fill="#fff1c4" d="M${x-5} 412Q${x-5} 403 ${x} 403Q${x+5} 403 ${x+5} 412Z"/>`).join('');
+ const drape=(m)=>`<g transform="${m}"><path ${k()} fill="#c8432f" d="M22 60Q60 64 92 70Q86 150 62 214Q58 230 64 246Q88 300 82 352L22 352Z"/>
+  <path fill="#e0634a" d="M30 68Q52 70 66 72Q62 150 44 214Q40 230 46 248Q62 296 58 348L44 348Q48 298 34 252Q28 232 32 214Q48 150 50 70Z"/>
+  <path d="M38 80Q36 150 28 210M74 80Q70 160 52 222M50 262Q62 300 60 348M70 262Q80 300 74 348" stroke="#97301f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path ${k(2.4)} fill="#dca546" d="M26 226Q48 232 70 226L72 238Q48 246 24 238Z"/><circle ${k(2.2)} cx="72" cy="232" r="6" fill="#f2b25c"/><path ${k(2)} fill="#f2b25c" d="M68 237L64 256L72 252L76 258L78 238Z"/></g>`;
+ return `<svg class="sb-yard" viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <rect x="-400" y="-400" width="1190" height="820" fill="#3f2715"/>
+ <path d="M-400-400H790V420" fill="none"/>${W(`
+ <rect ${k()} x="20" y="40" width="350" height="300" fill="url(#sb-sky)"/>`)}
+ ${stars}${W(`
+ <circle ${k()} cx="296" cy="122" r="24" fill="#f4e6c0"/><path fill="#dcc994" d="M315 108A22 22 0 0 1 293 144A26 26 0 0 0 315 108Z"/><circle ${k(2)} cx="289" cy="115" r="4" fill="#e6d4a4"/>
+ ${star(108,112)}${star(158,96)}${star(236,104)}
+ <path ${k(2.4)} fill="#2f5a4c" d="M20 262Q80 214 150 240Q214 206 282 236Q330 220 370 232V340H20Z"/>
+ <path ${k(2.4)} fill="#24453a" d="M20 300Q96 270 196 290Q290 268 370 286V340H20Z"/>
+ <path ${k()} fill="#1f3b34" d="M24 336C22 312 36 298 54 304C62 290 84 290 92 304C104 304 110 316 106 336Z"/>
+ <g class="sb-eyes" style="--d:.3s" fill="#6FF0D8"><rect x="44" y="316" width="8" height="3" rx="1.4"/><rect x="56" y="316" width="8" height="3" rx="1.4"/></g>
+ <path ${k()} fill="#1f3b34" d="M284 336C280 314 294 298 314 302C324 290 346 292 352 306C364 308 368 322 366 336Z"/>
+ <g class="sb-eyes" style="--d:2.4s" fill="#BFEFFF"><ellipse cx="322" cy="318" rx="2.6" ry="2.2"/><ellipse cx="332" cy="318" rx="2.6" ry="2.2"/></g>
+ <rect ${k(2.2)} x="158" y="300" width="5" height="10" fill="#e9dcc0"/><path ${k(2.2)} fill="#9a62bd" d="M150 302Q160 288 172 302Z"/><g class="sb-eyes" style="--d:1.6s" fill="#d6a8ff"><circle cx="154" cy="312" r="1.5"/><circle cx="159" cy="314" r="1.5"/></g>
+ <path ${k()} fill="#9c6a3e" d="M-10 336H400L430 420H-40Z"/><path fill="#b9824f" d="M-10 336H400L404 346H-14Z"/>${planks}
+ <path ${k()} fill="#dca546" d="M-40 402H430V420H-40Z"/><path fill="#f6d27a" d="M-40 404H430V408H-40Z"/>${bulbs}
+ ${drape('')}${drape('translate(390 0) scale(-1 1)')}
+ <path ${k()} fill="#c8432f" d="M20 40H370V64Q352 82 334 64Q316 82 298 64Q280 82 262 64Q244 82 226 64Q208 82 190 64Q172 82 154 64Q136 82 118 64Q100 82 82 64Q64 82 46 64Q32 80 20 66Z"/>
+ <path fill="#e0634a" d="M24 44H366V50H24Z"/><path ${k(2.2)} fill="#dca546" d="M20 54H370V60H20Z"/>
+ <path ${k()} fill="#9c6a3e" d="M0 22H390V40H0Z"/><path fill="#b9824f" d="M2 25H388V30H2Z"/><path ${k()} fill="#9c6a3e" d="M0 22H20V420H0ZM370 22H390V420H370Z"/><path fill="#b9824f" d="M3 26H9V400H3ZM373 26H379V400H373Z"/>
+ <g fill="#dca546" stroke="${INK}" stroke-width="1.6"><circle cx="10" cy="31" r="3"/><circle cx="380" cy="31" r="3"/><circle cx="10" cy="200" r="3"/><circle cx="380" cy="200" r="3"/></g>
  <path ${k()} fill="#6e4628" d="M117 360L145 376H245L273 360V394L245 410H145L117 394Z"/><path fill="#8a5a33" d="M118.5 362L145 377.5V408.5L118.5 393Z"/><path fill="#5a3820" d="M271.5 362L245 377.5V408.5L271.5 393Z"/>
- <path ${k(2.2)} fill="none" d="M145 376V410M245 376V410M128 372l2 14M262 372l-2 16"/>
- <path ${k()} fill="#e0b37a" d="M117 360L145 344H245L273 360L245 376H145Z"/><path fill="none" stroke="#b07d47" stroke-width="1.6" d="M142 360L156 352H234L248 360L234 368H156ZM164 360L172 356H218L226 360L218 364H172Z"/>${grass}`)}
- ${fly(66,240,0)+fly(250,290,-1.4)+fly(296,236,-2.6,6)+fly(40,196,-.8,6)}</svg>`;
+ <path ${k(2.2)} fill="none" d="M145 376V410M245 376V410"/>
+ <path ${k()} fill="#e0b37a" d="M117 360L145 344H245L273 360L245 376H145Z"/><path fill="none" stroke="#b07d47" stroke-width="1.6" d="M142 360L156 352H234L248 360L234 368H156ZM164 360L172 356H218L226 360L218 364H172Z"/>`)}
+ <g class="sb-fly" style="--d:0s"><circle cx="120" cy="250" r="7" fill="url(#sb-glow)"/><circle cx="120" cy="250" r="1.8" fill="#fff6c8"/></g><g class="sb-fly" style="--d:-1.6s"><circle cx="262" cy="270" r="6" fill="url(#sb-glow)"/><circle cx="262" cy="270" r="1.5" fill="#fff6c8"/></g></svg>`;
 }
 
 // ---- controls

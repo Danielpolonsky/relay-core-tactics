@@ -1,5 +1,10 @@
 # Testing
 
+## Version 4 follow-up: theatre home and deck showcase (November 3, 2026)
+
+- `npm test`: 265 pass. Hosted-static and offline: `keywords-browser`, `ui-layout-browser` (includes the 320×568 check that the whole home fits above navigation), `spotlight-browser`. Hosted: `hold-inspect`, `rimebound`, `cards-crosses`, `crew-info`; `home-browser` against a real server.
+- Pre-existing failures are unchanged (see the Version 4 entry below).
+
 ## Version 4: Storybook backyard (November 3, 2026)
 
 - Built on production `e37bdd2`; presentation only. `npm test`: 265 pass.
