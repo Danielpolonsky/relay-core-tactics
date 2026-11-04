@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELAY home: painted backyard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1620;--paper:#f7e8c8;--lamp:#f2b25c;--brass:#dca546;--brass-hi:#f6d27a;--brass-lo:#9e6f28;
+  --wood:#9c6a3e;--wood-hi:#b9824f;--wood-lo:#7a4f2c;--red:#c8432f;--teal:#2e8f86}
+*{box-sizing:border-box;margin:0}
+.wrap{display:flex;justify-content:center;padding:10px 0}
+.phone{width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;background:#1a2a47;font-family:'Grandstander',system-ui,sans-serif;
+  box-shadow:0 0 0 8px #07080c,0 24px 50px rgba(0,0,0,.45)}
+.layer{position:absolute;left:0;display:block}
+button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit}
+button svg{display:block;width:100%;height:100%;overflow:visible}
+button:focus-visible{outline:3px solid #ffe2a6;outline-offset:2px;border-radius:14px}
+.press{transition:transform .08s}
+.press:active{transform:translateY(3px)}
+svg .k{stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+svg .k2{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+svg .t{font-family:'Grandstander',system-ui,sans-serif;font-weight:900;paint-order:stroke fill;stroke:var(--ink);stroke-linejoin:round}
+.f{fill:var(--f)} .fs{fill:var(--fs)} .fl{fill:var(--fl)} .b{fill:var(--b)}
+.leaf{display:var(--leaf,none)} .scarf{display:var(--scarf,none)}
+.c-hazel{--f:#b48555;--fs:#94693f;--fl:#cc9e6d;--b:#f2ddbc;--leaf:inline}
+.c-bramble{--f:#8a5432;--fs:#6e4126;--fl:#a36a45;--b:#e2bd8e}
+.c-pip{--f:#d07a38;--fs:#ad5f27;--fl:#e59a5a;--b:#f6dcb0;--scarf:inline}
+.medal[aria-checked=false] svg{filter:saturate(.3) brightness(.7)}
+.medal[aria-checked=true] svg{transform:translateY(-3px)}
+.medal[aria-checked=false] .ring{display:none}
+.navi{opacity:.72}
+.navi[aria-current]{opacity:1}
+.navi:not([aria-current]) .plate{display:none}
+.eyes{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  .eyes{animation:blink 6.5s ease-in-out infinite;animation-delay:var(--d,0s)}
+  .fly{animation:drift 4s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+  .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  @keyframes drift{to{transform:translate(7px,-9px);opacity:.4}}
+  @keyframes breathe{50%{transform:scaleY(1.018)}}
+}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="vglow"><stop offset="0" stop-color="#c38cff" stop-opacity=".55"/><stop offset="1" stop-color="#c38cff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1a31"/><stop offset=".7" stop-color="#1f3356"/><stop offset="1" stop-color="#2a4168"/></linearGradient>
+
+  <!-- King Briar, general of the Bramblefolk -->
+  <symbol id="king" viewBox="0 0 200 240" overflow="visible">
+   <path class="k" fill="#a8582e" d="M128 206C160 206 186 186 188 154C190 126 170 110 172 86C174 64 194 54 190 32C186 12 160 4 143 14C126 24 128 46 141 56C152 64 152 80 142 92C130 106 114 124 114 154Z"/>
+   <path fill="#86431f" d="M128 206C160 206 186 186 188 154C176 176 156 190 132 192C124 196 122 202 128 206Z"/>
+   <path fill="#c97a45" d="M150 20C164 14 180 20 182 32C172 26 160 26 152 32C146 36 144 44 148 50C138 44 140 26 150 20Z"/>
+   <path class="k2" fill="none" d="M171 100l8-4M174 130h9M168 160l8 4M150 42l-6 6"/>
+   <path class="k" fill="#c8432f" d="M66 142C50 170 46 200 50 224H156C158 198 154 168 140 142C122 154 86 154 66 142Z"/>
+   <path fill="#97301f" d="M140 142C154 168 158 198 156 224H134C138 196 136 168 128 150Z"/>
+   <path class="k2" fill="#e9b63f" d="M50 214H156V224H50Z"/>
+   <ellipse class="k" fill="#a8582e" cx="84" cy="218" rx="17" ry="9"/><ellipse class="k" fill="#a8582e" cx="124" cy="218" rx="17" ry="9"/>
+   <path class="k" fill="#b8663a" d="M72 214C64 176 70 142 102 134C132 128 146 154 144 186C143 202 137 212 131 216Z"/>
+   <path fill="#934e29" d="M140 160C146 180 144 204 131 216L126 214C134 198 136 178 132 160Z"/>
+   <path class="k2" fill="#f3d9ab" d="M88 210C84 184 90 160 105 156C120 154 128 172 126 194C125 204 122 210 118 212Z"/>
+   <path class="k" fill="#7a4a26" d="M54 196L46 118L54 117L62 195Z"/>
+   <path class="k" fill="#d08a3c" d="M40 116C40 100 62 100 62 116C62 126 54 132 51 132C48 132 40 126 40 116Z"/>
+   <path fill="#e8a65a" d="M44 112C45 106 50 104 54 105C49 107 47 110 47 115Z"/>
+   <path class="k" fill="#7a4a26" d="M37 110C40 97 62 97 65 110Z"/><path class="k2" fill="none" d="M51 98l2-7"/>
+   <path class="k" fill="#b8663a" d="M74 152C60 160 56 176 62 184C70 180 80 168 84 158Z"/>
+   <path class="k" fill="#b8663a" d="M136 152C152 158 154 172 146 182C140 174 134 166 130 160Z"/>
+   <circle class="k2" fill="#e9b63f" cx="104" cy="139" r="5.5"/>
+   <path class="k" fill="#b8663a" d="M70 72C62 54 64 40 70 30C80 42 88 54 88 66Z"/>
+   <path fill="#e8917f" d="M73 64C70 54 70 46 73 40C78 48 82 56 82 62Z"/>
+   <path class="k" fill="#b8663a" d="M124 64C126 50 134 38 144 32C148 46 146 58 140 70Z"/>
+   <path fill="#e8917f" d="M129 62C131 52 136 45 141 41C142 50 140 58 137 64Z"/>
+   <path class="k" fill="#b8663a" d="M64 100L50 106L62 110L53 119L69 118Z"/><path class="k" fill="#b8663a" d="M144 100L158 106L146 110L155 119L139 118Z"/>
+   <ellipse class="k" fill="#b8663a" cx="104" cy="98" rx="44" ry="40"/>
+   <path fill="#934e29" d="M141 82C152 106 140 132 108 137C128 127 140 108 141 82Z"/>
+   <path fill="#d07f4b" d="M70 88C72 71 86 61 102 59C88 67 80 77 78 90Z"/>
+   <ellipse class="k2" fill="#f3d9ab" cx="106" cy="113" rx="23" ry="16"/>
+   <ellipse fill="#1e1620" cx="88" cy="96" rx="6.5" ry="8.5"/><ellipse fill="#1e1620" cx="122" cy="96" rx="6.5" ry="8.5"/>
+   <circle fill="#fff" cx="90.5" cy="92.5" r="2.6"/><circle fill="#fff" cx="124.5" cy="92.5" r="2.6"/>
+   <path class="k" fill="none" stroke-width="3.6" d="M78 83L95 86M114 86L131 82"/>
+   <path fill="#1e1620" d="M100 105Q106 101 112 105Q109 111 106 111Q103 111 100 105Z"/>
+   <path class="k2" fill="none" d="M95 116Q106 125 117 116"/>
+   <path class="k2" fill="#fff" d="M102 119h8v6h-8z"/><path class="k2" d="M106 119v6"/>
+   <ellipse fill="#e8917f" opacity=".6" cx="79" cy="113" rx="6" ry="3.5"/><ellipse fill="#e8917f" opacity=".6" cx="133" cy="113" rx="6" ry="3.5"/>
+   <g transform="rotate(-8 104 52)">
+    <path class="k" fill="#e9b63f" d="M80 66L76 40L91 52L104 32L117 52L132 42L128 66Z"/>
+    <path fill="#f6d27a" d="M83 61L80 46L89 54Z"/>
+    <path class="k2" fill="#d39a33" d="M80 59H128V66H80Z"/>
+    <circle class="k2" fill="#c8432f" cx="104" cy="52" r="4"/>
+    <circle class="k2" fill="#f6d27a" cx="104" cy="32" r="3"/><circle class="k2" fill="#f6d27a" cx="76" cy="40" r="2.5"/><circle class="k2" fill="#f6d27a" cx="132" cy="42" r="2.5"/>
+   </g>
+  </symbol>
+
+  <!-- crew squirrel, sitting -->
+  <symbol id="crew" viewBox="0 0 100 110" overflow="visible">
+   <path class="k f" d="M62 104C80 104 96 92 96 72C96 56 84 48 86 34C88 22 98 16 94 6C90-2 74-2 68 6C62 14 66 26 72 32C78 38 76 50 70 58C62 68 56 80 58 96Z"/>
+   <path class="fl" d="M76 4C84 0 92 4 92 10C86 7 80 8 76 12C72 16 72 22 76 26C68 22 68 8 76 4Z"/>
+   <path class="fs" d="M62 104C80 104 96 92 96 72C90 86 78 94 64 96Z"/>
+   <path class="k f" d="M30 104C24 82 30 64 48 60C66 56 76 72 74 90C73 98 70 104 66 106Z"/>
+   <path class="k2 b" d="M38 102C36 86 40 74 50 72C60 72 64 82 62 96C62 100 60 103 57 104Z"/>
+   <path class="k2 scarf" fill="#4b7a32" d="M30 64Q48 72 66 64L67 71Q48 80 29 71Z"/>
+   <ellipse class="k f" cx="38" cy="104" rx="10" ry="5"/><ellipse class="k f" cx="62" cy="104" rx="10" ry="5"/>
+   <path class="k f" d="M28 36C24 26 25 18 29 12C35 20 40 28 40 34Z"/><path class="k f" d="M58 32C60 24 64 18 70 15C72 23 70 31 66 37Z"/>
+   <ellipse class="k f" cx="47" cy="48" rx="25" ry="22"/>
+   <path class="fs" d="M69 40C75 54 66 68 50 70C62 64 68 54 69 40Z"/>
+   <ellipse class="k2 b" cx="48" cy="56" rx="13" ry="9"/>
+   <ellipse fill="#1e1620" cx="38" cy="46" rx="4" ry="5.2"/><ellipse fill="#1e1620" cx="57" cy="46" rx="4" ry="5.2"/>
+   <circle fill="#fff" cx="39.6" cy="44" r="1.6"/><circle fill="#fff" cx="58.6" cy="44" r="1.6"/>
+   <path fill="#1e1620" d="M45 52Q48 50 51 52Q50 55 48 55Q46 55 45 52Z"/>
+   <path class="k2" fill="none" d="M43 58Q48 62 53 58"/>
+   <ellipse fill="#e8917f" opacity=".55" cx="31" cy="56" rx="4" ry="2.4"/><ellipse fill="#e8917f" opacity=".55" cx="65" cy="56" rx="4" ry="2.4"/>
+   <path class="k2 leaf" fill="#6fa14a" d="M24 31C32 14 60 11 71 24C57 22 40 26 24 31Z"/>
+  </symbol>
+
+  <symbol id="slot" viewBox="0 0 20 22"><path class="k2" fill="#6e4628" d="M3 9Q3 18 10 21Q17 18 17 9Z"/><path class="k2" fill="#5a3820" d="M1.5 9.5Q10-1 18.5 9.5Z"/></symbol>
+  <symbol id="ribbon" viewBox="0 0 82 18" overflow="visible"><path class="k2" fill="#f7e8c8" d="M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z"/><path fill="#e3cba0" d="M13 11H69V14H13Z"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap">
+<main class="phone" aria-label="RELAY home">
+
+ <!-- the backyard at night -->
+ <svg class="layer" style="top:0" width="390" height="460" viewBox="0 0 390 460" aria-hidden="true">
+  <rect width="390" height="360" fill="url(#sky)"/>
+  <g id="stars"></g>
+  <g filter="url(#wob)">
+   <circle class="k" cx="334" cy="212" r="28" fill="#f4e6c0"/>
+   <path fill="#dcc994" d="M356 196A26 26 0 0 1 330 238A30 30 0 0 0 356 196Z"/>
+   <circle class="k2" cx="326" cy="204" r="4.5" fill="#e6d4a4"/><circle class="k2" cx="340" cy="222" r="3" fill="#e6d4a4"/>
+   <path class="k2" fill="#2d4470" d="M286 232C288 224 300 222 306 228C312 220 326 222 328 232C338 232 342 240 336 244H290C282 244 280 236 286 232Z"/>
+   <path fill="#3d5a8c" d="M292 232C296 228 302 228 305 232"/>
+   <path class="k" fill="#1a2a47" d="M-4 306Q60 268 130 288Q200 256 270 282Q330 262 394 276V320H-4Z"/>
+   <g id="fence"></g>
+   <rect class="k2" x="-4" y="350" width="398" height="110" fill="#24453a"/>
+   <ellipse cx="190" cy="396" rx="150" ry="22" fill="#2b5245"/>
+   <!-- the Circuit's eyes in the left hedge -->
+   <path class="k" fill="#1f3b34" d="M-14 396C-14 364 4 346 24 352C32 336 56 336 64 352C76 352 82 364 78 378C80 388 74 396 68 396Z"/>
+   <path d="M2 360C8 354 18 354 22 360M38 346C44 342 52 342 56 348" stroke="#2f5a4c" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g class="eyes" style="--d:.3s" fill="#6FF0D8"><rect x="8" y="370" width="8" height="3" rx="1.4"/><rect x="20" y="370" width="8" height="3" rx="1.4"/></g>
+   <!-- the Bloom's mushrooms -->
+   <ellipse cx="114" cy="356" rx="22" ry="10" fill="url(#vglow)"/>
+   <rect class="k2" x="106" y="348" width="5" height="10" fill="#e9dcc0"/><path class="k2" fill="#7a4c9a" d="M98 350Q108 334 120 350Z"/>
+   <rect class="k2" x="122" y="352" width="4" height="7" fill="#e9dcc0"/><path class="k2" fill="#9a62bd" d="M116 354Q124 343 132 354Z"/>
+   <g class="eyes" style="--d:1.6s" fill="#d6a8ff"><circle cx="102" cy="362" r="1.6"/><circle cx="107" cy="360" r="1.4"/><circle cx="111" cy="363" r="1.7"/></g>
+   <!-- a Rimebound peeks from the right hedge -->
+   <path class="k" fill="#1f3b34" d="M306 398C300 374 316 354 338 358C348 342 376 344 384 360C398 362 402 382 396 398Z"/>
+   <path d="M330 366C336 360 346 360 350 366" stroke="#2f5a4c" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g class="eyes" style="--d:2.4s" fill="#BFEFFF"><ellipse cx="358" cy="376" rx="2.6" ry="2.2"/><ellipse cx="368" cy="376" rx="2.6" ry="2.2"/></g>
+   <!-- the hex stump -->
+   <path class="k" fill="#6e4628" d="M127 400L152 414H222L247 400V432L222 446H152L127 432Z"/>
+   <path fill="#8a5a33" d="M128.5 402L152 415.5V444.5L128.5 431Z"/>
+   <path fill="#5a3820" d="M245.5 402L222 415.5V444.5L245.5 431Z"/>
+   <path class="k2" fill="none" d="M152 414V446M222 414V446M138 412l2 14M236 412l-2 16"/>
+   <path class="k" fill="#e0b37a" d="M127 400L152 386H222L247 400L222 414H152Z"/>
+   <path fill="none" stroke="#b07d47" stroke-width="1.6" d="M150 400L162 393H212L224 400L212 407H162ZM168 400L174 397H200L206 400L200 403H174Z"/>
+   <g id="grass"></g>
+  </g>
+  <g class="fly" style="--d:0s"><circle cx="66" cy="300" r="7" fill="url(#glow)"/><circle cx="66" cy="300" r="1.8" fill="#fff6c8"/></g>
+  <g class="fly" style="--d:-1.4s"><circle cx="250" cy="330" r="7" fill="url(#glow)"/><circle cx="250" cy="330" r="1.8" fill="#fff6c8"/></g>
+  <g class="fly" style="--d:-2.6s"><circle cx="290" cy="280" r="6" fill="url(#glow)"/><circle cx="290" cy="280" r="1.6" fill="#fff6c8"/></g>
+  <g class="fly" style="--d:-.8s"><circle cx="40" cy="236" r="6" fill="url(#glow)"/><circle cx="40" cy="236" r="1.6" fill="#fff6c8"/></g>
+  <!-- the crew -->
+  <g filter="url(#wob)">
+   <use href="#crew" class="c-bramble" x="34" y="346" width="70" height="78"/>
+   <use href="#crew" class="c-hazel" x="282" y="354" width="62" height="70" transform="translate(626 0) scale(-1 1)"/>
+   <g class="breathe"><use href="#king" x="112" y="226" width="150" height="180"/></g>
+  </g>
+ </svg>
+
+ <!-- the porch -->
+ <svg class="layer" id="porch" style="top:446px" width="390" height="398" viewBox="0 0 390 398" aria-hidden="true"></svg>
+
+ <!-- top: player tag and brass buttons -->
+ <button class="press" style="left:8px;top:8px;width:128px;height:52px" aria-label="Guest. Sign in to save decks online">
+  <svg viewBox="0 0 128 52"><g filter="url(#wob)">
+   <path d="M12 0L21 26" stroke="#c9b48a" stroke-width="2.2"/>
+   <path class="k" fill="#c48a55" d="M22 12H116Q122 12 122 18V42Q122 48 116 48H22L10 30Z"/>
+   <path fill="#d9a46b" d="M24 15H118V21H24Z"/><path fill="#a87244" d="M24 41H119V45H24Z"/>
+   <circle cx="21" cy="30" r="3" fill="#1e1620"/>
+   <circle class="k2" cx="41" cy="30" r="12" fill="#2a4168"/>
+   <use href="#crew" class="c-pip" x="31" y="19" width="20" height="22"/>
+  </g><text class="t" x="58" y="36" font-size="16" fill="#f7e8c8" stroke-width="4">Guest</text></svg>
+ </button>
+ <button class="press" style="left:290px;top:12px;width:46px;height:46px" aria-label="Sound is off">
+  <svg viewBox="0 0 46 46"><g filter="url(#wob)"><circle class="k" cx="23" cy="23" r="20" fill="#dca546"/><path fill="#f6d27a" d="M8 19A16 16 0 0 1 21 7L22 12A11 11 0 0 0 13 20Z"/><path fill="#9e6f28" d="M38 27A16 16 0 0 1 25 39L24 34A11 11 0 0 0 33 26Z"/>
+   <path class="k" stroke-width="5" fill="none" d="M28 19L34 27M34 19L28 27"/><path class="k2" fill="#f7e8c8" d="M12 19H17L23 14V32L17 27H12Z"/><path d="M28 19L34 27M34 19L28 27" stroke="#f7e8c8" stroke-width="2.4" stroke-linecap="round"/></g></svg>
+ </button>
+ <button class="press" style="left:338px;top:12px;width:46px;height:46px" aria-label="How to play">
+  <svg viewBox="0 0 46 46"><g filter="url(#wob)"><circle class="k" cx="23" cy="23" r="20" fill="#dca546"/><path fill="#f6d27a" d="M8 19A16 16 0 0 1 21 7L22 12A11 11 0 0 0 13 20Z"/><path fill="#9e6f28" d="M38 27A16 16 0 0 1 25 39L24 34A11 11 0 0 0 33 26Z"/></g>
+   <text class="t" x="23" y="31" text-anchor="middle" font-size="23" fill="#f7e8c8" stroke-width="4.5">?</text></svg>
+ </button>
+
+ <!-- painted sign: R∷LAY -->
+ <div class="layer" role="heading" aria-level="1" aria-label="RELAY" style="top:50px;left:55px;width:280px;height:100px">
+  <svg viewBox="0 0 280 100" width="280" height="100" style="overflow:visible" aria-hidden="true">
+   <g filter="url(#wob)">
+    <path d="M92 15L92-60M188 15L188-60" stroke="#c9b48a" stroke-width="2.4"/>
+    <path class="k" stroke-width="3.4" fill="#9c6a3e" d="M12 36Q140 4 268 36L264 84Q140 56 16 84Z"/>
+    <path fill="#b9824f" d="M19 40Q140 10 261 40L261 48Q140 20 19 48Z"/>
+    <path fill="#7a4f2c" d="M16 76Q140 49 264 76L264 84Q140 56 16 84Z"/>
+    <path d="M40 64Q90 50 128 52M160 52Q210 54 244 64" stroke="#6e4628" stroke-width="1.5" fill="none"/>
+    <circle class="k2" cx="30" cy="54" r="3.6" fill="#dca546"/><circle class="k2" cx="250" cy="54" r="3.6" fill="#dca546"/>
+   </g>
+   <g class="t" font-size="48" stroke-width="7" text-anchor="middle">
+    <g fill="#1e1620" transform="translate(0 4)">
+     <text x="67" y="62" transform="rotate(-10 67 62)">R</text><text x="141" y="57" transform="rotate(-2 141 57)">L</text><text x="177" y="58" transform="rotate(4 177 58)">A</text><text x="213" y="62" transform="rotate(10 213 62)">Y</text>
+    </g>
+    <g fill="#f7e8c8">
+     <text x="67" y="62" transform="rotate(-10 67 62)">R</text><text x="141" y="57" transform="rotate(-2 141 57)">L</text><text x="177" y="58" transform="rotate(4 177 58)">A</text><text x="213" y="62" transform="rotate(10 213 62)">Y</text>
+    </g>
+   </g>
+   <g>
+    <path class="k2" fill="#f2b25c" d="M101 28l6 3.5v7l-6 3.5-6-3.5v-7z"/><path class="k2" fill="#f2b25c" d="M115 28l6 3.5v7l-6 3.5-6-3.5v-7z"/>
+    <path class="k2" fill="#f2b25c" d="M101 43l6 3.5v7l-6 3.5-6-3.5v-7z"/><path class="k2" fill="#f2b25c" d="M115 43l6 3.5v7l-6 3.5-6-3.5v-7z"/>
+    <path fill="#fff1c4" d="M98 32l3-1.6 3 1.6-3 1.6zM112 32l3-1.6 3 1.6-3 1.6zM98 47l3-1.6 3 1.6-3 1.6zM112 47l3-1.6 3 1.6-3 1.6z"/>
+   </g>
+  </svg>
+ </div>
+
+ <!-- King Briar speaks -->
+ <div class="layer" style="top:166px;left:20px;width:176px;height:88px" aria-live="polite">
+  <svg viewBox="0 0 176 88" width="176" height="88" aria-hidden="true" style="overflow:visible">
+   <g filter="url(#wob)"><path class="k" fill="#f7e8c8" d="M14 8Q88 0 162 8Q174 10 172 24L170 50Q168 62 156 62L120 64L128 84L100 64Q50 66 16 62Q4 60 4 48L4 20Q4 10 14 8Z"/>
+   <path fill="#e3cba0" d="M8 52Q50 58 100 57L116 57Q150 56 166 50L165 54Q160 61 150 61Q90 64 16 61Q8 59 8 52Z"/></g>
+   <g font-family="Grandstander" font-weight="800" font-size="16" fill="#1e1620" text-anchor="middle"><text id="say1" x="88" y="30">Their general’s</text><text id="say2" x="88" y="50">by the fence!</text></g>
+  </svg>
+  <span id="say" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">King Briar: Their general’s by the fence!</span>
+ </div>
+
+ <!-- deck plate on the stump, and the swap coin -->
+ <button class="press" style="left:146px;top:418px;width:82px;height:24px" aria-label="Change deck. Current deck: Pack Feast, Bramblefolk">
+  <svg viewBox="0 0 82 24"><g filter="url(#wob)"><path class="k2" fill="#dca546" d="M4 3H78Q81 3 81 6V18Q81 21 78 21H4Q1 21 1 18V6Q1 3 4 3Z"/><path fill="#f6d27a" d="M4 5H78V8H4Z"/><circle cx="6" cy="12" r="1.5" fill="#9e6f28"/>
+   <path d="M67 10.5A5 5 0 0 1 76 10M76 14A5 5 0 0 1 67 14.5" stroke="#1e1620" stroke-width="1.9" fill="none" stroke-linecap="round"/><path fill="#1e1620" d="M77 7.5L77.4 11.6L73.6 10.6ZM66 17L65.6 12.9L69.4 13.9Z"/></g>
+   <text x="35" y="16.5" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11.5" fill="#1e1620">Pack Feast</text></svg>
+ </button>
+
+
+ <!-- mode medallions and the Battle board -->
+ <div role="radiogroup" aria-label="Game mode">
+  <button class="medal press" role="radio" aria-checked="true" data-mode="assault" style="left:12px;top:474px;width:66px;height:84px" aria-label="General Assault: defeat the rival general">
+   <svg viewBox="0 0 66 84"><g filter="url(#wob)">
+    <circle class="ring" cx="33" cy="33" r="32" fill="none" stroke="#ffe2a6" stroke-width="3" opacity=".8"/>
+    <circle class="k" cx="33" cy="33" r="29" fill="#dca546"/>
+    <path fill="#f6d27a" d="M8 26A26 26 0 0 1 30 6L31 11A21 21 0 0 0 13 27Z"/><path fill="#9e6f28" d="M58 40A26 26 0 0 1 36 60L35 55A21 21 0 0 0 53 39Z"/>
+    <circle class="k2" cx="33" cy="33" r="21" fill="#c8432f"/><path d="M17 28A17 17 0 0 1 29 16" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="k2" fill="#f2b25c" d="M21 40L19 24L27 31L33 20L39 31L47 24L45 40Z"/><path class="k2" fill="#dca546" d="M21 38H45V43H21Z"/><circle class="k2" cx="33" cy="20" r="2.2" fill="#f6d27a"/>
+    <g fill="#9e6f28"><circle cx="33" cy="7.5" r="1.8"/><circle cx="58.5" cy="33" r="1.8"/><circle cx="33" cy="58.5" r="1.8"/><circle cx="7.5" cy="33" r="1.8"/></g>
+    <use href="#ribbon" x="-8" y="64" width="82" height="18"/></g>
+    <text x="33" y="75" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11" fill="#1e1620">Assault</text></svg>
+  </button>
+  <button class="medal press" role="radio" aria-checked="false" data-mode="heist" style="left:312px;top:474px;width:66px;height:84px" aria-label="Core Heist: bank two cores">
+   <svg viewBox="0 0 66 84"><g filter="url(#wob)">
+    <circle class="ring" cx="33" cy="33" r="32" fill="none" stroke="#ffe2a6" stroke-width="3" opacity=".8"/>
+    <circle class="k" cx="33" cy="33" r="29" fill="#dca546"/>
+    <path fill="#f6d27a" d="M8 26A26 26 0 0 1 30 6L31 11A21 21 0 0 0 13 27Z"/><path fill="#9e6f28" d="M58 40A26 26 0 0 1 36 60L35 55A21 21 0 0 0 53 39Z"/>
+    <circle class="k2" cx="33" cy="33" r="21" fill="#2e8f86"/><path d="M17 28A17 17 0 0 1 29 16" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="k2" fill="#f2b25c" d="M33 19L45 26V40L33 47L21 40V26Z"/><path fill="#fff1c4" d="M33 19L45 26L33 33L21 26Z"/><path fill="#d48f3c" d="M33 33L45 40L33 47Z"/>
+    <g fill="#9e6f28"><circle cx="33" cy="7.5" r="1.8"/><circle cx="58.5" cy="33" r="1.8"/><circle cx="33" cy="58.5" r="1.8"/><circle cx="7.5" cy="33" r="1.8"/></g>
+    <use href="#ribbon" x="-8" y="64" width="82" height="18"/></g>
+    <text x="33" y="75" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11" fill="#1e1620">Heist</text></svg>
+  </button>
+ </div>
+ <button class="press" id="battle" style="left:87px;top:474px;width:216px;height:100px" aria-label="Battle: General Assault against a Normal bot">
+  <svg viewBox="0 0 216 100"><g filter="url(#wob)">
+   <path class="k" fill="#a8702e" d="M10 14Q108 8 206 14Q214 15 214 24L212 66Q211 74 202 74Q108 78 16 74Q8 73 7 64L6 24Q6 15 10 14Z"/>
+   <path class="k" fill="#f2b25c" d="M10 8Q108 2 206 8Q214 9 214 18L212 58Q211 66 202 66Q108 70 16 66Q8 65 7 56L6 18Q6 9 10 8Z"/>
+   <path fill="#fad690" d="M24 13Q108 7 192 13L191 22Q108 17 25 23Z"/>
+   <path fill="#d9913e" d="M8 50Q108 56 212 50L212 58Q211 66 202 66Q108 70 16 66Q8 65 7 56Z"/>
+   <path class="k2" fill="#dca546" d="M4 13L23 11L24 63L5 65Q2 40 4 13Z"/><path class="k2" fill="#dca546" d="M193 11L212 13Q214 40 211 65L192 63Z"/>
+   <path fill="#f6d27a" d="M7 16L21 15V22L7 23Z"/><path fill="#f6d27a" d="M195 15L209 16V23L195 22Z"/>
+   <g fill="#9e6f28"><circle cx="14" cy="26" r="2.4"/><circle cx="14" cy="52" r="2.4"/><circle cx="202" cy="26" r="2.4"/><circle cx="202" cy="52" r="2.4"/></g>
+   <path d="M150 70L160 81" stroke="#c9b48a" stroke-width="2"/>
+   <path class="k2" fill="#f7e8c8" d="M146 80H194Q198 80 198 84V94Q198 98 194 98H146Q142 98 142 94V84Q142 80 146 80Z"/>
+   <rect class="k2" x="147" y="83" width="12" height="11" rx="2" fill="#2e8f86"/><rect x="149.5" y="87" width="3" height="1.8" fill="#6FF0D8"/><rect x="153.5" y="87" width="3" height="1.8" fill="#6FF0D8"/>
+  </g>
+   <g class="t" font-size="35" stroke-width="7" text-anchor="middle" letter-spacing="1.5"><text x="109" y="52" fill="#1e1620">BATTLE</text><text x="108" y="48" fill="#fff6e0">BATTLE</text></g>
+   <text x="178" y="93" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="10.5" fill="#1e1620">Normal</text>
+  </svg>
+ </button>
+ <!-- Pip keeps the Battle board warm -->
+ <svg class="layer c-pip" style="top:428px;left:236px;pointer-events:none" width="50" height="56" viewBox="0 0 100 110" aria-hidden="true"><g filter="url(#wob)"><use href="#crew" width="100" height="110"/></g></svg>
+
+ <!-- arena signpost -->
+ <button class="press" data-open-arena style="left:20px;top:584px;width:350px;height:64px" aria-label="Arena 1, Moonlit Garden. No challengers beaten yet">
+  <svg viewBox="0 0 350 64"><g filter="url(#wob)">
+   <path class="k" fill="#9c6a3e" d="M8 10Q150 4 300 7L340 32L300 57Q150 60 8 54Q2 53 3 47L4 17Q4 10 8 10Z"/>
+   <path fill="#b9824f" d="M10 14Q150 8 298 11L305 16Q150 14 10 20Z"/>
+   <path fill="#7a4f2c" d="M8 48Q150 54 304 52L300 57Q150 60 8 54Z"/>
+   <path d="M64 46Q120 42 170 46M196 22Q240 20 284 24" stroke="#6e4628" stroke-width="1.5" fill="none"/>
+   <circle class="k2" cx="321" cy="32" r="3" fill="#dca546"/>
+   <circle class="k2" cx="36" cy="32" r="18" fill="#1f3356"/>
+   <path class="k2" fill="#f4e6c0" d="M40 20A13 13 0 1 0 46 42A10 10 0 1 1 40 20Z"/>
+   <g fill="#fff6c8"><circle cx="44" cy="25" r="1.2"/><circle cx="26" cy="22" r="1"/></g>
+   <path class="k2" fill="#c8432f" d="M44 44H56V54L50 51L44 54Z"/>
+   <use href="#slot" x="226" y="21" width="20" height="22"/><use href="#slot" x="252" y="21" width="20" height="22"/><use href="#slot" x="278" y="21" width="20" height="22"/>
+  </g>
+   <text x="50" y="52" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="8.5" fill="#f7e8c8">1</text>
+   <text class="t" x="66" y="39" font-size="19" fill="#f7e8c8" stroke-width="5">Moonlit Garden</text>
+  </svg>
+ </button>
+
+ <!-- four tokens on the porch -->
+ <button class="press" style="left:12px;top:660px;width:82px;height:100px" aria-label="Play a friend">
+  <svg viewBox="0 0 82 100"><g filter="url(#wob)">
+   <circle class="k" cx="41" cy="40" r="34" fill="#c48a55"/><circle cx="41" cy="40" r="27" fill="#d39b62" stroke="#a87244" stroke-width="1.6"/><path fill="#e3b07a" d="M16 34A26 26 0 0 1 36 14L37 18A22 22 0 0 0 20 35Z"/>
+   <path d="M26 30Q41 11 56 30" stroke="#1e1620" stroke-width="1.6" fill="none"/>
+   <path class="k2" fill="#c9d3d9" d="M19 32L33 30L35 54L21 56Z"/><ellipse class="k2" fill="#eef2f4" cx="26" cy="31" rx="7" ry="2.6" transform="rotate(-8 26 31)"/><path d="M20 43L34 41" stroke="#8a99a3" stroke-width="2"/>
+   <path class="k2" fill="#c9d3d9" d="M49 30L63 32L61 56L47 54Z"/><ellipse class="k2" fill="#eef2f4" cx="56" cy="31" rx="7" ry="2.6" transform="rotate(8 56 31)"/><path d="M48 41L62 43" stroke="#8a99a3" stroke-width="2"/>
+   <path class="k2" fill="#e0533c" d="M41 22C37 16 31 20 35 25L41 30L47 25C51 20 45 16 41 22Z"/>
+   <use href="#ribbon" x="0" y="78" width="82" height="18"/></g>
+   <text x="41" y="90" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11.5" fill="#1e1620">Friend</text></svg>
+ </button>
+ <button class="press" style="left:106px;top:660px;width:82px;height:100px" aria-label="Learn to play">
+  <svg viewBox="0 0 82 100"><g filter="url(#wob)">
+   <circle class="k" cx="41" cy="40" r="34" fill="#c48a55"/><circle cx="41" cy="40" r="27" fill="#d39b62" stroke="#a87244" stroke-width="1.6"/><path fill="#e3b07a" d="M16 34A26 26 0 0 1 36 14L37 18A22 22 0 0 0 20 35Z"/>
+   <path class="k2" fill="#c8432f" d="M13 33V58Q27 53 41 58Q55 53 69 58V33Z"/>
+   <path class="k2" fill="#f7e8c8" d="M15 30Q28 25 41 31V55Q28 50 15 55Z"/><path class="k2" fill="#f7e8c8" d="M41 31Q54 25 67 30V55Q54 50 41 55Z"/>
+   <path d="M20 37Q28 34 36 37M20 43Q28 40 36 43M46 37Q54 34 62 37M46 43Q54 40 62 43" stroke="#c9b48a" stroke-width="1.5" fill="none"/>
+   <path class="k2" fill="#4b7a32" d="M52 29L58 28V48L55 45L52 48Z"/>
+   <use href="#ribbon" x="0" y="78" width="82" height="18"/></g>
+   <text x="41" y="90" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11.5" fill="#1e1620">Learn</text></svg>
+ </button>
+ <button class="press" style="left:200px;top:660px;width:82px;height:100px" aria-label="Custom match">
+  <svg viewBox="0 0 82 100"><g filter="url(#wob)">
+   <circle class="k" cx="41" cy="40" r="34" fill="#c48a55"/><circle cx="41" cy="40" r="27" fill="#d39b62" stroke="#a87244" stroke-width="1.6"/><path fill="#e3b07a" d="M16 34A26 26 0 0 1 36 14L37 18A22 22 0 0 0 20 35Z"/>
+   <path class="k2" fill="#4b7a32" d="M18 44L30 52H52L64 44V51L52 59H30L18 51Z"/>
+   <path class="k2" fill="#6fa14a" d="M18 44L30 36H52L64 44L52 52H30Z"/>
+   <path d="M28 44l2-4 2 4M50 46l2-4 2 4" stroke="#4b7a32" stroke-width="1.6" fill="none"/>
+   <path class="k2" d="M42 44V15" stroke-width="2.6"/><path class="k2" fill="#f2b25c" d="M43 16L59 21L43 27Z"/>
+   <use href="#ribbon" x="0" y="78" width="82" height="18"/></g>
+   <text x="41" y="90" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11.5" fill="#1e1620">Custom</text></svg>
+ </button>
+ <button class="press" style="left:294px;top:660px;width:82px;height:100px" aria-label="Build a deck">
+  <svg viewBox="0 0 82 100"><g filter="url(#wob)">
+   <circle class="k" cx="41" cy="40" r="34" fill="#c48a55"/><circle cx="41" cy="40" r="27" fill="#d39b62" stroke="#a87244" stroke-width="1.6"/><path fill="#e3b07a" d="M16 34A26 26 0 0 1 36 14L37 18A22 22 0 0 0 20 35Z"/>
+   <rect class="k2" x="28" y="20" width="26" height="36" rx="3" fill="#2e8f86" transform="rotate(-16 41 58)"/>
+   <rect class="k2" x="28" y="18" width="26" height="36" rx="3" fill="#c8432f"/>
+   <g transform="rotate(16 41 58)"><rect class="k2" x="28" y="20" width="26" height="36" rx="3" fill="#f7e8c8"/><path class="k2" fill="#d08a3c" d="M36 36Q36 45 41 47Q46 45 46 36Z"/><path class="k2" fill="#7a4a26" d="M34.5 36.5Q41 28 47.5 36.5Z"/></g>
+   <use href="#ribbon" x="0" y="78" width="82" height="18"/></g>
+   <text x="41" y="90" text-anchor="middle" font-family="Grandstander" font-weight="900" font-size="11.5" fill="#1e1620">Deck</text></svg>
+ </button>
+
+ <!-- navigation board -->
+ <nav aria-label="Main menu">
+  <svg class="layer" style="top:770px" width="390" height="74" viewBox="0 0 390 74" aria-hidden="true">
+   <rect x="-4" y="0" width="398" height="80" fill="#4f311c"/><rect x="-4" y="0" width="398" height="3" fill="#1e1620"/><rect x="-4" y="3" width="398" height="3" fill="#6e4628"/>
+   <path d="M20 30Q90 24 160 32M220 52Q300 46 370 54" stroke="#3f2715" stroke-width="1.6" fill="none"/>
+   <g fill="#9e6f28"><circle cx="10" cy="40" r="2.2"/><circle cx="380" cy="40" r="2.2"/></g>
+  </svg>
+  <button class="navi press" aria-current="page" style="left:12px;top:772px;width:88px;height:62px" aria-label="Battle">
+   <svg viewBox="0 0 88 62"><g filter="url(#wob)">
+    <path class="plate k2" fill="#f2b25c" d="M44 2L64 13V35L44 46L24 35V13Z"/><path class="plate" fill="#fad690" d="M44 5L61 14.5V19L44 9.5L27 19V14.5Z"/>
+    <g transform="translate(26 6)">
+     <path class="k2" fill="#e8eef2" d="M7 5L10 4L26 22L23 25Z"/><path class="k2" fill="#dca546" d="M20 26L27 19L29.5 21.5L22.5 28.5Z"/><path class="k2" fill="#7a4a26" d="M25 27L28 24L32 28L29 31Z"/>
+     <g transform="translate(36 0) scale(-1 1)"><path class="k2" fill="#e8eef2" d="M7 5L10 4L26 22L23 25Z"/><path class="k2" fill="#dca546" d="M20 26L27 19L29.5 21.5L22.5 28.5Z"/><path class="k2" fill="#7a4a26" d="M25 27L28 24L32 28L29 31Z"/></g>
+    </g></g>
+    <text class="t" x="44" y="58" text-anchor="middle" font-size="12" fill="#f7e8c8" stroke-width="3.5">Battle</text></svg>
+  </button>
+  <button class="navi press" style="left:106px;top:772px;width:88px;height:62px" aria-label="Decks">
+   <svg viewBox="0 0 88 62"><g filter="url(#wob)">
+    <path class="plate k2" fill="#f2b25c" d="M44 2L64 13V35L44 46L24 35V13Z"/>
+    <rect class="k2" x="34" y="10" width="17" height="24" rx="2.5" fill="#2e8f86" transform="rotate(-14 42 34)"/>
+    <rect class="k2" x="36" y="9" width="17" height="24" rx="2.5" fill="#f7e8c8" transform="rotate(10 44 34)"/>
+    <circle class="k2" cx="46" cy="21" r="3.6" fill="#f2b25c"/></g>
+    <text class="t" x="44" y="58" text-anchor="middle" font-size="12" fill="#f7e8c8" stroke-width="3.5">Decks</text></svg>
+  </button>
+  <button class="navi press" style="left:200px;top:772px;width:88px;height:62px" aria-label="Factions">
+   <svg viewBox="0 0 88 62"><g filter="url(#wob)">
+    <path class="plate k2" fill="#f2b25c" d="M44 2L64 13V35L44 46L24 35V13Z"/>
+    <path class="k2" d="M33 9V42" stroke-width="2.6"/>
+    <path class="k2" fill="#f7e8c8" d="M34 11H56L52 19L56 27H34Z"/>
+    <rect x="35" y="12" width="8" height="7" fill="#2e8f86"/><rect x="43" y="12" width="9" height="7" fill="#8861a1"/><rect x="35" y="19" width="8" height="7" fill="#b07932"/><rect x="43" y="19" width="8" height="7" fill="#68bfe8"/>
+    <path class="k2" fill="none" d="M34 11H56L52 19L56 27H34Z"/><circle class="k2" cx="33" cy="8" r="2.4" fill="#dca546"/></g>
+    <text class="t" x="44" y="58" text-anchor="middle" font-size="12" fill="#f7e8c8" stroke-width="3.5">Factions</text></svg>
+  </button>
+  <button class="navi press" style="left:294px;top:772px;width:88px;height:62px" aria-label="Learn">
+   <svg viewBox="0 0 88 62"><g filter="url(#wob)">
+    <path class="plate k2" fill="#f2b25c" d="M44 2L64 13V35L44 46L24 35V13Z"/>
+    <path class="k2" fill="#c8432f" d="M27 14V36Q36 32 44 36Q52 32 61 36V14Z"/>
+    <path class="k2" fill="#f7e8c8" d="M29 12Q37 9 44 13V33Q37 30 29 33Z"/><path class="k2" fill="#f7e8c8" d="M44 13Q51 9 59 12V33Q51 30 44 33Z"/>
+    <path class="k2" fill="#4b7a32" d="M51 11L55 10.5V24L53 22L51 24Z"/></g>
+    <text class="t" x="44" y="58" text-anchor="middle" font-size="12" fill="#f7e8c8" stroke-width="3.5">Learn</text></svg>
+  </button>
+ </nav>
+</main>
+</div>
+<script>
+(()=>{
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const NS='http://www.w3.org/2000/svg',add=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+ const stars=document.getElementById('stars');
+ for(let i=0;i<30;i++){const x=r()*390,y=r()*290;add(stars,'circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:(.6+r()*.9).toFixed(2),fill:'#e9e2cc',opacity:(.4+r()*.5).toFixed(2)});}
+ [[30,150],[200,200],[120,120],[372,150]].forEach(([x,y])=>add(stars,'path',{d:`M${x} ${y-5}L${x+1.2} ${y-1.2}L${x+5} ${y}L${x+1.2} ${y+1.2}L${x} ${y+5}L${x-1.2} ${y+1.2}L${x-5} ${y}L${x-1.2} ${y-1.2}Z`,fill:'#f7e8c8'}));
+ const fence=document.getElementById('fence');
+ for(let x=-8;x<394;x+=24){const t=300+r()*4;add(fence,'path',{class:'k2',fill:'#2c3f60',d:`M${x} 352V${t+8}L${x+10.5} ${t}L${x+21} ${t+8}V352Z`});add(fence,'rect',{x:x+3,y:t+10,width:3.5,height:38,fill:'#3b527a'});}
+ add(fence,'rect',{class:'k2',x:-4,y:316,width:398,height:5,fill:'#24354f'});add(fence,'rect',{class:'k2',x:-4,y:336,width:398,height:5,fill:'#24354f'});
+ const grass=document.getElementById('grass');
+ [[96,446],[118,444],[260,446],[300,444],[20,446],[360,446],[180,446]].forEach(([x,y])=>add(grass,'path',{class:'k2',fill:'#2f5a4c','stroke-width':1.6,d:`M${x} ${y}L${x+3} ${y-11}L${x+5} ${y-3}L${x+8} ${y-14}L${x+10} ${y-2}L${x+13} ${y-9}L${x+15} ${y}Z`}));
+ const porch=document.getElementById('porch');
+ add(porch,'rect',{x:-4,y:0,width:398,height:400,fill:'#93633a'});
+ add(porch,'rect',{x:-4,y:0,width:398,height:16,fill:'#b9824f',class:'k','stroke-width':3});
+ add(porch,'rect',{x:-4,y:3,width:398,height:4,fill:'#d39b62'});
+ for(let i=0,y=16;y<330;i++,y+=42){
+  add(porch,'rect',{x:-4,y,width:398,height:42,fill:i%2?'#93633a':'#9c6a3e'});
+  add(porch,'rect',{x:-4,y:y+2,width:398,height:3,fill:i%2?'#a36f43':'#ab7748'});
+  add(porch,'rect',{x:-4,y:y+38,width:398,height:4,fill:'#7a4f2c'});
+  add(porch,'line',{x1:-4,y1:y+42,x2:394,y2:y+42,stroke:'#1e1620','stroke-width':2.4});
+  const seam=i%2?18+r()*24:348+r()*24;add(porch,'line',{x1:seam,y1:y,x2:seam,y2:y+42,stroke:'#1e1620','stroke-width':2.2});
+  [seam-6,seam+6].forEach(nx=>{add(porch,'circle',{cx:nx,cy:y+10,r:2,fill:'#dca546',stroke:'#1e1620','stroke-width':1.2});add(porch,'circle',{cx:nx,cy:y+32,r:2,fill:'#dca546',stroke:'#1e1620','stroke-width':1.2});});
+  const g=y+14+r()*10;add(porch,'path',{d:`M-4 ${g}Q100 ${g-5} 200 ${g+2}T394 ${g-2}`,stroke:'#7f532f','stroke-width':1.3,fill:'none',opacity:.8});
+  if(r()>.4)add(porch,'ellipse',{cx:30+r()*330,cy:y+24,rx:6,ry:2.6,fill:'none',stroke:'#6e4628','stroke-width':1.4});
+ }
+ const lines={assault:['Their general’s','by the fence!'],heist:['Their core’s','unguarded!']};
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-mode]').forEach(o=>o.setAttribute('aria-checked',o===b));
+  const m=b.dataset.mode,[a,c]=lines[m];
+  document.getElementById('say1').textContent=a;document.getElementById('say2').textContent=c;
+  document.getElementById('say').textContent='King Briar: '+a+' '+c;
+  document.getElementById('battle').setAttribute('aria-label','Battle: '+(m==='assault'?'General Assault':'Core Heist')+' against a Normal bot');
+ });
+})();
+</script>
+</body></html>

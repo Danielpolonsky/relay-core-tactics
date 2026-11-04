@@ -1,5 +1,13 @@
 # Testing
 
+## Version 4: Storybook backyard (November 3, 2026)
+
+- Built on production `e37bdd2`; presentation only. `npm test`: 265 pass.
+- Pass hosted-static and offline: `spotlight-browser`, `keywords-browser`, `rimebound-browser`, `hold-inspect-browser`, `ui-layout-browser` (320×568 to 1365×950). Hosted: `cycle`, `deploy-tray`, `crew-info`, `action-confirmation`, `tutorial`, `workshop`, `deployment`, `returns`, `pacing`, `cards-crosses` (all nine sizes), `bot`. `home-browser` passes against a real v4 server (`RELAY_TEST_URL=http://127.0.0.1:4178/`, needed for account sync).
+- `ui-audit-fixes-browser` passes 320×568 and 390×844, then fails on the tablet Confirm border check, the same pre-existing failure as production.
+- `arena`, `assault`, `board-input`, `factions`, `infrastructure`, `input-shortcuts`, `mobile-panels`, `phase-gate` and `balance` browser suites fail identically on unchanged production `e37bdd2`. These are pre-existing, not introduced by v4.
+- Both standalone copies rebuilt and byte-identical. Cache `relay-v4-storybook-1`. Screenshots: `docs/screenshots/storybook-v4/`.
+
 ## Cross rollback and complete hand (October 31, 2026)
 
 - Scope is only the owner's requested original crosses and hand-card clipping correction. No further general UI repairs. The previous all-50-resolved claim below is historical and was rejected by the owner.

@@ -1,5 +1,17 @@
 # RELAY — Complete handoff for Claude
 
+## November 3 - Version 4: Storybook backyard art direction (this folder)
+
+The owner chose the "painted backyard" storybook direction (mockups in `docs/design-directions/home-storybook.html` and `storybook-screens.html`) and asked for it across the whole game as a fourth version. This folder is production `e37bdd2` plus a presentation layer; engine, content, saves, accounts, rooms, tutorial, keywords, hold inspection and arena hooks are unchanged.
+
+- **Kit.** `dist/storybook.js` draws the SVG pieces: painted RELAY sign, night yard, gold Battle board, brass coins, enamel mode medallions, wooden coasters, ribbons, arena signpost, speech bubble and nav icons, all with ink outlines (#1e1620) and the `sb-wob` hand-drawn wobble filter. `dist/storybook.css` loads last and paints every other surface: gold boards (`.primary`, End turn), paper tags (`.secondary`), red enamel (danger), brass coins (`.icon-btn`), wooden plaques, planked porches/docks, night-window sheets in a wood frame, paper notes, ribbon names and hex cost gems. Its selectors are normalised to `html.sb:not(#_):not(#__):not(#___)` so they win over the older id-weighted rules without touching them.
+- **Removed.** The pass-5 ornate chevron and Buttons v2 geometry blocks in `match-sheets.css` (they painted every button); the energy, hidden-state and layout rules there are kept.
+- **Type.** Grandstander (SIL OFL, `fonts/grandstander-*.ttf`, static Bold and Black instances) replaces Relay Display and DM Sans everywhere.
+- **Home.** `homeViews.battle` keeps `#battle`, `#change-deck`, `[data-objective]` radios, `data-open-arena`, `#play-friend`, `#learn-tutorial`, `#quick-play`, `#customize`, `#resume`, `.home-logo`, `.arena-stage` and `.home-battle>.intro`. The selected deck's general (or first crew in Heist) stands on the hex stump with the crew; its faction line is in `GENERAL_LINES`.
+- **Board.** `drawTiles` paints hex tree stumps: rival clay, middle cut wood with rings, your moss, ink outlines and a dark lawn instead of the floating island. Phone padding is smaller so the board draws larger. The board shape (5-6-5-6-7-6-5-6-5, 51 hexes) is unchanged.
+- **Shuffle.** The existing cycle tab (`#cycle-side`) is a wooden tab with brass arrows.
+- Cache `relay-v4-storybook-1`; the service worker and standalone builder include `storybook.css`, `storybook.js` and both fonts. Run on port 4178 (`Start-RELAY-v4.cmd`).
+
 ## October 31 - Restore original crosses; fit the hand
 
 The owner rejected the broad UI pass and explicitly limited this follow-up to crosses and hand cards. Original cross markup/styling is restored in pause/help/inspection, workshop, keyword explanations, tips, installation prompts, selection cancellation and reserve marks. The SVG replacement and fixed-position close observer are removed. Do not resume the general UI cleanup without an owner request.
