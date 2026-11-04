@@ -1,0 +1,122 @@
+[
+  {
+    "decks": [
+      "Circuit · Charge Engine",
+      "Bloom · Colony Drain"
+    ],
+    "map": "atrium",
+    "difficulty": "standard",
+    "first": "S",
+    "commands": 99,
+    "turns": 18,
+    "generalHealth": [
+      12,
+      0
+    ],
+    "reason": "generalDefeated",
+    "moves": 39,
+    "abilities": 3,
+    "meanBotMs": 245,
+    "maxBotMs": 1287
+  },
+  {
+    "decks": [
+      "Bramblefolk · Pack Feast",
+      "Circuit · Charge Engine"
+    ],
+    "map": "depot",
+    "difficulty": "standard",
+    "first": "N",
+    "commands": 97,
+    "turns": 18,
+    "generalHealth": [
+      0,
+      7
+    ],
+    "reason": "generalDefeated",
+    "moves": 44,
+    "abilities": 1,
+    "meanBotMs": 237,
+    "maxBotMs": 1402
+  },
+  {
+    "decks": [
+      "Bloom · Colony Drain",
+      "Bramblefolk · Pack Feast"
+    ],
+    "map": "crosscut",
+    "difficulty": "standard",
+    "first": "S",
+    "commands": 32,
+    "turns": 7,
+    "generalHealth": [
+      0,
+      6
+    ],
+    "reason": "generalDefeated",
+    "moves": 14,
+    "abilities": 0,
+    "meanBotMs": 315,
+    "maxBotMs": 1260
+  },
+  {
+    "decks": [
+      "Bloom · Host Rupture",
+      "Bramblefolk · Tunnel Ambush"
+    ],
+    "map": "atrium",
+    "difficulty": "easy",
+    "first": "N",
+    "commands": 104,
+    "turns": 18,
+    "generalHealth": [
+      0,
+      10
+    ],
+    "reason": "generalDefeated",
+    "moves": 47,
+    "abilities": 2,
+    "meanBotMs": 20,
+    "maxBotMs": 119
+  },
+  {
+    "decks": [
+      "Bloom · Rift Garden",
+      "Bramblefolk · Stash Volley"
+    ],
+    "map": "depot",
+    "difficulty": "easy",
+    "first": "S",
+    "commands": 137,
+    "turns": 24,
+    "generalHealth": [
+      1,
+      0
+    ],
+    "reason": "generalDefeated",
+    "moves": 52,
+    "abilities": 1,
+    "meanBotMs": 20,
+    "maxBotMs": 56
+  },
+  {
+    "decks": [
+      "Bramblefolk · Stash Volley",
+      "Bloom · Host Rupture"
+    ],
+    "map": "crosscut",
+    "difficulty": "easy",
+    "first": "N",
+    "commands": 262,
+    "turns": 44,
+    "generalHealth": [
+      0,
+      3
+    ],
+    "reason": "generalDefeated",
+    "moves": 101,
+    "abilities": 1,
+    "meanBotMs": 11,
+    "maxBotMs": 54
+  }
+]

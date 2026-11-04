@@ -1,0 +1,704 @@
+{
+  "designVersion": "0.2",
+  "schemaVersion": 1,
+  "fixtureRules": {
+    "mapId": "atrium",
+    "mode": "scenario",
+    "activeTeam": "S",
+    "globalTurn": 3,
+    "southTurnsStarted": 2,
+    "northTurnsStarted": 1,
+    "energy": 3,
+    "defaultHealth": "characterMaximum",
+    "defaultShield": 0,
+    "familyOpportunitiesUnused": true,
+    "cardInstanceIdTemplate": "S:lesson:<initialHandIndex>",
+    "instruction": "Use scenario overrides for the supplied starting hand and health. These are teaching fixtures, not normal shuffled match starts. Standard rules apply to the actions. Refill fixture draw piles with legal common cards as needed for scripted turn transitions."
+  },
+  "scenes": [
+    {
+      "id": "pickup_stops_movement",
+      "name": "Pickup stops movement",
+      "units": [
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": 0,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:patch",
+          "team": "S",
+          "characterId": "patch",
+          "position": {
+            "q": -2,
+            "r": 2
+          }
+        },
+        {
+          "id": "S:coil",
+          "team": "S",
+          "characterId": "coil",
+          "position": {
+            "q": -1,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:spark",
+          "team": "N",
+          "characterId": "spark",
+          "position": {
+            "q": 2,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:fuse",
+          "team": "N",
+          "characterId": "fuse",
+          "position": {
+            "q": 1,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:hook",
+          "team": "N",
+          "characterId": "hook",
+          "position": {
+            "q": 0,
+            "r": -2
+          }
+        }
+      ],
+      "core": {
+        "mode": "ground",
+        "position": {
+          "q": 0,
+          "r": 0
+        }
+      },
+      "hand": [
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_guard",
+        "cmd_shove"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:0",
+            "mode": "printed",
+            "actorId": "S:zip",
+            "path": [
+              {
+                "q": 0,
+                "r": 0
+              },
+              {
+                "q": 0,
+                "r": -1
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "unitStates": {
+          "S:zip": {
+            "position": {
+              "q": 0,
+              "r": 0
+            },
+            "momentum": false
+          }
+        },
+        "core": {
+          "mode": "carried",
+          "carrierId": "S:zip"
+        },
+        "energy": 2
+      }
+    },
+    {
+      "id": "borrowed_shield",
+      "name": "Borrowed shield",
+      "units": [
+        {
+          "id": "S:patch",
+          "team": "S",
+          "characterId": "patch",
+          "position": {
+            "q": -1,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:coil",
+          "team": "S",
+          "characterId": "coil",
+          "position": {
+            "q": 0,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": -1,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:hook",
+          "team": "N",
+          "characterId": "hook",
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "shield": 1
+        },
+        {
+          "id": "N:rook",
+          "team": "N",
+          "characterId": "rook",
+          "position": {
+            "q": 2,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:fuse",
+          "team": "N",
+          "characterId": "fuse",
+          "position": {
+            "q": 1,
+            "r": -2
+          }
+        }
+      ],
+      "core": {
+        "mode": "ground",
+        "position": {
+          "q": 0,
+          "r": -1
+        }
+      },
+      "hand": [
+        "sig_siphon",
+        "cmd_guard",
+        "cmd_dash",
+        "cmd_strike"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:0",
+            "mode": "printed",
+            "actorId": "S:patch",
+            "targets": [
+              "N:hook"
+            ],
+            "recipientId": "S:coil"
+          }
+        }
+      ],
+      "expected": {
+        "unitStates": {
+          "N:hook": {
+            "health": 5,
+            "shield": 0
+          },
+          "S:coil": {
+            "shield": 1
+          },
+          "S:patch": {
+            "shield": 1
+          }
+        },
+        "energy": 1
+      }
+    },
+    {
+      "id": "marked_pair",
+      "name": "A marked pair",
+      "units": [
+        {
+          "id": "S:spark",
+          "team": "S",
+          "characterId": "spark",
+          "position": {
+            "q": 0,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:glint",
+          "team": "S",
+          "characterId": "glint",
+          "position": {
+            "q": -1,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": -1,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:coil",
+          "team": "N",
+          "characterId": "coil",
+          "position": {
+            "q": 0,
+            "r": -1
+          }
+        },
+        {
+          "id": "N:patch",
+          "team": "N",
+          "characterId": "patch",
+          "position": {
+            "q": 1,
+            "r": -1
+          }
+        },
+        {
+          "id": "N:hook",
+          "team": "N",
+          "characterId": "hook",
+          "position": {
+            "q": 1,
+            "r": -2
+          }
+        }
+      ],
+      "core": {
+        "mode": "ground",
+        "position": {
+          "q": 0,
+          "r": 0
+        }
+      },
+      "hand": [
+        "sig_tag",
+        "sig_pulse",
+        "cmd_dash",
+        "cmd_strike"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:0",
+            "mode": "printed",
+            "actorId": "S:spark",
+            "targets": [
+              "N:coil",
+              "N:patch"
+            ]
+          }
+        },
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:1",
+            "mode": "printed",
+            "actorId": "S:spark",
+            "targets": [
+              "N:coil"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "unitStates": {
+          "N:coil": {
+            "health": 5
+          },
+          "N:patch": {
+            "health": 3
+          },
+          "N:hook": {
+            "health": 6
+          }
+        },
+        "energy": 0
+      }
+    },
+    {
+      "id": "break_extraction",
+      "name": "Break the extraction",
+      "units": [
+        {
+          "id": "S:hook",
+          "team": "S",
+          "characterId": "hook",
+          "position": {
+            "q": 1,
+            "r": 0
+          }
+        },
+        {
+          "id": "S:rook",
+          "team": "S",
+          "characterId": "rook",
+          "position": {
+            "q": 0,
+            "r": 1
+          }
+        },
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": 0,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:patch",
+          "team": "N",
+          "characterId": "patch",
+          "position": {
+            "q": 1,
+            "r": -3
+          }
+        },
+        {
+          "id": "N:coil",
+          "team": "N",
+          "characterId": "coil",
+          "position": {
+            "q": 2,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:spark",
+          "team": "N",
+          "characterId": "spark",
+          "position": {
+            "q": -1,
+            "r": -1
+          }
+        }
+      ],
+      "core": {
+        "mode": "carried",
+        "carrierId": "N:patch"
+      },
+      "extraction": {
+        "team": "N",
+        "carrierId": "N:patch",
+        "armedAtTurn": 2
+      },
+      "hand": [
+        "sig_grapple",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_guard"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:0",
+            "mode": "printed",
+            "actorId": "S:hook",
+            "targets": [
+              "N:patch"
+            ],
+            "steps": 2
+          }
+        }
+      ],
+      "expected": {
+        "unitStates": {
+          "N:patch": {
+            "position": {
+              "q": 1,
+              "r": -1
+            },
+            "health": 3,
+            "momentum": false
+          }
+        },
+        "core": {
+          "mode": "carried",
+          "carrierId": "N:patch"
+        },
+        "extraction": null,
+        "energy": 1
+      }
+    },
+    {
+      "id": "relay_home",
+      "name": "Relay home",
+      "units": [
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": -1,
+            "r": 2
+          }
+        },
+        {
+          "id": "S:coil",
+          "team": "S",
+          "characterId": "coil",
+          "position": {
+            "q": -2,
+            "r": 3
+          }
+        },
+        {
+          "id": "S:patch",
+          "team": "S",
+          "characterId": "patch",
+          "position": {
+            "q": -2,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:spark",
+          "team": "N",
+          "characterId": "spark",
+          "position": {
+            "q": 2,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:fuse",
+          "team": "N",
+          "characterId": "fuse",
+          "position": {
+            "q": 1,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:hook",
+          "team": "N",
+          "characterId": "hook",
+          "position": {
+            "q": 0,
+            "r": -2
+          }
+        }
+      ],
+      "core": {
+        "mode": "carried",
+        "carrierId": "S:zip"
+      },
+      "hand": [
+        "sig_brace",
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_guard"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "basic",
+            "action": "handoff",
+            "actorId": "S:zip",
+            "recipientId": "S:coil"
+          }
+        },
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:3",
+            "mode": "printed",
+            "actorId": "S:coil"
+          }
+        },
+        {
+          "team": "S",
+          "command": {
+            "kind": "endTurn"
+          }
+        },
+        {
+          "team": "N",
+          "command": {
+            "kind": "endTurn"
+          }
+        }
+      ],
+      "expected": {
+        "southScore": 1,
+        "unitStates": {
+          "S:coil": {
+            "shield": 2
+          },
+          "S:patch": {
+            "shield": 1
+          }
+        },
+        "core": {
+          "mode": "pendingRespawn",
+          "afterTurn": 5
+        }
+      }
+    },
+    {
+      "id": "move_then_hit",
+      "name": "Move, then hit",
+      "units": [
+        {
+          "id": "S:zip",
+          "team": "S",
+          "characterId": "zip",
+          "position": {
+            "q": 0,
+            "r": 2
+          }
+        },
+        {
+          "id": "S:patch",
+          "team": "S",
+          "characterId": "patch",
+          "position": {
+            "q": -2,
+            "r": 2
+          }
+        },
+        {
+          "id": "S:coil",
+          "team": "S",
+          "characterId": "coil",
+          "position": {
+            "q": -1,
+            "r": 2
+          }
+        },
+        {
+          "id": "N:spark",
+          "team": "N",
+          "characterId": "spark",
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "health": 3
+        },
+        {
+          "id": "N:fuse",
+          "team": "N",
+          "characterId": "fuse",
+          "position": {
+            "q": -1,
+            "r": -2
+          }
+        },
+        {
+          "id": "N:hook",
+          "team": "N",
+          "characterId": "hook",
+          "position": {
+            "q": 1,
+            "r": -2
+          }
+        }
+      ],
+      "core": {
+        "mode": "ground",
+        "position": {
+          "q": 0,
+          "r": 0
+        }
+      },
+      "hand": [
+        "cmd_dash",
+        "cmd_strike",
+        "cmd_guard",
+        "cmd_shove"
+      ],
+      "actions": [
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:0",
+            "mode": "printed",
+            "actorId": "S:zip",
+            "path": [
+              {
+                "q": 0,
+                "r": 1
+              },
+              {
+                "q": 1,
+                "r": 0
+              }
+            ]
+          }
+        },
+        {
+          "team": "S",
+          "command": {
+            "kind": "play",
+            "cardInstanceId": "S:lesson:1",
+            "mode": "printed",
+            "actorId": "S:zip",
+            "targets": [
+              "N:spark"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "unitStates": {
+          "S:zip": {
+            "position": {
+              "q": 1,
+              "r": 0
+            },
+            "momentum": false
+          },
+          "N:spark": {
+            "health": 0,
+            "position": null,
+            "respawnAtOwnerTurn": 5
+          }
+        },
+        "core": {
+          "mode": "ground",
+          "position": {
+            "q": 0,
+            "r": 0
+          }
+        },
+        "energy": 1
+      }
+    }
+  ]
+}
