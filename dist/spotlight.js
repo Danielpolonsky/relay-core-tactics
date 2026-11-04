@@ -3,7 +3,7 @@ export class TutorialSpotlight{
  constructor({onAction,onNext,onPause}){
   this.onAction=onAction;this.onNext=onNext;this.onPause=onPause;
   this.root=document.createElement('section');this.root.id='tutorial-guide';this.root.className='spotlight-tutorial';this.root.hidden=true;this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-labelledby','spotlight-title');
-  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial">Exit</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
+  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial"><span aria-hidden="true">✕</span> Exit tutorial</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
   document.body.append(this.root);this.card=this.root.querySelector('.spotlight-card');this.action=this.root.querySelector('#spotlight-action');this.next=this.root.querySelector('#tutorial-next');
   this.action.onclick=()=>this.onAction();this.next.onclick=()=>this.onNext();this.root.querySelector('#tutorial-pause').onclick=()=>this.onPause();
   document.addEventListener('keydown',e=>{
@@ -26,16 +26,19 @@ export class TutorialSpotlight{
  tick(){if(this.root.hidden){this.frame=null;return;}this.layout();this.frame=requestAnimationFrame(()=>this.tick());}
  layout(){
   const data=this.current,target=data?.target;if(!target?.isConnected)return;
-  const r=target.getBoundingClientRect(),w=innerWidth,h=innerHeight,pad=7;
-  const box={x:Math.max(4,r.x-(Math.max(44,r.width)-r.width)/2-pad),y:Math.max(4,r.y-(Math.max(44,r.height)-r.height)/2-pad),w:Math.min(w-8,Math.max(44,r.width)+pad*2),h:Math.min(h-8,Math.max(44,r.height)+pad*2)};
+  const r=target.getBoundingClientRect(),w=innerWidth,h=innerHeight,small=Math.max(r.width,r.height)<40,pad=small?3:7,min=small?22:44;
+  // The lit ring hugs the real target (small units stay distinct from their neighbours); the invisible tap area stays 44px.
+  const box={x:Math.max(4,r.x-(Math.max(min,r.width)-r.width)/2-pad),y:Math.max(4,r.y-(Math.max(min,r.height)-r.height)/2-pad),w:Math.min(w-8,Math.max(min,r.width)+pad*2),h:Math.min(h-8,Math.max(min,r.height)+pad*2)};
   box.x=Math.min(box.x,w-box.w-4);box.y=Math.min(box.y,h-box.h-4);
+  const hit={w:Math.max(44,box.w),h:Math.max(44,box.h)};hit.x=Math.max(0,Math.min(w-hit.w,box.x+box.w/2-hit.w/2));hit.y=Math.max(0,Math.min(h-hit.h,box.y+box.h/2-hit.h/2));
   const cw=this.card.offsetWidth,ch=this.card.offsetHeight;
   const key=[...Object.values(box).map(Math.round),w,h,cw,ch,data.key].join(':');if(key===this.lastLayout)return;this.lastLayout=key;
   const svg=this.root.querySelector('svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);
   const x=box.x,y=box.y,bw=box.w,bh=box.h,k=12;
   this.root.querySelector('.spotlight-shade').setAttribute('d',`M0 0H${w}V${h}H0Z M${x+k} ${y}H${x+bw-k}Q${x+bw} ${y} ${x+bw} ${y+k}V${y+bh-k}Q${x+bw} ${y+bh} ${x+bw-k} ${y+bh}H${x+k}Q${x} ${y+bh} ${x} ${y+bh-k}V${y+k}Q${x} ${y} ${x+k} ${y}Z`);
   const ring=this.root.querySelector('.spotlight-ring');for(const [key,value]of Object.entries({x,y,width:bw,height:bh}))ring.setAttribute(key,value);
-  Object.assign(this.action.style,{left:x+'px',top:y+'px',width:bw+'px',height:bh+'px'});
+  Object.assign(this.action.style,{left:hit.x+'px',top:hit.y+'px',width:hit.w+'px',height:hit.h+'px'});
+  {let tag=this.root.querySelector('.spotlight-tag');const name=small&&target.closest?.('.unit')?.getAttribute('aria-label')?.match(/^(?:Your|Rival) ([^.]+)\./)?.[1];if(name){if(!tag){tag=document.createElement('span');tag.className='spotlight-tag';tag.setAttribute('aria-hidden','true');this.root.append(tag);}tag.textContent=name;tag.hidden=false;Object.assign(tag.style,{left:(x+bw/2)+'px',top:Math.max(2,y-22)+'px'});}else if(tag)tag.hidden=true;}
   const margin=14,gap=38,cx=Math.max(margin,Math.min(x+bw/2-cw/2,w-cw-margin));
   const choices=[{x:cx,y:y+bh+gap},{x:cx,y:y-ch-gap},{x:margin,y:h-ch-margin},{x:margin,y:margin},{x:w-cw-margin,y:Math.max(margin,Math.min(y,h-ch-margin))}];
   const overlap=c=>Math.max(0,Math.min(c.x+cw,x+bw+10)-Math.max(c.x,x-10))*Math.max(0,Math.min(c.y+ch,y+bh+10)-Math.max(c.y,y-10));

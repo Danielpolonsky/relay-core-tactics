@@ -90,7 +90,7 @@
       "glyph": "split-signal",
       "ruleId": "pulse_echo",
       "oncePerPlayerTurn": true,
-      "description": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion."
+      "description": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again."
     },
     {
       "id": "drive",
@@ -198,7 +198,7 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
         "type": "family"
       }
     },
@@ -219,7 +219,7 @@
       "jabRange": 1,
       "passive": {
         "name": "Pulse",
-        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
         "type": "family"
       }
     },
@@ -240,7 +240,7 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
         "type": "family"
       }
     },
@@ -324,7 +324,7 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "First positive primary hit on a Marked enemy echoes 1 damage to the nearest other Marked enemy within 2 of the primary target, with line of sight. No recursion.",
+        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
         "type": "family"
       }
     },

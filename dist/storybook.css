@@ -529,3 +529,388 @@ html.sb:not(#_):not(#__):not(#___) .modal.home .home-decks .deck-card .deck-tool
 html.sb:not(#_):not(#__):not(#___) .modal.home .home-decks .deck-card.new-deck{min-height:0}
 
 html.sb:not(#_):not(#__):not(#___) .sb-dc-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:9.5px;line-height:1.05;padding:3px 8px 4px;min-height:25px;align-content:center}
+
+/* ---------- sb30 match HUD: every control fits, the board keeps the room ---------- */
+/* the instruction always reads in full (it wraps instead of trailing off) */
+html.sb:not(#_):not(#__):not(#___) #app #instruction,html.sb:not(#_):not(#__):not(#___) #app #instruction>.kw-flow{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important}
+/* Cancel and Cycle keep their whole word; Confirm takes the rest of the row */
+html.sb:not(#_):not(#__):not(#___) #app .commit-row{display:flex!important;flex-wrap:nowrap;align-items:stretch;gap:6px!important}
+html.sb:not(#_):not(#__):not(#___) #app .commit-row>:is(#cancel,#cycle-selected,#thaw-command){flex:0 0 auto!important;width:auto!important;min-width:76px!important;max-width:none!important;padding:4px 12px 6px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font:900 14px/1.1 var(--sb-font)!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) #app .commit-row>#confirm{flex:1 1 auto!important;min-width:0!important}
+/* a pending order: Confirm is the one gold action, End turn steps back to a plain wooden tag */
+html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app #end-turn{background:linear-gradient(180deg,#8a6a4c 0 4px,#6f5238 4px calc(100% - 5px),#5a4230 calc(100% - 5px))!important;color:#e9dcc4!important;text-shadow:none!important;box-shadow:0 2px 0 var(--sb-ink),0 0 0 2.5px var(--sb-ink)!important;filter:none!important;transform:scale(.9);transform-origin:100% 50%}
+html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app #end-turn::before,html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app #end-turn::after{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app #end-turn>span{opacity:.6}
+/* Frozen crew: only the actions that can still help are offered; Thaw leads */
+html.sb:not(#_):not(#__):not(#___) #app #basic-actions>.frozen-off{display:none!important}
+html.sb:not(#_):not(#__):not(#___) #app #thaw-command.lead{background:linear-gradient(180deg,var(--sb-gold-hi) 0 5px,var(--sb-gold) 5px calc(100% - 6px),var(--sb-gold-lo) calc(100% - 6px))!important;color:var(--sb-cream)!important;text-shadow:var(--sb-letter-s)!important}
+/* the dock row: End turn shrinks before it can leave the screen */
+html.sb:not(#_):not(#__):not(#___) #app .dock-head{display:flex!important;align-items:center;gap:6px!important;min-width:0}
+html.sb:not(#_):not(#__):not(#___) #app .dock-head>.phase-title{flex:0 1 auto!important;min-width:0!important}
+html.sb:not(#_):not(#__):not(#___) #app .dock-head>#end-turn{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:230px!important;margin-left:auto!important}
+/* Reserves sheet: compact Deploy label clear of the end caps */
+html.sb:not(#_):not(#__):not(#___) #modal-root .reserve-deploy{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:112px;padding:4px 20px 6px!important;white-space:nowrap;font-size:14px!important}
+html.sb:not(#_):not(#__):not(#___) #modal-root .reserve-deploy b{font:900 13px/1 var(--sb-font);color:inherit}
+html.sb:not(#_):not(#__):not(#___) #modal-root .reserve-row .reserve-action{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+html.sb:not(#_):not(#__):not(#___) #modal-root .reserve-row .reserve-reason{text-align:right;color:var(--sb-paper)!important;font:700 11.5px/1.25 var(--sb-font)!important}
+@media (max-width:700px){
+ /* the dock holds exactly what it shows; the board takes the rest */
+ html.sb:not(#_):not(#__):not(#___) #app .bottom-dock{height:auto!important;min-height:0!important;max-height:none!important;flex:none!important}
+ html.sb:not(#_):not(#__):not(#___) #app .hand-section{flex:none!important;height:var(--hand-h,148px)!important;min-height:0!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app .command-panel{max-height:46dvh;overflow-y:auto!important;overscroll-behavior:contain}
+ /* deploy tray: one row of named crew, lives as hearts, a slim rival tag */
+ html.sb:not(#_):not(#__):not(#___) #app .return-status:has(.deploy-tray){height:auto!important;margin:2px 0 2px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-tray{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:6px!important;height:auto!important;padding:4px 5px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-yours{display:block!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-label{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-cards{display:flex!important;gap:6px!important;padding:7px 4px 3px 6px!important;overflow-x:auto}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-card{flex:0 0 54px!important;width:54px!important;height:60px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-more{width:auto!important;min-width:58px!important;max-width:74px!important;align-self:stretch;padding:3px 5px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-more b{font:900 10px/1.1 var(--sb-font)!important}
+}
+/* lives are hearts everywhere they appear */
+html.sb:not(#_):not(#__):not(#___) :is(.dc-lives,.rf-lives,.cs-lives){gap:1px!important;padding:0 2px!important;border:0!important;background:none!important;filter:drop-shadow(0 0 .6px #1e1620) drop-shadow(0 0 .6px #1e1620) drop-shadow(0 1px 0 #1e1620)}
+html.sb:not(#_):not(#__):not(#___) .dc-lives{left:auto!important;right:-6px!important;top:-7px!important;bottom:auto!important;transform:none!important}
+html.sb:not(#_):not(#__):not(#___) :is(.dc-lives,.rf-lives,.cs-lives) i{width:10px!important;height:9px!important;border-radius:0!important;background:#8c8580!important;clip-path:path('M5 9 L1 5 C-.6 3.2 .4 .3 2.7 .3 C3.8 .3 4.5 1 5 1.8 C5.5 1 6.2 .3 7.3 .3 C9.6 .3 10.6 3.2 9 5 Z')}
+html.sb:not(#_):not(#__):not(#___) :is(.dc-lives,.rf-lives,.cs-lives) i.on{background:#e8524a!important}
+@media (max-width:700px) and (max-height:740px){html.sb{--hand-h:128px}}
+@media (max-width:700px) and (max-height:640px){
+ html.sb{--hand-h:112px}
+ html.sb:not(#_):not(#__):not(#___) #app .topbar{height:44px!important}
+}
+
+/* deploying: the move/jab tray is irrelevant until the unit is on the board */
+html.sb:not(#_):not(#__):not(#___) body.deploy-mode #app .basic-tray{display:none!important}
+html.sb:not(#_):not(#__):not(#___) .rival-face{overflow:visible!important}
+html.sb:not(#_):not(#__):not(#___) .rf-lives{position:absolute!important;left:50%!important;bottom:-4px!important;top:auto!important;right:auto!important;display:flex!important;transform:translateX(-50%) scale(.62)!important;transform-origin:50% 100%}
+html.sb:not(#_):not(#__):not(#___) .deploy-rivals{gap:3px 2px!important;padding-bottom:3px}
+
+/* Cancel is a whole, readable button in the order row, never a clipped corner fragment */
+html.sb:not(#_):not(#__):not(#___) body.selecting #app #cancel{position:static!important;top:auto!important;right:auto!important;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:84px!important;height:auto!important;min-height:38px!important;padding:4px 14px 6px!important;border:2.5px solid var(--sb-ink)!important;border-radius:9px 11px 10px 9px!important;background:var(--sb-paperbg)!important;box-shadow:0 3px 0 var(--sb-ink)!important;color:var(--sb-ink)!important;font:900 14px/1.1 var(--sb-font)!important;text-indent:0!important}
+html.sb:not(#_):not(#__):not(#___) body.selecting #app #cancel::before,html.sb:not(#_):not(#__):not(#___) body.selecting #app #cancel::after{content:none!important;display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.selecting #app #cancel[hidden],html.sb:not(#_):not(#__):not(#___) #app #cycle-selected[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.selecting #app #instruction{padding-right:0!important}
+html.sb:not(#_):not(#__):not(#___) body.selecting.card-mode:not(.confirm-ready) #app .action-row{height:auto!important;min-height:0!important;overflow:visible!important}
+html.sb:not(#_):not(#__):not(#___) body.selecting #app .action-row{display:flex!important;align-items:stretch;gap:6px;flex-wrap:wrap}
+html.sb:not(#_):not(#__):not(#___) #app #cycle-selected{display:inline-flex;align-items:center;gap:4px;min-height:38px!important}
+html.sb:not(#_):not(#__):not(#___) #modal-root .reserve-deploy{min-width:124px!important;padding:4px 26px 6px!important}
+
+/* short phones: while a card or unit order is being chosen the deploy tray steps aside for the board */
+@media (max-width:700px) and (max-height:740px){html.sb:not(#_):not(#__):not(#___) body.selecting:not(.deploy-mode) #app .return-status{display:none!important}}
+
+/* the opening announcement sits high, clear of the core and the middle of the board */
+html.sb:not(#_):not(#__):not(#___) #turn-banner{top:15%!important;font-size:clamp(13px,3.6vw,19px)!important;padding:7px 24px!important}
+/* enlarged board: say how to look around and how to return */
+html.sb:not(#_):not(#__):not(#___) .zoom-hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:60;transform:translateX(-50%);max-width:calc(100vw - 120px);padding:6px 14px 7px;border:2.5px solid var(--sb-ink);border-radius:10px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);font:800 12.5px/1.25 var(--sb-font);text-align:center;pointer-events:none;transition:opacity .4s}
+html.sb:not(#_):not(#__):not(#___) .zoom-hint.gone{opacity:0}
+html.sb:not(#_):not(#__):not(#___) body:not(.board-focus) .zoom-hint{display:none}
+html.sb:not(#_):not(#__):not(#___) body.board-focus .board-wrap{box-shadow:inset 0 0 0 3px #ffe2a666,inset 0 0 26px 6px #0008}
+/* building details are only as tall as their words */
+html.sb:not(#_):not(#__):not(#___) #modal-root .modal.building-inspection{height:auto!important;min-height:0!important;max-height:calc(100dvh - 24px)!important;align-self:center!important;margin-block:auto!important}
+/* small boards: unit health and name tags grow to stay readable */
+html.sb:not(#_):not(#__):not(#___) #board .unit .hp-pill,html.sb:not(#_):not(#__):not(#___) #board .unit .unit-name>*{transform:scale(var(--uls,1))}
+html.sb:not(#_):not(#__):not(#___) #modal-root .building-inspection h2{background:none!important;box-shadow:none!important}
+
+/* ---------- sb34 unit orders on phones: one row of named choices, Cancel and Thaw below ---------- */
+@media (max-width:700px){
+ html.sb:not(#_):not(#__):not(#___) body.selecting:not(.card-mode) #app .action-row{flex-direction:column!important;flex-wrap:nowrap!important;gap:6px!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting:not(.card-mode) #app .action-row>.basic-tray{order:1}
+ html.sb:not(#_):not(#__):not(#___) body.selecting:not(.card-mode) #app .action-row>.commit-row{order:2;justify-content:flex-start}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app .commit-row>*{min-height:38px!important;height:auto!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting:not(.card-mode):not(.deploy-mode) #app .basic-tray{display:flex!important;flex-direction:row!important;align-items:stretch;gap:6px!important;min-height:0!important;width:100%}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app .basic-tray>:is(.basic-label,.basic-status){display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions{display:flex!important;flex:2 1 0;gap:6px!important;min-width:0}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions:not(:has(button:not([hidden]):not(.frozen-off))){display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app :is(#basic-actions>button,#general-command)[hidden]{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button:not([hidden]){position:relative;flex:1 1 0!important;min-width:0!important;width:auto!important;height:auto!important;min-height:50px!important;max-height:none!important;margin:0!important;padding:5px 4px 6px!important;display:grid!important;grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;row-gap:2px;text-align:center!important;white-space:nowrap!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button .b-ico{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button .b-label{display:inline-flex;align-items:center;gap:4px;font:900 14.5px/1.05 var(--sb-font)!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button .basic-value{position:static!important;display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 10px/1.1 var(--sb-font)!important;opacity:.9}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button>:is(b,.used-badge){position:absolute!important;right:-4px!important;top:-9px!important;left:auto!important;bottom:auto!important;margin:0!important;display:inline-flex!important;align-items:center;gap:1px;padding:1px 5px!important;border:2px solid var(--sb-ink)!important;border-radius:8px!important;background:var(--sb-paperbg)!important;color:var(--sb-ink)!important;font:900 10.5px/1.1 var(--sb-font)!important;box-shadow:0 2px 0 var(--sb-ink)!important;transform:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button>b svg{width:9px!important;height:9px!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command:not([hidden]){position:relative;flex:1.3 1 0!important;min-width:0!important;width:auto!important;height:auto!important;min-height:50px!important;margin:0!important;padding:4px 6px!important;display:flex!important;align-items:center;gap:4px!important;text-align:left!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command>svg{flex:none;width:26px!important;height:26px!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command>span:not(.used-badge){flex:1 1 auto;min-width:0;font:900 12.5px/1.05 var(--sb-font)!important;white-space:normal!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command>span small{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command>:is(b,.used-badge){position:absolute!important;right:-4px!important;top:-9px!important;margin:0!important;display:inline-flex!important;align-items:center;gap:1px;padding:1px 5px!important;border:2px solid var(--sb-ink)!important;border-radius:8px!important;background:var(--sb-paperbg)!important;color:var(--sb-ink)!important;font:900 10.5px/1.1 var(--sb-font)!important;box-shadow:0 2px 0 var(--sb-ink)!important}
+ html.sb:not(#_):not(#__):not(#___) body.selecting #app #general-command>b svg{width:9px!important;height:9px!important}
+}
+
+@media (max-width:700px){html.sb:not(#_):not(#__):not(#___) body.selecting #app #basic-actions>button .basic-value{white-space:normal!important;text-overflow:clip!important;line-height:1.05!important}}
+
+/* tray names on every layout */
+html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-card{width:56px!important;height:62px!important;flex:0 0 56px!important}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-card .dc-art{inset:0 0 13px 0!important;border-bottom-left-radius:4px!important;border-bottom-right-radius:4px!important}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .deploy-card .dc-art svg{width:36px;height:36px;margin-bottom:1px}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .dc-name{position:absolute;left:1px;right:1px;bottom:0;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;color:var(--sb-cream);font:900 9.5px/13px var(--sb-font);text-shadow:0 1px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-tray .dc-flag{top:auto!important;bottom:14px!important;font:900 7.5px/1.2 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) body.building-mode #app :is(.basic-tray,#thaw-command){display:none!important}
+
+/* ---------- sb38 pause, results, replay ---------- */
+/* preferences: label, one plain line of what it does, and a real tick */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line label{display:flex;flex-direction:column;gap:2px;min-width:0;text-transform:none!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line label small{display:block;color:#e3cba0!important;font:700 11.5px/1.3 var(--sb-font)!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line input{flex:none;width:30px!important;height:30px!important;border:2.5px solid var(--sb-ink)!important;border-radius:8px!important;background:var(--sb-paper)!important;box-shadow:0 2px 0 var(--sb-ink)!important;appearance:none;-webkit-appearance:none}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line input::after{content:none!important;display:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%231e1620' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/78% no-repeat,var(--sb-gold)!important}
+/* Concede: a full-size red tag, set apart, asking first */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .pause-concede{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:46px;margin:18px 0 0!important;font:900 15px/1.1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.concede-sheet .modal-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.concede-sheet .modal-actions>*{min-height:46px;width:100%;margin:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.concede-sheet p{color:var(--sb-paper)!important;font:700 14px/1.45 var(--sb-font)!important}
+/* results: the reason is part of the headline */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.result-sheet .result-reason{margin:4px auto 6px!important;max-width:30ch;color:var(--sb-cream)!important;font:900 15px/1.3 var(--sb-font)!important;text-shadow:var(--sb-letter-s);text-align:center}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.result-sheet .result-score.conceded{opacity:.7;transform:scale(.88)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.result-sheet .start-row{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.result-sheet .start-row>#again{grid-column:1/-1}
+/* replay toolbar: the board stays clear */
+html.sb:not(#_):not(#__):not(#___) #replay-bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:min(560px,calc(100vw - 16px));padding:7px 8px;border:3px solid var(--sb-ink);border-radius:14px;background:var(--sb-planks);box-shadow:0 4px 0 var(--sb-ink),0 10px 26px #0007}
+html.sb:not(#_):not(#__):not(#___) #replay-bar>button{flex:none;min-width:48px;min-height:44px;margin:0!important;padding:4px 12px 6px!important;font:900 16px/1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) #replay-bar .rb-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sb-cream);text-align:center}
+html.sb:not(#_):not(#__):not(#___) #replay-bar .rb-text b{font:900 14px/1.1 var(--sb-font);text-shadow:var(--sb-letter-s)}
+html.sb:not(#_):not(#__):not(#___) #replay-bar .rb-text small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#3a2414;font:800 11px/1.2 var(--sb-font)}
+@media (max-width:700px){html.sb:not(#_):not(#__):not(#___) body.replaying #app .bottom-dock{visibility:hidden}}
+
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line{flex-direction:row!important;text-align:left!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line label{flex:1 1 auto;align-items:flex-start!important;text-align:left!important;margin:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .toggle-line input{order:2;margin:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.concede-sheet .modal-actions{grid-template-columns:1fr!important}
+
+/* confirming an order: only Cancel and Confirm remain in the order row */
+html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app :is(.basic-tray,#thaw-command,#cycle-selected){display:none!important}
+html.sb:not(#_):not(#__):not(#___) #app #thaw-command.active{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.confirm-ready #app .commit-row>#confirm{flex:1 1 auto!important}
+
+/* ---------- sb41 accounts and friend rooms ---------- */
+html.sb:not(#_):not(#__):not(#___) .account-form .pw-wrap{position:relative;display:flex;align-items:stretch;gap:6px}
+html.sb:not(#_):not(#__):not(#___) .account-form .pw-wrap input{flex:1;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .account-form .pw-toggle{flex:none;min-width:64px;min-height:44px;margin:0!important;padding:4px 12px 6px!important;font:900 13px/1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .account-form .field-error{display:block;margin:4px 2px 0;color:#ffb4a4!important;font:800 12.5px/1.3 var(--sb-font)!important;text-transform:none;letter-spacing:0}
+html.sb:not(#_):not(#__):not(#___) .account-form .field-error[hidden]{display:none}
+html.sb:not(#_):not(#__):not(#___) .account-form input[aria-invalid=true]{border-color:#e8524a!important;box-shadow:0 0 0 3px #e8524a55!important}
+html.sb:not(#_):not(#__):not(#___) .account-form .account-warn{margin:8px 0 4px;padding:7px 10px;border:2.5px solid var(--sb-ink);border-radius:9px;background:#f7e8c8;color:var(--sb-ink)!important;font:700 12.5px/1.35 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .account-form .account-warn b{color:var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .account-fine b{color:var(--sb-cream)}
+/* friend room: a readable code, a way back always in reach, and the reason Start waits */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .lobby-back{position:sticky;top:0;z-index:5;float:left;min-height:40px;margin:0 0 6px!important;padding:4px 12px 6px!important;font:900 13px/1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-card{clear:both;margin:8px 0 10px;padding:10px 12px 12px;border:3px solid var(--sb-ink);border-radius:12px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);text-align:center}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-card>small{display:block;color:#6b4a2a;font:900 11px/1.2 var(--sb-font);letter-spacing:.08em}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-card .room-code{display:block;margin:2px 0 8px;color:var(--sb-ink)!important;font:900 clamp(20px,6.4vw,28px)/1.15 var(--sb-font)!important;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-actions>button{min-height:42px;margin:0!important;font-size:13px!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-card .invite-label{display:block;margin-top:8px;color:#6b4a2a!important;font:900 10.5px/1.2 var(--sb-font)!important;text-align:left}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .room-code-card .invite-label input{width:100%;margin-top:3px;font:700 12px/1.2 var(--sb-font)!important;text-align:left}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .start-why{flex-basis:100%;margin:2px 0 4px!important;color:var(--sb-paper)!important;font:800 12.5px/1.3 var(--sb-font)!important;text-align:center}
+/* waiting for a friend: the hand stays readable; the turn tag sits on its top edge */
+html.sb:not(#_):not(#__):not(#___) body.rival-turn #app .hand{opacity:.92!important;filter:saturate(.8)!important}
+html.sb:not(#_):not(#__):not(#___) body.rival-turn #app .hand-section:has(.command-card)::after{top:0!important;transform:translate(-50%,-55%)!important;padding:3px 12px 4px!important;border:2.5px solid var(--sb-ink)!important;box-shadow:0 2px 0 var(--sb-ink)!important;font:900 11.5px/1.1 var(--sb-font)!important;z-index:6;pointer-events:none}
+
+/* friend match status: who you are playing, and a loud warning when the line drops */
+html.sb:not(#_):not(#__):not(#___) #online-bar{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;padding:3px 10px 4px!important;border:2.5px solid var(--sb-ink)!important;border-radius:10px!important;background:var(--sb-paperbg)!important;box-shadow:0 2px 0 var(--sb-ink)!important;color:var(--sb-ink)!important;font:800 12px/1.2 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) #online-bar[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) #online-bar .ob-who b{color:var(--sb-ink);font-weight:900}
+html.sb:not(#_):not(#__):not(#___) #online-bar .ob-state::before{content:'';display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#3dafa5;box-shadow:0 0 0 1.5px var(--sb-ink);vertical-align:1px}
+html.sb:not(#_):not(#__):not(#___) #online-bar.trouble{background:#e8524a!important;color:#fff7ea!important;animation:none}
+html.sb:not(#_):not(#__):not(#___) #online-bar.trouble :is(b,.ob-who b){color:#fff7ea}
+html.sb:not(#_):not(#__):not(#___) #online-bar.trouble .ob-state{font-weight:900}
+html.sb:not(#_):not(#__):not(#___) #online-bar.trouble .ob-state::before{background:#ffd34d}
+html.sb:not(#_):not(#__):not(#___) #online-bar .ob-help{flex-basis:100%;text-align:center;font:800 11.5px/1.25 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) body.online-trouble #app .board-wrap{filter:saturate(.55)}
+
+/* ---------- sb43 home: honest controls ---------- */
+/* the cast opens the deck; the lead and crew are one tap target */
+html.sb:not(#_):not(#__):not(#___) .sb-crew{padding:0;border:0;background:none;cursor:pointer;pointer-events:auto!important;border-radius:16px}
+html.sb:not(#_):not(#__):not(#___) .sb-crew:focus-visible{outline:3px solid #ffe2a6;outline-offset:-6px}
+/* the deck plaque is a full-size touch target with readable lettering */
+html.sb:not(#_):not(#__):not(#___) .sb-deck{min-height:44px;display:flex;align-items:center;transform:translateY(-6px)}
+html.sb:not(#_):not(#__):not(#___) .sb-deck .sb-deck-name{font-size:max(12px,3.15cqw)!important}
+/* difficulty: its own small tag under Battle */
+html.sb:not(#_):not(#__):not(#___) .sb-battle-row{flex-direction:column;align-items:center}
+html.sb:not(#_):not(#__):not(#___) .sb-diff{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-14px 0 2px;padding:3px 12px 5px;border:2.5px solid var(--sb-ink);border-radius:9px 11px 10px 9px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);font:900 13px/1 var(--sb-font);cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .sb-diff small{color:#6b4a2a;font:900 10.5px/1 var(--sb-font);letter-spacing:.05em;text-transform:uppercase}
+html.sb:not(#_):not(#__):not(#___) .sb-diff i{font-style:normal;font-size:11px}
+html.sb:not(#_):not(#__):not(#___) .sb-diff:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-list{display:grid;gap:8px;margin-top:6px}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-option{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:52px;padding:8px 12px 9px;border:2.5px solid var(--sb-ink);border-radius:10px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);text-align:left;cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-option b{font:900 15px/1.1 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-option small{font:700 12px/1.3 var(--sb-font);color:#4a3320}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-option.active{background:linear-gradient(180deg,var(--sb-gold-hi) 0 4px,var(--sb-gold) 4px);box-shadow:0 3px 0 var(--sb-ink),0 0 0 3px #ffe2a6}
+html.sb:not(#_):not(#__):not(#___) .difficulty-sheet .diff-option.active b::after{content:' ✓'}
+/* both modes look available; the chosen one is gold-ringed and ticked */
+html.sb:not(#_):not(#__):not(#___) .sb-medal-btn[aria-checked=false] svg{filter:none!important;opacity:.88}
+html.sb:not(#_):not(#__):not(#___) .sb-medal-btn{position:relative}
+html.sb:not(#_):not(#__):not(#___) .sb-medal-btn[aria-checked=true]::after{content:'✓';position:absolute;right:2%;top:-2px;display:grid;place-items:center;width:20px;height:20px;border:2.5px solid var(--sb-ink);border-radius:50%;background:var(--sb-gold);color:var(--sb-ink);font:900 12px/1 var(--sb-font);box-shadow:0 2px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .sb-medal-btn:focus-visible{outline:3px solid #ffe2a6;outline-offset:2px;border-radius:50%}
+/* arena progress in words beside the acorns */
+html.sb:not(#_):not(#__):not(#___) .sb-arena .arena-row-text small{display:block;margin-top:1px;color:#3a2414;font:800 max(10px,3cqw)/1.1 var(--sb-font);white-space:nowrap}
+/* header over scrolling tabs keeps an opaque wooden backing */
+html.sb:not(#_):not(#__):not(#___) .home-shell:has(.home-view:not(.home-battle))>.home-top{z-index:6;padding-bottom:6px;background:linear-gradient(180deg,#2a1a10 0,#2a1a10 calc(100% - 8px),transparent)!important}
+/* short landscape: stage on the left, every action on the right, nothing below the fold */
+@media (max-height:520px) and (min-aspect-ratio:3/2){
+ html.sb:not(#_):not(#__):not(#___) .home-view.home-battle{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;overflow:hidden}
+ html.sb:not(#_):not(#__):not(#___) .home-view.home-battle>.sb-stage{height:100%!important;min-height:0!important;max-height:none!important}
+ html.sb:not(#_):not(#__):not(#___) .home-view.home-battle>.sb-porch{display:flex;flex-direction:column;justify-content:center;gap:4px!important;padding:52px 10px 6px!important;overflow:auto}
+ html.sb:not(#_):not(#__):not(#___) .home-view.home-battle .sb-battle{max-width:230px}
+ html.sb:not(#_):not(#__):not(#___) .home-view.home-battle .sb-arena{max-width:300px}
+ html.sb:not(#_):not(#__):not(#___) .modal.home .home-view.home-battle .sb-coasters{max-width:300px;gap:8px}
+}
+/* desktop: collections use the width */
+@media (min-width:1024px) and (min-height:640px){
+ html.sb:not(#_):not(#__):not(#___) .overlay .modal.home:has(.home-decks,.home-factions,.home-learn,.home-account){max-width:min(1060px,94vw)!important;width:min(1060px,94vw)!important}
+ html.sb:not(#_):not(#__):not(#___) .home-decks .sb-card-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:12px 10px!important}
+ html.sb:not(#_):not(#__):not(#___) .home-decks .sb-dc-name{font-size:12px!important}
+}
+
+html.sb:not(#_):not(#__):not(#___) .sb-deck{left:50%!important;width:max(38%,156px)!important;transform:translate(-50%,-6px)!important}
+html.sb:not(#_):not(#__):not(#___) .sb-deck:active{transform:translate(-50%,-4px)!important}
+@media (max-width:360px){html.sb:not(#_):not(#__):not(#___) .home-top .profile-chip small,html.sb:not(#_):not(#__):not(#___) .home-top #profile small{font-size:10px!important;letter-spacing:0!important}}
+@media (max-height:620px) and (max-width:700px){
+ html.sb:not(#_):not(#__):not(#___) .modal.home .home-battle .sb-coasters{max-width:262px!important;gap:6px!important}
+ html.sb:not(#_):not(#__):not(#___) .home-battle .sb-arena{max-width:280px!important}
+ html.sb:not(#_):not(#__):not(#___) .home-battle .sb-battle{max-width:190px}
+ html.sb:not(#_):not(#__):not(#___) .home-battle .sb-diff{min-height:32px;margin-top:-16px;padding:2px 10px 4px;font-size:12px}
+}
+@media (max-height:520px) and (min-aspect-ratio:3/2){html.sb:not(#_):not(#__):not(#___) .overlay .modal.home{max-width:min(920px,100vw)!important;width:min(920px,100vw)!important}}
+
+html.sb:not(#_):not(#__):not(#___) .profile-chip .st-short{display:none}
+@media (max-width:370px){html.sb:not(#_):not(#__):not(#___) .profile-chip .st-long{display:none}html.sb:not(#_):not(#__):not(#___) .profile-chip .st-short{display:inline}}
+/* desktop battle tab: a larger poster column */
+@media (min-width:1100px) and (min-height:800px){html.sb:not(#_):not(#__):not(#___) .overlay .modal.home:has(.home-battle){max-width:600px!important;width:600px!important}}
+
+/* ---------- sb46 Decks tab: readable, inspectable, easy to switch ---------- */
+html.sb:not(#_):not(#__):not(#___) .sb-dcard{font:inherit;color:inherit;text-align:center;cursor:pointer;appearance:none;-webkit-appearance:none}
+html.sb:not(#_):not(#__):not(#___) button.sb-dcard:focus-visible{outline:3px solid #ffe2a6;outline-offset:2px}
+html.sb:not(#_):not(#__):not(#___) button.sb-dcard:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sb-ink)}
+/* the grid centres its last row so a lone card never strands a blank half-row */
+html.sb:not(#_):not(#__):not(#___) .sb-card-grid{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px 6px!important}
+html.sb:not(#_):not(#__):not(#___) .sb-card-grid>.sb-dcard{flex:0 0 calc((100% - 18px)/4);width:calc((100% - 18px)/4)}
+@media (max-width:359px){html.sb:not(#_):not(#__):not(#___) .sb-card-grid>.sb-dcard{flex-basis:calc((100% - 12px)/3);width:calc((100% - 12px)/3)}}
+@media (min-width:1024px) and (min-height:640px){html.sb:not(#_):not(#__):not(#___) .home-decks .sb-card-grid>.sb-dcard{flex-basis:calc((100% - 60px)/7);width:calc((100% - 60px)/7)}html.sb:not(#_):not(#__):not(#___) .home-decks .sb-card-grid{gap:12px 10px!important}}
+/* names wrap to two lines instead of trailing off */
+html.sb:not(#_):not(#__):not(#___) .sb-dc-name{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow:hidden;min-height:2.3em;padding:2px 8px 3px!important;font:900 10.5px/1.12 var(--sb-font)!important;background-size:100% 100%!important;align-content:center}
+html.sb:not(#_):not(#__):not(#___) .sb-dc-owner{display:none!important}
+html.sb:not(#_):not(#__):not(#___) .sb-cards-note{margin:10px 4px 0;color:#4a3320;font:800 12px/1.35 var(--sb-font);text-align:center}
+/* deck title wraps on small phones rather than truncating */
+html.sb:not(#_):not(#__):not(#___) .sb-deck-sign h2{white-space:normal!important;text-overflow:clip!important;overflow-wrap:anywhere;font-size:clamp(16px,5.6vw,21px)!important;line-height:1.08!important}
+/* quick actions under the deck name */
+html.sb:not(#_):not(#__):not(#___) .sb-deck-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+html.sb:not(#_):not(#__):not(#___) .sb-deck-quick>*{display:flex;align-items:center;justify-content:center;min-height:40px;margin:0!important;padding:4px 10px 6px!important;font:900 13px/1.1 var(--sb-font)!important;text-decoration:none!important;border:2.5px solid var(--sb-ink);border-radius:9px 11px 10px 9px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink)!important}
+/* the lineup scales into its frame; every member is a named, inspectable button */
+html.sb:not(#_):not(#__):not(#___) .sb-lineup{display:flex!important;justify-content:center;align-items:flex-end;gap:2px!important;height:auto!important;min-height:0;margin:0 0 10px!important;padding:0 2px}
+html.sb:not(#_):not(#__):not(#___) .sb-lu{flex:1 1 0;min-width:0;max-width:78px;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:0 0 2px;border:0;background:none;color:inherit;cursor:pointer;font:inherit}
+html.sb:not(#_):not(#__):not(#___) .sb-lu.gen{flex:1.3 1 0;max-width:100px}
+html.sb:not(#_):not(#__):not(#___) .sb-lu svg{width:100%!important;height:auto!important;max-height:78px}
+html.sb:not(#_):not(#__):not(#___) .sb-lu.gen svg{max-height:100px}
+html.sb:not(#_):not(#__):not(#___) .sb-lu b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--sb-cream);font:900 10px/1.2 var(--sb-font);text-shadow:0 1px 0 var(--sb-ink),0 0 3px var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .sb-lu i{top:0!important;right:0!important}
+html.sb:not(#_):not(#__):not(#___) .sb-lu:focus-visible{outline:3px solid #ffe2a6;outline-offset:1px;border-radius:8px}
+/* starter shelf: filter by faction, step with arrows */
+html.sb:not(#_):not(#__):not(#___) .home-decks .shelf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.sb:not(#_):not(#__):not(#___) .home-decks .shelf-nav{display:flex;gap:6px}
+html.sb:not(#_):not(#__):not(#___) .home-decks .shelf-nav button{width:40px;min-height:40px;margin:0!important;padding:0 0 3px!important;font:900 20px/1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .home-decks .starter-filter{display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px;padding:2px 2px 6px;scrollbar-width:none}
+html.sb:not(#_):not(#__):not(#___) .home-decks .starter-filter button{flex:none;min-height:36px;padding:3px 12px 5px;border:2.5px solid var(--sb-ink);border-radius:999px;background:var(--sb-paperbg);box-shadow:0 2px 0 var(--sb-ink);color:var(--sb-ink);font:900 12.5px/1 var(--sb-font);cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .home-decks .starter-filter button[aria-checked=true]{background:var(--sb-gold);box-shadow:0 2px 0 var(--sb-ink),0 0 0 2.5px #ffe2a6}
+/* read-only card sheet: effect first */
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-sheet-top{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-big{flex:none;width:104px;aspect-ratio:5/6.4;pointer-events:none}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-big .sb-dc-art svg{width:90%}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet h2{margin:2px 0 4px!important;font-size:24px!important}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-cost{margin:0;color:#e3cba0!important;font:800 13px/1.3 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-note{margin:10px 2px 4px;color:#e3cba0!important;font:700 12.5px/1.4 var(--sb-font)!important}
+/* ---------- Factions: the general has its own tile; rules fold away ---------- */
+html.sb:not(#_):not(#__):not(#___) .crew-tile.gen{position:relative;background:linear-gradient(180deg,#f6d27a 0 4px,#f2dcaa 4px)!important}
+html.sb:not(#_):not(#__):not(#___) .crew-tile .ct-gem.gen{font-size:12px}
+html.sb:not(#_):not(#__):not(#___) .crew-tile .ct-role{display:block;color:#6b4a2a;font:900 10px/1.2 var(--sb-font);letter-spacing:.06em;text-transform:uppercase}
+html.sb:not(#_):not(#__):not(#___) .faction-rules{margin:2px 0 10px;border:2.5px solid var(--sb-ink);border-radius:10px;background:#f7e8c8;box-shadow:0 2px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .faction-rules>summary{display:flex;align-items:center;gap:6px;min-height:42px;padding:6px 12px;color:var(--sb-ink);font:900 13.5px/1.2 var(--sb-font);cursor:pointer;list-style:none}
+html.sb:not(#_):not(#__):not(#___) .faction-rules>summary::-webkit-details-marker{display:none}
+html.sb:not(#_):not(#__):not(#___) .faction-rules>summary::after{content:'+';margin-left:auto;font-size:18px}
+html.sb:not(#_):not(#__):not(#___) .faction-rules[open]>summary::after{content:'−'}
+html.sb:not(#_):not(#__):not(#___) .faction-rules>p{margin:0!important;padding:0 12px 10px!important;color:var(--sb-ink)!important;font:600 13px/1.5 var(--sb-font)!important}
+
+html.sb:not(#_):not(#__):not(#___) .sb-dc-name{padding:2px 4px 3px!important;font-size:10px!important;letter-spacing:-.01em;overflow-wrap:anywhere}
+html.sb:not(#_):not(#__):not(#___) .card-def-sheet .def-sheet-top>div{min-width:0;padding-right:44px}
+
+/* ---------- sb48 crew pages: a shorter hero on short phones, a clean end above the footer, linked family ---------- */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet:has(>.crew-showcase) .crew-showcase{height:clamp(196px,calc(var(--app-h,100dvh)*.36),380px)!important}
+@media (max-height:700px){html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet:has(>.crew-showcase) .crew-showcase{height:clamp(168px,30dvh,220px)!important}html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet:has(>.crew-showcase) .cs-card{width:58px!important;height:72px!important}}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet:has(>.crew-showcase)>.modal-actions{position:relative;z-index:4;box-shadow:0 -22px 18px -10px #0f1a31f2}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet:has(>.crew-showcase) :is(.cs-pages,.crew-pager,.cs-body){padding-bottom:18px}
+html.sb:not(#_):not(#__):not(#___) .cs-kin{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px!important}
+html.sb:not(#_):not(#__):not(#___) .cs-kin-unit{display:flex!important;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;border:0;border-radius:10px;background:none;color:inherit;font:inherit}
+html.sb:not(#_):not(#__):not(#___) button.cs-kin-unit{cursor:pointer;background:#ffffff0d;box-shadow:inset 0 0 0 1.5px #ffffff22}
+html.sb:not(#_):not(#__):not(#___) button.cs-kin-unit:hover,html.sb:not(#_):not(#__):not(#___) button.cs-kin-unit:focus-visible{background:#ffffff1f;outline:2px solid #ffe2a6;outline-offset:1px}
+html.sb:not(#_):not(#__):not(#___) .cs-kin-unit b{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;text-align:center;font:800 10px/1.1 var(--sb-font)!important}
+
+/* ---------- sb49 Learn ---------- */
+html.sb:not(#_):not(#__):not(#___) .glossary-search{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;color:var(--sb-gold-hi)!important;font:900 12px/1.2 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .glossary-search input{min-height:44px;padding:8px 12px;border:2.5px solid var(--sb-ink);border-radius:10px;background:var(--sb-paper);box-shadow:inset 0 2px 0 #0001;color:var(--sb-ink);font:700 15px/1.2 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) .glossary-empty{color:var(--sb-paper)!important;font:800 13px/1.3 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .glossary>div[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .help-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:12px 0 4px;color:#e3cba0;font:800 12px/1.2 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .help-more .text-link{min-height:36px;padding:2px 2px;border:0;background:none;box-shadow:none;color:var(--sb-gold-hi)!important;font:900 13.5px/1.1 var(--sb-font)!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .help-actions{grid-template-columns:1fr!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .help-actions>.primary{grid-column:auto!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .lesson-mode-note{padding:8px 12px;border:2.5px solid var(--sb-ink);border-radius:10px;background:var(--sb-paperbg);color:var(--sb-ink)!important;font:700 13.5px/1.45 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .lesson-mode-note b{color:var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .lesson-row .lesson-tip{display:block;margin-top:5px;font:700 13px/1.45 var(--sb-font)!important;letter-spacing:0}
+/* tutorial: an exit that reads like every other way out, and a name tag on tiny targets */
+html.sb:not(#_):not(#__):not(#___) #tutorial-pause{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:3px 12px 5px!important;border:2.5px solid var(--sb-ink)!important;border-radius:9px!important;background:var(--sb-paperbg)!important;box-shadow:0 2px 0 var(--sb-ink)!important;color:var(--sb-ink)!important;font:900 12.5px/1 var(--sb-font)!important;text-decoration:none!important}
+html.sb:not(#_):not(#__):not(#___) .spotlight-tag{position:fixed;z-index:3;transform:translateX(-50%);padding:1px 7px 2px;border:2px solid var(--sb-ink);border-radius:7px;background:#ffe2a6;color:var(--sb-ink);font:900 11.5px/1.2 var(--sb-font);white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .spotlight-tag[hidden]{display:none}
+
+/* ---------- sb50 workshop ---------- */
+/* deck slots carry their card names; selection order is a tick, not a second number gem */
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-slot.shared{position:relative}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-slot .slot-name{position:absolute;left:1px;right:1px;bottom:1px;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 1px;border-radius:0 0 6px 6px;background:#1e1620cc;color:#fff6e0;font:800 7.5px/11px var(--sb-font);text-align:center;pointer-events:none}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .pick-number{display:grid!important;place-items:center;width:22px!important;height:22px!important;border-radius:50%!important;clip-path:none!important;background:#3dafa5!important;color:#fff!important;border:2.5px solid var(--sb-ink)!important;font:900 12px/1 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder [data-plus][aria-disabled=true]{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-why{flex-basis:100%;margin:6px 0 0;color:#6b4a2a;font:800 12px/1.3 var(--sb-font);text-align:center}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-card .kind-note{margin-top:8px;font:700 12px/1.4 var(--sb-font)!important}
+/* short phones: the chosen crew compresses so the library is in view */
+@media (max-height:700px) and (max-width:700px){
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot{min-height:0!important;height:auto!important;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:2px 4px;padding:4px 6px!important;text-align:left}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot svg{width:30px!important;height:30px!important;grid-row:1/3}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot b{font-size:11px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot small{font-size:9px!important}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot .wb-cost{transform:scale(.8);transform-origin:0 0}
+}
+/* undo after a removal */
+html.sb:not(#_):not(#__):not(#___) #undo-bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:80;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:6px 6px 6px 14px;border:2.5px solid var(--sb-ink);border-radius:12px;background:var(--sb-paperbg);box-shadow:0 4px 0 var(--sb-ink),0 10px 24px #0007;color:var(--sb-ink);font:800 13px/1.25 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) #undo-bar[hidden]{display:none}
+html.sb:not(#_):not(#__):not(#___) #undo-bar button{flex:none;min-height:38px;margin:0!important;padding:3px 14px 5px!important;font:900 13px/1 var(--sb-font)!important}
+
+@media (max-height:700px) and (max-width:700px){
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot{padding-right:20px!important;min-height:44px!important}
+ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot b{white-space:normal!important;line-height:1.05}
+}
+
+/* ---------- sb52 shared: legible close mark, quiet body text, motion and contrast preferences ---------- */
+/* the × stays the original character, drawn larger and without the ink halo that blurred it into a blob */
+html.sb:not(#_):not(#__):not(#___) :is(.close-modal,.wb-sheet-close,body.board-focus #board-zoom){color:var(--sb-ink)!important;font:400 26px/1 'Arial Rounded MT Bold','Arial',sans-serif!important;-webkit-text-stroke:1.4px var(--sb-ink);text-shadow:none!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) .crew-showcase~.close-modal,html.sb:not(#_):not(#__):not(#___) .modal:has(>.crew-showcase)>.close-modal{color:var(--sb-ink)!important}
+/* long explanations use a calm reading face; display lettering stays for titles, labels and buttons */
+@font-face{font-family:'Relay Body';font-style:normal;font-weight:400 500;font-display:swap;src:url('fonts/dm-sans-500.ttf')}
+@font-face{font-family:'Relay Body';font-style:normal;font-weight:600 900;font-display:swap;src:url('fonts/dm-sans-700.ttf')}
+html.sb{--sb-body:'Relay Body','DM Sans',system-ui,sans-serif}
+html.sb:not(#_):not(#__):not(#___) :is(.help-body p,.help-body li,.help-body .legend-row span,.glossary>div,.faction-rules>p,.signature-box p,.crew-info-section p,.crew-info-family p,.cs-faction p,.wb-sheet-text,.kind-note,.def-note,.return-help,.account-fine,.account-card>p,.lesson-row .lesson-tip,.lesson-mode-note,.kw-pop,.concede-sheet p,.difficulty-sheet .diff-option small,.selected-card-text,.building-info-meta p,.ob-help){font-family:var(--sb-body)!important;font-weight:500!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) :is(.help-body,.glossary>div,.signature-box,.crew-info-section,.faction-rules) :is(b,strong){font-family:var(--sb-body)!important;font-weight:700!important}
+/* operating-system reduced motion: decorative loops stop */
+@media (prefers-reduced-motion:reduce){
+ html.sb:not(#_):not(#__):not(#___) *,html.sb:not(#_):not(#__):not(#___) *::before,html.sb:not(#_):not(#__):not(#___) *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+/* forced colours: controls keep a visible face, icons keep contrast, the current tab is marked */
+@media (forced-colors:active){
+ html.sb:not(#_):not(#__):not(#___) :is(.icon-btn,.home-actions .icon-btn,.close-modal,.profile-chip){forced-color-adjust:none;background:#f6d27a!important;color:#1e1620!important;border:2px solid ButtonText!important}
+ html.sb:not(#_):not(#__):not(#___) .home-tabs button[aria-current=page]{outline:3px solid Highlight;outline-offset:-3px}
+ html.sb:not(#_):not(#__):not(#___) .home-tabs button[aria-current=page] span{text-decoration:underline}
+ html.sb:not(#_):not(#__):not(#___) :is(.sb-medal-btn,.sb-crew,.sb-deck,.sb-battle,.home-tile)[aria-checked=true]{outline:3px solid Highlight}
+ html.sb:not(#_):not(#__):not(#___) :is(button,[role=button]){border:1px solid ButtonText}
+}
+
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-crew-slot b{overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+
+@media (max-height:520px) and (min-aspect-ratio:3/2){html.sb:not(#_):not(#__):not(#___) .home-view.home-battle>.sb-porch{justify-content:safe center!important;height:100%;min-height:0}html.sb:not(#_):not(#__):not(#___) .home-view.home-battle .sb-resume{flex:none}}
