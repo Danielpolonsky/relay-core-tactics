@@ -4,6 +4,7 @@
 
 - **Home art.** `yardScene()` is now a puppet theatre: wooden proscenium, red velvet drapes and valance, a painted night backdrop (moon, hanging stars, hedges with faction eyes), planked stage with footlights, and the hex stump pedestal where the deck's general and crew stand.
 - **One page.** The "Lead four crew and a general…" intro paragraph is removed from the Battle tab, so the whole home fits above the navigation at 320×568 with no scrolling. The keyword test now checks home keywords in the Factions tab.
+- **Cache.** Service worker cache bumped to `relay-v4-storybook-2` so installed copies pick up this round (cache-first; bump on every runtime change).
 - **Decks tab.** `homeViews.decks` opens with `.sb-deckshow`: deck name plank, edit coin (`data-sb-edit`, opens the workshop), mode switch, the crew and general lineup with deploy-cost gems, then all of the deck's cards as framed tiles **four per row** (`.sb-card-grid`, faction frame, night art window, cost gem, owner coin on signature cards, ribbon name, chips, copy count). Your decks and starters follow as sideways wooden shelves; `#new-deck` and the deck-card test hooks are unchanged.
 
 ## November 3 - Version 4: Storybook backyard art direction (this folder)
