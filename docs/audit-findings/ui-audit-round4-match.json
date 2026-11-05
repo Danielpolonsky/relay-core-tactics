@@ -1,0 +1,847 @@
+{
+  "audit": "round4-match",
+  "baseline": "3245247866ec4cbf150e86fe7c6e27323a1ff2e4",
+  "branch": "storybook-v4",
+  "date": "2026-11-04 America/Los_Angeles",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "reportOnly": true,
+  "findings": [
+    {
+      "id": "M4-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Online landscape clips End turn in the default hand view; reconnecting hides it completely",
+      "viewport": [
+        844,
+        390
+      ],
+      "state": "Friend-room match, no card/unit selected; Connected and Reconnecting",
+      "measurements": {
+        "connected": {
+          "panel": {
+            "y": 186.39,
+            "bottom": 278,
+            "height": 91.61,
+            "scrollHeight": 334
+          },
+          "endTurn": {
+            "y": 256.39,
+            "bottom": 301.39,
+            "height": 45
+          },
+          "clippedHeight": 23.39
+        },
+        "offline": {
+          "panel": {
+            "y": 217.14,
+            "bottom": 278,
+            "height": 60.86
+          },
+          "endTurn": {
+            "y": 287.14,
+            "bottom": 332.14,
+            "height": 45
+          },
+          "handTop": 282
+        },
+        "wheelRecovery": {
+          "connectedScrollTop": 242,
+          "connectedButtonY": 212.27,
+          "offlineScrollTop": 250,
+          "offlineButtonY": 235.02
+        }
+      },
+      "observed": "The always-present connection status and deploy tray consume the right column. In Connected state only 21.61px of the 45px End turn button is within the command viewport, with the caption/center clipped. Reconnecting adds a second line and the whole button lies below the panel clip, behind the hand. A real mouse-wheel scroll over the panel reveals it, so this is a default-visibility/discoverability failure, not a permanently unreachable action. No scroll hint is shown for this command panel.",
+      "suggestedChange": "Keep the complete End turn control persistently visible in the short-landscape right column. Compact the connection/deployment rows or move End turn into a fixed header outside the scrolling details; budget the reconnect message explicitly.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/online-active-command-probe-before-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/online-active-command-probe-after-wheel-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/online-active-offline-command-probe-before-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/online-active-offline-command-probe-after-wheel-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/online-probe-844x390.json"
+      ]
+    },
+    {
+      "id": "M4-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "320px reserve-card instruction runs underneath the fixed End turn bar",
+      "viewport": [
+        320,
+        568
+      ],
+      "state": "Zero energy, Volt in reserve, Capacitor selected",
+      "measurements": {
+        "instruction": {
+          "y": 348.44,
+          "bottom": 403,
+          "height": 54.56
+        },
+        "dock": {
+          "y": 314,
+          "bottom": 365,
+          "height": 51
+        },
+        "endTurn": {
+          "x": 116.94,
+          "y": 314,
+          "right": 308,
+          "bottom": 358
+        },
+        "verticalOverlapWithDock": 16.56,
+        "verticalOverlapWithButton": 9.56,
+        "control360": {
+          "instructionY": 438.44,
+          "dockBottom": 434,
+          "gap": 4.44
+        }
+      },
+      "observed": "The updated three-line reserve-owner instruction begins under the fixed energy/End turn dock. Its first line naming Volt and the reserve reason is visibly obscured by the button and dock shadow; the later Cycle remedy and controls remain visible and work. This persists after a 350ms settling wait. At 360px the same fixture clears the dock by 4.44px; 390/430px also clear it. The command panel has no excess vertical scroll at 320px (214px content/client height), so scrolling that panel does not recover the first line.",
+      "suggestedChange": "Reserve the complete fixed dock height before placing the instruction. At 320px, shrink the board or selected-card detail budget enough to keep every instruction line below the dock; do not let longer blocked-state feedback extend behind fixed controls.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/zero-reserve-verified-before-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/zero-reserve-verified-before-360x640.png",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-360x640.json",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-390x844.json",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-430x932.json"
+      ]
+    }
+  ],
+  "statusCounts": {
+    "Fixed": 7,
+    "Partly": 2,
+    "Not fixed": 0
+  },
+  "newFindingCounts": {
+    "P1": 0,
+    "P2": 2,
+    "P3": 0
+  },
+  "rechecks": [
+    {
+      "id": "M3-001",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "Confirm ends at x734 inside the x752 panel at 768px, and x824 inside x834 at 844px. Jab and War Protocol also remain within x734/x824. Both command panels have scrollWidth=clientWidth=280; actual Move and Thaw confirmation succeed.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/confirm-768x1024.png",
+        "artifacts/ui-audit-evidence/round4-match/confirm-768x1024.json",
+        "artifacts/ui-audit-evidence/round4-match/confirm-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/confirm-844x390.json",
+        "artifacts/ui-audit-evidence/round4-match/fixtureexercise-768x1024.json",
+        "artifacts/ui-audit-evidence/round4-match/fixtureexercise-844x390.json"
+      ]
+    },
+    {
+      "id": "M3-002",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "At 844x390 the board wrapper occupies the left column x10–544, y48–278 with the hand visible; deploy tray occupies x554–834. Card/unit selection hides the hand and extends the board to y390. The full hand returns after Cancel/action completion. The independent online End turn regression is M4-001.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/match-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/match-844x390.json",
+        "artifacts/ui-audit-evidence/round4-match/deploy-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/cardsel-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/unitsel-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/exercise-844x390.json"
+      ]
+    },
+    {
+      "id": "M3-003",
+      "priority": "P3",
+      "status": "Fixed",
+      "result": "At all seven viewports, real first-time placement followed by Cycle replays as Command 1 of 2 / Deploy Architect. Back-stepping repeats Deploy Architect; the second command is Cycle a card.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/exercise-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-360x640.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-390x844.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-430x932.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-768x1024.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-844x390.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-1365x950.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-replay-first-320x568.png"
+      ]
+    },
+    {
+      "id": "M3-004",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "A 100x100px mouse drag pans the enlarged wrapper from (0,0) to (70,14) at 320x568 and to (0,100) at 844x390. Wheel then moves landscape to top=280. Hint says “Drag or scroll to look around the board. Click × to fit it again.” Fit returns to the match.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/panprobe-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/panprobe-844x390.json",
+        "artifacts/ui-audit-evidence/round4-match/pan-after-drag-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/pan-after-drag-844x390.png"
+      ]
+    },
+    {
+      "id": "UI-057",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "Verified explicitly with a zero-energy save fixture: Volt is off board and Capacitor is selected. Instruction says “Volt is in reserve. Ready to deploy · 2 energy. Deploy it from the tray, or tap Cycle to swap this card.” Cycle is visible, changes the hand, increments cyclesUsed to 1 and leaves energy at 0. Tested at all five phone/landscape sizes. The 320px message overlap is separately M4-002. Natural deployment/ordinary zero-energy Cycle is also exercised at all seven viewports.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/zero-reserve-verified-before-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/zero-reserve-verified-before-844x390.png",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-844x390.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-320x568.json"
+      ]
+    },
+    {
+      "id": "UI-064",
+      "priority": "P3",
+      "status": "Partly",
+      "classification": "Design-judgement",
+      "result": "The compact resting outlines remain reduced to 2 SVGpx; the noncompact desktop retains 3 SVGpx. The extruded edge plus repeated dark outer rings still compete with the small units, most visibly on the mostly empty desktop board. This is the same residual hierarchy judgement as round three, within the approved storybook direction.",
+      "suggestedChange": "Reduce secondary resting-edge/ring contrast while reserving stronger contrast for units and legal targets.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/match-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/match-1365x950.png",
+        "artifacts/ui-audit-evidence/round4-match/exercise-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/exercise-1365x950.json"
+      ]
+    },
+    {
+      "id": "UI-065",
+      "priority": "P2",
+      "status": "Partly",
+      "classification": "Observed-issue",
+      "result": "Crowded short-phone board labels remain approximately 6.51px for unit names and 8.06px for health at both 320x568 and 360x640 (computed SVG font × screen transform). At 390px they rise to about 7.57/9.37px. Zoom and full inspection provide readable alternatives, but ordinary board scanning still has the round-three tiny-label limitation.",
+      "suggestedChange": "Increase essential fitted-board health/identity size, or keep a legible selected-unit identity and health summary visible without requiring a precise miniature-token hold.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/frozen-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/frozen-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/statuses-360x640.png",
+        "artifacts/ui-audit-evidence/round4-match/frozen-360x640.json",
+        "artifacts/ui-audit-evidence/round4-match/inspectunit-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/zoom-320x568.png"
+      ]
+    },
+    {
+      "id": "UI-066",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "All five opening hand names at 320x568 are 7.5 CSSpx, including Overcharge, Siege Cannon and Relay Pylon. Other sampled phone sizes are 8.1/8.775/9.5px. Five cards remain fully inside the viewport and hold opens readable details. This verifies the requested 7.5px floor; the hand remains intentionally compact.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/match-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/match-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/cardhold-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/match-360x640.json",
+        "artifacts/ui-audit-evidence/round4-match/match-390x844.json",
+        "artifacts/ui-audit-evidence/round4-match/match-430x932.json"
+      ]
+    },
+    {
+      "id": "UI-068",
+      "priority": "P2",
+      "status": "Fixed",
+      "result": "At 320x568 Thaw, Cancel and War Protocol all start at y490, with x bounds 10–111.50, 117.50–185.58 and 191.58–310. They stay on one row inside the 300px content width. Pending Thaw and actual confirmation also work.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-match/frozen-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/frozen-320x568.json",
+        "artifacts/ui-audit-evidence/round4-match/thaw-320x568.png",
+        "artifacts/ui-audit-evidence/round4-match/fixtureexercise-320x568.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "base": {
+      "scenarioCount": 24,
+      "captureCount": 168,
+      "failures": [],
+      "scenarios": [
+        "match",
+        "heist",
+        "deploy",
+        "confirm",
+        "cardsel",
+        "unitsel",
+        "frozen",
+        "thaw",
+        "statuses",
+        "building",
+        "buildinginfo",
+        "zoom",
+        "banner",
+        "heistbanner",
+        "pause",
+        "concede",
+        "result",
+        "replay",
+        "reserves2",
+        "reservepick",
+        "cardhold",
+        "handover",
+        "checked",
+        "resumehome"
+      ]
+    },
+    "online": [
+      {
+        "viewport": "320x568",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-320x568",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-320x568",
+            "waiting": false
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-320x568.json"
+      },
+      {
+        "viewport": "360x640",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-360x640",
+            "waiting": false
+          },
+          {
+            "key": "online-hold-1-360x640",
+            "waiting": true
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-360x640.json"
+      },
+      {
+        "viewport": "390x844",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-390x844",
+            "waiting": false
+          },
+          {
+            "key": "online-hold-1-390x844",
+            "waiting": true
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-390x844.json"
+      },
+      {
+        "viewport": "430x932",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-430x932",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-430x932",
+            "waiting": false
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-430x932.json"
+      },
+      {
+        "viewport": "768x1024",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-768x1024",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-768x1024",
+            "waiting": false
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-768x1024.json"
+      },
+      {
+        "viewport": "844x390",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-844x390",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-844x390",
+            "waiting": false
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-844x390.json"
+      },
+      {
+        "viewport": "1365x950",
+        "steps": 14,
+        "failures": [],
+        "holds": [
+          {
+            "key": "online-hold-0-1365x950",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-1365x950",
+            "waiting": false
+          }
+        ],
+        "evidence": "artifacts/ui-audit-evidence/round4-match/online-run-1365x950.json"
+      }
+    ],
+    "supplemental": [
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/enemyinfo-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-1365x950.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-320x568.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-360x640.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-390x844.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-430x932.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-768x1024.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/exercise-844x390.json",
+        "error": null,
+        "steps": [
+          {
+            "name": "deploy-confirm",
+            "ok": true
+          },
+          {
+            "name": "cycle-zero-energy",
+            "ok": true
+          },
+          {
+            "name": "cancel",
+            "ok": true
+          },
+          {
+            "name": "replay-two-commands",
+            "ok": true
+          },
+          {
+            "name": "zoom-pan-fit",
+            "ok": true
+          },
+          {
+            "name": "ticks",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/fixtureexercise-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/handovercheck-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/handovercheck-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/inspectunit-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/journal-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/journal-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/journal-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/matchhelp-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/panprobe-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/panprobe-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-1365x950.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-768x1024.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/threat-844x390.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-320x568.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-360x640.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-390x844.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-430x932.json",
+        "error": null
+      },
+      {
+        "file": "artifacts/ui-audit-evidence/round4-match/zeroreserveverified-844x390.json",
+        "error": null
+      }
+    ]
+  },
+  "integrityBefore": {
+    "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+    "status": "?? .playwright-cli/",
+    "hashes": [
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js",
+        "Hash": "90C9FF903193215C0B7497BFF8F9841DDE1BF62A25B0E35D23F7C4A513AACB45"
+      },
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css",
+        "Hash": "9103C5A06A4CE836282BD1E68C14D4914BCE2C5DF9FC83BFC72CBFF25904A8A6"
+      },
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js",
+        "Hash": "880D57BD436F86FED8CC21835011C5B49BFA23948A3D137BE5584BA7A56044CE"
+      }
+    ],
+    "head": "3245247866ec4cbf150e86fe7c6e27323a1ff2e4"
+  },
+  "integrityAfter": {
+    "hashes": [
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js",
+        "Hash": "90C9FF903193215C0B7497BFF8F9841DDE1BF62A25B0E35D23F7C4A513AACB45"
+      },
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css",
+        "Hash": "9103C5A06A4CE836282BD1E68C14D4914BCE2C5DF9FC83BFC72CBFF25904A8A6"
+      },
+      {
+        "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js",
+        "Hash": "880D57BD436F86FED8CC21835011C5B49BFA23948A3D137BE5584BA7A56044CE"
+      }
+    ],
+    "status": [
+      "?? .playwright-cli/",
+      "?? docs/UI-AUDIT-ROUND4-MATCH.md",
+      "?? docs/UI-AUDIT-ROUND4-MENUS.md",
+      "?? docs/audit-findings/ui-audit-round4-match.json",
+      "?? docs/audit-findings/ui-audit-round4-menus.json"
+    ],
+    "head": "3245247866ec4cbf150e86fe7c6e27323a1ff2e4"
+  }
+}

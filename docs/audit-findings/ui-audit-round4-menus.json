@@ -1,0 +1,280 @@
+{
+  "round": 4,
+  "status": "complete",
+  "reviewed": "2026-11-04",
+  "baseline": {
+    "branch": "storybook-v4",
+    "commit": "3245247866ec4cbf150e86fe7c6e27323a1ff2e4",
+    "latestMain": "4944614",
+    "runtime": "http://127.0.0.1:4179/"
+  },
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "Fixed": 8,
+    "Partly fixed": 4,
+    "Not fixed": 0
+  },
+  "newFindingCounts": {
+    "P1": 0,
+    "P2": 1,
+    "P3": 1
+  },
+  "newFindings": [
+    {
+      "id": "H4-001",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Crew-page arrows skip a page and leave focus on an unselected tab",
+      "viewports": [
+        "320x568",
+        "844x390"
+      ],
+      "state": "Decks → Architect → Abilities; focus Abilities and press ArrowRight.",
+      "observed": "One ArrowRight selects About while keyboard focus stays on Stats, whose aria-selected is false and tabindex is -1. Starting on About and pressing ArrowLeft selects Abilities but leaves focus on Stats. From About, ArrowRight wraps focus to Abilities but selects Stats. Home/End select the expected endpoint. The global tab handler and crew-specific arrow handler both process one key, so focus, selected tab and visible page disagree.",
+      "measurements": {
+        "arrowRightFromAbilities": {
+          "focus": "crew-tab-stats",
+          "selected": "crew-tab-about"
+        },
+        "arrowLeftFromAbout": {
+          "focus": "crew-tab-stats",
+          "selected": "crew-tab-abilities"
+        },
+        "arrowRightFromAbout": {
+          "focus": "crew-tab-abilities",
+          "selected": "crew-tab-stats"
+        }
+      },
+      "change": "Handle each crew-tab arrow event once. Synchronize the focused tab, aria-selected, roving tabindex and displayed page after a single transition.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/crewkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/crewkeys-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/crewkeys-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/crewkeys-844x390.png"
+      ]
+    },
+    {
+      "id": "H4-002",
+      "priority": "P3",
+      "kind": "Observed-issue",
+      "title": "Shared-card tablist has no accessible name",
+      "viewports": [
+        "320x568",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Workshop → Shared cards tablist.",
+      "observed": "The faction tablist is named “Faction”, but the second role=tablist has neither aria-label nor aria-labelledby. Its nearby visible Shared cards heading is not associated with it. The accessibility snapshot exposes only an unnamed tablist containing Robots · 10 and Neutral · 10, which omits the group’s purpose when navigating controls.",
+      "measurements": {
+        "selector": ".wb-tabs",
+        "role": "tablist",
+        "ariaLabel": null,
+        "ariaLabelledby": null
+      },
+      "change": "Give the Shared cards heading an ID and reference it with aria-labelledby on the tablist, or supply an explicit Shared cards accessible name.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/tablistname-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/tablistname-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/tablistname-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/tablistname-1365x950.json"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "UI-001",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Body face on generated reading spans",
+      "observed": "The first rules paragraph and every sampled .kw-flow/[data-kw] descendant compute \"Relay Body\", \"DM Sans\", system-ui, sans-serif at 320×568 and 844×390. The same body face appears in glossary and crew reading paragraphs. Decorative section headings are excluded from this reading-text check.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/readingfonts-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/readingfonts-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/readingfonts-320x568.png"
+      ]
+    },
+    {
+      "id": "UI-005",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Workshop dialog name",
+      "observed": "The outer workshop dialog now has aria-label=\"The deck workshop\", reflected in the accessibility snapshot. Nested card dialogs retain their card names.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/workshop-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/workshop-1365x950.json",
+        "artifacts/ui-audit-evidence/round4-menus/sheetkeys-320x568-open.json"
+      ]
+    },
+    {
+      "id": "UI-011",
+      "status": "Partly fixed",
+      "priority": "P2",
+      "title": "Resume and clipped deck plaque",
+      "observed": "At 320×568 Resume is a compact 300×51px row. The stage still has overflow:hidden and ends at y155.52; the 156×44px plaque runs y130.45–174.45, with its name y145.28–159.08. The bottom 3.56px of the name and 18.94px of the plaque are outside the stage. Reserve the plaque space independently of the shrinking scene.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/plaque-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/plaque-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/resumehome-320x568.png"
+      ]
+    },
+    {
+      "id": "UI-020",
+      "status": "Partly fixed",
+      "priority": "P3",
+      "title": "11px card names",
+      "observed": "Card-name spans compute 10.5px at 320×568 and 360×640, 11px at 390/430/768/844px widths, and 12px on desktop. The narrow-width override falls short of the requested 11px. Keep the approved three/four columns and raise the narrow override to at least 11px.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/decks-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/decks-360x640.json",
+        "artifacts/ui-audit-evidence/round4-menus/decks-390x844.json",
+        "artifacts/ui-audit-evidence/round4-menus/decks-1365x950.json"
+      ]
+    },
+    {
+      "id": "UI-031",
+      "status": "Partly fixed",
+      "priority": "P2",
+      "title": "Short-phone workshop fold",
+      "observed": "The selected deck now opens collapsed and the crew collection is visible initially. At 320×568 the collapsed section is still 104.38px high, including a wrapped count and the faction description; it is not one line. The collection begins at y246.81 in the y122.44–450.81 scrolling area. Shared cards start at y2395.94 below the full crew roster. At 360×640 the collapsed section is 100.38px. Keep the collapsed summary to one line and hide or relocate the faction prose; if “library” means shared cards, provide an immediate route to that section.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/workshop-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/workshop-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/workshop-360x640.json",
+        "artifacts/ui-audit-evidence/round4-menus/workshop-844x390.json"
+      ]
+    },
+    {
+      "id": "UI-044",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Readable short-landscape help",
+      "observed": "At 844×390 the rules reading region is 150px high (884px scroll content), replacing 17px. The first complete rule paragraph is readable and the remaining rules scroll. The outer sheet also scrolls slightly to expose the entire Back action; this does not prevent reading.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/rules-844x390.png",
+        "artifacts/ui-audit-evidence/round4-menus/rules-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/glossary-844x390.json"
+      ]
+    },
+    {
+      "id": "UI-051",
+      "status": "Fixed",
+      "priority": "P3",
+      "title": "Plain Pulse family wording",
+      "observed": "Searching Pulse returns the family entry: “Once per turn, when a Pulse robot’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.” The previous “first positive primary hit” / “global turn” family wording is gone.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/pulse-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/search-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/pulse-844x390.json"
+      ]
+    },
+    {
+      "id": "H3-001",
+      "status": "Partly fixed",
+      "priority": "P2",
+      "title": "Nested workshop sheet keyboard behavior",
+      "observed": "The editor regions are inert while a card sheet is open. Escape closes only that sheet and keeps the workshop open. However Shift+Tab from Close card reaches the underlying match hand (Capacitor at 320px), outside both sheet and editor. Focus return identifies a card definition rather than its exact invoking slot: opening duplicate Dash slot 6 returns to slot 5. A general sheet also leaks and does not restore its general control. Contain focus within the active sheet, include keyword controls, make the underlying app inert, and restore the exact invoking element.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/sheetkeys-320x568-tab.png",
+        "artifacts/ui-audit-evidence/round4-menus/sheetkeys-320x568-tab.json",
+        "artifacts/ui-audit-evidence/round4-menus/sheetkeys-320x568-escape.json",
+        "artifacts/ui-audit-evidence/round4-menus/sheetkeys-844x390-escape.json",
+        "artifacts/ui-audit-evidence/round4-menus/generalkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/duplicatefocus-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/duplicatefocus-844x390.json"
+      ]
+    },
+    {
+      "id": "H3-002",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Workshop tablist keyboard interaction",
+      "observed": "Both faction and shared-card tablists respond to ArrowRight/Left and Home/End. Selection follows focus and exactly one tab has tabindex=0 after each action; the others are -1. Direct checks at 320×568, 390×844, 844×390 and 1365×950. A separate crew-tab regression is H4-001.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/tabkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/tabkeys-390x844.json",
+        "artifacts/ui-audit-evidence/round4-menus/tabkeys-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/tabkeys-1365x950.json"
+      ]
+    },
+    {
+      "id": "H3-003",
+      "status": "Fixed",
+      "priority": "P3",
+      "title": "Copy-count note is not a Mark keyword",
+      "observed": "The note now says “14 cards: 13 different · ×2 = two copies. Tap a card for its full rules.” It contains no generated Mark/marks control. Mark occurring in a real card’s accessible rules is unrelated and was not counted as a defect.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/decksbottom-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/copycount-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/decksbottom-844x390.json"
+      ]
+    },
+    {
+      "id": "H3-004",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Opaque forced-colour surfaces",
+      "observed": "With forcedColors:active the overlay, modal, editor region, library cards and help body compute opaque rgb(255,255,255) Canvas backgrounds. The board no longer shows through them; active tabs have a system-colour outline. Verified at 320×568 and 844×390.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/forcedworkshop-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/forcedworkshop-320x568.json",
+        "artifacts/ui-audit-evidence/round4-menus/forcedhelp-320x568.png",
+        "artifacts/ui-audit-evidence/round4-menus/forcedworkshop-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/forcedhelp-844x390.json"
+      ]
+    },
+    {
+      "id": "H3-005",
+      "status": "Fixed",
+      "priority": "P2",
+      "title": "Landscape crew reading area",
+      "observed": "At 844×390 the shorter 108px hero leaves a 96px-high reading area on Abilities, Stats and About (previously 22px). The initial ability card and its body sentence fit. Each page accepts a real 180px wheel gesture: scrollTop becomes 180 for content heights 312/342/497px. About and stats still need scrolling, but have a usable reading viewport.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round4-menus/crewpage-844x390.png",
+        "artifacts/ui-audit-evidence/round4-menus/crewreading-844x390.json",
+        "artifacts/ui-audit-evidence/round4-menus/crewstats-844x390.png",
+        "artifacts/ui-audit-evidence/round4-menus/crewaboutcheck-844x390.png"
+      ]
+    }
+  ],
+  "coverage": {
+    "normalStateCaptures": 133,
+    "mediaStateCaptures": 70,
+    "deepInteractionViewports": 7,
+    "guidedTutorialCompletedAt": [
+      "320x568",
+      "844x390"
+    ],
+    "friendLobbyAt": [
+      "320x568",
+      "844x390",
+      "1365x950"
+    ],
+    "pageErrorsInNormalMatrix": 0,
+    "horizontalDocumentOverflowInNormalMatrix": 0,
+    "evidenceDirectory": "artifacts/ui-audit-evidence/round4-menus/",
+    "validation": "artifacts/ui-audit-evidence/round4-menus/evidence-validation.json",
+    "logs": [
+      "deep-*.json",
+      "flows-*.json",
+      "revisit-*.json",
+      "media-*.json"
+    ],
+    "limitations": [
+      "Forced colours and reduced motion were emulated in Edge; no separate screen-reader session was run.",
+      "Account forms, sign-up disclosure, validation and reveal behavior were tested; no credentialed account session was created."
+    ],
+    "harnessNotes": [
+      "The first three-viewport matrix batch hit its 180-second process-tree timeout after completing 768×1024 and 844×390 and the first three desktop captures. The remaining 1365×950 states were captured in a bounded rerun.",
+      "Initial media click attempts were skipped because Playwright treats aria-disabled as disabled. Real coordinate taps at the measured button centers then verified the explanation and allowed all media states to complete.",
+      "An initial custom-mode selector typo at 320px and a nonexistent Actions help tab in the supplementary script were skipped and logged. Corrected custom controls and all four actual help tabs passed independent reruns."
+    ]
+  }
+}
