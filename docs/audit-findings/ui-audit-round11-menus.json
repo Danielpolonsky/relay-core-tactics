@@ -1,0 +1,1703 @@
+{
+  "round": 11,
+  "status": "complete",
+  "reviewedAt": "2026-11-05T18:57:19.981Z",
+  "branch": "storybook-v4",
+  "commit": "e4d41ff7bcd86525d958a678bb9b6af3569d6232",
+  "comparedMain": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "url": "http://127.0.0.1:4179/",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 6,
+      "P3": 0
+    },
+    "verification": {
+      "Fixed": 4,
+      "Partly": 0,
+      "Not fixed": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "H11-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Workshop Details labels fall below AA text contrast",
+      "viewportState": "Home > Build a deck > crew library > Details; reproduced at 320x568, 360x640, 390x844, 430x932, 768x1024, 844x390, 1365x950",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "foreground": "rgb(38,126,125)",
+        "background": "rgb(216,232,222)",
+        "contrastRatio": 3.7858435713259078,
+        "fontSize": "12px",
+        "fontWeight": 700,
+        "requiredContrast": 4.5,
+        "disabled": false,
+        "textShadow": "none"
+      },
+      "observedIssue": "Enabled crew Details buttons use teal text on a pale green surface at 3.79:1. These are normal-size labels, so the large-text 3:1 threshold does not apply.",
+      "suggestedChange": "Darken the .wb-info label foreground, or change its surface, until normal-size text reaches at least 4.5:1. Retain the visible Details action and its accessible name.",
+      "evidence": [
+        "fresh11-320x568.json",
+        "workshop-details-contrast-320x568.json",
+        "workshop-details-contrast-320x568.png",
+        "fresh11-360x640.json",
+        "workshop-details-contrast-360x640.json",
+        "workshop-details-contrast-360x640.png",
+        "fresh11-390x844.json",
+        "workshop-details-contrast-390x844.json",
+        "workshop-details-contrast-390x844.png",
+        "fresh11-430x932.json",
+        "workshop-details-contrast-430x932.json",
+        "workshop-details-contrast-430x932.png",
+        "fresh11-768x1024.json",
+        "workshop-details-contrast-768x1024.json",
+        "workshop-details-contrast-768x1024.png",
+        "fresh11-844x390.json",
+        "workshop-details-contrast-844x390.json",
+        "workshop-details-contrast-844x390.png",
+        "fresh11-1365x950.json",
+        "workshop-details-contrast-1365x950.json",
+        "workshop-details-contrast-1365x950.png",
+        "reviewer11-320x568.json",
+        "reviewer-workshop-details-320x568.json",
+        "reviewer-workshop-details-320x568.png",
+        "reviewer11-360x640.json",
+        "reviewer-workshop-details-360x640.json",
+        "reviewer-workshop-details-360x640.png",
+        "reviewer11-390x844.json",
+        "reviewer-workshop-details-390x844.json",
+        "reviewer-workshop-details-390x844.png",
+        "reviewer11-430x932.json",
+        "reviewer-workshop-details-430x932.json",
+        "reviewer-workshop-details-430x932.png",
+        "reviewer11-768x1024.json",
+        "reviewer-workshop-details-768x1024.json",
+        "reviewer-workshop-details-768x1024.png",
+        "reviewer11-844x390.json",
+        "reviewer-workshop-details-844x390.json",
+        "reviewer-workshop-details-844x390.png",
+        "reviewer11-1365x950.json",
+        "reviewer-workshop-details-1365x950.json",
+        "reviewer-workshop-details-1365x950.png"
+      ]
+    },
+    {
+      "id": "H11-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Form placeholder guidance falls below AA text contrast",
+      "viewportState": "Account > Sign in / Create account; friend-room entry; Learn > glossary; reproduced at 320x568, 360x640, 390x844, 430x932, 768x1024, 844x390, 1365x950",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "account": {
+          "foreground": "rgb(111,140,136)",
+          "background": "rgb(255,250,240)",
+          "contrastRatio": 3.4905274208208237,
+          "opacity": 1,
+          "fontSize": "15px",
+          "fontWeight": 700,
+          "examples": [
+            "Letters, numbers, - or _",
+            "What rivals see",
+            "At least 8 characters"
+          ]
+        },
+        "friendAndGlossary": {
+          "foreground": "rgb(117,117,117)",
+          "background": "rgb(255,250,240)",
+          "contrastRatio": 4.4285921418776395,
+          "opacity": 1,
+          "fontSize": "15px",
+          "fontWeight": 700
+        },
+        "requiredContrast": 4.5
+      },
+      "observedIssue": "Account placeholder instructions use muted teal at 3.49:1. Friend-name, room-code and glossary placeholders use default grey at 4.43:1. All are 15px bold text, below the large-text cutoff. Field labels remain readable; the issue concerns the guidance inside empty fields.",
+      "suggestedChange": "Set an explicit darker ::placeholder foreground with opacity:1 on these cream inputs and verify at least 4.5:1, including account, friend-room and glossary states.",
+      "evidence": [
+        "fresh11-320x568.json",
+        "account-placeholders-320x568.png",
+        "friend-placeholders-320x568.png",
+        "glossary-placeholder-320x568.png",
+        "fresh11-360x640.json",
+        "account-placeholders-360x640.png",
+        "friend-placeholders-360x640.png",
+        "glossary-placeholder-360x640.png",
+        "fresh11-390x844.json",
+        "account-placeholders-390x844.png",
+        "friend-placeholders-390x844.png",
+        "glossary-placeholder-390x844.png",
+        "fresh11-430x932.json",
+        "account-placeholders-430x932.png",
+        "friend-placeholders-430x932.png",
+        "glossary-placeholder-430x932.png",
+        "fresh11-768x1024.json",
+        "account-placeholders-768x1024.png",
+        "friend-placeholders-768x1024.png",
+        "glossary-placeholder-768x1024.png",
+        "fresh11-844x390.json",
+        "account-placeholders-844x390.png",
+        "friend-placeholders-844x390.png",
+        "glossary-placeholder-844x390.png",
+        "fresh11-1365x950.json",
+        "account-placeholders-1365x950.png",
+        "friend-placeholders-1365x950.png",
+        "glossary-placeholder-1365x950.png",
+        "reviewer11-320x568.json",
+        "reviewer-account-320x568.json",
+        "reviewer-account-320x568.png",
+        "reviewer-glossary-empty-320x568.json",
+        "reviewer11-360x640.json",
+        "reviewer-account-360x640.json",
+        "reviewer-account-360x640.png",
+        "reviewer-glossary-empty-360x640.json",
+        "reviewer11-390x844.json",
+        "reviewer-account-390x844.json",
+        "reviewer-account-390x844.png",
+        "reviewer-glossary-empty-390x844.json",
+        "reviewer11-430x932.json",
+        "reviewer-account-430x932.json",
+        "reviewer-account-430x932.png",
+        "reviewer-glossary-empty-430x932.json",
+        "reviewer11-768x1024.json",
+        "reviewer-account-768x1024.json",
+        "reviewer-account-768x1024.png",
+        "reviewer-glossary-empty-768x1024.json",
+        "reviewer11-844x390.json",
+        "reviewer-account-844x390.json",
+        "reviewer-account-844x390.png",
+        "reviewer-glossary-empty-844x390.json",
+        "reviewer11-1365x950.json",
+        "reviewer-account-1365x950.json",
+        "reviewer-account-1365x950.png",
+        "reviewer-glossary-empty-1365x950.json"
+      ]
+    },
+    {
+      "id": "H11-003",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Action accessible names omit their visible labels",
+      "viewportState": "Home action tiles; Help > Reset tips; Workshop > crew Details; reproduced at 320x568, 360x640, 390x844, 430x932, 768x1024, 844x390, 1365x950",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "examples": [
+          {
+            "visible": "Details",
+            "name": "Patch: abilities and spells"
+          },
+          {
+            "visible": "Tutorial",
+            "name": "Learn to play: guided first match"
+          },
+          {
+            "visible": "New deck",
+            "name": "Build a deck"
+          },
+          {
+            "visible": "Reset tips",
+            "name": "Show beginner tips again"
+          }
+        ],
+        "labelIncludedInName": false,
+        "criterion": "WCAG 2.5.3 Label in Name"
+      },
+      "observedIssue": "The aria-label replaces visible action wording with different wording. Examples include Details, Tutorial, New deck and Reset tips. Their accessible names omit those visible labels, which can prevent voice-control commands based on the text shown on screen from matching the intended action. ARIA snapshots and DOM attributes confirm the name differences; a voice-control application was not run.",
+      "suggestedChange": "Include each visible action label in its accessible name, for example Details for Patch: abilities and spells, Tutorial: guided first match, New deck: build a deck, and Reset tips: show beginner tips again.",
+      "evidence": [
+        "semantics11-320x568.json",
+        "home-action-names-320x568.png",
+        "help-selection-basics-320x568.json",
+        "workshop-details-contrast-320x568.json",
+        "semantics11-360x640.json",
+        "home-action-names-360x640.png",
+        "help-selection-basics-360x640.json",
+        "workshop-details-contrast-360x640.json",
+        "semantics11-390x844.json",
+        "home-action-names-390x844.png",
+        "help-selection-basics-390x844.json",
+        "workshop-details-contrast-390x844.json",
+        "semantics11-430x932.json",
+        "home-action-names-430x932.png",
+        "help-selection-basics-430x932.json",
+        "workshop-details-contrast-430x932.json",
+        "semantics11-768x1024.json",
+        "home-action-names-768x1024.png",
+        "help-selection-basics-768x1024.json",
+        "workshop-details-contrast-768x1024.json",
+        "semantics11-844x390.json",
+        "home-action-names-844x390.png",
+        "help-selection-basics-844x390.json",
+        "workshop-details-contrast-844x390.json",
+        "semantics11-1365x950.json",
+        "home-action-names-1365x950.png",
+        "help-selection-basics-1365x950.json",
+        "workshop-details-contrast-1365x950.json",
+        "reviewer11-320x568.json",
+        "reviewer-home-320x568.json",
+        "reviewer-home-320x568.png",
+        "reviewer-help-reset-320x568.json",
+        "reviewer11-360x640.json",
+        "reviewer-home-360x640.json",
+        "reviewer-home-360x640.png",
+        "reviewer-help-reset-360x640.json",
+        "reviewer11-390x844.json",
+        "reviewer-home-390x844.json",
+        "reviewer-home-390x844.png",
+        "reviewer-help-reset-390x844.json",
+        "reviewer11-430x932.json",
+        "reviewer-home-430x932.json",
+        "reviewer-home-430x932.png",
+        "reviewer-help-reset-430x932.json",
+        "reviewer11-768x1024.json",
+        "reviewer-home-768x1024.json",
+        "reviewer-home-768x1024.png",
+        "reviewer-help-reset-768x1024.json",
+        "reviewer11-844x390.json",
+        "reviewer-home-844x390.json",
+        "reviewer-home-844x390.png",
+        "reviewer-help-reset-844x390.json",
+        "reviewer11-1365x950.json",
+        "reviewer-home-1365x950.json",
+        "reviewer-home-1365x950.png",
+        "reviewer-help-reset-1365x950.json"
+      ]
+    },
+    {
+      "id": "H11-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Help section selection is exposed only through styling",
+      "viewportState": "Learn > How to play > Basics, Board, Factions and Keywords; reproduced at all seven requested viewports",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "sections": [
+          "Basics",
+          "Board",
+          "Factions",
+          "Keywords"
+        ],
+        "visualState": "class=active",
+        "role": null,
+        "ariaCurrent": null,
+        "ariaSelected": null,
+        "ariaPressed": null,
+        "ariaControls": null
+      },
+      "observedIssue": "The four Help section controls visually highlight the current section, but remain plain buttons without any programmatic current, selected or pressed state. In particular, both Basics and Board keep the same How to play heading, leaving assistive technology without an equivalent indication of the highlighted section. Keyboard activation works; the missing information is the current section.",
+      "suggestedChange": "Expose the active section with aria-current, or implement the complete tab pattern with a labelled tablist, aria-selected, panel relationships and matching keyboard behavior.",
+      "evidence": [
+        "semantics11-320x568.json",
+        "help-selection-board-320x568.json",
+        "help-selection-board-320x568.png",
+        "semantics11-360x640.json",
+        "help-selection-board-360x640.json",
+        "help-selection-board-360x640.png",
+        "semantics11-390x844.json",
+        "help-selection-board-390x844.json",
+        "help-selection-board-390x844.png",
+        "semantics11-430x932.json",
+        "help-selection-board-430x932.json",
+        "help-selection-board-430x932.png",
+        "semantics11-768x1024.json",
+        "help-selection-board-768x1024.json",
+        "help-selection-board-768x1024.png",
+        "semantics11-844x390.json",
+        "help-selection-board-844x390.json",
+        "help-selection-board-844x390.png",
+        "semantics11-1365x950.json",
+        "help-selection-board-1365x950.json",
+        "help-selection-board-1365x950.png",
+        "reviewer11-320x568.json",
+        "reviewer-help-reset-320x568.json",
+        "reviewer11-360x640.json",
+        "reviewer-help-reset-360x640.json",
+        "reviewer11-390x844.json",
+        "reviewer-help-reset-390x844.json",
+        "reviewer11-430x932.json",
+        "reviewer-help-reset-430x932.json",
+        "reviewer11-768x1024.json",
+        "reviewer-help-reset-768x1024.json",
+        "reviewer11-844x390.json",
+        "reviewer-help-reset-844x390.json",
+        "reviewer11-1365x950.json",
+        "reviewer-help-reset-1365x950.json"
+      ]
+    },
+    {
+      "id": "H11-005",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Glossary no-results message has no live status semantics",
+      "viewportState": "Learn > Keyword glossary > type no-match-round-eleven while focus remains in Find a term; reproduced at all seven requested viewports",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "query": "no-match-round-eleven",
+        "shownResults": 0,
+        "message": "No term matches. Try a shorter word.",
+        "focus": "glossary-filter",
+        "messageRole": null,
+        "messageAriaLive": null,
+        "liveAncestor": false,
+        "criterion": "WCAG 4.1.3 Status Messages"
+      },
+      "observedIssue": "Filtering to zero matches displays No term matches. Try a shorter word. without moving focus, but the message is an ordinary paragraph outside any live region. It has no status role or aria-live, and no other live region receives the result message. Thus the visual search-status update has no equivalent programmatic announcement mechanism. This was checked through DOM and ARIA inspection, not a separate screen-reader session.",
+      "suggestedChange": "Expose a concise search-status region with role=status or aria-live=polite and update it when the query changes, including zero matches and recovery to results. Keep input focus in place.",
+      "evidence": [
+        "semantics11-320x568.json",
+        "glossary-status-semantics-320x568.json",
+        "glossary-status-semantics-320x568.png",
+        "semantics11-360x640.json",
+        "glossary-status-semantics-360x640.json",
+        "glossary-status-semantics-360x640.png",
+        "semantics11-390x844.json",
+        "glossary-status-semantics-390x844.json",
+        "glossary-status-semantics-390x844.png",
+        "semantics11-430x932.json",
+        "glossary-status-semantics-430x932.json",
+        "glossary-status-semantics-430x932.png",
+        "semantics11-768x1024.json",
+        "glossary-status-semantics-768x1024.json",
+        "glossary-status-semantics-768x1024.png",
+        "semantics11-844x390.json",
+        "glossary-status-semantics-844x390.json",
+        "glossary-status-semantics-844x390.png",
+        "semantics11-1365x950.json",
+        "glossary-status-semantics-1365x950.json",
+        "glossary-status-semantics-1365x950.png",
+        "reviewer11-320x568.json",
+        "reviewer-glossary-empty-320x568.json",
+        "reviewer-glossary-empty-320x568.png",
+        "reviewer11-360x640.json",
+        "reviewer-glossary-empty-360x640.json",
+        "reviewer-glossary-empty-360x640.png",
+        "reviewer11-390x844.json",
+        "reviewer-glossary-empty-390x844.json",
+        "reviewer-glossary-empty-390x844.png",
+        "reviewer11-430x932.json",
+        "reviewer-glossary-empty-430x932.json",
+        "reviewer-glossary-empty-430x932.png",
+        "reviewer11-768x1024.json",
+        "reviewer-glossary-empty-768x1024.json",
+        "reviewer-glossary-empty-768x1024.png",
+        "reviewer11-844x390.json",
+        "reviewer-glossary-empty-844x390.json",
+        "reviewer-glossary-empty-844x390.png",
+        "reviewer11-1365x950.json",
+        "reviewer-glossary-empty-1365x950.json",
+        "reviewer-glossary-empty-1365x950.png"
+      ]
+    },
+    {
+      "id": "H11-006",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Tutorial focus trap skips visible keyword help",
+      "viewportState": "Home > Tutorial / Learn > Guided first match > The goal introductory spotlight; reproduced at all seven requested viewports",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "measurements": {
+        "keyword": "general",
+        "accessibleName": "Explain general",
+        "role": "button",
+        "tabindex": 0,
+        "keyboardSequence": "Six Tab and six Shift+Tab presses visit only tutorial-next and tutorial-pause; zero keyword stops",
+        "pointerResult": "Click opens General explanation and focuses kw-close; Escape restores the keyword",
+        "criterion": "WCAG 2.1.1 Keyboard"
+      },
+      "observedIssue": "The spotlight prompt presents general as an interactive keyword with a button role and tabindex=0. Its explanation opens by pointer, but the tutorial intercepts every Tab and Shift+Tab and cycles only through the primary action and Exit tutorial. A keyboard-only user cannot reach this visible help control from the normal tutorial focus sequence. The lesson itself remains operable.",
+      "suggestedChange": "Include visible enabled keyword controls in the spotlight focus cycle, ordered with the card content and tutorial actions. Preserve the keyword popup focus trap, Escape restoration and confinement of focus to the active tutorial.",
+      "evidence": [
+        "tutorial-keywords11-320x568.json",
+        "tutorial-keywords-skipped-320x568.json",
+        "tutorial-keywords-skipped-320x568.png",
+        "tutorial-keyword-pointer-open-320x568.json",
+        "tutorial-keyword-pointer-open-320x568.png",
+        "tutorial-keywords11-360x640.json",
+        "tutorial-keywords-skipped-360x640.json",
+        "tutorial-keywords-skipped-360x640.png",
+        "tutorial-keyword-pointer-open-360x640.json",
+        "tutorial-keyword-pointer-open-360x640.png",
+        "tutorial-keywords11-390x844.json",
+        "tutorial-keywords-skipped-390x844.json",
+        "tutorial-keywords-skipped-390x844.png",
+        "tutorial-keyword-pointer-open-390x844.json",
+        "tutorial-keyword-pointer-open-390x844.png",
+        "tutorial-keywords11-430x932.json",
+        "tutorial-keywords-skipped-430x932.json",
+        "tutorial-keywords-skipped-430x932.png",
+        "tutorial-keyword-pointer-open-430x932.json",
+        "tutorial-keyword-pointer-open-430x932.png",
+        "tutorial-keywords11-768x1024.json",
+        "tutorial-keywords-skipped-768x1024.json",
+        "tutorial-keywords-skipped-768x1024.png",
+        "tutorial-keyword-pointer-open-768x1024.json",
+        "tutorial-keyword-pointer-open-768x1024.png",
+        "tutorial-keywords11-844x390.json",
+        "tutorial-keywords-skipped-844x390.json",
+        "tutorial-keywords-skipped-844x390.png",
+        "tutorial-keyword-pointer-open-844x390.json",
+        "tutorial-keyword-pointer-open-844x390.png",
+        "tutorial-keywords11-1365x950.json",
+        "tutorial-keywords-skipped-1365x950.json",
+        "tutorial-keywords-skipped-1365x950.png",
+        "tutorial-keyword-pointer-open-1365x950.json",
+        "tutorial-keyword-pointer-open-1365x950.png"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "H10-001",
+      "title": "Help Reset tips retains Help and shows toast",
+      "results": [
+        {
+          "viewport": "320x568",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-320x568.json",
+            "reviewer11-320x568.json"
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-360x640.json",
+            "reviewer11-360x640.json"
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-390x844.json",
+            "reviewer11-390x844.json"
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-430x932.json",
+            "reviewer11-430x932.json"
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-768x1024.json",
+            "reviewer11-768x1024.json"
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-844x390.json",
+            "reviewer11-844x390.json"
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true,
+          "evidence": [
+            "reset-feedback-fresh11-1365x950.json",
+            "reviewer11-1365x950.json"
+          ]
+        }
+      ],
+      "status": "Fixed"
+    },
+    {
+      "id": "H10-002",
+      "title": "Speech alternative has no keyword buttons or invisible Tab stop",
+      "results": [
+        {
+          "viewport": "320x568",
+          "pass": true,
+          "evidence": [
+            "speech10-320x568.json",
+            "reset-feedback-fresh11-320x568.json",
+            "reviewer11-320x568.json",
+            "focus-final11-320x568.json"
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "pass": true,
+          "evidence": [
+            "speech10-360x640.json",
+            "reset-feedback-fresh11-360x640.json",
+            "reviewer11-360x640.json",
+            "focus-final11-360x640.json"
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "pass": true,
+          "evidence": [
+            "speech10-390x844.json",
+            "reset-feedback-fresh11-390x844.json",
+            "reviewer11-390x844.json",
+            "focus-final11-390x844.json"
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "pass": true,
+          "evidence": [
+            "speech10-430x932.json",
+            "reset-feedback-fresh11-430x932.json",
+            "reviewer11-430x932.json",
+            "focus-final11-430x932.json"
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true,
+          "evidence": [
+            "speech10-768x1024.json",
+            "reset-feedback-fresh11-768x1024.json",
+            "reviewer11-768x1024.json",
+            "focus-final11-768x1024.json"
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "pass": true,
+          "evidence": [
+            "speech10-844x390.json",
+            "reset-feedback-fresh11-844x390.json",
+            "reviewer11-844x390.json",
+            "focus-final11-844x390.json"
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true,
+          "evidence": [
+            "speech10-1365x950.json",
+            "reset-feedback-fresh11-1365x950.json",
+            "reviewer11-1365x950.json",
+            "focus-final11-1365x950.json"
+          ]
+        }
+      ],
+      "status": "Fixed"
+    },
+    {
+      "id": "H10-003",
+      "title": "Forced-colour tutorial card has a solid Canvas surface",
+      "results": [
+        {
+          "viewport": "320x568",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-320x568.json",
+            "reviewer11-320x568.json"
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-360x640.json",
+            "reviewer11-360x640.json"
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-390x844.json",
+            "reviewer11-390x844.json"
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-430x932.json",
+            "reviewer11-430x932.json"
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-768x1024.json",
+            "reviewer11-768x1024.json"
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-844x390.json",
+            "reviewer11-844x390.json"
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true,
+          "background": "rgb(255, 255, 255)",
+          "evidence": [
+            "forced-tutorialintro-1365x950.json",
+            "reviewer11-1365x950.json"
+          ]
+        }
+      ],
+      "status": "Fixed"
+    },
+    {
+      "id": "H10-004",
+      "title": "Lesson Complete explanation meets AA contrast on navy",
+      "results": [
+        {
+          "viewport": "320x568",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-320x568.json",
+            "reviewer11-320x568.json"
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-360x640.json",
+            "reviewer11-360x640.json"
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-390x844.json",
+            "reviewer11-390x844.json"
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-430x932.json",
+            "reviewer11-430x932.json"
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-768x1024.json",
+            "reviewer11-768x1024.json"
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-844x390.json",
+            "reviewer11-844x390.json"
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true,
+          "foreground": "rgb(247, 232, 200)",
+          "navyContrastRatios": [
+            9.653733648390448,
+            11.488804470671978,
+            12.289733172372314
+          ],
+          "evidence": [
+            "contrast10-1365x950.json",
+            "reviewer11-1365x950.json"
+          ]
+        }
+      ],
+      "status": "Fixed"
+    }
+  ],
+  "evidenceSummary": {
+    "captures": 1116,
+    "screenshots": 1125,
+    "pageErrors": [],
+    "horizontalDocumentOverflow": [],
+    "keyboardSamples": 5398,
+    "keyboardStates": 98,
+    "glossarySampleLimit": 400,
+    "glossaryFocusableControls": 702,
+    "glossaryBoundaryEvidence": [
+      "boundary-puzzle11-320x568.json",
+      "boundary-puzzle11-360x640.json",
+      "boundary-puzzle11-390x844.json",
+      "boundary-puzzle11-430x932.json",
+      "boundary-puzzle11-768x1024.json",
+      "boundary-puzzle11-844x390.json",
+      "boundary-puzzle11-1365x950.json"
+    ],
+    "historicalHarnessSkips": [
+      {
+        "viewport": "320x568",
+        "name": "speech-and-home-crew-focus",
+        "status": "SKIP",
+        "error": "locator.evaluate: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#view-crew')\u001b[22m\n"
+      },
+      {
+        "viewport": "360x640",
+        "name": "speech-and-home-crew-focus",
+        "status": "SKIP",
+        "error": "locator.evaluate: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#view-crew')\u001b[22m\n"
+      }
+    ],
+    "unresolvedSkips": [],
+    "crewFocusAdjudication": "Not filed: the crew-art hit region extends around 10px above the viewport at some sizes, but the focus outline is visible around the stage and Enter opens Decks. Confirmed at all seven viewports; this is not an invisible stop.",
+    "focusEvidence": [
+      "focus-final11-320x568.json",
+      "focus-final11-360x640.json",
+      "focus-final11-390x844.json",
+      "focus-final11-430x932.json",
+      "focus-final11-768x1024.json",
+      "focus-final11-844x390.json",
+      "focus-final11-1365x950.json"
+    ]
+  },
+  "evidenceRoot": "artifacts/ui-audit-evidence/round11-menus/",
+  "method": {
+    "browser": "Playwright Chromium with channel msedge",
+    "nodePath": "C:/Users/danie/RELAY-v4-work/versions/RELAY-storybook-v4/node_modules",
+    "contexts": "New context per viewport and media pass; serviceWorkers:block; settings coach:99, motion:false installed before first load, followed by reload.",
+    "timeouts": "180-second hard process timeout; 6.5-second default actions, 10-second navigation/screenshots; contexts and browser closed in finally.",
+    "runtime": "Existing http://127.0.0.1:4179/ server preserved; all four served asset hashes match working copy and committed e4d41ff, with storybook.css last.",
+    "scope": "Outside-match UI, plus tutorial/puzzle entry and completion. No application fixes, protected-directory edits, commits or pushes. Existing round-11 evidence reviewed and supplemented with fresh reviewer11 and focus-final11 runs.",
+    "accessibility": "Computed CSS, DOM, ARIA snapshots, actual Tab/Shift+Tab and keyboard activation. No separate screen-reader or voice-control application session."
+  },
+  "ownerDecisionsExcluded": [
+    "Close buttons retain the multiplication-sign text character",
+    "Deck showcase uses four columns on phones at least 360px wide",
+    "Approved storybook art direction",
+    "Tutorial board remains normal size"
+  ],
+  "coverage": [
+    {
+      "viewport": "320x568",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-320x568.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-320x568.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-320x568.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-320x568.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-320x568.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-320x568.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-320x568.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-320x568.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-320x568.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-320x568.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-320x568.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-320x568.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-320x568.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-320x568.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-320x568.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-320x568.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-320x568.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-320x568.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-320x568.json",
+      "speechAndCrewConfirmation": "focus-final11-320x568.json"
+    },
+    {
+      "viewport": "360x640",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-360x640.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-360x640.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-360x640.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-360x640.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-360x640.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-360x640.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-360x640.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-360x640.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-360x640.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-360x640.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-360x640.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-360x640.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-360x640.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-360x640.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-360x640.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-360x640.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-360x640.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-360x640.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-360x640.json",
+      "speechAndCrewConfirmation": "focus-final11-360x640.json"
+    },
+    {
+      "viewport": "390x844",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-390x844.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-390x844.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-390x844.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-390x844.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-390x844.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-390x844.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-390x844.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-390x844.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-390x844.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-390x844.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-390x844.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-390x844.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-390x844.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-390x844.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-390x844.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-390x844.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-390x844.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-390x844.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-390x844.json",
+      "speechAndCrewConfirmation": "focus-final11-390x844.json"
+    },
+    {
+      "viewport": "430x932",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-430x932.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-430x932.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-430x932.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-430x932.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-430x932.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-430x932.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-430x932.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-430x932.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-430x932.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-430x932.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-430x932.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-430x932.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-430x932.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-430x932.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-430x932.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-430x932.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-430x932.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-430x932.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-430x932.json",
+      "speechAndCrewConfirmation": "focus-final11-430x932.json"
+    },
+    {
+      "viewport": "768x1024",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-768x1024.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-768x1024.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-768x1024.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-768x1024.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-768x1024.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-768x1024.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-768x1024.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-768x1024.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-768x1024.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-768x1024.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-768x1024.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-768x1024.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-768x1024.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-768x1024.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-768x1024.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-768x1024.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-768x1024.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-768x1024.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-768x1024.json",
+      "speechAndCrewConfirmation": "focus-final11-768x1024.json"
+    },
+    {
+      "viewport": "844x390",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-844x390.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-844x390.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-844x390.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-844x390.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-844x390.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-844x390.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-844x390.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-844x390.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-844x390.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-844x390.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-844x390.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-844x390.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-844x390.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-844x390.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-844x390.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-844x390.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-844x390.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-844x390.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-844x390.json",
+      "speechAndCrewConfirmation": "focus-final11-844x390.json"
+    },
+    {
+      "viewport": "1365x950",
+      "checkpoints": [
+        {
+          "script": "deep",
+          "evidence": "deep-1365x950.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "extras",
+          "evidence": "extras-1365x950.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "flows",
+          "evidence": "flows-1365x950.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "fresh-pass",
+          "evidence": "fresh-pass-1365x950.json",
+          "steps": 9,
+          "status": "completed"
+        },
+        {
+          "script": "followups",
+          "evidence": "followups-1365x950.json",
+          "steps": 3,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keys10",
+          "evidence": "tutorial-keys10-1365x950.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify10",
+          "evidence": "verify10-1365x950.json",
+          "steps": 7,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard10",
+          "evidence": "keyboard10-1365x950.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "media-rerun",
+          "evidence": "media-rerun-1365x950.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "verify9",
+          "evidence": "verify9-1365x950.json",
+          "steps": 6,
+          "status": "completed"
+        },
+        {
+          "script": "fresh11",
+          "evidence": "fresh11-1365x950.json",
+          "steps": 5,
+          "status": "completed"
+        },
+        {
+          "script": "speech10",
+          "evidence": "speech10-1365x950.json",
+          "steps": 1,
+          "status": "completed"
+        },
+        {
+          "script": "contrast10",
+          "evidence": "contrast10-1365x950.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "media-extra",
+          "evidence": "media-extra-1365x950.json",
+          "steps": 12,
+          "status": "completed"
+        },
+        {
+          "script": "semantics11",
+          "evidence": "semantics11-1365x950.json",
+          "steps": 4,
+          "status": "completed"
+        },
+        {
+          "script": "keyboard11",
+          "evidence": "keyboard11-1365x950.json",
+          "steps": 14,
+          "status": "completed"
+        },
+        {
+          "script": "boundary-puzzle11",
+          "evidence": "boundary-puzzle11-1365x950.json",
+          "steps": 2,
+          "status": "completed"
+        },
+        {
+          "script": "tutorial-keywords11",
+          "evidence": "tutorial-keywords11-1365x950.json",
+          "steps": 1,
+          "status": "completed"
+        }
+      ],
+      "freshConfirmation": "reviewer11-1365x950.json",
+      "speechAndCrewConfirmation": "focus-final11-1365x950.json"
+    }
+  ],
+  "verificationMeasurements": {
+    "H10001": "7/7 Help panels retained; coach=0; Reset tips retains focus; visible toast at opacity 1.",
+    "H10002": "7/7 speech alternatives have zero keyword/focusable descendants; no speech/sr-only stop in Tab traversal.",
+    "H10003": "7/7 forced-colour spotlight cards use opaque rgb(255,255,255) Canvas with background-image:none.",
+    "H10004": "14/14 primary/buildings completion paragraphs use rgb(247,232,200). Navy-stop contrast ratios 9.65:1, 11.49:1 and 12.29:1 (minimum 9.65:1). Sparse decorative star dots excluded."
+  },
+  "limitations": [
+    "Screen-reader and voice-control effects are assessed through DOM/ARIA semantics, not a separate AT application.",
+    "The full glossary has 702 focusable controls; 400 consecutive forward stops were sampled per viewport, then both ends of the focus trap were tested separately.",
+    "Account form validation and password visibility were tested; no new persistent account was registered.",
+    "An initial supplemental crew-art check expected a dialog after Enter and tried an obsolete selector. It was corrected to verify the actual Decks navigation; all seven corrected checks passed."
+  ]
+}

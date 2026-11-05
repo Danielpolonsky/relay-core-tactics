@@ -53,7 +53,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
   let {ctx,page}=await fresh();
   await tab(page,'decks');await page.locator('[data-copy-deck="assault_rime_control"]').click();await page.locator('#deck-name').fill('Cloud Frost');await page.locator('#save-crew').click();await page.locator('.home-decks').waitFor();
   await page.locator('#profile').click();await page.locator('[data-account-mode="create"]').click();
-  await page.locator('#acct-user').fill('x');await page.locator('#acct-pass').fill(password);await page.locator('#account-submit').click();assert.match(await page.locator('#account-error').innerText(),/3–20/);
+  await page.locator('#acct-user').fill('x');await page.locator('#acct-pass').fill(password);await page.locator('#account-submit').click();assert.match(await page.locator('#acct-user-err').innerText(),/3–20/);assert.equal(await page.locator('#acct-user').getAttribute('aria-invalid'),'true');
   await page.locator('#acct-user').fill(name);await page.locator('#acct-display').fill('Garden Boss');await page.locator('#account-submit').click();
   await page.locator('.home-decks').waitFor();assert.match(await page.locator('#profile').innerText(),/Garden Boss/);
   await page.locator('#profile').click();await page.locator('#sign-out').click();await page.locator('#account-form').waitFor();assert.match(await page.locator('#profile').innerText(),/Guest/);

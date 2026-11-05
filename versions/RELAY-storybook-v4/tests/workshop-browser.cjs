@@ -26,14 +26,14 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json')))
   await page.locator(`[data-card-info="${shared[0].id}"]`).click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/ALIENS (SPELL|BUILDING)/);assert.match(await page.locator('.wb-sheet-card').innerText(),/any of your crew/);
   await page.locator('[data-sheet-plus]').click();await page.locator('.wb-sheet-card').waitFor();assert.equal(await page.locator('.wb-sheet-card .pips i.on').count(),1,'sheet stays open with the new count');await page.locator('[data-sheet-plus]').click();
   assert.ok(await page.locator('[data-sheet-plus]').isDisabled(),'two copies is the cap');await page.locator('.wb-sheet-close').click();
-  let i=1;while(await page.locator('.wb-slot.empty').count()){const id=shared[i%shared.length].id;if(await page.locator(`[data-plus="${id}"]`).isEnabled())await page.locator(`[data-plus="${id}"]`).click();i++;if(i>40)break;}
+  let i=1;while(await page.locator('.wb-slot.empty').count()){const id=shared[i%shared.length].id;if(await page.locator(`[data-plus="${id}"]:not([aria-disabled])`).count())await page.locator(`[data-plus="${id}"]`).click();i++;if(i>40)break;}
   assert.equal(await page.locator('.wb-slot:not(.empty)').count(),14);assert.match(await page.locator('.builder-footer').innerText(),/4 units · 14 cards/);
   assert.match(await page.locator('.wb-avg').innerText(),/avg \d\.\d/);
   // Tapping a shared deck slot removes it; tapping a crew slot removes that unit and its personal spells
-  await page.locator('.wb-slot.shared').first().click();assert.equal(await page.locator('.wb-slot.empty').count(),1);
+  await page.locator('.wb-slot.shared').first().click();await page.locator('[data-sheet-minus]').click();await page.locator('.wb-sheet-close').click();assert.equal(await page.locator('.wb-slot.empty').count(),1);
   await page.locator('[data-crew-slot="oracle"]').click();assert.equal(await page.locator('.wb-crew-slot.empty').count(),1);assert.equal(await page.locator('#save-crew').isEnabled(),false);
   await page.locator('[data-robot="oracle"]').click();
-  while(await page.locator('.wb-slot.empty').count()){const ok=page.locator('.wb-lib [data-plus]:not([disabled])').first();if(!await ok.count())break;await ok.click();}
+  while(await page.locator('.wb-slot.empty').count()){const ok=page.locator('.wb-lib [data-plus]:not([disabled]):not([aria-disabled])').first();if(!await ok.count())break;await ok.click();}
   await page.locator('#deck-name').fill('Workshop QA');await page.screenshot({path:path.join(artifacts,'workshop-'+width+'.png')});
   await page.locator('#save-crew').click();await page.locator('.home-decks').waitFor();assert.match(await page.locator('.deck-card.in-use').innerText(),/Workshop QA/);
   await ctx.close();

@@ -48,10 +48,10 @@ const sourceDirectory=process.env.RELAY_CAPTURE_SOURCE?path.resolve(process.env.
   async function hold(selector){const el=page.locator(selector).first();await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.locator('.modal h2').waitFor({timeout:3000});await page.mouse.up();}
   if(heist){
    await shot('heist-match');await page.locator('#help').click();await shot('heist-how-to-play');await page.locator('[data-close]').click();
-   await page.locator('.return-summary').click();await page.locator('[data-deploy]:enabled').first().click();
+   await page.locator('.return-summary').click();await page.locator('[data-deploy]:enabled').first().click();await page.locator('[data-wrap].available').first().click({force:true});if(await page.locator('#confirm').isVisible())await page.locator('#confirm').click();
    const s=await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state),move=E.legalActions(s).find(a=>a.type==='basic'&&a.action==='step'&&a.path?.length);assert.ok(move,'Heist crew has a legal move after deployment');
    await page.locator('[id="unit-'+move.actorId+'"] .unit-hit').click();await page.locator('[data-basic="step"]').click();const hex=move.path.at(-1);await page.locator('[data-hex="'+hex.q+','+hex.r+'"]').click();assert.ok(await page.locator('#confirm').isVisible());await shot('heist-confirm');await page.locator('#cancel').click();
-   await page.locator('#menu').click();await page.locator('#concede').click();await page.locator('.modal.result').waitFor();await shot('heist-result');await ctx.close();continue;
+   await page.locator('#menu').click();await page.locator('#concede').click();await page.locator('#confirm-concede').click();await page.locator('.modal.result').waitFor();await shot('heist-result');await ctx.close();continue;
   }
   if(process.argv.includes('--only-help-tabs')){await page.locator('#help').click();for(const tab of ['board','factions','keywords']){await page.locator('[data-help-tab="'+tab+'"]').click();await shot('how-to-play-'+tab);}await ctx.close();continue;}
   await shot('match');
@@ -64,7 +64,7 @@ const sourceDirectory=process.env.RELAY_CAPTURE_SOURCE?path.resolve(process.env.
   await hold('#hand .command-card');await shot('card-info');await page.locator('[data-close]').click();
   await page.locator('#help').click();await page.locator('#guided-tutorial').click();await page.locator('#tutorial-next').click();await shot('tutorial');await page.locator('#tutorial-pause').click();await shot('tutorial-pause');await page.locator('#exit-tutorial').click();
   if(await page.locator('#resume').isVisible())await page.locator('#resume').click();
-  await page.locator('#menu').click();await page.locator('#concede').click();await page.locator('.modal.result').waitFor();await shot('result');
+  await page.locator('#menu').click();await page.locator('#concede').click();await page.locator('#confirm-concede').click();await page.locator('.modal.result').waitFor();await shot('result');
   await ctx.close();
  }assert.deepEqual(errors,[]);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

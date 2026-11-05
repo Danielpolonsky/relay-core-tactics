@@ -9,7 +9,7 @@ export class TutorialSpotlight{
   document.addEventListener('keydown',e=>{
    if(this.root.hidden||!document.querySelector('#kw-pop')?.hidden)return;
    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();this.onPause();return;}
-   if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();const items=[this.current?.interactive?this.action:this.next,this.root.querySelector('#tutorial-pause')].filter(el=>!el.hidden),i=items.indexOf(document.activeElement);items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus({preventScroll:true});}
+   if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();const items=[this.root.querySelector('#tutorial-pause'),...this.card.querySelectorAll('[data-kw]'),this.current?.interactive?this.action:this.next].filter(el=>el&&!el.hidden),i=items.indexOf(document.activeElement);items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus({preventScroll:true});}
   },true);
   window.addEventListener('resize',()=>{if(!this.root.hidden){this.current?.target?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});this.lastLayout=null;this.layout();}});
  }

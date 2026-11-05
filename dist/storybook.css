@@ -1093,3 +1093,7 @@ html.sb:not(#_):not(#__):not(#___) .overlay .modal:is(.result,.result-sheet)>p{c
  html.sb:not(#_):not(#__):not(#___) #tutorial-guide .spotlight-card :is(h2,p,span){color:CanvasText!important}
  html.sb:not(#_):not(#__):not(#___) #tutorial-guide .spotlight-card button{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}
 }
+
+/* readable secondary text: workshop Details labels and every placeholder on cream fields */
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-info{color:#0f4e4b!important}
+html.sb:not(#_):not(#__):not(#___) :is(input,textarea)::placeholder{color:#5c4a36!important;opacity:1!important}

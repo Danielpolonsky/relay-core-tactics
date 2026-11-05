@@ -1,5 +1,16 @@
 # RELAY — Complete handoff for Claude
 
+## November 5 - UI audit loop (eleven rounds)
+
+The owner asked for a full UI audit and fixes, iterated with GPT-6.1 Sol auditors until clean. Round 1 (`docs/UI-AUDIT-2026-11-03.md`, 97 findings) and rounds 2–11 (`docs/UI-AUDIT-ROUND*-MATCH.md` / `-MENUS.md`, data in `docs/audit-findings/`) are all addressed; raw screenshot evidence stays in the ignored `artifacts/ui-audit-evidence/`.
+
+- **Match:** the phone dock sizes to its content and is re-placed whenever the board resizes; the Heist board fits its width; End turn never leaves the screen and steps back while Confirm is pending; Cancel/Cycle are whole buttons; Frozen crew show only usable orders; the deploy tray is one row with names and heart lives; Reserves Deploy uses the same choose-a-hex flow; unit labels scale on small boards; short landscape puts the board in the left column; the enlarged board pans by mouse drag; replay steps from a toolbar; concede asks first; results lead with the reason and offer Main menu.
+- **Menus:** separate Bot difficulty control; inspectable deck cards and crew; workshop fold, Shared cards jump, undoable removals; glossary search; Help titles per tab; account password reveal, inline errors and recovery note; friend-room code, Lock in deck and Start reason.
+- **Accessibility:** dialogs are named and keep a full Tab boundary (keyword buttons included); radios/tabs take arrow keys with roving tabindex; focus survives redraws and returns to openers; legal targets/chosen are announced; units and buildings open details on I; OS reduced motion and forced colours are honoured; body text uses DM Sans for reading.
+- **Online:** unchanged polls only refresh the status bar (no redraw); the bar names the friend and turns red while reconnecting.
+- **Behaviour changes to know:** Reserves Deploy no longer auto-places; tapping a hand card on the other player's turn opens its details; touch landscape offers "Play in landscape"; the Circuit Pulse text was reworded (content hash changed — restart local servers).
+- Cache `relay-v4-storybook-12`.
+
 ## November 3 - Version 4 follow-up: theatre home, one-page home, deck showcase
 
 - **Home art.** `yardScene()` is now a puppet theatre: wooden proscenium, red velvet drapes and valance, a painted night backdrop (moon, hanging stars, hedges with faction eyes), planked stage with footlights, and the hex stump pedestal where the deck's general and crew stand.

@@ -1,5 +1,11 @@
 # Testing
 
+## UI audit loop (November 5, 2026)
+
+- `npm test` 265 pass. Browser suites passing: ui-layout, cards-crosses, keywords, deployment, deploy-tray, rimebound, ui-audit-fixes (now including its tablet Confirm check), hold-inspect, action-confirmation, spotlight, tutorial, workshop, cycle, returns, crew-info, pacing, bot, pwa, offline, home, online, friend-entry.
+- Tests updated for new behaviour: concede confirmation (`#confirm-concede`), Reserves Deploy then choose a hex, rival reserves show status instead of a Deploy button, deck slots open a sheet before Remove, blocked + buttons use aria-disabled, faction rules folded behind `.faction-rules summary`, account username error under the field, online waiting-player card hold.
+- Unchanged pre-existing failures: arena, assault, balance, factions, fullscreen, infrastructure, input-shortcuts, mobile-panels, phase-gate (fullscreen confirmed failing on the earlier v4 snapshot too).
+
 ## Version 4 follow-up: theatre home and deck showcase (November 3, 2026)
 
 - `npm test`: 265 pass. Hosted-static and offline: `keywords-browser`, `ui-layout-browser` (includes the 320×568 check that the whole home fits above navigation), `spotlight-browser`. Hosted: `hold-inspect`, `rimebound`, `cards-crosses`, `crew-info`; `home-browser` against a real server.
