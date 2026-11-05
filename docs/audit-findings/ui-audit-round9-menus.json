@@ -1,0 +1,3541 @@
+{
+  "round": 9,
+  "status": "complete",
+  "reviewedDates": [
+    "2026-11-04",
+    "2026-11-05"
+  ],
+  "branch": "storybook-v4",
+  "commit": "24bfdcfa1cf851901d1d8daa3376b5cf9c201800",
+  "mainCompared": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "workspace": "C:/Users/danie/RELAY-v4-work",
+  "runtime": "http://127.0.0.1:4179/",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 2
+    },
+    "verification": {
+      "Fixed": 4,
+      "Partly": 0,
+      "NotFixed": 0
+    }
+  },
+  "ownerDecisionsExcluded": [
+    "Close buttons retain ×",
+    "Four Decks showcase columns on phones ≥360px",
+    "Approved storybook art direction",
+    "Normal-size tutorial board"
+  ],
+  "findings": [
+    {
+      "id": "H9-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Pending removal Undo silently discards later deck edits",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Workshop > Shared cards > Remove Overcharge > Neutral > Add Strike > Undo; also Remove Overcharge > switch to Aliens > Undo.",
+      "observation": "The recovery action still says “Removed Overcharge” after another deck mutation. Activating it restores an earlier whole-draft snapshot and silently removes the subsequent edit. The old recovery action also crosses a faction/draft change.",
+      "measurementSummary": "7/7 add sequences: Strike copies rise from 1 to 2, then fall from 2 to 1 when “Removed Overcharge” is undone. In 7/7 faction sequences the empty alien crew is replaced by Architect, Volt, Ram and Sentinel plus the previous robot cards.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "360x640",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "390x844",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "430x932",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "768x1024",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "844x390",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        },
+        {
+          "viewport": "1365x950",
+          "added": "cmd_strike",
+          "addedCopies": 2,
+          "afterUndoCopies": 1,
+          "factionBefore": {
+            "name": "The Bloom deck",
+            "crew": [],
+            "cards": [],
+            "undo": "Removed Overcharge.\nUndo",
+            "undoVisible": true
+          },
+          "factionAfter": {
+            "name": "The Bloom deck",
+            "crew": [
+              "architect",
+              "volt",
+              "ram",
+              "sentinel"
+            ],
+            "cards": [
+              "build_charge_generator",
+              "build_arc_turret",
+              "build_relay_pylon",
+              "cmd_strike",
+              "cmd_guard",
+              "cmd_dash",
+              "cmd_dash",
+              "cmd_repair",
+              "fac_overcharge",
+              "fac_reboot",
+              "fac_rail"
+            ],
+            "undoVisible": false
+          }
+        }
+      ],
+      "suggestedChange": "Invalidate or replace pending Undo on deck mutations and faction/draft changes. Preserve it for navigation and redraws. Alternatively, apply an inverse removal to the current draft with capacity and faction validation.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/undo-after-add-before-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/undo-after-add-after-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/undo-after-faction-before-1365x950.png",
+        "artifacts/ui-audit-evidence/round9-menus/undo-after-faction-after-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:438",
+        "dist/app.js:548",
+        "dist/app.js:709",
+        "dist/app.js:713",
+        "dist/app.js:716"
+      ]
+    },
+    {
+      "id": "H9-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Custom Match has five invisible keyboard stops",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Battle > Custom > Tab through Game mode, Opponent, Bot level, Arena and First turn.",
+      "observation": "Five clipped, transparent implementation selects remain in the sequential keyboard order alongside their visible radio groups. Focus disappears at each of these stops; the accessibility tree also exposes duplicate combobox/radio representations.",
+      "measurementSummary": "35/35 .sr-select samples have tabindex=0, opacity=0, clip=rect(0px,0px,0px,0px) and a measured 4×4px box. Each of the five selects receives Tab focus at all seven viewports. The transparent, full-size deck selectors are separate visible interaction surfaces and are excluded from this finding.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 65.78125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 410.484375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 473.984375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 581.078125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 191.1875,
+                "y": 581.078125,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 88.4375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 426.234375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 489.734375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 580.03125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 215.1875,
+                "y": 580.03125,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 93.03125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 427.484375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 498.546875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 592.40625,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 233.1875,
+                "y": 592.40625,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 66.09375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 405.984375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 481.28125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 18,
+                "y": 579.375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 257.1875,
+                "y": 579.375,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 104,
+                "y": 70.1875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 104,
+                "y": 410.078125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 104,
+                "y": 485.375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 104,
+                "y": 583.46875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 442.796875,
+                "y": 583.46875,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 142,
+                "y": -129.8125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 142,
+                "y": 210.078125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 142,
+                "y": 285.375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 142,
+                "y": 383.46875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 480.796875,
+                "y": 383.46875,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "selects": [
+            {
+              "id": "objective-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 402.5,
+                "y": 70.1875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "mode-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 402.5,
+                "y": 410.078125,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "difficulty-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 402.5,
+                "y": 485.375,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "map-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 402.5,
+                "y": 583.46875,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "id": "first-select",
+              "opacity": "0",
+              "clip": "rect(0px, 0px, 0px, 0px)",
+              "tabIndex": 0,
+              "rect": {
+                "x": 741.296875,
+                "y": 583.46875,
+                "w": 4,
+                "h": 4
+              }
+            }
+          ],
+          "tabObserved": [
+            {
+              "id": "objective-select",
+              "seen": true
+            },
+            {
+              "id": "mode-select",
+              "seen": true
+            },
+            {
+              "id": "difficulty-select",
+              "seen": true
+            },
+            {
+              "id": "map-select",
+              "seen": true
+            },
+            {
+              "id": "first-select",
+              "seen": true
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Remove implementation selects from sequential focus and accessibility exposure when the equivalent labelled radio group is the interaction surface, or expose a single visible native control.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/primary-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/custom-invisible-select-focus-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/custom-invisible-select-focus-844x390.png",
+        "artifacts/ui-audit-evidence/round9-menus/custom-invisible-select-focus-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:629",
+        "dist/app.js:636",
+        "dist/app.js:637",
+        "dist/app.js:638",
+        "dist/app.js:639",
+        "dist/style.css:1405"
+      ]
+    },
+    {
+      "id": "H9-003",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "Cancelling home sheets loses the invoking keyboard position",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Battle > difficulty/custom/friend, or Learn > rules/puzzles > Escape or Close.",
+      "observation": "The sheet closes to home, but the available invoking button is not restored. Keyboard traversal restarts at the Account/profile header.",
+      "measurementSummary": "70/70 cancellation cases leave BODY focused: five entry paths × Escape/Close × seven sizes. In 35/35 supplementary Escape sequences the next Tab focuses #profile. The 14 deck-card Escape/Close return cases preserve their origin and serve as passing comparisons.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "failures": [
+            {
+              "scene": "difficulty",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "difficulty",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "custom",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "friend",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "rules",
+              "exit": "Close",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Escape",
+              "tag": "BODY"
+            },
+            {
+              "scene": "puzzles",
+              "exit": "Close",
+              "tag": "BODY"
+            }
+          ],
+          "nextTab": [
+            {
+              "scene": "difficulty",
+              "next": "profile"
+            },
+            {
+              "scene": "custom",
+              "next": "profile"
+            },
+            {
+              "scene": "friend",
+              "next": "profile"
+            },
+            {
+              "scene": "rules",
+              "next": "profile"
+            },
+            {
+              "scene": "puzzles",
+              "next": "profile"
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Save the invoking home control and scroll position before entering these sheets; restore its replacement on every cancellation path, including Escape and Close.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/newchecks-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/cancel-home-nexttab-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/cancel-home-nexttab-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:441",
+        "dist/app.js:550",
+        "dist/app.js:551",
+        "dist/app.js:816"
+      ]
+    },
+    {
+      "id": "H9-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Help’s “Back to home” opens the match screen",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Learn > How to play > Back to home; repeat from Board, Factions and Keywords help tabs.",
+      "observation": "The primary button labelled “Back to home” closes the home/help UI and exposes the underlying match. No Battle or Start action was requested.",
+      "measurementSummary": "28/28 cases (four help tabs × seven sizes) leave zero dialogs, no visible home Battle button and a visible match End turn control.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "results": [
+            {
+              "tab": "basics",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "board",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "factions",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            },
+            {
+              "tab": "keywords",
+              "home": false,
+              "dialogs": 0,
+              "matchVisible": true
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Route the at-home primary return through the home navigation path, preserving its origin. Use closeModal only when help was opened from a match.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/primary-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/primary-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/rules-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/help-back-home-result-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/help-back-home-result-844x390.png",
+        "artifacts/ui-audit-evidence/round9-menus/help-back-home-result-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:783",
+        "dist/app.js:791"
+      ]
+    },
+    {
+      "id": "H9-005",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Returning from the workshop resets Custom Match choices",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Custom Match > configure both decks, opponent, arena and first turn > Edit deck > Back, without editing.",
+      "observation": "Returning to setup discards the existing match choices. It can change a planned pass-and-play match into a bot match.",
+      "measurementSummary": "7/7 cases reset five choices: your deck assault_rime_shatter → assault_circuit_foundry; rival assault_first_crew → assault_bloom_colony; local/pass-and-play → solo/bot; Crosscut → Atrium; Rival starts → You start. Objective and difficulty remain unchanged in this sample.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "360x640",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "390x844",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "430x932",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "768x1024",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "844x390",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        },
+        {
+          "viewport": "1365x950",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_circuit_foundry",
+            "rival-select": "assault_bloom_colony",
+            "mode-select": "solo",
+            "difficulty-select": "standard",
+            "map-select": "atrium",
+            "first-select": "S"
+          }
+        }
+      ],
+      "suggestedChange": "Keep the complete setup draft while entering the workshop and restore it on Back. On Save, update only the edited deck selection while retaining the other match choices.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/deepstate-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/setup-before-workshop-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/setup-after-workshop-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/setup-before-workshop-1365x950.png",
+        "artifacts/ui-audit-evidence/round9-menus/setup-after-workshop-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:624",
+        "dist/app.js:659",
+        "dist/app.js:662",
+        "dist/app.js:707"
+      ]
+    },
+    {
+      "id": "H9-006",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "Starter-deck shelf leaves the keyboard target clipped",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "844x390"
+      ],
+      "state": "Decks > Starter decks > Tab through deck choices and Copy & edit, with 300ms settling after each key.",
+      "observation": "The shelf scroll/snap position keeps a preceding card in view while the keyboard target remains partially or almost entirely clipped. This concerns the starter shelf, separate from the approved four-column phone showcase.",
+      "measurementSummary": "Focused right edges reach 335px at 320px, 509px at 360/390/430px, and 869px at 844px. At 360px the focused Signal Chain choice begins at x351px, leaving only 9px visible. The first ten Tab samples contain 5/4/4/4/0/2/0 clipped controls at the seven sizes respectively. Tablet and desktop pass this sample.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "clipped": [
+            {
+              "text": "1\n3\n2\n3\nFirst Crew\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_first_crew",
+              "rect": {
+                "x": 177,
+                "y": 260.03125,
+                "w": 158,
+                "h": 138.125,
+                "right": 335
+              },
+              "viewport": 320,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 320,
+                "w": 320
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_first_crew",
+              "rect": {
+                "x": 183,
+                "y": 419.40625,
+                "w": 146,
+                "h": 44,
+                "right": 329
+              },
+              "viewport": 320,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 320,
+                "w": 320
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "1\n2\n3\n3\nRecovery Team\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_recovery_team",
+              "rect": {
+                "x": 177,
+                "y": 260.03125,
+                "w": 158,
+                "h": 138.125,
+                "right": 335
+              },
+              "viewport": 320,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 320,
+                "w": 320
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_recovery_team",
+              "rect": {
+                "x": 183,
+                "y": 419.40625,
+                "w": 146,
+                "h": 44,
+                "right": 329
+              },
+              "viewport": 320,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 320,
+                "w": 320
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "2\n3\n4\n2\nCircuit · Charge Engine\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_circuit_engine",
+              "rect": {
+                "x": 177,
+                "y": 260.03125,
+                "w": 158,
+                "h": 155.375,
+                "right": 335
+              },
+              "viewport": 320,
+              "scroll": 712,
+              "shelf": {
+                "x": 0,
+                "right": 320,
+                "w": 320
+              },
+              "clipped": true,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "clipped": [
+            {
+              "text": "2\n3\n2\n2\nSignal Chain\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_signal_chain",
+              "rect": {
+                "x": 351,
+                "y": 331.25,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 360,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 360,
+                "w": 360
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_signal_chain",
+              "rect": {
+                "x": 357,
+                "y": 490.625,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 360,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 360,
+                "w": 360
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "2\n3\n3\n2\nBreach Crew\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_breach_crew",
+              "rect": {
+                "x": 351,
+                "y": 331.25,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 360,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 360,
+                "w": 360
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_breach_crew",
+              "rect": {
+                "x": 357,
+                "y": 490.625,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 360,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 360,
+                "w": 360
+              },
+              "clipped": true,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "clipped": [
+            {
+              "text": "2\n3\n2\n2\nSignal Chain\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_signal_chain",
+              "rect": {
+                "x": 351,
+                "y": 529.984375,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 390,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 390,
+                "w": 390
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_signal_chain",
+              "rect": {
+                "x": 357,
+                "y": 689.359375,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 390,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 390,
+                "w": 390
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "2\n3\n3\n2\nBreach Crew\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_breach_crew",
+              "rect": {
+                "x": 351,
+                "y": 529.984375,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 390,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 390,
+                "w": 390
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_breach_crew",
+              "rect": {
+                "x": 357,
+                "y": 689.359375,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 390,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 390,
+                "w": 390
+              },
+              "clipped": true,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "clipped": [
+            {
+              "text": "2\n3\n2\n2\nSignal Chain\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_signal_chain",
+              "rect": {
+                "x": 351,
+                "y": 618.046875,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 430,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 430,
+                "w": 430
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_signal_chain",
+              "rect": {
+                "x": 357,
+                "y": 777.421875,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 430,
+              "scroll": 16,
+              "shelf": {
+                "x": 0,
+                "right": 430,
+                "w": 430
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "2\n3\n3\n2\nBreach Crew\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_breach_crew",
+              "rect": {
+                "x": 351,
+                "y": 618.046875,
+                "w": 158,
+                "h": 138.125,
+                "right": 509
+              },
+              "viewport": 430,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 430,
+                "w": 430
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_breach_crew",
+              "rect": {
+                "x": 357,
+                "y": 777.421875,
+                "w": 146,
+                "h": 44,
+                "right": 503
+              },
+              "viewport": 430,
+              "scroll": 364,
+              "shelf": {
+                "x": 0,
+                "right": 430,
+                "w": 430
+              },
+              "clipped": true,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "clipped": []
+        },
+        {
+          "viewport": "844x390",
+          "clipped": [
+            {
+              "text": "2\n3\n3\n2\nBreach Crew\nThe Circuit · 8 personal + 6 shared",
+              "use": "assault_breach_crew",
+              "rect": {
+                "x": 711,
+                "y": 82.78125,
+                "w": 158,
+                "h": 138.125,
+                "right": 869
+              },
+              "viewport": 844,
+              "scroll": 16,
+              "shelf": {
+                "x": 12,
+                "right": 832,
+                "w": 820
+              },
+              "clipped": true,
+              "focused": true
+            },
+            {
+              "text": "Copy & edit",
+              "copy": "assault_breach_crew",
+              "rect": {
+                "x": 717,
+                "y": 242.15625,
+                "w": 146,
+                "h": 44,
+                "right": 863
+              },
+              "viewport": 844,
+              "scroll": 16,
+              "shelf": {
+                "x": 12,
+                "right": 832,
+                "w": 820
+              },
+              "clipped": true,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "clipped": []
+        }
+      ],
+      "suggestedChange": "Scroll the complete focused control into view within the shelf, including focus-outline clearance. Adjust scroll snapping and padding so they cannot retain a preceding card while focus moves to a clipped one.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/shelf-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-clipped-1-320x568.png",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-clipped-1-360x640.png",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-clipped-1-430x932.png",
+        "artifacts/ui-audit-evidence/round9-menus/shelf-clipped-1-844x390.png"
+      ],
+      "source": [
+        "dist/storybook.css:525",
+        "dist/storybook.css:526"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "H8-001",
+      "status": "Fixed",
+      "scope": "Difficulty sheet Tab boundary",
+      "result": "84/84 forward/reverse Tab observations alternate only Close and selected Normal; tabIndex=0, focus remains inside the dialog and document.hasFocus() stays true at every size.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/verify9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-1365x950.json"
+      ],
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "pass": true
+        },
+        {
+          "viewport": "360x640",
+          "pass": true
+        },
+        {
+          "viewport": "390x844",
+          "pass": true
+        },
+        {
+          "viewport": "430x932",
+          "pass": true
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true
+        },
+        {
+          "viewport": "844x390",
+          "pass": true
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "H8-002",
+      "status": "Fixed",
+      "scope": "Undo survives tab, fold and Details-return redraws for the original recovery window",
+      "result": "21/21 navigation/redraw sequences keep Undo visible at 8.701–8.740s and restore shared slots 10 → 11. A redraw at about 7.4s does not restart the lifetime: Undo is hidden at the later 10.8–11.7s sample. Focused Undo persists beyond a deliberate 10.6s wait and restores the card at every size. Subsequent deck mutations expose the separate H9-001 defect.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/verify9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-1365x950.json"
+      ],
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 677,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8709,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9366
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 177,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8709,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9260
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 816,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8707,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9222
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 10878
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 173.2109375,
+                "y": 430,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "360x640",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 186,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8707,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9299
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 375,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8701,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9320
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 891,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8716,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9110
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 10806
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 194.890625,
+                "y": 502,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "390x844",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 181,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8740,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9216
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 239,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8714,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9119
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 828,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8737,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9349
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 11702
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 217.390625,
+                "y": 706,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "430x932",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 230,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8714,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9161
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 329,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8708,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9162
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 982,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8715,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9393
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 10853
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 247.390625,
+                "y": 794,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "768x1024",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 169,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8715,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9196
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 106,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8704,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9118
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 740,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8702,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9047
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 10913
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 427.09375,
+                "y": 886,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "844x390",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 1,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 118,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8713,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9175
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 201,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8701,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 8990
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 520,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8708,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 8982
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 10979
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 465.09375,
+                "y": 252,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        },
+        {
+          "viewport": "1365x950",
+          "late": [
+            {
+              "route": "tab",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 167,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8711,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9107
+            },
+            {
+              "route": "fold",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 304,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8706,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9432
+            },
+            {
+              "route": "details",
+              "before": 11,
+              "restored": 11,
+              "samples": [
+                {
+                  "label": "immediate",
+                  "elapsed": 0,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "after-redraw",
+                  "elapsed": 1048,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                },
+                {
+                  "label": "near-end",
+                  "elapsed": 8702,
+                  "visible": true,
+                  "nodes": 1,
+                  "slots": 10
+                }
+              ],
+              "elapsed": 9253
+            }
+          ],
+          "expiry": {
+            "visibleAfterRedraw": true,
+            "expired": true,
+            "elapsed": 11043
+          },
+          "focused": {
+            "before": 11,
+            "visible": true,
+            "focus": {
+              "tag": "BUTTON",
+              "id": "undo-bar-btn",
+              "text": "Undo",
+              "tabIndex": 0,
+              "modal": true,
+              "hasFocus": true,
+              "rect": {
+                "x": 725.59375,
+                "y": 812,
+                "w": 67.109375,
+                "h": 38
+              },
+              "scroll": 0
+            },
+            "restored": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "H8-003",
+      "status": "Fixed",
+      "scope": "Password guidance has no game-keyword links",
+      "result": "14/14 sign-in/create guidance states contain zero #account-form [data-kw] controls. Expanded sign-in follows Password → Show → Forgot your password? → Sign in.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/verify9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-1365x950.json"
+      ],
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "pass": true
+        },
+        {
+          "viewport": "360x640",
+          "pass": true
+        },
+        {
+          "viewport": "390x844",
+          "pass": true
+        },
+        {
+          "viewport": "430x932",
+          "pass": true
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true
+        },
+        {
+          "viewport": "844x390",
+          "pass": true
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "H7-001",
+      "status": "Fixed",
+      "scope": "Workshop Fold retains focus",
+      "result": "28/28 Enter/Space fold toggles preserve focus on #wb-collapse while aria-expanded changes. This verifies the remaining Fold portion of the prior finding; other uncovered cancellation paths are H9-003.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-menus/verify9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-menus/verify9-1365x950.json"
+      ],
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "pass": true
+        },
+        {
+          "viewport": "360x640",
+          "pass": true
+        },
+        {
+          "viewport": "390x844",
+          "pass": true
+        },
+        {
+          "viewport": "430x932",
+          "pass": true
+        },
+        {
+          "viewport": "768x1024",
+          "pass": true
+        },
+        {
+          "viewport": "844x390",
+          "pass": true
+        },
+        {
+          "viewport": "1365x950",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "area": "Home and difficulty",
+      "checked": "Battle, Decks, Factions, Learn and Account/profile; objective keys, navigation forward/reverse, sound redraw, Resume, selected difficulty arrows and both sheet boundaries.",
+      "evidence": [
+        "matrix",
+        "deep",
+        "accessibility",
+        "verify9",
+        "primary"
+      ]
+    },
+    {
+      "area": "Deck showcase and starter shelf",
+      "checked": "Assault/Heist; card and crew sheets; five faction filters and Home/End/arrows; local save, Delete/cancel/confirm; keyboard shelf traversal and clipping.",
+      "evidence": [
+        "flows",
+        "fresh-pass",
+        "extras",
+        "deepstate",
+        "shelf"
+      ]
+    },
+    {
+      "area": "Workshop",
+      "checked": "Fold, shared jump, faction/library tabs, personal/shared/duplicate/general sheets, Add/Remove, blocked reasons by pointer/keyboard, sheet Tab/Escape/return, Details return, Undo late lifetime and subsequent mutations.",
+      "evidence": [
+        "deep",
+        "followups",
+        "fresh-pass",
+        "extras",
+        "verify9",
+        "newchecks"
+      ]
+    },
+    {
+      "area": "Factions and crew",
+      "checked": "Four faction accordion entries; roster inspection/return; Abilities/Stats/About keys; family-related links and workshop Details.",
+      "evidence": [
+        "extras",
+        "deep",
+        "fresh-pass",
+        "flows"
+      ]
+    },
+    {
+      "area": "Help and glossary",
+      "checked": "Four help tabs; keyword popup Enter/Tab/Shift+Tab/Escape and origin restoration; Frozen, nonsensezzzzz, Pulse and cleared searches; primary Back to home.",
+      "evidence": [
+        "deep",
+        "flows",
+        "extras",
+        "primary"
+      ]
+    },
+    {
+      "area": "Puzzles and guided tutorial",
+      "checked": "Six puzzle entries and last puzzle pause; tutorial pause/return, all ten spotlight steps and Lesson Complete; measured spotlight bounds. General match mechanics remain outside this review.",
+      "evidence": [
+        "matrix",
+        "flows"
+      ]
+    },
+    {
+      "area": "Custom setup and friend entry",
+      "checked": "Game mode/opponent/difficulty/map/first-turn groups and arrows; native deck choices, swap and workshop round trip; invalid room entry, anonymous room, waiting reason, Ready, leave.",
+      "evidence": [
+        "deep",
+        "flows",
+        "accessibility",
+        "extras",
+        "primary",
+        "deepstate"
+      ]
+    },
+    {
+      "area": "Account forms",
+      "checked": "Sign-in/create fields and labels, empty/short validation, focus/error associations, password reveal, disclosure keyboard order, password guidance prose. No valid credentials submitted.",
+      "evidence": [
+        "deep",
+        "fresh-pass",
+        "verify9",
+        "deepstate"
+      ]
+    },
+    {
+      "area": "Keyboard and media",
+      "checked": "Full forward keyboard walks across 13 outside-match states at all sizes; accessibility snapshots/names. Forced colours and reduced motion across home, decks, custom, friend, workshop/blocked reasons, help/glossary, crew, Account and tutorial spotlight.",
+      "evidence": [
+        "newchecks",
+        "accessibility",
+        "media-rerun",
+        "media-extra"
+      ]
+    }
+  ],
+  "validation": {
+    "captures": 916,
+    "screenshots": 930,
+    "missing": [],
+    "skips": [],
+    "documentOverflow": [],
+    "pageErrors": [],
+    "spotlightOutside": [],
+    "unnamedAccessibleControls": []
+  },
+  "method": {
+    "browser": "Playwright chromium.launch({channel:msedge})",
+    "contexts": "New context per viewport/run and media mode; serviceWorkers:block",
+    "settings": "Init script before first navigation sets relay.settings.v1={coach:99,motion:false}; reload before scenarios",
+    "timeouts": "6500ms actions, 6000ms accessibility, 10000ms navigation/screenshots; timeout.cjs 180 node hard process-tree limit per script/viewport",
+    "server": "Existing server preserved; never restarted",
+    "runtimeIntegrity": {
+      "servedSha256": "dd3b8b68b1e7a521e252692f3539a5fefd3a75f60e155d294dab61f864515cb3",
+      "localSha256": "dd3b8b68b1e7a521e252692f3539a5fefd3a75f60e155d294dab61f864515cb3"
+    },
+    "scope": "Review only. No edits to dist/, tests/ or release/. No commits or pushes.",
+    "corrections": "Supplementary home media captures initially ran before startup; replaced all 14 using fresh contexts and visible Battle readiness. No resulting defect assigned."
+  },
+  "limits": [
+    "Playwright accessibility snapshots and keyboard actions; no separate screen-reader session.",
+    "Forced colours/reduced motion are emulated, with app motion disabled as requested.",
+    "No valid account credentials submitted; local audit decks created and deleted inside isolated browser contexts. Anonymous friend rooms were left without sending invitations.",
+    "Hidden-origin fault-injection supplements inherited from the prior harness are labelled and not treated as natural UI findings."
+  ],
+  "evidenceSummary": "artifacts/ui-audit-evidence/round9-menus/evidence-summary.json"
+}

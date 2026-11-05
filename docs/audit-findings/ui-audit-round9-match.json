@@ -1,0 +1,917 @@
+{
+  "audit": "round9-match",
+  "status": "complete",
+  "baseline": "24bfdcfa1cf851901d1d8daa3376b5cf9c201800",
+  "branch": "storybook-v4",
+  "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "completedAt": "2026-11-05T10:19:19.432Z",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "reportOnly": true,
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "findings": {
+      "P1": 0,
+      "P2": 1,
+      "P3": 1
+    },
+    "verification": {
+      "Fixed": 4,
+      "Partly": 0,
+      "Not fixed": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "M9-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Deployment and building command redraws discard keyboard focus",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Own turn; Confirm actions enabled; deployment tray, actor selection, Arc Turret Repair/Dismantle. Also connected online active-player deployment tray with no input or opponent action.",
+      "observed": "Activating each tested deployment/actor/building control with Enter leaves focus on BODY after 500 ms. The next step remains playable but the user loses their focus position. Online, an untouched focused deployment card also loses focus during unchanged polling after five seconds, while the hand-card control retains focus.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 6,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 1,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 16,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-320x568",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-320x568",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "S:c13",
+                "name": "Rail Lance, 2 energy. Spend 1 Charge. Hit within 4 for 2, plus 1 if another shielded ally is adjacent to you.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 6,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 1,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 16,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-360x640",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-360x640",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "N:c0",
+                "name": "Siege Cannon, 3 energy. 6 HP · Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 6,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 1,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 16,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-390x844",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-390x844",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "S:c7",
+                "name": "Formation, 1 energy. Gain 1 shield. Beside an ally? Gain 2.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 6,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 1,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 11,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 16,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-430x932",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-430x932",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "S:c5",
+                "name": "Relay Pylon, 2 energy. 4 HP · Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 7,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 12,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 32,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-768x1024",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-768x1024",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "N:c5",
+                "name": "Relay Pylon, 2 energy. 4 HP · Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 8,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 12,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 20,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-844x390",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-844x390",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "N:c4",
+                "name": "Arc Turret, 3 energy. 5 HP · While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "settleMs": 500,
+          "probes": [
+            {
+              "control": "deploy-tray",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 7,
+              "confirmVisible": false
+            },
+            {
+              "control": "actor-choice",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 12,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-repair",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "repair-actor",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 13,
+              "confirmVisible": false
+            },
+            {
+              "control": "building-dismantle",
+              "focusAfter": "BODY",
+              "tabsToNextAction": 63,
+              "confirmVisible": true
+            }
+          ],
+          "online": [
+            {
+              "step": "online-active-deploy-idle-focus-1365x950",
+              "retained": false,
+              "focusAfter": {
+                "tag": "BODY",
+                "id": "",
+                "name": null
+              },
+              "waitMs": 5000,
+              "phaseBefore": "Your turn",
+              "phaseAfter": "Your turn"
+            },
+            {
+              "step": "online-active-card-poll-1365x950",
+              "retained": true,
+              "focusAfter": {
+                "tag": "BUTTON",
+                "id": "",
+                "card": "S:c1",
+                "name": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info."
+              },
+              "waitMs": 5000
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Retain focus by stable control identity when rebuilding deployment, actor and building controls, or intentionally move focus to the next legal actor/target or pending Confirm. Preserve deployment focus through unchanged online polls, as already done for hand cards.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/fresh9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh9-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/fresh-focus-building-dismantle-320x568.png",
+        "artifacts/ui-audit-evidence/round9-match/fresh-focus-building-dismantle-1365x950.png",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-deploy-idle-320x568.png",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-deploy-idle-1365x950.png"
+      ]
+    },
+    {
+      "id": "M9-002",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "Tabbing in the enlarged board leaves edge hexes mostly outside the viewport",
+      "viewports": [
+        "320x568",
+        "360x640"
+      ],
+      "state": "Enlarged board, keyboard Tab navigation, no selection; 11 Tabs at 320x568 and 26 Tabs at 360x640 from the zoom close control.",
+      "observed": "The focused SVG hex is only partly scrolled into view, with its center outside the viewport. This persists after one second. At 320px only 11.32px of the 48.08px-wide hex is visible; at 360px 23.85px is visible. Arrow Right brings the whole target into view, and Escape returns to the fitted game. This is a recoverable keyboard usability defect, not a failure to meet a 44px fitted-board target size.",
+      "measurements": [
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "key": "zoom-edge9-320x568",
+          "errors": [],
+          "afterTabs": {
+            "tag": "path",
+            "hex": "4,-3",
+            "name": "Rival general home zone 4, -3",
+            "rect": {
+              "x": 308.6828918457031,
+              "y": 113.50869750976562,
+              "w": 48.082763671875,
+              "h": 52.9847412109375,
+              "right": 356.7656555175781,
+              "bottom": 166.49343872070312
+            },
+            "scroll": {
+              "left": 0,
+              "top": 0,
+              "cw": 320,
+              "ch": 568,
+              "sw": 390,
+              "sh": 582
+            },
+            "visibleWidth": 11.317108154296875,
+            "centerOffscreen": true,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "after1000": {
+            "tag": "path",
+            "hex": "4,-3",
+            "name": "Rival general home zone 4, -3",
+            "rect": {
+              "x": 308.6828918457031,
+              "y": 113.50869750976562,
+              "w": 48.082763671875,
+              "h": 52.9847412109375,
+              "right": 356.7656555175781,
+              "bottom": 166.49343872070312
+            },
+            "scroll": {
+              "left": 0,
+              "top": 0,
+              "cw": 320,
+              "ch": 568,
+              "sw": 390,
+              "sh": 582
+            },
+            "visibleWidth": 11.317108154296875,
+            "centerOffscreen": true,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "afterArrowRight": {
+            "tag": "path",
+            "hex": "4,-3",
+            "name": "Rival general home zone 4, -3",
+            "rect": {
+              "x": 268.6828918457031,
+              "y": 113.50869750976562,
+              "w": 48.082763671875,
+              "h": 52.9847412109375,
+              "right": 316.7656555175781,
+              "bottom": 166.49343872070312
+            },
+            "scroll": {
+              "left": 40,
+              "top": 0,
+              "cw": 320,
+              "ch": 568,
+              "sw": 390,
+              "sh": 582
+            },
+            "visibleWidth": 48.082763671875,
+            "centerOffscreen": false,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "escaped": true
+        },
+        {
+          "viewport": [
+            360,
+            640
+          ],
+          "key": "zoom-edge9-360x640",
+          "errors": [],
+          "afterTabs": {
+            "tag": "path",
+            "hex": "3,0",
+            "name": "Hex 3, 0",
+            "rect": {
+              "x": 336.1484375,
+              "y": 276.21148681640625,
+              "w": 48.082733154296875,
+              "h": 52.984710693359375,
+              "right": 384.2311706542969,
+              "bottom": 329.1961975097656
+            },
+            "scroll": {
+              "left": 0,
+              "top": 0,
+              "cw": 360,
+              "ch": 640,
+              "sw": 390,
+              "sh": 640
+            },
+            "visibleWidth": 23.8515625,
+            "centerOffscreen": true,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "after1000": {
+            "tag": "path",
+            "hex": "3,0",
+            "name": "Hex 3, 0",
+            "rect": {
+              "x": 336.1484375,
+              "y": 276.21148681640625,
+              "w": 48.082733154296875,
+              "h": 52.984710693359375,
+              "right": 384.2311706542969,
+              "bottom": 329.1961975097656
+            },
+            "scroll": {
+              "left": 0,
+              "top": 0,
+              "cw": 360,
+              "ch": 640,
+              "sw": 390,
+              "sh": 640
+            },
+            "visibleWidth": 23.8515625,
+            "centerOffscreen": true,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "afterArrowRight": {
+            "tag": "path",
+            "hex": "3,0",
+            "name": "Hex 3, 0",
+            "rect": {
+              "x": 306.1484375,
+              "y": 276.21148681640625,
+              "w": 48.082733154296875,
+              "h": 52.984710693359375,
+              "right": 354.2311706542969,
+              "bottom": 329.1961975097656
+            },
+            "scroll": {
+              "left": 30,
+              "top": 0,
+              "cw": 360,
+              "ch": 640,
+              "sw": 390,
+              "sh": 640
+            },
+            "visibleWidth": 48.082733154296875,
+            "centerOffscreen": false,
+            "focusVisible": true,
+            "outline": "rgb(233, 226, 207) none 3px",
+            "filter": "brightness(1.04)"
+          },
+          "escaped": true
+        }
+      ],
+      "suggestedChange": "When enlarged-board focus changes, scroll the entire focused hex/unit/building into the board viewport with a small margin. Keep the existing arrow scrolling and Escape behavior.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/zoomkeys9-settled-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-320x568-after1000.png",
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-360x640-after1000.png",
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-320x568-arrow.png",
+        "artifacts/ui-audit-evidence/round9-match/zoom-edge9-360x640-arrow.png"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "M8-001",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Lowercase i and uppercase I both open the full Arc Turret sheet. Building buttons expose aria-keyshortcuts=\"I\" and \"Press I for full details\". Escape returns to building-S:b1. Pointer-hold inspection still opens the same full details.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/building8-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-1365x950.json"
+      ]
+    },
+    {
+      "id": "M8-002",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Dismantle pending Confirm announces \"Arc Turret, 5 health, active, legal target, chosen\" on the focusable building button, matching the chosen legal hex. Confirm is visible and the accessibility tree contains the updated name.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/building8-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-1365x950.json"
+      ]
+    },
+    {
+      "id": "M8-003",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Waiting-player hand focus survives a five-second unchanged poll window. After Enter, Space or click opens a waiting-card sheet, Escape restores the exact data-card opener and it remains focused after 500ms and five seconds. Hand IDs and phase are unchanged in all 28 probes. Active-player hand focus also survives the five-second window. Deployment cards are a different control and are covered by M9-001.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/online-fresh9-1365x950.json"
+      ]
+    },
+    {
+      "id": "M6-003",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Card info, Reserves, Pause, Help and board-unit inspection return to matching openers; selected-unit Info returns to inspect-selected at 768x1024, 844x390 and 1365x950 where it is visible. Compact layouts use board-unit inspection. Reserves passes 42 repeated Escape/Close return checks. Online waiting-card return now persists through polls. New command activation losses in M9-001 are outside this modal-close finding.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round9-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/focus8-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/online-focus9-1365x950.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-320x568.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-360x640.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-390x844.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-430x932.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-768x1024.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-844x390.json",
+        "artifacts/ui-audit-evidence/round9-match/building8-1365x950.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "recordCount": 654,
+    "scenarioCounts": {
+      "banner": 7,
+      "other": 45,
+      "buildactions8verified": 7,
+      "building": 7,
+      "building8": 7,
+      "buildinginfo": 7,
+      "cardhold": 7,
+      "cardsel": 7,
+      "checked": 7,
+      "concede": 7,
+      "confirm": 7,
+      "deploy": 7,
+      "details8": 7,
+      "enemyinfo": 7,
+      "exercise": 7,
+      "fixtureexercise": 7,
+      "fresh9": 7,
+      "frozen": 7,
+      "handover": 7,
+      "handovercheck": 7,
+      "heist": 7,
+      "heistbanner": 7,
+      "heistflow": 7,
+      "inspectunit": 7,
+      "journal": 7,
+      "keyfixture": 7,
+      "keyflow": 7,
+      "match": 7,
+      "matchhelp": 7,
+      "modal7": 7,
+      "online actions": 140,
+      "online focus": 70,
+      "online fresh": 56,
+      "panprobe": 5,
+      "pause": 7,
+      "reduced": 7,
+      "replay": 7,
+      "replayprobe": 7,
+      "reservepick": 7,
+      "reserves2": 7,
+      "result": 7,
+      "resumehome": 7,
+      "statuses": 7,
+      "thaw": 7,
+      "threat": 7,
+      "travel8verified": 7,
+      "unitkeys": 7,
+      "unitsel": 7,
+      "verify": 7,
+      "zerocard": 7,
+      "zeroreserveverified": 7,
+      "zonekeys": 7,
+      "zoom": 7,
+      "zoominspect": 2
+    },
+    "viewportCounts": {
+      "1365x950": 92,
+      "320x568": 95,
+      "360x640": 95,
+      "390x844": 93,
+      "430x932": 93,
+      "768x1024": 92,
+      "844x390": 94
+    },
+    "errors": [],
+    "failedSteps": [],
+    "pageErrors": [],
+    "documentOverflow": [],
+    "notes": [
+      "All seven viewports: Assault and Heist opening/banner; reserve/deploy/pending Confirm; hand and actor selection; occupied board with buildings; Frozen/Thaw; zero-energy Cycle/Cancel; pause/preferences; concede/results; replay and resume; pass-and-play privacy/reveal and North home-zone names.",
+      "All seven: real keyboard Move/Thaw, turret Fire/Dismantle, mouse Repair, Phase Gate travel, enemy reach, own/rival inspection, Help/journal, keyword and crew-sheet focus boundaries, Abilities/Stats/About navigation; Heist carried core, Pass/Confirm, contested and armed extraction, final bank and win.",
+      "All seven: two independent online clients create/join/ready/start, active/waiting hand Enter/Space/click/hold, both pause sheets, actual deployment and turn handover, disconnect/reconnect, reload/resume, concession, both results and final board. Queued offline End turn is exercised only when the guest seat is active; the other seat order is explicitly skipped.",
+      "All seven: Edge touch emulation selects cards and deploys, long-holds card info, and pans the enlarged board where available. Mouse drag and wheel tested at 320/360/390/430/844 widths. Tablet/desktop zoom is intentionally hidden when the board fits. Keyboard enlarged-board checks cover every viewport where zoom is available.",
+      "Touch landscape 844x390: rotate dialog named and app inert, covered End turn cannot receive focus, Continue enables card selection/deployment, second rotation and reload/resume retain the choice. Rotation evidence: rotate8.json and rotate8-*.png (historical script name, current round-nine output).",
+      "Fresh live rechecks in this continuation: building shortcuts/announcements all seven; offline modal returns all seven; online hand retention and deployment polling at 320x568 and 1365x950; command activation at 320x568 and 1365x950; zoom Tab traversal all available sizes and one-second edge-target probes at 320/360; touch landscape rotation/continue."
+    ],
+    "manifest": "artifacts/ui-audit-evidence/round9-match/coverage-summary.json"
+  },
+  "limits": [
+    "Review only: no application, tests or release edits by this audit; no server start/stop/restart, commit or push. Existing dist server on port 4179 retained.",
+    "The unfinished round-nine artifacts found in the workspace were retained and validated; fresh rechecks above supplement them. All artifacts stay under round9-match. Earlier-round scripts were adapted without changing application code.",
+    "Concurrent owner work changed menu/setup/workshop paths in dist/app.js and a home-deck CSS rule during the review. It was inspected read-only and preserved. Shared modal-return checks were rerun across all seven sizes after that change. Baseline remains storybook-v4 24bfdcf; integrity-final9.json records the final working-tree state.",
+    "Node/Playwright Edge emulation and Chromium accessibility-tree inspection; no physical touch device, OS keyboard/safe-area test, or separate screen-reader session. Runtime loaded with serviceWorkers:block, coach:99 and motion:false, with confirmActions:true for Confirm probes.",
+    "Accepted 51-hex board shape, × close character, reserve-owner Deploy tags, storybook/stump art and 320px fit-plus-zoom constraints are not findings. Listed pre-existing failed suites were not treated as UI regressions.",
+    "One early 90ms Reserves-return sample at 320x568 recorded BODY. It is retained as superseded-verify-90ms-320x568.json; the complete modal-return matrix was rerun at 500ms, and 42 repeated Reserves checks passed after 500ms. The final modal-return assessment uses those settled probes.",
+    "No new layout defect was confirmed outside the two findings. Zero harness errors does not mean zero UI defects. Enlarged-board partial clipping is distinct from document overflow; the recorded document-width checks pass."
+  ],
+  "integrity": "artifacts/ui-audit-evidence/round9-match/integrity-final9.json"
+}
