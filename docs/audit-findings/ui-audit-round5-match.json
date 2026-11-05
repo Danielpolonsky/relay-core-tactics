@@ -1,0 +1,570 @@
+{
+  "audit": "round5-match",
+  "baseline": "fc2c3ac62bd8d8409bc2908d3ba7522e4df91bdf",
+  "branch": "storybook-v4",
+  "date": "2026-11-04 America/Los_Angeles",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "reportOnly": true,
+  "status": "complete",
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 0,
+      "P3": 1
+    },
+    "verification": {
+      "Fixed": 4,
+      "Partly": 0,
+      "Not fixed": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "M5-001",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "Replay action caption crosses a low-contrast plank seam at 320px",
+      "viewport": [
+        320,
+        568
+      ],
+      "state": "Replay, Command 1 of 1 / Concede",
+      "observed": "The dark brown action caption crosses the dark plank seam and is difficult to read at native size. The command number and navigation remain legible and usable. The same dark caption has low contrast on the wider toolbar, but the seam intersects its glyph box at 320px.",
+      "measurements": {
+        "fontPx": 11,
+        "fontWeight": 800,
+        "captionBounds": {
+          "x": 95.953125,
+          "y": 534.8125,
+          "w": 44.953125,
+          "h": 13.1875,
+          "bottom": 548,
+          "right": 140.90625
+        },
+        "barBounds": {
+          "x": 8,
+          "y": 493.03125,
+          "w": 304,
+          "h": 64.96875,
+          "bottom": 558,
+          "right": 312
+        },
+        "foreground": "#3a2414",
+        "mainPlank": "#9c6a3e",
+        "mainPlankContrast": 3.15,
+        "darkInk": "#1e1620",
+        "darkInkContrast": 1.21,
+        "seamY": [
+          538.03,
+          540.43
+        ],
+        "captionY": [
+          534.81,
+          548.0
+        ]
+      },
+      "suggestedChange": "Give the action caption a plain cream backing, or use a light foreground on a plain dark backing. Keep decorative plank seams outside the text area.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-match/replay-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/detail-replaybar-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/replayprobe-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/postchange/replayprobe-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/postchange/replayprobe-320x568.json"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "M4-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "status": "Fixed",
+      "observed": "Connected and active-seat Reconnecting both keep the complete End turn and energy badge at the top of the command viewport; the center hit reaches the button. Scrolling details also keeps the dock visible.",
+      "measurements": [
+        {
+          "state": "online-active-command-probe-844x390",
+          "panel": {
+            "id": "",
+            "cls": "command-panel",
+            "x": 554,
+            "y": 183.1875,
+            "w": 280,
+            "h": 94.8125,
+            "right": 834,
+            "bottom": 278,
+            "sw": 280,
+            "cw": 280,
+            "sh": 276,
+            "ch": 95,
+            "top": 0,
+            "overflowY": "auto"
+          },
+          "endTurn": {
+            "id": "end-turn",
+            "cls": "end-turn",
+            "x": 679.9375,
+            "y": 193.1875,
+            "w": 144.0625,
+            "h": 45,
+            "right": 824,
+            "bottom": 238.1875,
+            "sw": 139,
+            "cw": 138,
+            "sh": 40,
+            "ch": 39,
+            "top": 0,
+            "overflowY": "visible"
+          },
+          "energy": {
+            "id": "energy",
+            "cls": null,
+            "x": 564,
+            "y": 198.1875,
+            "w": 44.5625,
+            "h": 42,
+            "right": 608.5625,
+            "bottom": 240.1875,
+            "sw": 45,
+            "cw": 45,
+            "sh": 42,
+            "ch": 42,
+            "top": 0,
+            "overflowY": "visible"
+          },
+          "centerHit": "<i class=\"et-word\"> turn</i>"
+        },
+        {
+          "state": "online-active-offline-command-probe-844x390",
+          "panel": {
+            "id": "",
+            "cls": "command-panel",
+            "x": 554,
+            "y": 183.1875,
+            "w": 280,
+            "h": 94.8125,
+            "right": 834,
+            "bottom": 278,
+            "sw": 280,
+            "cw": 280,
+            "sh": 276,
+            "ch": 95,
+            "top": 0,
+            "overflowY": "auto"
+          },
+          "endTurn": {
+            "id": "end-turn",
+            "cls": "end-turn",
+            "x": 679.9375,
+            "y": 193.1875,
+            "w": 144.0625,
+            "h": 45,
+            "right": 824,
+            "bottom": 238.1875,
+            "sw": 139,
+            "cw": 138,
+            "sh": 40,
+            "ch": 39,
+            "top": 0,
+            "overflowY": "visible"
+          },
+          "energy": {
+            "id": "energy",
+            "cls": null,
+            "x": 564,
+            "y": 198.1875,
+            "w": 44.5625,
+            "h": 42,
+            "right": 608.5625,
+            "bottom": 240.1875,
+            "sw": 45,
+            "cw": 45,
+            "sh": 42,
+            "ch": 42,
+            "top": 0,
+            "overflowY": "visible"
+          },
+          "centerHit": "<i class=\"et-word\"> turn</i>"
+        }
+      ],
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-match/online-active-command-probe-before-844x390.png",
+        "artifacts/ui-audit-evidence/round5-match/online-active-offline-command-probe-before-844x390.png",
+        "artifacts/ui-audit-evidence/round5-match/online-probe-844x390.json",
+        "artifacts/ui-audit-evidence/round5-match/postchange/online-probe-844x390.json"
+      ]
+    },
+    {
+      "id": "M4-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "status": "Fixed",
+      "observed": "Verified Capacitor selected, Volt in reserve and zero energy. All three instruction lines are below the complete dock. Cycle swaps the card without spending energy.",
+      "measurements": {
+        "geometry": {
+          "#instruction": {
+            "x": 10,
+            "y": 348.4375,
+            "right": 310,
+            "bottom": 403,
+            "w": 300,
+            "h": 54.5625,
+            "position": "relative",
+            "overflow": "visible",
+            "scrollHeight": 55,
+            "clientHeight": 55
+          },
+          "#end-turn": {
+            "x": 116.9375,
+            "y": 296,
+            "right": 308,
+            "bottom": 340,
+            "w": 191.0625,
+            "h": 44,
+            "position": "relative",
+            "overflow": "visible",
+            "scrollHeight": 39,
+            "clientHeight": 38
+          },
+          ".dock-head": {
+            "x": 10,
+            "y": 296,
+            "right": 310,
+            "bottom": 347,
+            "w": 300,
+            "h": 51,
+            "position": "fixed",
+            "overflow": "visible",
+            "scrollHeight": 51,
+            "clientHeight": 51
+          },
+          ".command-panel": {
+            "x": 10,
+            "y": 348.4375,
+            "right": 310,
+            "bottom": 562,
+            "w": 300,
+            "h": 213.5625,
+            "position": "relative",
+            "overflow": "auto",
+            "scrollHeight": 214,
+            "clientHeight": 214
+          },
+          ".action-row": {
+            "x": 10,
+            "y": 409,
+            "right": 310,
+            "bottom": 452,
+            "w": 300,
+            "h": 43,
+            "position": "static",
+            "overflow": "visible",
+            "scrollHeight": 43,
+            "clientHeight": 43
+          },
+          "#cycle-selected": {
+            "x": 100,
+            "y": 409,
+            "right": 180.609375,
+            "bottom": 447,
+            "w": 80.609375,
+            "h": 38,
+            "position": "relative",
+            "overflow": "visible",
+            "scrollHeight": 32,
+            "clientHeight": 32
+          },
+          "#selected-details": {
+            "x": 10,
+            "y": 458,
+            "right": 310,
+            "bottom": 556,
+            "w": 300,
+            "h": 98,
+            "position": "static",
+            "overflow": "hidden",
+            "scrollHeight": 98,
+            "clientHeight": 98
+          }
+        },
+        "dockToInstructionGap": 1.4375,
+        "endTurnToInstructionGap": 8.4375,
+        "beforeEnergy": 0,
+        "afterEnergy": 0,
+        "handChanged": true,
+        "cyclesUsed": 1
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-match/zero-reserve-verified-before-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/zeroreserveverified-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/postchange/zeroreserveverified-320x568.json"
+      ]
+    },
+    {
+      "id": "UI-064",
+      "priority": "P3",
+      "classification": "Design-judgement",
+      "status": "Fixed",
+      "resolutionBasis": "Closed against the owner-approved storybook direction, including outlined stump tiles; this is acceptance of the execution, not a claim of a new reduction in outline thickness.",
+      "observed": "Resting compact/desktop outlines remain 2/3 SVGpx. Units, ownership, selected targets and legal hexes remain distinguishable in the sparse and crowded captures. No separate execution defect was established.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-match/match-1365x950.png",
+        "artifacts/ui-audit-evidence/round5-match/statuses-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/exercise-1365x950.json",
+        "artifacts/ui-audit-evidence/round5-match/crowded-zoom-320x568.png"
+      ]
+    },
+    {
+      "id": "UI-065",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "status": "Fixed",
+      "resolutionBasis": "Closed under the owner-approved fitted-board plus zoom usability criterion. Small fitted labels are retained as a documented limit, not claimed to have become desktop-sized.",
+      "observed": "At 320/360px fitted crowded unit name/HP fonts remain about 6.51/8.06px. Enlarge offers approximately 48.08 by 52.98px hex geometry, supports real mouse drag, and permits holding a crowded unit to open readable Stats with health 4/4. This workflow was exercised at both short-phone sizes. Tablet/desktop selected summaries and full inspection remain readable.",
+      "measurements": {
+        "fittedNamePx": 6.51,
+        "fittedHpPx": 8.06,
+        "zoomHexWidthPx": 48.08,
+        "zoomHexHeightPx": 52.98,
+        "pan320": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 70,
+            "top": 14,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 70,
+            "top": 14,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "stats320": "4 / 4\nHealth\n1\nMove\n1\nJab\n1\nRange\n0 / 3\nShield\nDEPLOYMENT\nReturns after knockout\n\nA knocked-out crew member misses its next 3 turns and returns on the 4th."
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-match/frozen-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/zoom-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/panprobe-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/zoominspect-320x568.png",
+        "artifacts/ui-audit-evidence/round5-match/zoominspect-320x568.json",
+        "artifacts/ui-audit-evidence/round5-match/zoominspect-360x640.json",
+        "artifacts/ui-audit-evidence/round5-match/frozen-768x1024.png"
+      ]
+    }
+  ],
+  "coverage": {
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "baseScenarios": [
+      "match",
+      "heist",
+      "deploy",
+      "confirm",
+      "cardsel",
+      "unitsel",
+      "frozen",
+      "thaw",
+      "statuses",
+      "building",
+      "buildinginfo",
+      "zoom",
+      "banner",
+      "heistbanner",
+      "pause",
+      "checked",
+      "concede",
+      "result",
+      "replay",
+      "reserves2",
+      "reservepick",
+      "zerocard",
+      "resumehome",
+      "handover",
+      "cardhold"
+    ],
+    "baseCaptureCount": 175,
+    "supplementalCaptureCount": 42,
+    "interactionChains": 14,
+    "localScenarioRecordCount": 245,
+    "online": [
+      {
+        "viewport": "320x568",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-320x568.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-320x568",
+            "waiting": false
+          },
+          {
+            "key": "online-hold-1-320x568",
+            "waiting": true
+          }
+        ]
+      },
+      {
+        "viewport": "360x640",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-360x640.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-360x640",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-360x640",
+            "waiting": false
+          }
+        ]
+      },
+      {
+        "viewport": "390x844",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-390x844.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-390x844",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-390x844",
+            "waiting": false
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-430x932.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-430x932",
+            "waiting": false
+          },
+          {
+            "key": "online-hold-1-430x932",
+            "waiting": true
+          }
+        ]
+      },
+      {
+        "viewport": "768x1024",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-768x1024.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-768x1024",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-768x1024",
+            "waiting": false
+          }
+        ]
+      },
+      {
+        "viewport": "844x390",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-844x390.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-844x390",
+            "waiting": true
+          },
+          {
+            "key": "online-hold-1-844x390",
+            "waiting": false
+          }
+        ]
+      },
+      {
+        "viewport": "1365x950",
+        "file": "artifacts/ui-audit-evidence/round5-match/online-actions-1365x950.json",
+        "passedSteps": 16,
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-1365x950",
+            "waiting": false
+          },
+          {
+            "key": "online-hold-1-1365x950",
+            "waiting": true
+          }
+        ]
+      }
+    ],
+    "missing": [],
+    "scenarioErrors": [],
+    "manifest": "artifacts/ui-audit-evidence/round5-match/coverage-summary.json",
+    "limits": [
+      "Mouse-based viewport emulation; physical touch, safe-area and OS keyboard behavior are not certified.",
+      "Crowded board, buildings, Frozen and reserve-owner zero energy use explicit engine saves.",
+      "Three early broad processes hit the 180-second watchdog; five missing captures were rerun in smaller batches. All requested base captures now exist.",
+      "Zoom is intentionally hidden at tablet/desktop; inspection and selected summaries were reviewed there.",
+      "Concurrent runtime edits were observed near the end; relevant final probes were rerun."
+    ]
+  },
+  "integrity": {
+    "before": {
+      "head": "fc2c3ac62bd8d8409bc2908d3ba7522e4df91bdf",
+      "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+      "status": "?? .playwright-cli/\n?? docs/UI-AUDIT-ROUND5-MENUS.md\n?? docs/audit-findings/ui-audit-round5-menus.json\n",
+      "hashes": {
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js": "f9657d56caf471639e9beb78081887fd31c7716551ee38dfad8ec9a5621d7d8c",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css": "4b3fe907d30e2926f2579ecbfb5157410f1113c38d02ea68eb9bf43403c99ee7",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js": "880d57bd436f86fed8cc21835011c5b49bfa23948a3d137be5584ba7a56044ce"
+      }
+    },
+    "changeDetection": {
+      "head": "fc2c3ac62bd8d8409bc2908d3ba7522e4df91bdf",
+      "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+      "status": " M dist/app.js\n M dist/storybook.css\n?? .playwright-cli/\n?? docs/UI-AUDIT-ROUND5-MATCH.md\n?? docs/UI-AUDIT-ROUND5-MENUS.md\n?? docs/audit-findings/ui-audit-round5-match.json\n?? docs/audit-findings/ui-audit-round5-menus.json\n",
+      "hashes": {
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js": "4e51e0b8df6113920268173aed2f17f4975a45b3ae73fbd22c3cb294b50daba8",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css": "7eac0c53d7b6afb2c4366921e8bfd261cc741c5c54aeff7a79bc25dddf943cf9",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js": "880d57bd436f86fed8cc21835011c5b49bfa23948a3d137be5584ba7a56044ce"
+      }
+    },
+    "final": {
+      "head": "fc2c3ac62bd8d8409bc2908d3ba7522e4df91bdf",
+      "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+      "status": " M dist/app.js\n M dist/storybook.css\n?? .playwright-cli/\n?? docs/UI-AUDIT-ROUND5-MATCH.md\n?? docs/UI-AUDIT-ROUND5-MENUS.md\n?? docs/audit-findings/ui-audit-round5-match.json\n?? docs/audit-findings/ui-audit-round5-menus.json\n",
+      "hashes": {
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js": "4e51e0b8df6113920268173aed2f17f4975a45b3ae73fbd22c3cb294b50daba8",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css": "7eac0c53d7b6afb2c4366921e8bfd261cc741c5c54aeff7a79bc25dddf943cf9",
+        "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js": "880d57bd436f86fed8cc21835011c5b49bfa23948a3d137be5584ba7a56044ce"
+      }
+    },
+    "concurrentRuntimeDiff": "artifacts/ui-audit-evidence/round5-match/concurrent-runtime.diff",
+    "concurrentChangeSummary": "Workshop focus return, sheet keyboard trap/feedback wrapping and crew Home/End handling. No match layout, replay caption, energy dock, online or engine changes. Final fingerprints stable during targeted post-change reruns.",
+    "postChangeEvidence": [
+      "artifacts/ui-audit-evidence/round5-match/postchange/online-probe-844x390.json",
+      "artifacts/ui-audit-evidence/round5-match/postchange/zeroreserveverified-320x568.json",
+      "artifacts/ui-audit-evidence/round5-match/postchange/replayprobe-320x568.json"
+    ],
+    "auditorEdits": "Only the two requested report documents and ignored evidence/scripts. No dist, tests or release edits by this auditor; no commit, push, checkout, server restart or port use."
+  }
+}

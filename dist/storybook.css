@@ -1069,3 +1069,8 @@ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sub:has(.wb-jump){dis
  html.sb:not(#_):not(#__):not(#___) #app #online-bar .ob-help{display:none!important}
  html.sb:not(#_):not(#__):not(#___) #app .return-status .deploy-tray .deploy-card{height:54px!important}
 }
+
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-actions:has(.wb-sheet-why){flex-wrap:wrap!important}
+html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-actions .wb-sheet-why{flex:1 0 100%!important;width:100%;order:9}
+
+html.sb:not(#_):not(#__):not(#___) #replay-bar .rb-text small{margin-top:2px;padding:1px 8px 2px;border-radius:6px;background:#f7e8c8;box-shadow:0 0 0 1.5px var(--sb-ink);color:var(--sb-ink)!important}

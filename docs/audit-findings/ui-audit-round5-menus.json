@@ -1,0 +1,382 @@
+{
+  "round": 5,
+  "status": "complete",
+  "baseline": {
+    "branch": "storybook-v4",
+    "commit": "fc2c3ac",
+    "latestMain": "49446140f4d1909b2cf1aa89b8015cadef135615",
+    "runtime": "http://127.0.0.1:4179/"
+  },
+  "newFindings": [
+    {
+      "id": "H5-001",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Closing a selected library card loses the invoking control",
+      "viewports": [
+        "320x568",
+        "390x844",
+        "844x390"
+      ],
+      "observed": "Overcharge library sheet restores a definition-matching deck slot instead of its library button. In folded layouts the hidden slot cannot receive focus: focus falls to body and the next Tab reaches the hidden app. Expanded layouts focus an offscreen deck slot.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/followups-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/selected-library-nexttab-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/followups-390x844.json",
+        "artifacts/ui-audit-evidence/round5-menus/followups-844x390.json",
+        "artifacts/ui-audit-evidence/round5-menus/selected-library-return-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/selected-library-return-390x844.json",
+        "artifacts/ui-audit-evidence/round5-menus/selected-library-return-844x390.json",
+        "artifacts/ui-audit-evidence/round5-menus/selected-library-nexttab-844x390.png"
+      ],
+      "state": "Home > deck workshop > Shared cards down-arrow > Overcharge library card > Escape > Tab.",
+      "measurements": {
+        "320x568": {
+          "folded": true,
+          "returnedTo": "BODY",
+          "nextTab": "#board-zoom",
+          "insideWorkshop": false,
+          "viewScrollTop": 2241
+        },
+        "390x844": {
+          "folded": false,
+          "returnedTo": "[data-slot=\"8\"]",
+          "expected": "[data-card-info=\"fac_overcharge\"]",
+          "viewScrollTop": 2644
+        },
+        "844x390": {
+          "folded": true,
+          "returnedTo": "BODY",
+          "nextTab": "#home",
+          "insideWorkshop": false,
+          "viewScrollTop": 939
+        }
+      },
+      "suggestedChange": "Remember the exact library invoking element, as for deck slots and the general, and restore it after removing inert. Do not resolve the return target by card definition across both library and deck. Keep the outer workshop focus boundary active after a nested sheet closes."
+    },
+    {
+      "id": "H5-002",
+      "priority": "P2",
+      "kind": "Observed-issue",
+      "title": "Forward Tab stalls on Close in personal and general sheets",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "844x390"
+      ],
+      "observed": "Close is the last button in the outer modal list; its Tab handler prevents the normal forward traversal to keyword controls. Repeated Tab stays on Close. Shift+Tab reaches the last keyword.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/followups-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/followups-390x844.json",
+        "artifacts/ui-audit-evidence/round5-menus/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round5-menus/forwardtab-personal-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/forwardtab-personal-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/forwardtab-general-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/forwardtab-general-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/keyboard-detail-390x844.json",
+        "artifacts/ui-audit-evidence/round5-menus/keyboard-detail-844x390.json"
+      ],
+      "state": "Workshop > expand my deck > Siege Cannon personal card, or Mechanarch general > press Tab repeatedly from Close.",
+      "measurements": {
+        "directViewports": [
+          "320x568",
+          "390x844",
+          "844x390"
+        ],
+        "consecutiveForwardTabsOnClose": 4,
+        "personalKeywordControls": 11,
+        "generalKeywordControls": 8,
+        "reverseTabReachesKeyword": true
+      },
+      "suggestedChange": "Use one focus manager for the active nested dialog, include keyword controls, and bypass the outer modal Tab handler while the sheet is open. It currently treats Close as the last button and prevents forward focus before the nested sheet has reached its last focusable control."
+    },
+    {
+      "id": "H5-003",
+      "priority": "P3",
+      "kind": "Observed-issue",
+      "title": "Crew tabs lost Home and End support",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "844x390"
+      ],
+      "observed": "From Stats, Home and End leave both focus and selection on Stats. These keys selected endpoints in round 4. Arrow keys now move exactly once and keep selection in sync.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-844x390.json"
+      ],
+      "state": "Decks > Architect > Stats; focus Stats, then press Home, then End.",
+      "measurements": {
+        "startingTab": "crew-tab-stats",
+        "afterHome": {
+          "focus": "crew-tab-stats",
+          "selected": "crew-tab-stats"
+        },
+        "afterEnd": {
+          "focus": "crew-tab-stats",
+          "selected": "crew-tab-stats"
+        }
+      },
+      "suggestedChange": "Add Home and End to the crew-specific handler, selecting/focusing Abilities and About respectively. Keep each event handled once. These are useful optional tablist shortcuts and were working in round 4; this does not invalidate the repaired single-arrow behavior."
+    },
+    {
+      "id": "H5-004",
+      "priority": "P3",
+      "kind": "Design-judgement",
+      "title": "Card-limit explanation is squeezed into a narrow fourth column",
+      "viewports": [
+        "320x568",
+        "390x844"
+      ],
+      "observed": "At 320px the Dash sheet explanation is 37.34px wide and 124.75px tall, wrapping its sentence into eight lines beside the action buttons. At 390px it is 73.97px wide and four lines.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/limit-layout-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/limit-layout-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/limit-layout-390x844.json"
+      ],
+      "state": "Workshop > expand my deck > second Dash slot (two copies) > read disabled Add explanation.",
+      "measurements": {
+        "320x568": {
+          "explanationWidth": 37.34375,
+          "explanationHeight": 124.75,
+          "lineHeight": 15.6,
+          "approximateLines": 8,
+          "actionsWidth": 276,
+          "actionsHeight": 130.75,
+          "flexWrap": "nowrap"
+        },
+        "390x844": {
+          "explanationWidth": 73.96875,
+          "explanationHeight": 62.375,
+          "approximateLines": 4
+        }
+      },
+      "suggestedChange": "Wrap the action row and put the explanation on a full-width row beneath Remove/Add, or use an explicit grid spanning both buttons. The buttons remain usable; the issue is the unusually narrow reading column and resulting sheet height."
+    }
+  ],
+  "verification": [
+    {
+      "id": "UI-011",
+      "status": "Fixed",
+      "observed": "Fixed at 320x568 with Resume present. Stage is x0-320, y0-155.52; plaque is x81.99-237.99, y108.52-152.52 (156x44), leaving 3px below it. Name ends at y137.14. Resume is a separate 300x51 row at y168.52. Also checked 360px.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/plaque-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/plaque-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/plaque-360x640.json"
+      ],
+      "priority": "P2",
+      "title": "Resume deck plaque fits its stage"
+    },
+    {
+      "id": "UI-020",
+      "status": "Fixed",
+      "observed": "Fixed. Sampled deck-name spans compute 11px at both 320x568 and 360x640 (also 390/430/768/844px); desktop computes 12px. Approved three columns at 320px and four on phones at least 360px are preserved.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/decks-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/decks-360x640.json"
+      ],
+      "priority": "P3",
+      "title": "Deck card names at least 11px"
+    },
+    {
+      "id": "UI-031",
+      "status": "Fixed",
+      "observed": "Fixed against the requested compact-summary and jump criteria. At 320x568 and 360x640 the summary button is one 40px line. Total folded deck section is 82.19px including a 16.19px single-line faction description (round 4: 104.38/100.38px). Shared cards down-arrow moves its tablist to the top of the workshop view and focuses the selected Robots tab. This is not a claim that the entire section is a single 40px row.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/fold-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/sharedjump-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/fold-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/sharedjump-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/sharedjump-320x568.png",
+        "artifacts/ui-audit-evidence/round5-menus/sharedjump-844x390.json"
+      ],
+      "priority": "P2",
+      "title": "Compact folded summary and direct Shared cards jump"
+    },
+    {
+      "id": "H3-001",
+      "status": "Partly",
+      "observed": "Partly. Shared-card slot, second duplicate Dash slot 6 and general restore the exact invoking element after Escape at 320/360/844px. Across 29-key sequences per case, focus stays inside the sheet, #app and editor regions are inert, Escape keeps the workshop open, and closing a keyword popover leaves its sheet open. However, a selected library card returns to a hidden/offscreen deck slot rather than its invoking library button (H5-001). Forward Tab also stalls on Close in personal/general sheets despite 11/8 keyword controls (H5-002).",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/focus-return-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/focus-return-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/focus-return-844x390.json",
+        "artifacts/ui-audit-evidence/round5-menus/followups-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/followups-390x844.json",
+        "artifacts/ui-audit-evidence/round5-menus/sheet-keyword-escape-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/forwardtab-general-320x568.json"
+      ],
+      "priority": "P2",
+      "title": "Workshop nested-sheet keyboard behavior"
+    },
+    {
+      "id": "H4-001",
+      "status": "Fixed",
+      "observed": "Fixed. At 320/360/844px one ArrowRight from Abilities focuses/selects Stats, ArrowLeft returns both to Abilities, and the next ArrowRight from Stats focuses/selects About. One tab has tabindex=0. Home/End now do nothing; that separate regression is H5-003.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/crewkeys-844x390.json"
+      ],
+      "priority": "P2",
+      "title": "Crew arrows advance once with matching focus and selection"
+    },
+    {
+      "id": "H4-002",
+      "status": "Fixed",
+      "observed": "Fixed. The shared-card group now has role=tablist and aria-label=\"Shared cards\", exposed in the accessibility snapshot. Faction retains its separate name. Verified at 320/360/844px, with the group present in all seven workshop captures.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round5-menus/fold-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/sharedjump-320x568.json",
+        "artifacts/ui-audit-evidence/round5-menus/fold-360x640.json",
+        "artifacts/ui-audit-evidence/round5-menus/fold-844x390.json"
+      ],
+      "priority": "P3",
+      "title": "Shared-card tablist accessible name"
+    }
+  ],
+  "counts": {
+    "Fixed": 5,
+    "Partly": 1,
+    "Not fixed": 0
+  },
+  "newFindingCounts": {
+    "P1": 0,
+    "P2": 2,
+    "P3": 2
+  },
+  "reviewed": "2026-11-04",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "coverage": {
+    "normalStateCaptures": 133,
+    "mediaStateCaptures": 70,
+    "deepInteractionViewports": 7,
+    "deepInteractionSteps": 84,
+    "supplementaryFlowSteps": 44,
+    "guidedTutorialCompletedAt": [
+      "320x568",
+      "844x390"
+    ],
+    "friendLobbyAt": [
+      "320x568",
+      "844x390",
+      "1365x950"
+    ],
+    "pageErrorsInNormalMatrix": 0,
+    "horizontalDocumentOverflowInNormalMatrix": 0,
+    "evidenceDirectory": "artifacts/ui-audit-evidence/round5-menus/",
+    "validation": "artifacts/ui-audit-evidence/round5-menus/evidence-validation.json",
+    "limitations": [
+      "Forced colours/reduced motion emulated in Edge; no separate screen-reader session.",
+      "Account forms, validation, reveal and sign-up disclosures checked; no credentialed sign-in or account creation.",
+      "All seven tutorial intros checked; full ten-step completion at 320x568 and 844x390.",
+      "Routine geometry and accessible names sampled; no automated contrast-ratio certification."
+    ],
+    "harnessNotes": [
+      "The 390x844 and 430x932 matrix processes reached the 180-second wrapper limit while shutting down, after all 19 states and their JSON/PNG files had been saved. No missing captures or stalled scenario actions.",
+      "Fresh Edge contexts, serviceWorkers block, coach 99 and motion false set before initial navigation, followed by reload. Actions 6.5 seconds; navigation and screenshots 10 seconds. Contexts close in finally; hard timeout is process-tree bounded.",
+      "A report-only Python summary initially used the Windows default text encoding and failed reading UTF-8. Corrected to UTF-8; browser runs were unaffected.",
+      "Pre-existing .playwright-cli and concurrent round-5 match reports preserved."
+    ],
+    "areas": [
+      {
+        "area": "Home and difficulty",
+        "checked": "All four home tabs, objective radio keys, difficulty selection/escape, Resume and home layout at all seven sizes.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/homekeys-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/difficultykeys-844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/deep-1365x950.json"
+        ]
+      },
+      {
+        "area": "Decks and card/crew sheets",
+        "checked": "Assault/Heist mode switch, personal-card detail, crew Abilities/Stats/About and related references; deck-name sizing; keyboard inspection and reading areas.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/decks-360x640.json",
+          "artifacts/ui-audit-evidence/round5-menus/related-390x844.json",
+          "artifacts/ui-audit-evidence/round5-menus/crewreading-844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/flows-1365x950.json"
+        ]
+      },
+      {
+        "area": "Workshop",
+        "checked": "Fold/jump; faction and shared-card tab arrows/Home/End; remove/undo 11 to 10 to 11 slots; local save; personal/shared/general sheets; exact duplicate slot focus; selected library focus and sheet keyword popovers.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/verify-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/deep-768x1024.json",
+          "artifacts/ui-audit-evidence/round5-menus/saveddeck-1365x950.json",
+          "artifacts/ui-audit-evidence/round5-menus/keyboard-detail-320x568.json"
+        ]
+      },
+      {
+        "area": "Factions and scroll return",
+        "checked": "Expanded faction roster and last Frost unit; return scrollTop unchanged at all sizes (1174/996/763/675/589/1206/646px in viewport order).",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/rosterreturn-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/rosterreturn-844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/rosterreturn-1365x950.json"
+        ]
+      },
+      {
+        "area": "Help and glossary",
+        "checked": "All four actual help tabs at all sizes; keyword Enter/Escape and focus; Frozen, nonsense, Pulse and cleared searches at all sizes; reading fonts.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/search-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/pulse-844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/keywordkeys-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/helptabs-1365x950.json"
+        ]
+      },
+      {
+        "area": "Puzzles and tutorial",
+        "checked": "All six puzzle entries listed; final puzzle entry and menu exit at all sizes. Tutorial intro at all sizes; keyboard pause/return and all ten steps to Lesson Complete at 320px and landscape. Normal tutorial board retained.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/puzzle-menu-430x932.json",
+          "artifacts/ui-audit-evidence/round5-menus/tutorial-pause-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/tutorial-finish-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/tutorial-finish-844x390.json"
+        ]
+      },
+      {
+        "area": "Custom setup and friend room",
+        "checked": "Solo/local opponent, difficulty, first turn and deck swap at all sizes. Invalid room-code feedback at all sizes. Anonymous private lobby, disabled Start explanation, deck lock/ready and Back at 320/844/1365px; no invitations sent.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/custom-controls-360x640.json",
+          "artifacts/ui-audit-evidence/round5-menus/friend-invalid-768x1024.json",
+          "artifacts/ui-audit-evidence/round5-menus/friend-ready-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/revisit-1365x950.json"
+        ]
+      },
+      {
+        "area": "Account",
+        "checked": "Labels, empty-submit aria-invalid, password reveal, forgot-password guidance and sign-up disclosures at all seven sizes. No credentials submitted.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/account-validation-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/account-signup-844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/account-signup-1365x950.json"
+        ]
+      },
+      {
+        "area": "Media and runtime",
+        "checked": "Forced colours and reduced motion: workshop, disabled Add explanation, help, crew and account at all seven sizes. Canvas surfaces remain opaque with visible active-tab outlines. Loaded styles/scripts captured; storybook.css follows styles.css, app.js/spotlight.js/keywords.js loaded, no live home animations with motion false.",
+        "evidence": [
+          "artifacts/ui-audit-evidence/round5-menus/contact-media.png",
+          "artifacts/ui-audit-evidence/round5-menus/media-rerun-768x1024_844x390.json",
+          "artifacts/ui-audit-evidence/round5-menus/runtime-320x568.json",
+          "artifacts/ui-audit-evidence/round5-menus/runtime-1365x950.json"
+        ]
+      }
+    ]
+  }
+}
