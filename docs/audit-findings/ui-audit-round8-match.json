@@ -1,0 +1,803 @@
+{
+  "audit": "round8-match",
+  "baseline": "b9837b221c8e32f49b9ddd771ec19250b9e0246a",
+  "branch": "storybook-v4",
+  "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "date": "2026-11-04 America/Los_Angeles",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "status": "complete",
+  "reportOnly": true,
+  "findings": [
+    {
+      "id": "M8-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Owned buildings have no keyboard action for full inspection",
+      "viewports": [
+        "1365x950",
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390"
+      ],
+      "state": "Own turn, active owned Arc Turret focused or selected for a building command",
+      "observed": "Enter and Space select the building command panel; i and I open no dialog. No Info/Inspect control is present in that panel. A pointer hold on the same turret opens its full building inspection with health, power, ability, building rules and keyword controls. The new unit Inspect shortcut does not extend to buildings, leaving the full building sheet unavailable by keyboard on the owner’s turn.",
+      "measurements": {
+        "keys": [
+          "Enter",
+          "Space",
+          "i",
+          "I"
+        ],
+        "dialogsAfterEachKey": 0,
+        "buildingAriaKeyshortcuts": null,
+        "buildingAriaDescription": null,
+        "commandControls": [
+          "Cancel",
+          "Fire",
+          "Repair",
+          "Dismantle"
+        ],
+        "pointerHoldMs": 650,
+        "pointerHoldOpensBuildingInspection": true,
+        "reproducedViewports": 7
+      },
+      "suggestedChange": "Give focused buildings the same announced I inspection action as units, or add a keyboard-reachable Info button to the building command panel, and return focus to its opener on close.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/building8-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-1365x950.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-1365x950.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-320x568.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-320x568.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-360x640.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-360x640.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-390x844.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-390x844.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-430x932.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-430x932.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-768x1024.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-768x1024.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-command-844x390.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-pointer-sheet-844x390.png"
+      ]
+    },
+    {
+      "id": "M8-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Building buttons omit legal-target and chosen announcements",
+      "viewports": [
+        "1365x950",
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390"
+      ],
+      "state": "Confirm actions enabled; owned Arc Turret selected for Dismantle, before Confirm",
+      "observed": "The turret is visually targetable and its underlying hex announces legal target and chosen. The separate focusable turret button still announces only “Arc Turret, 5 health, active”. Assistive technology users focusing the named structure do not receive its target or selection state, although the equivalent unit names now include both. This is the structure-specific counterpart of the repaired unit announcement gap.",
+      "measurements": {
+        "buildingName": "Arc Turret, 5 health, active",
+        "buildingTargetable": true,
+        "buildingTabindex": "0",
+        "underlyingHexName": "Hex 1, -1, legal target, chosen",
+        "confirmVisible": true,
+        "reproducedViewports": 7
+      },
+      "suggestedChange": "Apply legal-target and chosen state to accessible building names or descriptions whenever highlights update, using the same state as their hexes and the unit buttons.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/building8-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-1365x950.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-320x568.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-360x640.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-390x844.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-430x932.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-768x1024.png",
+        "artifacts/ui-audit-evidence/round8-match/building8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/building8-dismantle-844x390.png"
+      ]
+    },
+    {
+      "id": "M8-003",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Unchanged online polls clear keyboard focus from the hand",
+      "viewports": [
+        "1365x950",
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390"
+      ],
+      "state": "Connected online match, waiting player’s own hand; no opponent command or turn change",
+      "observed": "Focusing a hand card and waiting for the next successful room poll moves focus to BODY even though the hand and turn are unchanged. Closing a waiting-card sheet initially restores the correct card, but the next poll removes that restored focus too. Keyboard users lose their place during normal planning and cannot rely on Enter/Space acting on the card they just focused.",
+      "measurements": {
+        "pollIntervalMs": 1500,
+        "probeWaitMs": 1500,
+        "focusedBefore": "BUTTON with data-card",
+        "focusedAfter": "BODY",
+        "handAndPhaseUnchanged": true,
+        "reproducedViewports": 7,
+        "byViewport": [
+          {
+            "viewport": [
+              1365,
+              950
+            ],
+            "opener": "N:c7",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "N:c7"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "N:c7",
+              "N:c10",
+              "N:c0",
+              "N:c2",
+              "N:c3"
+            ],
+            "handAfter": [
+              "N:c7",
+              "N:c10",
+              "N:c0",
+              "N:c2",
+              "N:c3"
+            ]
+          },
+          {
+            "viewport": [
+              320,
+              568
+            ],
+            "opener": "N:c2",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "N:c2"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "N:c2",
+              "N:c9",
+              "N:c12",
+              "N:c5",
+              "N:c8"
+            ],
+            "handAfter": [
+              "N:c2",
+              "N:c9",
+              "N:c12",
+              "N:c5",
+              "N:c8"
+            ]
+          },
+          {
+            "viewport": [
+              360,
+              640
+            ],
+            "opener": "N:c0",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "N:c0"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "N:c0",
+              "N:c7",
+              "N:c9",
+              "N:c11",
+              "N:c10"
+            ],
+            "handAfter": [
+              "N:c0",
+              "N:c7",
+              "N:c9",
+              "N:c11",
+              "N:c10"
+            ]
+          },
+          {
+            "viewport": [
+              390,
+              844
+            ],
+            "opener": "N:c6",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "N:c6"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "N:c6",
+              "N:c4",
+              "N:c0",
+              "N:c13",
+              "N:c1"
+            ],
+            "handAfter": [
+              "N:c6",
+              "N:c4",
+              "N:c0",
+              "N:c13",
+              "N:c1"
+            ]
+          },
+          {
+            "viewport": [
+              430,
+              932
+            ],
+            "opener": "S:c2",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "S:c2"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "S:c2",
+              "S:c4",
+              "S:c12",
+              "S:c0",
+              "S:c10"
+            ],
+            "handAfter": [
+              "S:c2",
+              "S:c4",
+              "S:c12",
+              "S:c0",
+              "S:c10"
+            ]
+          },
+          {
+            "viewport": [
+              768,
+              1024
+            ],
+            "opener": "N:c10",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "N:c10"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "N:c10",
+              "N:c2",
+              "N:c3",
+              "N:c4",
+              "N:c6"
+            ],
+            "handAfter": [
+              "N:c10",
+              "N:c2",
+              "N:c3",
+              "N:c4",
+              "N:c6"
+            ]
+          },
+          {
+            "viewport": [
+              844,
+              390
+            ],
+            "opener": "S:c3",
+            "immediate": {
+              "tag": "BUTTON",
+              "card": "S:c3"
+            },
+            "after": {
+              "tag": "BODY"
+            },
+            "phaseBefore": "Friend’s turn",
+            "phaseAfter": "Friend’s turn",
+            "handBefore": [
+              "S:c3",
+              "S:c12",
+              "S:c6",
+              "S:c1",
+              "S:c10"
+            ],
+            "handAfter": [
+              "S:c3",
+              "S:c12",
+              "S:c6",
+              "S:c1",
+              "S:c10"
+            ]
+          }
+        ]
+      },
+      "suggestedChange": "Avoid redrawing the hand for an unchanged connected status, or preserve and resolve focused card identity across the redraw. Preserve returned modal focus through subsequent polls.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-1365x950.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-320x568.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-360x640.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-390x844.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-430x932.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-768x1024.png",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/online-idle-focus8-844x390.png"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "M7-001",
+      "status": "Fixed",
+      "observed": "Keyboard Cycle focuses the newly drawn card instance at all seven sizes; each focused data-card matches the set difference of the hand before and after Cycle.",
+      "measurements": {
+        "passed": 7,
+        "total": 7,
+        "examples": [
+          {
+            "viewport": "320x568",
+            "drawn": [
+              "S:c11"
+            ],
+            "focused": "S:c11"
+          },
+          {
+            "viewport": "360x640",
+            "drawn": [
+              "S:c9"
+            ],
+            "focused": "S:c9"
+          },
+          {
+            "viewport": "390x844",
+            "drawn": [
+              "S:c12"
+            ],
+            "focused": "S:c12"
+          },
+          {
+            "viewport": "430x932",
+            "drawn": [
+              "S:c4"
+            ],
+            "focused": "S:c4"
+          },
+          {
+            "viewport": "768x1024",
+            "drawn": [
+              "S:c6"
+            ],
+            "focused": "S:c6"
+          },
+          {
+            "viewport": "844x390",
+            "drawn": [
+              "S:c7"
+            ],
+            "focused": "S:c7"
+          },
+          {
+            "viewport": "1365x950",
+            "drawn": [
+              "S:c4"
+            ],
+            "focused": "S:c4"
+          }
+        ]
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-1365x950.json"
+      ]
+    },
+    {
+      "id": "M7-002",
+      "status": "Fixed",
+      "observed": "Lowercase i and uppercase I open full deployed-unit details at all seven sizes. Unit buttons expose aria-keyshortcuts=\"I\" and the description \"Press I for full details\". Owned-building inspection is separately reported as M8-001.",
+      "measurements": {
+        "viewports": 7,
+        "keysPerViewport": [
+          "i",
+          "I"
+        ],
+        "dialogsAfterEach": 1
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/unitkeys-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/details8-1365x950.json"
+      ]
+    },
+    {
+      "id": "M7-003",
+      "status": "Fixed",
+      "observed": "Touch+mobile 844x390 exposes a named dialog and Play in landscape button. The app is inert while it is shown; covered End turn cannot take focus and is absent from the accessibility tree. Continue enables touch selection/deployment and zoom/pan. A second rotation and reload/resume retain the session choice.",
+      "measurements": {
+        "viewport": [
+          844,
+          390
+        ],
+        "hasTouch": true,
+        "isMobile": true,
+        "dialogName": "TURN YOUR PHONE UPRIGHT",
+        "buttonName": "Play in landscape",
+        "appInertBefore": true,
+        "appInertAfter": false,
+        "sessionLandscape": "1",
+        "touchDeployUnitDelta": 1
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/rotate8.json",
+        "artifacts/ui-audit-evidence/round8-match/rotate8-blocked.png",
+        "artifacts/ui-audit-evidence/round8-match/rotate8-continued.png",
+        "artifacts/ui-audit-evidence/round8-match/rotate8-resumed.png",
+        "artifacts/ui-audit-evidence/round8-match/touch-844x390.json"
+      ]
+    },
+    {
+      "id": "M7-004",
+      "status": "Fixed",
+      "observed": "After South hands over and North reveals, North’s general hex and all ten legal North deployment hexes read Your general home zone at every viewport.",
+      "measurements": {
+        "viewports": 7,
+        "legalHexesPerViewport": 10,
+        "mislabelledLegalHexes": 0
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/zonekeys-1365x950.json"
+      ]
+    },
+    {
+      "id": "M6-001",
+      "status": "Fixed",
+      "observed": "The requested chosen-unit gap is repaired: the pending Thaw target announces “Your Volt. 4 health, 0 shield. Frozen, legal target, chosen” in DOM names and the accessibility tree at all seven sizes. Structure buttons still lack target/chosen state; that separate occupant type is M8-002.",
+      "measurements": {
+        "viewports": 7,
+        "chosenUnitName": "Your Volt. 4 health, 0 shield. Frozen, legal target, chosen"
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-thaw-chosen-320x568.png"
+      ]
+    },
+    {
+      "id": "M6-003",
+      "status": "Partly",
+      "observed": "Offline Card info and Reserves return to their matching hand-card/Reserves opener at all seven sizes. Selected-unit Info returns to inspect-selected at 768x1024, 844x390 and 1365x950, where that control is visible; compact layouts return I-opened details to the board unit. Reserves passed 42 repeated Escape/Close checks after settling. Online waiting-card close initially restores the opener, but unchanged polling redraws it and drops focus to BODY at every viewport (M8-003).",
+      "measurements": {
+        "offlineViewports": 7,
+        "reservesRepeatPasses": 42,
+        "reservesRepeatTotal": 42,
+        "visibleSelectedInfoViewports": 3,
+        "onlineViewportsLosingFocus": 7,
+        "onlineClosesLosingRestoredFocus": 21,
+        "onlineCloseProbeActions": [
+          "Enter",
+          "Space",
+          "click"
+        ],
+        "pollIntervalMs": 1500
+      },
+      "suggestedChange": "Preserve the hand-card focus through unchanged online polls as described in M8-003.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round8-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/focus8-1365x950.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-320x568.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-360x640.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-390x844.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-430x932.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-768x1024.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-844x390.json",
+        "artifacts/ui-audit-evidence/round8-match/online-focus8-1365x950.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "canonicalScenarioRecords": 336,
+    "baseRecords": 175,
+    "byScenario": {
+      "banner": 7,
+      "buildactions8verified": 7,
+      "building": 7,
+      "building8": 7,
+      "buildinginfo": 7,
+      "card8": 7,
+      "cardhold": 7,
+      "cardsel": 7,
+      "checked": 7,
+      "concede": 7,
+      "confirm": 7,
+      "deploy": 7,
+      "details8": 7,
+      "enemyinfo": 7,
+      "exercise": 7,
+      "fixtureexercise": 7,
+      "frozen": 7,
+      "handover": 7,
+      "handovercheck": 7,
+      "heist": 7,
+      "heistbanner": 7,
+      "heistflow": 7,
+      "inspectunit": 7,
+      "journal": 7,
+      "keyfixture": 7,
+      "match": 7,
+      "matchhelp": 7,
+      "modal7": 7,
+      "panprobe": 5,
+      "pause": 7,
+      "reduced": 7,
+      "replay": 7,
+      "replayprobe": 7,
+      "reservepick": 7,
+      "reserves2": 7,
+      "result": 7,
+      "resumehome": 7,
+      "statuses": 7,
+      "thaw": 7,
+      "threat": 7,
+      "travel8verified": 7,
+      "unitkeys": 7,
+      "unitsel": 7,
+      "verify": 7,
+      "zerocard": 7,
+      "zeroreserveverified": 7,
+      "zonekeys": 7,
+      "zoom": 7,
+      "zoominspect": 2
+    },
+    "byViewport": {
+      "1365x950": 47,
+      "320x568": 49,
+      "360x640": 49,
+      "390x844": 48,
+      "430x932": 48,
+      "768x1024": 47,
+      "844x390": 48
+    },
+    "errors": [],
+    "failedSteps": [],
+    "pageErrors": [],
+    "onlineActionRecords": 140,
+    "onlineFocusRecords": 70,
+    "onlineScenarioErrors": [],
+    "touchViewports": 7,
+    "touchActionSteps": 28,
+    "botViewports": 7,
+    "botActionSteps": 14,
+    "reservesRepeatChecks": 42,
+    "supersededHarnessRecords": [
+      {
+        "file": "buildactions8-1365x950.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-320x568.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-360x640.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-390x844.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-430x932.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-768x1024.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "buildactions8-844x390.json",
+        "failedSteps": [
+          {
+            "name": "repair-mouse",
+            "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-hex].available').first()\u001b[22m\n\u001b[2m    - locator resolved to <path tabindex=\"0\" data-home=\"\" data-tab=\"0\" role=\"button\" fill=\"#e4b980\" data-hex=\"1,-1\" stroke-width=\"5\" data-base=\"Hex 1, -1\" stroke=\"rgba(0,0,0,0)\" class=\"hex available chosen\" aria-label=\"Hex 1, -1, legal target, chosen\" d=\"M441.4 287.0Q441.4 294.0 435.4 297.5L414.2 309.8Q408.1 313.3 402.0 309.8L380.8 297.5Q374.8 294.0 374.8 287.0L374.8 262.5Q374.8 255.5 380.8 252.0L402.0 239.8Q408.1 236.3 414.2 239.8L435.4 252.0Q441.4 255.5 441.4 262.5Z\"></path>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <path class=\"building-halo\" d=\"M30.3 11.5Q30.3 17.5 25.1 20.5L5.2 32.0Q0.0 35.0 -5.2 32.0L-25.1 20.5Q-30.3 17.5 -30.3 11.5L-30.3 -11.5Q-30.3 -17.5 -25.1 -20.5L-5.2 -32.0Q-0.0 -35.0 5.2 -32.0L25.1 -20.5Q30.3 -17.5 30.3 -11.5Z\"></path> from <g id=\"building-tokens\">…</g> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+          }
+        ]
+      },
+      {
+        "file": "travel8-1365x950.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-320x568.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-360x640.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-390x844.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-430x932.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-768x1024.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      },
+      {
+        "file": "travel8-844x390.json",
+        "error": "locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[id=\"building-S:b1\"]')\u001b[22m\n"
+      }
+    ],
+    "manifest": "artifacts/ui-audit-evidence/round8-match/coverage-summary.json"
+  },
+  "limits": [
+    "Edge touch emulation, not a physical phone or separate screen-reader session; accessible names and CDP accessibility trees were checked.",
+    "An early Reserves sample at 90 ms saw BODY before requestAnimationFrame restoration. The settled 500 ms repeat probe passed 42/42; no offline focus-return defect is asserted from the early sample.",
+    "Initial repair probes attempted to click the underlying occupied hex and timed out because the building receives pointer events. The verified probe targets the structure and passes Fire/Repair/Dismantle. Initial gate probes used b1 instead of the paired-gate ID b1:0. Corrected gate probes pass. Original skip/error records remain as superseded harness evidence.",
+    "The own-turn Formation full-sheet probe finds no separate keyboard sheet action, but its complete rule and keyword controls are already available in the selected-card panel; this is not promoted to a finding.",
+    "The approved 51-hex board, × close glyph, reserve-owner Deploy tags, storybook/stump direction, and 320x568 fit-plus-zoom usability criterion were respected.",
+    "The listed pre-existing suite failures were not used as UI findings. No claim is made about every card/faction/map permutation or production-host/network conditions.",
+    "A concurrent app.js change appeared after the last browser evidence. It was preserved; this audit describes the requested b9837b2 baseline, not the later uncommitted edit.",
+    "A copied bootstrap initially addressed the previous round’s Markdown report. Its initially clean HEAD content was restored and the bootstrap path corrected; the correction is logged in the evidence directory."
+  ],
+  "completedAt": "2026-11-05T06:01:08.030Z",
+  "findingCounts": {
+    "P1": 0,
+    "P2": 3,
+    "P3": 0
+  },
+  "verificationCounts": {
+    "Fixed": 5,
+    "Partly": 1,
+    "Not fixed": 0
+  },
+  "integrity": {
+    "headBefore": "b9837b221c8e32f49b9ddd771ec19250b9e0246a",
+    "headAfter": "b9837b221c8e32f49b9ddd771ec19250b9e0246a",
+    "protectedFiles": 126,
+    "changedProtectedFiles": [
+      "dist/app.js"
+    ],
+    "concurrentChanges": [
+      {
+        "file": "dist/app.js",
+        "mtime": "2026-11-05T05:57:18.969Z",
+        "afterLastBrowserEvidence": true
+      }
+    ],
+    "lastBrowserEvidence": "2026-11-05T05:56:40.982Z",
+    "beforeEvidence": "artifacts/ui-audit-evidence/round8-match/integrity-before.json",
+    "afterEvidence": "artifacts/ui-audit-evidence/round8-match/integrity-after.json",
+    "initialUnrelatedEdits": "?? .playwright-cli/\n"
+  },
+  "method": {
+    "runtime": "Existing http://127.0.0.1:4179/ dist server; not stopped or restarted",
+    "browser": "Node + Playwright; chromium.launch({channel:\"msedge\"})",
+    "nodePath": "C:/Users/danie/RELAY-v4-work/versions/RELAY-storybook-v4/node_modules",
+    "contexts": "New isolated context per viewport/scenario or online seat, serviceWorkers:block; touch probes also hasTouch:true,isMobile:true",
+    "settings": "Before first load: relay.settings.v1={coach:99,motion:false}; confirmActions:true for Confirm probes; first load followed by reload",
+    "timeouts": "180-second script/watchdog limits, 7-second actions and 10-second navigation/connection waits; contexts closed in finally",
+    "fixtures": "Engine-generated saved matches for crowded/building/Frozen/Thaw, pass-and-play, gate travel and Heist endgame states; actions then executed through UI"
+  }
+}
