@@ -1,0 +1,3403 @@
+{
+  "audit": "round6-match",
+  "baseline": "871c3635fe4a76b47004095927a40146d5088a9e",
+  "branch": "storybook-v4",
+  "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "date": "2026-11-04 America/Los_Angeles",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "status": "complete",
+  "reportOnly": true,
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 0
+    },
+    "verification": {
+      "Fixed": 1,
+      "Partly": 0,
+      "Not fixed": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "M6-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Legal board targets are not exposed to assistive technology",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Deploy selection and unit Move targeting",
+      "observed": "Legal targets are indicated by the CSS available class and teal glow only. Accessible hex names remain coordinates/home-zone names; legal and illegal targets both expose enabled, focusable button semantics. A screen-reader user receives the instruction to choose a glowing or teal hex but cannot determine which hexes qualify from the accessible tree.",
+      "measurements": {
+        "deployLegalHexes": 10,
+        "legalHexExample": "Your general home zone -4, 3",
+        "ariaPressed": null,
+        "ariaSelected": null,
+        "ariaDisabled": null,
+        "ariaDescribedby": null,
+        "axProperties": [
+          "focusable=true"
+        ],
+        "moveLegalHexes": 3
+      },
+      "suggestedChange": "Expose legal-target and chosen-target state in accessible names or descriptions, including relevant occupant information. Update it when the action changes; offer keyboard navigation among valid targets.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-match/keyflow-320x568.json",
+        "artifacts/ui-audit-evidence/round6-match/keyboard-deploy-pending-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/keyflow-844x390.json",
+        "artifacts/ui-audit-evidence/round6-match/keyflow-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-match/modalkeys-844x390.json"
+      ]
+    },
+    {
+      "id": "M6-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Waiting-turn hand-card inspection has no keyboard action",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Online match, Friend’s turn, own hand card focused",
+      "observed": "Cards announce “Hold for full card info”, but Enter and Space open no card sheet and provide no selected-card details while waiting. A pointer hold opens the full rules sheet on the same card. The pointer-only hold gesture therefore prevents keyboard users from reading full card rules during their planning time.",
+      "measurements": {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "dialogsAfterEachKey": 0,
+        "selectedDetailsAfterEachKey": "",
+        "pointerHoldMs": 700,
+        "pointerHoldOpensCardInspection": true
+      },
+      "suggestedChange": "Provide a keyboard-accessible Inspect card action, such as a named Info button or documented key. On the waiting turn, Enter/Space can open inspection because playing is unavailable. Keep focus in the sheet and return it to the invoking card.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-match/online-key-actions-320x568.json",
+        "artifacts/ui-audit-evidence/round6-match/online-key-keys-1-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/online-key-hold-1-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/online-key-actions-1365x950.json"
+      ]
+    },
+    {
+      "id": "M6-003",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Card selection and Cycle discard keyboard focus",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Local match, keyboard card selection/Cycle; pause close also loses its invoker",
+      "observed": "Enter on a focused hand card removes the focused element during rendering and leaves focus on BODY. At phone sizes the next Tab starts at Enlarge in the top toolbar, then traverses crew and board controls before reaching Cancel. Cycle also leaves focus on BODY, and closing Pause with Escape does not return focus to Match menu. Repeated tactical actions require finding the action controls again. Tab counts are the recorded forward routes for the captured first card and map; Escape remains available to cancel the selection.",
+      "measurements": {
+        "afterCardEnter": "BODY",
+        "afterCycle": "BODY",
+        "afterPauseEscape": "BODY",
+        "tabsToCancelByViewport": {
+          "320x568": 64,
+          "360x640": 57,
+          "390x844": 65,
+          "430x932": 60,
+          "768x1024": 78,
+          "844x390": 63,
+          "1365x950": 119
+        }
+      },
+      "suggestedChange": "Preserve or intentionally transfer focus across match rendering: retain the selected hand card or focus the next action/target, focus the replacement card after Cycle, and restore the invoking control when a sheet closes.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-match/keyfocus-320x568.json",
+        "artifacts/ui-audit-evidence/round6-match/keyboard-cancel-reached-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/keyfocus-768x1024.json",
+        "artifacts/ui-audit-evidence/round6-match/keyfocus-844x390.json"
+      ]
+    },
+    {
+      "id": "M6-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Inspection sheets mismanage keyboard focus around keyword controls",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Arc Turret building sheet at all sizes; Architect crew sheet at 768x1024, 844x390 and 1365x950",
+      "observed": "The building sheet contains 19 focusable keyword explanation controls, but forward Tab repeatedly returns to Close. The modal focus handler treats Close as its last button and wraps before any role=button keyword span can be reached. The sheet text remains readable, but its keyboard explanation actions are unreachable by forward navigation. The crew sheet has the inverse boundary failure: after Tab through its keyword controls, the 51st Tab moves to BODY and the next Tab reaches the covered app while the inspection remains open. This was verified at tablet, landscape and desktop sizes.",
+      "measurements": {
+        "focusableKeywordControls": 19,
+        "forwardTabPresses": 12,
+        "focusedControlAfterEveryPress": "Close",
+        "crewFirstOutsideTab": 51,
+        "crewDialogStillOpen": true
+      },
+      "suggestedChange": "Build the modal focus boundary from every currently reachable focusable control, including keyword buttons. Wrap only after the actual final control, and keep covered match controls inert.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-match/modalkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round6-match/keyboard-building-modal-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/modalkeys-844x390.json",
+        "artifacts/ui-audit-evidence/round6-match/modalkeys-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-match/keyboard-crew-modal-844x390.png"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "M5-001",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "status": "Fixed",
+      "observed": "The action caption now has dark #1e1620 text on an opaque cream #f7e8c8 backing, preventing the decorative plank seam from crossing its glyph background. It is readable at native 320×568 size.",
+      "measurements": {
+        "text": "Concede",
+        "rect": {
+          "x": 87.953125,
+          "y": 531.8125,
+          "w": 60.953125,
+          "h": 16.1875,
+          "bottom": 548,
+          "right": 148.90625
+        },
+        "color": "rgb(30, 22, 32)",
+        "font": "800 11px / 13.2px Grandstander, \"Relay Display\", system-ui, sans-serif",
+        "background": "none",
+        "backgroundColor": "rgb(247, 232, 200)",
+        "backgroundOrigin": "padding-box",
+        "backgroundPosition": "0% 0%",
+        "borderTop": "0px"
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-match/replayprobe-320x568.png",
+        "artifacts/ui-audit-evidence/round6-match/replayprobe-320x568.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "baseScenarios": [
+      "match",
+      "heist",
+      "deploy",
+      "confirm",
+      "cardsel",
+      "unitsel",
+      "frozen",
+      "thaw",
+      "statuses",
+      "building",
+      "buildinginfo",
+      "zoom",
+      "banner",
+      "heistbanner",
+      "pause",
+      "checked",
+      "concede",
+      "result",
+      "replay",
+      "reserves2",
+      "reservepick",
+      "zerocard",
+      "resumehome",
+      "handover",
+      "cardhold"
+    ],
+    "baseCaptureCount": 175,
+    "supplementalCaptureCount": 42,
+    "otherScenarioCount": 70,
+    "online": [
+      {
+        "viewport": "320x568",
+        "file": "online-actions-320x568.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-320x568",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "360x640",
+        "file": "online-actions-360x640.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-360x640",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "390x844",
+        "file": "online-actions-390x844.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-390x844",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "file": "online-actions-430x932.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-430x932",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "768x1024",
+        "file": "online-actions-768x1024.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-768x1024",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "844x390",
+        "file": "online-actions-844x390.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-844x390",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "1365x950",
+        "file": "online-actions-1365x950.json",
+        "passedSteps": 16,
+        "waitingKeys": [],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-1365x950",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "onlineKeyboard": [
+      {
+        "viewport": "320x568",
+        "file": "online-key-actions-320x568.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-1-320x568",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-320x568",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "360x640",
+        "file": "online-key-actions-360x640.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-0-360x640",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-360x640",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "390x844",
+        "file": "online-key-actions-390x844.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-1-390x844",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-390x844",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "file": "online-key-actions-430x932.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-1-430x932",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-430x932",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "768x1024",
+        "file": "online-key-actions-768x1024.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-1-768x1024",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-768x1024",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "844x390",
+        "file": "online-key-actions-844x390.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-0-844x390",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-0-844x390",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "viewport": "1365x950",
+        "file": "online-key-actions-1365x950.json",
+        "passedSteps": 12,
+        "waitingKeys": [
+          {
+            "key": "online-keys-1-1365x950",
+            "trace": [
+              {
+                "key": "Enter",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              },
+              {
+                "key": "Space",
+                "dialog": 0,
+                "selectedText": "",
+                "focus": {
+                  "tag": "BUTTON",
+                  "id": ""
+                }
+              }
+            ]
+          }
+        ],
+        "waitingHolds": [
+          {
+            "key": "online-hold-1-1365x950",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "missing": [],
+    "errors": [],
+    "stepErrors": [],
+    "pageErrors": [],
+    "batchResults": [
+      {
+        "i": 1,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "320x568"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 2,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "320x568"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 3,
+        "args": [
+          "online-actions.cjs",
+          "320x568"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 0,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "320x568"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 5,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "360x640"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 6,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "360x640"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 7,
+        "args": [
+          "online-actions.cjs",
+          "360x640"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 4,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "360x640"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 9,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "390x844"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 10,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "390x844"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 8,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "390x844"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 11,
+        "args": [
+          "online-actions.cjs",
+          "390x844"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 13,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "430x932"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 14,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "430x932"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 12,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "430x932"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 15,
+        "args": [
+          "online-actions.cjs",
+          "430x932"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 17,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "768x1024"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 18,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "768x1024"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 16,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "768x1024"
+        ],
+        "code": 0,
+        "timedOut": true
+      },
+      {
+        "i": 19,
+        "args": [
+          "online-actions.cjs",
+          "768x1024"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 21,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 20,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 22,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 23,
+        "args": [
+          "online-actions.cjs",
+          "844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 25,
+        "args": [
+          "supplement.cjs",
+          "handovercheck,inspectunit,threat,enemyinfo,matchhelp,journal",
+          "1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 26,
+        "args": [
+          "deep.cjs",
+          "exercise,fixtureexercise",
+          "1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 24,
+        "args": [
+          "audit.cjs",
+          "match,heist,deploy,confirm,cardsel,unitsel,frozen,thaw,statuses,building,buildinginfo,zoom,banner,heistbanner,pause,checked,concede,result,replay,reserves2,reservepick,zerocard,resumehome,handover,cardhold",
+          "1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 27,
+        "args": [
+          "online-actions.cjs",
+          "1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 29,
+        "args": [
+          "zoom-inspect.cjs",
+          "zoominspect",
+          "320x568,360x640"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 28,
+        "args": [
+          "pan.cjs",
+          "panprobe",
+          "320x568,360x640,390x844,430x932,844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 30,
+        "args": [
+          "zero-verified.cjs",
+          "zeroreserveverified",
+          "320x568,360x640,390x844,430x932,768x1024,844x390,1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 31,
+        "args": [
+          "replay-probe.cjs",
+          "replayprobe",
+          "320x568,360x640,390x844,430x932,768x1024,844x390,1365x950"
+        ],
+        "code": 0,
+        "timedOut": false
+      },
+      {
+        "i": 32,
+        "args": [
+          "online-probe.cjs",
+          "844x390"
+        ],
+        "code": 0,
+        "timedOut": false
+      }
+    ],
+    "localScenarioCount": 287,
+    "pan": [
+      {
+        "viewport": "320x568",
+        "result": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 70,
+            "top": 14,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 70,
+            "top": 14,
+            "sw": 390,
+            "cw": 320,
+            "sh": 582,
+            "ch": 568,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "file": "panprobe-320x568.json"
+      },
+      {
+        "viewport": "360x640",
+        "result": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 360,
+            "sh": 640,
+            "ch": 640,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 30,
+            "top": 0,
+            "sw": 390,
+            "cw": 360,
+            "sh": 640,
+            "ch": 640,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 30,
+            "top": 0,
+            "sw": 390,
+            "cw": 360,
+            "sh": 640,
+            "ch": 640,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "file": "panprobe-360x640.json"
+      },
+      {
+        "viewport": "390x844",
+        "result": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 390,
+            "sh": 844,
+            "ch": 844,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 390,
+            "sh": 844,
+            "ch": 844,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 0,
+            "top": 0,
+            "sw": 390,
+            "cw": 390,
+            "sh": 844,
+            "ch": 844,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "file": "panprobe-390x844.json"
+      },
+      {
+        "viewport": "430x932",
+        "result": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 430,
+            "cw": 430,
+            "sh": 932,
+            "ch": 932,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 0,
+            "top": 0,
+            "sw": 430,
+            "cw": 430,
+            "sh": 932,
+            "ch": 932,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 0,
+            "top": 0,
+            "sw": 430,
+            "cw": 430,
+            "sh": 932,
+            "ch": 932,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "file": "panprobe-430x932.json"
+      },
+      {
+        "viewport": "844x390",
+        "result": {
+          "before": {
+            "left": 0,
+            "top": 0,
+            "sw": 844,
+            "cw": 844,
+            "sh": 1172,
+            "ch": 390,
+            "touchAction": "auto"
+          },
+          "afterDrag": {
+            "left": 0,
+            "top": 100,
+            "sw": 844,
+            "cw": 844,
+            "sh": 1172,
+            "ch": 390,
+            "touchAction": "auto"
+          },
+          "afterWheel": {
+            "left": 0,
+            "top": 280,
+            "sw": 844,
+            "cw": 844,
+            "sh": 1172,
+            "ch": 390,
+            "touchAction": "auto"
+          },
+          "hint": "Drag or scroll to look around the board. Click × to fit it again."
+        },
+        "file": "panprobe-844x390.json"
+      }
+    ],
+    "zoomInspection": [
+      {
+        "viewport": "320x568",
+        "result": {
+          "enlarged": {
+            "viewport": [
+              320,
+              568
+            ],
+            "doc": [
+              320,
+              568
+            ],
+            "hexCount": 51,
+            "hex": {
+              "tag": "path",
+              "id": "",
+              "cls": "hex",
+              "text": "",
+              "x": 61.42,
+              "y": 59.23,
+              "w": 48.08,
+              "h": 52.98,
+              "right": 109.5,
+              "bottom": 112.21,
+              "font": "16px",
+              "sw": 0,
+              "cw": 0,
+              "sh": 0,
+              "ch": 0
+            },
+            "boardBounds": {
+              "x": 6.49,
+              "y": 59.23,
+              "right": 384.23,
+              "bottom": 546.18
+            },
+            "texts": [
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "5",
+                "x": 191.7,
+                "y": 210.73,
+                "w": 7,
+                "h": 9,
+                "right": 198.7,
+                "bottom": 219.73,
+                "font": "13px",
+                "sw": 7,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "LEECH",
+                "x": 184.81,
+                "y": 162.13,
+                "w": 21.61,
+                "h": 8,
+                "right": 206.41,
+                "bottom": 170.13,
+                "font": "10.5px",
+                "sw": 21,
+                "cw": 15,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "12",
+                "x": 190.13,
+                "y": 102.25,
+                "w": 9.79,
+                "h": 9,
+                "right": 199.92,
+                "bottom": 111.25,
+                "font": "13px",
+                "sw": 11,
+                "cw": 6,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "♛ MATRIARCH",
+                "x": 170.05,
+                "y": 53.65,
+                "w": 51.12,
+                "h": 8,
+                "right": 221.17,
+                "bottom": 61.65,
+                "font": "10.5px",
+                "sw": 51,
+                "cw": 35,
+                "sh": 10,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "6",
+                "x": 302.53,
+                "y": 210.73,
+                "w": 6,
+                "h": 9,
+                "right": 308.53,
+                "bottom": 219.73,
+                "font": "13px",
+                "sw": 7,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "MYCEL",
+                "x": 293.89,
+                "y": 162.13,
+                "w": 22.71,
+                "h": 8,
+                "right": 316.59,
+                "bottom": 170.13,
+                "font": "10.5px",
+                "sw": 23,
+                "cw": 16,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 275.17,
+                "y": 264.97,
+                "w": 5.19,
+                "h": 9,
+                "right": 280.36,
+                "bottom": 273.97,
+                "font": "13px",
+                "sw": 7,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "VESPER",
+                "x": 263.68,
+                "y": 216.37,
+                "w": 27.67,
+                "h": 8,
+                "right": 291.35,
+                "bottom": 224.37,
+                "font": "10.5px",
+                "sw": 26,
+                "cw": 18,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "3",
+                "x": 219.41,
+                "y": 156.49,
+                "w": 6,
+                "h": 9,
+                "right": 225.41,
+                "bottom": 165.49,
+                "font": "13px",
+                "sw": 7,
+                "cw": 3,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "WISP",
+                "x": 213.38,
+                "y": 107.89,
+                "w": 17.89,
+                "h": 8,
+                "right": 231.27,
+                "bottom": 115.89,
+                "font": "10.5px",
+                "sw": 17,
+                "cw": 12,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "12",
+                "x": 190.13,
+                "y": 536.16,
+                "w": 9.79,
+                "h": 9,
+                "right": 199.92,
+                "bottom": 545.16,
+                "font": "13px",
+                "sw": 11,
+                "cw": 6,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "♛ MECHANARCH",
+                "x": 166.52,
+                "y": 487.56,
+                "w": 58.18,
+                "h": 8,
+                "right": 224.7,
+                "bottom": 495.56,
+                "font": "10.5px",
+                "sw": 58,
+                "cw": 40,
+                "sh": 10,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 82.89,
+                "y": 536.16,
+                "w": 5.19,
+                "h": 9,
+                "right": 88.08,
+                "bottom": 545.16,
+                "font": "13px",
+                "sw": 7,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "VOLT",
+                "x": 75.52,
+                "y": 487.56,
+                "w": 18.92,
+                "h": 8,
+                "right": 94.44,
+                "bottom": 495.56,
+                "font": "10.5px",
+                "sw": 18,
+                "cw": 12,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 192.77,
+                "y": 319.2,
+                "w": 5.19,
+                "h": 9,
+                "right": 197.95,
+                "bottom": 328.2,
+                "font": "13px",
+                "sw": 7,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "ARCHITECT",
+                "x": 175.28,
+                "y": 270.61,
+                "w": 39.16,
+                "h": 8,
+                "right": 214.44,
+                "bottom": 278.61,
+                "font": "10.5px",
+                "sw": 38,
+                "cw": 26,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "7",
+                "x": 165.52,
+                "y": 373.44,
+                "w": 5,
+                "h": 9,
+                "right": 170.52,
+                "bottom": 382.44,
+                "font": "13px",
+                "sw": 6,
+                "cw": 3,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "RAM",
+                "x": 159.32,
+                "y": 324.85,
+                "w": 16.24,
+                "h": 8,
+                "right": 175.56,
+                "bottom": 332.85,
+                "font": "10.5px",
+                "sw": 15,
+                "cw": 11,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "◆2",
+                "x": 150.87,
+                "y": 428.39,
+                "w": 9.45,
+                "h": 8,
+                "right": 160.31,
+                "bottom": 436.39,
+                "font": "11px",
+                "sw": 28,
+                "cw": 28,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 7.929687499999999
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 130.62,
+                "y": 427.68,
+                "w": 5.19,
+                "h": 9,
+                "right": 135.81,
+                "bottom": 436.68,
+                "font": "13px",
+                "sw": 7,
+                "cw": 0,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "SENTINEL",
+                "x": 122.54,
+                "y": 379.09,
+                "w": 34.77,
+                "h": 8,
+                "right": 157.3,
+                "bottom": 387.09,
+                "font": "10.5px",
+                "sw": 34,
+                "cw": 23,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              }
+            ],
+            "nodes": [
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "board-wrap",
+                "text": "×Undo5CHARGE GENERATOR5ARC TURRET5LEECH12♛ MATRIARCH6MYCEL4VESPER3WISP12♛ MECHANARCH4VOLT4ARCHITECT7RAM◆24SENTINEL0",
+                "x": 0,
+                "y": 0,
+                "w": 320,
+                "h": 568,
+                "right": 320,
+                "bottom": 568,
+                "font": "16px",
+                "hidden": false,
+                "sw": 390,
+                "cw": 320,
+                "sh": 582,
+                "ch": 568
+              },
+              {
+                "tag": "ASIDE",
+                "id": "",
+                "cls": "command-panel",
+                "text": "South’s turn6 / 65/5End turn 1Pick a unit or card2Tap a glowing hex3Confirm Choose a unit or a card. Thaw · 1⚡Cancel↻ CycleConfirm ✓ FREE OF CARDS · 1 ⚡ EACH · ONCE PER UNIT PER TU",
+                "x": 10,
+                "y": 414,
+                "w": 300,
+                "h": 44,
+                "right": 310,
+                "bottom": 458,
+                "font": "16px",
+                "hidden": false,
+                "sw": 300,
+                "cw": 300,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "SPAN",
+                "id": "energy",
+                "cls": "",
+                "text": "6 / 6",
+                "x": 10,
+                "y": 418.5,
+                "w": 44.41,
+                "h": 42,
+                "right": 54.41,
+                "bottom": 460.5,
+                "font": "16px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 42,
+                "ch": 42
+              },
+              {
+                "tag": "BUTTON",
+                "id": "end-turn",
+                "cls": "end-turn",
+                "text": "End turn",
+                "x": 117.83,
+                "y": 414,
+                "w": 190.17,
+                "h": 44,
+                "right": 308,
+                "bottom": 458,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 185,
+                "cw": 184,
+                "sh": 39,
+                "ch": 38
+              },
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "action-row",
+                "text": "Thaw · 1⚡Cancel↻ CycleConfirm ✓ FREE OF CARDS · 1 ⚡ EACH · ONCE PER UNIT PER TURNMovepick a unit 1Jabbasic attack 1Passcore 1War ProtocolGeneral command · once per turn 2Each unit:",
+                "x": 10,
+                "y": 414,
+                "w": 300,
+                "h": 44,
+                "right": 310,
+                "bottom": 458,
+                "font": "16px",
+                "hidden": false,
+                "sw": 300,
+                "cw": 300,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "commit-row",
+                "text": "Thaw · 1⚡Cancel↻ CycleConfirm ✓",
+                "x": 10,
+                "y": 414,
+                "w": 101.5,
+                "h": 44,
+                "right": 111.5,
+                "bottom": 458,
+                "font": "16px",
+                "hidden": false,
+                "sw": 102,
+                "cw": 102,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "BUTTON",
+                "id": "thaw-command",
+                "cls": "secondary thaw-command",
+                "text": "Thaw · 1⚡",
+                "x": 10,
+                "y": 414,
+                "w": 101.5,
+                "h": 39,
+                "right": 111.5,
+                "bottom": 453,
+                "font": "14px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 96,
+                "cw": 96,
+                "sh": 33,
+                "ch": 33
+              },
+              {
+                "tag": "BUTTON",
+                "id": "cycle-side",
+                "cls": "cycle-side",
+                "text": "Cycle",
+                "x": 10,
+                "y": 466,
+                "w": 26,
+                "h": 93,
+                "right": 36,
+                "bottom": 559,
+                "font": "8px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 20,
+                "cw": 20,
+                "sh": 87,
+                "ch": 87
+              },
+              {
+                "tag": "DIV",
+                "id": "hand",
+                "cls": "hand",
+                "text": "1Neutral spellFormation1Gain 1 shield. Beside an ally? Gain 2.Any crew member2Volt onlyArc Network3−2Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.",
+                "x": 40,
+                "y": 462,
+                "w": 270,
+                "h": 100,
+                "right": 310,
+                "bottom": 562,
+                "font": "16px",
+                "hidden": false,
+                "sw": 270,
+                "cw": 270,
+                "sh": 100,
+                "ch": 100
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card neutral    ",
+                "text": "1Neutral spellFormation1Gain 1 shield. Beside an ally? Gain 2.Any crew member",
+                "x": 42,
+                "y": 468,
+                "w": 50,
+                "h": 91,
+                "right": 92,
+                "bottom": 559,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 50,
+                "cw": 50,
+                "sh": 91,
+                "ch": 91
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Formation",
+                "x": 45,
+                "y": 525.13,
+                "w": 44,
+                "h": 10.88,
+                "right": 89,
+                "bottom": 536,
+                "font": "7.5px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "1",
+                "x": 49,
+                "y": 536,
+                "w": 36,
+                "h": 17,
+                "right": 85,
+                "bottom": 553,
+                "font": "16px",
+                "hidden": false,
+                "sw": 32,
+                "cw": 32,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "2Volt onlyArc Network3−2Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.Personal card",
+                "x": 96,
+                "y": 468,
+                "w": 50,
+                "h": 91,
+                "right": 146,
+                "bottom": 559,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 50,
+                "cw": 50,
+                "sh": 91,
+                "ch": 91
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Arc Network",
+                "x": 99,
+                "y": 517.25,
+                "w": 44,
+                "h": 18.75,
+                "right": 143,
+                "bottom": 536,
+                "font": "7.5px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 19,
+                "ch": 19
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "3−2",
+                "x": 103,
+                "y": 536,
+                "w": 36,
+                "h": 17,
+                "right": 139,
+                "bottom": 553,
+                "font": "16px",
+                "hidden": false,
+                "sw": 33,
+                "cw": 32,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "1Robots spellOvercharge+2Gain 2 shared Charge. No shield is granted.Any crew member",
+                "x": 150,
+                "y": 468,
+                "w": 50,
+                "h": 91,
+                "right": 200,
+                "bottom": 559,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 50,
+                "cw": 50,
+                "sh": 91,
+                "ch": 91
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Overcharge",
+                "x": 153,
+                "y": 525.13,
+                "w": 44,
+                "h": 10.88,
+                "right": 197,
+                "bottom": 536,
+                "font": "7.5px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "+2",
+                "x": 157,
+                "y": 536,
+                "w": 36,
+                "h": 17,
+                "right": 193,
+                "bottom": 553,
+                "font": "16px",
+                "hidden": false,
+                "sw": 32,
+                "cw": 32,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "3Robots buildingArc Turret55 HP · While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.Builds · 5 HP",
+                "x": 204,
+                "y": 468,
+                "w": 50,
+                "h": 91,
+                "right": 254,
+                "bottom": 559,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 50,
+                "cw": 50,
+                "sh": 91,
+                "ch": 91
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Arc Turret",
+                "x": 207,
+                "y": 525.13,
+                "w": 44,
+                "h": 10.88,
+                "right": 251,
+                "bottom": 536,
+                "font": "7.5px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "5",
+                "x": 211,
+                "y": 536,
+                "w": 36,
+                "h": 17,
+                "right": 247,
+                "bottom": 553,
+                "font": "16px",
+                "hidden": false,
+                "sw": 32,
+                "cw": 32,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card neutral    ",
+                "text": "2Neutral spellField Repair13Heal 3 and grant 1 shield within 3.Any crew member",
+                "x": 258,
+                "y": 468,
+                "w": 50,
+                "h": 91,
+                "right": 308,
+                "bottom": 559,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 50,
+                "cw": 50,
+                "sh": 91,
+                "ch": 91
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Field Repair",
+                "x": 261,
+                "y": 517.25,
+                "w": 44,
+                "h": 18.75,
+                "right": 305,
+                "bottom": 536,
+                "font": "7.5px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 19,
+                "ch": 19
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "13",
+                "x": 265,
+                "y": 536,
+                "w": 36,
+                "h": 17,
+                "right": 301,
+                "bottom": 553,
+                "font": "16px",
+                "hidden": false,
+                "sw": 32,
+                "cw": 32,
+                "sh": 13,
+                "ch": 13
+              }
+            ],
+            "clipped": [],
+            "bodyText": "SOUTH’S TURN\nROUND 06\nEnemy reach\n×\n5\nCHARGE GENERATOR\n5\nARC TURRET\n5\nLEECH\n12\n♛ MATRIARCH\n6\nMYCEL\n4\nVESPER\n3\nWISP\n12\n♛ MECHANARCH\n4\nVOLT\n4\nARCHITECT\n7\nRAM\n◆2\n4\nSENTINEL\n6 / 6\n5/5\nEND\nTURN\nThaw · 1⚡\nCYCLE\n1\nFormation\n1\n2\nArc Network\n3\n−2\n1\nOvercharge\n+2\n3\nArc Turret\n5\n2\nField Repair\n1\n3\nDrag or scroll to look around the board. Click × to fit it again."
+          },
+          "stats": "4 / 4\nHealth\n1\nMove\n1\nJab\n1\nRange\n0 / 3\nShield\nDEPLOYMENT\nReturns after knockout\n\nA knocked-out crew member misses its next 3 turns and returns on the 4th.",
+          "statsSelected": "true"
+        },
+        "file": "zoominspect-320x568.json"
+      },
+      {
+        "viewport": "360x640",
+        "result": {
+          "enlarged": {
+            "viewport": [
+              360,
+              640
+            ],
+            "doc": [
+              360,
+              640
+            ],
+            "hexCount": 51,
+            "hex": {
+              "tag": "path",
+              "id": "",
+              "cls": "hex",
+              "text": "",
+              "x": 61.42,
+              "y": 59.23,
+              "w": 48.08,
+              "h": 52.98,
+              "right": 109.5,
+              "bottom": 112.21,
+              "font": "16px",
+              "sw": 0,
+              "cw": 0,
+              "sh": 0,
+              "ch": 0
+            },
+            "boardBounds": {
+              "x": 6.49,
+              "y": 59.23,
+              "right": 384.23,
+              "bottom": 546.18
+            },
+            "texts": [
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "5",
+                "x": 191.7,
+                "y": 210.73,
+                "w": 7,
+                "h": 9,
+                "right": 198.7,
+                "bottom": 219.73,
+                "font": "13px",
+                "sw": 6,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "LEECH",
+                "x": 184.81,
+                "y": 162.13,
+                "w": 21.61,
+                "h": 8,
+                "right": 206.41,
+                "bottom": 170.13,
+                "font": "10.5px",
+                "sw": 21,
+                "cw": 15,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "12",
+                "x": 190.13,
+                "y": 102.25,
+                "w": 9.79,
+                "h": 9,
+                "right": 199.92,
+                "bottom": 111.25,
+                "font": "13px",
+                "sw": 10,
+                "cw": 6,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "♛ MATRIARCH",
+                "x": 170.05,
+                "y": 53.65,
+                "w": 51.12,
+                "h": 8,
+                "right": 221.17,
+                "bottom": 61.65,
+                "font": "10.5px",
+                "sw": 51,
+                "cw": 35,
+                "sh": 10,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "6",
+                "x": 302.53,
+                "y": 210.73,
+                "w": 6,
+                "h": 9,
+                "right": 308.53,
+                "bottom": 219.73,
+                "font": "13px",
+                "sw": 6,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "MYCEL",
+                "x": 293.89,
+                "y": 162.13,
+                "w": 22.71,
+                "h": 8,
+                "right": 316.59,
+                "bottom": 170.13,
+                "font": "10.5px",
+                "sw": 23,
+                "cw": 16,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 275.17,
+                "y": 264.97,
+                "w": 5.19,
+                "h": 9,
+                "right": 280.36,
+                "bottom": 273.97,
+                "font": "13px",
+                "sw": 6,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "VESPER",
+                "x": 263.68,
+                "y": 216.37,
+                "w": 27.67,
+                "h": 8,
+                "right": 291.35,
+                "bottom": 224.37,
+                "font": "10.5px",
+                "sw": 26,
+                "cw": 18,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "3",
+                "x": 219.41,
+                "y": 156.49,
+                "w": 6,
+                "h": 9,
+                "right": 225.41,
+                "bottom": 165.49,
+                "font": "13px",
+                "sw": 6,
+                "cw": 3,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "WISP",
+                "x": 213.38,
+                "y": 107.89,
+                "w": 17.89,
+                "h": 8,
+                "right": 231.27,
+                "bottom": 115.89,
+                "font": "10.5px",
+                "sw": 17,
+                "cw": 12,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "12",
+                "x": 190.13,
+                "y": 536.16,
+                "w": 9.79,
+                "h": 9,
+                "right": 199.92,
+                "bottom": 545.16,
+                "font": "13px",
+                "sw": 10,
+                "cw": 6,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "♛ MECHANARCH",
+                "x": 166.52,
+                "y": 487.56,
+                "w": 58.18,
+                "h": 8,
+                "right": 224.7,
+                "bottom": 495.56,
+                "font": "10.5px",
+                "sw": 58,
+                "cw": 40,
+                "sh": 10,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 82.89,
+                "y": 536.16,
+                "w": 5.19,
+                "h": 9,
+                "right": 88.08,
+                "bottom": 545.16,
+                "font": "13px",
+                "sw": 6,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "VOLT",
+                "x": 75.52,
+                "y": 487.56,
+                "w": 18.92,
+                "h": 8,
+                "right": 94.44,
+                "bottom": 495.56,
+                "font": "10.5px",
+                "sw": 18,
+                "cw": 12,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 192.77,
+                "y": 319.2,
+                "w": 5.19,
+                "h": 9,
+                "right": 197.95,
+                "bottom": 328.2,
+                "font": "13px",
+                "sw": 6,
+                "cw": 4,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "ARCHITECT",
+                "x": 175.28,
+                "y": 270.61,
+                "w": 39.16,
+                "h": 8,
+                "right": 214.44,
+                "bottom": 278.61,
+                "font": "10.5px",
+                "sw": 38,
+                "cw": 26,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "7",
+                "x": 165.52,
+                "y": 373.44,
+                "w": 5,
+                "h": 9,
+                "right": 170.52,
+                "bottom": 382.44,
+                "font": "13px",
+                "sw": 6,
+                "cw": 3,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "RAM",
+                "x": 159.32,
+                "y": 324.85,
+                "w": 16.24,
+                "h": 8,
+                "right": 175.56,
+                "bottom": 332.85,
+                "font": "10.5px",
+                "sw": 15,
+                "cw": 11,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "◆2",
+                "x": 150.87,
+                "y": 428.39,
+                "w": 9.45,
+                "h": 8,
+                "right": 160.31,
+                "bottom": 436.39,
+                "font": "11px",
+                "sw": 28,
+                "cw": 28,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 7.929687499999999
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": "disp",
+                "text": "4",
+                "x": 130.62,
+                "y": 427.68,
+                "w": 5.19,
+                "h": 9,
+                "right": 135.81,
+                "bottom": 436.68,
+                "font": "13px",
+                "sw": 6,
+                "cw": 0,
+                "sh": 9,
+                "ch": 7,
+                "screenFont": 9.371448863636363
+              },
+              {
+                "tag": "text",
+                "id": "",
+                "cls": null,
+                "text": "SENTINEL",
+                "x": 122.54,
+                "y": 379.09,
+                "w": 34.77,
+                "h": 8,
+                "right": 157.3,
+                "bottom": 387.09,
+                "font": "10.5px",
+                "sw": 34,
+                "cw": 23,
+                "sh": 8,
+                "ch": 7,
+                "screenFont": 7.569247159090908
+              }
+            ],
+            "nodes": [
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "board-wrap",
+                "text": "×Undo5CHARGE GENERATOR5ARC TURRET5LEECH12♛ MATRIARCH6MYCEL4VESPER3WISP12♛ MECHANARCH4VOLT4ARCHITECT7RAM◆24SENTINEL0",
+                "x": 0,
+                "y": 0,
+                "w": 360,
+                "h": 640,
+                "right": 360,
+                "bottom": 640,
+                "font": "16px",
+                "hidden": false,
+                "sw": 390,
+                "cw": 360,
+                "sh": 640,
+                "ch": 640
+              },
+              {
+                "tag": "ASIDE",
+                "id": "",
+                "cls": "command-panel",
+                "text": "South’s turn6 / 65/5End turn 1Pick a unit or card2Tap a glowing hex3Confirm Choose a unit or a card. Thaw · 1⚡Cancel↻ CycleConfirm ✓ FREE OF CARDS · 1 ⚡ EACH · ONCE PER UNIT PER TU",
+                "x": 10,
+                "y": 474,
+                "w": 340,
+                "h": 44,
+                "right": 350,
+                "bottom": 518,
+                "font": "16px",
+                "hidden": false,
+                "sw": 340,
+                "cw": 340,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "SPAN",
+                "id": "energy",
+                "cls": "",
+                "text": "6 / 6",
+                "x": 10,
+                "y": 478.5,
+                "w": 44.41,
+                "h": 42,
+                "right": 54.41,
+                "bottom": 520.5,
+                "font": "16px",
+                "hidden": false,
+                "sw": 44,
+                "cw": 44,
+                "sh": 42,
+                "ch": 42
+              },
+              {
+                "tag": "BUTTON",
+                "id": "end-turn",
+                "cls": "end-turn",
+                "text": "End turn",
+                "x": 134.13,
+                "y": 474,
+                "w": 213.88,
+                "h": 44,
+                "right": 348,
+                "bottom": 518,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 209,
+                "cw": 208,
+                "sh": 39,
+                "ch": 38
+              },
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "action-row",
+                "text": "Thaw · 1⚡Cancel↻ CycleConfirm ✓ FREE OF CARDS · 1 ⚡ EACH · ONCE PER UNIT PER TURNMovepick a unit 1Jabbasic attack 1Passcore 1War ProtocolGeneral command · once per turn 2Each unit:",
+                "x": 10,
+                "y": 474,
+                "w": 340,
+                "h": 44,
+                "right": 350,
+                "bottom": 518,
+                "font": "16px",
+                "hidden": false,
+                "sw": 340,
+                "cw": 340,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "DIV",
+                "id": "",
+                "cls": "commit-row",
+                "text": "Thaw · 1⚡Cancel↻ CycleConfirm ✓",
+                "x": 10,
+                "y": 474,
+                "w": 101.5,
+                "h": 44,
+                "right": 111.5,
+                "bottom": 518,
+                "font": "16px",
+                "hidden": false,
+                "sw": 102,
+                "cw": 102,
+                "sh": 44,
+                "ch": 44
+              },
+              {
+                "tag": "BUTTON",
+                "id": "thaw-command",
+                "cls": "secondary thaw-command",
+                "text": "Thaw · 1⚡",
+                "x": 10,
+                "y": 474,
+                "w": 101.5,
+                "h": 39,
+                "right": 111.5,
+                "bottom": 513,
+                "font": "14px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 96,
+                "cw": 96,
+                "sh": 33,
+                "ch": 33
+              },
+              {
+                "tag": "BUTTON",
+                "id": "cycle-side",
+                "cls": "cycle-side",
+                "text": "Cycle",
+                "x": 10,
+                "y": 526,
+                "w": 26,
+                "h": 105,
+                "right": 36,
+                "bottom": 631,
+                "font": "8px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 20,
+                "cw": 20,
+                "sh": 99,
+                "ch": 99
+              },
+              {
+                "tag": "DIV",
+                "id": "hand",
+                "cls": "hand",
+                "text": "1Neutral spellFormation1Gain 1 shield. Beside an ally? Gain 2.Any crew member2Volt onlyArc Network3−2Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.",
+                "x": 40,
+                "y": 522,
+                "w": 310,
+                "h": 112,
+                "right": 350,
+                "bottom": 634,
+                "font": "16px",
+                "hidden": false,
+                "sw": 310,
+                "cw": 310,
+                "sh": 112,
+                "ch": 112
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card neutral    ",
+                "text": "1Neutral spellFormation1Gain 1 shield. Beside an ally? Gain 2.Any crew member",
+                "x": 42,
+                "y": 528,
+                "w": 58,
+                "h": 103,
+                "right": 100,
+                "bottom": 631,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 58,
+                "cw": 58,
+                "sh": 103,
+                "ch": 103
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Formation",
+                "x": 45,
+                "y": 596.52,
+                "w": 52,
+                "h": 11.48,
+                "right": 97,
+                "bottom": 608,
+                "font": "8.1px",
+                "hidden": false,
+                "sw": 52,
+                "cw": 52,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "1",
+                "x": 49,
+                "y": 608,
+                "w": 44,
+                "h": 17,
+                "right": 93,
+                "bottom": 625,
+                "font": "16px",
+                "hidden": false,
+                "sw": 40,
+                "cw": 40,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "2Volt onlyArc Network3−2Spend 2 Charge. Hit an enemy within 3 for 3, then other adjacent enemies for 1.Personal card",
+                "x": 104,
+                "y": 528,
+                "w": 58,
+                "h": 103,
+                "right": 162,
+                "bottom": 631,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 58,
+                "cw": 58,
+                "sh": 103,
+                "ch": 103
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Arc Network",
+                "x": 107,
+                "y": 596.52,
+                "w": 52,
+                "h": 11.48,
+                "right": 159,
+                "bottom": 608,
+                "font": "8.1px",
+                "hidden": false,
+                "sw": 52,
+                "cw": 52,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "3−2",
+                "x": 111,
+                "y": 608,
+                "w": 44,
+                "h": 17,
+                "right": 155,
+                "bottom": 625,
+                "font": "16px",
+                "hidden": false,
+                "sw": 40,
+                "cw": 40,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "1Robots spellOvercharge+2Gain 2 shared Charge. No shield is granted.Any crew member",
+                "x": 166,
+                "y": 528,
+                "w": 58,
+                "h": 103,
+                "right": 224,
+                "bottom": 631,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 58,
+                "cw": 58,
+                "sh": 103,
+                "ch": 103
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Overcharge",
+                "x": 169,
+                "y": 596.52,
+                "w": 52,
+                "h": 11.48,
+                "right": 221,
+                "bottom": 608,
+                "font": "8.1px",
+                "hidden": false,
+                "sw": 52,
+                "cw": 52,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "+2",
+                "x": 173,
+                "y": 608,
+                "w": 44,
+                "h": 17,
+                "right": 217,
+                "bottom": 625,
+                "font": "16px",
+                "hidden": false,
+                "sw": 40,
+                "cw": 40,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card robots    ",
+                "text": "3Robots buildingArc Turret55 HP · While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.Builds · 5 HP",
+                "x": 228,
+                "y": 528,
+                "w": 58,
+                "h": 103,
+                "right": 286,
+                "bottom": 631,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 58,
+                "cw": 58,
+                "sh": 103,
+                "ch": 103
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Arc Turret",
+                "x": 231,
+                "y": 596.52,
+                "w": 52,
+                "h": 11.48,
+                "right": 283,
+                "bottom": 608,
+                "font": "8.1px",
+                "hidden": false,
+                "sw": 52,
+                "cw": 52,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "5",
+                "x": 235,
+                "y": 608,
+                "w": 44,
+                "h": 17,
+                "right": 279,
+                "bottom": 625,
+                "font": "16px",
+                "hidden": false,
+                "sw": 40,
+                "cw": 40,
+                "sh": 13,
+                "ch": 13
+              },
+              {
+                "tag": "BUTTON",
+                "id": "",
+                "cls": "command-card neutral    ",
+                "text": "2Neutral spellField Repair13Heal 3 and grant 1 shield within 3.Any crew member",
+                "x": 290,
+                "y": 528,
+                "w": 58,
+                "h": 103,
+                "right": 348,
+                "bottom": 631,
+                "font": "16px",
+                "disabled": false,
+                "hidden": false,
+                "sw": 58,
+                "cw": 58,
+                "sh": 103,
+                "ch": 103
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-name long",
+                "text": "Field Repair",
+                "x": 293,
+                "y": 596.52,
+                "w": 52,
+                "h": 11.48,
+                "right": 345,
+                "bottom": 608,
+                "font": "8.1px",
+                "hidden": false,
+                "sw": 52,
+                "cw": 52,
+                "sh": 11,
+                "ch": 11
+              },
+              {
+                "tag": "SPAN",
+                "id": "",
+                "cls": "card-chips",
+                "text": "13",
+                "x": 297,
+                "y": 608,
+                "w": 44,
+                "h": 17,
+                "right": 341,
+                "bottom": 625,
+                "font": "16px",
+                "hidden": false,
+                "sw": 40,
+                "cw": 40,
+                "sh": 13,
+                "ch": 13
+              }
+            ],
+            "clipped": [],
+            "bodyText": "SOUTH’S TURN\nROUND 06\nEnemy reach\n×\n5\nCHARGE GENERATOR\n5\nARC TURRET\n5\nLEECH\n12\n♛ MATRIARCH\n6\nMYCEL\n4\nVESPER\n3\nWISP\n12\n♛ MECHANARCH\n4\nVOLT\n4\nARCHITECT\n7\nRAM\n◆2\n4\nSENTINEL\n6 / 6\n5/5\nEND\nTURN\nThaw · 1⚡\nCYCLE\n1\nFormation\n1\n2\nArc Network\n3\n−2\n1\nOvercharge\n+2\n3\nArc Turret\n5\n2\nField Repair\n1\n3\nDrag or scroll to look around the board. Click × to fit it again."
+          },
+          "stats": "4 / 4\nHealth\n1\nMove\n1\nJab\n1\nRange\n0 / 3\nShield\nDEPLOYMENT\nReturns after knockout\n\nA knocked-out crew member misses its next 3 turns and returns on the 4th.",
+          "statsSelected": "true"
+        },
+        "file": "zoominspect-360x640.json"
+      }
+    ],
+    "landscapeCommandProbe": {
+      "file": "online-probe-844x390.json",
+      "passedSteps": 16,
+      "steps": [
+        {
+          "key": "online-active-command-probe-844x390",
+          "ok": true,
+          "before": {
+            "nodes": [
+              {
+                "id": "online-bar",
+                "cls": "online-bar",
+                "x": 554,
+                "y": 56,
+                "w": 280,
+                "h": 22.1875,
+                "right": 834,
+                "bottom": 78.1875,
+                "sw": 276,
+                "cw": 276,
+                "sh": 18,
+                "ch": 18,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "return-status",
+                "cls": "return-status",
+                "x": 554,
+                "y": 90.1875,
+                "w": 280,
+                "h": 89,
+                "right": 834,
+                "bottom": 179.1875,
+                "sw": 280,
+                "cw": 280,
+                "sh": 89,
+                "ch": 89,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "command-panel",
+                "x": 554,
+                "y": 183.1875,
+                "w": 280,
+                "h": 94.8125,
+                "right": 834,
+                "bottom": 278,
+                "sw": 280,
+                "cw": 280,
+                "sh": 276,
+                "ch": 95,
+                "top": 0,
+                "overflowY": "auto"
+              },
+              {
+                "id": "",
+                "cls": "dock-head",
+                "x": 564,
+                "y": 183.1875,
+                "w": 260,
+                "h": 68,
+                "right": 824,
+                "bottom": 251.1875,
+                "sw": 260,
+                "cw": 260,
+                "sh": 68,
+                "ch": 68,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "energy",
+                "cls": null,
+                "x": 564,
+                "y": 198.1875,
+                "w": 44.5625,
+                "h": 42,
+                "right": 608.5625,
+                "bottom": 240.1875,
+                "sw": 45,
+                "cw": 45,
+                "sh": 42,
+                "ch": 42,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "end-turn",
+                "cls": "end-turn",
+                "x": 679.9375,
+                "y": 193.1875,
+                "w": 144.0625,
+                "h": 45,
+                "right": 824,
+                "bottom": 238.1875,
+                "sw": 139,
+                "cw": 138,
+                "sh": 40,
+                "ch": 39,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "hand-section",
+                "x": 10,
+                "y": 282,
+                "w": 824,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 824,
+                "cw": 824,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              },
+              {
+                "id": "hand",
+                "cls": "hand",
+                "x": 55,
+                "y": 282,
+                "w": 779,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 779,
+                "cw": 779,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              }
+            ],
+            "endTurnHitAtCenter": "<i class=\"et-word\"> turn</i>"
+          },
+          "afterWheel": {
+            "nodes": [
+              {
+                "id": "online-bar",
+                "cls": "online-bar",
+                "x": 554,
+                "y": 56,
+                "w": 280,
+                "h": 22.1875,
+                "right": 834,
+                "bottom": 78.1875,
+                "sw": 276,
+                "cw": 276,
+                "sh": 18,
+                "ch": 18,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "return-status",
+                "cls": "return-status",
+                "x": 554,
+                "y": 90.1875,
+                "w": 280,
+                "h": 89,
+                "right": 834,
+                "bottom": 179.1875,
+                "sw": 280,
+                "cw": 280,
+                "sh": 89,
+                "ch": 89,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "command-panel",
+                "x": 554,
+                "y": 183.1875,
+                "w": 280,
+                "h": 94.8125,
+                "right": 834,
+                "bottom": 278,
+                "sw": 280,
+                "cw": 280,
+                "sh": 276,
+                "ch": 95,
+                "top": 181,
+                "overflowY": "auto"
+              },
+              {
+                "id": "",
+                "cls": "dock-head",
+                "x": 564,
+                "y": 183.1875,
+                "w": 260,
+                "h": 68,
+                "right": 824,
+                "bottom": 251.1875,
+                "sw": 260,
+                "cw": 260,
+                "sh": 68,
+                "ch": 68,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "energy",
+                "cls": null,
+                "x": 564,
+                "y": 198.1875,
+                "w": 44.5625,
+                "h": 42,
+                "right": 608.5625,
+                "bottom": 240.1875,
+                "sw": 45,
+                "cw": 45,
+                "sh": 42,
+                "ch": 42,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "end-turn",
+                "cls": "end-turn",
+                "x": 679.9375,
+                "y": 193.1875,
+                "w": 144.0625,
+                "h": 45,
+                "right": 824,
+                "bottom": 238.1875,
+                "sw": 139,
+                "cw": 138,
+                "sh": 40,
+                "ch": 39,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "hand-section",
+                "x": 10,
+                "y": 282,
+                "w": 824,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 824,
+                "cw": 824,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              },
+              {
+                "id": "hand",
+                "cls": "hand",
+                "x": 55,
+                "y": 282,
+                "w": 779,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 779,
+                "cw": 779,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              }
+            ],
+            "endTurnHitAtCenter": "<i class=\"et-word\"> turn</i>"
+          }
+        },
+        {
+          "key": "online-active-offline-command-probe-844x390",
+          "ok": true,
+          "before": {
+            "nodes": [
+              {
+                "id": "online-bar",
+                "cls": "online-bar trouble",
+                "x": 554,
+                "y": 56,
+                "w": 280,
+                "h": 22.1875,
+                "right": 834,
+                "bottom": 78.1875,
+                "sw": 276,
+                "cw": 276,
+                "sh": 18,
+                "ch": 18,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "return-status",
+                "cls": "return-status",
+                "x": 554,
+                "y": 90.1875,
+                "w": 280,
+                "h": 89,
+                "right": 834,
+                "bottom": 179.1875,
+                "sw": 280,
+                "cw": 280,
+                "sh": 89,
+                "ch": 89,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "command-panel",
+                "x": 554,
+                "y": 183.1875,
+                "w": 280,
+                "h": 94.8125,
+                "right": 834,
+                "bottom": 278,
+                "sw": 280,
+                "cw": 280,
+                "sh": 276,
+                "ch": 95,
+                "top": 0,
+                "overflowY": "auto"
+              },
+              {
+                "id": "",
+                "cls": "dock-head",
+                "x": 564,
+                "y": 183.1875,
+                "w": 260,
+                "h": 68,
+                "right": 824,
+                "bottom": 251.1875,
+                "sw": 260,
+                "cw": 260,
+                "sh": 68,
+                "ch": 68,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "energy",
+                "cls": null,
+                "x": 564,
+                "y": 198.1875,
+                "w": 44.5625,
+                "h": 42,
+                "right": 608.5625,
+                "bottom": 240.1875,
+                "sw": 45,
+                "cw": 45,
+                "sh": 42,
+                "ch": 42,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "end-turn",
+                "cls": "end-turn",
+                "x": 679.9375,
+                "y": 193.1875,
+                "w": 144.0625,
+                "h": 45,
+                "right": 824,
+                "bottom": 238.1875,
+                "sw": 139,
+                "cw": 138,
+                "sh": 40,
+                "ch": 39,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "hand-section",
+                "x": 10,
+                "y": 282,
+                "w": 824,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 824,
+                "cw": 824,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              },
+              {
+                "id": "hand",
+                "cls": "hand",
+                "x": 55,
+                "y": 282,
+                "w": 779,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 779,
+                "cw": 779,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              }
+            ],
+            "endTurnHitAtCenter": "<i class=\"et-word\"> turn</i>"
+          },
+          "afterWheel": {
+            "nodes": [
+              {
+                "id": "online-bar",
+                "cls": "online-bar trouble",
+                "x": 554,
+                "y": 56,
+                "w": 280,
+                "h": 22.1875,
+                "right": 834,
+                "bottom": 78.1875,
+                "sw": 276,
+                "cw": 276,
+                "sh": 18,
+                "ch": 18,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "return-status",
+                "cls": "return-status",
+                "x": 554,
+                "y": 90.1875,
+                "w": 280,
+                "h": 89,
+                "right": 834,
+                "bottom": 179.1875,
+                "sw": 280,
+                "cw": 280,
+                "sh": 89,
+                "ch": 89,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "command-panel",
+                "x": 554,
+                "y": 183.1875,
+                "w": 280,
+                "h": 94.8125,
+                "right": 834,
+                "bottom": 278,
+                "sw": 280,
+                "cw": 280,
+                "sh": 276,
+                "ch": 95,
+                "top": 181,
+                "overflowY": "auto"
+              },
+              {
+                "id": "",
+                "cls": "dock-head",
+                "x": 564,
+                "y": 183.1875,
+                "w": 260,
+                "h": 68,
+                "right": 824,
+                "bottom": 251.1875,
+                "sw": 260,
+                "cw": 260,
+                "sh": 68,
+                "ch": 68,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "energy",
+                "cls": null,
+                "x": 564,
+                "y": 198.1875,
+                "w": 44.5625,
+                "h": 42,
+                "right": 608.5625,
+                "bottom": 240.1875,
+                "sw": 45,
+                "cw": 45,
+                "sh": 42,
+                "ch": 42,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "end-turn",
+                "cls": "end-turn",
+                "x": 679.9375,
+                "y": 193.1875,
+                "w": 144.0625,
+                "h": 45,
+                "right": 824,
+                "bottom": 238.1875,
+                "sw": 139,
+                "cw": 138,
+                "sh": 40,
+                "ch": 39,
+                "top": 0,
+                "overflowY": "visible"
+              },
+              {
+                "id": "",
+                "cls": "hand-section",
+                "x": 10,
+                "y": 282,
+                "w": 824,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 824,
+                "cw": 824,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              },
+              {
+                "id": "hand",
+                "cls": "hand",
+                "x": 55,
+                "y": 282,
+                "w": 779,
+                "h": 108,
+                "right": 834,
+                "bottom": 390,
+                "sw": 779,
+                "cw": 779,
+                "sh": 108,
+                "ch": 108,
+                "top": 0,
+                "overflowY": "hidden"
+              }
+            ],
+            "endTurnHitAtCenter": "<i class=\"et-word\"> turn</i>"
+          }
+        }
+      ]
+    },
+    "integrity": {
+      "before": [
+        {
+          "Algorithm": "SHA256",
+          "Hash": "4E51E0B8DF6113920268173AED2F17F4975A45B3AE73FBD22C3CB294B50DABA8",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "73A5303E19C357517F4F21FD62B31B14761EE2628321C56E2552EAC3D94C2A4C",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "880D57BD436F86FED8CC21835011C5B49BFA23948A3D137BE5584BA7A56044CE",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js"
+        }
+      ],
+      "after": [
+        {
+          "Algorithm": "SHA256",
+          "Hash": "4E51E0B8DF6113920268173AED2F17F4975A45B3AE73FBD22C3CB294B50DABA8",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\app.js"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "73A5303E19C357517F4F21FD62B31B14761EE2628321C56E2552EAC3D94C2A4C",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\storybook.css"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "880D57BD436F86FED8CC21835011C5B49BFA23948A3D137BE5584BA7A56044CE",
+          "Path": "C:\\Users\\danie\\RELAY-v4-work\\dist\\engine.js"
+        }
+      ]
+    },
+    "limits": [
+      "Mouse/desktop Edge viewport emulation; no physical touch, safe-area or OS keyboard certification.",
+      "Accessible names and focus were inspected with the browser accessibility tree, DOM and actual key presses; no separate assistive-technology user session.",
+      "Crowded/building/Frozen, zero-reserve and Heist carrier/contested/extraction states use saved engine fixtures. Heist Pass and final banking are then executed in the UI.",
+      "One broad tablet batch reached its cleanup watchdog after all 25 scenarios saved; no missing base record resulted.",
+      "An exploratory Heist fixture run initially seeded confirmActions incorrectly; it was corrected and rerun. A pre-ended save does not automatically open results, so the fixture was changed to end the actual final turn through the UI. These harness assumptions are not product findings.",
+      "An online keyboard evidence run was interrupted to assign distinct screenshot names. The final keyboard run uses online-key-* screenshots; the first three base online runs were repeated to preserve matching screenshots."
+    ],
+    "narrative": "All seven requested viewports were checked. 175 base states cover Assault/Heist, deploy tray/Reserves, card/unit selection, Confirm/End turn, Frozen/Thaw, buildings, zoom, both opening banners, pause/preferences, concede/results, replay, zero energy, resume and pass-and-play. 42 supplemental states cover hand privacy/reveal, friendly/rival inspection, enemy reach, help and journal. Actual action chains verify deploy 2→0 energy without ending the turn, zero-energy Cycle, Cancel, replay forward/back, Move for 1 energy and Thaw for 1 energy. Keyboard activation of deploy, Move, Thaw and buildings was exercised at every size; the findings above describe the remaining keyboard limitations. Reduced-motion probes find no running animations at rest or immediately after deployment at all seven sizes with motion:false and the OS reduce preference. Online pairs create/join/lock/start, inspect active/waiting cards, open both pause menus, deploy, hand over, go offline with context.setOffline(true), restore and reload/reconnect. Separate keyboard-vs-hold tests cover the waiting hand at every size. Core Heist adds carried-core Pass/Confirm, contested pad, armed extraction and an actual final-turn bank/result at every size. Pan probes use mouse drag at the five sizes offering Enlarge; tablet/desktop use the fitted board. Native captures and contact sheets were reviewed for clipping, overlap and readability. Intentional scrolling in trays, hand cards, long sheets and landscape command details is retained. The accepted 51-hex Assault shape, × close marks, personal-card Deploy tags, storybook/stump execution and short-phone fit-plus-zoom criterion are respected. No findings are inferred from the named pre-existing failing suites."
+  }
+}

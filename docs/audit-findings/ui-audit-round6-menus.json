@@ -1,0 +1,1026 @@
+{
+  "round": 6,
+  "status": "complete",
+  "reviewDate": "2026-11-04",
+  "baseline": {
+    "branch": "storybook-v4",
+    "commit": "871c3635fe4a76b47004095927a40146d5088a9e",
+    "latestMain": "49446140f4d1909b2cf1aa89b8015cadef135615",
+    "workingCopy": "C:/Users/danie/RELAY-v4-work",
+    "runtime": "http://127.0.0.1:4179/",
+    "preserved": true
+  },
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "summary": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 3,
+      "P3": 1
+    },
+    "verification": {
+      "Fixed": 3,
+      "Partly": 2,
+      "Not fixed": 0
+    }
+  },
+  "newFindings": [
+    {
+      "kind": "Observed-issue",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "id": "H6-001",
+      "priority": "P2",
+      "title": "Editing a library card resets its sheet return target",
+      "state": "Battle > New deck / workshop > Shared cards down-arrow > Overcharge library card > Remove > Add > Escape.",
+      "observed": "A direct open/close restores the exact library button. After an in-sheet edit redraws the workshop, closing resolves the card definition against deck slots again. Folded views focus the offscreen deck summary; expanded views scroll back to deck slot 10. The invoking library card still exists and is visible before close. Focus stays inside the workshop, but the source and reading position are lost.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "exactLibraryReturn": false,
+          "returnedTo": ".wb-collapse",
+          "focusY": -2107.56,
+          "focusHeight": 40,
+          "insideWorkshop": true,
+          "nextTab": "Explain Circuit"
+        },
+        {
+          "viewport": "360x640",
+          "exactLibraryReturn": false,
+          "returnedTo": ".wb-collapse",
+          "focusY": -2091.56,
+          "focusHeight": 40,
+          "insideWorkshop": true,
+          "nextTab": "Explain Circuit"
+        },
+        {
+          "viewport": "390x844",
+          "exactLibraryReturn": false,
+          "returnedTo": "[data-slot=\"10\"]",
+          "focusY": 416.03,
+          "focusHeight": 57.14,
+          "insideWorkshop": true,
+          "nextTab": "Shared cards jump"
+        },
+        {
+          "viewport": "430x932",
+          "exactLibraryReturn": false,
+          "returnedTo": "[data-slot=\"10\"]",
+          "focusY": 456.66,
+          "focusHeight": 64.77,
+          "insideWorkshop": true,
+          "nextTab": "Shared cards jump"
+        },
+        {
+          "viewport": "768x1024",
+          "exactLibraryReturn": false,
+          "returnedTo": "[data-slot=\"10\"]",
+          "focusY": 338.7,
+          "focusHeight": 59.33,
+          "insideWorkshop": true,
+          "nextTab": "Shared cards jump"
+        },
+        {
+          "viewport": "844x390",
+          "exactLibraryReturn": false,
+          "returnedTo": ".wb-collapse",
+          "focusY": -803.36,
+          "focusHeight": 40,
+          "insideWorkshop": true,
+          "nextTab": "Explain Circuit"
+        },
+        {
+          "viewport": "1365x950",
+          "exactLibraryReturn": false,
+          "returnedTo": "[data-slot=\"10\"]",
+          "focusY": 338.7,
+          "focusHeight": 68.09,
+          "insideWorkshop": true,
+          "nextTab": "Shared cards jump"
+        }
+      ],
+      "suggestedChange": "Carry the exact origin selector and region through openCardAfter and every Add/Remove redraw. Resolve the library-specific origin first; use the workshop fallback only if that origin is actually unavailable. Keep a fallback focus target visible.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/edge-cases-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-nexttab-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-390x844.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-390x844.png",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-1365x950.json"
+      ],
+      "source": "dist/app.js:716-726"
+    },
+    {
+      "kind": "Observed-issue",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "id": "H6-003",
+      "priority": "P2",
+      "title": "Home navigation drops focus and reverse-Tab reaches behind the menu",
+      "state": "Focus Decks, Factions, Learn or Battle in the home navigation (or the Account profile button) > Enter > wait 120 ms > Shift+Tab.",
+      "observed": "All 35 transitions leave document.body focused after the redraw. The next Shift+Tab focuses a command card in #app behind the still-open aria-modal home menu. The background app is not inert. Forward Tab instead starts at the sound button, so the selected home destination also loses its keyboard position. This reproduces through keyboard activation without DOM mutation.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "transitions": [
+            {
+              "control": "decks",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "factions",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "learn",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "battle",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            },
+            {
+              "control": "profile",
+              "afterEnter": "BODY",
+              "afterShiftTab": "Capacitor, 1 energy. Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.. Hold for full card info.",
+              "insideModal": false,
+              "appInert": false
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Restore focus to the newly rendered navigation control or a deliberate destination heading after keyboard activation. Remove the unconditional delayed profile blur for keyboard navigation. Make the background app inert while an out-of-match modal is active, and handle focus outside the modal in its boundary logic.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/navigation-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-backward-decks-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-backward-decks-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-backward-profile-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-backward-decks-1365x950.png"
+      ],
+      "source": "dist/app.js:436,551,812"
+    },
+    {
+      "kind": "Observed-issue",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "id": "H6-004",
+      "priority": "P2",
+      "title": "Custom Match radio groups lack names and every option is a Tab stop",
+      "state": "Battle > Custom > initial solo setup; inspect group names and keyboard order.",
+      "observed": "The visible Game mode, Opponent, Bot level, Arena and First turn segments expose five unnamed radiogroups. All 14 radio buttons have tabindex=0, including nine unchecked options. The separately named native selects do not give the radio groups an accessible name. Generic labels such as You / Rival therefore lack programmatic group context, and Tab traverses each option instead of entering each group once.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "360x640",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "390x844",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "430x932",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "768x1024",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "844x390",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        },
+        {
+          "viewport": "1365x950",
+          "unnamedRadioGroups": 5,
+          "radioCount": 14,
+          "selected": 5,
+          "tabStops": 14
+        }
+      ],
+      "suggestedChange": "Give each segment group an aria-label or aria-labelledby tied to its visible setting label. In syncSeg, update tabindex with aria-checked so only the selected enabled radio is a Tab stop, including after changes and redraws. Preserve the working arrow-key selection behavior.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/custom-radio-semantics.json",
+        "artifacts/ui-audit-evidence/round6-menus/custom-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/custom-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/custom-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/custom-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/modal-boundaries-320x568.json"
+      ],
+      "source": "dist/app.js:620,644"
+    },
+    {
+      "kind": "Observed-issue",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "id": "H6-002",
+      "priority": "P3",
+      "title": "Following a family link discards the faction roster return position",
+      "state": "Factions > expand Robots > scroll to Architect > About > open the Sentinel family link > Back to factions.",
+      "observed": "Following the related-unit link replaces the saved home return context while no .home-view exists. Returning to Factions resets its scrollTop to 0 at all seven sizes and focuses the Sentinel tile below the visible roster. Direct roster > unit > Back still preserves scroll correctly. The defect is specific to following a family link before returning.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 1064,
+          "scrollAfter": 0,
+          "focusedUnitY": 1055.03,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "360x640",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 1028,
+          "scrollAfter": 0,
+          "focusedUnitY": 1055.03,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "390x844",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 897,
+          "scrollAfter": 0,
+          "focusedUnitY": 1026.09,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "430x932",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 849,
+          "scrollAfter": 0,
+          "focusedUnitY": 1026.09,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "768x1024",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 763,
+          "scrollAfter": 0,
+          "focusedUnitY": 1026.09,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "844x390",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 1107,
+          "scrollAfter": 0,
+          "focusedUnitY": 1008.55,
+          "focusedUnitHeight": 168
+        },
+        {
+          "viewport": "1365x950",
+          "origin": "architect",
+          "related": "sentinel",
+          "scrollBefore": 820,
+          "scrollAfter": 0,
+          "focusedUnitY": 1008.55,
+          "focusedUnitHeight": 168
+        }
+      ],
+      "suggestedChange": "Keep the originating roster return context while navigating between related units. On return, restore the saved list position and a visible appropriate unit; if focusing the newly inspected relative, scroll that tile into view.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-before-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-before-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-return-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-return-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-return-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-return-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/edge-cases-1365x950.json"
+      ],
+      "source": "dist/app.js:593-594"
+    }
+  ],
+  "verification": [
+    {
+      "id": "H5-001",
+      "status": "Partly",
+      "observed": "Direct selected-library close restores the exact invoking button and the next Tab stays in the workshop at all seven sizes. Supplementary hiding of that origin (display:none while its sheet is open) also keeps fallback and subsequent Tab inside the workshop at all seven sizes. However, Remove then Add redraws lose the still-visible library origin at all seven sizes (H6-001).",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/followups-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-360x640.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-390x844.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-430x932.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-768x1024.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/followups-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/hidden-origin-fallback-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/hidden-origin-fallback-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-320x568.json"
+      ]
+    },
+    {
+      "id": "H5-002",
+      "status": "Fixed",
+      "observed": "Personal sheets advance forward from Close through keyword controls at all seven sizes. General sheets traverse all eight keyword controls and wrap in both directions at every size. Longer 29-key sequences for personal, duplicate shared and general sheets at 320/360/844px remain inside. Keyword Enter/Escape leaves the parent sheet open.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/personal-check-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/personal-check-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/general-full-cycle-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/general-full-cycle-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/focus-personal-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/focus-general-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/sheet-keyword-escape-320x568.json"
+      ]
+    },
+    {
+      "id": "H5-003",
+      "status": "Fixed",
+      "observed": "At every viewport, ArrowRight moves Abilities to Stats once; Home selects/focuses Abilities; End selects/focuses About; ArrowLeft returns to Stats once. Focus and selection stay synchronized and exactly one tab has tabindex=0.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-360x640.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-390x844.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-430x932.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-768x1024.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-1365x950.json"
+      ]
+    },
+    {
+      "id": "H5-004",
+      "status": "Fixed",
+      "observed": "At all seven sizes the two-copy explanation occupies its own full-width line below the actions. At 320px it is 260px wide and 15.59px high (one 15.6px line), versus 37.34px wide/eight lines in round 5. Action flex-wrap is wrap; widths are 260/300/330/370/482/482/482px in viewport order.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "actionsWidth": 260,
+          "explanationWidth": 260,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "360x640",
+          "actionsWidth": 300,
+          "explanationWidth": 300,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "390x844",
+          "actionsWidth": 330,
+          "explanationWidth": 330,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "430x932",
+          "actionsWidth": 370,
+          "explanationWidth": 370,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "768x1024",
+          "actionsWidth": 482,
+          "explanationWidth": 482,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "844x390",
+          "actionsWidth": 482,
+          "explanationWidth": 482,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        },
+        {
+          "viewport": "1365x950",
+          "actionsWidth": 482,
+          "explanationWidth": 482,
+          "explanationHeight": 15.59,
+          "lineHeight": "15.6px",
+          "flexWrap": "wrap"
+        }
+      ],
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-320x568.png",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-360x640.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-390x844.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-430x932.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-768x1024.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/limit-layout-1365x950.json"
+      ]
+    },
+    {
+      "id": "H3-001",
+      "status": "Partly",
+      "observed": "The tested nested workshop sheets keep Tab within the active sheet; editor regions and #app are inert while the sheet is open; keyword Escape preserves the sheet; closing it preserves the workshop. Exact unedited personal, shared, duplicate-slot and general return works. The remaining in-sheet-edit origin loss is H6-001, also keeping H5-001 Partly. The broader home-navigation leak H6-003 is reported separately.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/focus-return-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/focus-return-360x640.json",
+        "artifacts/ui-audit-evidence/round6-menus/focus-return-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/duplicatefocus-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/sheet-keyword-escape-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-1365x950.json"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "area": "Home, difficulty and Resume",
+      "checked": "Battle, Decks, Factions, Learn and Account/profile at all seven sizes; objective keys, difficulty selection/Escape, Resume layout. Keyboard home activation/reverse-Tab is H6-003.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/homekeys-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/difficultykeys-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/resumehome-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/navigation-1365x950.json"
+      ]
+    },
+    {
+      "area": "Deck showcase and starters",
+      "checked": "Assault/Heist switching; card and crew sheets; all five faction filters, counts 16/6/4/4/2; filter arrows/Home/End; approved four columns on phones >=360px retained.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/starter-filters-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/starter-filters-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/related-390x844.json",
+        "artifacts/ui-audit-evidence/round6-menus/decks-360x640.json"
+      ]
+    },
+    {
+      "area": "Workshop",
+      "checked": "Fold/jump; named faction/shared tablists; arrows/Home/End; remove/Undo 11->10->11 shared slots; disabled Add/full-deck reasons; local deck save; personal/shared/general sheets; direct and edited return paths.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/removeundo-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/forcedblocked-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/saveddeck-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/library-remove-add-return-844x390.json"
+      ]
+    },
+    {
+      "area": "Factions and crew",
+      "checked": "Expanded rosters, direct last-Frost-unit return preserving scroll at every size, Abilities/Stats/About, family links. The family-link return failure is H6-002.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/rosterreturn-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/rosterreturn-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/crew-shortcuts-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/related-roster-return-1365x950.json"
+      ]
+    },
+    {
+      "area": "Help and glossary",
+      "checked": "All four help tabs; keyword Enter/Tab/Escape and return; Frozen, nonsensezzzzz, Pulse and cleared searches at every size. Bounded keyboard traversal also sampled long keyword lists.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/helptabs-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/keywordkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/search-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/modal-boundaries-1365x950.json"
+      ]
+    },
+    {
+      "area": "Puzzles and guided tutorial",
+      "checked": "All six entries listed, last puzzle entered and pause menu reached at every size. Tutorial pause/return and all ten steps reach Lesson Complete at every size. Spotlight card/controls measured inside viewport; approved board size retained.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/puzzle-menu-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/tutorial-pause-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/tutorial-finish-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/tutorial-finish-1365x950.json"
+      ]
+    },
+    {
+      "area": "Custom setup and friend room",
+      "checked": "Solo/pass-and-play, bot level, first turn, deck swap; invalid room-code feedback; anonymous room creation, disabled Start explanation, Ready and Back at every size. No invitations sent. Custom radio semantics are H6-004.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/custom-controls-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/friend-invalid-768x1024.json",
+        "artifacts/ui-audit-evidence/round6-menus/friend-ready-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/revisit-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/custom-radio-semantics.json"
+      ]
+    },
+    {
+      "area": "Account forms",
+      "checked": "Named fields; empty-submit focus/aria-invalid; invalid short username/password; password reveal; forgot-password guidance; create-account disclosures at every size. No valid credentials submitted or account created.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/account-validation-320x568.json",
+        "artifacts/ui-audit-evidence/round6-menus/account-signup-844x390.json",
+        "artifacts/ui-audit-evidence/round6-menus/account-short-validation-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/account-password-short-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/account-extra-320x568.json"
+      ]
+    },
+    {
+      "area": "Media modes and visual execution",
+      "checked": "Forced colours and reduced motion: workshop, blocked reason, help, crew and Account at every size (70 captures). Active controls/outlines, Canvas surfaces and readable text visually inspected; runtime styles/scripts and motion settings recorded.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round6-menus/contact-home.png",
+        "artifacts/ui-audit-evidence/round6-menus/contact-library.png",
+        "artifacts/ui-audit-evidence/round6-menus/contact-learn.png",
+        "artifacts/ui-audit-evidence/round6-menus/contact-workshop.png",
+        "artifacts/ui-audit-evidence/round6-menus/contact-media.png",
+        "artifacts/ui-audit-evidence/round6-menus/contact-reduced.png",
+        "artifacts/ui-audit-evidence/round6-menus/runtime-1365x950.json",
+        "artifacts/ui-audit-evidence/round6-menus/runtime-resources-1365x950.json"
+      ]
+    }
+  ],
+  "stats": {
+    "normalMatrix": 133,
+    "normalMatrixMissing": [],
+    "totalMeasuredCaptures": 643,
+    "mediaCaptures": 70,
+    "documentOverflow": [],
+    "normalMatrixPageErrors": [],
+    "tutorial": [
+      {
+        "size": "320x568",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "360x640",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "390x844",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "430x932",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "768x1024",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "844x390",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      },
+      {
+        "size": "1365x950",
+        "seen": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "text": "LESSON COMPLETE\nYour first breakthrough.\n\nMove into range, choose an attack or card, then confirm. Defeat the rival general to win.\n\nPLAY AN EASY MATCH\nOptional: learn buildings\nMain menu"
+      }
+    ],
+    "friendLobby": [
+      {
+        "size": "320x568",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "360x640",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "390x844",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "430x932",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "768x1024",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "844x390",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      },
+      {
+        "size": "1365x950",
+        "name": "modal-title-3",
+        "startDisabled": true,
+        "why": "Waiting for your friend to join."
+      }
+    ]
+  },
+  "method": {
+    "browser": "Node + Playwright, chromium.launch({channel:\"msedge\"})",
+    "context": "New context per viewport/run, serviceWorkers:block",
+    "settings": "Init script before first navigation: relay.settings.v1={coach:99,motion:false}; reload before scenarios.",
+    "bounds": "Every browser child ran through timeout.cjs 180 node <script>, with 6.5 s actions and 10 s navigation/screenshots. Steps catch/log stalls; contexts close in finally.",
+    "tools": "Shared preview reported available:false; requested Node/Playwright fallback used. No server was started/restarted.",
+    "syntheticCase": "Hidden-library fallback is explicitly a supplementary display:none injection; all findings reproduce through real UI actions.",
+    "scope": "Reports only. No edits to dist/, tests/ or release/; no commit or push.",
+    "limitations": [
+      "Browser accessibility snapshots and forced-colour/reduced-motion emulation; no separate screen-reader session.",
+      "No credentialed account session; account validation and disclosure flows only.",
+      "Long glossary keyboard sampling bounded at 140 forward Tabs per viewport; boundary/keyword interactions separately sampled.",
+      "Four late desktop flow steps hit Edge net::ERR_NETWORK_IO_SUSPENDED; the first log is preserved in flows-first-attempt-1365x950.json and all seven desktop flow steps passed in a new browser/context.",
+      "Two early fresh-pass navigation steps used an incorrect Account-tab selector and were skipped/logged. Corrected profile activation subsequently ran in edge-cases and navigation at all seven sizes. An initial Frost family-link probe had no related links and was replaced by the Robots Architect->Sentinel case at all seven sizes."
+    ]
+  }
+}
