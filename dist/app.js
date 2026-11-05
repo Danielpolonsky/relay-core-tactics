@@ -342,6 +342,16 @@ function renderHand(){const t=onlineEnabled&&onlineView?.state?onlineView.you:st
  const cyc=$('#cycle-side');if(cyc){const can=!hidden&&canCycle(p);if(!can)cycleMode=false;cyc.hidden=!can;cyc.classList.toggle('armed',cycleMode);cyc.setAttribute('aria-pressed',String(cycleMode));document.body.classList.toggle('cycle-mode',cycleMode);}
 }
 // Phones: a long one-word card name shrinks until it fits its card (two-word names wrap first).
+// Home Battle tab never scrolls: if the porch's controls would overflow (short landscape, a Resume card), scale them down to fit.
+function fitHomePorch(){const p=$('.home-view.home-battle>.sb-porch');if(!p)return;const kids=[...p.children].filter(c=>c.getClientRects().length);kids.forEach(c=>c.style.removeProperty('zoom'));
+ for(let i=0;i<3&&p.scrollHeight>p.clientHeight+1;i++){const cs=getComputedStyle(p),fixed=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+(parseFloat(cs.rowGap)||0)*Math.max(0,kids.length-1),
+  cur=parseFloat(kids[0]?.style.zoom||1),z=Math.max(.55,cur*(p.clientHeight-fixed)/(p.scrollHeight-fixed)-.005);kids.forEach(c=>c.style.zoom=z);}}
+// Deck tab cards: keep each name inside the ribbon's flat middle (its notched ends cover the sides).
+// One line, shrinking to 9px; longer names take two lines in a taller ribbon, shrinking to 7px.
+function fitDeckNames(){for(const el of $$('.sb-dc-name')){const t=el.firstElementChild;if(!t)continue;el.classList.remove('two');el.style.removeProperty('font-size');
+ const set=v=>el.style.setProperty('font-size',v+'px','important'),wide=()=>t.scrollWidth>t.clientWidth+.5;let fs=parseFloat(getComputedStyle(el).fontSize);
+ while(wide()&&fs>9){fs-=.5;set(fs);}
+ if(wide()){el.classList.add('two');fs=Math.min(fs+1,10.5);set(fs);const lh=()=>parseFloat(getComputedStyle(t).lineHeight)||fs*1.05;while((wide()||t.scrollHeight>lh()*2+1)&&fs>7){fs-=.5;set(fs);}}}}
 function fitCardNames(){if(!phoneMQ.matches)return;for(const el of $$('#hand .card-name')){el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>7.5&&n++<14){fs-=.5;el.style.setProperty('font-size',fs+'px','important');}}}
 function canCycle(p){return !!p&&humanTurn()&&!tutorial&&!scene&&!replay&&state.phase==='actions'&&p.cyclesUsed===0&&p.hand.length>0;}
 function cycleTap(){const p=state.players[state.activeTeam];if(!canCycle(p))return;if(selectedCard){const id=selectedCard;cycleMode=false;commit({type:'cycle',cardId:id});return;}if(!cycleMode&&hasSelection())clearSelection();cycleMode=!cycleMode;render();}
@@ -455,7 +465,13 @@ document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]stan
 // Installed apps: measure the #app box pinned to the window edges (iOS can report a short innerHeight).
 // Never size to screen.height: iOS cuts off anything below the window it actually gives the app.
 const fitApp=()=>{let h=window.innerHeight;if(document.documentElement.classList.contains('standalone'))h=$('#app').getBoundingClientRect().height||h;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');placeDock();};
-fitApp();requestAnimationFrame(fitApp);setTimeout(fitApp,400);addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
+// iOS keeps the status-bar setting from the moment an icon was added. An icon added with the old see-through bar shows a
+// safe-area inset at the top while iOS gives it a window shorter than the screen (WebKit 301994): blur on top, empty band below.
+// Only re-adding the icon clears it, so say so once per launch.
+setTimeout(()=>{if(!document.documentElement.classList.contains('standalone')||!/iPhone|iPod/.test(navigator.userAgent)||innerHeight<innerWidth||sessionStorage.getItem('relay.readd-hint'))return;
+ const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden';document.body.append(pr);const top=pr.offsetHeight;pr.remove();
+ if(top>0&&Math.max(screen.width,screen.height)-innerHeight>20){sessionStorage.setItem('relay.readd-hint','1');toast('This Home Screen icon uses old screen settings. Remove RELAY from the Home Screen and add it again to fill the whole screen.');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),9000);}},1500);
+fitApp();requestAnimationFrame(fitApp);setTimeout(fitApp,400);addEventListener('resize',fitApp);addEventListener('resize',()=>{if($('.sb-dc-name'))fitDeckNames();fitHomePorch();});addEventListener('orientationchange',()=>setTimeout(fitApp,250));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.RELAY_STANDALONE){
  let controlled=!!navigator.serviceWorker.controller,registration;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)$('#update-chip').hidden=false;controlled=true;});
@@ -512,7 +528,7 @@ const homeViews={
   ${installHint()}</div>`;},
  decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=setupObjective==='assault'?C.assaultPresets:C.presets,fid=E.factionOf(act),f=faction(fid),A=setupObjective==='assault',g=C.generals.find(x=>x.faction===fid),own=savedDecks.some(d=>d.id===act.id);
   const counts=new Map();for(const id of [...E.personalCards(act),...act.commonCards])counts.set(id,(counts.get(id)||0)+1);const total=[...counts.values()].reduce((a,b)=>a+b,0);
-  const tile=([id,n])=>{const d=CA[id];if(!d)return '';const fac=factionOfDef(d)||'neutral',sig=d.kind==='signature';return `<button class="sb-dcard ${fac}" data-def-info="${id}" aria-label="${esc(d.name)}, ${d.energy} energy${n>1?', '+n+' copies':''}${sig?', '+esc(CH[d.actor].name)+' only':''}. ${esc(summary(d))}. Open card details"><span class="sb-dc-art">${cardArt(d,'S',58)}</span><span class="sb-dc-cost">${d.energy}</span><span class="sb-dc-name">${esc(d.name)}</span><span class="sb-dc-chips">${chipHTML(cardChips(d))}</span>${n>1?`<i class="sb-dc-copies" aria-hidden="true">×${n}</i>`:''}</button>`;};
+  const tile=([id,n])=>{const d=CA[id];if(!d)return '';const fac=factionOfDef(d)||'neutral',sig=d.kind==='signature';return `<button class="sb-dcard ${fac}" data-def-info="${id}" aria-label="${esc(d.name)}, ${d.energy} energy${n>1?', '+n+' copies':''}${sig?', '+esc(CH[d.actor].name)+' only':''}. ${esc(summary(d))}. Open card details"><span class="sb-dc-art">${cardArt(d,'S',58)}</span><span class="sb-dc-cost">${d.energy}</span><span class="sb-dc-name"><span>${esc(d.name)}</span></span><span class="sb-dc-chips">${chipHTML(cardChips(d))}</span>${n>1?`<i class="sb-dc-copies" aria-hidden="true">×${n}</i>`:''}</button>`;};
   const unit=(id,gen)=>`<button class="sb-lu ${gen?'gen':''}" data-lineup-info="${id}" aria-label="${esc(CH[id].name)}${gen?', general':', deploy '+CH[id].deploymentCost+' energy'}. Open details">${robot(id,'S',gen?84:62)}${gen?'':`<i aria-hidden="true">${CH[id].deploymentCost}</i>`}<b>${esc(CH[id].name)}</b></button>`;
   return `<section class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
    <div class="sb-deck-sign"><span class="sb-deck-crest" aria-hidden="true">${inkIcon(factionIcon(fid),24)}</span><h2 data-user-text>${esc(shortDeckName(act))}</h2><button class="sb-deck-edit" data-sb-edit="${esc(act.id)}" aria-label="${own?'Edit':'Copy and edit'} ${esc(act.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M9 3H15V18H9Z" fill="#f2b25c" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 18H15L12 23Z" fill="#f3d9ab" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 3Q9 0 12 0Q15 0 15 3Z" fill="#e0533c" stroke="#1e1620" stroke-width="2"/></g></svg></button></div>
@@ -556,6 +572,7 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
  modal(`<div class="home-shell"><header class="home-top">${profileChipHTML()}<div class="home-actions"><button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button></div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()}</div>
  <nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label,ic])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav></div>`,'welcome home');
+ fitDeckNames();fitHomePorch();document.fonts?.ready.then(()=>{if($('.sb-dc-name'))fitDeckNames();fitHomePorch();});
  const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
  $('#profile').onclick=e=>{welcome.kb=e.detail===0;welcome('account');if(welcome.kb)$('#profile')?.focus({preventScroll:true});};
  if(homeOpener){const t=$(homeOpener);homeOpener=null;if(t&&(document.activeElement===document.body||!$('#modal-root').contains(document.activeElement)||document.activeElement?.id==='profile'))t.focus({preventScroll:false});}

@@ -1,8 +1,25 @@
 # RELAY — Complete handoff for Claude
 
+## November 5 - Owner phone report 2: installed-app edges, no-scroll home, deck names
+
+- **Installed iPhone app (do not undo):**
+  - `apple-mobile-web-app-status-bar-style` is **removed**. Apple's reply on WebKit 317153 says `black-translucent` is deprecated, drawing under the status bar is unsupported, and without the key the status bar takes the page colour.
+  - iOS 27 blurs the top of a home-screen app unless a full-width fixed element taller than 10px sits at the top. `index.html` starts with `.ios-status-strip`, shown only in `html.standalone`. It is 11px tall, uses `background-clip:text` so it paints nothing, and its `--status-bar` colour follows the screen: home #3f2715, other tabs #2a1a10, match #0f1a31. iOS reads that colour for the status bar.
+  - The card tray (`.bottom-dock`) holds the `--sab` home-indicator gap inside its own padding and runs to the bottom edge; `#app` has no bottom padding, so no green page band shows under it.
+  - `html.sb.standalone` background is the tab-bar brown, for any band iOS still paints (WebKit 301994).
+  - An icon added earlier with `black-translucent` keeps its old geometry until it is removed and re-added. When that state is detectable (top inset > 0 and a window shorter than the screen), `app.js` shows a re-add notice once per launch.
+  - `tests/fullscreen-browser.cjs` checks the new contract.
+- **Home Battle tab never scrolls.** It uses `overflow:hidden` and `touch-action:none`. The stage min-height is 170px, so the art shrinks first. `fitHomePorch()` scales the porch controls with `zoom` only when they would still overflow (short landscape, Resume card). It was checked at 11 sizes, with and without Resume.
+- **Deck tab card names:**
+  - The ribbon reaches over the card frame. Text sits in its flat middle (66%).
+  - `fitDeckNames()` shrinks the name to 9px on one line, then uses two lines in a taller ribbon down to 7px.
+  - Seven stacked older `.sb-dc-name` patches were removed.
+  - `.sb-dc-art` is positioned, so the personal-card owner coin sits in the art corner instead of over the stat chips.
+- Cache `relay-v4-storybook-14`. These failures also happen on the previous main: fullscreen-browser's Help `.modal` safe-screen check, arena-browser (`jabUsedTurn`) and mobile-panels-browser (`Select an active friendly unit`).
+
 ## November 5 - Owner phone report: home, installed app, Decks tab
 
-- **Installed iPhone app:** `apple-mobile-web-app-status-bar-style` is `black` again (manifest `theme_color` #0f1a31). With `black-translucent`, iOS 26 blurs the top of the app and leaves an empty band at the bottom (WebKit bug 301994). The owner reported both again after re-adding the app. Do not switch back to translucent. Any band iOS still paints is the tab-bar brown (`html.sb.standalone` background #4f311c). Remove and re-add the app to pick up the status-bar style.
+- **Installed iPhone app:** superseded by the second owner report below (the meta key is now removed).
 - **Home:** the Battle plank no longer shows the generic signature-button `::before/::after` slab from match-sheets.css. `SB.plank()` crops its viewBox to 80 units when there is no sub-label, and the Bot pill sits directly below it. The freed porch height goes to the backyard stage.
 - **Decks/Factions/Learn/Account tabs:** the planks are painted on the non-scrolling `.home-shell`, not on the scroller with `background-attachment:local` (which lagged behind touch scrolling on iOS).
 - **Cost hexes** (`.sb-dc-cost`, `.sb-lu i`) are one stroked SVG hexagon. The old `clip-path` plus inset `box-shadow` only outlined the two vertical sides.
