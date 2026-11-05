@@ -89,6 +89,8 @@ html.sb:not(#_):not(#__):not(#___) .sb-porch{position:relative;flex:none;display
 html.sb:not(#_):not(#__):not(#___) .sb-porch>*{position:relative}
 html.sb:not(#_):not(#__):not(#___) .sb-battle-row{position:relative;display:flex;justify-content:center;padding:6px 0 0}
 html.sb:not(#_):not(#__):not(#___) .sb-battle{width:min(62%,232px);padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .sb-battle::before,html.sb:not(#_):not(#__):not(#___) .sb-battle::after{content:none!important;display:none!important}
+html.sb:not(#_):not(#__):not(#___) .battle-btn.sb-battle{min-height:0!important;margin:0!important;padding:0!important}
 html.sb:not(#_):not(#__):not(#___) .sb-battle svg,.sb-medal-btn svg,.sb-coasters svg,.sb-arena svg{display:block;width:100%;height:auto;overflow:visible}
 html.sb:not(#_):not(#__):not(#___) .sb-modes{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 html.sb:not(#_):not(#__):not(#___) .sb-medal-btn{width:min(17%,70px);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
@@ -282,7 +284,9 @@ html.sb:not(#_):not(#__):not(#___) .kw-pop *{color:var(--sb-ink)}
 html.sb:not(#_):not(#__):not(#___) #toast{border:3px solid var(--sb-ink)!important;border-radius:12px!important;background:var(--sb-paperbg)!important;color:var(--sb-ink)!important;box-shadow:0 4px 0 var(--sb-ink)!important;font:800 14px/1.3 var(--sb-font)!important}
 
 /* ---------- Decks / Factions / Learn / Account: signs, paper and wood on the porch ---------- */
-html.sb:not(#_):not(#__):not(#___) .modal.home .home-view:not(.home-battle){padding-top:58px;background:linear-gradient(180deg,#0f1a31 0 54px,var(--sb-ink) 54px 57px,transparent 57px),var(--sb-planks);background-position:0 0,0 57px;background-attachment:local}
+/* the planks sit on the non-scrolling shell: a background on the scroller itself (attachment:local) lags behind touch scrolling on iOS */
+html.sb:not(#_):not(#__):not(#___) .modal.home .home-view:not(.home-battle){padding-top:58px;background:none}
+html.sb:not(#_):not(#__):not(#___) .home-shell:has(.home-view:not(.home-battle)){background:var(--sb-planks)}
 html.sb:not(#_):not(#__):not(#___) .home-shell:has(.home-view:not(.home-battle))>.home-top{position:absolute;left:0;right:0;top:0}
 html.sb:not(#_):not(#__):not(#___) .modal.home .home-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}
 html.sb:not(#_):not(#__):not(#___) .modal.home .home-head h2{display:inline-block;margin:0;padding:6px 18px 8px;border:3px solid var(--sb-ink);border-radius:8px 12px 9px 11px;
@@ -496,7 +500,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-lineup{display:flex;justify-content:cente
 html.sb:not(#_):not(#__):not(#___) .sb-lu{position:relative;display:block;filter:drop-shadow(0 3px 0 #0004)}
 html.sb:not(#_):not(#__):not(#___) .sb-lu svg{display:block}
 html.sb:not(#_):not(#__):not(#___) .sb-lu i{position:absolute;right:2px;top:4px;display:grid;place-items:center;width:20px;height:22px;color:var(--sb-ink);font:900 12px/1 var(--sb-font);font-style:normal;
- background:linear-gradient(162deg,#fff1c4 0 30%,var(--sb-gold) 30%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 2px var(--sb-ink)}
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 29'%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='%23d9913e'/%3E%3Cpath d='M13 1.6L24.4 8V17.5L13 22.5L1.6 17.5V8Z' fill='%23f2b25c'/%3E%3Cpath d='M13 1.6L24.4 8V10.5L13 6.2L1.6 10.5V8Z' fill='%23fff1c4'/%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='none' stroke='%231e1620' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1.5px 0 var(--sb-ink))}
 html.sb:not(#_):not(#__):not(#___) .sb-cards-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
 html.sb:not(#_):not(#__):not(#___) .sb-cards-label{padding:3px 20px 4px;color:var(--sb-ink);font:900 12.5px/1.2 var(--sb-font);letter-spacing:.04em;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 11H69V14H13Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat}
@@ -512,7 +516,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-dc-art{flex:1;min-height:0;display:grid;p
  background:radial-gradient(ellipse 90% 30% at 50% 100%,#2b5245 0 60%,transparent 61%),radial-gradient(circle at 20% 18%,#e9e2cc 0 .8px,transparent 1.4px),radial-gradient(circle at 78% 26%,#e9e2cc 0 .7px,transparent 1.3px),linear-gradient(180deg,#16264a,var(--sb-night))}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-art svg{width:86%;height:auto;max-height:100%}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-cost{position:absolute;left:-7px;top:-7px;display:grid;place-items:center;width:26px;height:29px;color:var(--sb-ink);font:900 14px/1 var(--sb-font);
- background:linear-gradient(162deg,#fff1c4 0 30%,var(--sb-gold) 30% 72%,var(--sb-gold-lo) 72%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 2.5px var(--sb-ink)}
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 29'%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='%23d9913e'/%3E%3Cpath d='M13 1.6L24.4 8V17.5L13 22.5L1.6 17.5V8Z' fill='%23f2b25c'/%3E%3Cpath d='M13 1.6L24.4 8V10.5L13 6.2L1.6 10.5V8Z' fill='%23fff1c4'/%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='none' stroke='%231e1620' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 0 var(--sb-ink))}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-owner{position:absolute;right:-6px;top:-6px;display:grid;place-items:center;width:26px;height:26px;overflow:hidden;border:2.5px solid var(--sb-ink);border-radius:50%;background:#2a4168;box-shadow:0 0 0 2px #dca546}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-name{margin:0 -3px;padding:2px 9px 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;color:var(--sb-ink);font:900 10px/1.15 var(--sb-font);
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 11H69V14H13Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat}
@@ -727,7 +731,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-deck{min-height:44px;display:flex;align-i
 html.sb:not(#_):not(#__):not(#___) .sb-deck .sb-deck-name{font-size:max(12px,3.15cqw)!important}
 /* difficulty: its own small tag under Battle */
 html.sb:not(#_):not(#__):not(#___) .sb-battle-row{flex-direction:column;align-items:center}
-html.sb:not(#_):not(#__):not(#___) .sb-diff{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-14px 0 2px;padding:3px 12px 5px;border:2.5px solid var(--sb-ink);border-radius:9px 11px 10px 9px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);font:900 13px/1 var(--sb-font);cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .sb-diff{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:2px 0 2px;padding:3px 12px 5px;border:2.5px solid var(--sb-ink);border-radius:9px 11px 10px 9px;background:var(--sb-paperbg);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);font:900 13px/1 var(--sb-font);cursor:pointer}
 html.sb:not(#_):not(#__):not(#___) .sb-diff small{color:#6b4a2a;font:900 10.5px/1 var(--sb-font);letter-spacing:.05em;text-transform:uppercase}
 html.sb:not(#_):not(#__):not(#___) .sb-diff i{font-style:normal;font-size:11px}
 html.sb:not(#_):not(#__):not(#___) .sb-diff:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sb-ink)}
@@ -769,7 +773,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-deck:active{transform:translate(-50%,-4px
  html.sb:not(#_):not(#__):not(#___) .modal.home .home-battle .sb-coasters{max-width:262px!important;gap:6px!important}
  html.sb:not(#_):not(#__):not(#___) .home-battle .sb-arena{max-width:280px!important}
  html.sb:not(#_):not(#__):not(#___) .home-battle .sb-battle{max-width:190px}
- html.sb:not(#_):not(#__):not(#___) .home-battle .sb-diff{min-height:32px;margin-top:-16px;padding:2px 10px 4px;font-size:12px}
+ html.sb:not(#_):not(#__):not(#___) .home-battle .sb-diff{min-height:32px;margin-top:2px;padding:2px 10px 4px;font-size:12px}
 }
 @media (max-height:520px) and (min-aspect-ratio:3/2){html.sb:not(#_):not(#__):not(#___) .overlay .modal.home{max-width:min(920px,100vw)!important;width:min(920px,100vw)!important}}
 
@@ -1097,3 +1101,6 @@ html.sb:not(#_):not(#__):not(#___) .overlay .modal:is(.result,.result-sheet)>p{c
 /* readable secondary text: workshop Details labels and every placeholder on cream fields */
 html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-info{color:#0f4e4b!important}
 html.sb:not(#_):not(#__):not(#___) :is(input,textarea)::placeholder{color:#5c4a36!important;opacity:1!important}
+
+/* installed app: any band iOS paints outside the window matches the brown tab bar and porch, not the green match hill */
+html.sb.standalone,html.sb.standalone body{background-color:#4f311c}

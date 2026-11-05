@@ -70,7 +70,7 @@ export function yardScene(){
 // ---- controls
 export function brassCoin(inner,{size=46}={}){const r=size/2-3;return `<svg class="sb-coin" viewBox="0 0 ${size} ${size}" aria-hidden="true">${W(brass(size/2,size/2,r))}${inner||''}</svg>`;}
 export function plank(label,{sub='',fs=35}={}){
- return `<svg class="sb-plank" viewBox="0 0 216 100" aria-hidden="true">${W(`
+ return `<svg class="sb-plank" viewBox="0 0 216 ${sub?100:80}" aria-hidden="true">${W(`
  <path ${k()} fill="#a8702e" d="M10 14Q108 8 206 14Q214 15 214 24L212 66Q211 74 202 74Q108 78 16 74Q8 73 7 64L6 24Q6 15 10 14Z"/>
  <path ${k()} fill="#f2b25c" d="M10 8Q108 2 206 8Q214 9 214 18L212 58Q211 66 202 66Q108 70 16 66Q8 65 7 56L6 18Q6 9 10 8Z"/>
  <path fill="#fad690" d="M24 13Q108 7 192 13L191 22Q108 17 25 23Z"/><path fill="#d9913e" d="M8 50Q108 56 212 50L212 58Q211 66 202 66Q108 70 16 66Q8 65 7 56Z"/>

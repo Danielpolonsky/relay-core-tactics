@@ -1,5 +1,13 @@
 # RELAY — Complete handoff for Claude
 
+## November 5 - Owner phone report: home, installed app, Decks tab
+
+- **Installed iPhone app:** `apple-mobile-web-app-status-bar-style` is `black` again (manifest `theme_color` #0f1a31). With `black-translucent`, iOS 26 blurs the top of the app and leaves an empty band at the bottom (WebKit bug 301994). The owner reported both again after re-adding the app. Do not switch back to translucent. Any band iOS still paints is the tab-bar brown (`html.sb.standalone` background #4f311c). Remove and re-add the app to pick up the status-bar style.
+- **Home:** the Battle plank no longer shows the generic signature-button `::before/::after` slab from match-sheets.css. `SB.plank()` crops its viewBox to 80 units when there is no sub-label, and the Bot pill sits directly below it. The freed porch height goes to the backyard stage.
+- **Decks/Factions/Learn/Account tabs:** the planks are painted on the non-scrolling `.home-shell`, not on the scroller with `background-attachment:local` (which lagged behind touch scrolling on iOS).
+- **Cost hexes** (`.sb-dc-cost`, `.sb-lu i`) are one stroked SVG hexagon. The old `clip-path` plus inset `box-shadow` only outlined the two vertical sides.
+- Cache `relay-v4-storybook-13`. Known failures, unchanged by this work: `tests/fullscreen-browser.cjs` (.modal safe-screen check) and `tests/arena-browser.cjs` (`jabUsedTurn`) also fail on the previous main.
+
 ## November 5 - UI audit loop (eleven rounds)
 
 The owner asked for a full UI audit and fixes, iterated with GPT-6.1 Sol auditors until clean. Round 1 (`docs/UI-AUDIT-2026-11-03.md`, 97 findings) and rounds 2–11 (`docs/UI-AUDIT-ROUND*-MATCH.md` / `-MENUS.md`, data in `docs/audit-findings/`) are all addressed; raw screenshot evidence stays in the ignored `artifacts/ui-audit-evidence/`.
