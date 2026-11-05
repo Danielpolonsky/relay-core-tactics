@@ -1085,3 +1085,11 @@ html.landscape-ok #rotate-hint{display:none!important}
 html.sb:not(#_):not(#__):not(#___) #rotate-hint #rotate-continue{margin-top:10px;min-height:44px;padding:4px 18px 6px!important;font:900 15px/1 var(--sb-font)!important}
 
 html.sb:not(#_):not(#__):not(#___) .modal.home .home-decks .deck-list.starters{scroll-snap-type:none!important;scroll-padding-inline:16px}
+
+/* lesson and result explanations read clearly on the navy panel */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal:is(.result,.result-sheet)>p{color:var(--sb-paper)!important;font-family:var(--sb-body)!important;font-weight:500!important;font-size:14px!important;line-height:1.5!important}
+@media (forced-colors:active){
+ html.sb:not(#_):not(#__):not(#___) #tutorial-guide .spotlight-card{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;forced-color-adjust:none}
+ html.sb:not(#_):not(#__):not(#___) #tutorial-guide .spotlight-card :is(h2,p,span){color:CanvasText!important}
+ html.sb:not(#_):not(#__):not(#___) #tutorial-guide .spotlight-card button{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}
+}

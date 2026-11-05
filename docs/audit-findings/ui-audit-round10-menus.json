@@ -1,0 +1,4449 @@
+{
+  "round": 10,
+  "status": "complete",
+  "reviewedAt": "2026-11-05T10:59:46.891Z",
+  "branch": "storybook-v4",
+  "commit": "6b64137e6ce8d9840200458fd64d3f9489da13da",
+  "comparedMain": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "url": "http://127.0.0.1:4179/",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 3,
+      "P3": 1
+    },
+    "verification": {
+      "Fixed": 6,
+      "Partly": 0,
+      "Not fixed": 0,
+      "Pending": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "H10-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Reset tips in home Help exposes a match",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Learn > How to play > Reset tips, from a fresh home",
+      "observed": "Reset tips changes coach to 0, removes the home/help UI and exposes the underlying playable match without Battle or Start match.",
+      "measurements": [
+        {
+          "size": "320x568",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "360x640",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "390x844",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "430x932",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "768x1024",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "844x390",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        },
+        {
+          "size": "1365x950",
+          "dialogs": 0,
+          "home": false,
+          "appInert": false,
+          "focus": "<body class=\"reduced-motion assault\"><svg id=\"sb-sprite\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\"><defs>\n<filter id=\"sb-wob\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".04\" numOctaves=\"2\" seed=\"3\"></feTurbule",
+          "settings": {
+            "threat": false,
+            "coach": 0,
+            "sound": false,
+            "confirmActions": false,
+            "motion": false,
+            "contrast": false
+          },
+          "toast": "Beginner tips will show during your turns."
+        }
+      ],
+      "suggestedChange": "Keep Help open or return through the home route when this preference is changed from home; restore the invoking control.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-320x568.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-360x640.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-844x390.png",
+        "artifacts/ui-audit-evidence/round10-menus/newflows10-1365x950.json",
+        "artifacts/ui-audit-evidence/round10-menus/reset-tips-result-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:795"
+      ]
+    },
+    {
+      "id": "H10-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Speech-bubble alternative text creates an invisible keyboard stop",
+      "viewports": [
+        "390x844",
+        "430x932",
+        "768x1024",
+        "1365x950"
+      ],
+      "state": "Battle home with default Robot deck > Tab after crew artwork",
+      "observed": "The keyword enhancer turns general in the screen-reader-only speech alternative into a focusable Explain general button. Focus is invisible; Enter opens a glossary popup and Escape restores the invisible stop.",
+      "measurements": [
+        {
+          "size": "390x844",
+          "rect": {
+            "x": -18.8359375,
+            "y": 244.96875,
+            "w": 60.890625,
+            "h": 16
+          },
+          "ancestor": {
+            "html": "<span class=\"sr-only\"><span class=\"kw-flow\">Mechanarch: Target located: their <span class=\"kw\" data-kw=\"general\" role=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-label=\"Explain general\">general</span>.</span></span>",
+            "clip": "rect(0px, 0px, 0px, 0px)",
+            "overflow": "hidden",
+            "width": "1px",
+            "height": "1px",
+            "position": "absolute"
+          },
+          "opened": true,
+          "restored": {
+            "label": "Explain general",
+            "speech": true
+          },
+          "sequence": [
+            {
+              "id": "home-sound",
+              "label": "Turn sound on"
+            },
+            {
+              "id": "learn",
+              "label": "How to play"
+            },
+            {
+              "id": "view-crew",
+              "label": "Your general and crew: Mechanarch, Architect, Volt, Ram, Sentinel. Open your deck to inspect them."
+            },
+            {
+              "id": "",
+              "label": "Explain general"
+            }
+          ]
+        },
+        {
+          "size": "430x932",
+          "rect": {
+            "x": -26.1875,
+            "y": 302.015625,
+            "w": 60.890625,
+            "h": 16
+          },
+          "ancestor": {
+            "html": "<span class=\"sr-only\"><span class=\"kw-flow\">Mechanarch: Target located: their <span class=\"kw\" data-kw=\"general\" role=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-label=\"Explain general\">general</span>.</span></span>",
+            "clip": "rect(0px, 0px, 0px, 0px)",
+            "overflow": "hidden",
+            "width": "1px",
+            "height": "1px",
+            "position": "absolute"
+          },
+          "opened": true,
+          "restored": {
+            "label": "Explain general",
+            "speech": true
+          },
+          "sequence": [
+            {
+              "id": "home-sound",
+              "label": "Turn sound on"
+            },
+            {
+              "id": "learn",
+              "label": "How to play"
+            },
+            {
+              "id": "view-crew",
+              "label": "Your general and crew: Mechanarch, Architect, Volt, Ram, Sentinel. Open your deck to inspect them."
+            },
+            {
+              "id": "",
+              "label": "Explain general"
+            }
+          ]
+        },
+        {
+          "size": "768x1024",
+          "rect": {
+            "x": 98.703125,
+            "y": 358.796875,
+            "w": 60.890625,
+            "h": 16
+          },
+          "ancestor": {
+            "html": "<span class=\"sr-only\"><span class=\"kw-flow\">Mechanarch: Target located: their <span class=\"kw\" data-kw=\"general\" role=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-label=\"Explain general\">general</span>.</span></span>",
+            "clip": "rect(0px, 0px, 0px, 0px)",
+            "overflow": "hidden",
+            "width": "1px",
+            "height": "1px",
+            "position": "absolute"
+          },
+          "opened": true,
+          "restored": {
+            "label": "Explain general",
+            "speech": true
+          },
+          "sequence": [
+            {
+              "id": "home-sound",
+              "label": "Turn sound on"
+            },
+            {
+              "id": "learn",
+              "label": "How to play"
+            },
+            {
+              "id": "view-crew",
+              "label": "Your general and crew: Mechanarch, Architect, Volt, Ram, Sentinel. Open your deck to inspect them."
+            },
+            {
+              "id": "",
+              "label": "Explain general"
+            }
+          ]
+        },
+        {
+          "size": "1365x950",
+          "rect": {
+            "x": 424.5234375,
+            "y": 306.609375,
+            "w": 60.890625,
+            "h": 16
+          },
+          "ancestor": {
+            "html": "<span class=\"sr-only\"><span class=\"kw-flow\">Mechanarch: Target located: their <span class=\"kw\" data-kw=\"general\" role=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-label=\"Explain general\">general</span>.</span></span>",
+            "clip": "rect(0px, 0px, 0px, 0px)",
+            "overflow": "hidden",
+            "width": "1px",
+            "height": "1px",
+            "position": "absolute"
+          },
+          "opened": true,
+          "restored": {
+            "label": "Explain general",
+            "speech": true
+          },
+          "sequence": [
+            {
+              "id": "home-sound",
+              "label": "Turn sound on"
+            },
+            {
+              "id": "learn",
+              "label": "How to play"
+            },
+            {
+              "id": "view-crew",
+              "label": "Your general and crew: Mechanarch, Architect, Volt, Ram, Sentinel. Open your deck to inspect them."
+            },
+            {
+              "id": "",
+              "label": "Explain general"
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Keep the live speech alternative as plain text. Exclude screen-reader-only containers from automatic keyword enhancement or protect this speech copy with data-user-text; expose keyword help on visible controls.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/speech10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/speech-invisible-focus-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech-keyword-open-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/speech-invisible-focus-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech-keyword-open-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/speech-invisible-focus-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech-keyword-open-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech10-1365x950.json",
+        "artifacts/ui-audit-evidence/round10-menus/speech-invisible-focus-1365x950.png",
+        "artifacts/ui-audit-evidence/round10-menus/speech-keyword-open-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:499",
+        "dist/keywords.js:118",
+        "dist/keywords.js:124"
+      ]
+    },
+    {
+      "id": "H10-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Lesson Complete explanatory text has very low contrast",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Guided first match and optional Robot buildings lesson > Lesson Complete, normal colours",
+      "observed": "The lesson-summary paragraph uses dark grey-green text on the navy modal. Headings and buttons remain readable, while the explanatory sentences are difficult to read.",
+      "measurements": [
+        {
+          "size": "320x568",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "320x568",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "360x640",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "360x640",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "390x844",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "390x844",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "430x932",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "430x932",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "768x1024",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 768,
+            "height": 1024
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "768x1024",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 768,
+            "height": 1024
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "844x390",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "844x390",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "1365x950",
+          "mode": "primary",
+          "text": "Move into range, choose an attack or card, then confirm. Defeat the rival general to win.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 1365,
+            "height": 950
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        },
+        {
+          "size": "1365x950",
+          "mode": "buildings",
+          "text": "Buildings finish next turn. Keep Robots connected, and use your general and cards to support the push.",
+          "foreground": "rgb(85, 103, 106)",
+          "fontSize": "13.5px",
+          "fontWeight": "600",
+          "paragraphBackground": "rgba(0, 0, 0, 0)",
+          "modalBackground": "rgba(0, 0, 0, 0)",
+          "modalBackgroundImage": "radial-gradient(circle at 12% 8%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.9px, rgba(0, 0, 0, 0) 1.5px), radial-gradient(circle at 86% 5%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.8px, rgba(0, 0, 0, 0) 1.4px), radial-gradient(circle at 64% 12%, rgb(233, 226, 204) 0px, rgb(233, 226, 204) 0.7px, rgba(0, 0, 0, 0) 1.3px), linear-gradient(rgb(34, 56, 94) 0px, rgb(26, 44, 76) 240px, rgb(22, 38, 74))",
+          "gradientStops": [
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              233,
+              226,
+              204
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              34,
+              56,
+              94
+            ],
+            [
+              26,
+              44,
+              76
+            ],
+            [
+              22,
+              38,
+              74
+            ]
+          ],
+          "contrastRatios": [
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            4.587718301512224,
+            4.587718301512224,
+            3.534479615258946,
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ],
+          "viewport": {
+            "width": 1365,
+            "height": 950
+          },
+          "linearGradientContrast": [
+            1.968722824586354,
+            2.342955835786165,
+            2.5062922891558586
+          ]
+        }
+      ],
+      "suggestedChange": "Use a light foreground designed for the navy result panel, or put the paragraph on an opaque paper surface with dark ink. Override the inherited .modal>p colour for tutorial results.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-320x568.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-320x568.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-360x640.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-360x640.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-844x390.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-844x390.png",
+        "artifacts/ui-audit-evidence/round10-menus/contrast10-1365x950.json",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-primary-1365x950.png",
+        "artifacts/ui-audit-evidence/round10-menus/tutorial-complete-contrast-buildings-1365x950.png"
+      ],
+      "source": [
+        "dist/style.css:351",
+        "dist/storybook.css:247",
+        "dist/app.js:907"
+      ]
+    },
+    {
+      "id": "H10-003",
+      "priority": "P3",
+      "classification": "Design-judgement",
+      "title": "Forced colours removes the tutorial card reading surface",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Guided first match > introductory spotlight, forced-colors:active",
+      "observed": "The paper gradient is removed without a solid fallback, so the board and match controls remain visible through the tutorial card. Browser text backplates keep the words legible, but the panel loses its visual grouping.",
+      "measurements": [
+        {
+          "size": "320x568",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 14,
+              "y": 197.9375,
+              "w": 292,
+              "h": 204.734375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "360x640",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 20.171875,
+              "y": 203.625,
+              "w": 320,
+              "h": 204.734375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "390x844",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 35.28125,
+              "y": 230.328125,
+              "w": 320,
+              "h": 230.09375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "430x932",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 55.34375,
+              "y": 240.625,
+              "w": 320,
+              "h": 230.09375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "768x1024",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 76.359375,
+              "y": 383.546875,
+              "w": 320,
+              "h": 230.09375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "844x390",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 117.15625,
+              "y": 115.875,
+              "w": 320,
+              "h": 204.734375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        },
+        {
+          "size": "1365x950",
+          "forced": {
+            "background": "rgba(255, 255, 255, 0)",
+            "backgroundImage": "none",
+            "rect": {
+              "x": 460.8125,
+              "y": 371.34375,
+              "w": 320,
+              "h": 230.09375
+            }
+          },
+          "normal": {
+            "background": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(247, 232, 200), rgb(243, 224, 187))"
+          }
+        }
+      ],
+      "suggestedChange": "Give #tutorial-guide .spotlight-card an explicit Canvas background, CanvasText foreground and border in forced colours, and retain a visible ButtonFace surface for its actions.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorial-surfaces.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-320x568.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-360x640.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-390x844.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-430x932.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-768x1024.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-844x390.png",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-1365x950.json",
+        "artifacts/ui-audit-evidence/round10-menus/forced-tutorialintro-1365x950.png"
+      ],
+      "source": [
+        "dist/storybook.css:357",
+        "dist/storybook.css:1001"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "H9-001",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    },
+    {
+      "id": "H9-002",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    },
+    {
+      "id": "H9-003",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    },
+    {
+      "id": "H9-004",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    },
+    {
+      "id": "H9-005",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    },
+    {
+      "id": "H9-006",
+      "status": "Fixed",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round10-menus/verify10-320x568.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-360x640.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-390x844.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-430x932.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-768x1024.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-844x390.json",
+        "artifacts/ui-audit-evidence/round10-menus/verify10-1365x950.json"
+      ]
+    }
+  ],
+  "verificationMeasurements": [
+    {
+      "size": "320x568",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 105.890625,
+              "y": 328.4375,
+              "w": 108.203125,
+              "h": 32
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 105.890625,
+              "y": 328.4375,
+              "w": 108.203125,
+              "h": 32
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 163,
+              "y": 423.625,
+              "w": 61,
+              "h": 74.375
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 163,
+              "y": 423.625,
+              "w": 61,
+              "h": 74.375
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 29,
+              "y": 423.625,
+              "w": 61,
+              "h": 74.375
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 29,
+              "y": 423.625,
+              "w": 61,
+              "h": 74.375
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 288,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 288,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 424.734375,
+              "w": 288,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 424.734375,
+              "w": 288,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-9247e6cd-1a0e-4fe9-a0aa-6e8550682d5d",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "360x640",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 122.109375,
+              "y": 383.015625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 122.109375,
+              "y": 383.015625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 184,
+              "y": 485.859375,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 184,
+              "y": 485.859375,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 30,
+              "y": 485.859375,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 30,
+              "y": 485.859375,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 328,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 328,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 459.15625,
+              "w": 328,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 459.15625,
+              "w": 328,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-a88b81cb-c4b5-4645-8938-774f956da0cf",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "390x844",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 137.109375,
+              "y": 538.6875,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 137.109375,
+              "y": 538.6875,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 200,
+              "y": 660.34375,
+              "w": 85,
+              "h": 103.65625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 200,
+              "y": 660.34375,
+              "w": 85,
+              "h": 103.65625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 10,
+              "y": 660.34375,
+              "w": 85,
+              "h": 103.65625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 10,
+              "y": 660.34375,
+              "w": 85,
+              "h": 103.65625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 358,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 358,
+              "h": 79.578125
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 459.15625,
+              "w": 358,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 459.15625,
+              "w": 358,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-1e58800b-fad8-4526-8e37-2d451b3a6d70",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "430x932",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 157.109375,
+              "y": 618.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 157.109375,
+              "y": 618.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 220,
+              "y": 742.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 220,
+              "y": 742.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 20,
+              "y": 742.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 20,
+              "y": 742.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 398,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 16,
+              "y": 213.578125,
+              "w": 398,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 447.578125,
+              "w": 398,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 16,
+              "y": 447.578125,
+              "w": 398,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-ea97623d-68ef-410c-8462-521b890c5814",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "768x1024",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 326.109375,
+              "y": 710.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 326.109375,
+              "y": 710.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 389,
+              "y": 834.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 389,
+              "y": 834.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 189,
+              "y": 834.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 189,
+              "y": 834.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 152,
+              "y": 202,
+              "w": 464,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 152,
+              "y": 202,
+              "w": 464,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 152,
+              "y": 436,
+              "w": 464,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 152,
+              "y": 436,
+              "w": 464,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-be86c83d-b8cd-4b68-9581-57eeab666594",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "844x390",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 558.40625,
+              "y": 168.625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 558.40625,
+              "y": 168.625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 620.296875,
+              "y": 235.46875,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 620.296875,
+              "y": 235.46875,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 466.296875,
+              "y": 235.46875,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 466.296875,
+              "y": 235.46875,
+              "w": 69,
+              "h": 84.140625
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 28,
+              "y": 202,
+              "w": 788,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 28,
+              "y": 202,
+              "w": 788,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 28,
+              "y": 228,
+              "w": 788,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 28,
+              "y": 228,
+              "w": 788,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-75b07afa-f85a-4ef7-9aef-72e0d67d69a3",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    },
+    {
+      "size": "1365x950",
+      "pass": {
+        "H9-001": true,
+        "H9-002": true,
+        "H9-003": true,
+        "H9-004": true,
+        "H9-005": true,
+        "H9-006": true
+      },
+      "undoEdits": [
+        {
+          "change": "add",
+          "undo": false
+        },
+        {
+          "change": "faction",
+          "undo": false
+        },
+        {
+          "change": "remove-unit",
+          "undo": true,
+          "message": "Removed Architect and their personal cards.\nUndo"
+        }
+      ],
+      "navigation": [
+        {
+          "nav": "tab",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "fold",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        },
+        {
+          "nav": "details",
+          "visible": true,
+          "before": 11,
+          "restored": 11
+        }
+      ],
+      "hiddenSelects": [
+        {
+          "id": "objective-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "mode-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "difficulty-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "map-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        },
+        {
+          "id": "first-select",
+          "tabIndex": -1,
+          "ariaHidden": "true",
+          "disabled": false
+        }
+      ],
+      "comboboxesInSetupTree": 2,
+      "cancellations": [
+        {
+          "scene": "difficulty",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 624.609375,
+              "y": 636.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "difficulty",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "home-difficulty",
+            "tag": "BUTTON",
+            "text": "BOT\nNormal\n▾",
+            "html": "<button id=\"home-difficulty\" class=\"sb-diff\" aria-haspopup=\"dialog\" aria-label=\"Bot difficulty: Normal. Change\"><small>Bot</small><b>Normal</b><i aria-hidden=\"true\">▾</i></button>",
+            "rect": {
+              "x": 624.609375,
+              "y": 636.765625,
+              "w": 115.78125,
+              "h": 36
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 687.5,
+              "y": 760.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "custom",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "quick-play",
+            "tag": "BUTTON",
+            "text": "Custom",
+            "html": "<button id=\"quick-play\" class=\"home-tile\" aria-label=\"Custom match\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stroke=\"#a8",
+            "rect": {
+              "x": 687.5,
+              "y": 760.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 487.5,
+              "y": 760.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "friend",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "play-friend",
+            "tag": "BUTTON",
+            "text": "Friend",
+            "html": "<button id=\"play-friend\" class=\"home-tile\" aria-label=\"Play with a friend\"><svg class=\"sb-coaster\" viewBox=\"0 0 82 100\" aria-hidden=\"true\"><g filter=\"url(#sb-wob)\"><circle stroke=\"#1e1620\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" cx=\"41\" cy=\"40\" r=\"34\" fill=\"#c48a55\"></circle><circle cx=\"41\" cy=\"40\" r=\"27\" fill=\"#d39b62\" stro",
+            "rect": {
+              "x": 487.5,
+              "y": 760.25,
+              "w": 90,
+              "h": 109.75
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 180.5,
+              "y": 202,
+              "w": 1004,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "rules",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "How to play\nTurns, energy, Move, Jab, cards and winning.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"rules\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"#fbf4e4\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></circle><path d=\"M12 10.8v6\" stroke=\"#102225\" stroke-width=\"2.6\" ",
+            "rect": {
+              "x": 180.5,
+              "y": 202,
+              "w": 1004,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Escape",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 180.5,
+              "y": 436,
+              "w": 1004,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        },
+        {
+          "scene": "puzzles",
+          "exit": "Close",
+          "exact": true,
+          "focus": {
+            "id": "",
+            "tag": "BUTTON",
+            "text": "Practice puzzles\nSix short setups that teach clever moves.\n›",
+            "html": "<button class=\"learn-row\" data-learn=\"puzzles\"><span class=\"learn-icon\"><svg class=\"ink-ico \" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"m12 1.6 2.4 5.6 6-1.4-3.6 4.9 4.9 3.3-6 .7.3 6.1-4-4.6-4 4.6.3-6.1-6-.7 4.9-3.3-3.6-4.9 6 1.4z\" fill=\"#ff8f4a\" stroke=\"#102225\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap",
+            "rect": {
+              "x": 180.5,
+              "y": 436,
+              "w": 1004,
+              "h": 68
+            },
+            "hasFocus": true
+          }
+        }
+      ],
+      "helpHome": [
+        {
+          "tab": "basics",
+          "home": true
+        },
+        {
+          "tab": "board",
+          "home": true
+        },
+        {
+          "tab": "factions",
+          "home": true
+        },
+        {
+          "tab": "keywords",
+          "home": true
+        }
+      ],
+      "setup": [
+        {
+          "exit": "back",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        },
+        {
+          "exit": "save",
+          "before": {
+            "objective-select": "assault",
+            "squad-select": "assault_rime_shatter",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          },
+          "after": {
+            "objective-select": "assault",
+            "squad-select": "deck-ac3220cb-fc83-4fc5-ae95-5bbcd52a450e",
+            "rival-select": "assault_first_crew",
+            "mode-select": "local",
+            "difficulty-select": "standard",
+            "map-select": "crosscut",
+            "first-select": "N"
+          }
+        }
+      ],
+      "shelfSamples": 27,
+      "shelfClipped": [],
+      "shelfVerticalOutside": []
+    }
+  ],
+  "coverage": {
+    "expectedCheckpoints": {
+      "verify10": 7,
+      "matrix": 19,
+      "deep": 12,
+      "flows": 7,
+      "fresh-pass": 9,
+      "extras": 6,
+      "accessibility": 5,
+      "followups": 3,
+      "media-rerun": 2,
+      "media-extra": 12,
+      "keyboard10": 1,
+      "verify9": 6,
+      "newflows10": 3,
+      "speech10": 1,
+      "tutorial-keys10": 2,
+      "contrast10": 2
+    },
+    "missing": [],
+    "skips": []
+  },
+  "validation": {
+    "captures": 924,
+    "screenshots": 941,
+    "documentOverflow": [],
+    "pageErrors": [],
+    "spotlightOutside": [],
+    "unnamed": []
+  },
+  "method": {
+    "automation": "Node + Playwright, Chromium channel msedge, isolated contexts with serviceWorkers:block; coach:99 and motion:false set before first load, followed by reload",
+    "timeouts": "180s process-tree hard timeout per browser script, 6.5s actions, 6s ARIA snapshots, 10s navigation/screenshots; contexts close in finally",
+    "runtimeIntegrity": "See forced-home/reduced-home captures; served app.js SHA-256 compared with local dist/app.js and storybook.css verified last",
+    "limits": [
+      "No separate screen reader session; accessibility checked through ARIA snapshots and keyboard.",
+      "Forced colours and OS reduced motion emulated.",
+      "No valid account credentials submitted; anonymous audit friend rooms left without invitations.",
+      "Gameplay not evaluated; puzzle entry and tutorial guidance only.",
+      "Inherited hidden-origin fault-injection cases are supplementary, not natural-flow findings."
+    ]
+  },
+  "runtimeIntegrity": {
+    "at": "2026-11-05T10:53:34.074Z",
+    "head": "6b64137e6ce8d9840200458fd64d3f9489da13da",
+    "headAppSha256": "75a0b564e5afee0904f49dc48ca0a7b5023eb72c4b3122af85f010cf089f9f10",
+    "workingAppSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+    "modifiedAt": "2026-11-05T10:49:04.614Z",
+    "diff": "diff --git a/dist/app.js b/dist/app.js\nindex 7884e65..ae10b48 100644\n--- a/dist/app.js\n+++ b/dist/app.js\n@@ -293,7 +293,7 @@ function renderPlaques(){\n  // Rival chip floats in the board's top corner; yours sits beside your energy. Tap for faction help.\n  if(!$('#board').dataset.cx)return;const A=E.isAssault(state),view=viewTeam();\n  const chip=t=>{const own=t===view,p=state.players[t],f=faction(p.faction),g=A&&E.general(state,t),spores=E.alive(state,E.other(t)).reduce((n,u)=>n+(u.spores||0),0),resN=p.faction==='frost'?E.alive(state,E.other(t)).filter(u=>E.frozen(state,u)).length:p.faction==='aliens'?spores:p.resource,resMax=['aliens','frost'].includes(p.faction)?'':'/'+f.cap,ic=p.faction==='frost'?'frozen':p.faction==='robots'?'charge':p.faction==='aliens'?'spore':'acorn',val=A?g.health:p.score,max=A?C.rules.assault.generalHealth:2,active=state.activeTeam===t&&state.phase==='actions';\n-  return `<button class=\"side-chip ${own?'bottom':'top'} ${active?'active':''} team-${t}\" data-plaque=\"${p.faction}\" aria-label=\"${own?'Your':'Rival'} ${A?'general':'crew'}: ${val} of ${max}${A?' health':' cores'}. ${resN} ${p.faction==='frost'?'Frozen enemy crew':f.resource}. Tap for faction help.\" title=\"${esc(f.name+' · '+(p.faction==='frost'?'Frozen enemy crew':f.resource))}\">${A?'':`<span class=\"sc-score\"><svg viewBox=\"-10 -10 20 20\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M0-8l7 4v8l-7 4-7-4v-8z\" fill=\"#f4c443\" stroke=\"#102225\" stroke-width=\"2\"/></svg>${val}<small>/${max}</small></span>`}${inkIcon(ic,18,'sc-ico')}<span class=\"sc-val\">${resN}<small>${resMax}</small></span></button>`;};\n+  return `<button class=\"side-chip ${own?'bottom':'top'} ${active?'active':''} team-${t}\" data-team=\"${t}\" data-plaque=\"${p.faction}\" aria-label=\"${own?'Your':'Rival'} ${A?'general':'crew'}: ${val} of ${max}${A?' health':' cores'}. ${resN} ${p.faction==='frost'?'Frozen enemy crew':f.resource}. Tap for faction help.\" title=\"${esc(f.name+' · '+(p.faction==='frost'?'Frozen enemy crew':f.resource))}\">${A?'':`<span class=\"sc-score\"><svg viewBox=\"-10 -10 20 20\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M0-8l7 4v8l-7 4-7-4v-8z\" fill=\"#f4c443\" stroke=\"#102225\" stroke-width=\"2\"/></svg>${val}<small>/${max}</small></span>`}${inkIcon(ic,18,'sc-ico')}<span class=\"sc-val\">${resN}<small>${resMax}</small></span></button>`;};\n  let rival=$('#rival-chip');if(!rival){rival=document.createElement('div');rival.id='rival-chip';rival.className='side-chip-host';$('.board-wrap').append(rival);}\n  let own=$('#own-chip');if(!own){own=document.createElement('span');own.id='own-chip';own.className='side-chip-host';$('#energy').after(own);}\n  rival.innerHTML=chip(E.other(view));own.innerHTML=chip(view);\n",
+    "captures": [
+      {
+        "file": "forced-home-320x568.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "reduced-home-320x568.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "forced-home-360x640.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "reduced-home-360x640.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "forced-home-390x844.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "reduced-home-390x844.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "forced-home-430x932.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "reduced-home-430x932.json",
+        "integrity": {
+          "servedSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+          "localSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a"
+        }
+      },
+      {
+        "file": "forced-home-768x1024.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      },
+      {
+        "file": "reduced-home-768x1024.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      },
+      {
+        "file": "forced-home-844x390.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      },
+      {
+        "file": "reduced-home-844x390.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      },
+      {
+        "file": "forced-home-1365x950.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      },
+      {
+        "file": "reduced-home-1365x950.json",
+        "integrity": {
+          "servedSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad",
+          "localSha256": "442f1c7e4ee5c820c29a669b6606783f9652ed3abecb469063c1abc8a62591ad"
+        }
+      }
+    ],
+    "headAppWithCheckoutCRLFSha256": "616567226946d50081c5a18a3a96f8b50b08efda435df591d8f676e7e402028a",
+    "workingAppNormalizedLFSha256": "8a7b5cb6df8a244d577254d755ced494d5eceb734a9b7a7a58246c7a3bf70708",
+    "note": "Baseline working-copy/served hash uses checkout CRLF; git blob uses LF. The only content diff is a concurrent data-team attribute added to match faction plaques, preserved by this reviewer."
+  }
+}
