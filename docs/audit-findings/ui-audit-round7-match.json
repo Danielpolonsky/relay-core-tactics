@@ -1,0 +1,592 @@
+{
+  "audit": "round7-match",
+  "baseline": "483651585516b2636f42c03a5b30b73dbe777b59",
+  "branch": "storybook-v4",
+  "main": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "date": "2026-11-04 America/Los_Angeles",
+  "runtime": "http://127.0.0.1:4179/ (existing dist server)",
+  "status": "complete",
+  "reportOnly": true,
+  "findings": [
+    {
+      "id": "M7-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Cycle focuses the next existing card instead of the newly drawn card",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Own turn, keyboard Cycle of the first hand card",
+      "observed": "Cycling removes the selected hand card and appends a newly drawn card. Focus is restored by the old index, which now refers to a different existing card. Pressing Enter acts on that neighbour; the player has to find the new card separately.",
+      "measurements": {
+        "perViewport": {
+          "320x568": {
+            "cycled": "S:c5",
+            "before": [
+              "S:c5",
+              "S:c0",
+              "S:c6",
+              "S:c4",
+              "S:c2"
+            ],
+            "after": [
+              "S:c0",
+              "S:c6",
+              "S:c4",
+              "S:c2",
+              "S:c8"
+            ],
+            "drawn": [
+              "S:c8"
+            ],
+            "focused": "S:c0"
+          },
+          "360x640": {
+            "cycled": "S:c13",
+            "before": [
+              "S:c13",
+              "S:c12",
+              "S:c9",
+              "S:c10",
+              "S:c7"
+            ],
+            "after": [
+              "S:c12",
+              "S:c9",
+              "S:c10",
+              "S:c7",
+              "S:c1"
+            ],
+            "drawn": [
+              "S:c1"
+            ],
+            "focused": "S:c12"
+          },
+          "390x844": {
+            "cycled": "S:c8",
+            "before": [
+              "S:c8",
+              "S:c7",
+              "S:c3",
+              "S:c0",
+              "S:c1"
+            ],
+            "after": [
+              "S:c7",
+              "S:c3",
+              "S:c0",
+              "S:c1",
+              "S:c6"
+            ],
+            "drawn": [
+              "S:c6"
+            ],
+            "focused": "S:c7"
+          },
+          "430x932": {
+            "cycled": "S:c3",
+            "before": [
+              "S:c3",
+              "S:c4",
+              "S:c13",
+              "S:c7",
+              "S:c12"
+            ],
+            "after": [
+              "S:c4",
+              "S:c13",
+              "S:c7",
+              "S:c12",
+              "S:c0"
+            ],
+            "drawn": [
+              "S:c0"
+            ],
+            "focused": "S:c4"
+          },
+          "768x1024": {
+            "cycled": "S:c8",
+            "before": [
+              "S:c8",
+              "S:c9",
+              "S:c5",
+              "S:c7",
+              "S:c2"
+            ],
+            "after": [
+              "S:c9",
+              "S:c5",
+              "S:c7",
+              "S:c2",
+              "S:c4"
+            ],
+            "drawn": [
+              "S:c4"
+            ],
+            "focused": "S:c9"
+          },
+          "844x390": {
+            "cycled": "S:c13",
+            "before": [
+              "S:c13",
+              "S:c2",
+              "S:c9",
+              "S:c7",
+              "S:c10"
+            ],
+            "after": [
+              "S:c2",
+              "S:c9",
+              "S:c7",
+              "S:c10",
+              "S:c4"
+            ],
+            "drawn": [
+              "S:c4"
+            ],
+            "focused": "S:c2"
+          },
+          "1365x950": {
+            "cycled": "S:c11",
+            "before": [
+              "S:c11",
+              "S:c3",
+              "S:c0",
+              "S:c2",
+              "S:c7"
+            ],
+            "after": [
+              "S:c3",
+              "S:c0",
+              "S:c2",
+              "S:c7",
+              "S:c12"
+            ],
+            "drawn": [
+              "S:c12"
+            ],
+            "focused": "S:c3"
+          }
+        }
+      },
+      "suggestedChange": "Resolve and focus the newly drawn card by its instance ID after Cycle; if no new card exists, use a documented stable fallback.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-1365x950.json"
+      ]
+    },
+    {
+      "id": "M7-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Phone basic-action layouts leave own-unit inspection without a keyboard action",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932"
+      ],
+      "state": "Own turn, deployed Architect selected for Basic Move",
+      "observed": "Enter and Space select the own unit for an order. The basic-action layout hides the card containing its Info button. No visible Info/Inspect control remains; holding the same unit with the pointer opens the full crew sheet. Keyboard users cannot directly inspect that unit's passive and personal spells in this state.",
+      "measurements": {
+        "perViewport": {
+          "320x568": {
+            "infoRect": {
+              "w": 0,
+              "h": 0
+            },
+            "dialogsAfterKeys": [
+              {
+                "key": "Enter",
+                "dialogs": 0
+              },
+              {
+                "key": "Space",
+                "dialogs": 0
+              }
+            ],
+            "visibleInfoControls": 0,
+            "pointerSheetTitle": [
+              "×",
+              "2",
+              "Link"
+            ]
+          },
+          "360x640": {
+            "infoRect": {
+              "w": 0,
+              "h": 0
+            },
+            "dialogsAfterKeys": [
+              {
+                "key": "Enter",
+                "dialogs": 0
+              },
+              {
+                "key": "Space",
+                "dialogs": 0
+              }
+            ],
+            "visibleInfoControls": 0,
+            "pointerSheetTitle": [
+              "×",
+              "2",
+              "Link"
+            ]
+          },
+          "390x844": {
+            "infoRect": {
+              "w": 0,
+              "h": 0
+            },
+            "dialogsAfterKeys": [
+              {
+                "key": "Enter",
+                "dialogs": 0
+              },
+              {
+                "key": "Space",
+                "dialogs": 0
+              }
+            ],
+            "visibleInfoControls": 0,
+            "pointerSheetTitle": [
+              "×",
+              "2",
+              "Link"
+            ]
+          },
+          "430x932": {
+            "infoRect": {
+              "w": 0,
+              "h": 0
+            },
+            "dialogsAfterKeys": [
+              {
+                "key": "Enter",
+                "dialogs": 0
+              },
+              {
+                "key": "Space",
+                "dialogs": 0
+              }
+            ],
+            "visibleInfoControls": 0,
+            "pointerSheetTitle": [
+              "×",
+              "2",
+              "Link"
+            ]
+          }
+        },
+        "comparison": "The Info button is visible at 768x1024, 844x390 and 1365x950."
+      },
+      "suggestedChange": "Keep a named, keyboard-reachable unit Info action in the compact basic-action layout, or provide and announce a consistent Inspect key for focused units.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-360x640.json",
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-390x844.json",
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-430x932.json",
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-selected-320x568.png",
+        "artifacts/ui-audit-evidence/round7-match/unitkeys-pointer-sheet-320x568.png"
+      ]
+    },
+    {
+      "id": "M7-003",
+      "priority": "P2",
+      "classification": "Design-judgement",
+      "title": "Touch landscape is blocked by an undismissable, accessibility-hidden rotation screen",
+      "viewports": [
+        "844x390"
+      ],
+      "state": "Touch context, active match rotated from 390x844 to 844x390",
+      "observed": "The usable mouse landscape layout is covered completely on touch devices by “TURN YOUR PHONE UPRIGHT”. There is no Continue/Dismiss control and Escape does not remove it. The blocker is aria-hidden while covered game controls remain keyboard focusable. Landscape touch play is unavailable, including for a device fixed in that orientation.",
+      "measurements": {
+        "overlay": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "ariaHidden": "true",
+        "focusableOverlayControls": 0,
+        "escapeDismisses": false,
+        "keyboardCanFocusUnderlyingEndTurn": true,
+        "portraitRemovesOverlay": true
+      },
+      "suggestedChange": "Allow users to continue into the existing landscape layout. If portrait-only play is an intentional product constraint, expose the orientation requirement to assistive technology and prevent keyboard interaction with the covered match.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/touch-rotation-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/touch-rotation-844x390.png",
+        "artifacts/ui-audit-evidence/round7-match/touch-844x390.json"
+      ]
+    },
+    {
+      "id": "M7-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Pass-and-play home-zone names keep the previous player’s perspective",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "General Assault pass-and-play, South ends turn, North reveals hand and selects an affordable deployment",
+      "observed": "After handover, North’s general correctly announces “Your Matriarch”, but its own hex still announces “Rival general home zone”. All ten legal North deployment hexes likewise announce the rival’s home zone. Relative zone names were captured for South when the board was drawn and do not follow the new player. This gives contradictory ownership information during keyboard/screen-reader deployment.",
+      "measurements": {
+        "activeTeam": "N",
+        "ownGeneral": "N:matriarch",
+        "unitName": "Your Matriarch. 12 health, 0 shield",
+        "ownGeneralHex": "Rival general home zone 2, -4",
+        "legalDeploymentHexes": 10,
+        "mislabelledLegalHexes": 10,
+        "legalExample": "Rival general home zone 0, -4, legal target",
+        "reproducedViewports": 7
+      },
+      "suggestedChange": "Refresh relative home-zone names when the viewing team changes, including the base text reused by target highlighting, or use stable South/North zone names.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-360x640.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-390x844.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-430x932.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-north-deploy-320x568.png",
+        "artifacts/ui-audit-evidence/round7-match/zonekeys-north-deploy-1365x950.png"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "M6-001",
+      "status": "Partly",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Deploy and Move legal hexes now announce “, legal target”; chosen hexes also announce “, chosen”. Illegal hexes have tabindex=-1 while legal targets exist. Legal units announce legal target, but the chosen unit itself never announces chosen: pending Thaw leaves Volt named “Your Volt. 4 health, 0 shield. Frozen, legal target” while its underlying hex announces chosen. The pass-and-play ownership error is separately recorded as M7-004.",
+      "measurements": {
+        "deployLegalHexes": 10,
+        "illegalHexTabStops": 0,
+        "thawChosenUnit": "Your Volt. 4 health, 0 shield. Frozen, legal target",
+        "thawChosenHex": "Your general home zone -4, 4, legal target, chosen"
+      },
+      "suggestedChange": "Apply chosen state to unit accessible names as well as their underlying hex; update relative zone names on handover.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-thaw-chosen-320x568.png"
+      ]
+    },
+    {
+      "id": "M6-002",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "In each online pair, Enter, Space and a short mouse click on the waiting player’s own hand card open one full card-inspection sheet. The active player’s same actions select an order without opening a sheet. Solo bot turns expose no hand-card controls: the hand is replaced by the existing opponent-private message. A card sheet opened and closed before ending the solo turn does not stall the bot; pausing during the bot turn and closing Pause resumes it to South turn 3 at every size. Sheet focus return remains under M6-003.",
+      "measurements": {
+        "onlineWaitingActionsPerViewport": [
+          "Enter",
+          "Space",
+          "click"
+        ],
+        "dialogsAfterEachAction": 1,
+        "soloBotTurnHandCards": 0,
+        "soloResumedActiveTeam": "S",
+        "soloResumedGlobalTurn": 3
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/online-actions-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/online-actions-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/online-actions-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-match/bot-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/bot-1365x950.json"
+      ]
+    },
+    {
+      "id": "M6-003",
+      "status": "Partly",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Keyboard hand-card selection now transfers focus to a legal target/actor or Cancel. Escape from Pause returns to Match menu; Help returns to Help, and board-unit inspection returns to its unit. Closing Card info or Reserves still leaves focus on BODY at all seven sizes; closing the selected-unit Info sheet does so at tablet/landscape/desktop sizes where that opener is visible. Online waiting-card sheets likewise return to BODY. Cycle restores focus, but to the existing card shifted into the old index rather than the newly drawn card (M7-001).",
+      "measurements": {
+        "pauseReturn": "menu",
+        "helpReturn": "help",
+        "boardCrewReturn": "unit-S:architect",
+        "cardInfoReturn": "BODY",
+        "reservesReturn": "BODY",
+        "selectedInfoReturn": "BODY",
+        "cycleWrongCardViewports": 7
+      },
+      "suggestedChange": "Save an opener identity/selector and resolve the replacement DOM element after redraw; focus the newly drawn card by ID after Cycle.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-match/online-actions-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/verify-card-sheet-closed-320x568.png",
+        "artifacts/ui-audit-evidence/round7-match/verify-crew-sheet-closed-1365x950.png"
+      ]
+    },
+    {
+      "id": "M6-004",
+      "status": "Fixed",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "observed": "Forward Tab reaches keyword explanation controls in building, crew and card sheets and wraps at the complete dialog boundary. Reverse Tab from Close reaches the final keyword control. No forward trace leaves an open sheet. After focus is deliberately placed on covered Match menu, the next Tab pulls it back into the sheet. This verifies Tab recovery; immediate programmatic focus containment is not asserted.",
+      "measurements": {
+        "buildingControls": 20,
+        "buildingKeywordControls": 19,
+        "crewCollectedControls": 53,
+        "crewKeywordControls": 49,
+        "cardControls": 8,
+        "cardKeywordControls": 7,
+        "outsideForwardTabSamples": 0,
+        "viewportsWithOutsideTabRecovery": 7
+      },
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-match/modal7-320x568.json",
+        "artifacts/ui-audit-evidence/round7-match/modal7-844x390.json",
+        "artifacts/ui-audit-evidence/round7-match/modal7-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-match/modal7-building-320x568.png",
+        "artifacts/ui-audit-evidence/round7-match/modal7-crew-844x390.png"
+      ]
+    }
+  ],
+  "coverage": {
+    "manifest": "artifacts/ui-audit-evidence/round7-match/coverage-summary.json",
+    "scenarioRecords": 301,
+    "successfulScenarioRecords": 301,
+    "baseStates": 175,
+    "onlineStepRecords": 140,
+    "scenarioErrors": 0,
+    "failedActionSteps": 0,
+    "viewports": [
+      "320x568",
+      "360x640",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "844x390",
+      "1365x950"
+    ],
+    "mouse": "All seven viewports: base match states, action chains, sheets, replay, results and online pairs.",
+    "keyboard": "All seven viewports: targeting names/Tab stops, card selection/Cycle, sheet return, complete dialog Tab routes, Move/Thaw/building actions, own-unit inspection and pass-and-play zone perspective.",
+    "touch": "Edge touch emulation at all seven viewports. Own-turn card taps, deployment, held-card inspection and fit/zoom pan pass in six viewports; 844x390 is blocked by M7-003. Tablet and desktop zoom controls are intentionally hidden because the board fits.",
+    "bot": "All seven: close own-card sheet, end turn, pause bot, close Pause, bot completes and returns five cards on South turn 3.",
+    "heist": "All seven: actual Pass/Confirm, carried core, contested extraction pad, armed extraction and a real final-turn bank to the result screen.",
+    "online": "All seven: create/join/lock/start, active/waiting cards with Enter/Space/click/hold, both pause menus, deployment, handover, disconnect, restore, reload/resume, concession/results/final board. Offline queued End turn was also exercised where the guest seat was active."
+  },
+  "limits": [
+    "Edge mouse, keyboard and touch emulation; no physical touch device, safe-area/OS keyboard or separate screen-reader user session.",
+    "Accessible names were checked in DOM and CDP accessibility trees with actual Enter/Space/Tab/Shift+Tab/Escape actions.",
+    "Crowded, building, Frozen/Thaw, Heist and deterministic pass-and-play states use saved engine fixtures; actions and final banking are then performed in the UI.",
+    "Early concurrent loads hit 10-second navigation limits and two broad phone batches hit the 180-second watchdog after saving states. The final 175 base records and 301 scenario records have no missing/error result. Logs retain the interrupted and retried attempts.",
+    "Initial keyboard probes tried to focus the phone’s hidden Info control; corrected probes record that absence as M7-002 and use board holds to inspect crew sheets for the focus-boundary check.",
+    "A fixture loaded after an already active match could be overwritten during unload; the corrected verification installs the fixture before initialization. Early evidence from that harness attempt is superseded.",
+    "Online lobby runs now wait for each player to observe the other lock before locking the guest, respecting revision synchronization. Earlier start/lock stalls were rerun; all final online records contain 20 successful steps.",
+    "The first pass-and-play deploy probe hit a poor card; the final probe selects an affordable .ready card and records ten legal but incorrectly named North deployment hexes.",
+    "M7-003 prevents touch-landscape action testing. The same viewport is fully exercised with mouse and keyboard. Portrait-only behavior is a Design-judgement because it may be intentional; no owner decision approving it was supplied.",
+    "Accepted board shape, × close marks, reserve-owner Deploy tags, storybook/stump art and the 320x568 fit-plus-zoom criterion are respected. No finding is inferred from the listed pre-existing failed suites."
+  ],
+  "completedAt": "2026-11-05T05:28:23.942Z",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "newFindings": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 0
+    },
+    "classification": {
+      "Observed-issue": 3,
+      "Design-judgement": 1
+    },
+    "verification": {
+      "Fixed": 2,
+      "Partly": 2,
+      "Not fixed": 0
+    }
+  },
+  "method": "Node + Playwright with NODE_PATH=C:/Users/danie/RELAY-v4-work/versions/RELAY-storybook-v4/node_modules; chromium.launch({channel:msedge}); new isolated context per viewport/scenario or online seat with serviceWorkers:block; settings coach:99,motion:false seeded before first load and followed by reload; confirmActions:true for confirmation probes. Action timeouts 7 seconds, navigation/connection waits 10 seconds, browser scripts/batches hard-limited to 180 seconds. Contexts close in finally blocks. Failed/stalled harness attempts are logged and skipped; corrected final records replace them.",
+  "integrity": {
+    "before": "artifacts/ui-audit-evidence/round7-match/integrity-before.json",
+    "after": "artifacts/ui-audit-evidence/round7-match/integrity-final.json",
+    "checkedFiles": 126,
+    "changedFiles": [
+      "dist/app.js",
+      "dist/storybook.css"
+    ],
+    "concurrentChanges": [
+      {
+        "file": "dist/app.js",
+        "mtime": "2026-11-05T05:25:10.215Z",
+        "afterLastEvidence": true
+      },
+      {
+        "file": "dist/storybook.css",
+        "mtime": "2026-11-05T05:25:11.029Z",
+        "afterLastEvidence": true
+      }
+    ],
+    "lastEvidenceWrite": "2026-11-05T05:23:19.153Z",
+    "concurrentDiff": "artifacts/ui-audit-evidence/round7-match/concurrent-runtime.diff",
+    "headUnchanged": true,
+    "auditorEditedRuntime": false,
+    "committed": false,
+    "pushed": false,
+    "serverRestarted": false,
+    "notes": "The auditor wrote only round7-match evidence and the two requested match reports. Concurrent edits to dist/app.js and dist/storybook.css appeared after the final browser evidence; their file timestamps and diff are recorded, and they are preserved untouched. This report covers the requested 4836515 runtime baseline, not those later edits. Tests, release and other dist fingerprints remain unchanged. Existing .playwright-cli and concurrent round-seven menu reports were preserved."
+  }
+}

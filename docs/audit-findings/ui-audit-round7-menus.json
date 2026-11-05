@@ -1,0 +1,1137 @@
+{
+  "round": 7,
+  "scope": "UI outside a match",
+  "state": "complete",
+  "date": "2026-11-04",
+  "workingCopy": "C:/Users/danie/RELAY-v4-work",
+  "branch": "storybook-v4",
+  "commit": "4836515",
+  "comparedMain": "49446140f4d1909b2cf1aa89b8015cadef135615",
+  "runtime": "http://127.0.0.1:4179/",
+  "viewports": [
+    "320x568",
+    "360x640",
+    "390x844",
+    "430x932",
+    "768x1024",
+    "844x390",
+    "1365x950"
+  ],
+  "counts": {
+    "P1": 0,
+    "P2": 3,
+    "P3": 2,
+    "Fixed": 6,
+    "Partly": 0,
+    "Not fixed": 0
+  },
+  "findings": [
+    {
+      "id": "H7-001",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Redraw controls discard keyboard position",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Battle/Decks mode, starter faction, Account mode or sound control > Enter; workshop fold or library Remove > Enter.",
+      "observed": "Home redraws leave BODY focused and the next Tab restarts at Account. Workshop fold and direct library removal instead focus Back, then Deck name. The activating control still has a replacement. Selecting a difficulty also returns with BODY focused.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 1178
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 2241
+            }
+          ]
+        },
+        {
+          "viewport": "360x640",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 906
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 2225
+            }
+          ]
+        },
+        {
+          "viewport": "390x844",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 759
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 2644
+            }
+          ]
+        },
+        {
+          "viewport": "430x932",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 740
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 2659
+            }
+          ]
+        },
+        {
+          "viewport": "768x1024",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 746
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 805
+            }
+          ]
+        },
+        {
+          "viewport": "844x390",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 1726
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 1061
+            }
+          ]
+        },
+        {
+          "viewport": "1365x950",
+          "controls": [
+            {
+              "control": "battle-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "decks-objective",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "starter-filter",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 566
+            },
+            {
+              "control": "account-mode",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "sound",
+              "focus": "BODY",
+              "next": "profile",
+              "scroll": 0
+            },
+            {
+              "control": "fold",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 0
+            },
+            {
+              "control": "library-minus",
+              "focus": "back-setup",
+              "next": "deck-name",
+              "scroll": 887
+            }
+          ]
+        }
+      ],
+      "suggestedChange": "Carry the activating control through each redraw and focus its replacement. Return from difficulty selection to the difficulty control. Preserve collection scroll.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/probes-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/probes-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/radio-enter-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/difficulty-return-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/redraw-starter-filter-320x568.png",
+        "artifacts/ui-audit-evidence/round7-menus/redraw-fold-844x390.png",
+        "artifacts/ui-audit-evidence/round7-menus/redraw-library-minus-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:552",
+        "dist/app.js:560",
+        "dist/app.js:564",
+        "dist/app.js:566",
+        "dist/app.js:600",
+        "dist/app.js:710",
+        "dist/app.js:712"
+      ]
+    },
+    {
+      "id": "H7-002",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Workshop Undo is skipped by the modal Tab loop",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Workshop > Shared cards > remove Overcharge with Enter > Shift+Tab from Back > Tab.",
+      "observed": "Undo is visible outside the modal root. Shift+Tab from Back wraps to the last library Add; Tab wraps straight back to Back. Undo is excluded from both directions and expires after six seconds.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "360x640",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "390x844",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "430x932",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "768x1024",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "844x390",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        },
+        {
+          "viewport": "1365x950",
+          "undoVisible": true,
+          "undoInsideModal": false,
+          "keys": [
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Tab",
+              "focus": "deck-name"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "back-setup"
+            },
+            {
+              "key": "Shift+Tab",
+              "focus": "<button data-plus=\"fac_grid\" aria-label=\"Add Shield Grid\">+</button>"
+            },
+            {
+              "key": "Tab",
+              "focus": "back-setup"
+            }
+          ],
+          "undoFocusHits": 0
+        }
+      ],
+      "suggestedChange": "Place the recovery action inside the active dialog and its keyboard boundary. Keep Undo available long enough to reach and use, including while focused.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-320x568.png",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-844x390.png",
+        "artifacts/ui-audit-evidence/round7-menus/undo-keyboard-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:545",
+        "dist/app.js:813"
+      ]
+    },
+    {
+      "id": "H7-004",
+      "priority": "P2",
+      "classification": "Observed-issue",
+      "title": "Sign-in forward Tab skips submit after the password disclosure",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Account > Sign in > Password > Tab to Show > Tab to Forgot your password? > Tab.",
+      "observed": "The next Tab focuses the Account profile chip. The same reset occurs with the disclosure expanded. Repeated forward traversal loops through the form prefix without reaching the Sign in submit button. The focus list omits native summary elements.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "360x640",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "390x844",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "430x932",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "768x1024",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "844x390",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        },
+        {
+          "viewport": "1365x950",
+          "forwardSequence": [
+            "pw-toggle",
+            "SUMMARY",
+            "profile",
+            "home-sound",
+            "learn",
+            "BUTTON",
+            "acct-user",
+            "acct-pass"
+          ],
+          "expandedNext": "profile"
+        }
+      ],
+      "suggestedChange": "Include native disclosure controls in the dialog focus model. Let interior controls follow browser sequential order; wrap at the actual boundary.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-320x568.png",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-844x390.png",
+        "artifacts/ui-audit-evidence/round7-menus/account-summary-tab-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:813"
+      ]
+    },
+    {
+      "id": "H7-003",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "Workshop crew Details return loses collection position and focus",
+      "viewports": [
+        "320x568",
+        "360x640",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "844x390",
+        "1365x950"
+      ],
+      "state": "Workshop > scroll to Architect > Details > Back to deck (keyboard activation).",
+      "observed": "Returning rebuilds the workshop at scrollTop 0 and focuses Back instead of the invoking Architect Details button.",
+      "measurements": [
+        {
+          "viewport": "320x568",
+          "before": 2011,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "360x640",
+          "before": 1951,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "390x844",
+          "before": 2258,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "430x932",
+          "before": 2229,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "768x1024",
+          "before": 685,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "844x390",
+          "before": 778,
+          "after": 0,
+          "focus": "back-setup"
+        },
+        {
+          "viewport": "1365x950",
+          "before": 731,
+          "after": 0,
+          "focus": "back-setup"
+        }
+      ],
+      "suggestedChange": "Retain the workshop scroll and invoking Details selector while inspecting crew. Restore them on Back to deck and Close, with a visible fallback if the crew list changes.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-320x568.png",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-844x390.png",
+        "artifacts/ui-audit-evidence/round7-menus/crew-peek-return-1365x950.png"
+      ],
+      "source": [
+        "dist/app.js:707"
+      ]
+    },
+    {
+      "id": "H7-005",
+      "priority": "P3",
+      "classification": "Observed-issue",
+      "title": "The 320px home navigation clips the Learn focus outline",
+      "viewports": [
+        "320x568"
+      ],
+      "state": "Any home tab, including Account > keyboard focus Learn in the bottom navigation.",
+      "observed": "The Learn button extends beyond the right edge and its focus outline is visibly cut off. Document scrollWidth stays 320px because the excess is clipped.",
+      "measurements": {
+        "viewport": "320x568",
+        "learn": {
+          "x": 256,
+          "width": 76,
+          "right": 332,
+          "offscreenPixels": 12
+        },
+        "outline": {
+          "width": 3,
+          "offset": 2,
+          "computedOuterRight": 337
+        },
+        "requiredNavWidth": 342,
+        "documentWidth": 320,
+        "otherWidths": [
+          {
+            "viewport": "360x640",
+            "learn": {
+              "text": "Learn",
+              "x": 269.5,
+              "y": 579,
+              "w": 80.5,
+              "h": 55,
+              "right": 350,
+              "viewport": 360,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          },
+          {
+            "viewport": "390x844",
+            "learn": {
+              "text": "Learn",
+              "x": 292,
+              "y": 783,
+              "w": 88,
+              "h": 55,
+              "right": 380,
+              "viewport": 390,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          },
+          {
+            "viewport": "430x932",
+            "learn": {
+              "text": "Learn",
+              "x": 322,
+              "y": 871,
+              "w": 98,
+              "h": 55,
+              "right": 420,
+              "viewport": 430,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          },
+          {
+            "viewport": "768x1024",
+            "learn": {
+              "text": "Learn",
+              "x": 512,
+              "y": 963,
+              "w": 119,
+              "h": 55,
+              "right": 631,
+              "viewport": 768,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          },
+          {
+            "viewport": "844x390",
+            "learn": {
+              "text": "Learn",
+              "x": 610,
+              "y": 329,
+              "w": 179,
+              "h": 55,
+              "right": 789,
+              "viewport": 844,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          },
+          {
+            "viewport": "1365x950",
+            "learn": {
+              "text": "Learn",
+              "x": 870.5,
+              "y": 889,
+              "w": 179,
+              "h": 55,
+              "right": 1049.5,
+              "viewport": 1365,
+              "outline": "rgb(255, 246, 224) none 3px",
+              "outlineOffset": "0px"
+            }
+          }
+        ]
+      },
+      "suggestedChange": "Allow the four navigation cells and icons to shrink at the narrowest supported width, retaining room for the focus outline.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/home-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-320x568.png",
+        "artifacts/ui-audit-evidence/round7-menus/learn-nav-focus-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/learn-nav-focus-320x568.png"
+      ],
+      "source": [
+        "dist/storybook.css:113",
+        "dist/storybook.css:118"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "H6-001",
+      "status": "Fixed",
+      "detail": "Remove then Add redraws return to the exact Overcharge library button at every size; the next Tab stays in the workshop.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-1365x950.json"
+      ]
+    },
+    {
+      "id": "H6-002",
+      "status": "Fixed",
+      "detail": "Architect > About > Sentinel family link > Back preserves the roster scroll and focuses the visible originating Architect tile at every size.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/related-roster-return-1365x950.json"
+      ]
+    },
+    {
+      "id": "H6-003",
+      "status": "Fixed",
+      "detail": "All 35 keyboard tab/profile activations focus the chosen replacement; all 35 reverse-Tab checks remain inside the home dialog.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/home-reverse-boundary-1365x950.json"
+      ]
+    },
+    {
+      "id": "H6-004",
+      "status": "Fixed",
+      "detail": "All five Custom Match groups have names and one enabled radio Tab stop each: 5 rather than 14. Disabled bot difficulty has no enabled stop in pass-and-play. Changes retain the pattern; repeated objective arrows focus the newly selected radio.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-radio-verified-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/custom-arrow-repeat-1365x950.json"
+      ]
+    },
+    {
+      "id": "H5-001",
+      "status": "Fixed",
+      "detail": "Selected-library direct close, Remove-only close and Remove/Add close restore the exact library origin at every size; subsequent Tab stays inside the workshop.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/extras-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/extras-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/edge-cases-1365x950.json"
+      ]
+    },
+    {
+      "id": "H3-001",
+      "status": "Fixed",
+      "detail": "Actual personal, shared, duplicate-slot and general sheets contain Tab/Shift+Tab, preserve the workshop on Escape and return to their origins. Covered app/editor regions are inert while the sheet is active. Keyword Escape dismisses only keyword help.",
+      "evidence": [
+        "artifacts/ui-audit-evidence/round7-menus/verify-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/verify-1365x950.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-320x568.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-360x640.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-390x844.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-430x932.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-768x1024.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-844x390.json",
+        "artifacts/ui-audit-evidence/round7-menus/followups-1365x950.json"
+      ]
+    }
+  ],
+  "evidenceSummary": "artifacts/ui-audit-evidence/round7-menus/evidence-summary.json",
+  "coverage": {
+    "normalCaptures": 133,
+    "mediaCaptures": 70,
+    "totalMeasuredCaptures": 770,
+    "pageErrors": [],
+    "documentOverflow": [],
+    "skips": [],
+    "unnamedSampledControls": []
+  },
+  "limits": [
+    "Accessibility snapshots and keyboard automation; no separate screen-reader session.",
+    "Reduced motion and forced colours were emulated.",
+    "No valid account credentials were submitted. Anonymous friend rooms were created for lobby/Ready checks and left; no invitations sent.",
+    "Tutorial completion covers spotlight/menu UI, not general match mechanics.",
+    "Supplementary display:none origin fault injection remains contained in the workshop; its fallback summary can be offscreen. Normal user flows return to the exact visible origin.",
+    "An initial 100ms objective-arrow sample at 320px captured Back during redraw. Four repeated 180ms samples per viewport preserved selected-radio focus; no separate defect is assigned."
+  ],
+  "protectedDirectoriesEdited": false,
+  "committed": false,
+  "pushed": false
+}

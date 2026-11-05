@@ -1074,3 +1074,12 @@ html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-actions:has(.wb
 html.sb:not(#_):not(#__):not(#___) .modal.deck-builder .wb-sheet-actions .wb-sheet-why{flex:1 0 100%!important;width:100%;order:9}
 
 html.sb:not(#_):not(#__):not(#___) #replay-bar .rb-text small{margin-top:2px;padding:1px 8px 2px;border-radius:6px;background:#f7e8c8;box-shadow:0 0 0 1.5px var(--sb-ink);color:var(--sb-ink)!important}
+
+/* the bottom navigation always fits, focus rings included */
+html.sb:not(#_):not(#__):not(#___) .home-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;box-sizing:border-box;max-width:100%}
+html.sb:not(#_):not(#__):not(#___) .home-tabs>button{min-width:0!important;width:auto!important;padding-inline:2px!important}
+@media (max-width:360px){html.sb:not(#_):not(#__):not(#___) .home-tabs button svg.sb-nav{width:64px!important;height:36px!important}html.sb:not(#_):not(#__):not(#___) .home-tabs button:focus-visible{outline-offset:-2px}}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal #undo-bar{position:fixed}
+
+html.landscape-ok #rotate-hint{display:none!important}
+html.sb:not(#_):not(#__):not(#___) #rotate-hint #rotate-continue{margin-top:10px;min-height:44px;padding:4px 18px 6px!important;font:900 15px/1 var(--sb-font)!important}
