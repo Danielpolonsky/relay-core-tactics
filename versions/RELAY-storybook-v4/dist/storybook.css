@@ -1114,10 +1114,6 @@ html.sb:not(#_):not(#__):not(#___) .modal.home .home-view.home-battle,html.sb:no
 
 /* deck tab cards: the name ribbon reaches over the card frame so its notched ends clear the text; fitDeckNames() sizes the text to the flat middle */
 html.sb:not(#_):not(#__):not(#___) .sb-dcard{container-type:inline-size}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name{display:block;margin:0 -8px;padding:4.5px 0 5.5px;overflow:visible;white-space:nowrap;text-overflow:clip;font-size:11px;line-height:1.15;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M2 5L13 1H69L80 5L73 10L80 17L69 16H13L2 17L9 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M14 13.4H68V14.9H14Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name>span{display:block;margin:0 auto;width:66%;overflow:hidden;text-align:center}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name.two{padding:6px 0 7px;white-space:normal;line-height:1.04}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name.two>span{overflow-wrap:normal;word-break:normal}
 /* the owner coin sits in the art window's corner, never over the stat chips */
 html.sb:not(#_):not(#__):not(#___) .sb-dc-art{position:relative}
 
@@ -1344,3 +1340,17 @@ html.sb:not(#_):not(#__):not(#___) body.paid-deployment #app .hand-section>#cycl
 @media (max-width:700px) and (orientation:portrait) and (max-height:700px){
  html.sb body.paid-deployment{--bd-area:94px}
 }
+
+/* ---------- card names: one letter size, one ribbon size ----------
+   Deck tab cards and hand cards draw every name in an identical two-line ribbon with short tails and a wide flat middle.
+   --nm-fs is set per card grid / hand by uniformNames() (app.js): the largest size at which every card name in the game
+   fits the flat middle in two lines. The ribbon height and paddings follow from it, so text never meets the outline. */
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name,html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__){--nm-h:calc(var(--nm-fs,10px) * 3.151 + 3px);display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+ height:var(--nm-h)!important;min-height:0!important;max-height:none!important;padding:calc(var(--nm-h) * .117 + 1px) 0 calc(var(--nm-h) * .172 + 1px)!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M1 5L5 1H77L81 5L78.5 9.5L81 17L77 16H5L1 17L3.5 9.5Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M6 13.4H76V14.9H6Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;clip-path:none!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;
+ color:var(--sb-ink)!important;font-family:var(--sb-font)!important;font-weight:900!important;font-size:var(--nm-fs,10px)!important;line-height:1.12!important;letter-spacing:-.02em!important;text-align:center!important;text-shadow:none!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name>span,html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__)>span{display:block!important;width:85%!important;margin:0!important;padding:0!important;font-size:var(--nm-fs,10px)!important;line-height:1.12!important;max-height:calc(var(--nm-fs,10px) * 2.24 + 1px);
+ overflow:hidden!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-align:center!important;letter-spacing:-.02em!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name{margin:0 -8px!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__){position:relative!important;z-index:2!important;flex:none!important;align-self:stretch!important;width:auto!important;margin:-7px -9px 0!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-face:has(>.card-name):not(#_):not(#__){overflow:visible!important}

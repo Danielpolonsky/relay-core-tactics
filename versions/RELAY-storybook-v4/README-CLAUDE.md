@@ -1,5 +1,17 @@
 # RELAY — Complete handoff for Claude
 
+## November 6 - One name size and one ribbon size for every card
+
+- **Deck tab and hand cards share one design.** Each name sits in an identical two-line ribbon with short tails and a wide flat middle; one-line names are centred.
+  - All names in a view use one letter size, `--nm-fs` on `.sb-card-grid` / `#hand`.
+  - `uniformNames()` (app.js) chooses the largest size at which every card name in the game fits the middle (85% of the ribbon) in two lines. It measures on a canvas with letter spacing in em and a 1.5px safety margin, so there are no layout passes. The result is cached per ribbon width and never changes between hands or decks.
+  - Ribbon height and paddings are computed from that size (`--nm-h`), so text never meets the outline.
+  - Do not reintroduce per-card shrinking (`.long` and `.two` are gone).
+- **Hand ribbons** overhang the card face by 9px a side; `.card-face` allows the overflow.
+- **Sizes:** 390px phones get about 8.5px in the hand and 11px on the deck tab; desktop gets 12.5px.
+- **Tests:** checked uniform and clear at 8 sizes from 320px to 1365px. `cycle-browser` and `ui-audit-fixes-browser` now switch to Action cards before checking the hand; matches open on the Crew panel since the last update.
+- Cache `relay-v4-storybook-17`.
+
 
 ## November 5 - Multiplayer board fit and shared Crew/Actions tray
 

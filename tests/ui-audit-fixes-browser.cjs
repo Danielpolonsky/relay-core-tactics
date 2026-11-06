@@ -67,7 +67,7 @@ const output=path.join(artifacts,'ui-fixes-verification'+(offline?'-offline':'')
    for(const el of await p.locator('.deck-tools button').all()){const b=await el.boundingBox();assert.ok(b.width>=44&&b.height>=44,'Deck tools are touch-sized');}
    await p.locator('[data-delete-deck]').first().click();await p.locator('[data-cancel-delete]').click();assert.equal(await p.locator('.deck-delete-confirm').count(),0,'Deletion can be cancelled');
    await p.locator('[data-delete-deck]').first().click();await p.locator('[data-confirm-delete]').click();assert.equal(await p.locator('[data-delete-deck]').count(),0,'Explicit delete removes only the test deck');await ctx.close();
-   ({ctx,p}=await open(width,height,fixture()));await p.locator('#resume').click();
+   ({ctx,p}=await open(width,height,fixture()));await p.locator('#resume').click();if(!(await p.locator('#hand').isVisible())&&await p.locator('#hand-view-toggle').isVisible())await p.locator('#hand-view-toggle').click();
    if(width>=701&&height>500){await inside(p,'#hand .command-card:first-child');await inside(p,'#hand .command-card:last-child');}
    if(width===844){await p.locator('#hand').evaluate(e=>e.scrollLeft=e.scrollWidth);await inside(p,'#hand .command-card:last-child');await p.locator('#hand').evaluate(e=>e.scrollLeft=0);}
    if(width===844){assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'Landscape keeps board, hand and controls in one viewport');for(const b of await p.locator('[data-hex]').all())await inside(p,'[data-hex="'+await b.getAttribute('data-hex')+'"]');}

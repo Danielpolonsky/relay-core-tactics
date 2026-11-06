@@ -6,6 +6,8 @@ const out=artifacts,url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
 for(const [w,h] of [[390,844],[1365,950]]){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:w<700,hasTouch:w<700,serviceWorkers:'block'});
 await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99})));
 const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.stack));await p.goto(url);await p.locator('#quick-play').click();await p.locator('[data-seg="mode-select"] [data-val="local"]').click();await p.locator('#start-match').click();await p.waitForTimeout(800);
+// Paid matches open on the Crew panel; the cycle tab lives with the action cards.
+if(!(await p.locator('#hand').isVisible())&&await p.locator('#hand-view-toggle').isVisible())await p.locator('#hand-view-toggle').click();
 const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
 assert.ok(await p.locator('#cycle-side').isVisible(),'cycle tab visible at turn start');
 const before=(await save()).players.S.hand;
