@@ -22,6 +22,7 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
    if(result.interactive){assert.ok(result.action.width>=44&&result.action.height>=44,'Touch target is large enough');assert.ok(result.action.x>=0&&result.action.y>=0&&result.action.right<=width+1&&result.action.bottom<=height+1);}
   }
   async function lesson(track){
+   let heldReserve=false;
    for(let n=0;n<100;n++){
     if(await page.locator('#tutorial-play').isVisible())break;
     await geometry();const phase=await page.locator('#tutorial-guide').getAttribute('data-phase'),saved=await progress();
@@ -31,9 +32,16 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
      await tap(page.locator('#tutorial-next'));
     }else{
      if(saved.step===0&&phase==='actor')await page.screenshot({path:path.join(artifacts,'spotlight-'+track+'-'+width+(offline?'-offline':'')+'.png')});
+     if(phase==='card'&&(await page.locator('#tutorial-guide').innerText()).includes('Deploy tray')){
+      heldReserve=true;const beforeHold=JSON.stringify(await progress()),target=page.locator('#spotlight-action'),r=await target.boundingBox();
+      if(width<=700){const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:0}]});await page.locator('.crew-inspection').waitFor();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+      else{await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.locator('.crew-inspection').waitFor();await page.mouse.up();}
+      await page.locator('[data-close]').click();assert.equal(JSON.stringify(await progress()),beforeHold,'Holding the spotlight reserve preserves tutorial progress');assert.equal(await page.locator('#tutorial-guide').getAttribute('data-phase'),'card');
+     }
      await tap(page.locator('#spotlight-action'));actions++;
     }
    }
+   if(track==='core')assert.ok(heldReserve,'The deploy step exercises reserve hold inspection through the spotlight');
    assert.equal(await page.locator('#tutorial-play').isVisible(),true,'Lesson reaches completion');
    assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),null,'Training does not replace a real match save');
   }

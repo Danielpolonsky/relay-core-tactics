@@ -1,5 +1,17 @@
 # Testing
 
+## November 5 - Multiplayer frame and shared deployment/card tray
+
+- `npm test`: 265 passed.
+- `multiplayer-layout-browser`: real rooms, both seats in Assault and Heist at 320x568, 390x664, 390x844, 430x932, 844x390 and 1365x950. Every playable hex stays within the frame, Crew/Actions toggling preserves board geometry, Cycle retains a 44px target, and mouse/native-touch reserve holds do not deploy. Drag cancellation, selection cancellation, one authoritative deployment, turn changes, North reconnect, all-deployed status, preserving a selected board unit and per-side pass/play panel memory pass.
+- `online-browser`: authoritative moves from both seats, private hands, perspective, reconnect, offline retry and concession pass.
+- `deployment-browser` and offline `deploy-tray-browser`: prices, lives, chosen hexes, paid deployment/returns, permanent loss, save/reload, hold info and bottom-tray clearance pass.
+- `ui-layout-browser`: all six phone/tablet/landscape/desktop sizes pass, including horizontally scrolling extra draws.
+- `spotlight-browser` hosted and offline: all four sizes pass, including holding the highlighted reserve without advancing the lesson. `hold-inspect-browser`, `keywords-browser` and `rimebound-browser` also pass at desktop, 390px and 320px.
+- Final standalone checks: `offline-browser` runs a real bot reply with no network requests; `hold-inspect-browser --offline` and `deploy-tray-browser --offline` pass at all three widths. Cache `relay-v4-storybook-16`; both release copies are identical.
+- Captures are in ignored `artifacts/multiplayer-*.png`. Desktop browser mobile emulation is used; a physical installed phone was not available.
+
+
 ## UI audit loop (November 5, 2026)
 
 - `npm test` 265 pass. Browser suites passing: ui-layout, cards-crosses, keywords, deployment, deploy-tray, rimebound, ui-audit-fixes (now including its tablet Confirm check), hold-inspect, action-confirmation, spotlight, tutorial, workshop, cycle, returns, crew-info, pacing, bot, pwa, offline, home, online, friend-entry.

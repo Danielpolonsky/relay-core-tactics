@@ -17,7 +17,7 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
   // Every reserve is a deploy card with its own price and two lives; affordable ones glow
   assert.equal(await page.locator('.deploy-cards [data-deploy-pick]').count(),mine.length);
   for(const u of mine){const card=page.locator(`[data-deploy-pick="${u.id}"]`);assert.equal(await card.locator('.dc-cost').innerText(),String(E.deployCost(s,u)));assert.equal(await card.locator('.dc-lives i.on').count(),2);assert.equal(await card.evaluate(e=>e.classList.contains('ready')),E.canDeploy(s,u));}
-  const tray=await page.locator('#return-status').boundingBox(),board=await page.locator('.board-wrap').boundingBox();assert.ok(tray.y+tray.height<=board.y+1,'Tray stays clear of the board');
+  const tray=await page.locator('#return-status').boundingBox(),board=await page.locator('.board-wrap').boundingBox();assert.ok(tray.y>=board.y+board.height-1,'Deployment crew shares the hand area below the board');
   for(const card of await page.locator('.deploy-cards [data-deploy-pick]').all()){const r=await card.boundingBox();assert.ok(r.x>=0&&r.x+r.width<=width+1,'Deploy cards fit the screen width');}
   // Too expensive: a reason, no selection
   const poor=mine.find(u=>!E.canDeploy(s,u));if(poor){await page.locator(`[data-deploy-pick="${poor.id}"]`).click();assert.equal(await page.evaluate(()=>document.body.classList.contains('deploy-mode')),false);assert.match(await page.locator('#toast').innerText(),/energy|turn|hex/i);}

@@ -1234,3 +1234,113 @@ html.sb:not(#_):not(#__):not(#___) .sb-dc-art{position:relative}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-card{flex:0 0 48px!important;width:48px!important;height:50px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-more{align-self:center!important;max-height:64px!important}
 }
+
+/* ---------- paid deployment: reserves share the hand area, one switch shows crew or action cards ----------
+   Paid matches have no reserve slot above the board: app.js moves #return-status into .hand-section and marks
+   body.paid-deployment / body.deploy-hand. Exactly one of #return-status and #hand shows in that area. */
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app #return-status.return-status[hidden],
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app .hand-section>#hand[hidden],
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).deploy-hand #app .hand-section>#cycle-side{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#return-status.return-status:not([hidden]){display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;visibility:visible!important;align-self:stretch}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#return-status>.deploy-tray{flex:1 1 auto;box-sizing:border-box;width:100%!important;min-width:0;height:100%!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:6px!important;overflow:hidden}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-yours{min-width:0;align-self:stretch;display:flex!important;flex-direction:column;justify-content:center}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-cards{min-width:0;align-items:center}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-more{align-self:center!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app .deploy-yours:has(.deploy-complete) .deploy-label{display:none!important}
+
+/* the crew/cards switch: a paper tab at the start of the hand, never over a card */
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden]){flex:none!important;align-self:stretch!important;position:relative!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+ width:58px!important;min-width:44px!important;height:auto!important;min-height:44px!important;max-height:none!important;margin:0 6px 0 0!important;padding:5px 3px 6px!important;
+ border:3px solid var(--sb-ink)!important;border-radius:12px!important;background:var(--sb-paperbg)!important;box-shadow:0 3px 0 var(--sb-ink)!important;color:var(--sb-ink)!important;text-shadow:none!important;
+ font:900 11.5px/1.05 var(--sb-font)!important;letter-spacing:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:normal;word-break:normal;text-transform:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden])::before{content:''!important;display:block!important;position:static!important;flex:none;width:30px;height:26px;background:center/contain no-repeat;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cg stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M15 1.5L26.5 8V19.5L15 25L3.5 19.5V8Z' fill='%23d9913e'/%3E%3Cpath d='M8 9.5H22V19H8Z' fill='%2346ada3'/%3E%3C/g%3E%3Cpath d='M15 9.5V5' stroke='%231e1620' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='4.2' r='2' fill='%23fad690' stroke='%231e1620' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='14' r='1.9' fill='%23fff6e0'/%3E%3Ccircle cx='18' cy='14' r='1.9' fill='%23fff6e0'/%3E%3C/svg%3E")}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle[aria-pressed=true]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cg stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='13' height='18' rx='2.4' transform='rotate(-12 9.5 14)' fill='%23c48a55'/%3E%3Crect x='13' y='3' width='13' height='18' rx='2.4' transform='rotate(9 19.5 12)' fill='%23fff1c4'/%3E%3C/g%3E%3Cpath d='M19.6 7.6L23 9.6V13.4L19.6 15.4L16.2 13.4V9.6Z' transform='rotate(9 19.5 12)' fill='%23f2b25c' stroke='%231e1620' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden])::after{content:none!important;display:none!important}
+@media (hover:hover){html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden]):hover{background:linear-gradient(180deg,#fff6e0,#f7e8c8)!important}}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden]):active{transform:translateY(2px);box-shadow:0 1px 0 var(--sb-ink)!important}
+html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:focus-visible{outline:3px solid #ffd34d!important;outline-offset:2px}
+
+/* every crew member on the board: a calm, finished status where the reserves were */
+html.sb:not(#_):not(#__):not(#___) #app .deploy-cards:has(.deploy-complete){overflow:hidden!important}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-complete{flex:1 1 auto;box-sizing:border-box;min-width:0;max-width:300px;display:flex;align-items:center;gap:9px;margin:0;padding:6px 12px 7px 7px;
+ border:2.5px solid var(--sb-ink);border-radius:12px 10px 12px 11px;background:var(--sb-paperbg);box-shadow:0 2px 0 var(--sb-ink);color:var(--sb-ink);text-shadow:none;font-family:var(--sb-font);text-align:left}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-complete-icon{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2.5px solid var(--sb-ink);border-radius:50%;box-sizing:border-box;
+ background:radial-gradient(circle at 50% 30%,#6fc4ba,#2e8f86 70%);box-shadow:0 2px 0 var(--sb-ink);color:var(--sb-cream);font:900 16px/1 var(--sb-font);text-shadow:0 1px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-complete-icon+span{min-width:0;display:flex;flex-direction:column;gap:2px}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-complete strong{display:block;color:var(--sb-ink);font:900 14px/1.1 var(--sb-font);letter-spacing:.01em;white-space:nowrap;text-shadow:none}
+html.sb:not(#_):not(#__):not(#___) #app .deploy-complete small{display:block;color:#5a3e28;font:800 11px/1.2 var(--sb-font);text-shadow:none;text-wrap:balance}
+
+/* online status: one fixed line, so the board never moves when the connection changes; help floats over the board */
+html.sb:not(#_):not(#__):not(#___) #app #online-bar:not([hidden]){position:relative;z-index:7;flex:none;flex-wrap:nowrap!important;box-sizing:border-box;min-width:0;white-space:nowrap}
+html.sb:not(#_):not(#__):not(#___) #app #online-bar .ob-who{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.sb:not(#_):not(#__):not(#___) #app #online-bar>:not(.ob-who):not(.ob-help){flex:none}
+html.sb:not(#_):not(#__):not(#___) #app #online-bar .ob-help{position:absolute;left:8px;right:8px;top:calc(100% + 5px);flex:none;box-sizing:border-box;padding:4px 10px 5px;border:2.5px solid var(--sb-ink);border-radius:9px;background:#e8524a;box-shadow:0 2px 0 var(--sb-ink);color:#fff7ea;white-space:normal;pointer-events:none}
+
+/* phones: the hand area holds the switch and the tray; the board keeps clear of the online bar */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #online-bar:not([hidden]){height:26px;margin:4px 0 0!important;padding:0 10px!important;font-size:11.5px!important;line-height:1!important;gap:0 8px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #online-bar:not([hidden])~.board-wrap{padding-top:24px!important;box-sizing:border-box}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#return-status>.deploy-tray{padding:3px 5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-label{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-cards{padding:8px 4px 4px 4px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-more{min-width:54px!important;max-width:64px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app .deploy-cards:has(.deploy-complete){padding:4px 2px 4px 4px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-complete{gap:7px;padding:5px 8px 6px 5px}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-complete strong{font-size:13.5px}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-complete small{font-size:10.5px}
+}
+@media (max-width:360px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden]){width:52px!important;font-size:11px!important}
+ html.sb:not(#_):not(#__):not(#___) #app .deploy-complete-icon{width:26px;height:26px;font-size:14px}
+}
+/* short landscape and desktop: the switch sits beside the cards in the hand row */
+@media (min-width:701px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden]){width:72px!important;margin-right:10px!important;font-size:12.5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__) #app #hand-view-toggle:not([hidden])::before{width:36px;height:31px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#return-status>.deploy-tray{padding:6px 8px!important}
+}
+@media (min-width:701px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-yours{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-yours:not(:has(.deploy-complete))>.deploy-label{flex:none;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:0 0 0 4px!important;text-align:left}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-cards{flex:1 1 auto;justify-content:flex-start!important}
+}
+@media (min-width:701px) and (min-height:501px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#return-status.return-status:not([hidden]){min-height:calc(100% - 28px)!important}
+}
+/* phones: the switch and Cycle share one narrow column, so the cards keep their width */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment:is(:not(.selecting),.dock-hand,.deploy-mode) #app .hand-section{display:grid!important;grid-template-columns:var(--hv-col,58px) minmax(0,1fr);grid-template-rows:minmax(44px,1fr) minmax(44px,1fr);gap:5px 6px;align-items:stretch}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>.hand-heading{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#hand-view-toggle:not([hidden]){grid-column:1;grid-row:1/-1;width:auto!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment:not(.deploy-hand) #app .hand-section:has(>#cycle-side:not([hidden]))>#hand-view-toggle:not([hidden]){grid-row:1;gap:1px!important;padding:3px 2px 4px!important;font-size:10.5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment:not(.deploy-hand) #app .hand-section:has(>#cycle-side:not([hidden]))>#hand-view-toggle:not([hidden])::before{width:22px;height:19px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#cycle-side:not([hidden]){grid-column:1;grid-row:2;width:auto!important;max-height:none!important;height:auto!important;margin:0!important;flex-direction:row!important;gap:4px!important;padding:0 3px!important;border-radius:10px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#cycle-side:not([hidden]) span{writing-mode:horizontal-tb!important;transform:none!important;font-size:11px!important;letter-spacing:.02em}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>#cycle-side:not([hidden]) svg{width:16px!important;height:16px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section>:is(#return-status,#hand){grid-column:2;grid-row:1/-1;min-width:0}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-tray .deploy-cards{gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-tray .deploy-card{flex:0 0 50px!important;width:50px!important}
+}
+@media (max-width:380px) and (orientation:portrait){
+ html.sb{--hv-col:54px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-tray .deploy-card{flex:0 0 47px!important;width:47px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment #app .hand-section .deploy-more{min-width:50px!important;max-width:56px!important}
+}
+/* phones: a little frame around the board so its outer hexes never meet the screen edge */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(.board-focus) #app .board-wrap{padding-left:12px!important;padding-right:12px!important;box-sizing:border-box}
+ /* Keep reserves and the switch reachable while choosing a home hex. */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment.deploy-mode #app .command-panel{flex:none!important;height:var(--bd-row)!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).paid-deployment.deploy-mode #app :is(#selected-details,#action-options,#preview){display:none!important}
+}
+/* The turn pill already names the active player; a second label clips against the tray edge. */
+html.sb:not(#_):not(#__):not(#___) body.paid-deployment #app .hand-section::after{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.paid-deployment #app .hand-section>#cycle-side:not([hidden]){min-width:44px!important}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) #app #hand:has(.command-card:nth-child(6))>.command-card{flex:0 0 64px!important;min-width:64px!important}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){
+ html.sb body.paid-deployment{--bd-area:94px}
+}

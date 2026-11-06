@@ -1,5 +1,16 @@
 # RELAY — Complete handoff for Claude
 
+
+## November 5 - Multiplayer board fit and shared Crew/Actions tray
+
+Paid matches now place `#return-status` inside `.hand-section`, in the same bottom area as `#hand`. `#hand-view-toggle` switches between deployment crew and action cards; `body.paid-deployment` and `body.deploy-hand` expose the presentation state. The opening defaults to crew while reserves remain. Switching cancels pending card/deploy orders, preserves a selected board unit and never sends a command. Both panels use hidden/inert semantics; pass-and-play remembers each side's chosen panel. The completion panel remains until the player chooses Action cards. Classic recovery retains its original arena location. Guided tutorial steps automatically show their required panel.
+
+Hold a reserve card/portrait or sidebar crew for 500 ms to open the existing crew info pages, including on the rival's turn. The delegated hold handler supports reserve IDs, re-finds a reserve after redraw, cancels on drag/scroll and consumes the release click. A short tap still selects deployment through the unchanged engine and online command paths. The empty friendly reserve panel shows a check medallion, ?Crew deployed? and ?Every crew member is in play.? Permanently lost reserves retain their OUT cards.
+
+Regression: `node tests/multiplayer-layout-browser.cjs` uses real two-browser rooms for both objectives and seats, checks every playable hex against the board frame at six sizes, verifies panel toggling leaves board geometry unchanged, holds with mouse and native touch, cancels drags, deploys once, changes turns and reconnects North. Existing online/deployment/layout tests now explicitly switch panels where needed. Spotlight checks also hold the highlighted reserve through the veil.
+
+The online status bar stays one fixed line, connection help floats, and phones reserve 24px above / 12px beside the board drawing. The switch and Cycle share a column with touch targets at least 44px. Short phones use a 94px hand area; extra draws scroll as 64px cards. These rules supersede the former separate reserve slot described below. Cache `relay-v4-storybook-16`; both offline files and the v4 snapshot are rebuilt.
+
 ## November 5 - Owner report 3: fixed-size phone battle screen, shorter cards, clean deck names
 
 - **The phone battle board never changes size.** The last block of `storybook.css` sets phone-portrait slot heights from fixed variables. Reverting the earlier "dock holds exactly what it shows" rule is deliberate.

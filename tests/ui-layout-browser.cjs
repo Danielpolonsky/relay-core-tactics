@@ -70,7 +70,7 @@ const url=offline?pathToFileURL(path.resolve(__dirname,'../release/RELAY.html'))
    if(width<700){
     const overfull=await page.evaluate(()=>{const save=JSON.parse(localStorage.getItem('relay.match.v7'));while(save.state.players.S.hand.length<8)save.state.players.S.hand.push(save.state.players.S.drawPile.shift());return save;});
     await ctx.addInitScript(save=>localStorage.setItem('relay.match.v7',JSON.stringify(save)),overfull);
-    await page.reload();await page.locator('#resume').click();assert.equal(await page.locator('.command-card').count(),8);
+    await page.reload();await page.locator('#resume').click();await page.locator('#hand-view-toggle').click();assert.equal(await page.locator('.command-card').count(),8);
     const hand=page.locator('.hand'),first=await page.locator('.command-card').first().boundingBox();assert.ok(first.width>=50,'Extra draws retain readable card widths');
     await hand.evaluate(e=>e.scrollLeft=e.scrollWidth);const last=await page.locator('.command-card').last().boundingBox();assert.ok(last.x>=0&&last.x+last.width<=width+1,'Every card in an overfull hand is reachable');
     await contained(page,'.card-name,.card-chips');
