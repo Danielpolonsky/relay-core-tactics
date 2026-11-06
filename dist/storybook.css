@@ -1224,7 +1224,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-dc-art{position:relative}
 }
 /* short phones: tighter fixed slots, still identical in every state */
 @media (max-width:700px) and (orientation:portrait) and (max-height:700px){
- html.sb{--bd-row:40px;--bd-area:88px;--tray-h:76px}
+ html.sb{--bd-row:44px;--bd-area:84px;--tray-h:76px}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray{padding:2px 5px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-cards{padding:5px 4px 2px 6px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-card{flex:0 0 48px!important;width:48px!important;height:50px!important}
@@ -1338,7 +1338,7 @@ html.sb:not(#_):not(#__):not(#___) body.paid-deployment #app .hand-section>#cycl
  html.sb:not(#_):not(#__):not(#___) #app #hand:has(.command-card:nth-child(6))>.command-card{flex:0 0 64px!important;min-width:64px!important}
 }
 @media (max-width:700px) and (orientation:portrait) and (max-height:700px){
- html.sb body.paid-deployment{--bd-area:94px}
+ html.sb body.paid-deployment{--bd-area:90px}
 }
 
 /* ---------- card names: one letter size, one ribbon size ----------
@@ -1354,3 +1354,82 @@ html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name>span,html.sb:not(#_)
 html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name{margin:0 -8px!important}
 html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__){position:relative!important;z-index:2!important;flex:none!important;align-self:stretch!important;width:auto!important;margin:-7px -9px 0!important}
 html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-face:has(>.card-name):not(#_):not(#__){overflow:visible!important}
+
+/* ---------- phones: one order row and a full-width hand ----------
+   placeRowTools() (app.js) moves the crew/cards switch and Cycle into .action-row on portrait phones, beside Move, Jab and a
+   compact general command. The hand area keeps its height (the board never changes size) and the cards take its full width. */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row{gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray{order:1!important;flex:3.6 1 0!important;gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.commit-row{order:3!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#basic-actions{flex:2.1 1 0!important;gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #basic-actions>button:not([hidden]){flex:1 1 0!important;min-width:0!important;padding:2px 4px!important}
+ /* the general command: its name on two short lines over the cost, about as wide as Move */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#general-command:not([hidden]){flex:1.5 1 0!important;min-width:0!important;max-width:96px;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:2px 4px 3px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>svg{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){flex:none!important;max-width:100%;font-size:11px!important;line-height:1.02!important;white-space:normal!important;text-align:center!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:clip!important;overflow-wrap:normal;word-break:keep-all}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>:is(b,.used-badge){position:static!important;margin:0!important;padding:0 5px!important;font-size:10.5px!important;line-height:1.15!important}
+ /* the switch and Cycle: an icon over a one-word label */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>:is(#hand-view-toggle,#cycle-side):not([hidden]){order:2!important;flex:1 1 0!important;align-self:stretch!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  position:relative!important;width:auto!important;min-width:0!important;max-width:84px!important;height:var(--bd-row)!important;min-height:0!important;max-height:var(--bd-row)!important;margin:0!important;padding:2px 3px 3px!important;border-radius:14px!important;font:900 11px/1 var(--sb-font)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden]){text-transform:capitalize!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle .hv-long{display:none}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden])::before{width:24px!important;height:21px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) svg{width:20px!important;height:20px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) span{writing-mode:horizontal-tb!important;transform:none!important;font:900 11px/1 var(--sb-font)!important;letter-spacing:0!important}
+ /* they show with the hand: hidden while a card, a unit's details or a Confirm hold the row */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting #app .action-row>#cycle-side,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting:not(.dock-hand):not(.deploy-mode) #app .action-row>#hand-view-toggle,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).confirm-ready #app .action-row>:is(#hand-view-toggle,#cycle-side){display:none!important}
+ /* the hand area: no side column, the reserves tray or the cards take the full width */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .hand-section>:is(#return-status,#hand){grid-column:1!important;grid-row:1!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .hand-section{overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand{flex:1 1 auto!important;width:auto!important;gap:5px!important;padding:10px 3px 2px 7px!important;overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand>.command-card{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}
+ /* seven or more cards: they keep a readable width and the hand scrolls sideways (the hex then sits inside the padding) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand:has(>.command-card:nth-child(7)){overflow:auto hidden!important;padding-top:13px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand:has(>.command-card:nth-child(7))>.command-card{flex:0 0 60px!important}
+}
+@media (max-width:360px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>:is(#hand-view-toggle,#cycle-side):not([hidden]){max-width:54px!important;font-size:10px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #basic-actions>button .b-label{font-size:13px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) span,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){font-size:10px!important}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden])::before{width:20px!important;height:17px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) svg{width:17px!important;height:17px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){font-size:9.5px!important;line-height:.98!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#general-command:not([hidden]){gap:1px!important;padding:1px 3px 2px!important}
+}
+
+/* ---------- card faces: name at the top beside the cost hex, art in the middle, stats at the bottom ----------
+   The cost hex hangs off the top-left corner. Its float (::before, width --nm-in) keeps the first line of the name clear of
+   it; the second line runs under it at full width. uniformNames() reads that indent when it sizes the names. */
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name>span::before,html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__)>span::before{content:''!important;float:left;width:var(--nm-in,0px);height:calc(var(--nm-fs,10px) * 1.12 - 1px)}
+html.sb:not(#_):not(#__):not(#___) .sb-card-grid{row-gap:13px!important;padding-top:4px}
+html.sb:not(#_):not(#__):not(#___) .sb-dcard{--nm-in:8px}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dcard>.sb-dc-name{order:-1;margin:0 -8px!important}
+html.sb:not(#_):not(#__):not(#___) .sb-dcard>.sb-dc-cost{z-index:3;left:-11px;top:-14px}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card{--nm-in:11px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-face{padding:3px 4px 3px!important;gap:2px!important;justify-content:flex-start!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-name:not(#_){order:-1!important;margin:-5px -10px -6px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-art{order:0!important;flex:1 1 auto!important;min-height:0!important;margin:0!important;z-index:1}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-chips{order:1!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-top{z-index:4!important;overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-cost{position:absolute!important;left:-9px!important;top:-15px!important;width:24px!important;height:25px!important;min-width:0!important;min-height:0!important;margin:0!important;font-size:14px!important;filter:drop-shadow(0 2px 0 var(--sb-ink))}
+}
+
+/* ---------- the garden moves a little: swaying grass, drifting fireflies, a ladybug that visits a mushroom ---------- */
+@media (prefers-reduced-motion:no-preference){
+ #board .sb-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sb-sway 3.6s ease-in-out infinite alternate}
+ #board .crit-fly{animation:crit-fly 13s ease-in-out infinite}
+ #board .crit-fly.alt{animation-name:crit-fly2;animation-duration:15s}
+ @keyframes sb-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+ @keyframes crit-fly{0%{transform:translate(0,0);opacity:0}10%{opacity:1}30%{transform:translate(18px,-22px);opacity:.35}50%{transform:translate(34px,-6px);opacity:1}70%{transform:translate(14px,16px);opacity:.4}90%{opacity:.9}100%{transform:translate(0,0);opacity:0}}
+ @keyframes crit-fly2{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}35%{transform:translate(-22px,14px);opacity:.3}55%{transform:translate(-30px,-12px);opacity:1}80%{transform:translate(-8px,-20px);opacity:.5}100%{transform:translate(0,0);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){#board .crit-anim,#board .crit-fly{display:none}}
+body.reduced-motion #board .crit-anim,body.reduced-motion #board .crit-fly{display:none}

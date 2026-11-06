@@ -4787,7 +4787,7 @@ html.sb:not(#_):not(#__):not(#___) .sb-dc-art{position:relative}
 }
 /* short phones: tighter fixed slots, still identical in every state */
 @media (max-width:700px) and (orientation:portrait) and (max-height:700px){
- html.sb{--bd-row:40px;--bd-area:88px;--tray-h:76px}
+ html.sb{--bd-row:44px;--bd-area:84px;--tray-h:76px}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray{padding:2px 5px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-cards{padding:5px 4px 2px 6px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-card{flex:0 0 48px!important;width:48px!important;height:50px!important}
@@ -4901,7 +4901,7 @@ html.sb:not(#_):not(#__):not(#___) body.paid-deployment #app .hand-section>#cycl
  html.sb:not(#_):not(#__):not(#___) #app #hand:has(.command-card:nth-child(6))>.command-card{flex:0 0 64px!important;min-width:64px!important}
 }
 @media (max-width:700px) and (orientation:portrait) and (max-height:700px){
- html.sb body.paid-deployment{--bd-area:94px}
+ html.sb body.paid-deployment{--bd-area:90px}
 }
 
 /* ---------- card names: one letter size, one ribbon size ----------
@@ -4917,6 +4917,85 @@ html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name>span,html.sb:not(#_)
 html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name{margin:0 -8px!important}
 html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__){position:relative!important;z-index:2!important;flex:none!important;align-self:stretch!important;width:auto!important;margin:-7px -9px 0!important}
 html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-face:has(>.card-name):not(#_):not(#__){overflow:visible!important}
+
+/* ---------- phones: one order row and a full-width hand ----------
+   placeRowTools() (app.js) moves the crew/cards switch and Cycle into .action-row on portrait phones, beside Move, Jab and a
+   compact general command. The hand area keeps its height (the board never changes size) and the cards take its full width. */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row{gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray{order:1!important;flex:3.6 1 0!important;gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.commit-row{order:3!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#basic-actions{flex:2.1 1 0!important;gap:5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #basic-actions>button:not([hidden]){flex:1 1 0!important;min-width:0!important;padding:2px 4px!important}
+ /* the general command: its name on two short lines over the cost, about as wide as Move */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#general-command:not([hidden]){flex:1.5 1 0!important;min-width:0!important;max-width:96px;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:2px 4px 3px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>svg{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){flex:none!important;max-width:100%;font-size:11px!important;line-height:1.02!important;white-space:normal!important;text-align:center!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:clip!important;overflow-wrap:normal;word-break:keep-all}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>:is(b,.used-badge){position:static!important;margin:0!important;padding:0 5px!important;font-size:10.5px!important;line-height:1.15!important}
+ /* the switch and Cycle: an icon over a one-word label */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>:is(#hand-view-toggle,#cycle-side):not([hidden]){order:2!important;flex:1 1 0!important;align-self:stretch!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  position:relative!important;width:auto!important;min-width:0!important;max-width:84px!important;height:var(--bd-row)!important;min-height:0!important;max-height:var(--bd-row)!important;margin:0!important;padding:2px 3px 3px!important;border-radius:14px!important;font:900 11px/1 var(--sb-font)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden]){text-transform:capitalize!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle .hv-long{display:none}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden])::before{width:24px!important;height:21px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) svg{width:20px!important;height:20px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) span{writing-mode:horizontal-tb!important;transform:none!important;font:900 11px/1 var(--sb-font)!important;letter-spacing:0!important}
+ /* they show with the hand: hidden while a card, a unit's details or a Confirm hold the row */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting #app .action-row>#cycle-side,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting:not(.dock-hand):not(.deploy-mode) #app .action-row>#hand-view-toggle,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).confirm-ready #app .action-row>:is(#hand-view-toggle,#cycle-side){display:none!important}
+ /* the hand area: no side column, the reserves tray or the cards take the full width */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .hand-section>:is(#return-status,#hand){grid-column:1!important;grid-row:1!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .hand-section{overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand{flex:1 1 auto!important;width:auto!important;gap:5px!important;padding:10px 3px 2px 7px!important;overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand>.command-card{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}
+ /* seven or more cards: they keep a readable width and the hand scrolls sideways (the hex then sits inside the padding) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand:has(>.command-card:nth-child(7)){overflow:auto hidden!important;padding-top:13px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand:has(>.command-card:nth-child(7))>.command-card{flex:0 0 60px!important}
+}
+@media (max-width:360px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>:is(#hand-view-toggle,#cycle-side):not([hidden]){max-width:54px!important;font-size:10px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #basic-actions>button .b-label{font-size:13px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) span,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){font-size:10px!important}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#hand-view-toggle:not([hidden])::before{width:20px!important;height:17px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) svg{width:17px!important;height:17px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>span:not(.used-badge){font-size:9.5px!important;line-height:.98!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>.basic-tray>#general-command:not([hidden]){gap:1px!important;padding:1px 3px 2px!important}
+}
+
+/* ---------- card faces: name at the top beside the cost hex, art in the middle, stats at the bottom ----------
+   The cost hex hangs off the top-left corner. Its float (::before, width --nm-in) keeps the first line of the name clear of
+   it; the second line runs under it at full width. uniformNames() reads that indent when it sizes the names. */
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dc-name>span::before,html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-name:not(#_):not(#__)>span::before{content:''!important;float:left;width:var(--nm-in,0px);height:calc(var(--nm-fs,10px) * 1.12 - 1px)}
+html.sb:not(#_):not(#__):not(#___) .sb-card-grid{row-gap:13px!important;padding-top:4px}
+html.sb:not(#_):not(#__):not(#___) .sb-dcard{--nm-in:8px}
+html.sb:not(#_):not(#__):not(#___) body:not(#_) .sb-dcard>.sb-dc-name{order:-1;margin:0 -8px!important}
+html.sb:not(#_):not(#__):not(#___) .sb-dcard>.sb-dc-cost{z-index:3;left:-11px;top:-14px}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card{--nm-in:11px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-face{padding:3px 4px 3px!important;gap:2px!important;justify-content:flex-start!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-name:not(#_){order:-1!important;margin:-5px -10px -6px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-art{order:0!important;flex:1 1 auto!important;min-height:0!important;margin:0!important;z-index:1}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-chips{order:1!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-top{z-index:4!important;overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #hand .command-card .card-cost{position:absolute!important;left:-9px!important;top:-15px!important;width:24px!important;height:25px!important;min-width:0!important;min-height:0!important;margin:0!important;font-size:14px!important;filter:drop-shadow(0 2px 0 var(--sb-ink))}
+}
+
+/* ---------- the garden moves a little: swaying grass, drifting fireflies, a ladybug that visits a mushroom ---------- */
+@media (prefers-reduced-motion:no-preference){
+ #board .sb-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sb-sway 3.6s ease-in-out infinite alternate}
+ #board .crit-fly{animation:crit-fly 13s ease-in-out infinite}
+ #board .crit-fly.alt{animation-name:crit-fly2;animation-duration:15s}
+ @keyframes sb-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+ @keyframes crit-fly{0%{transform:translate(0,0);opacity:0}10%{opacity:1}30%{transform:translate(18px,-22px);opacity:.35}50%{transform:translate(34px,-6px);opacity:1}70%{transform:translate(14px,16px);opacity:.4}90%{opacity:.9}100%{transform:translate(0,0);opacity:0}}
+ @keyframes crit-fly2{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}35%{transform:translate(-22px,14px);opacity:.3}55%{transform:translate(-30px,-12px);opacity:1}80%{transform:translate(-8px,-20px);opacity:.5}100%{transform:translate(0,0);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){#board .crit-anim,#board .crit-fly{display:none}}
+body.reduced-motion #board .crit-anim,body.reduced-motion #board .crit-fly{display:none}
 </style></head><body><div class="ios-status-strip" aria-hidden="true"></div>
 <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="app">
@@ -11866,7 +11945,7 @@ function renderReturns(){
  }else if(host.parentElement!==$('.arena'))$('.board-wrap').before(host);
  const showingCrew=paid&&(tutorial?T.tutorialSteps[tutorialOrder()].order?.type==='deploy':handView==='crew');
  document.body.classList.toggle('deploy-hand',showingCrew);toggle.hidden=!paid||!!tutorial;
- toggle.textContent=showingCrew?'Action cards':'Deploy crew';toggle.setAttribute('aria-label',showingCrew?'Show action cards':'Show deployment crew');toggle.setAttribute('aria-pressed',String(showingCrew));
+ toggle.innerHTML=showingCrew?'<span class="hv-long">Action </span>cards':'<span class="hv-long">Deploy </span>crew';toggle.setAttribute('aria-label',showingCrew?'Show action cards':'Show deployment crew');toggle.setAttribute('aria-pressed',String(showingCrew));
  $('.hand-section').setAttribute('aria-label',showingCrew?'Your deployment crew':'Your command cards');
  hand.hidden=showingCrew;hand.inert=showingCrew;host.hidden=paid?!showingCrew:!crew.length;host.inert=paid&&!showingCrew;
  if(!paid&&!crew.length){host.innerHTML='';return;}
@@ -11999,27 +12078,56 @@ const hexPts=(x,y,r=41.5)=>Array.from({length:6},(_,i)=>{const t=(30+60*i)*Math.
 const tileHash=p=>{let h=Math.imul(p.q+97,374761393)^Math.imul(p.r+31,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
 const homeOf=p=>E.isAssault(state)?(p.r>=3?'S':p.r<=-3?'N':null):E.side('S',state).extraction.some(v=>E.eq(v,p))?'S':E.side('N',state).extraction.some(v=>E.eq(v,p))?'N':null;
 const phoneMQ=matchMedia('(max-width:700px)');phoneMQ.addEventListener?.('change',()=>drawTiles());
+// Phones in portrait: the crew/cards switch and Cycle join Move, Jab and the general in the order row, so the hand gets the full width.
+const rowToolsMQ=matchMedia('(max-width:700px) and (orientation:portrait)');
+function placeRowTools(){const row=$('.action-row'),hs=$('.hand-section'),t=$('#hand-view-toggle'),c=$('#cycle-side');if(!row||!hs||!t||!c)return;
+ if(rowToolsMQ.matches){if(t.parentElement!==row)row.append(t,c);}else if(t.parentElement!==hs)($('#return-status')?.parentElement===hs?$('#return-status'):$('#hand')).before(t,c);}
+placeRowTools();rowToolsMQ.addEventListener?.('change',()=>{placeRowTools();if(state)render();});
 const rhex=(x,y,r=40,k=7)=>{const v=Array.from({length:6},(_,i)=>{const t=(30+60*i)*Math.PI/180;return [x+r*Math.cos(t),y+r*Math.sin(t)];}),f=n=>n.toFixed(1);let d='';v.forEach((p,i)=>{const a=v[(i+5)%6],b=v[(i+1)%6],la=Math.hypot(a[0]-p[0],a[1]-p[1]),s=[p[0]+(a[0]-p[0])*k/la,p[1]+(a[1]-p[1])*k/la],e=[p[0]+(b[0]-p[0])*k/la,p[1]+(b[1]-p[1])*k/la];d+=(i?'L':'M')+f(s[0])+' '+f(s[1])+'Q'+f(p[0])+' '+f(p[1])+' '+f(e[0])+' '+f(e[1]);});return d+'Z';};
 // ---- night-garden board scene ------------------------------------------------
 const rnd=(p,salt=0)=>tileHash({q:p.q*7+salt,r:p.r*13-salt});
 const FACTION_TILE={frost:(x,y,c)=>`<g transform="translate(${x} ${y})" pointer-events="none" opacity=".5" stroke="${c}" stroke-width="2.2" stroke-linecap="round">${[0,60,120].map(v=>`<path d="M-19 0H19M-13-5l-5 5 5 5M13-5l5 5-5 5" transform="rotate(${v})" fill="none"/>`).join('')}</g>`,robots:(x,y,c)=>`<g pointer-events="none" opacity=".55"><path d="${rhex(x,y,27,5)}" fill="none" stroke="${c}" stroke-width="2.2"/>${[[-17,-11],[17,-11],[-17,11],[17,11]].map(([dx,dy])=>`<circle cx="${x+dx}" cy="${y+dy}" r="2.2" fill="${c}"/>`).join('')}</g>`,aliens:(x,y,c)=>`<g pointer-events="none" opacity=".5" fill="${c}"><ellipse cx="${x-9}" cy="${y-6}" rx="9" ry="6"/><ellipse cx="${x+11}" cy="${y+8}" rx="6" ry="4"/><circle cx="${x+12}" cy="${y-11}" r="2.6"/><circle cx="${x-14}" cy="${y+12}" r="2"/></g>`,squirrels:(x,y,c)=>`<g pointer-events="none" opacity=".55" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M${x-14} ${y+10}c4-14 16-20 28-20-2 12-12 22-28 20z"/><path d="M${x-14} ${y+10}l16-12"/></g>`};
 function propAt(x,y,kind,s){const g=(t)=>`<g transform="translate(${x} ${y}) scale(${s})" pointer-events="none">${t}</g>`;
- if(kind===0)return g(`<path d="M-9 4c-2-8 0-15 3-18M0 4c0-9 1-16 4-20M8 4c1-7 0-12-3-16" stroke="#173b2b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-9 4c-2-8 0-15 3-18M0 4c0-9 1-16 4-20M8 4c1-7 0-12-3-16" stroke="#4f9a5e" stroke-width="3" stroke-linecap="round" fill="none"/>`);
+ if(kind===0)return g(`<g class="sb-sway" style="animation-delay:-${((x*7+y*3)%40/10).toFixed(1)}s"><path d="M-9 4c-2-8 0-15 3-18M0 4c0-9 1-16 4-20M8 4c1-7 0-12-3-16" stroke="#173b2b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-9 4c-2-8 0-15 3-18M0 4c0-9 1-16 4-20M8 4c1-7 0-12-3-16" stroke="#4f9a5e" stroke-width="3" stroke-linecap="round" fill="none"/></g>`);
  if(kind===1)return g(`<path d="M0 8V-6" stroke="#102225" stroke-width="5"/><path d="M0 8V-6" stroke="#5a9b5e" stroke-width="2.4"/><g stroke="#102225" stroke-width="2">${[0,72,144,216,288].map(a=>`<ellipse cx="${(7*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(-9+7*Math.sin(a*Math.PI/180)).toFixed(1)}" rx="5" ry="5" fill="#f6c1d6"/>`).join('')}</g><circle cy="-9" r="3.6" fill="#f4c443" stroke="#102225" stroke-width="2"/>`);
  if(kind===2)return g(`<path d="M-3 8v-9h6v9z" fill="#efe3c6" stroke="#102225" stroke-width="2"/><path d="M-13 0c0-10 6-15 13-15s13 5 13 15z" fill="#df785e" stroke="#102225" stroke-width="2.2"/><circle cx="-5" cy="-7" r="2.4" fill="#fbf4e4"/><circle cx="5" cy="-4" r="1.8" fill="#fbf4e4"/>`);
  if(kind===3)return g(`<ellipse cx="0" cy="4" rx="11" ry="6" fill="#8d9a95" stroke="#102225" stroke-width="2"/><ellipse cx="9" cy="7" rx="6" ry="3.6" fill="#a5b1ab" stroke="#102225" stroke-width="2"/>`);
  return g(`<circle r="16" fill="#ffe27a" opacity=".16" class="firefly-glow"/><path d="M0 12V-8" stroke="#102225" stroke-width="3"/><rect x="-6" y="-17" width="12" height="13" rx="3" fill="#ffe9a0" stroke="#102225" stroke-width="2"/><path d="M-8-17h16l-3-5h-10z" fill="#3a4f52" stroke="#102225" stroke-width="2" stroke-linejoin="round"/>`);}
+// Ambient life around the island. A ladybug walks in from the edge to a mushroom in a side nook, nibbles a bite out of
+// its cap, then wanders off; the cap grows back before it returns. Two fireflies drift in the dark. The ladybug runs on SVG
+// timing (begun from the board's current time, so a redraw restarts it cleanly); CSS hides it when motion is off.
+function critterNook(ring,minX,minY,maxY,padX){const v=ring.map(p=>({p,...xy(p)})).filter(c=>c.x>=minX-6&&c.x<=minX+6&&c.y>(minY+maxY)/2&&c.y<maxY-20).sort((a,b)=>b.y-a.y)[0];return v?.p||null;}
+function critters(nook,minX,maxX,minY,maxY,top,padX){
+ const fly=(x,y,d,k)=>`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" pointer-events="none"><g class="crit-fly${k?' alt':''}" style="animation-delay:${d}s"><circle r="8" fill="#ffe27a" opacity=".2"/><circle r="2.4" fill="#fff6c4"/></g></g>`;
+ let out='<g class="critters" aria-hidden="true">'+fly(minX-padX/2+6,(minY+maxY)/2-30,-2,0)+fly(maxX+padX/2-8,minY+60,-7,1);
+ if(!nook)return out+'</g>';
+ const {x,y}=xy(nook),mx=x+8,my=y+4,gy=my+8,stop=mx-25,from=minX-padX-18,t0=(($('#board').getCurrentTime?.()||0)+2.5).toFixed(2);
+ const legA='M-6 -3l-2.5 3M0 -3l0 3M6 -3l2.5 3',legB='M-6 -3l2.5 3M0 -3l-2.5 3M6 -3l-2.5 3';
+ out+=`<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)})" pointer-events="none"><mask id="crBite" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40"><rect x="-20" y="-20" width="40" height="40" fill="#fff"/><circle cx="-12" cy="-4" r="0" fill="#000"><animate attributeName="r" values="0;3;3;5.5" keyTimes="0;.35;.5;1" dur="4.6s" begin="crIn.end+.6s" fill="freeze"/><set attributeName="r" to="0" begin="crGo.end+3s"/></circle></mask>
+<g><animateTransform attributeName="transform" type="rotate" values="0 0 8;-5 0 8;0 0 8" dur=".42s" begin="crIn.end+.5s" repeatCount="12"/><path d="M-3 8v-9h6v9z" fill="#efe3c6" stroke="#102225" stroke-width="2"/><g mask="url(#crBite)"><path d="M-13 0c0-10 6-15 13-15s13 5 13 15z" fill="#df785e" stroke="#102225" stroke-width="2.2"/><circle cx="-5" cy="-7" r="2.4" fill="#fbf4e4"/><circle cx="5" cy="-4" r="1.8" fill="#fbf4e4"/></g></g>
+${[[-13,-2,0],[-11,-5,.14],[-14,-6,.28]].map(([cx,cy,d])=>`<circle class="crit-anim" cx="${cx}" cy="${cy}" r="1.2" fill="#df785e" opacity="0"><animate attributeName="opacity" values="1;1;0" dur=".84s" begin="crIn.end+${(.7+d).toFixed(2)}s" repeatCount="6"/><animateTransform attributeName="transform" type="translate" values="0 0;-3 10" dur=".84s" begin="crIn.end+${(.7+d).toFixed(2)}s" repeatCount="6"/></circle>`).join('')}</g>
+<g class="crit-anim crit-bug" opacity="0" pointer-events="none" transform="translate(${from.toFixed(1)} ${gy.toFixed(1)})">
+<animateTransform id="crIn" attributeName="transform" type="translate" from="${from.toFixed(1)} ${gy.toFixed(1)}" to="${stop.toFixed(1)} ${gy.toFixed(1)}" dur="6s" begin="${t0}s;crGo.end+9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .6 1"/>
+<animateTransform id="crGo" attributeName="transform" type="translate" from="${stop.toFixed(1)} ${gy.toFixed(1)}" to="${from.toFixed(1)} ${gy.toFixed(1)}" dur="6.5s" begin="crIn.end+6.4s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .7 1"/>
+<animate attributeName="opacity" values="0;1" dur="1s" begin="crIn.begin" fill="freeze"/><animate attributeName="opacity" values="1;0" dur="1s" begin="crGo.begin+5.5s" fill="freeze"/>
+<g><animateTransform attributeName="transform" type="scale" values="1 1" dur=".01s" begin="crIn.begin" fill="freeze"/><animateTransform attributeName="transform" type="scale" values="-1 1" dur=".01s" begin="crGo.begin" fill="freeze"/>
+<ellipse cx="0" cy=".6" rx="11" ry="2.2" fill="#0b1a14" opacity=".35"/>
+<path d="${legA}" stroke="#1e1620" stroke-width="1.8" stroke-linecap="round" fill="none"><animate attributeName="d" values="${legA};${legB};${legA}" dur=".3s" begin="crIn.begin" end="crIn.end" repeatCount="indefinite"/><animate attributeName="d" values="${legA};${legB};${legA}" dur=".3s" begin="crGo.begin" end="crGo.end" repeatCount="indefinite"/></path>
+<path d="M-10 -2.5a10 9.5 0 0 1 20 0z" fill="#e0483c" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><circle cx="-4.5" cy="-6.5" r="1.8" fill="#1e1620"/><circle cx="2.5" cy="-8.6" r="1.6" fill="#1e1620"/><circle cx="5.6" cy="-4.4" r="1.3" fill="#1e1620"/><path d="M-6.5 -8.8q3-2.6 6.5-2.8" stroke="#ffb3a8" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<g><animateTransform attributeName="transform" type="rotate" values="0 9 -4;20 9 -4;0 9 -4" dur=".42s" begin="crIn.end+.4s" repeatCount="12"/><circle cx="11" cy="-4.4" r="4" fill="#1e1620"/><circle cx="12.7" cy="-5.6" r="1.1" fill="#fff6e0"/><path d="M12 -7.8q2-4 5.2-4.4M10 -8q.2-4 2.4-5.4" stroke="#1e1620" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g></g>`;
+ return out+'</g>';}
 function drawTiles(){const A=E.isAssault(state),ph=phoneMQ.matches||innerHeight<=500,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?42:70,top=minY-(ph?44:62)-PL-(ph?0:26),bottom=maxY+(ph?58:76)+PL,deep=ph?42:62;
  $('#board').setAttribute('viewBox',`${(minX-padX).toFixed(0)} ${top.toFixed(0)} ${(maxX-minX+2*padX).toFixed(0)} ${(bottom-top).toFixed(0)}`);Object.assign($('#board').dataset,{top,bottom,cx:(minX+maxX)/2,minY,maxY});
  const slab=(dy,r,fill,k=14)=>cells.map(p=>{const {x,y}=xy(p);return `<path d="${rhex(x,y+dy,r,k)}" fill="${fill}"/>`;}).join('');
  // ring of neighbouring off-board hexes → where props grow
  const ring=[];const seen=new Set(cells.map(E.key));for(const c of cells)for(const d of E.dirs){const n={q:c.q+d.q,r:c.r+d.r},k=E.key(n);if(!seen.has(k)){seen.add(k);ring.push(n);}}
- const props=ring.filter(p=>rnd(p)>.45&&xy(p).y<maxY-10).map(p=>{const {x,y}=xy(p),h=rnd(p,3),kind=h<.42?0:h<.62?1:h<.78?3:h<.92?2:4;return propAt(x+(rnd(p,5)-.5)*18,y+(rnd(p,7)-.5)*10+6,kind,.9+rnd(p,9)*.35);}).join('');
+ const nook=critterNook(ring,minX,minY,maxY,padX);
+ const props=ring.filter(p=>p!==nook&&rnd(p)>.45&&xy(p).y<maxY-10).map(p=>{const {x,y}=xy(p),h=rnd(p,3),kind=h<.42?0:h<.62?1:h<.78?3:h<.92?2:4;return propAt(x+(rnd(p,5)-.5)*18,y+(rnd(p,7)-.5)*10+6,kind,.9+rnd(p,9)*.35);}).join('');
  // Diorama (Stormbound pass 3): the garden is a floating island — a moonlit glow behind it, a deep layered earth
  // cliff under every hex (each layer shows as one scalloped stratum) and rock tips hanging below the bottom edge.
  const icx=(minX+maxX)/2,icy=(minY+maxY)/2,iw=maxX-minX,ih=maxY-minY,below=p=>{const v=xy(p);return ring.some(n=>{const w=xy(n);return w.y>v.y+20&&Math.abs(w.x-v.x)<50;});};
  const drips=cells.filter(below).map(p=>{const {x,y}=xy(p),len=16+rnd(p,13)*22,off=(rnd(p,15)-.5)*14,root=rnd(p,17)>.55;return `<path d="M${x-24} ${y+70}L${x+22} ${y+70}L${x+off+6} ${y+70+len*.55}L${x+off} ${y+70+len}L${x+off-7} ${y+70+len*.5}Z" fill="#2b1d14"/>${root?`<path d="M${x+14} ${y+72}q5 10-2 18t2 16" stroke="#8a6440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}`;}).join('');
- $('#island').innerHTML=`<defs><radialGradient id="islandGlow"><stop offset="0" stop-color="#4d9a92" stop-opacity=".42"/><stop offset=".55" stop-color="#2a6466" stop-opacity=".16"/><stop offset="1" stop-color="#1b4248" stop-opacity="0"/></radialGradient><linearGradient id="boardLight" gradientUnits="userSpaceOnUse" x1="0" y1="${minY-41}" x2="0" y2="${maxY+41}"><stop offset="0" stop-color="#fffbe8" stop-opacity=".12"/><stop offset=".45" stop-color="#fffbe8" stop-opacity="0"/><stop offset=".8" stop-color="#0b1a1f" stop-opacity="0"/><stop offset="1" stop-color="#0b1a1f" stop-opacity=".07"/></linearGradient></defs><ellipse cx="${icx}" cy="${(top+bottom)/2}" rx="${iw/2+padX}" ry="${(bottom-top)/2}" fill="url(#islandGlow)"/>`+'<g opacity=".55">'+slab(26,52,'#0d1f1b',16)+'</g>'+slab(10,50,'#1d3a32')+'<g opacity=".35">'+cells.map(p=>{const {x,y}=xy(p);return rnd(p,11)>.5?`<path d="M${x-30} ${y+30}l3-7 3 7M${x+26} ${y-28}l3-6 3 6" stroke="#9ed39a" stroke-width="2" fill="none" stroke-linecap="round"/>`:'';}).join('')+'</g>'+props;
+ $('#island').innerHTML=`<defs><radialGradient id="islandGlow"><stop offset="0" stop-color="#4d9a92" stop-opacity=".42"/><stop offset=".55" stop-color="#2a6466" stop-opacity=".16"/><stop offset="1" stop-color="#1b4248" stop-opacity="0"/></radialGradient><linearGradient id="boardLight" gradientUnits="userSpaceOnUse" x1="0" y1="${minY-41}" x2="0" y2="${maxY+41}"><stop offset="0" stop-color="#fffbe8" stop-opacity=".12"/><stop offset=".45" stop-color="#fffbe8" stop-opacity="0"/><stop offset=".8" stop-color="#0b1a1f" stop-opacity="0"/><stop offset="1" stop-color="#0b1a1f" stop-opacity=".07"/></linearGradient></defs><ellipse cx="${icx}" cy="${(top+bottom)/2}" rx="${iw/2+padX}" ry="${(bottom-top)/2}" fill="url(#islandGlow)"/>`+'<g opacity=".55">'+slab(26,52,'#0d1f1b',16)+'</g>'+slab(10,50,'#1d3a32')+'<g opacity=".35">'+cells.map(p=>{const {x,y}=xy(p);return rnd(p,11)>.5?`<path d="M${x-30} ${y+30}l3-7 3 7M${x+26} ${y-28}l3-6 3 6" stroke="#9ed39a" stroke-width="2" fill="none" stroke-linecap="round"/>`:'';}).join('')+'</g>'+props+critters(nook,minX,maxX,minY,maxY,top,padX);
  const shade=p=>((p.q-p.r)%3+3)%3,T=TILE_T;
  $('#tiles').innerHTML=cells.map(p=>{const {x,y}=xy(p),crate=map.blocked.some(v=>E.eq(v,p)),pad=homeOf(p),topC=crate?'#d9b98a':pad==='S'?['#a3cb7c','#9cc576','#a8cf82'][shade(p)]:pad==='N'?['#e29d80','#dd977a','#e6a487'][shade(p)]:['#e0b37a','#dbad73','#e4b980'][shade(p)],side=crate?'#8a5a33':pad==='S'?'#5b8a3e':pad==='N'?'#a95f45':'#8a5a33',ringC=pad==='S'?'#86b062':pad==='N'?'#c9826a':'#c49660',fac=pad&&state.players[pad]?.faction;
   return `<g class="hex-wrap" data-wrap="${E.key(p)}"><path d="${rhex(x,y+T,38.5)}" fill="${side}" stroke="#1e1620" stroke-width="3" stroke-linejoin="round"/><path d="${rhex(x,y+T,38.5)}" fill="#1e1620" opacity=".14"/><path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,38.5)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><path d="${rhex(x,y,41)}" fill="url(#boardLight)" pointer-events="none"/><path d="${rhex(x,y-1.5,34,9)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" pointer-events="none"/>${crate?'':`<path class="tile-ring" d="${rhex(x,y+1.5,19,7)}" fill="none" stroke="${ringC}" stroke-opacity=".45" stroke-width="1.6" pointer-events="none"/>`}<path d="${rhex(x,y,38.5)}" fill="none" stroke="#1e1620" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>${pad&&fac&&FACTION_TILE[fac]?FACTION_TILE[fac](x,y,pad==='S'?'#5fb3a2':'#e0907b'):''}<circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/>${crate?`<g class="tile-crate" transform="translate(${x} ${y})"><ellipse cy="19" rx="24" ry="6" fill="#273f43" opacity=".15"/><rect x="-21" y="-17" width="42" height="36" rx="7" fill="#b8834e" stroke="#273f43" stroke-width="2.4"/><rect x="-21" y="-17" width="42" height="11" rx="5" fill="#d9a46a" stroke="#273f43" stroke-width="2.4"/><path d="M-11-1v14M0-1v14M11-1v14" stroke="#8d5d30" stroke-width="2.4" stroke-linecap="round"/><path d="M-26 17c4-6 8-6 10-2M20 18c2-5 6-6 8-3" stroke="#4f9a5e" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`:''}</g>`;}).join('');
@@ -12095,15 +12203,16 @@ function fitHomePorch(){const p=$('.home-view.home-battle>.sb-porch');if(!p)retu
 const NAME_FIT=new Map(),NAME_CANVAS=document.createElement('canvas').getContext('2d');let ALL_CARD_NAMES=null;
 // Largest size at which a name wraps at spaces into two lines of width w. Text width is linear in size (letter spacing is
 // in em), so words are measured once on a canvas at 100px and the answer is arithmetic: no layout passes.
-function twoLineSize(name,w,ls){const words=name.split(/\s+/),sp=NAME_CANVAS.measureText(' ').width/100+ls,ws=words.map(x=>NAME_CANVAS.measureText(x).width/100+ls*x.length);
- const fits=s=>{let lines=1,cur=0;for(const x of ws){if(x*s>w)return false;const add=(cur?sp:0)+x;if((cur+add)*s>w){lines++;cur=x;}else cur+=add;}return lines<=2;};
+// The first line may start after an indent (the cost hex covers the ribbon's top-left); the second line has the full width.
+function twoLineSize(name,w,ls,ind=0){const words=name.split(/\s+/),sp=NAME_CANVAS.measureText(' ').width/100+ls,ws=words.map(x=>NAME_CANVAS.measureText(x).width/100+ls*x.length);
+ const fits=s=>{let lines=1,cur=0;for(const x of ws){const add=(cur?sp:0)+x;if((cur+add)*s>(lines===1?w-ind:w)){if(!cur||x*s>w)return false;lines++;cur=x;}else cur+=add;}return lines<=2;};
  let lo=0,hi=40;for(let k=0;k<16;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m;}return lo;}
 // Every card name, one size per ribbon width, found on the canvas (1.5px safety margin) and cached. A single layout check of
 // the names on screen steps it down if the browser ever disagrees; the corrected size is cached, so it stays fixed.
 function uniformNames(group,sel,maxFs,minFs=6){const els=[...group.querySelectorAll(sel)].filter(e=>e.firstElementChild&&e.getClientRects().length);if(!els.length)return;
- const t=els[0].firstElementChild,w=t.clientWidth,cs=getComputedStyle(t),key=sel+'|'+w+'|'+maxFs+'|'+cs.fontFamily;let fs=NAME_FIT.get(key);
+ const t=els[0].firstElementChild,w=t.clientWidth,cs=getComputedStyle(t),bf=getComputedStyle(t,'::before'),ind=bf.float!=='none'&&bf.content!=='none'?parseFloat(bf.width)||0:0,key=sel+'|'+w+'|'+ind+'|'+maxFs+'|'+cs.fontFamily;let fs=NAME_FIT.get(key);
  if(fs==null&&w>0){ALL_CARD_NAMES??=[...new Set(Object.values(CA).map(d=>d.name))];const ls=(parseFloat(cs.letterSpacing)||0)/parseFloat(cs.fontSize);
-  NAME_CANVAS.font=cs.fontWeight+' 100px '+cs.fontFamily;fs=maxFs;for(const n of ALL_CARD_NAMES)fs=Math.min(fs,twoLineSize(n,w-1.5,ls));fs=Math.max(minFs,Math.floor(fs*4)/4);
+  NAME_CANVAS.font=cs.fontWeight+' 100px '+cs.fontFamily;fs=maxFs;for(const n of ALL_CARD_NAMES)fs=Math.min(fs,twoLineSize(n,w-1.5,ls,ind));fs=Math.max(minFs,Math.floor(fs*4)/4);
   if(document.fonts?.status==='loaded')NAME_FIT.set(key,fs);}
  if(fs==null)return;group.style.setProperty('--nm-fs',fs+'px');
  for(let k=0;k<6&&fs>minFs&&els.some(e=>{const x=e.firstElementChild;return x.scrollWidth>x.clientWidth+.5||x.scrollHeight>x.clientHeight+.5;});k++){fs-=.25;group.style.setProperty('--nm-fs',fs+'px');NAME_FIT.set(key,fs);}}

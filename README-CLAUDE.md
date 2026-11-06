@@ -1,5 +1,30 @@
 # RELAY — Complete handoff for Claude
 
+## November 6 - Name on top, one order row, bigger hand cards, a livelier garden
+
+- **Card faces (deck tab everywhere, hand on portrait phones):** the name ribbon is at the top, the art is in the middle and the stats are at the bottom.
+  - The cost hex hangs off the top-left corner, outside the frame.
+  - A float (`.card-name>span::before` / `.sb-dc-name>span::before`, width `--nm-in`) keeps the first line of a name clear of the hex. The second line runs under it at full width.
+  - `twoLineSize()` / `uniformNames()` read that indent, so names stay one uniform size.
+  - In the hand, the ribbon overhangs the card by 3px a side and overlaps the top of the art window.
+  - Desktop and landscape hand cards keep their earlier layout, which has a family bar beside the hex.
+- **One order row on portrait phones:**
+  - `placeRowTools()` (app.js, `rowToolsMQ`) moves `#hand-view-toggle` and `#cycle-side` into `.action-row` beside Move, Jab and a compact general command. That command has its name on up to two lines over the cost.
+  - Wider screens or a rotation move both buttons back into `.hand-section`.
+  - The switch reads "Crew" / "Cards" on phones; `.hv-long` hides the first word, and desktop still reads "Deploy crew" / "Action cards".
+  - Both buttons hide whenever the hand is not showing: Cycle during any selection, the switch unless `dock-hand` / `deploy-mode`, and both while `confirm-ready`.
+  - The hand and reserves tray now take the full dock width. On a 390px phone the cards are 68px wide instead of 57px. Seven or more cards scroll sideways at 60px each.
+  - Short phones (700px tall or less) use a 44px row (touch targets) and a hand area 4px shorter, so the board keeps its size.
+- **Garden motion (`#island`, drawn in `drawTiles()`):**
+  - Grass tufts sway (CSS `.sb-sway`). Two fireflies drift (`.crit-fly`).
+  - A ladybug walks in from the board edge to a mushroom in a lower side nook (`critterNook()`), nibbles a bite out of its cap (an SVG mask), turns and leaves. The cap regrows before the next visit, about half a minute later.
+  - The ladybug uses SVG timing that starts from `#board.getCurrentTime()`, so a redraw restarts it cleanly.
+  - `.reduced-motion` and `prefers-reduced-motion` hide the ladybug and fireflies and stop the sway. The mushroom stays.
+- **Tests:**
+  - Name uniformity and clearance, now including overlap with the hex, checked at 8 sizes from 320px to 1365px.
+  - The board stays the same size in every state at 320, 360 and 390px.
+- Cache `relay-v4-storybook-18`.
+
 ## November 6 - One name size and one ribbon size for every card
 
 - **Deck tab and hand cards share one design.** Each name sits in an identical two-line ribbon with short tails and a wide flat middle; one-line names are centred.
