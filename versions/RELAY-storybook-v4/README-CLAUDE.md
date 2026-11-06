@@ -1,5 +1,27 @@
 # RELAY — Complete handoff for Claude
 
+## November 5 - Owner report 3: fixed-size phone battle screen, shorter cards, clean deck names
+
+- **The phone battle board never changes size.** The last block of `storybook.css` sets phone-portrait slot heights from fixed variables. Reverting the earlier "dock holds exactly what it shows" rule is deliberate.
+  - The bottom dock is `--bd-row` (one order row) + `--bd-area` (hand or details) + `--bd-slot` (lesson text only) + `--sab`.
+  - The reserve tray is `--tray-h`. It keeps its slot when empty or during a selection.
+  - Short phones (height ≤700px) use 40/88/76px.
+  - Checked in 10 states at 390×844, 393×793, 430×873, 375×647 and 320×568: idle, unit, Jab, general command, deploy, deployed, card, Cycle and rival turn.
+- **Board size:** on 390×844 it grows from about 388px to 485px tall; on 375×647 from 288px to 319px.
+- **Cards:** hand cards are about 63×88 (playing-card shape). The tiny "Deploy" tag on cards whose caster is in reserve is hidden; the card is already dimmed with the caster's portrait.
+- **No guidance text in normal matches.**
+  - `#instruction` is visually hidden but still read by screen readers, and coach tips are hidden. Lessons keep a two-line slot. The spotlight tutorial needs none (its card has the prompts).
+  - Warnings still show. With a card or deploy chosen they fill the free left side of the order row (Cycle and ✕ sit on the right). Otherwise `render()` puts a `.sel-warn` line at the top of the details.
+- **Order row:**
+  - Move and Jab show the label over the cost and are sized to their content; the general command takes the rest of the row.
+  - Cancel is a round ✕ at the row's end; its accessible name stays Cancel.
+  - The opponent's-turn hand placeholder is screen-reader only.
+- **Details area:**
+  - `fitSelected()` steps the text from 13px down to 10px on phone portrait.
+  - With a unit chosen for Move, Jab or Thaw, body `dock-hand` keeps the hand in view instead of an almost empty details panel. Details return for a warning.
+- **Deck tab names:** the ribbon is redrawn with a deeper body. Paddings keep every name at least 1px inside the outline; 357 names were checked across 7 widths and 4 decks.
+- Cache `relay-v4-storybook-15`. These tests also fail on the previous main: fullscreen-browser (Help `.modal`), phase-gate-browser (`first of 2`), input-shortcuts-browser, arena-browser and mobile-panels-browser.
+
 ## November 5 - Owner phone report 2: installed-app edges, no-scroll home, deck names
 
 - **Installed iPhone app (do not undo):**

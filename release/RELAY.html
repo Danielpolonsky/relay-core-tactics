@@ -4677,12 +4677,126 @@ html.sb:not(#_):not(#__):not(#___) .modal.home .home-view.home-battle,html.sb:no
 
 /* deck tab cards: the name ribbon reaches over the card frame so its notched ends clear the text; fitDeckNames() sizes the text to the flat middle */
 html.sb:not(#_):not(#__):not(#___) .sb-dcard{container-type:inline-size}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name{display:block;margin:0 -8px;padding:2px 0 5px;overflow:visible;white-space:nowrap;text-overflow:clip;font-size:11px;line-height:1.15}
+html.sb:not(#_):not(#__):not(#___) .sb-dc-name{display:block;margin:0 -8px;padding:4.5px 0 5.5px;overflow:visible;white-space:nowrap;text-overflow:clip;font-size:11px;line-height:1.15;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M2 5L13 1H69L80 5L73 10L80 17L69 16H13L2 17L9 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M14 13.4H68V14.9H14Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-name>span{display:block;margin:0 auto;width:66%;overflow:hidden;text-align:center}
-html.sb:not(#_):not(#__):not(#___) .sb-dc-name.two{padding:3px 0 7px;white-space:normal;line-height:1.02}
+html.sb:not(#_):not(#__):not(#___) .sb-dc-name.two{padding:6px 0 7px;white-space:normal;line-height:1.04}
 html.sb:not(#_):not(#__):not(#___) .sb-dc-name.two>span{overflow-wrap:normal;word-break:normal}
 /* the owner coin sits in the art window's corner, never over the stat chips */
 html.sb:not(#_):not(#__):not(#___) .sb-dc-art{position:relative}
+
+/* ---------- phone battle screen: one fixed layout, the board never changes size ----------
+   Top bar, reserve slot, board, then a dock of fixed height: one order row above one area that
+   shows the hand or, while something is selected, its details. Guidance text stays out of normal
+   matches (screen readers still hear #instruction); warnings move into the details area. */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb{--bd-row:44px;--bd-area:96px;--bd-slot:0px}
+ html.sb body.learning-match:not(.tutorial-active){--bd-slot:38px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .bottom-dock{box-sizing:border-box!important;height:calc(var(--bd-row) + var(--bd-area) + var(--bd-slot) + 18px + var(--sab,0px))!important;min-height:0!important;max-height:none!important;flex:none!important;
+  display:flex!important;flex-direction:column!important;gap:4px!important;overflow:hidden!important;padding-top:6px!important;padding-bottom:calc(4px + var(--sab,0px))!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:4px!important;overflow:hidden auto!important;overscroll-behavior:contain;padding:0!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app .command-panel{max-height:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .hand-section{flex:none!important;height:var(--bd-area)!important;min-height:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app .hand-section{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(.selecting) #app .command-panel{flex:none!important;height:var(--bd-row)!important;overflow:hidden!important}
+ /* guidance off in normal matches; lessons and the tutorial keep one fixed two-line slot */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):is(:not(.learning-match),.tutorial-active) #app #instruction{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(.learning-match) #app #coach{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).learning-match:not(.tutorial-active) #app #instruction{order:-1;flex:none!important;height:var(--bd-slot)!important;margin:0!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px!important;line-height:1.3!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app :is(#steps,.panel-bottom,.hand-heading,#basic-status){display:none!important}
+ /* the order row: fixed height, never wraps; Cancel sits at its end */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row{position:sticky!important;top:0;z-index:3;flex:none!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;height:var(--bd-row)!important;min-height:0!important;margin:0!important;overflow:visible!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray{order:1;flex:1 1 auto!important;display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:6px!important;min-width:0!important;height:var(--bd-row)!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#basic-actions{flex:2 1 0!important;display:flex!important;gap:6px!important;min-width:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#basic-actions>button{flex:1 1 0!important;min-width:0!important;height:auto!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#general-command:not([hidden]){flex:3 1 0!important;height:auto!important;min-height:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.commit-row>button:not([hidden]){height:auto!important;min-height:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.commit-row{order:2;flex:0 1 auto!important;display:flex!important;gap:6px!important;min-width:0!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).card-mode #app .action-row>.commit-row,html.sb:not(#_):not(#__):not(#___) body:not(#_).deploy-mode #app .action-row>.commit-row{flex:1 1 auto!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row :is(button){min-height:0!important;max-height:var(--bd-row)!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions .basic-value{display:none!important}
+ /* the selected card or unit fills the area the hand left; long text scrolls inside it */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details{flex:1 1 auto!important;min-height:0!important;max-height:none!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app .command-panel{overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details :is(.selected-card-text,.sel-meta){font-size:var(--sel-fs,13px)!important;line-height:1.3!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details .selected-card-text{display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
+ /* the general command: name shortens before it ever runs under its cost badge */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #general-command{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;padding:3px 8px!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #general-command>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #general-command>span small{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #general-command>b{position:static!important;flex:none;transform:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #general-command>svg{flex:none;width:28px!important;height:28px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .sel-warn{margin:0 0 4px;padding:4px 10px;border:2px solid var(--sb-ink);border-radius:8px;background:#ffe2a6;color:var(--sb-ink);font:800 12.5px/1.25 var(--sb-font)}
+ /* reserve tray: the same slot whether or not anyone waits in reserve */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #return-status.return-status{flex:none!important;box-sizing:border-box!important;height:var(--tray-h,95px)!important;min-height:0!important;margin:2px 0!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #return-status.return-status[hidden]{display:block!important;visibility:hidden!important}
+ /* a unit chosen for Move/Jab/Thaw: its orders are in the row, so the hand stays in view (details return for a warning or a WHO ACTS choice) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting.dock-hand #app .hand-section{display:flex!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting.dock-hand #app .command-panel{flex:none!important;height:var(--bd-row)!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting.dock-hand #app :is(#selected-details,#action-options,#preview){display:none!important}
+ /* rival's turn: no placeholder text in the hand area (screen readers still hear it) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .empty-hand{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;padding:0!important;margin:-1px!important}
+ /* selected-card head: compact, so the rules text has the room */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details .sel-actor svg{width:30px!important;height:30px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details .sel-warn{font-size:max(10.5px,calc(var(--sel-fs,13px) - .5px))!important;padding:3px 8px!important}
+ /* cost badges stay inside their buttons in every state */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions button b{position:static!important;top:auto!important;right:auto!important;transform:none!important;margin-left:4px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions button:not([hidden]){display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:2px 6px!important;white-space:nowrap!important;overflow:hidden!important}
+ /* Cancel: a round ✕ coin at the row's end (its name stays Cancel) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app #cancel:not([hidden]){flex:none!important;width:var(--bd-row)!important;min-width:0!important;height:var(--bd-row)!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;position:relative!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app #cancel:not([hidden])::after{content:'✕'!important;display:block!important;position:static!important;font:900 20px/1 var(--sb-font)!important;color:var(--sb-ink)!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).deploy-mode #app .action-row>.basic-tray{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app .commit-row{order:2}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app .commit-row>#cancel{order:9}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions button[hidden]{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#basic-actions{flex:1.6 1 0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#general-command:not([hidden]){flex:2 1 0!important}
+ /* a chosen card or crew deploy: the row holds only Cycle/Confirm/✕ on the right, so a warning uses its free left side */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):is(.card-mode,.deploy-mode) #app .action-row>.basic-tray{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):is(.card-mode,.deploy-mode) #app .action-row>.commit-row{flex:1 1 auto!important;justify-content:flex-end!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel{position:relative!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):is(.card-mode,.deploy-mode):not(.learning-match) #app #instruction.warn{position:absolute!important;left:0!important;top:0!important;right:calc(var(--bd-row) + 104px)!important;width:auto!important;height:var(--bd-row)!important;margin:0!important;padding:2px 8px!important;clip:auto!important;white-space:normal!important;overflow:hidden!important;z-index:4;
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;box-sizing:border-box;border:2px solid var(--sb-ink)!important;border-radius:8px!important;background:#ffe2a6!important;color:var(--sb-ink)!important;font:800 11px/1.25 var(--sb-font)!important;text-shadow:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):is(.card-mode,.deploy-mode):not(.learning-match) #app #instruction.warn::before{content:none!important;display:none!important}
+ /* the details head stays compact */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details .sel-name{font-size:16px!important;line-height:1.15!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details .sel-head{min-height:0!important;gap:6px!important;margin-bottom:2px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #selected-details{padding:6px 10px!important}
+ /* Move and Jab: label over cost, sized to their content; the general command takes the rest */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#basic-actions{flex:0 0 auto!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions>button:not([hidden]){flex:0 0 auto!important;width:auto!important;min-width:62px!important;flex-direction:column!important;gap:1px!important;padding:2px 8px!important;line-height:1!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions>button .b-label{font-size:15px!important;line-height:1.05!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions>button b{margin:0!important;font-size:11px!important;padding:0 5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #basic-actions>button .b-ico{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .action-row>.basic-tray>#general-command:not([hidden]){flex:1 1 0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(.card-mode):not(.deploy-mode) #app .action-row>.commit-row{flex:0 0 auto!important}
+ /* a card whose caster waits in reserve is already dimmed with the caster's portrait; the tiny Deploy tag is noise */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-card .card-owner-deploy{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;white-space:nowrap!important}
+ /* an action waiting for Confirm: the row is Confirm and ✕ only, and the details show the preview */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).confirm-ready #app .action-row>.basic-tray{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).confirm-ready:not(.card-mode):not(.deploy-mode) #app .action-row>.commit-row,html.sb:not(#_):not(#__):not(#___) body:not(#_).confirm-ready #app .action-row>.commit-row{flex:1 1 auto!important;justify-content:flex-end!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).confirm-ready #app #confirm:not([hidden]){flex:1 1 auto!important;min-width:0!important;max-width:none!important;height:var(--bd-row)!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;gap:1px!important;padding:3px 14px 5px!important;justify-content:center!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).confirm-ready #app #confirm .confirm-what{display:block!important;max-width:100%!important;margin:0!important;text-align:center!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;font-size:10.5px!important;line-height:1.15!important}
+ /* the reserve slot stays during selection too (the board keeps its size) */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).selecting #app #return-status.return-status:not([hidden]){display:block!important}
+ /* one order in every state: lesson text, the order row, then details, preview and options */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel>#instruction{order:-2!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel>.action-row{order:-1!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel>#selected-details{order:1!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel>#preview{order:2!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .command-panel>#action-options{order:3!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).confirm-ready #app .command-panel>#preview:not(:empty){display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_).confirm-ready.basic-mode #app .command-panel>#selected-details{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).confirm-ready #app #confirm .confirm-main{font-size:16px!important;line-height:1!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__).confirm-ready #app #confirm .confirm-what{font-size:10.5px!important;line-height:1.1!important;color:var(--sb-ink)!important}
+}
+/* short phones: tighter fixed slots, still identical in every state */
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){
+ html.sb{--bd-row:40px;--bd-area:88px;--tray-h:76px}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray{padding:2px 5px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-cards{padding:5px 4px 2px 6px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-tray .deploy-card{flex:0 0 48px!important;width:48px!important;height:50px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app .deploy-more{align-self:center!important;max-height:64px!important}
+}
 </style></head><body><div class="ios-status-strip" aria-hidden="true"></div>
 <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="app">
@@ -11929,12 +12043,18 @@ function highlight(){const targets=new Set(actorId?available.flatMap(actionFocus
  $('#route').innerHTML=firstBuildHex? (selectedAction?.hexes||[firstBuildHex]).map((p,i)=>{const v=xy(p);return '<g transform="translate('+v.x+' '+v.y+')" pointer-events="none"><circle r="18" fill="#f4c443" stroke="#102225" stroke-width="2"/><text y="6" text-anchor="middle" fill="#102225" font-size="18" font-weight="700">'+(E.eq(p,firstBuildHex)?1:2)+'</text></g>';}).join(''):selectedAction?.path?.length?(()=>{const pts=[state.units[selectedAction.actorId].position,...selectedAction.path].map(xy),end=pts.at(-1);return `<polyline points="${pts.map(v=>v.x+','+v.y).join(' ')}" fill="none" stroke="#102225" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".55" pointer-events="none"/><polyline points="${pts.map(v=>v.x+','+v.y).join(' ')}" fill="none" stroke="#f4c443" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/><circle cx="${end.x}" cy="${end.y}" r="9" fill="#f4c443" stroke="#102225" stroke-width="2.5" pointer-events="none"/>`;})():'';
  const threatOn=settings.threat&&!replay;$('#threat-toggle').setAttribute('aria-pressed',String(!!threatOn));$('#threat').innerHTML=threatOn?[...threatCells()].map(k=>{const [q,r]=k.split(',').map(Number),{x,y}=xy({q,r});return `<polygon class="threat-hex" points="${hexPts(x,y,40)}"/>`;}).join(''):'';}
 // Phones: the selected card/unit panel never scrolls. Shrink its text step by step until everything fits.
-function fitSelected(){const el=$('#selected-details');if(!el)return;el.style.removeProperty('--sel-fs');el.classList.remove('squeeze');el.classList.toggle('scrollable',el.scrollHeight>el.clientHeight+2);}
+function fitSelected(){const el=$('#selected-details');if(!el)return;el.style.removeProperty('--sel-fs');el.classList.remove('squeeze');
+ // Phone portrait: the details area has a fixed height (the board never moves), so the text steps down from 13px to 10px to fit.
+ if(phoneMQ.matches&&innerHeight>innerWidth&&el.clientHeight){const over=()=>el.scrollHeight>el.clientHeight+1;let fs=13;el.style.setProperty('--sel-fs',fs+'px');while(over()&&fs>10){fs-=.5;el.style.setProperty('--sel-fs',fs+'px');}if(over())el.classList.add('squeeze');}
+ el.classList.toggle('scrollable',el.scrollHeight>el.clientHeight+2);}
 function render(){{const a=document.activeElement,rf=a&&a!==document.body&&a.closest?.('#app')?elKey(a):null;if(rf)requestAnimationFrame(()=>{const now=document.activeElement;if(!now||now===document.body||!now.isConnected){const t=document.querySelector(rf);t?.focus?.({preventScroll:true});}});}document.body.classList.toggle('learning-match',!!scene||!!tutorial);renderReplayBar();requestAnimationFrame(fitSelected);renderReturns();document.body.classList.toggle('assault',E.isAssault(state));if(!tutorial&&(settings.coach??0)===0&&actorId&&humanTurn())coachStep(0);if(!tutorial&&(settings.coach??0)===2&&selectedCard)coachStep(2);renderFactionStatus();renderPlaques();renderCrew();renderUnits();renderBuildings();renderHand();renderCommand();highlight();$('#undo').hidden=!lastUndo||!humanTurn()||state.phase==='ended';
  const A=E.isAssault(state);for(const t of ['S','N']){const g=A&&E.general(state,t),side=t==='S'?'south':'north',max=C.rules.assault.generalHealth;$('#'+side+'-score').innerHTML=A?g.health+' <i>/ '+max+'</i>'+(g.shield?' <i style="color:#4a8fc9">+'+g.shield+'◇</i>':''):state.players[t].score+' <i>/ 2</i>';$('#'+side+'-bar').innerHTML=A?Array.from({length:max},(_,i)=>'<i class="'+(i<g.health?'on':'')+'"></i>').join(''):Array.from({length:2},(_,i)=>'<i class="'+(i<state.players[t].score?'on':'')+'"></i>').join('');const portrait=A?g.characterId:state.players[t].characterIds?.[0];$('#'+side+'-portrait').innerHTML=portrait?robot(portrait,t,56):'';$('.score-side.'+(t==='S'?'you':'rival')).classList.toggle('active-team',state.activeTeam===t&&state.phase==='actions');}
  $$('.score-caption').forEach(el=>el.textContent=A?'GENERAL HEALTH':'CORES BANKED');$('#round-label').textContent='ROUND '+String(Math.ceil(state.globalTurn/2)).padStart(2,'0');$('#map-label').textContent=C.maps.find(m=>m.id===state.mapId).name.toUpperCase();const carrier=state.core.mode==='carried'&&state.units[state.core.carrierId];$('#objective-text').textContent=A?'Goal: defeat the rival general. Its health never heals, and it can only be targeted from within 2 hexes.':state.extraction?name(state.extraction.carrierId)+' is extracting. Keep adjacent enemies away!':carrier&&E.onPad(carrier)&&E.contested(state,carrier)?name(carrier.id)+' is contested. Clear nearby enemies to extract.':carrier?name(carrier.id)+' carries the core · Exposed (+1 damage) · '+(E.coreCanTravel(state)?E.coreTravelLeft(state)+' / 2 travel left':'Travel used'):state.core.mode==='pendingRespawn'?'Core banked. A new core arrives at turn end.':'Goal: take the core, escort it home, keep the pad clear.';$('#south-name').textContent=state.mode==='local'?'SOUTH':A?'YOUR GENERAL':'YOUR CREW';$('#north-name').textContent=state.mode==='local'?'NORTH':A?'RIVAL GENERAL':'RIVAL CREW';renderTutorial();renderOnline();renderInstructionTip();
  // Phones, idle: nothing selected and no lesson/tip/warning to show → the guidance line and Move/Jab row step aside (CSS).
  if(cycleMode&&hasSelection())cycleMode=false;if(cycleMode){$('#instruction').textContent='Tap a card to swap it for a new one.';}
+ // Phones: guidance stays out of normal matches; a warning still reaches the player inside the details area.
+ {$('#selected-details .sel-warn')?.remove();const ins=$('#instruction');if(phoneMQ.matches&&!scene&&!tutorial&&ins.classList.contains('warn')&&ins.textContent&&(hasSelection()||selectedBuilding)&&!(mode==='printed'&&selectedCard)&&mode!=='deploy')$('#selected-details').insertAdjacentHTML('afterbegin','<p class="sel-warn">'+esc(ins.textContent)+'</p>');}
+ document.body.classList.toggle('dock-hand',phoneMQ.matches&&!scene&&!tutorial&&['step','jab','handoff','thaw'].includes(mode)&&!!actorId&&!selectedBuilding&&!$('#instruction').classList.contains('warn'));
  document.body.classList.toggle('quiet-dock',!cycleMode&&!tutorial&&!scene&&!replay&&!hasSelection()&&!selectedBuilding&&$('#coach').hidden&&!$('#instruction').classList.contains('warn'));document.body.classList.toggle('cycle-mode',cycleMode);}
 function renderFactionStatus(){const host=$('#faction-status');if(host)host.innerHTML=['S','N'].map(t=>{const p=state.players[t],f=faction(p.faction),spores=E.alive(state,E.other(t)).reduce((n,u)=>n+(u.spores||0),0);return '<button class="faction-meter '+p.faction+'" data-team="'+t+'" data-faction-help="'+p.faction+'" title="'+esc(f.description)+'">'+svgIcon(p.faction==='frost'?'chill':p.faction==='robots'?'bolt':p.faction==='aliens'?'spore':'acorn','fm-icon').replace('<svg ','<svg style="color:'+(p.faction==='robots'?'#c48d16':p.faction==='aliens'?'#8861a1':p.faction==='frost'?'#3a8caf':'#a8702b')+'" ')+'<span>'+(t===viewTeam()?'Your ':'Rival ')+f.species+' · ?</span><strong>'+ (p.faction==='frost'?E.alive(state,E.other(t)).filter(u=>u.chill).length+' Chilled · '+E.alive(state,E.other(t)).filter(u=>E.frozen(state,u)).length+' Frozen':p.faction==='aliens'?spores+' Spores seeded':p.resource+' / '+f.cap+' '+f.resource)+'</strong><small class="faction-allowance">'+E.structures(state,t).length+' / '+C.rules.buildingLimits[p.faction]+' buildings</small>'+ (p.faction==='aliens'?'<small class="faction-allowance">Symbiosis: '+Math.max(0,C.rules.symbiosisHealsPerTurn-(p.symbiosisTurn===state.globalTurn?(p.symbiosisUsed||0):0))+' / 2 heals left</small>':p.faction==='squirrels'?'<small class="faction-allowance">Forage: '+Math.max(0,C.rules.forageUnitsPerTurn-(p.forageTurn===state.globalTurn?(p.forageUsed||0):0))+' / 2 gatherers left</small>':'')+'</button>';}).join('');$$('[data-faction-help]').forEach(el=>el.onclick=()=>factionHelp(el.dataset.factionHelp));$('#fields')?.remove();const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='fields';layer.setAttribute('pointer-events','none');layer.innerHTML=(state.zones||[]).map(z=>{const p=xy(z.position),color=z.kind==='spore'?'#8861a1':'#b07932';return '<g transform="translate('+p.x+' '+p.y+')"><polygon points="'+hexPts(0,0,34)+'" fill="'+color+'" fill-opacity=".18" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="5 4"/><text y="6" text-anchor="middle" fill="'+color+'" font-size="20">'+(z.kind==='spore'?'✿':'✦')+'</text><text y="26" text-anchor="middle" fill="'+color+'" font-size="8" font-weight="700">'+(z.team===viewTeam()?'YOUR':'RIVAL')+' FIELD</text></g>';}).join('');$('#tiles').after(layer);}
 const FACTION_KW={robots:['charge','circuit','building','link','pulse','momentum'],aliens:['spores','consume','evolve','symbiosis','root','building'],squirrels:['acorns','forage','surround','building']};
