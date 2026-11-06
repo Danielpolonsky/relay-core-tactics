@@ -2,7 +2,7 @@
   "id": "./",
   "name": "RELAY — Core Tactics",
   "short_name": "RELAY",
-  "description": "A tiny war in the backyard: turn-based hex tactics with robots, aliens and squirrels. No timer.",
+  "description": "Backyard turn-based hex tactics: robots, aliens, squirrels and frost creatures. No timer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

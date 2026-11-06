@@ -6,12 +6,12 @@ export class FriendRoom{
  saved(){try{return JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{return null;}}
  persist(){localStorage.setItem(STORAGE,JSON.stringify(this.session));}
  async request(body=null){
-  if(location.protocol==='file:')throw new Error('Open the hosted game to play with a friend. This offline copy supports solo and pass-and-play.');
+  if(location.protocol==='file:')throw new Error('Friend matches: open hosted game. Offline: solo/pass-and-play.');
   const session=this.session,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
    const response=await fetch(ROOM_API+(body?'':'?room='+this.session.roomId),{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+this.session.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify({...body,roomId:this.session.roomId}):undefined,signal:controller.signal});
-   let data;try{data=await response.json();}catch{throw new Error('Online rooms need the Netlify Functions deployment. Open the hosted game, not an offline HTML file.');}
-   if(!response.ok)throw Object.assign(new Error(data.error||'Could not sync this room.'),{status:response.status});if(session!==this.session)throw new Error('Room session changed.');return data;
+   let data;try{data=await response.json();}catch{throw new Error('Rooms need the hosted game’s server. Open the website.');}
+   if(!response.ok)throw Object.assign(new Error(data.error||'Room sync failed.'),{status:response.status});if(session!==this.session)throw new Error('Room session changed.');return data;
   }finally{clearTimeout(timeout);}
  }
  accept(room){if(this.room&&room.revision<this.room.revision)return;this.room=room;this.session.team=room.you;this.session.roomId=room.id;this.persist();this.connection('connected');this.changed(room);}
@@ -32,7 +32,7 @@ export class FriendRoom{
  async flush(){
   if(!this.session?.pending||this.sending)return;this.sending=true;this.connection('sending');
   try{const room=await this.request(this.session.pending);this.session.pending=null;this.persist();this.accept(room);}
-  catch(error){if(error.status&&error.status<500){this.session.pending=null;this.persist();const room=await this.request();this.accept(room);throw error;}this.connection('reconnecting');throw new Error('Connection interrupted. Your move is saved and will retry.');}
+  catch(error){if(error.status&&error.status<500){this.session.pending=null;this.persist();const room=await this.request();this.accept(room);throw error;}this.connection('reconnecting');throw new Error('Connection lost. Move saved; retrying.');}
   finally{this.sending=false;this.connection(this.session?.pending?'reconnecting':'connected');}
  }
  queue(){clearTimeout(this.timer);if(!this.running)return;this.timer=setTimeout(()=>this.poll(),document.hidden?8000:1500);}

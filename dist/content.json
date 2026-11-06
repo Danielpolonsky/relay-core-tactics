@@ -82,7 +82,13 @@
       "glyph": "connected-nodes",
       "ruleId": "link_share",
       "oncePerPlayerTurn": true,
-      "description": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share."
+      "description": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+      "short": "Share spell shields with adjacent Link allies.",
+      "points": [
+        "First actual spell/command shield gain per unit/turn:",
+        "Share 1 shield with adjacent eligible Link ally.",
+        "Shared shield cannot share again."
+      ]
     },
     {
       "id": "pulse",
@@ -90,7 +96,14 @@
       "glyph": "split-signal",
       "ruleId": "pulse_echo",
       "oncePerPlayerTurn": true,
-      "description": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again."
+      "description": "Once per turn: primary damage to a Marked enemy echoes 1 to the nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",
+      "short": "Hit Marked enemies to echo damage.",
+      "points": [
+        "Once per turn: primary damage to Marked enemy.",
+        "Echo 1 to nearest other Marked enemy.",
+        "Within 2 of target; line of sight required.",
+        "Echoes cannot echo."
+      ]
     },
     {
       "id": "drive",
@@ -98,23 +111,54 @@
       "glyph": "double-chevron",
       "ruleId": "drive_momentum",
       "oncePerPlayerTurn": false,
-      "description": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage."
+      "description": "Move 2+ ordinary hexes in 1 command without the core: gain Momentum. Next primary enemy hit this turn: +1 damage.",
+      "short": "Move 2+ hexes to earn Momentum.",
+      "points": [
+        "Move 2+ ordinary hexes in 1 command.",
+        "Without core: gain Momentum.",
+        "Next primary enemy hit this turn: +1 damage."
+      ]
     },
     {
       "id": "bloom",
       "name": "Bloom",
-      "description": "Spores persist on enemies (cap 3) until consumed, cleansed, or knocked out. A primary hit on a spored enemy can heal the most wounded Bloom crew ally within 3 for 1: once per command and at most twice per team turn. Spread infections, then consume them for a burst."
+      "description": "Spores persist on enemies: cap 3; removed by Consume, Cleanse or knockout. Primary hits on spored enemies heal the most wounded Bloom crew within 3 for 1. Once per command; twice per team turn. Spread Spores, then Consume.",
+      "short": "Spread Spores. Hit to heal. Consume for bonuses.",
+      "points": [
+        "Spores persist: cap 3 per enemy.",
+        "Consume, Cleanse or knockout removes Spores.",
+        "Primary hits on spored enemies trigger Symbiosis.",
+        "Heal most wounded Bloom crew within 3: 1.",
+        "Once per command; twice per team turn.",
+        "Spread Spores, then Consume."
+      ]
     },
     {
       "id": "bramble",
       "name": "Bramblefolk",
-      "description": "Start with 2 shared Acorns (cap 6). The first two different squirrel crew units to make an ordinary move each team turn gather 1 Acorn each. Repeated moves by the same unit and forced movement do not gather extra. Spend the stash on pack spells."
+      "description": "Shared Acorns: start 2, cap 6. First 2 different squirrel crew making ordinary moves each team turn gather 1 each. Repeat moves and forced movement gather nothing extra. Spend Acorns on pack spells.",
+      "short": "Move to gather Acorns. Spend on pack spells.",
+      "points": [
+        "Shared Acorns: start 2, cap 6.",
+        "First 2 different ordinary squirrel movers/team turn:",
+        "Gather 1 Acorn each.",
+        "No extra from repeats or forced movement.",
+        "Spend Acorns on pack spells."
+      ]
     },
     {
       "id": "rime",
       "name": "Rimebound",
       "glyph": "snowflake",
-      "description": "Chill stacks to 3 on enemy crew, then becomes Frozen. Frozen crew cannot voluntarily act until the end of their next own turn, health damage, or Thaw. Thaw grants Warm through the end of the next own turn, blocking Chill. Chill loses 1 at the end of the affected crew’s turn. Generals and buildings cannot be Chilled or Frozen."
+      "description": "3 Chill becomes Frozen: no voluntary actions. Ends after the next own turn, health damage or Thaw. Thaw grants Warm through the next own turn, blocking Chill. Lose 1 Chill at own turn end. Generals/buildings resist Chill and Frozen.",
+      "short": "Stack Chill. Freeze crew. Thaw grants Warm.",
+      "points": [
+        "3 Chill becomes Frozen: no voluntary actions.",
+        "Ends after next own turn, health damage or Thaw.",
+        "Thaw: Warm through next own turn, blocking Chill.",
+        "Own turn end: lose 1 Chill.",
+        "Generals/buildings immune to Chill/Frozen."
+      ]
     }
   ],
   "characters": [
@@ -135,8 +179,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Link",
-        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
-        "type": "family"
+        "text": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+        "type": "family",
+        "points": [
+          "First actual spell/command shield gain per unit/turn:",
+          "Share 1 shield with adjacent eligible Link ally.",
+          "Shared shield cannot share again."
+        ]
       }
     },
     {
@@ -156,8 +205,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Link",
-        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
-        "type": "family"
+        "text": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+        "type": "family",
+        "points": [
+          "First actual spell/command shield gain per unit/turn:",
+          "Share 1 shield with adjacent eligible Link ally.",
+          "Shared shield cannot share again."
+        ]
       }
     },
     {
@@ -177,8 +231,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Link",
-        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
-        "type": "family"
+        "text": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+        "type": "family",
+        "points": [
+          "First actual spell/command shield gain per unit/turn:",
+          "Share 1 shield with adjacent eligible Link ally.",
+          "Shared shield cannot share again."
+        ]
       }
     },
     {
@@ -198,8 +257,14 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
-        "type": "family"
+        "text": "Once per turn: primary damage to a Marked enemy echoes 1 to the nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",
+        "type": "family",
+        "points": [
+          "Once per turn: primary damage to Marked enemy.",
+          "Echo 1 to nearest other Marked enemy.",
+          "Within 2 of target; line of sight required.",
+          "Echoes cannot echo."
+        ]
       }
     },
     {
@@ -219,8 +284,14 @@
       "jabRange": 1,
       "passive": {
         "name": "Pulse",
-        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
-        "type": "family"
+        "text": "Once per turn: primary damage to a Marked enemy echoes 1 to the nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",
+        "type": "family",
+        "points": [
+          "Once per turn: primary damage to Marked enemy.",
+          "Echo 1 to nearest other Marked enemy.",
+          "Within 2 of target; line of sight required.",
+          "Echoes cannot echo."
+        ]
       }
     },
     {
@@ -240,8 +311,14 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
-        "type": "family"
+        "text": "Once per turn: primary damage to a Marked enemy echoes 1 to the nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",
+        "type": "family",
+        "points": [
+          "Once per turn: primary damage to Marked enemy.",
+          "Echo 1 to nearest other Marked enemy.",
+          "Within 2 of target; line of sight required.",
+          "Echoes cannot echo."
+        ]
       }
     },
     {
@@ -261,8 +338,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Drive",
-        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
-        "type": "family"
+        "text": "Move 2+ ordinary hexes in 1 command without the core: gain Momentum. Next primary enemy hit this turn: +1 damage.",
+        "type": "family",
+        "points": [
+          "Move 2+ ordinary hexes in 1 command.",
+          "Without core: gain Momentum.",
+          "Next primary enemy hit this turn: +1 damage."
+        ]
       }
     },
     {
@@ -282,8 +364,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Drive",
-        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
-        "type": "family"
+        "text": "Move 2+ ordinary hexes in 1 command without the core: gain Momentum. Next primary enemy hit this turn: +1 damage.",
+        "type": "family",
+        "points": [
+          "Move 2+ ordinary hexes in 1 command.",
+          "Without core: gain Momentum.",
+          "Next primary enemy hit this turn: +1 damage."
+        ]
       }
     },
     {
@@ -303,8 +390,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Drive",
-        "text": "Move at least 2 ordinary hexes in one command without carrying to earn Momentum. The next primary enemy hit this turn deals +1 damage.",
-        "type": "family"
+        "text": "Move 2+ ordinary hexes in 1 command without the core: gain Momentum. Next primary enemy hit this turn: +1 damage.",
+        "type": "family",
+        "points": [
+          "Move 2+ ordinary hexes in 1 command.",
+          "Without core: gain Momentum.",
+          "Next primary enemy hit this turn: +1 damage."
+        ]
       }
     },
     {
@@ -324,8 +416,14 @@
       "jabRange": 2,
       "passive": {
         "name": "Pulse",
-        "text": "Once per turn, when this unit’s main hit damages a Marked enemy, 1 damage echoes to the nearest other Marked enemy within 2 of it (line of sight needed). The echo can’t echo again.",
-        "type": "family"
+        "text": "Once per turn: primary damage to a Marked enemy echoes 1 to the nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",
+        "type": "family",
+        "points": [
+          "Once per turn: primary damage to Marked enemy.",
+          "Echo 1 to nearest other Marked enemy.",
+          "Within 2 of target; line of sight required.",
+          "Echoes cannot echo."
+        ]
       }
     },
     {
@@ -345,8 +443,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Link",
-        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
-        "type": "family"
+        "text": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+        "type": "family",
+        "points": [
+          "First actual spell/command shield gain per unit/turn:",
+          "Share 1 shield with adjacent eligible Link ally.",
+          "Shared shield cannot share again."
+        ]
       }
     },
     {
@@ -366,8 +469,13 @@
       "jabRange": 1,
       "passive": {
         "name": "Link",
-        "text": "First actual shield gain from a spell or general command each turn shares 1 shield with one adjacent eligible Link ally. A share cannot start another share.",
-        "type": "family"
+        "text": "First actual spell/command shield gain per unit each turn: share 1 shield with an adjacent eligible Link ally. Shared shield cannot share again.",
+        "type": "family",
+        "points": [
+          "First actual spell/command shield gain per unit/turn:",
+          "Share 1 shield with adjacent eligible Link ally.",
+          "Shared shield cannot share again."
+        ]
       }
     },
     {
@@ -387,14 +495,21 @@
       "jabRange": 2,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Winged Vector",
         "type": "spore",
         "amount": 1,
-        "text": "Primary hits add 1 Spore after damage."
+        "text": "Primary hits add 1 Spore after damage.",
+        "points": [
+          "Primary hits add 1 Spore after damage."
+        ]
       }
     },
     {
@@ -414,14 +529,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Colony Heart",
         "type": "regeneration",
         "amount": 1,
-        "text": "Heal 1 at the start of your turn."
+        "text": "Own turn start: heal 1.",
+        "points": [
+          "Own turn start: heal 1."
+        ]
       }
     },
     {
@@ -441,14 +563,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Sated Leech",
         "type": "lifesteal",
         "amount": 1,
-        "text": "Your first primary hit each turn heals yourself for 1."
+        "text": "First primary hit each turn: heal self 1.",
+        "points": [
+          "First primary hit each turn: heal self 1."
+        ]
       }
     },
     {
@@ -468,14 +597,21 @@
       "jabRange": 2,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Far Seer",
         "type": "range",
         "amount": 1,
-        "text": "Basic attack range increases by 1, up to 3."
+        "text": "Basic attack range: +1 (max 3).",
+        "points": [
+          "Basic attack range: +1 (max 3)."
+        ]
       }
     },
     {
@@ -495,14 +631,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Rift Phantom",
         "type": "range",
         "amount": 1,
-        "text": "Basic attack range increases by 1, up to 3."
+        "text": "Basic attack range: +1 (max 3).",
+        "points": [
+          "Basic attack range: +1 (max 3)."
+        ]
       }
     },
     {
@@ -522,14 +665,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Hive Guard",
         "type": "armor",
         "amount": 1,
-        "text": "Reduce the first enemy hit each global turn by 1."
+        "text": "Reduce the first enemy hit each global turn by 1.",
+        "points": [
+          "Reduce the first enemy hit each global turn by 1."
+        ]
       }
     },
     {
@@ -549,14 +699,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Barbed Crown",
         "type": "attack",
         "amount": 1,
-        "text": "Basic attack damage increases by 1, up to 3."
+        "text": "Basic attack damage: +1 (max 3).",
+        "points": [
+          "Basic attack damage: +1 (max 3)."
+        ]
       }
     },
     {
@@ -576,14 +733,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Apex Maw",
         "type": "lifesteal",
         "amount": 2,
-        "text": "Your first primary hit each turn heals yourself for 2."
+        "text": "First primary hit each turn: heal self 2.",
+        "points": [
+          "First primary hit each turn: heal self 2."
+        ]
       }
     },
     {
@@ -603,14 +767,21 @@
       "jabRange": 2,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Crystal Core",
         "type": "shield",
         "amount": 1,
-        "text": "Gain 1 shield at the start of your turn."
+        "text": "Own turn start: gain 1 shield.",
+        "points": [
+          "Own turn start: gain 1 shield."
+        ]
       }
     },
     {
@@ -630,14 +801,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Renewed Molt",
         "type": "regeneration",
         "amount": 2,
-        "text": "Heal 2 at the start of your turn."
+        "text": "Own turn start: heal 2.",
+        "points": [
+          "Own turn start: heal 2."
+        ]
       }
     },
     {
@@ -657,14 +835,21 @@
       "jabRange": 1,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Awakened Nexus",
         "type": "speed",
         "amount": 1,
-        "text": "Move increases by 1, up to 3."
+        "text": "Move: +1 (max 3).",
+        "points": [
+          "Move: +1 (max 3)."
+        ]
       }
     },
     {
@@ -684,14 +869,21 @@
       "jabRange": 2,
       "passive": {
         "name": "Symbiosis",
-        "text": "Primary hits on infected enemies can heal the colony. Consume 3 Spores at once to evolve.",
-        "type": "family"
+        "text": "Primary hits on spored enemies trigger Symbiosis. Consume 3 Spores together to Evolve.",
+        "type": "family",
+        "points": [
+          "Primary hits on spored enemies trigger Symbiosis.",
+          "Consume 3 Spores together to Evolve."
+        ]
       },
       "evolution": {
         "name": "Black Sun",
         "type": "range",
         "amount": 1,
-        "text": "Basic attack range increases by 1, up to 3."
+        "text": "Basic attack range: +1 (max 3).",
+        "points": [
+          "Basic attack range: +1 (max 3)."
+        ]
       }
     },
     {
@@ -711,8 +903,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -732,8 +928,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -753,8 +953,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -774,8 +978,12 @@
       "jabRange": 2,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -795,8 +1003,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -816,8 +1028,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -837,8 +1053,12 @@
       "jabRange": 2,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -858,8 +1078,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -879,8 +1103,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -900,8 +1128,12 @@
       "jabRange": 2,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -921,8 +1153,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -942,8 +1178,12 @@
       "jabRange": 1,
       "passive": {
         "name": "Pack tactics",
-        "text": "Opposite-side flanks enable Surround. Two different moving crew gather Acorns each turn.",
-        "type": "family"
+        "text": "Opposite-side flanks enable Surround. First 2 different ordinary movers gather Acorns each turn.",
+        "type": "family",
+        "points": [
+          "Opposite-side flanks enable Surround.",
+          "First 2 different ordinary movers gather Acorns each turn."
+        ]
       }
     },
     {
@@ -959,8 +1199,11 @@
       "role": "melee demolition; no personal spells",
       "passive": {
         "name": "Demolition chassis",
-        "text": "Basic attacks deal +1 damage to buildings.",
-        "type": "demolition"
+        "text": "Basic attacks: +1 damage to buildings.",
+        "type": "demolition",
+        "points": [
+          "Basic attacks: +1 damage to buildings."
+        ]
       },
       "signatureCardIds": []
     },
@@ -977,8 +1220,11 @@
       "role": "ranged defender; no personal spells",
       "passive": {
         "name": "Powered armor",
-        "text": "Start your turn with 1 shield if connected to a powered Circuit.",
-        "type": "poweredArmor"
+        "text": "Own turn start in a powered Circuit: gain 1 shield.",
+        "type": "poweredArmor",
+        "points": [
+          "Own turn start in a powered Circuit: gain 1 shield."
+        ]
       },
       "signatureCardIds": []
     },
@@ -995,8 +1241,11 @@
       "role": "engineer; exclusive siege cannon",
       "passive": {
         "name": "Prefabrication",
-        "text": "Your building cards cost 1 less energy, minimum 1.",
-        "type": "builderDiscount"
+        "text": "Building cards: −1 energy (min 1).",
+        "type": "builderDiscount",
+        "points": [
+          "Building cards: −1 energy (min 1)."
+        ]
       },
       "signatureCardIds": [
         "sig_architect_siege"
@@ -1015,15 +1264,21 @@
       "role": "infection fighter; no personal spells",
       "passive": {
         "name": "Infectious claws",
-        "text": "Your first basic attack each turn adds 1 Spore after damage.",
-        "type": "infectious"
+        "text": "First basic attack each turn: add 1 Spore after damage.",
+        "type": "infectious",
+        "points": [
+          "First basic attack each turn: add 1 Spore after damage."
+        ]
       },
       "signatureCardIds": [],
       "evolution": {
         "name": "Night Hunter",
         "type": "speed",
         "amount": 1,
-        "text": "Move increases by 1, up to 3."
+        "text": "Move: +1 (max 3).",
+        "points": [
+          "Move: +1 (max 3)."
+        ]
       }
     },
     {
@@ -1039,15 +1294,21 @@
       "role": "armored melee; no personal spells",
       "passive": {
         "name": "Chitin plates",
-        "text": "Reduce the first enemy hit each global turn by 1 damage.",
-        "type": "armor"
+        "text": "First enemy hit each global turn: −1 damage (min 0).",
+        "type": "armor",
+        "points": [
+          "First enemy hit each global turn: −1 damage (min 0)."
+        ]
       },
       "signatureCardIds": [],
       "evolution": {
         "name": "Iron Chitin",
         "type": "attack",
         "amount": 1,
-        "text": "Basic attack damage increases by 1, up to 3."
+        "text": "Basic attack damage: +1 (max 3).",
+        "points": [
+          "Basic attack damage: +1 (max 3)."
+        ]
       }
     },
     {
@@ -1063,8 +1324,11 @@
       "role": "living construction specialist",
       "passive": {
         "name": "Colony shelter",
-        "text": "Start your turn with 1 shield when adjacent to an active friendly living building.",
-        "type": "colonyArmor"
+        "text": "Own turn start beside an active friendly living building: gain 1 shield.",
+        "type": "colonyArmor",
+        "points": [
+          "Own turn start beside an active friendly living building: gain 1 shield."
+        ]
       },
       "signatureCardIds": [
         "sig_grafter_husk"
@@ -1073,7 +1337,10 @@
         "name": "Colony Keeper",
         "type": "shield",
         "amount": 2,
-        "text": "Gain 2 shield at the start of your turn."
+        "text": "Own turn start: gain 2 shield.",
+        "points": [
+          "Own turn start: gain 2 shield."
+        ]
       }
     },
     {
@@ -1089,8 +1356,11 @@
       "role": "flanking melee; no personal spells",
       "passive": {
         "name": "Pickpocket",
-        "text": "Your first basic attack on a Surrounded enemy each turn gathers 1 Acorn.",
-        "type": "pickpocket"
+        "text": "First basic attack on a Surrounded enemy each turn: +1 Acorn.",
+        "type": "pickpocket",
+        "points": [
+          "First basic attack on a Surrounded enemy each turn: +1 Acorn."
+        ]
       },
       "signatureCardIds": []
     },
@@ -1107,8 +1377,11 @@
       "role": "mobile ranged fighter; no personal spells",
       "passive": {
         "name": "Running shot",
-        "text": "After a basic Move of 2 or more hexes, 1 damage from your next basic attack this turn bypasses shields.",
-        "type": "runningShot"
+        "text": "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield.",
+        "type": "runningShot",
+        "points": [
+          "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield."
+        ]
       },
       "signatureCardIds": []
     },
@@ -1125,8 +1398,11 @@
       "role": "ambush builder and tunnel escort",
       "passive": {
         "name": "Safe passage",
-        "text": "Gain 1 shield after using a tunnel.",
-        "type": "safePassage"
+        "text": "After tunnel travel: gain 1 shield.",
+        "type": "safePassage",
+        "points": [
+          "After tunnel travel: gain 1 shield."
+        ]
       },
       "signatureCardIds": [
         "sig_waykeeper_decoy"
@@ -1150,7 +1426,11 @@
       "passive": {
         "name": "Frost Touch",
         "type": "frostTouch",
-        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+        "text": "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew. Warm crew/generals/buildings immune.",
+        "points": [
+          "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew.",
+          "Warm crew/generals/buildings immune."
+        ]
       }
     },
     {
@@ -1171,7 +1451,11 @@
       "passive": {
         "name": "Frost Touch",
         "type": "frostTouch",
-        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+        "text": "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew. Warm crew/generals/buildings immune.",
+        "points": [
+          "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew.",
+          "Warm crew/generals/buildings immune."
+        ]
       }
     },
     {
@@ -1192,7 +1476,10 @@
       "passive": {
         "name": "Ice Armor",
         "type": "armor",
-        "text": "The first enemy hit each global turn deals 1 less damage, to a minimum of 0."
+        "text": "First enemy hit each global turn: −1 damage (min 0).",
+        "points": [
+          "First enemy hit each global turn: −1 damage (min 0)."
+        ]
       }
     },
     {
@@ -1213,7 +1500,11 @@
       "passive": {
         "name": "Icebreaker",
         "type": "icebreaker",
-        "text": "Basic Jab deals +1 damage to a Chilled or Frozen enemy. Health damage Thaws Frozen crew and grants Warm."
+        "text": "Basic Jab: +1 damage against Chilled/Frozen enemies. Health damage Thaws Frozen crew, granting Warm.",
+        "points": [
+          "Basic Jab: +1 damage against Chilled/Frozen enemies.",
+          "Health damage Thaws Frozen crew, granting Warm."
+        ]
       }
     },
     {
@@ -1234,7 +1525,11 @@
       "passive": {
         "name": "Hearthkeeper",
         "type": "frostMender",
-        "text": "When this unit uses a Thaw spell to remove Chill or Frozen from a crew ally, heal that ally for 1. General health cannot heal."
+        "text": "Thaw spells removing a crew ally’s Chill/Frozen also heal 1. Generals cannot heal.",
+        "points": [
+          "Thaw spells removing a crew ally’s Chill/Frozen also heal 1.",
+          "Generals cannot heal."
+        ]
       }
     },
     {
@@ -1255,7 +1550,10 @@
       "passive": {
         "name": "Snowrunner",
         "type": "runningShot",
-        "text": "After moving at least 2 hexes with a basic Move, the next basic Jab this turn pierces 1 shield."
+        "text": "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield.",
+        "points": [
+          "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield."
+        ]
       }
     },
     {
@@ -1276,7 +1574,11 @@
       "passive": {
         "name": "Frost Touch",
         "type": "frostTouch",
-        "text": "The first successful basic Jab each own turn adds 1 Chill to its surviving enemy crew target. Chill is blocked by Warm; generals and buildings are immune."
+        "text": "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew. Warm crew/generals/buildings immune.",
+        "points": [
+          "First damaging basic Jab per own turn: add 1 Chill to surviving enemy crew.",
+          "Warm crew/generals/buildings immune."
+        ]
       }
     },
     {
@@ -1297,7 +1599,10 @@
       "passive": {
         "name": "Ice Armor",
         "type": "armor",
-        "text": "The first enemy hit each global turn deals 1 less damage, to a minimum of 0."
+        "text": "First enemy hit each global turn: −1 damage (min 0).",
+        "points": [
+          "First enemy hit each global turn: −1 damage (min 0)."
+        ]
       }
     },
     {
@@ -1318,7 +1623,10 @@
       "passive": {
         "name": "Crystal Shell",
         "type": "thawShield",
-        "text": "When this unit is Thawed from Chill or Frozen, it gains 1 shield."
+        "text": "Thawed from Chill/Frozen: gain 1 shield.",
+        "points": [
+          "Thawed from Chill/Frozen: gain 1 shield."
+        ]
       }
     },
     {
@@ -1339,7 +1647,10 @@
       "passive": {
         "name": "Crystal Shell",
         "type": "thawShield",
-        "text": "When this unit is Thawed from Chill or Frozen, it gains 1 shield."
+        "text": "Thawed from Chill/Frozen: gain 1 shield.",
+        "points": [
+          "Thawed from Chill/Frozen: gain 1 shield."
+        ]
       }
     },
     {
@@ -1360,7 +1671,11 @@
       "passive": {
         "name": "Icebreaker",
         "type": "icebreaker",
-        "text": "Basic Jab deals +1 damage to a Chilled or Frozen enemy. Health damage Thaws Frozen crew and grants Warm."
+        "text": "Basic Jab: +1 damage against Chilled/Frozen enemies. Health damage Thaws Frozen crew, granting Warm.",
+        "points": [
+          "Basic Jab: +1 damage against Chilled/Frozen enemies.",
+          "Health damage Thaws Frozen crew, granting Warm."
+        ]
       }
     },
     {
@@ -1381,7 +1696,11 @@
       "passive": {
         "name": "Hearthkeeper",
         "type": "frostMender",
-        "text": "When this unit uses a Thaw spell to remove Chill or Frozen from a crew ally, heal that ally for 1. General health cannot heal."
+        "text": "Thaw spells removing a crew ally’s Chill/Frozen also heal 1. Generals cannot heal.",
+        "points": [
+          "Thaw spells removing a crew ally’s Chill/Frozen also heal 1.",
+          "Generals cannot heal."
+        ]
       }
     }
   ],
@@ -1393,7 +1712,7 @@
       "actor": "patch",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Steal up to 2 shield from an enemy within 3 into an ally within 3 of Patch, then deal 1 damage. With no shield to steal, heal that ally for 1 instead.",
+      "text": "Steal up to 2 shield: enemy within 3 → ally within 3 of Patch. No shield to steal: heal ally 1 instead. Then hit enemy for 1.",
       "effect": {
         "handler": "siphon",
         "range": 3,
@@ -1404,7 +1723,13 @@
         "damage": 1,
         "healUnshielded": true
       },
-      "shortText": "Steal up to 2 shield from an enemy within 3 into an ally within 3 of Patch, then deal 1 damage. With no shield to steal, heal that ally for 1 instead."
+      "shortText": "Steal up to 2 shield: enemy within 3 → ally within 3 of Patch. No shield to steal: heal ally 1 instead. Then hit enemy for 1.",
+      "points": [
+        "Enemy within 3 → ally within 3 of Patch.",
+        "Steal up to 2 shield.",
+        "No shield to steal: heal ally 1 instead.",
+        "Then hit enemy for 1."
+      ]
     },
     {
       "id": "sig_patch_up",
@@ -1413,7 +1738,7 @@
       "actor": "patch",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Heal an ally within 3 for 2. If that restores it to full health, also give it 1 shield. Require missing health.",
+      "text": "Heal a wounded ally within 3 for 2. Reaches full health? Add 1 shield.",
       "effect": {
         "handler": "heal",
         "range": 3,
@@ -1422,7 +1747,12 @@
         "allowSelf": true,
         "fullHealthShield": 1
       },
-      "shortText": "Heal an ally within 3 for 2. If that restores it to full health, also give it 1 shield. Require missing health."
+      "shortText": "Heal a wounded ally within 3 for 2. Reaches full health? Add 1 shield.",
+      "points": [
+        "Heal a wounded ally within 3 for 2.",
+        "Reaches full health?",
+        "Add 1 shield."
+      ]
     },
     {
       "id": "sig_brace",
@@ -1431,13 +1761,17 @@
       "actor": "coil",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give Coil 2 shield, then push each adjacent enemy 1 hex directly away if space allows.",
+      "text": "Give Coil 2 shield. Push adjacent enemies 1 hex directly away where clear.",
       "effect": {
         "handler": "shield_self",
         "amount": 2,
         "pushAdjacent": true
       },
-      "shortText": "Gain 2 shield. Push adjacent enemies away."
+      "shortText": "Gain 2 shield. Push adjacent enemies away.",
+      "points": [
+        "Give Coil 2 shield.",
+        "Push adjacent enemies 1 hex directly away where clear."
+      ]
     },
     {
       "id": "sig_intercept",
@@ -1446,13 +1780,18 @@
       "actor": "coil",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Swap Coil with an ally within 2, then give Coil 1 shield. In Heist, carrier swaps require adjacency.",
+      "text": "Swap Coil with an ally within 2. Give Coil 1 shield. Heist carrier swaps require adjacency.",
       "effect": {
         "handler": "intercept",
         "range": 2,
         "shield": 1
       },
-      "shortText": "Swap Coil with an ally within 2, then give Coil 1 shield. In Heist, carrier swaps require adjacency."
+      "shortText": "Swap Coil with an ally within 2. Give Coil 1 shield. Heist carrier swaps require adjacency.",
+      "points": [
+        "Swap Coil with an ally within 2.",
+        "Give Coil 1 shield.",
+        "Heist carrier swaps require adjacency."
+      ]
     },
     {
       "id": "sig_link_line",
@@ -1461,7 +1800,7 @@
       "actor": "loom",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give 1 shield to each of up to 2 allies within 3. Allies that already had shield also heal 1.",
+      "text": "Shield up to 2 allies within 3 for 1 each. Already shielded? Also heal 1.",
       "effect": {
         "handler": "link_line",
         "range": 3,
@@ -1472,7 +1811,12 @@
         "allowSelf": true,
         "healArmored": true
       },
-      "shortText": "Give 1 shield to each of up to 2 allies within 3. Allies that already had shield also heal 1."
+      "shortText": "Shield up to 2 allies within 3 for 1 each. Already shielded? Also heal 1.",
+      "points": [
+        "Shield up to 2 allies within 3 for 1 each.",
+        "Already shielded?",
+        "Also heal 1."
+      ]
     },
     {
       "id": "sig_reel_in",
@@ -1481,7 +1825,7 @@
       "actor": "loom",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Pull an aligned friendly or enemy unit within 4 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward.",
+      "text": "Pull an aligned unit within 4 toward Loom, up to 2 hexes. Must move. Friendly target: then gain 1 shield.",
       "effect": {
         "handler": "reel_in",
         "range": 4,
@@ -1490,7 +1834,12 @@
         "pull": 2,
         "friendlyShield": 1
       },
-      "shortText": "Pull an aligned friendly or enemy unit within 4 toward Loom up to 2 hexes. Require movement. A friendly target gains 1 shield afterward."
+      "shortText": "Pull an aligned unit within 4 toward Loom, up to 2 hexes. Must move. Friendly target: then gain 1 shield.",
+      "points": [
+        "Pull an aligned unit within 4 toward Loom, up to 2 hexes.",
+        "Must move.",
+        "Friendly target: then gain 1 shield."
+      ]
     },
     {
       "id": "sig_tag",
@@ -1499,7 +1848,7 @@
       "actor": "spark",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark up to 2 enemies within 3. Marking two different enemies also draws a card.",
+      "text": "Mark up to 2 enemies within 3. Mark 2 different enemies: draw 1 card.",
       "effect": {
         "handler": "mark_many",
         "range": 3,
@@ -1508,7 +1857,11 @@
         "maxTargets": 2,
         "drawOnPair": true
       },
-      "shortText": "Mark up to 2 enemies within 3. Marking two different enemies also draws a card."
+      "shortText": "Mark up to 2 enemies within 3. Mark 2 different enemies: draw 1 card.",
+      "points": [
+        "Mark up to 2 enemies within 3.",
+        "Mark 2 different enemies: draw 1 card."
+      ]
     },
     {
       "id": "sig_pulse",
@@ -1517,7 +1870,7 @@
       "actor": "spark",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 2 primary damage within 3. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve any family echo.",
+      "text": "Deal 2 primary damage within 3. Target was Marked? Echo 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve family echo.",
       "effect": {
         "handler": "pulse",
         "range": 3,
@@ -1528,7 +1881,14 @@
         "secondaryRequiresMark": true,
         "secondaryRequiresLOS": true
       },
-      "shortText": "Deal 2 primary damage within 3. If the target was Marked, deal 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve any family echo."
+      "shortText": "Deal 2 primary damage within 3. Target was Marked? Echo 1 secondary damage to the nearest other surviving Marked enemy within 3 of its last position, with line of sight. Then resolve family echo.",
+      "points": [
+        "Deal 2 primary damage within 3.",
+        "Target was Marked? Echo 1 secondary damage.",
+        "Nearest other surviving Marked enemy.",
+        "Within 3 of target’s last position; clear sight.",
+        "Then resolve family echo."
+      ]
     },
     {
       "id": "sig_scatterburst",
@@ -1537,7 +1897,7 @@
       "actor": "fuse",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Target a non-crate hex within 3. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area.",
+      "text": "Choose a non-crate hex within 3; area must contain a unit. Primary damage: occupant 2, adjacent occupants 1, including allies.",
       "effect": {
         "handler": "scatterburst",
         "range": 3,
@@ -1546,7 +1906,12 @@
         "neighborDamage": 1,
         "friendlyFire": true
       },
-      "shortText": "Target a non-crate hex within 3. Deal 2 primary damage to its occupant, then 1 primary damage to each adjacent occupant, including allies. Require a unit in the area."
+      "shortText": "Choose a non-crate hex within 3; area must contain a unit. Primary damage: occupant 2, adjacent occupants 1, including allies.",
+      "points": [
+        "Choose a non-crate hex within 3",
+        "area must contain a unit.",
+        "Primary damage: occupant 2, adjacent occupants 1, including allies."
+      ]
     },
     {
       "id": "sig_primer",
@@ -1555,14 +1920,18 @@
       "actor": "fuse",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark an enemy within 3, then deal 1 primary damage.",
+      "text": "Mark an enemy within 3. Then deal 1 primary damage.",
       "effect": {
         "handler": "primer",
         "range": 3,
         "requiresLOS": true,
         "damage": 1
       },
-      "shortText": "Mark an enemy within 3, then deal 1 primary damage."
+      "shortText": "Mark an enemy within 3. Then deal 1 primary damage.",
+      "points": [
+        "Mark an enemy within 3.",
+        "Then deal 1 primary damage."
+      ]
     },
     {
       "id": "sig_ricochet",
@@ -1571,7 +1940,7 @@
       "actor": "glint",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 2 damage to an enemy within 3. Bounce 1 damage to another enemy within 1 of it, or within 3 if the original target was Marked. Then resolve the family echo.",
+      "text": "Hit an enemy within 3 for 2. Bounce 1 to another enemy within 1 of it (3 if first target was Marked). Then resolve family echo.",
       "effect": {
         "handler": "ricochet",
         "range": 3,
@@ -1581,7 +1950,12 @@
         "secondaryRange": 1,
         "markedRangeBonus": 1
       },
-      "shortText": "Deal 2 damage to an enemy within 3. Bounce 1 damage to another enemy within 1 of it, or within 3 if the original target was Marked. Then resolve the family echo."
+      "shortText": "Hit an enemy within 3 for 2. Bounce 1 to another enemy within 1 of it (3 if first target was Marked). Then resolve family echo.",
+      "points": [
+        "Hit an enemy within 3 for 2.",
+        "Bounce 1 to another enemy within 1 of it (3 if first target was Marked).",
+        "Then resolve family echo."
+      ]
     },
     {
       "id": "sig_consume_signal",
@@ -1590,7 +1964,7 @@
       "actor": "glint",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Remove Mark from an enemy within 2, then deal 3 primary damage. The removed Mark cannot enable an echo.",
+      "text": "Remove Mark from an enemy within 2, then deal 3 primary damage. Removed Mark cannot enable echoes.",
       "effect": {
         "handler": "consume_signal",
         "range": 2,
@@ -1598,7 +1972,11 @@
         "damage": 3,
         "requiresMark": true
       },
-      "shortText": "Remove Mark from an enemy within 2, then deal 3 primary damage. The removed Mark cannot enable an echo."
+      "shortText": "Remove Mark from an enemy within 2, then deal 3 primary damage. Removed Mark cannot enable echoes.",
+      "points": [
+        "Remove Mark from an enemy within 2, then deal 3 primary damage.",
+        "Removed Mark cannot enable echoes."
+      ]
     },
     {
       "id": "sig_slipstream",
@@ -1607,13 +1985,18 @@
       "actor": "zip",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Zip up to 4 hexes, optionally through allies. Two or more ordinary steps earn Momentum. Heist carrier and pickup limits still apply.",
+      "text": "Move Zip up to 4 through allies. 2+ ordinary steps earn Momentum. Heist carrier/pickup limits apply.",
       "effect": {
         "handler": "move",
         "maxSteps": 4,
         "mayCrossAllies": true
       },
-      "shortText": "Move Zip up to 4 hexes, optionally through allies. Two or more ordinary steps earn Momentum. Heist carrier and pickup limits still apply."
+      "shortText": "Move Zip up to 4 through allies. 2+ ordinary steps earn Momentum. Heist carrier/pickup limits apply.",
+      "points": [
+        "Move Zip up to 4 through allies.",
+        "2+ ordinary steps earn Momentum.",
+        "Heist carrier/pickup limits apply."
+      ]
     },
     {
       "id": "sig_snatch",
@@ -1622,16 +2005,25 @@
       "actor": "zip",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Zip up to 1 hex, then take an adjacent ground core if possible. Taking a core with this card gives Zip 1 shield.",
+      "text": "Move Zip up to 1. Take an adjacent ground core if possible; taking it grants 1 shield.",
       "effect": {
         "handler": "snatch",
         "maxSteps": 1,
         "groundCoreRange": 1,
         "pickupShield": 1
       },
-      "shortText": "Move Zip up to 1 hex, then take an adjacent ground core if possible. Taking a core with this card gives Zip 1 shield.",
+      "shortText": "Move Zip up to 1. Take an adjacent ground core if possible; taking it grants 1 shield.",
       "assaultText": "Move Zip up to 3 hexes, then gain 1 shield. Separate from its basic Move.",
-      "assaultShortText": "Move up to 3, then gain 1 shield."
+      "assaultShortText": "Move up to 3, then gain 1 shield.",
+      "points": [
+        "Move Zip up to 1.",
+        "Take an adjacent ground core if possible",
+        "taking it grants 1 shield."
+      ],
+      "assaultPoints": [
+        "Move Zip up to 3 hexes, then gain 1 shield.",
+        "Separate from its basic Move."
+      ]
     },
     {
       "id": "sig_grapple",
@@ -1640,7 +2032,7 @@
       "actor": "hook",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Pull an aligned enemy within 4 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit.",
+      "text": "Pull an aligned enemy within 4 toward Hook, up to 2 hexes. Moved 2? Then deal 1 damage. Ignores core travel limit.",
       "effect": {
         "handler": "grapple",
         "range": 4,
@@ -1649,7 +2041,13 @@
         "pull": 2,
         "fullPullDamage": 1
       },
-      "shortText": "Pull an aligned enemy within 4 up to 2 hexes toward Hook. If it moves the full 2 hexes, deal 1 damage afterward. Pulls bypass the core travel limit."
+      "shortText": "Pull an aligned enemy within 4 toward Hook, up to 2 hexes. Moved 2? Then deal 1 damage. Ignores core travel limit.",
+      "points": [
+        "Pull an aligned enemy within 4 toward Hook, up to 2 hexes.",
+        "Moved 2?",
+        "Then deal 1 damage.",
+        "Ignores core travel limit."
+      ]
     },
     {
       "id": "sig_repulsor",
@@ -1658,7 +2056,7 @@
       "actor": "hook",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Push an adjacent enemy one hex away if possible, then deal 1 primary damage. A blocked push still deals damage.",
+      "text": "Push an adjacent enemy 1 hex away if clear. Then deal 1 primary damage, even if blocked.",
       "effect": {
         "handler": "repulsor",
         "range": 1,
@@ -1666,7 +2064,11 @@
         "damage": 1,
         "allowBlockedPush": true
       },
-      "shortText": "Push an adjacent enemy one hex away if possible, then deal 1 primary damage. A blocked push still deals damage."
+      "shortText": "Push an adjacent enemy 1 hex away if clear. Then deal 1 primary damage, even if blocked.",
+      "points": [
+        "Push an adjacent enemy 1 hex away if clear.",
+        "Then deal 1 primary damage, even if blocked."
+      ]
     },
     {
       "id": "sig_lunge",
@@ -1675,7 +2077,7 @@
       "actor": "rook",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Rook up to 1 hex, then deal 3 damage to an adjacent enemy. Costs only 1 energy if Rook has Momentum before the command.",
+      "text": "Move Rook up to 1. Hit an adjacent enemy for 3. Costs 1 energy with Momentum before this command.",
       "effect": {
         "handler": "lunge",
         "maxSteps": 1,
@@ -1683,7 +2085,12 @@
         "damage": 3,
         "momentumEnergy": 1
       },
-      "shortText": "Move 1, hit for 3. Costs 1 with Momentum."
+      "shortText": "Move 1, hit for 3. Costs 1 with Momentum.",
+      "points": [
+        "Move Rook up to 1.",
+        "Hit an adjacent enemy for 3.",
+        "Costs 1 energy with Momentum before this command."
+      ]
     },
     {
       "id": "sig_backstep",
@@ -1692,7 +2099,7 @@
       "actor": "rook",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Deal 1 damage to an adjacent enemy, then optionally retreat up to 2 hexes. Retreating grants 1 shield. Heist carrier limits still apply.",
+      "text": "Hit an adjacent enemy for 1. Then optionally retreat up to 2; retreat grants 1 shield. Heist carrier limits apply.",
       "effect": {
         "handler": "backstep",
         "range": 1,
@@ -1700,7 +2107,13 @@
         "maxStepsAfter": 2,
         "retreatShield": 1
       },
-      "shortText": "Deal 1 damage to an adjacent enemy, then optionally retreat up to 2 hexes. Retreating grants 1 shield. Heist carrier limits still apply."
+      "shortText": "Hit an adjacent enemy for 1. Then optionally retreat up to 2; retreat grants 1 shield. Heist carrier limits apply.",
+      "points": [
+        "Hit an adjacent enemy for 1.",
+        "Then optionally retreat up to 2",
+        "retreat grants 1 shield.",
+        "Heist carrier limits apply."
+      ]
     },
     {
       "id": "cmd_dash",
@@ -1709,13 +2122,18 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Move any friendly crew unit up to 3 hexes. Separate from its basic Move. In Heist, carriers still move only 1 and pickup ends travel.",
+      "text": "Move a friendly crew up to 3, separate from basic Move. Heist: carriers move 1; pickup ends travel.",
       "effect": {
         "handler": "move",
         "maxSteps": 3,
         "mayCrossAllies": false
       },
-      "shortText": "Move up to 3. Separate from your basic Move."
+      "shortText": "Move up to 3. Separate from your basic Move.",
+      "points": [
+        "Move a friendly crew up to 3, separate from basic Move.",
+        "Heist: carriers move 1",
+        "pickup ends travel."
+      ]
     },
     {
       "id": "cmd_strike",
@@ -1724,7 +2142,7 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Deal 2 damage to an adjacent enemy, or 3 if another ally is also adjacent to that enemy.",
+      "text": "Hit an adjacent enemy for 2; 3 with another ally adjacent to it.",
       "effect": {
         "handler": "damage",
         "range": 1,
@@ -1732,7 +2150,11 @@
         "damage": 2,
         "flankBonus": 1
       },
-      "shortText": "Hit for 2. Flank with an ally to hit for 3."
+      "shortText": "Hit for 2. Flank with an ally to hit for 3.",
+      "points": [
+        "Hit an adjacent enemy for 2",
+        "3 with another ally adjacent to it."
+      ]
     },
     {
       "id": "cmd_shove",
@@ -1741,14 +2163,19 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Push an adjacent enemy one hex directly away. Require a legal destination. No damage.",
+      "text": "Push an adjacent enemy 1 hex directly away. Requires a free destination. No damage.",
       "effect": {
         "handler": "push",
         "range": 1,
         "push": 1,
         "requiresMovement": true
       },
-      "shortText": "Push an adjacent enemy one hex directly away. Require a legal destination. No damage."
+      "shortText": "Push an adjacent enemy 1 hex directly away. Requires a free destination. No damage.",
+      "points": [
+        "Push an adjacent enemy 1 hex directly away.",
+        "Requires a free destination.",
+        "No damage."
+      ]
     },
     {
       "id": "cmd_swap",
@@ -1757,14 +2184,19 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Swap with an ally within 3, with line of sight. If either carries the core, require adjacency.",
+      "text": "Swap with an ally within 3 and line of sight. Core carrier involved? Must be adjacent.",
       "effect": {
         "handler": "swap",
         "range": 3,
         "requiresLOS": true,
         "carrierMaxDistance": 1
       },
-      "shortText": "Swap with an ally within 3. Carrier swaps need adjacency."
+      "shortText": "Swap with an ally within 3. Carrier swaps need adjacency.",
+      "points": [
+        "Swap with an ally within 3 and line of sight.",
+        "Core carrier involved?",
+        "Must be adjacent."
+      ]
     },
     {
       "id": "cmd_guard",
@@ -1779,7 +2211,11 @@
         "amount": 1,
         "formationBonus": 1
       },
-      "shortText": "Gain 1 shield. Beside an ally? Gain 2."
+      "shortText": "Gain 1 shield. Beside an ally? Gain 2.",
+      "points": [
+        "Gain 1 shield, or 2 if you are adjacent to another ally.",
+        "Link sharing can trigger."
+      ]
     },
     {
       "id": "cmd_mark",
@@ -1797,7 +2233,10 @@
         "maxTargets": 1,
         "stripShield": 1
       },
-      "shortText": "Strip 1 shield and Mark an enemy within 3."
+      "shortText": "Strip 1 shield and Mark an enemy within 3.",
+      "points": [
+        "Strip 1 shield from an enemy within 3, then Mark it."
+      ]
     },
     {
       "id": "cmd_bolt",
@@ -1806,7 +2245,7 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Deal 2 damage to an enemy within 3, or 3 if it is Marked. The Mark stays in place.",
+      "text": "Hit an enemy within 3 for 2; 3 if Marked. Mark remains.",
       "effect": {
         "handler": "damage",
         "range": 3,
@@ -1814,7 +2253,12 @@
         "damage": 2,
         "markedDamage": 1
       },
-      "shortText": "Hit within 3 for 2. Marked targets take 3."
+      "shortText": "Hit within 3 for 2. Marked targets take 3.",
+      "points": [
+        "Hit an enemy within 3 for 2",
+        "3 if Marked.",
+        "Mark remains."
+      ]
     },
     {
       "id": "cmd_repair",
@@ -1823,7 +2267,7 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Heal a crew ally within 3 for 3, then give it 1 shield. Requires missing health. General health cannot heal.",
+      "text": "Heal a wounded crew ally within 3 for 3. Then give 1 shield. Generals cannot heal.",
       "effect": {
         "handler": "heal",
         "range": 3,
@@ -1832,7 +2276,12 @@
         "allowSelf": true,
         "shield": 1
       },
-      "shortText": "Heal 3 and grant 1 shield within 3."
+      "shortText": "Heal 3 and grant 1 shield within 3.",
+      "points": [
+        "Heal a wounded crew ally within 3 for 3.",
+        "Then give 1 shield.",
+        "Generals cannot heal."
+      ]
     },
     {
       "id": "cmd_cleanse",
@@ -1841,7 +2290,7 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Remove Mark, Root, Spores, Chill and Frozen from an ally within 3. Removing cold also grants Warm. Give 1 shield, or 2 if any status was removed.",
+      "text": "Cleanse Mark, Root, Spores, Chill and Frozen from an ally within 3. Removed cold grants Warm. Give 1 shield; 2 if any status removed.",
       "effect": {
         "handler": "cleanse",
         "range": 3,
@@ -1851,7 +2300,13 @@
         "markedBonus": 1,
         "cleanseAll": true
       },
-      "shortText": "Cleanse all statuses. Grant 1 shield, or 2 when cleansing."
+      "shortText": "Cleanse all statuses. Grant 1 shield, or 2 when cleansing.",
+      "points": [
+        "Cleanse Mark, Root, Spores, Chill and Frozen from an ally within 3.",
+        "Removed cold grants Warm.",
+        "Give 1 shield",
+        "2 if any status removed."
+      ]
     },
     {
       "id": "cmd_jam",
@@ -1860,14 +2315,18 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Target a visible hex within 3. Each enemy on that hex or adjacent to it loses up to 2 shield and becomes Marked.",
+      "text": "Choose a visible hex within 3. Enemies there or adjacent lose up to 2 shield and become Marked.",
       "effect": {
         "handler": "emp",
         "range": 3,
         "requiresLOS": true,
         "stripShield": 2
       },
-      "shortText": "Strip 2 shield and Mark enemies in a radius-1 field within 3."
+      "shortText": "Strip 2 shield and Mark enemies in a radius-1 field within 3.",
+      "points": [
+        "Choose a visible hex within 3.",
+        "Enemies there or adjacent lose up to 2 shield and become Marked."
+      ]
     },
     {
       "id": "sig_volt_capacitor",
@@ -1876,8 +2335,8 @@
       "actor": "volt",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.",
-      "shortText": "Gain 1 Charge. Give an ally within 3 one shield. The first eligible shield gain can also trigger Circuit.",
+      "text": "Gain 1 Charge. Shield an ally within 3 for 1. First eligible shield gain can also trigger Circuit.",
+      "shortText": "Gain 1 Charge. Shield an ally within 3 for 1. First eligible shield gain can also trigger Circuit.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -1893,7 +2352,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Gain 1 Charge.",
+        "Shield an ally within 3 for 1.",
+        "First eligible shield gain can also trigger Circuit."
+      ]
     },
     {
       "id": "sig_volt_arc",
@@ -1920,7 +2384,11 @@
           }
         ],
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Charge.",
+        "Hit an enemy within 3 for 3, then other adjacent enemies for 1."
+      ]
     },
     {
       "id": "sig_relay_orders",
@@ -1929,8 +2397,8 @@
       "actor": "relay",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 3 one shield and ready its basic Move. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
-      "shortText": "Give an ally within 3 one shield and ready its basic Move. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "text": "Shield an ally within 3 for 1. Ready its spent basic Move. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
+      "shortText": "Shield an ally within 3 for 1. Ready its spent basic Move. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -1945,7 +2413,12 @@
             "type": "readyMove"
           }
         ]
-      }
+      },
+      "points": [
+        "Shield an ally within 3 for 1.",
+        "Ready its spent basic Move.",
+        "Per unit/turn: max 1 bonus Move and 1 bonus Jab."
+      ]
     },
     {
       "id": "sig_relay_gate",
@@ -1954,8 +2427,8 @@
       "actor": "relay",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Blink to a free hex within 3, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
-      "shortText": "Blink to a free hex within 3, then shield allies adjacent to the destination for 1. Carriers blink only 1.",
+      "text": "Blink to a free hex within 3. Shield allies adjacent to destination for 1. Carriers blink 1.",
+      "shortText": "Blink to a free hex within 3. Shield allies adjacent to destination for 1. Carriers blink 1.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -1971,7 +2444,12 @@
             "radius": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Blink to a free hex within 3.",
+        "Shield allies adjacent to destination for 1.",
+        "Carriers blink 1."
+      ]
     },
     {
       "id": "sig_bastion_battery",
@@ -1980,8 +2458,8 @@
       "actor": "bastion",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Lose up to 2 of your shield. Gain that much Charge, then heal yourself for 1. Requires shield.",
-      "shortText": "Lose up to 2 of your shield. Gain that much Charge, then heal yourself for 1. Requires shield.",
+      "text": "Requires shield. Lose up to 2 shield; gain equal Charge. Then heal self 1.",
+      "shortText": "Requires shield. Lose up to 2 shield; gain equal Charge. Then heal self 1.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -1998,7 +2476,13 @@
             "who": "actor"
           }
         ]
-      }
+      },
+      "points": [
+        "Requires shield.",
+        "Lose up to 2 shield",
+        "gain equal Charge.",
+        "Then heal self 1."
+      ]
     },
     {
       "id": "sig_bastion_siege",
@@ -2025,7 +2509,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Hit within 3 for 1, plus 1 per adjacent shielded ally (up to +2).",
+        "Spend 1 Charge to also Root the target."
+      ]
     },
     {
       "id": "sig_vesper_seed",
@@ -2051,7 +2539,10 @@
             "amount": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Hit an enemy within 3 for 1, then add 2 Spores."
+      ]
     },
     {
       "id": "sig_vesper_bloom",
@@ -2080,7 +2571,11 @@
             "amount": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Choose a spored enemy within 3.",
+        "Add 1 Spore to it and 2 to every enemy adjacent to it."
+      ]
     },
     {
       "id": "sig_mycel_web",
@@ -2107,7 +2602,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Heal each ally within 2 for 1.",
+        "Allies adjacent to a spored enemy also gain 1 shield."
+      ]
     },
     {
       "id": "sig_mycel_grow",
@@ -2116,8 +2615,8 @@
       "actor": "mycel",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 one shield.",
-      "shortText": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 one shield.",
+      "text": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 1 shield.",
+      "shortText": "Add 1 Spore to every already spored enemy anywhere. Give each ally within 2 1 shield.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2134,7 +2633,11 @@
             "radius": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Add 1 Spore to every already spored enemy anywhere.",
+        "Give each ally within 2 1 shield."
+      ]
     },
     {
       "id": "sig_leech_drain",
@@ -2143,8 +2646,8 @@
       "actor": "leech",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt, up to 2. Spores remain.",
-      "shortText": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt, up to 2. Spores remain.",
+      "text": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt (max 2). Spores remain.",
+      "shortText": "Hit an enemy within 2 for 1 + its Spores (max 4). Heal the most wounded crew ally within 3 for health damage dealt (max 2). Spores remain.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2158,7 +2661,12 @@
             "maxHeal": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Hit an enemy within 2 for 1 + its Spores (max 4).",
+        "Heal the most wounded crew ally within 3 for health damage dealt (max 2).",
+        "Spores remain."
+      ]
     },
     {
       "id": "sig_leech_harvest",
@@ -2167,8 +2675,8 @@
       "actor": "leech",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Consume all Spores on an enemy within 2. Heal allies within 2 for the amount consumed, up to 2 each.",
-      "shortText": "Consume all Spores on an enemy within 2. Heal allies within 2 for the amount consumed, up to 2 each.",
+      "text": "Consume all Spores from an enemy within 2. Heal allies within 2 for Spores consumed (max 2 each).",
+      "shortText": "Consume all Spores from an enemy within 2. Heal allies within 2 for Spores consumed (max 2 each).",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2186,7 +2694,11 @@
             "maxAmount": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Consume all Spores from an enemy within 2.",
+        "Heal allies within 2 for Spores consumed (max 2 each)."
+      ]
     },
     {
       "id": "sig_oracle_vision",
@@ -2215,7 +2727,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Add 1 Spore and Mark an enemy within 3.",
+        "Draw a card."
+      ]
     },
     {
       "id": "sig_oracle_doom",
@@ -2224,8 +2740,8 @@
       "actor": "oracle",
       "energy": 3,
       "maxCopies": 1,
-      "text": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
-      "shortText": "Consume all Spores within 3. Hit that enemy for 1 + twice the Spores consumed.",
+      "text": "Consume all Spores from an enemy within 3. Hit it for 1 + twice the Spores consumed.",
+      "shortText": "Consume all Spores from an enemy within 3. Hit it for 1 + twice the Spores consumed.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2241,7 +2757,11 @@
             "perConsumed": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Consume all Spores from an enemy within 3.",
+        "Hit it for 1 + twice the Spores consumed."
+      ]
     },
     {
       "id": "sig_wisp_rift",
@@ -2266,7 +2786,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Blink to a free hex within 3.",
+        "Add 1 Spore to every adjacent enemy.",
+        "Carriers blink only 1."
+      ]
     },
     {
       "id": "sig_wisp_veil",
@@ -2275,8 +2800,8 @@
       "actor": "wisp",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 3 two shield. Remove its Spores and Mark.",
-      "shortText": "Give an ally within 3 two shield. Remove its Spores and Mark.",
+      "text": "Shield an ally within 3 for 2. Remove its Spores and Mark.",
+      "shortText": "Shield an ally within 3 for 2. Remove its Spores and Mark.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2291,7 +2816,11 @@
             "type": "cleanse"
           }
         ]
-      }
+      },
+      "points": [
+        "Shield an ally within 3 for 2.",
+        "Remove its Spores and Mark."
+      ]
     },
     {
       "id": "sig_brood_pool",
@@ -2300,8 +2829,8 @@
       "actor": "brood",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Place a spore field on a free hex within 2. The next enemy entering gets 2 Spores; expires after 2 of your turns.",
-      "shortText": "Place a spore field on a free hex within 2. The next enemy entering gets 2 Spores; expires after 2 of your turns.",
+      "text": "Place a spore field on a free hex within 2. Next entering enemy: 2 Spores. Expires after 2 own turns.",
+      "shortText": "Place a spore field on a free hex within 2. Next entering enemy: 2 Spores. Expires after 2 own turns.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2314,7 +2843,12 @@
             "zone": "spore"
           }
         ]
-      }
+      },
+      "points": [
+        "Place a spore field on a free hex within 2.",
+        "Next entering enemy: 2 Spores.",
+        "Expires after 2 own turns."
+      ]
     },
     {
       "id": "sig_brood_chorus",
@@ -2341,7 +2875,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Hit an enemy within 2 for 1 + the number of allies adjacent to it (max +2).",
+        "Add 1 Spore."
+      ]
     },
     {
       "id": "sig_thorn_snare",
@@ -2350,8 +2888,8 @@
       "actor": "thorn",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Hit within 3 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
-      "shortText": "Hit within 3 for 1 and Root the enemy through its next turn. Root blocks walking and blink, not pushes or swaps.",
+      "text": "Hit an enemy within 3 for 1. Root through its next turn: blocks walking/blink, allows pushes/swaps.",
+      "shortText": "Hit an enemy within 3 for 1. Root through its next turn: blocks walking/blink, allows pushes/swaps.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2366,7 +2904,11 @@
             "type": "root"
           }
         ]
-      }
+      },
+      "points": [
+        "Hit an enemy within 3 for 1.",
+        "Root through its next turn: blocks walking/blink, allows pushes/swaps."
+      ]
     },
     {
       "id": "sig_thorn_barb",
@@ -2389,7 +2931,11 @@
             "ifSpored": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Hit within 3 for 1.",
+        "If already spored, hit for 3 instead."
+      ]
     },
     {
       "id": "sig_maw_bite",
@@ -2420,7 +2966,12 @@
             "who": "actor"
           }
         ]
-      }
+      },
+      "points": [
+        "Consume all Spores on an adjacent enemy.",
+        "Hit for 2 + consumed Spores.",
+        "Heal yourself for 2."
+      ]
     },
     {
       "id": "sig_maw_tug",
@@ -2446,7 +2997,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Pull an aligned enemy within 3 up to 2 hexes closer.",
+        "Add 1 Spore."
+      ]
     },
     {
       "id": "sig_prism_ray",
@@ -2472,7 +3027,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Hit within 3 for 2.",
+        "Bounce for 1 to each other spored enemy within 2 of the target."
+      ]
     },
     {
       "id": "sig_prism_shell",
@@ -2481,8 +3040,8 @@
       "actor": "prism",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 3 one shield + 1 per spored enemy (max 3 total).",
-      "shortText": "Give an ally within 3 one shield + 1 per spored enemy (max 3 total).",
+      "text": "Give an ally within 3 1 shield + 1 per spored enemy (max 3 total).",
+      "shortText": "Give an ally within 3 1 shield + 1 per spored enemy (max 3 total).",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2495,7 +3054,10 @@
             "infectedBonus": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Give an ally within 3 1 shield + 1 per spored enemy (max 3 total)."
+      ]
     },
     {
       "id": "sig_molt_shed",
@@ -2504,8 +3066,8 @@
       "actor": "molt",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
-      "shortText": "Lose 1 health (cannot knock yourself out), heal every other ally within 2 for 2 and cleanse them.",
+      "text": "Lose 1 health; cannot self-KO. Heal every other ally within 2 for 2 and cleanse them.",
+      "shortText": "Lose 1 health; cannot self-KO. Heal every other ally within 2 for 2 and cleanse them.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2528,7 +3090,12 @@
             "excludeSelf": true
           }
         ]
-      }
+      },
+      "points": [
+        "Lose 1 health",
+        "cannot self-KO.",
+        "Heal every other ally within 2 for 2 and cleanse them."
+      ]
     },
     {
       "id": "sig_molt_adapt",
@@ -2537,8 +3104,8 @@
       "actor": "molt",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
-      "shortText": "Give yourself 2 shield. Add 1 Spore to each adjacent enemy and ready your basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "text": "Gain 2 shield. Add 1 Spore to adjacent enemies. Ready your spent basic Jab. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
+      "shortText": "Gain 2 shield. Add 1 Spore to adjacent enemies. Ready your spent basic Jab. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2557,7 +3124,13 @@
             "type": "readyJab"
           }
         ]
-      }
+      },
+      "points": [
+        "Gain 2 shield.",
+        "Add 1 Spore to adjacent enemies.",
+        "Ready your spent basic Jab.",
+        "Per unit/turn: max 1 bonus Move and 1 bonus Jab."
+      ]
     },
     {
       "id": "sig_nexus_fold",
@@ -2587,7 +3160,12 @@
             "who": "actor"
           }
         ]
-      }
+      },
+      "points": [
+        "Swap with an ally within 3.",
+        "Both gain 1 shield.",
+        "Carrier swaps require adjacency and core travel."
+      ]
     },
     {
       "id": "sig_nexus_awakening",
@@ -2614,7 +3192,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "All allies within 2 gain 1 Power for their next hit this turn.",
+        "Add 1 Spore to all already spored enemies."
+      ]
     },
     {
       "id": "sig_eclipse_nova",
@@ -2623,8 +3205,8 @@
       "actor": "eclipse",
       "energy": 3,
       "maxCopies": 1,
-      "text": "Consume Spores on enemies within 2. Each infected enemy takes 1 + its consumed Spores (max 4 base damage). Uninfected enemies are untouched.",
-      "shortText": "Consume Spores on enemies within 2. Each infected enemy takes 1 + its consumed Spores (max 4 base damage). Uninfected enemies are untouched.",
+      "text": "Consume Spores on enemies within 2. Each spored enemy takes 1 + its consumed Spores (max 4 base damage). Unspored enemies unaffected.",
+      "shortText": "Consume Spores on enemies within 2. Each spored enemy takes 1 + its consumed Spores (max 4 base damage). Unspored enemies unaffected.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -2638,7 +3220,12 @@
             "perSpore": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Consume Spores on enemies within 2.",
+        "Each spored enemy takes 1 + its consumed Spores (max 4 base damage).",
+        "Unspored enemies unaffected."
+      ]
     },
     {
       "id": "sig_eclipse_dark",
@@ -2666,7 +3253,12 @@
             "who": "actor"
           }
         ]
-      }
+      },
+      "points": [
+        "Place a spore field on a free hex within 3.",
+        "Gain 1 shield.",
+        "Field gives 2 Spores to the next entering enemy."
+      ]
     },
     {
       "id": "sig_pip_scamper",
@@ -2675,8 +3267,8 @@
       "actor": "pip",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Move up to 3 hexes through allies, then gather 1 Acorn in addition to any eligible Forage.",
-      "shortText": "Move up to 3 hexes through allies, then gather 1 Acorn in addition to any eligible Forage.",
+      "text": "Move up to 3 through allies. Gather 1 Acorn, plus eligible Forage.",
+      "shortText": "Move up to 3 through allies. Gather 1 Acorn, plus eligible Forage.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2693,7 +3285,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Move up to 3 through allies.",
+        "Gather 1 Acorn, plus eligible Forage."
+      ]
     },
     {
       "id": "sig_pip_pocket",
@@ -2720,7 +3316,11 @@
           }
         ],
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Hit an adjacent enemy for 2, then push it 1 hex away if clear."
+      ]
     },
     {
       "id": "sig_hazel_harvest",
@@ -2746,7 +3346,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Gather 2 Acorns.",
+        "Heal an ally within 3 for 1."
+      ]
     },
     {
       "id": "sig_hazel_feast",
@@ -2775,7 +3379,11 @@
           }
         ],
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Heal each ally within 2 for 2 and give them 1 shield."
+      ]
     },
     {
       "id": "sig_bramble_wall",
@@ -2784,8 +3392,8 @@
       "actor": "bramble",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 3 two shield. If another ally is adjacent to it, gather 1 Acorn.",
-      "shortText": "Give an ally within 3 two shield. If another ally is adjacent to it, gather 1 Acorn.",
+      "text": "Shield an ally within 3 for 2. Another ally adjacent to it? Gather 1 Acorn.",
+      "shortText": "Shield an ally within 3 for 2. Another ally adjacent to it? Gather 1 Acorn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2801,7 +3409,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Shield an ally within 3 for 2.",
+        "Another ally adjacent to it?",
+        "Gather 1 Acorn."
+      ]
     },
     {
       "id": "sig_bramble_stampede",
@@ -2829,7 +3442,11 @@
           }
         ],
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Hit within 2 for 2 + allies adjacent to the target (max +2), then push it 1 hex if aligned."
+      ]
     },
     {
       "id": "sig_flint_slingshot",
@@ -2838,8 +3455,8 @@
       "actor": "flint",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Hit within 3 for 1, plus 1 if your stash has at least 3 Acorns. No Acorns spent.",
-      "shortText": "Hit within 3 for 1, plus 1 if your stash has at least 3 Acorns. No Acorns spent.",
+      "text": "Hit within 3 for 1; 2 with 3+ Acorns stashed. Spends no Acorns.",
+      "shortText": "Hit within 3 for 1; 2 with 3+ Acorns stashed. Spends no Acorns.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2853,7 +3470,12 @@
             "stashBonus": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Hit within 3 for 1",
+        "2 with 3+ Acorns stashed.",
+        "Spends no Acorns."
+      ]
     },
     {
       "id": "sig_flint_bomb",
@@ -2880,7 +3502,11 @@
           }
         ],
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Hit within 3 for 2 and all other enemies adjacent to it for 1."
+      ]
     },
     {
       "id": "sig_tuck_rob",
@@ -2889,8 +3515,8 @@
       "actor": "tuck",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Steal up to 2 shield from an adjacent enemy into yourself. Gather 1 Acorn.",
-      "shortText": "Steal up to 2 shield from an adjacent enemy into yourself. Gather 1 Acorn.",
+      "text": "Steal up to 2 shield from an adjacent enemy. Gather 1 Acorn.",
+      "shortText": "Steal up to 2 shield from an adjacent enemy. Gather 1 Acorn.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2906,7 +3532,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Steal up to 2 shield from an adjacent enemy.",
+        "Gather 1 Acorn."
+      ]
     },
     {
       "id": "sig_tuck_ransom",
@@ -2929,7 +3559,11 @@
           }
         ],
         "spend": 3
-      }
+      },
+      "points": [
+        "Spend 3 Acorns.",
+        "Hit an enemy within 2 for 4."
+      ]
     },
     {
       "id": "sig_willow_trail",
@@ -2938,8 +3572,8 @@
       "actor": "willow",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give an ally within 3 one shield and ready its basic Move. Gather 1 Acorn. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
-      "shortText": "Give an ally within 3 one shield and ready its basic Move. Gather 1 Acorn. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "text": "Shield an ally within 3 for 1. Ready its spent basic Move. Gather 1 Acorn. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
+      "shortText": "Shield an ally within 3 for 1. Ready its spent basic Move. Gather 1 Acorn. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2958,7 +3592,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Shield an ally within 3 for 1.",
+        "Ready its spent basic Move.",
+        "Gather 1 Acorn.",
+        "Per unit/turn: max 1 bonus Move and 1 bonus Jab."
+      ]
     },
     {
       "id": "sig_willow_rally",
@@ -2967,8 +3607,8 @@
       "actor": "willow",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Spend 2 Acorns. Give each ally within 2 one Power for its next hit this turn, then heal them for 1.",
-      "shortText": "Spend 2 Acorns. Give each ally within 2 one Power for its next hit this turn, then heal them for 1.",
+      "text": "Spend 2 Acorns. Allies within 2: Power +1 for next hit this turn, then heal 1.",
+      "shortText": "Spend 2 Acorns. Allies within 2: Power +1 for next hit this turn, then heal 1.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -2987,7 +3627,11 @@
           }
         ],
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Allies within 2: Power +1 for next hit this turn, then heal 1."
+      ]
     },
     {
       "id": "sig_scout_signal",
@@ -2996,8 +3640,8 @@
       "actor": "scout",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark an enemy within 3. Gather 1 Acorn and draw a card.",
-      "shortText": "Mark an enemy within 3. Gather 1 Acorn and draw a card.",
+      "text": "Mark an enemy within 3. Gather 1 Acorn and draw 1 card.",
+      "shortText": "Mark an enemy within 3. Gather 1 Acorn and draw 1 card.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3016,7 +3660,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Mark an enemy within 3.",
+        "Gather 1 Acorn and draw 1 card."
+      ]
     },
     {
       "id": "sig_scout_ambush",
@@ -3043,7 +3691,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Hit within 2 for 2 + 1 per ally adjacent to the enemy (max +2).",
+        "Gather 1 Acorn if it is knocked out."
+      ]
     },
     {
       "id": "sig_burrow_tunnel",
@@ -3052,8 +3704,8 @@
       "actor": "burrow",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Blink to a free hex within 3. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
-      "shortText": "Blink to a free hex within 3. Spend 1 Acorn if available to gain 1 shield. Carriers blink only 1.",
+      "text": "Blink to a free hex within 3. If available, spend 1 Acorn for 1 shield. Carriers blink 1.",
+      "shortText": "Blink to a free hex within 3. If available, spend 1 Acorn for 1 shield. Carriers blink 1.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3068,7 +3720,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Blink to a free hex within 3.",
+        "If available, spend 1 Acorn for 1 shield.",
+        "Carriers blink 1."
+      ]
     },
     {
       "id": "sig_burrow_trap",
@@ -3077,8 +3734,8 @@
       "actor": "burrow",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Spend 1 Acorn. Place a trap on a free hex within 3. The next enemy entering takes 2 damage. Expires after 2 of your turns.",
-      "shortText": "Spend 1 Acorn. Place a trap on a free hex within 3. The next enemy entering takes 2 damage. Expires after 2 of your turns.",
+      "text": "Spend 1 Acorn. Trap a free hex within 3. Next entering enemy takes 2 damage. Expires after 2 own turns.",
+      "shortText": "Spend 1 Acorn. Trap a free hex within 3. Next entering enemy takes 2 damage. Expires after 2 own turns.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3092,7 +3749,13 @@
           }
         ],
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Trap a free hex within 3.",
+        "Next entering enemy takes 2 damage.",
+        "Expires after 2 own turns."
+      ]
     },
     {
       "id": "sig_oak_shelter",
@@ -3101,8 +3764,8 @@
       "actor": "oak",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give each ally within 1 two shield. Gather 1 Acorn for each other ally shielded.",
-      "shortText": "Give each ally within 1 two shield. Gather 1 Acorn for each other ally shielded.",
+      "text": "Shield allies within 1 for 2. Gather 1 Acorn per other ally shielded.",
+      "shortText": "Shield allies within 1 for 2. Gather 1 Acorn per other ally shielded.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3115,7 +3778,11 @@
             "radius": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Shield allies within 1 for 2.",
+        "Gather 1 Acorn per other ally shielded."
+      ]
     },
     {
       "id": "sig_oak_ram",
@@ -3147,7 +3814,11 @@
           }
         ],
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Hit an adjacent enemy for 3, push it 1 hex and gain 1 shield."
+      ]
     },
     {
       "id": "sig_nib_cache",
@@ -3156,8 +3827,8 @@
       "actor": "nib",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Gather 3 Acorns. Give yourself 1 shield.",
-      "shortText": "Gather 3 Acorns. Give yourself 1 shield.",
+      "text": "Gather 3 Acorns. Gain 1 shield.",
+      "shortText": "Gather 3 Acorns. Gain 1 shield.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3173,7 +3844,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Gather 3 Acorns.",
+        "Gain 1 shield."
+      ]
     },
     {
       "id": "sig_nib_volley",
@@ -3182,8 +3857,8 @@
       "actor": "nib",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Spend up to 4 Acorns (minimum 1, automatically). Hit an enemy within 3 for 1 + Acorns spent, up to 5 base damage. Keep any remaining Acorns.",
-      "shortText": "Spend up to 4 Acorns (minimum 1, automatically). Hit an enemy within 3 for 1 + Acorns spent, up to 5 base damage. Keep any remaining Acorns.",
+      "text": "Automatically spend 1–4 Acorns. Hit an enemy within 3 for 1 + spent Acorns (max 5 base damage). Keep the rest.",
+      "shortText": "Automatically spend 1–4 Acorns. Hit an enemy within 3 for 1 + spent Acorns (max 5 base damage). Keep the rest.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3198,7 +3873,12 @@
           }
         ],
         "spend": "upTo4"
-      }
+      },
+      "points": [
+        "Automatically spend 1–4 Acorns.",
+        "Hit an enemy within 3 for 1 + spent Acorns (max 5 base damage).",
+        "Keep the rest."
+      ]
     },
     {
       "id": "sig_maple_trade",
@@ -3223,7 +3903,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Swap with an ally within 3.",
+        "Gather 1 Acorn.",
+        "Carrier swaps require adjacency and core travel."
+      ]
     },
     {
       "id": "sig_maple_pantry",
@@ -3232,8 +3917,8 @@
       "actor": "maple",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Spend 1 Acorn. Heal an ally within 3 for 2, remove its Spores and Mark, and give it 1 shield.",
-      "shortText": "Spend 1 Acorn. Heal an ally within 3 for 2, remove its Spores and Mark, and give it 1 shield.",
+      "text": "Spend 1 Acorn. Ally within 3: heal 2, remove Spores/Mark, gain 1 shield.",
+      "shortText": "Spend 1 Acorn. Ally within 3: heal 2, remove Spores/Mark, gain 1 shield.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3253,7 +3938,11 @@
           }
         ],
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Ally within 3: heal 2, remove Spores/Mark, gain 1 shield."
+      ]
     },
     {
       "id": "sig_kingnut_decree",
@@ -3262,8 +3951,8 @@
       "actor": "kingnut",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Gather 1 Acorn. An ally within 3 gains 1 Power for its next hit this turn and readies its basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
-      "shortText": "Gather 1 Acorn. An ally within 3 gains 1 Power for its next hit this turn and readies its basic Jab. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "text": "Gather 1 Acorn. Ally within 3: Power +1 for next hit this turn; ready spent basic Jab. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
+      "shortText": "Gather 1 Acorn. Ally within 3: Power +1 for next hit this turn; ready spent basic Jab. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3282,7 +3971,13 @@
             "type": "readyJab"
           }
         ]
-      }
+      },
+      "points": [
+        "Gather 1 Acorn.",
+        "Ally within 3: Power +1 for next hit this turn",
+        "ready spent basic Jab.",
+        "Per unit/turn: max 1 bonus Move and 1 bonus Jab."
+      ]
     },
     {
       "id": "sig_kingnut_crown",
@@ -3311,7 +4006,12 @@
           }
         ],
         "spend": 3
-      }
+      },
+      "points": [
+        "Spend 3 Acorns.",
+        "Hit every enemy within 2 for 3.",
+        "Give all adjacent allies 1 shield."
+      ]
     },
     {
       "id": "fac_overcharge",
@@ -3334,7 +4034,11 @@
           }
         ],
         "faction": "robots"
-      }
+      },
+      "points": [
+        "Gain 2 shared Charge.",
+        "No shield is granted."
+      ]
     },
     {
       "id": "fac_discharge",
@@ -3361,7 +4065,12 @@
         ],
         "faction": "robots",
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Charge.",
+        "Hit within 3 for 3.",
+        "Mark each other enemy adjacent to it."
+      ]
     },
     {
       "id": "fac_grid",
@@ -3370,8 +4079,8 @@
       "actor": "anyFriendly",
       "energy": 3,
       "maxCopies": 2,
-      "text": "Spend 1 Charge. Give every ally within 2 two shield.",
-      "shortText": "Spend 1 Charge. Give every ally within 2 two shield.",
+      "text": "Spend 1 Charge. Give every ally within 2 2 shield.",
+      "shortText": "Spend 1 Charge. Give every ally within 2 2 shield.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -3386,7 +4095,11 @@
         ],
         "faction": "robots",
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Charge.",
+        "Give every ally within 2 2 shield."
+      ]
     },
     {
       "id": "fac_vent",
@@ -3395,8 +4108,8 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Lose up to 2 of your shield, gaining that much Charge. Push every adjacent enemy 1 hex away. Requires shield.",
-      "shortText": "Lose up to 2 of your shield, gaining that much Charge. Push every adjacent enemy 1 hex away. Requires shield.",
+      "text": "Requires shield. Lose up to 2 shield; gain equal Charge. Push adjacent enemies 1 hex away.",
+      "shortText": "Requires shield. Lose up to 2 shield; gain equal Charge. Push adjacent enemies 1 hex away.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -3413,7 +4126,13 @@
           }
         ],
         "faction": "robots"
-      }
+      },
+      "points": [
+        "Requires shield.",
+        "Lose up to 2 shield",
+        "gain equal Charge.",
+        "Push adjacent enemies 1 hex away."
+      ]
     },
     {
       "id": "fac_reboot",
@@ -3422,8 +4141,8 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Give an ally within 3 one shield, cleanse Mark, Root and Spores, and ready its spent basic Jab. Each unit can receive one bonus Jab per turn.",
-      "shortText": "Give an ally within 3 one shield, cleanse Mark, Root and Spores, and ready its spent basic Jab. Each unit can receive one bonus Jab per turn.",
+      "text": "Ally within 3: gain 1 shield, cleanse Mark/Root/Spores, ready spent basic Jab. Max 1 bonus Jab per unit/turn.",
+      "shortText": "Ally within 3: gain 1 shield, cleanse Mark/Root/Spores, ready spent basic Jab. Max 1 bonus Jab per unit/turn.",
       "faction": "robots",
       "effect": {
         "handler": "spell",
@@ -3442,7 +4161,11 @@
           }
         ],
         "faction": "robots"
-      }
+      },
+      "points": [
+        "Ally within 3: gain 1 shield, cleanse Mark/Root/Spores, ready spent basic Jab.",
+        "Max 1 bonus Jab per unit/turn."
+      ]
     },
     {
       "id": "fac_rail",
@@ -3468,7 +4191,11 @@
         ],
         "faction": "robots",
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Charge.",
+        "Hit within 4 for 2, plus 1 if another shielded ally is adjacent to you."
+      ]
     },
     {
       "id": "fac_seed",
@@ -3491,7 +4218,10 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Add 2 Spores to an enemy within 3."
+      ]
     },
     {
       "id": "fac_bloom",
@@ -3518,7 +4248,11 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Add 1 Spore to every already spored enemy anywhere.",
+        "Heal yourself for 1."
+      ]
     },
     {
       "id": "fac_rupture",
@@ -3527,8 +4261,8 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Consume all Spores within 2. Hit that enemy for 2 + consumed Spores.",
-      "shortText": "Consume all Spores within 2. Hit that enemy for 2 + consumed Spores.",
+      "text": "Consume all Spores from an enemy within 2. Hit it for 2 + consumed Spores.",
+      "shortText": "Consume all Spores from an enemy within 2. Hit it for 2 + consumed Spores.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -3545,7 +4279,11 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Consume all Spores from an enemy within 2.",
+        "Hit it for 2 + consumed Spores."
+      ]
     },
     {
       "id": "fac_tendrils",
@@ -3575,7 +4313,11 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Choose a spored enemy within 2.",
+        "Root it through its next turn and give yourself 1 shield."
+      ]
     },
     {
       "id": "fac_exchange",
@@ -3584,8 +4326,8 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Give an ally within 3 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
-      "shortText": "Give an ally within 3 one shield for each spored enemy (max 3). Heal it for 1. Requires a spored enemy.",
+      "text": "Requires a spored enemy. Ally within 3: 1 shield per spored enemy (max 3), then heal 1.",
+      "shortText": "Requires a spored enemy. Ally within 3: 1 shield per spored enemy (max 3), then heal 1.",
       "faction": "aliens",
       "effect": {
         "handler": "spell",
@@ -3601,7 +4343,11 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Requires a spored enemy.",
+        "Ally within 3: 1 shield per spored enemy (max 3), then heal 1."
+      ]
     },
     {
       "id": "fac_miasma",
@@ -3630,7 +4376,10 @@
           }
         ],
         "faction": "aliens"
-      }
+      },
+      "points": [
+        "Add 1 Spore and deal 1 damage to every enemy within 2."
+      ]
     },
     {
       "id": "fac_forage",
@@ -3639,8 +4388,8 @@
       "actor": "anyFriendly",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Gather 2 Acorns. Give yourself 1 shield.",
-      "shortText": "Gather 2 Acorns. Give yourself 1 shield.",
+      "text": "Gather 2 Acorns. Gain 1 shield.",
+      "shortText": "Gather 2 Acorns. Gain 1 shield.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3657,7 +4406,11 @@
           }
         ],
         "faction": "squirrels"
-      }
+      },
+      "points": [
+        "Gather 2 Acorns.",
+        "Gain 1 shield."
+      ]
     },
     {
       "id": "fac_barrage",
@@ -3681,7 +4434,11 @@
         ],
         "faction": "squirrels",
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Hit within 3 for 3."
+      ]
     },
     {
       "id": "fac_picnic",
@@ -3706,7 +4463,11 @@
         ],
         "faction": "squirrels",
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Heal each ally within 1 for 2."
+      ]
     },
     {
       "id": "fac_pincer",
@@ -3734,7 +4495,11 @@
           }
         ],
         "faction": "squirrels"
-      }
+      },
+      "points": [
+        "Hit within 2 for 1 + 1 per ally adjacent to the target (max +2).",
+        "Gather 1 Acorn."
+      ]
     },
     {
       "id": "fac_rally",
@@ -3743,8 +4508,8 @@
       "actor": "anyFriendly",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 3. Give it 1 shield. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
-      "shortText": "Spend 1 Acorn. Ready an ally’s basic Move and Jab within 3. Give it 1 shield. Readies only spent basics; each unit can receive at most one bonus Move and one bonus Jab per turn.",
+      "text": "Spend 1 Acorn. Ally within 3: ready spent basic Move/Jab; gain 1 shield. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
+      "shortText": "Spend 1 Acorn. Ally within 3: ready spent basic Move/Jab; gain 1 shield. Per unit/turn: max 1 bonus Move and 1 bonus Jab.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3764,7 +4529,13 @@
         ],
         "faction": "squirrels",
         "spend": 1
-      }
+      },
+      "points": [
+        "Spend 1 Acorn.",
+        "Ally within 3: ready spent basic Move/Jab",
+        "gain 1 shield.",
+        "Per unit/turn: max 1 bonus Move and 1 bonus Jab."
+      ]
     },
     {
       "id": "fac_cache",
@@ -3773,8 +4544,8 @@
       "actor": "anyFriendly",
       "energy": 3,
       "maxCopies": 2,
-      "text": "Spend 2 Acorns. Give each ally within 2 two shield.",
-      "shortText": "Spend 2 Acorns. Give each ally within 2 two shield.",
+      "text": "Spend 2 Acorns. Shield allies within 2 for 2.",
+      "shortText": "Spend 2 Acorns. Shield allies within 2 for 2.",
       "faction": "squirrels",
       "effect": {
         "handler": "spell",
@@ -3789,7 +4560,11 @@
         ],
         "faction": "squirrels",
         "spend": 2
-      }
+      },
+      "points": [
+        "Spend 2 Acorns.",
+        "Shield allies within 2 for 2."
+      ]
     },
     {
       "id": "build_relay_pylon",
@@ -3799,13 +4574,19 @@
       "faction": "robots",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
-      "shortText": "4 HP · Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
+      "text": "Build: visible free hex within 2. Active next own turn. Links adjacent robots/buildings into a Circuit. Powered turn start: give 1 shield to its least-shielded connected crew.",
+      "shortText": "4 HP · Links adjacent robots/buildings into a Circuit. Powered turn start: give 1 shield to its least-shielded connected crew.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "relay_pylon"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Links adjacent robots/buildings into a Circuit.",
+        "Powered turn start: give 1 shield to its least-shielded connected crew."
+      ]
     },
     {
       "id": "build_charge_generator",
@@ -3815,13 +4596,19 @@
       "faction": "robots",
       "energy": 3,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
-      "shortText": "5 HP · Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
+      "text": "Build: visible free hex within 2. Active next own turn. Powers its Circuit. Own turn start with connected crew: +1 Charge.",
+      "shortText": "5 HP · Powers its Circuit. Own turn start with connected crew: +1 Charge.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "charge_generator"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Powers its Circuit.",
+        "Own turn start with connected crew: +1 Charge."
+      ]
     },
     {
       "id": "build_arc_turret",
@@ -3831,13 +4618,19 @@
       "faction": "robots",
       "energy": 3,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
-      "shortText": "5 HP · While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
+      "text": "Build: visible free hex within 2. Active next own turn. Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 2.",
+      "shortText": "5 HP · Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 2.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "arc_turret"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Powered: fire once per turn for 1 energy + 1 Charge.",
+        "Hit enemy crew/building within 3 for 2."
+      ]
     },
     {
       "id": "build_phase_gate",
@@ -3854,7 +4647,16 @@
         "range": 2,
         "buildingId": "phase_gate",
         "count": 2
-      }
+      },
+      "points": [
+        "Build 2 gates on distinct visible free hexes.",
+        "Both within 2 of caster; 4 HP each.",
+        "Active next own turn; power both.",
+        "Adjacent crew: spend basic Move + 1 energy.",
+        "Exit beside partner; gain 1 shield.",
+        "Uses 2 building slots.",
+        "Card attached until both gates removed."
+      ]
     },
     {
       "id": "sig_architect_siege",
@@ -3864,13 +4666,20 @@
       "faction": "robots",
       "energy": 4,
       "maxCopies": 1,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
-      "shortText": "6 HP · Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
+      "text": "Build: visible free hex within 2. Active next own turn. Architect only. Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 3.",
+      "shortText": "6 HP · Architect only. Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 3.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "siege_cannon"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Architect only.",
+        "Powered: fire once per turn for 1 energy + 1 Charge.",
+        "Hit enemy crew/building within 3 for 3."
+      ]
     },
     {
       "id": "build_spore_organ",
@@ -3880,13 +4689,19 @@
       "faction": "aliens",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
-      "shortText": "4 HP · Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
+      "text": "Build: visible free hex within 2. Active next own turn. Own turn start: add 1 Spore to each enemy within 2 and clear sight. Enemy generals require distance 2.",
+      "shortText": "4 HP · Own turn start: add 1 Spore to each enemy within 2 and clear sight. Enemy generals require distance 2.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "spore_organ"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Own turn start: add 1 Spore to each enemy within 2 and clear sight.",
+        "Enemy generals require distance 2."
+      ]
     },
     {
       "id": "build_mycel_root",
@@ -3896,13 +4711,18 @@
       "faction": "aliens",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Start your turn by healing the most wounded allied crew unit within 2 for 2.",
-      "shortText": "4 HP · Start your turn by healing the most wounded allied crew unit within 2 for 2.",
+      "text": "Build: visible free hex within 2. Active next own turn. Own turn start: heal the most wounded crew ally within 2 for 2.",
+      "shortText": "4 HP · Own turn start: heal the most wounded crew ally within 2 for 2.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "mycel_root"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Own turn start: heal the most wounded crew ally within 2 for 2."
+      ]
     },
     {
       "id": "sig_grafter_husk",
@@ -3912,13 +4732,20 @@
       "faction": "aliens",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Grafter only. A living obstacle. Withers after two active turns.",
-      "shortText": "5 HP · Grafter only. A living obstacle. Withers after two active turns.",
+      "text": "Build: visible free hex within 2. Active next own turn. Grafter only. Living obstacle; withers after 2 active turns.",
+      "shortText": "5 HP · Grafter only. Living obstacle; withers after 2 active turns.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "living_husk"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Grafter only.",
+        "Living obstacle",
+        "withers after 2 active turns."
+      ]
     },
     {
       "id": "build_tunnel_entrance",
@@ -3928,13 +4755,19 @@
       "faction": "squirrels",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
-      "shortText": "2 HP · Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
+      "text": "Build: visible free hex within 2. Active next own turn. Pair 2 entrances. Adjacent crew: spend basic Move + 1 energy to exit beside partner.",
+      "shortText": "2 HP · Pair 2 entrances. Adjacent crew: spend basic Move + 1 energy to exit beside partner.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "tunnel_entrance"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Pair 2 entrances.",
+        "Adjacent crew: spend basic Move + 1 energy to exit beside partner."
+      ]
     },
     {
       "id": "build_acorn_cache",
@@ -3944,13 +4777,20 @@
       "faction": "squirrels",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
-      "shortText": "2 HP · Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
+      "text": "Build: visible free hex within 2. Active next own turn. Squirrels starting basic Move adjacent: +1 Move (max 3). Own turn start with adjacent crew: +1 Acorn; heal most wounded adjacent crew 1.",
+      "shortText": "2 HP · Squirrels starting basic Move adjacent: +1 Move (max 3). Own turn start with adjacent crew: +1 Acorn; heal most wounded adjacent crew 1.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "acorn_cache"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Squirrels starting basic Move adjacent: +1 Move (max 3).",
+        "Own turn start with adjacent crew: +1 Acorn",
+        "heal most wounded adjacent crew 1."
+      ]
     },
     {
       "id": "sig_waykeeper_decoy",
@@ -3960,13 +4800,20 @@
       "faction": "squirrels",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Build within 2 on a visible free hex. Activates next own turn. Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
-      "shortText": "2 HP · Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
+      "text": "Build: visible free hex within 2. Active next own turn. Waykeeper only. First enemy crew entering an adjacent hex takes 2 damage; destroys the drey.",
+      "shortText": "2 HP · Waykeeper only. First enemy crew entering an adjacent hex takes 2 damage; destroys the drey.",
       "effect": {
         "handler": "build",
         "range": 2,
         "buildingId": "decoy_drey"
-      }
+      },
+      "points": [
+        "Build: visible free hex within 2.",
+        "Active next own turn.",
+        "Waykeeper only.",
+        "First enemy crew entering an adjacent hex takes 2 damage",
+        "destroys the drey."
+      ]
     },
     {
       "id": "sig_flurry_pounce",
@@ -3976,7 +4823,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Flurry up to 2 hexes, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier and pickup limits still apply. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Move Flurry up to 2 hexes, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier/pickup limits apply. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Move 2, then Chill nearby enemy crew.",
       "effect": {
         "handler": "spell",
@@ -3994,7 +4841,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Move Flurry up to 2 hexes, then add 1 Chill to every enemy crew within 1 with clear sight.",
+        "Heist carrier/pickup limits apply.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_flurry_snowball",
@@ -4004,7 +4857,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Deal 1 damage to an enemy within 2, then add 1 Chill if it is crew. Health damage Thaws a Frozen target before Chill resolves; Warm prevents a repeat freeze. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Deal 1 damage to an enemy within 2, then add 1 Chill if it is crew. Health damage Thaws before Chill; Warm blocks refreeze. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Hit for 1 within 2. Add 1 Chill.",
       "effect": {
         "handler": "spell",
@@ -4021,7 +4874,14 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 1 damage to an enemy within 2, then add 1 Chill if it is crew.",
+        "Health damage Thaws before Chill",
+        "Warm blocks refreeze.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_sleet_feather",
@@ -4031,7 +4891,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Add 2 Chill to an enemy crew within 3. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 2 Chill to an enemy crew within 3. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 2 Chill within 3.",
       "effect": {
         "handler": "spell",
@@ -4045,7 +4905,12 @@
             "amount": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Add 2 Chill to an enemy crew within 3.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_sleet_read",
@@ -4055,7 +4920,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Mark an enemy crew within 3, then add 1 Chill. Mark enables the neutral Overload spell’s bonus damage. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Mark an enemy crew within 3, then add 1 Chill. Mark enables the neutral Overload spell’s bonus damage. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Mark a crew target and add 1 Chill.",
       "effect": {
         "handler": "spell",
@@ -4072,7 +4937,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Mark an enemy crew within 3, then add 1 Chill.",
+        "Mark enables the neutral Overload spell’s bonus damage.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_rimeguard_shell",
@@ -4082,7 +4953,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give Rimeguard 2 shield, then add 1 Chill to each enemy crew within 1 with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Give Rimeguard 2 shield, then add 1 Chill to each enemy crew within 1 with clear sight. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Gain 2 shield. Chill adjacent enemy crew.",
       "effect": {
         "handler": "spell",
@@ -4100,7 +4971,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Give Rimeguard 2 shield, then add 1 Chill to each enemy crew within 1 with clear sight.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_rimeguard_shelter",
@@ -4110,7 +4986,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Thaw a crew ally within 3 and give it 1 shield. May target Rimeguard. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Thaw a crew ally within 3 and give it 1 shield. May target self. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Thaw an ally and grant 1 shield.",
       "effect": {
         "handler": "spell",
@@ -4127,7 +5003,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Thaw a crew ally within 3 and give it 1 shield.",
+        "May target self.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_icicle_pierce",
@@ -4137,7 +5019,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold, grant Warm, then deal 3 damage if Chilled or 4 if Frozen. A target with no cold is invalid.",
+      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold, grant Warm, then deal 3 damage if Chilled or 4 if Frozen. Requires cold.",
       "shortText": "Consume cold to hit for 3; Frozen takes 4.",
       "effect": {
         "handler": "spell",
@@ -4153,7 +5035,13 @@
             "frozenBonus": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Target Chilled/Frozen enemy crew within 2.",
+        "Shatter: remove cold; grant Warm.",
+        "Then deal 3 damage if Chilled; 4 if Frozen.",
+        "Requires cold."
+      ]
     },
     {
       "id": "sig_icicle_cut",
@@ -4178,7 +5066,11 @@
             "ifFrozen": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 1 damage to an adjacent enemy, plus 1 if Chilled or 2 if Frozen.",
+        "Health damage Thaws Frozen crew and grants Warm."
+      ]
     },
     {
       "id": "sig_snowcap_cocoa",
@@ -4188,7 +5080,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Thaw a crew ally within 3 and heal it for 3. Hearthkeeper heals 1 more when cold was removed. May target Snowcap; no general healing. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Thaw a crew ally within 3 and heal it for 3. Hearthkeeper heals 1 more when cold was removed. May target self; no general healing. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Thaw and heal 3. Hearthkeeper can heal 1 more.",
       "effect": {
         "handler": "spell",
@@ -4205,7 +5097,15 @@
             "amount": 3
           }
         ]
-      }
+      },
+      "points": [
+        "Thaw a crew ally within 3 and heal it for 3.",
+        "Hearthkeeper heals 1 more when cold was removed.",
+        "May target self",
+        "no general healing.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_snowcap_blanket",
@@ -4215,7 +5115,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give every crew ally within 2 of Snowcap 1 shield, then add 1 Chill to every enemy crew within 2 with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Give every crew ally within 2 of Snowcap 1 shield, then add 1 Chill to every enemy crew within 2 with clear sight. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Shield nearby crew and Chill nearby enemies.",
       "effect": {
         "handler": "spell",
@@ -4235,7 +5135,14 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Crew allies within 2 of Snowcap: 1 shield.",
+        "Then enemy crew within 2: +1 Chill.",
+        "Requires clear sight.",
+        "Chill: 3 → Frozen.",
+        "Warm crew/generals/buildings immune to Chill."
+      ]
     },
     {
       "id": "sig_drift_skate",
@@ -4245,7 +5152,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Move Drift up to 3 hexes, crossing friendly crew if necessary, then gain 1 shield. Heist carrier and pickup limits still apply.",
+      "text": "Move Drift up to 3 hexes, crossing friendly crew if necessary, then gain 1 shield. Heist carrier/pickup limits apply.",
       "shortText": "Move up to 3 through allies. Gain 1 shield.",
       "effect": {
         "handler": "spell",
@@ -4263,7 +5170,11 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Move Drift up to 3 hexes, crossing friendly crew if necessary, then gain 1 shield.",
+        "Heist carrier/pickup limits apply."
+      ]
     },
     {
       "id": "sig_drift_froststep",
@@ -4273,7 +5184,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Blink Drift to a free hex within 2 and Thaw it. Frozen Drift cannot cast this; an ally or the paid Thaw action must free it first. Heist carrier limits still apply. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Blink Drift to a free hex within 2 and Thaw it. Frozen Drift cannot cast; ally/paid Thaw must free it first. Heist carrier limits apply. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Blink 2 and clear your Chill. Gain Warm.",
       "effect": {
         "handler": "spell",
@@ -4289,7 +5200,15 @@
             "who": "actor"
           }
         ]
-      }
+      },
+      "points": [
+        "Blink Drift to a free hex within 2 and Thaw it.",
+        "Frozen Drift cannot cast",
+        "ally/paid Thaw must free it first.",
+        "Heist carrier limits apply.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_hail_storm",
@@ -4318,7 +5237,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Enemies within 2 of Hail: 1 damage each.",
+        "Requires clear sight.",
+        "Then surviving enemy crew there: +1 Chill.",
+        "Enemy generals require distance 2; cannot gain Chill."
+      ]
     },
     {
       "id": "sig_hail_hailstone",
@@ -4349,7 +5274,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 2 damage to an enemy within 2.",
+        "If aligned, push it 1 hex directly away when space allows, then add 1 Chill if it is crew.",
+        "Generals and buildings cannot be pushed or Chilled."
+      ]
     },
     {
       "id": "sig_permafrost_fist",
@@ -4359,7 +5289,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Deal 3 damage to an adjacent enemy, then add 1 Chill if it is crew. Health damage Thaws Frozen crew first, granting Warm and blocking the new Chill.",
+      "text": "Deal 3 damage to an adjacent enemy, then add 1 Chill if it is crew. Health damage Thaws first; Warm blocks new Chill.",
       "shortText": "Hit adjacent enemy for 3. Add 1 Chill.",
       "effect": {
         "handler": "spell",
@@ -4376,7 +5306,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 3 damage to an adjacent enemy, then add 1 Chill if it is crew.",
+        "Health damage Thaws first",
+        "Warm blocks new Chill."
+      ]
     },
     {
       "id": "sig_permafrost_avalanche",
@@ -4405,7 +5340,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 2 damage to every adjacent enemy with clear sight, then add 1 Chill to surviving enemy crew.",
+        "Allies are unharmed.",
+        "Generals and buildings never gain Chill."
+      ]
     },
     {
       "id": "sig_glaze_polish",
@@ -4415,7 +5355,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Give a crew ally within 3 one shield, then Thaw it. May target Glaze; its Crystal Shell grants an additional shield when cold is removed. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Give a crew ally within 3 1 shield, then Thaw it. May target Glaze; its Crystal Shell grants an additional shield when cold is removed. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Grant 1 shield and Thaw a crew ally.",
       "effect": {
         "handler": "spell",
@@ -4432,7 +5372,14 @@
             "type": "thaw"
           }
         ]
-      }
+      },
+      "points": [
+        "Give a crew ally within 3 1 shield, then Thaw it.",
+        "May target Glaze",
+        "its Crystal Shell grants an additional shield when cold is removed.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_glaze_compress",
@@ -4442,7 +5389,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Heal a crew ally within 3 for 2, give it 1 shield, and Thaw it. May target Glaze; general health cannot heal. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Heal a crew ally within 3 for 2, give it 1 shield, and Thaw it. May target self; generals cannot heal. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Heal 2, grant 1 shield, and Thaw an ally.",
       "effect": {
         "handler": "spell",
@@ -4463,7 +5410,14 @@
             "type": "thaw"
           }
         ]
-      }
+      },
+      "points": [
+        "Heal a crew ally within 3 for 2, give it 1 shield, and Thaw it.",
+        "May target self",
+        "generals cannot heal.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_whiteout_deepfreeze",
@@ -4473,7 +5427,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Add 2 Chill to an enemy crew within 2, then draw a card. It does not Freeze a target with no prior Chill. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 2 Chill to an enemy crew within 2, then draw 1 card. Needs prior Chill to Freeze. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 2 Chill within 2. Draw a card.",
       "effect": {
         "handler": "spell",
@@ -4490,7 +5444,13 @@
             "type": "draw"
           }
         ]
-      }
+      },
+      "points": [
+        "Add 2 Chill to an enemy crew within 2, then draw 1 card.",
+        "Needs prior Chill to Freeze.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_whiteout_veil",
@@ -4500,7 +5460,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Blink Whiteout to a free hex within 2, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier limits still apply. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Blink Whiteout to a free hex within 2, then add 1 Chill to every enemy crew within 1 with clear sight. Heist carrier limits apply. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Blink 2, then Chill adjacent enemy crew.",
       "effect": {
         "handler": "spell",
@@ -4517,7 +5477,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Blink Whiteout to a free hex within 2, then add 1 Chill to every enemy crew within 1 with clear sight.",
+        "Heist carrier limits apply.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_hoarfang_fang",
@@ -4527,7 +5493,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Shatter an adjacent Chilled or Frozen enemy crew: remove its cold and grant Warm, then deal 2 damage if Chilled or 3 if Frozen. A target with no cold is invalid.",
+      "text": "Shatter an adjacent Chilled or Frozen enemy crew: remove its cold and grant Warm, then deal 2 damage if Chilled or 3 if Frozen. Requires cold.",
       "shortText": "Consume cold: hit for 2; Frozen takes 3.",
       "effect": {
         "handler": "spell",
@@ -4543,7 +5509,13 @@
             "frozenBonus": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Target adjacent Chilled/Frozen enemy crew.",
+        "Shatter: remove cold; grant Warm.",
+        "Then deal 2 damage if Chilled; 3 if Frozen.",
+        "Requires cold."
+      ]
     },
     {
       "id": "sig_hoarfang_howl",
@@ -4553,7 +5525,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 1,
-      "text": "Give every crew ally within 2 Power +1 for its next primary hit this turn. Add 1 Chill to each enemy crew within 1 of Hoarfang with clear sight. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Give every crew ally within 2 Power +1 for its next primary hit this turn. Add 1 Chill to each enemy crew within 1 of Hoarfang with clear sight. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Power +1 to nearby crew. Chill adjacent enemies.",
       "effect": {
         "handler": "spell",
@@ -4573,7 +5545,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Give every crew ally within 2 Power +1 for its next primary hit this turn.",
+        "Add 1 Chill to each enemy crew within 1 of Hoarfang with clear sight.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "sig_meltwick_trail",
@@ -4583,7 +5561,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 1,
-      "text": "Thaw a crew ally within 3 and ready its spent basic Move. May target Meltwick. Each unit can receive only one bonus readied Move per turn; moving still costs energy. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Thaw a crew ally within 3 and ready its spent basic Move. May target self. Max 1 bonus Move per unit/turn; moving costs energy. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Thaw an ally. Ready its spent basic Move.",
       "effect": {
         "handler": "spell",
@@ -4599,7 +5577,15 @@
             "type": "readyMove"
           }
         ]
-      }
+      },
+      "points": [
+        "Thaw a crew ally within 3 and ready its spent basic Move.",
+        "May target self.",
+        "Max 1 bonus Move per unit/turn",
+        "moving costs energy.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "sig_meltwick_glow",
@@ -4629,7 +5615,12 @@
             "crewOnly": true
           }
         ]
-      }
+      },
+      "points": [
+        "Cleanse Mark, Root, Spores, Chill and Frozen from crew allies within 2 of Meltwick, then give them 1 shield.",
+        "Removing cold grants Warm",
+        "Hearthkeeper heals each crew ally whose cold was removed for 1."
+      ]
     },
     {
       "id": "fac_rime_frostbite",
@@ -4639,7 +5630,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Add 1 Chill to an enemy crew within 3. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 1 Chill to an enemy crew within 3. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 1 Chill within 3.",
       "effect": {
         "handler": "spell",
@@ -4653,7 +5644,12 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Add 1 Chill to an enemy crew within 3.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "fac_rime_flashfreeze",
@@ -4663,7 +5659,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Add 2 Chill to an enemy crew within 3. It does not Freeze a target with no prior Chill. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 2 Chill to an enemy crew within 3. Needs prior Chill to Freeze. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 2 Chill within 3.",
       "effect": {
         "handler": "spell",
@@ -4677,7 +5673,13 @@
             "amount": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Add 2 Chill to an enemy crew within 3.",
+        "Needs prior Chill to Freeze.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "fac_rime_icebolt",
@@ -4687,7 +5689,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Deal 2 damage to an enemy within 3, then add 1 Chill if it is crew. Enemy generals still require distance 2. Health damage Thaws Frozen crew first and Warm blocks the new Chill.",
+      "text": "Deal 2 damage to an enemy within 3, then add 1 Chill if it is crew. Enemy generals require distance 2. Health damage Thaws first; Warm blocks new Chill.",
       "shortText": "Hit for 2 within 3. Add 1 Chill.",
       "effect": {
         "handler": "spell",
@@ -4704,7 +5706,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Deal 2 damage to an enemy within 3, then add 1 Chill if it is crew.",
+        "Enemy generals require distance 2.",
+        "Health damage Thaws first",
+        "Warm blocks new Chill."
+      ]
     },
     {
       "id": "fac_rime_shatter",
@@ -4714,7 +5722,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold and grant Warm, then deal 3 damage if Chilled or 4 if Frozen. A target with no cold is invalid.",
+      "text": "Shatter a Chilled or Frozen enemy crew within 2: remove its cold and grant Warm, then deal 3 damage if Chilled or 4 if Frozen. Requires cold.",
       "shortText": "Consume cold to hit for 3; Frozen takes 4.",
       "effect": {
         "handler": "spell",
@@ -4730,7 +5738,13 @@
             "frozenBonus": 2
           }
         ]
-      }
+      },
+      "points": [
+        "Target Chilled/Frozen enemy crew within 2.",
+        "Shatter: remove cold; grant Warm.",
+        "Then deal 3 damage if Chilled; 4 if Frozen.",
+        "Requires cold."
+      ]
     },
     {
       "id": "fac_rime_snowdrift",
@@ -4740,7 +5754,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Add 1 Chill to every enemy crew within 2 of the caster with clear sight. Allies are unaffected. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 1 Chill to every enemy crew within 2 of the caster with clear sight. Allies are unaffected. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 1 Chill to enemy crew within 2.",
       "effect": {
         "handler": "spell",
@@ -4754,7 +5768,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Add 1 Chill to every enemy crew within 2 of the caster with clear sight.",
+        "Allies are unaffected.",
+        "Chill: 3 → Frozen",
+        "Warm crew/generals/buildings immune."
+      ]
     },
     {
       "id": "fac_rime_shelter",
@@ -4764,7 +5784,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Thaw a crew ally within 3 and grant it 1 shield. May target the caster. Thaw removes Chill and Frozen, and grants Warm through the end of the target’s next own turn.",
+      "text": "Thaw a crew ally within 3 and grant it 1 shield. May target self. Thaw: clear Chill/Frozen; Warm through next own turn.",
       "shortText": "Thaw an ally and grant 1 shield.",
       "effect": {
         "handler": "spell",
@@ -4781,7 +5801,13 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Thaw a crew ally within 3 and grant it 1 shield.",
+        "May target self.",
+        "Thaw: clear Chill/Frozen",
+        "Warm through next own turn."
+      ]
     },
     {
       "id": "fac_rime_slide",
@@ -4791,7 +5817,7 @@
       "faction": "frost",
       "energy": 1,
       "maxCopies": 2,
-      "text": "Move a friendly Rimebound crew up to 2 hexes, optionally through friendly crew. Separate from basic Move. Heist carrier and pickup limits still apply.",
+      "text": "Move a friendly Rimebound crew up to 2 hexes, optionally through friendly crew. Separate from basic Move. Heist carrier/pickup limits apply.",
       "shortText": "Move 2, optionally through friendly crew.",
       "effect": {
         "handler": "spell",
@@ -4805,7 +5831,12 @@
             "cross": true
           }
         ]
-      }
+      },
+      "points": [
+        "Move a friendly Rimebound crew up to 2 hexes, optionally through friendly crew.",
+        "Separate from basic Move.",
+        "Heist carrier/pickup limits apply."
+      ]
     },
     {
       "id": "fac_rime_whiteout",
@@ -4815,7 +5846,7 @@
       "faction": "frost",
       "energy": 2,
       "maxCopies": 2,
-      "text": "Add 1 Chill to an enemy crew within 3, then add 1 Chill to each other enemy crew within 1 of that target with clear sight from the caster and target. Allies are unaffected. At 3 Chill, crew become Frozen. Warm crew, generals and buildings cannot gain Chill.",
+      "text": "Add 1 Chill to an enemy crew within 3, then add 1 Chill to each other enemy crew within 1 of that target with clear sight from the caster and target. Allies are unaffected. Chill: 3 → Frozen; Warm crew/generals/buildings immune.",
       "shortText": "Add 1 Chill to a target and its neighbors.",
       "effect": {
         "handler": "spell",
@@ -4834,7 +5865,15 @@
             "amount": 1
           }
         ]
-      }
+      },
+      "points": [
+        "Target enemy crew within 3: +1 Chill.",
+        "Other enemy crew within 1 of target: +1 Chill.",
+        "Requires clear sight from caster and target.",
+        "Allies unaffected.",
+        "Chill: 3 → Frozen.",
+        "Warm crew/generals/buildings immune to Chill."
+      ]
     }
   ],
   "board": {
@@ -5287,15 +6326,22 @@
       "name": "The Circuit",
       "species": "Robots",
       "color": "#298d86",
-      "tagline": "Build charge. Protect the formation. Discharge together.",
+      "tagline": "Build Charge. Shield allies. Fire together.",
       "mechanic": "Circuit",
-      "description": "Build durable infrastructure: up to 4 buildings. Adjacent robots and buildings form Circuits, powered by your general, Volt, or a completed Generator. Powered turrets and cannons spend shared Charge to fire. Start with 1 Charge (cap 5); the first actual spell/command shield gain each team turn generates 1. Link, Pulse and Drive retain their specialties.",
+      "description": "Up to 4 buildings. Adjacent robots/buildings form Circuits; your general, Volt or a completed Generator powers them. Powered guns spend shared Charge. Charge: start 1, cap 5; first actual spell/command shield gain per team turn adds 1. Link shares shields; Pulse echoes; Drive gains Momentum.",
       "resource": "Charge",
       "cap": 5,
       "starter": [
         "patch",
         "coil",
         "volt"
+      ],
+      "points": [
+        "Charge: start 1, cap 5.",
+        "First spell/command shield gain each turn: +1 Charge.",
+        "Adjacent robots/buildings link; general, Volt or Generator powers.",
+        "Powered guns spend Charge; up to 4 buildings.",
+        "Link shares; Pulse echoes; Drive gains Momentum."
       ]
     },
     {
@@ -5303,15 +6349,22 @@
       "name": "The Bloom",
       "species": "Aliens",
       "color": "#8861a1",
-      "tagline": "Seed spores. Feed the colony. Consume the host.",
+      "tagline": "Seed Spores. Heal the colony. Consume.",
       "mechanic": "Symbiosis",
-      "description": "Seed persistent Spores (cap 3). Primary hits on infected enemies heal wounded Bloom crew within 3, once per command and twice per team turn. Consuming 3 Spores at once evolves the caster until knockout. Each alien has a fixed evolved form. Living buildings nurture the colony; at most 2 buildings.",
+      "description": "Persistent Spores: cap 3 per enemy. Primary hits on spored enemies heal wounded Bloom crew within 3: once per command, twice per team turn. Consume 3 Spores from 1 enemy in 1 effect to Evolve until knockout. Each alien has a fixed form. Up to 2 living buildings.",
       "resource": "Spores",
       "cap": 3,
       "starter": [
         "vesper",
         "mycel",
         "leech"
+      ],
+      "points": [
+        "Spores persist: cap 3 per enemy.",
+        "Hit spored enemies: heal wounded Bloom within 3.",
+        "Symbiosis: once per command, twice per team turn.",
+        "Consume 3 together: fixed evolved form until knockout.",
+        "Up to 2 living buildings."
       ]
     },
     {
@@ -5319,15 +6372,22 @@
       "name": "The Bramblefolk",
       "species": "Squirrels",
       "color": "#b07932",
-      "tagline": "Gather a stash. Surround the rival. Spend big.",
+      "tagline": "Gather Acorns. Surround. Spend big.",
       "mechanic": "Forage",
-      "description": "Prepare tunnels and light caches: at most 2 buildings. Opposite adjacent squirrel crew Surround an enemy; the first primary hit on that enemy each turn deals +1. The first two different moving crew each team turn gather an Acorn. Start with 2 shared Acorns (cap 6).",
+      "description": "Up to 2 buildings: tunnels and caches. Opposite adjacent squirrel crew Surround enemies; first squirrel primary hit per target each turn: +1 damage. First 2 different crew making ordinary moves per team turn gather 1 Acorn each. Shared Acorns: start 2, cap 6.",
       "resource": "Acorns",
       "cap": 6,
       "starter": [
         "pip",
         "hazel",
         "bramble"
+      ],
+      "points": [
+        "Acorns: start 2, cap 6.",
+        "First 2 different ordinary movers: +1 Acorn each.",
+        "Opposite adjacent squirrels enable Surround.",
+        "First squirrel primary hit per Surrounded target/turn: +1.",
+        "Up to 2 buildings: tunnels and caches."
       ]
     },
     {
@@ -5335,15 +6395,22 @@
       "name": "The Rimebound",
       "species": "Frost creatures",
       "color": "#68bfe8",
-      "tagline": "Build the cold. Freeze the opening. Shatter the ice.",
+      "tagline": "Stack Chill. Freeze. Shatter.",
       "mechanic": "Chill",
-      "description": "Frost creatures escaped the garden’s forgotten freezer. Stack 3 Chill to Freeze enemy crew, then choose between holding them in place and Shattering the ice for damage. Health damage or Thaw frees Frozen crew and grants temporary Warm immunity. Chill fades by 1 at the end of its owner’s turn. Generals and buildings resist the cold; use ordinary attacks to break through.",
+      "description": "Escaped freezer creatures. 3 Chill freezes enemy crew; hold them Frozen or Shatter for damage. Health damage or Thaw frees them and grants Warm. Lose 1 Chill at own turn end. Generals/buildings resist cold; ordinary attacks still work.",
       "resource": "Chill",
       "cap": 3,
       "starter": [
         "flurry",
         "sleet",
         "icicle"
+      ],
+      "points": [
+        "3 Chill freezes enemy crew; Shatter adds damage.",
+        "Health damage or Thaw frees Frozen crew.",
+        "Thaw grants temporary Warm immunity.",
+        "Lose 1 Chill at own turn end.",
+        "Generals/buildings resist cold; ordinary attacks still work."
       ]
     }
   ],
@@ -5365,7 +6432,7 @@
         "target": "allyOther",
         "range": 4,
         "spend": 1,
-        "text": "Spend 1 Charge and 2 energy. Give a crew ally within 4 one shield and Power +1 for its next hit this turn. Once per turn.",
+        "text": "Once per turn: 2 energy + 1 Charge. Crew ally within 4: 1 shield; Power +1 for next hit this turn.",
         "ops": [
           {
             "type": "shield",
@@ -5375,6 +6442,11 @@
             "type": "power",
             "amount": 1
           }
+        ],
+        "points": [
+          "Once per turn: 2 energy + 1 Charge.",
+          "Crew ally within 4: 1 shield",
+          "Power +1 for next hit this turn."
         ]
       },
       "jabRange": 1
@@ -5395,7 +6467,7 @@
         "energy": 1,
         "target": "enemy",
         "range": 3,
-        "text": "Spend 1 energy. Add 2 Spores to an enemy within 3 and heal the most wounded Bloom crew ally within 3 for 1. Once per turn. Enemy generals still require distance 2.",
+        "text": "Once per turn: 1 energy. Enemy within 3: +2 Spores. Most wounded Bloom crew within 3: heal 1. Enemy generals require distance 2.",
         "ops": [
           {
             "type": "spore",
@@ -5405,6 +6477,12 @@
             "type": "healWounded",
             "amount": 1
           }
+        ],
+        "points": [
+          "Once per turn: 1 energy.",
+          "Enemy within 3: +2 Spores.",
+          "Most wounded Bloom crew within 3: heal 1.",
+          "Enemy generals require distance 2."
         ]
       },
       "jabRange": 1
@@ -5426,7 +6504,7 @@
         "target": "allyOther",
         "range": 4,
         "spend": 1,
-        "text": "Spend 1 Acorn and 1 energy. Give a crew ally within 4 one shield and ready its spent basic Move. Each unit can receive one bonus Move per turn. Moving still costs energy. Once per turn.",
+        "text": "Once per turn: 1 energy + 1 Acorn. Crew ally within 4: 1 shield; ready spent basic Move. Max 1 bonus Move per unit/turn; moving costs energy.",
         "ops": [
           {
             "type": "readyMove"
@@ -5435,6 +6513,13 @@
             "type": "shield",
             "amount": 1
           }
+        ],
+        "points": [
+          "Once per turn: 1 energy + 1 Acorn.",
+          "Crew ally within 4: 1 shield",
+          "ready spent basic Move.",
+          "Max 1 bonus Move per unit/turn",
+          "moving costs energy."
         ]
       },
       "jabRange": 1
@@ -5457,12 +6542,17 @@
         "target": "enemy",
         "range": 3,
         "crewOnly": true,
-        "text": "Spend 2 energy. Add 2 Chill to an enemy crew within 3 with clear sight. Once per turn. Generals and buildings cannot gain Chill; Warm blocks it.",
+        "text": "Once per turn: 2 energy. Enemy crew within 3 and clear sight: +2 Chill. Warm crew/generals/buildings immune.",
         "ops": [
           {
             "type": "chill",
             "amount": 2
           }
+        ],
+        "points": [
+          "Once per turn: 2 energy.",
+          "Enemy crew within 3 and clear sight: +2 Chill.",
+          "Warm crew/generals/buildings immune."
         ]
       }
     }
@@ -5914,13 +7004,17 @@
       "maxHealth": 4,
       "energy": 2,
       "kind": "pylon",
-      "text": "Connects adjacent robots and buildings into a Circuit. While powered, shields the least-shielded crew member in its Circuit for 1 at turn start.",
+      "text": "Links adjacent robots/buildings into a Circuit. Powered turn start: give 1 shield to its least-shielded connected crew.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Links adjacent robots/buildings into a Circuit.",
+        "Powered turn start: give 1 shield to its least-shielded connected crew."
+      ]
     },
     {
       "id": "charge_generator",
@@ -5929,13 +7023,17 @@
       "maxHealth": 5,
       "energy": 3,
       "kind": "generator",
-      "text": "Powers its connected Circuit. If a crew member is connected, generates 1 Charge at the start of your turn.",
+      "text": "Powers its Circuit. Own turn start with connected crew: +1 Charge.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Powers its Circuit.",
+        "Own turn start with connected crew: +1 Charge."
+      ]
     },
     {
       "id": "arc_turret",
@@ -5944,13 +7042,17 @@
       "maxHealth": 5,
       "energy": 3,
       "kind": "turret",
-      "text": "While powered, fire once per turn: spend 1 energy and 1 Charge to hit an enemy crew unit or building within 3 for 2.",
+      "text": "Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 2.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Powered: fire once per turn for 1 energy + 1 Charge.",
+        "Hit enemy crew/building within 3 for 2."
+      ]
     },
     {
       "id": "phase_gate",
@@ -5959,13 +7061,20 @@
       "maxHealth": 4,
       "energy": 3,
       "kind": "gate",
-      "text": "One Phase Gate card builds two 4-HP gates. Both activate next own turn and need power. A nearby crew member can spend its basic Move and 1 energy to emerge beside another powered gate, gaining 1 shield. The card returns to discard after both gates it built are removed.",
+      "text": "1 card builds 2 gates, 4 HP each; active next own turn. Power both. Adjacent crew: spend basic Move + 1 energy to exit beside partner; gain 1 shield. Card discards after both gates removed.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Both within 2 of caster; 4 HP each.",
+        "Active next own turn; power both.",
+        "Adjacent crew: spend basic Move + 1 energy.",
+        "Exit beside partner; gain 1 shield.",
+        "1 card builds 2 gates; discards after both removed."
+      ]
     },
     {
       "id": "siege_cannon",
@@ -5974,13 +7083,18 @@
       "maxHealth": 6,
       "energy": 4,
       "kind": "cannon",
-      "text": "Architect only. While powered, fire once per turn for 1 energy and 1 Charge: deal 3 damage within 3 to enemy crew or buildings.",
+      "text": "Architect only. Powered: fire once per turn for 1 energy + 1 Charge. Hit enemy crew/building within 3 for 3.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Architect only.",
+        "Powered: fire once per turn for 1 energy + 1 Charge.",
+        "Hit enemy crew/building within 3 for 3."
+      ]
     },
     {
       "id": "spore_organ",
@@ -5989,13 +7103,17 @@
       "maxHealth": 4,
       "energy": 2,
       "kind": "organ",
-      "text": "Start your turn by adding 1 Spore to each enemy within 2, with clear sight. Enemy generals still require distance 2.",
+      "text": "Own turn start: add 1 Spore to each enemy within 2 and clear sight. Enemy generals require distance 2.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Own turn start: add 1 Spore to each enemy within 2 and clear sight.",
+        "Enemy generals require distance 2."
+      ]
     },
     {
       "id": "mycel_root",
@@ -6004,13 +7122,16 @@
       "maxHealth": 4,
       "energy": 2,
       "kind": "root",
-      "text": "Start your turn by healing the most wounded allied crew unit within 2 for 2.",
+      "text": "Own turn start: heal the most wounded crew ally within 2 for 2.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Own turn start: heal the most wounded crew ally within 2 for 2."
+      ]
     },
     {
       "id": "living_husk",
@@ -6019,13 +7140,18 @@
       "maxHealth": 5,
       "energy": 1,
       "kind": "husk",
-      "text": "Grafter only. A living obstacle. Withers after two active turns.",
+      "text": "Grafter only. Living obstacle; withers after 2 active turns.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Grafter only.",
+        "Living obstacle",
+        "withers after 2 active turns."
+      ]
     },
     {
       "id": "tunnel_entrance",
@@ -6034,13 +7160,17 @@
       "maxHealth": 2,
       "energy": 1,
       "kind": "tunnel",
-      "text": "Pair two entrances. A nearby crew member can spend its basic Move and 1 energy to emerge beside the other entrance.",
+      "text": "Pair 2 entrances. Adjacent crew: spend basic Move + 1 energy to exit beside partner.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Pair 2 entrances.",
+        "Adjacent crew: spend basic Move + 1 energy to exit beside partner."
+      ]
     },
     {
       "id": "acorn_cache",
@@ -6049,13 +7179,18 @@
       "maxHealth": 2,
       "energy": 1,
       "kind": "cache",
-      "text": "Squirrel crew starting a basic Move beside it get +1 Move, up to 3. At turn start, if crew is adjacent, gather 1 Acorn and heal the most wounded adjacent crew for 1.",
+      "text": "Squirrels starting basic Move adjacent: +1 Move (max 3). Own turn start with adjacent crew: +1 Acorn; heal most wounded adjacent crew 1.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Squirrels starting basic Move adjacent: +1 Move (max 3).",
+        "Own turn start with adjacent crew: +1 Acorn",
+        "heal most wounded adjacent crew 1."
+      ]
     },
     {
       "id": "decoy_drey",
@@ -6064,13 +7199,243 @@
       "maxHealth": 2,
       "energy": 1,
       "kind": "decoy",
-      "text": "Waykeeper only. The first enemy crew to enter an adjacent hex takes 2 damage; the drey is then destroyed.",
+      "text": "Waykeeper only. First enemy crew entering an adjacent hex takes 2 damage; destroys the drey.",
       "isBuilding": true,
       "family": "structure",
       "signatureCardIds": [],
       "moveSpeed": 0,
       "basicAttack": 0,
-      "jabRange": 0
+      "jabRange": 0,
+      "points": [
+        "Waykeeper only.",
+        "First enemy crew entering an adjacent hex takes 2 damage",
+        "destroys the drey."
+      ]
     }
-  ]
+  ],
+  "help": {
+    "basics": {
+      "assault": {
+        "title": "Defeat the rival general",
+        "points": [
+          "4 crew + 1 general per side.",
+          "General: 12 health; health damage never heals.",
+          "Enemy effects: source within 2 hexes.",
+          "General stays in shaded home zone."
+        ]
+      },
+      "heist": {
+        "title": "Bank 2 cores",
+        "points": [
+          "Carry core to own extraction pad.",
+          "No adjacent enemies; survive rival’s reply to bank.",
+          "Core travels up to 2 hexes per turn.",
+          "Carrier takes +1 damage."
+        ]
+      },
+      "energy": {
+        "title": "Shared energy",
+        "points": [
+          "Start with 2 energy.",
+          "+1 each own turn; maximum 6.",
+          "Every action costs energy.",
+          "Unspent energy expires."
+        ]
+      },
+      "basicActions": {
+        "title": "Move + Jab",
+        "points": [
+          "Each crew: 1 basic Move + 1 Jab/turn.",
+          "Each costs 1 energy; no card.",
+          "Move up to Move stat.",
+          "Jab: attack damage within Range.",
+          "Tap unit → Move/Jab → glowing hex."
+        ]
+      },
+      "confirmationOn": {
+        "points": [
+          "Review preview → Confirm."
+        ]
+      },
+      "confirmationOff": {
+        "points": [
+          "First legal target tap acts immediately."
+        ]
+      },
+      "cards": {
+        "title": "Cards",
+        "points": [
+          "Portrait: personal card, owner only.",
+          "Faction/neutral cards: any crew.",
+          "Generals use own command instead.",
+          "End own turn: refill hand to 5.",
+          "Cycle 1 card free per turn."
+        ]
+      },
+      "paidDeployment": {
+        "title": "Deploy crew",
+        "points": [
+          "Crew start off-board in reserve.",
+          "Glowing crew card → glowing free home hex.",
+          "Pay shown cost from shared energy.",
+          "Enters at full health.",
+          "Acts immediately with energy left.",
+          "Reserves ↗: costs/lives; same deployment controls."
+        ]
+      },
+      "preparedDeployment": {
+        "title": "Prepared position",
+        "points": [
+          "Crew already deployed."
+        ]
+      },
+      "paidKnockouts": {
+        "title": "2 lives",
+        "points": [
+          "First knockout: pay deploy cost again.",
+          "Available from next own turn.",
+          "Second knockout: permanently out.",
+          "No free returns."
+        ]
+      },
+      "preparedKnockouts": {
+        "title": "Training returns",
+        "points": [
+          "At 0 health: miss 3 own turns.",
+          "Return on 4th own turn."
+        ]
+      },
+      "assaultEnd": {
+        "points": [
+          "Generals never return.",
+          "After 64 turns: higher general health wins."
+        ]
+      },
+      "pace": {
+        "title": "Take your time",
+        "points": [
+          "No timer.",
+          "First legal target tap acts by default.",
+          "Pause → Confirm before acting enables previews.",
+          "Undo last order."
+        ]
+      }
+    },
+    "board": {
+      "move": {
+        "title": "Teal dot",
+        "points": [
+          "Legal Move for selected unit."
+        ]
+      },
+      "target": {
+        "title": "Coral/dashed ring",
+        "points": [
+          "Legal target for chosen order."
+        ]
+      },
+      "chosen": {
+        "title": "Gold hex",
+        "points": [
+          "Acting unit or chosen destination."
+        ]
+      },
+      "readiness": {
+        "title": "Readiness pips",
+        "points": [
+          "Teal: basic Move ready.",
+          "Coral: basic Jab ready.",
+          "Grey: used this turn."
+        ]
+      },
+      "badges": {
+        "title": "Badges at feet",
+        "points": [
+          "Number: current health.",
+          "Teal: yours; coral: rival.",
+          "Crown: general.",
+          "Blue: shield; purple: Spores."
+        ]
+      },
+      "reach": {
+        "title": "Enemy reach",
+        "points": [
+          "Button above board shades possible next-turn targets.",
+          "Estimates basic Move + Jab.",
+          "Ignores line of sight; omits some cards/abilities."
+        ]
+      },
+      "circuit": {
+        "title": "Circuit links",
+        "points": [
+          "Gold: powered.",
+          "Grey dashed: unpowered."
+        ]
+      },
+      "inspection": {
+        "points": [
+          "Either side’s units/buildings: hold 0.5 seconds.",
+          "Read stats, passive and personal cards."
+        ]
+      }
+    },
+    "buildings": {
+      "title": "Buildings",
+      "points": [
+        "Build on free hex within 2 of caster.",
+        "Finishes next own turn start.",
+        "Tap: Fire, Travel, Repair or Dismantle.",
+        "Hold 0.5 seconds for info.",
+        "Robot guns need power; never target generals.",
+        "Limits: robots 4; other factions 2.",
+        "Rimebound use spells instead of buildings."
+      ]
+    }
+  },
+  "crewInfo": {
+    "deployment": {
+      "points": [
+        "Pay shown shared energy.",
+        "Enter at full health on free home hex."
+      ]
+    },
+    "redeployment": {
+      "points": [
+        "First knockout: pay again from next own turn.",
+        "Second knockout: permanently out."
+      ]
+    },
+    "recovery": {
+      "points": [
+        "Miss 3 own turns; return on 4th."
+      ]
+    },
+    "general": {
+      "points": [
+        "Health damage never heals.",
+        "Stays in shaded home zone.",
+        "Cannot be pushed, pulled or swapped.",
+        "Enemy effects: source within 2 hexes."
+      ]
+    },
+    "evolution": {
+      "points": [
+        "Consume 3 Spores from 1 enemy together.",
+        "Evolved form lasts until knockout."
+      ]
+    },
+    "noPersonalCards": {
+      "points": [
+        "No personal spells; all slots for shared cards."
+      ]
+    },
+    "buildingRules": {
+      "points": [
+        "Occupies hex; can be attacked.",
+        "Does not block ranged line of sight.",
+        "Destroyed/dismantled: card returns to owner’s discard.",
+        "Phase Gate card waits until both gates removed."
+      ]
+    }
+  }
 }
