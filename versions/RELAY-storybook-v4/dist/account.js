@@ -10,15 +10,15 @@ export class Account{
  get name(){return this.session?.displayName||this.session?.username||'';}
  online(){return location.protocol!=='file:';}
  async request(body=null,{auth=true}={}){
-  if(!this.online())throw new Error('Accounts need the online game. This offline copy keeps decks on this device.');
+  if(!this.online())throw new Error('Accounts need the online game. Offline decks stay here.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
    const r=await fetch(ACCOUNT_API,{method:body?'POST':'GET',cache:'no-store',signal:controller.signal,headers:{...(auth&&this.session?{Authorization:'Bearer '+this.session.token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
-   let data={};try{data=await r.json();}catch{throw new Error(r.status===404?'Accounts are not available on this copy of the game yet.':'The account service did not answer. Try again.');}
+   let data={};try{data=await r.json();}catch{throw new Error(r.status===404?'Accounts unavailable in this copy.':'Account service unreachable. Retry.');}
    if(r.status===401&&auth&&this.session){this.session=null;this.persist();this.status='guest';this.changed('expired');}
-   if(!r.ok&&r.status!==409)throw Object.assign(new Error(data.error||'Something went wrong. Try again.'),{status:r.status});
+   if(!r.ok&&r.status!==409)throw Object.assign(new Error(data.error||'Request failed. Retry.'),{status:r.status});
    return {status:r.status,data};
-  }catch(e){if(e.name==='AbortError')throw new Error('No connection. Your decks are still saved on this device.');throw e;}finally{clearTimeout(timer);}
+  }catch(e){if(e.name==='AbortError')throw new Error('No connection. Decks saved here.');throw e;}finally{clearTimeout(timer);}
  }
  adopt(token,profile,dirty=false){this.session={token,username:profile.username,displayName:profile.displayName,revision:profile.revision,dirty};this.persist();this.status='signed-in';}
  // local: {decks, activeDeck}. Returns the merged profile the game should use.

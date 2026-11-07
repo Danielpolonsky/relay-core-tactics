@@ -25,7 +25,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
   await host.locator('#online-create').click();await host.locator('#online-invite').waitFor();
   const code=(await host.locator('.room-code').innerText()).replace('Room ','');assert.match(code,/^[A-F0-9]{4}(-[A-F0-9]{4}){3}$/);
   await host.screenshot({path:path.join(artifacts,'friend-room-phone.png'),fullPage:true});
-  await guest.goto(url);await guest.locator('#play-friend').click();await guest.locator('#online-code').fill('bad code');await guest.locator('#online-join').click();await guest.locator('#online-error').filter({hasText:'valid invite'}).waitFor();
+  await guest.goto(url);await guest.locator('#play-friend').click();await guest.locator('#online-code').fill('bad code');await guest.locator('#online-join').click();await guest.locator('#online-error').filter({hasText:'invite link'}).waitFor();
   await guest.locator('#online-code').fill(code.toLowerCase());await guest.locator('#online-join').click();await guest.locator('#online-ready').click();
   await host.waitForFunction(()=>!document.querySelector('#online-start').disabled);await host.locator('#online-start').click();
   for(const page of [host,guest]){await page.locator('#online-bar').waitFor();assert.equal(await page.locator('.command-card').count(),5);assert.equal(await page.locator('[data-crew]').count(),3);}

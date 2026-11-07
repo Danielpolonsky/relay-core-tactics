@@ -13,7 +13,7 @@ const url=offline?pathToFileURL(path.join(__dirname,'../release/RELAY.html')).hr
   await page.goto(url);await page.locator('#quick-play').click();
   assert.deepEqual(await page.locator('#difficulty-select option').allTextContents(),['Very Easy','Easy','Normal','Hard','Nightmare']);
   assert.equal(await page.locator('#difficulty-select').inputValue(),'standard');
-  await page.locator('#difficulty-select').selectOption('nightmare');assert.match(await page.locator('#difficulty-description').innerText(),/strongest/);
+  await page.locator('#difficulty-select').selectOption('nightmare');assert.match(await page.locator('#difficulty-description').innerText(),/strongest/i);
   await page.locator('#objective-select').selectOption('heist');assert.equal(await page.locator('#difficulty-select').inputValue(),'nightmare');
   await page.locator('#mode-select').selectOption('local');assert.ok(await page.locator('#difficulty-select').isDisabled());assert.ok(await page.locator('#difficulty-description').isHidden());
   await page.locator('#mode-select').selectOption('solo');assert.ok(await page.locator('#difficulty-select').isEnabled());

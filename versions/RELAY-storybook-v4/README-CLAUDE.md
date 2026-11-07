@@ -1,5 +1,35 @@
 # RELAY — Complete handoff for Claude
 
+## November 7 - Short rules on paper cards, a garden that gets eaten, a steady order row
+
+- **Copy pass (Codex, branch `text-pass`, merged):** player-facing text is shorter everywhere. Structured fields were added next to the old text fields; see `artifacts/copy-pass-report.md` in that worktree for the full list.
+  - `factions[].points`; `families[].short` / `.points`; `.points` on character passives, evolutions, general abilities, cards and buildings.
+  - `cards.sig_snatch.assaultPoints`; `help.basics|board|buildings`; `crewInfo.*`; glossary slot 2 `{short, points}`.
+  - The old text fields remain because the engine, tests and card holds read them.
+- **Info sheets render points, never paragraphs:**
+  - `tidyPoints()` rejoins fragments; `ptsHTML()` draws rows with hex bullets inside a `<p class="sb-pts">`, which keeps the `.signature-box p [data-kw]` hooks; `sbHead()` draws the paper-ribbon heading.
+  - `foldCard()` is a paper card with a one-line summary that unfolds to its points; `wireFolds()` wires it up.
+  - **Faction sheet (`factionHelp`):** numbered "How it plays", family cards with that family's crew portraits, and key terms. `FAMILY_TERMS` skips terms the family cards already explain.
+  - **Help:** Basics steps, Board legend (`boardLegend()`), Factions and the glossary all use these.
+  - Glossary entries without points are split into a first sentence plus fold-out points.
+  - Crew abilities, personal spells, deployment facts, General rules, About, and the building ability and building rules use points.
+  - Card holds keep full text; `hold-inspect-browser` checks it.
+- **Garden (`dist/garden.js`, a new module in `sw.js` and `build-standalone.mjs`):**
+  - Grass, flowers and mushrooms on the ring of off-board hexes belong to the garden.
+  - Bugs take turns: ladybug, beetle, then caterpillar. They walk the ring, clamped on screen, entering from the edge nearest their food. Each eats 1–3 plants (grass shrinks to stubble, flowers lose their petals, mushroom caps get bitten away), then leaves and the next bug arrives. When nothing is left to eat, they wander.
+  - Eaten plants stay eaten for the whole match. The state is saved in `relay.garden.v1`, keyed by the starting seed, map, objective and deployment mode.
+  - Simulation pauses on the home screen, in hidden tabs and when motion is off; the bug is hidden when motion is off.
+- **Order row on phones:**
+  - Choosing Move, Jab or the general command keeps the hand in view (`dock-hand` now covers `general` and needs no actor). Every button keeps its size and place; the chosen one lights up. Tapping it again cancels (`selectBasic`/`selectGeneral`). There is no ✕ and no details panel.
+  - Row sizes are pinned in every state, and an empty `.commit-row` is always hidden.
+  - A used general command dims; the white "Used" badge is hidden.
+- **Deploy crew tray:** reserve cards stretch to fill the tray (up to 84px wide) with 54px portraits.
+- **Tests:**
+  - Wording updates in `bot`, `ui-audit-fixes`, `workshop` and `friend-entry`.
+  - On phones, `pacing` taps the actor on the board and `multiplayer-layout` cancels with Escape, since the WHO ACTS panel and ✕ are gone there.
+  - Avoid `data-seg` on anything outside the setup segment controls: the setup screen selects every `[data-seg]`.
+- Cache `relay-v4-storybook-19`.
+
 ## November 6 - Name on top, one order row, bigger hand cards, a livelier garden
 
 - **Card faces (deck tab everywhere, hand on portrait phones):** the name ribbon is at the top, the art is in the middle and the stats are at the bottom.

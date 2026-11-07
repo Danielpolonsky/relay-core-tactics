@@ -1378,7 +1378,7 @@ html.sb:not(#_):not(#__):not(#___) body:not(#_) #app #hand .command-card .card-f
  html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) svg{width:20px!important;height:20px!important}
  html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app .action-row>#cycle-side:not([hidden]) span{writing-mode:horizontal-tb!important;transform:none!important;font:900 11px/1 var(--sb-font)!important;letter-spacing:0!important}
  /* they show with the hand: hidden while a card, a unit's details or a Confirm hold the row */
- html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting #app .action-row>#cycle-side,
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting:not(.dock-hand) #app .action-row>#cycle-side,
  html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).selecting:not(.dock-hand):not(.deploy-mode) #app .action-row>#hand-view-toggle,
  html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).confirm-ready #app .action-row>:is(#hand-view-toggle,#cycle-side){display:none!important}
  /* the hand area: no side column, the reserves tray or the cards take the full width */
@@ -1433,3 +1433,120 @@ html.sb:not(#_):not(#__):not(#___) .sb-dcard>.sb-dc-cost{z-index:3;left:-11px;to
 }
 @media (prefers-reduced-motion:reduce){#board .crit-anim,#board .crit-fly{display:none}}
 body.reduced-motion #board .crit-anim,body.reduced-motion #board .crit-fly{display:none}
+
+/* ---------- info sheets: short rule rows on paper cards, never walls of text ----------
+   ptsHTML() renders rules as .sb-pts rows (hex bullets, dashed rules between); foldCard() is a paper card with a
+   one-line summary that unfolds to its points; sbHead() is the paper ribbon heading used across the storybook UI. */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-head{display:flex;margin:16px 0 8px!important;padding:0!important;border:0!important;background:none!important;text-transform:none!important;letter-spacing:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-head>span{display:inline-block;padding:3px 22px 5px;color:var(--sb-ink)!important;font:900 13px/1.2 var(--sb-font)!important;letter-spacing:.04em!important;text-transform:none!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 11H69V14H13Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-sec{margin:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.sb-card,.sb-fold){box-sizing:border-box;border:2.5px solid var(--sb-ink)!important;border-radius:13px 11px 13px 12px!important;background:linear-gradient(180deg,#fff6e0,#f7e8c8)!important;box-shadow:0 3px 0 var(--sb-ink)!important;color:var(--sb-ink)!important;text-shadow:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-card{padding:8px 12px 9px!important}
+/* rows */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts{display:block;margin:0!important;padding:0!important;color:inherit;font:700 13.5px/1.32 var(--sb-font)!important;text-wrap:pretty}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pt{position:relative;display:block;padding:5px 0 5px 20px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pt+.sb-pt{border-top:1.5px dashed #d6bf95}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pt::before{content:'';position:absolute;left:2px;top:9px;width:10px;height:11px;background:var(--fc,#d9913e);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);filter:drop-shadow(0 0 0 var(--sb-ink))}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pt::after{content:'';position:absolute;left:4px;top:11.5px;width:6px;height:6px;background:#fff6;clip-path:polygon(50% 0,100% 25%,100% 50%,50% 30%,0 50%,0 25%)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts.numbered{counter-reset:pt}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts.numbered .sb-pt{counter-increment:pt;padding:6px 0 6px 30px;min-height:22px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts.numbered .sb-pt::before{content:counter(pt);left:0;top:5px;width:22px;height:24px;display:grid;place-items:center;color:var(--sb-ink);font:900 12px/1 var(--sb-font);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 29'%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='%23d9913e'/%3E%3Cpath d='M13 1.6L24.4 8V17.5L13 22.5L1.6 17.5V8Z' fill='%23f2b25c'/%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='none' stroke='%231e1620' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;clip-path:none;filter:none}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts.numbered .sb-pt::after{content:none}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-pts [data-kw]{color:#9c3b23!important}
+/* fold cards */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-folds{display:grid;gap:9px}
+@media (min-width:520px){html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-folds-2{grid-template-columns:1fr 1fr;align-items:start}html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-folds-2>.sb-fold.open{grid-column:1/-1}}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold{display:flex;align-items:flex-start;gap:10px;padding:8px 11px 9px!important;margin:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-main{flex:1 1 auto;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-head:disabled{cursor:default}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-head:focus-visible{outline:3px solid #ffd34d;outline-offset:3px;border-radius:6px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-head strong{flex:1 1 auto;min-width:0;color:var(--sb-ink)!important;font:900 15px/1.15 var(--sb-font)!important;text-shadow:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-chev{flex:none;width:22px;height:22px;border:2px solid var(--sb-ink);border-radius:50%;box-sizing:border-box;background:linear-gradient(180deg,#f6d27a,#dca546);box-shadow:0 2px 0 var(--sb-ink);position:relative;transition:transform .18s}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-chev::after{content:'';position:absolute;left:5px;top:4px;width:6px;height:6px;border:solid var(--sb-ink);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold.open .sb-chev{transform:rotate(180deg)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-short{margin:3px 0 0!important;color:#5a3e28!important;font:700 13px/1.3 var(--sb-font)!important;text-shadow:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-body{margin-top:7px;padding-top:3px;border-top:2px solid #e3cba0}
+/* families: the crew of each family as a little cluster of portraits */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-crew{flex:none;display:flex;align-items:center;padding-left:6px;margin-top:-1px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-crew>i{display:grid;place-items:center;width:40px;height:40px;margin-left:-12px;border:2.5px solid var(--sb-ink);border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 50% 35%,#2a4168,#16264a);overflow:hidden;box-shadow:0 2px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-crew>i svg{width:36px;height:36px;margin-top:6px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-fam{align-items:center}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-fam.open{align-items:flex-start}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-foot{margin:14px 0 0!important;padding:6px 12px;border:2px dashed #ffffff40;border-radius:10px;color:#f7e8c8cc!important;font:800 12px/1.3 var(--sb-font)!important;text-align:center}
+/* help: steps are paper cards with a gold hex number */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .how-step.sb-step{display:flex;gap:10px;align-items:flex-start;margin:0 0 9px!important;padding:9px 12px 8px 9px!important;border:2.5px solid var(--sb-ink)!important;border-radius:13px 11px 13px 12px!important;background:linear-gradient(180deg,#fff6e0,#f7e8c8)!important;box-shadow:0 3px 0 var(--sb-ink)!important;color:var(--sb-ink)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .how-step.sb-step .num{flex:none;display:grid;place-items:center;width:26px;height:29px;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--sb-ink)!important;font:900 13px/1 var(--sb-font)!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 29'%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='%23d9913e'/%3E%3Cpath d='M13 1.6L24.4 8V17.5L13 22.5L1.6 17.5V8Z' fill='%23f2b25c'/%3E%3Cpath d='M13 1.6L24.4 8V21L13 27.4L1.6 21V8Z' fill='none' stroke='%231e1620' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .how-step.sb-step strong{display:block;margin:3px 0 2px;color:var(--sb-ink)!important;font:900 15px/1.15 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .how-step.sb-step>div{flex:1 1 auto;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .how-step.sb-step .sb-pts{font-size:13px!important}
+/* help board legend: the picture, then its label and facts on paper */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row:has(.sb-pts){display:flex;align-items:center;gap:11px;margin:0 0 8px!important;padding:7px 11px 7px 9px!important;border:2.5px solid var(--sb-ink)!important;border-radius:13px 11px 13px 12px!important;background:linear-gradient(180deg,#fff6e0,#f7e8c8)!important;box-shadow:0 3px 0 var(--sb-ink)!important;color:var(--sb-ink)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row:has(.sb-pts)>svg{flex:none}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row:has(.sb-pts)>span{flex:1 1 auto;min-width:0;color:var(--sb-ink)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row:has(.sb-pts)>span>b{display:block;color:var(--sb-ink)!important;font:900 14.5px/1.15 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row .sb-pt{padding-top:3px;padding-bottom:3px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row .sb-pt::before{top:7px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-help .legend-row .sb-pt::after{top:9.5px}
+/* help factions tab */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .family-block.sb-card{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .family-block.sb-card>svg{flex:none;width:58px;height:58px;padding:2px;border:2.5px solid var(--sb-ink);border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a4168,#16264a)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .family-block.sb-card strong{display:block;color:var(--sb-ink)!important;font:900 16px/1.15 var(--sb-font)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .family-block.sb-card strong small{color:#7a5a3c;font-size:12px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .family-block.sb-card>div{flex:1 1 auto;min-width:0}
+/* glossary entries */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds{display:grid!important;gap:8px!important;margin:0;padding:0;border:0;background:none;columns:auto}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds>.sb-fold{border-top:2.5px solid var(--sb-ink)!important;padding:7px 11px 8px!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds>.sb-fold[hidden]{display:none!important}
+/* crew sheets: points inside the existing ability/spell/fact boxes, ribbon section heads */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.crew-ability,.crew-spell,.cs-fact,.signature-box) .sb-pts{color:var(--sb-ink)!important;margin-top:3px!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.cs-faction,.crew-info-family)>.sb-pts{padding:6px 12px 7px!important;border:2.5px solid var(--sb-ink);border-radius:12px;background:linear-gradient(180deg,#fff6e0,#f7e8c8);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink)!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.cs-faction,.crew-info-family)>.sb-short{margin:0 0 6px!important;color:#f7e8c8!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .building-rules.sb-rules{margin:0;padding:0;border:0;background:none}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .building-rules.sb-rules>.sb-pts{padding:6px 12px 7px!important;border:2.5px solid var(--sb-ink);border-radius:12px;background:linear-gradient(180deg,#fff6e0,#f7e8c8);box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink)!important;font-size:12.5px!important}
+@media (prefers-reduced-motion:reduce){html.sb .overlay .modal .sb-chev{transition:none}}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-head,html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-head>span{-webkit-text-stroke:0!important;text-shadow:none!important;paint-order:normal!important;filter:none!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.sb-card,.sb-fold,.how-step.sb-step,.legend-row,.signature-box) [data-kw]{color:#9c3b23!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal :is(.sb-fold-head strong,.legend-row b,.how-step.sb-step strong,.family-block strong,.sb-short) [data-kw]{color:inherit!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-faction .fx-crew>i{width:48px;height:48px;margin-left:0}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .fx-faction .fx-crew>i svg{width:44px;height:44px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .sb-fold-head strong small{color:#7a5a3c;font-size:12px}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds .sb-fold :is(.sb-fold-main,.sb-fold-body){border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0!important;columns:auto}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds .sb-fold .sb-fold-body{margin-top:7px!important;padding-top:3px!important;border-top:2px solid #e3cba0!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds .sb-fold :is(b,strong,p,span){color:var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds .sb-short{color:#5a3e28!important}
+
+/* ---------- phones: choosing Move, Jab or the general command leaves the row and the hand exactly as they are ----------
+   The chosen button lights up; tapping it again cancels (app.js). No details panel, no ✕, nothing resizes. */
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).dock-hand:not(.confirm-ready):not(.deploy-mode) #app #cancel{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).dock-hand:not(.confirm-ready) #app .action-row>.commit-row:not(:has(>:not([hidden]):not(#cancel))){display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command>.used-badge{display:none!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___) #app #general-command:has(>.used-badge){filter:saturate(.25) brightness(.85)}
+ /* the reserve crew cards fill the tray */
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section .deploy-tray .deploy-cards{align-items:stretch!important;gap:7px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section .deploy-tray .deploy-card{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:84px!important;height:auto!important;max-height:none!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____) #app .action-row>.basic-tray{flex:3.6 1 0!important;gap:5px!important;height:var(--bd-row)!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____) #app .action-row>.basic-tray>#basic-actions{flex:2.1 1 0!important;gap:5px!important;height:var(--bd-row)!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____) #app #basic-actions>button:not([hidden]){flex:1 1 0!important;width:auto!important;min-width:0!important;height:var(--bd-row)!important;min-height:0!important;max-height:var(--bd-row)!important;margin:0!important;padding:2px 4px!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____) #app .action-row>.basic-tray>#general-command:not([hidden]){height:var(--bd-row)!important;min-height:0!important;max-height:var(--bd-row)!important;margin:0!important}
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section .deploy-tray .deploy-card .dc-art svg{width:54px!important;height:54px!important;max-width:100%}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___).paid-deployment #app .hand-section .deploy-tray .deploy-card .dc-art svg{width:46px!important;height:46px!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____) #app .action-row>.commit-row:not(:has(>:not([hidden]))){display:none!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body:not(#_):not(#__):not(#___):not(#____):is(:not(.selecting),.dock-hand) #app .command-panel{box-sizing:border-box!important;flex:none!important;height:var(--bd-row)!important;min-height:0!important;max-height:var(--bd-row)!important;border-width:0!important}
+}
+/* crew sheets: section heads wear the same paper ribbon as the faction sheet */
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet :is(.crew-info-section,.crew-info-family)>h3:not(.sb-head){display:inline-block!important;margin:14px 0 8px!important;padding:3px 22px 5px!important;border:0!important;color:var(--sb-ink)!important;font:900 13px/1.2 var(--sb-font)!important;letter-spacing:.03em!important;text-transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 11H69V14H13Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet :is(.crew-info-section,.crew-info-family)>h3:not(.sb-head) :is(span,small){background:none!important;color:inherit!important;font:inherit!important;padding:0!important}

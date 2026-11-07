@@ -23,7 +23,7 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json')))
   await page.locator('.wb-slot.personal').first().click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/PERSONAL SPELL · GRAFTER ONLY/);assert.equal(await page.locator('[data-sheet-plus]').count(),0);await page.locator('.wb-sheet-close').click();
   // Shared cards: read one, add it from the sheet (copies shown as pips), then fill with +
   const shared=C.cards.filter(c=>c.kind==='common'&&c.faction==='aliens').sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
-  await page.locator(`[data-card-info="${shared[0].id}"]`).click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/ALIENS (SPELL|BUILDING)/);assert.match(await page.locator('.wb-sheet-card').innerText(),/any of your crew/);
+  await page.locator(`[data-card-info="${shared[0].id}"]`).click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/ALIENS (SPELL|BUILDING)/);assert.match(await page.locator('.wb-sheet-card').innerText(),/any crew/);
   await page.locator('[data-sheet-plus]').click();await page.locator('.wb-sheet-card').waitFor();assert.equal(await page.locator('.wb-sheet-card .pips i.on').count(),1,'sheet stays open with the new count');await page.locator('[data-sheet-plus]').click();
   assert.ok(await page.locator('[data-sheet-plus]').isDisabled(),'two copies is the cap');await page.locator('.wb-sheet-close').click();
   let i=1;while(await page.locator('.wb-slot.empty').count()){const id=shared[i%shared.length].id;if(await page.locator(`[data-plus="${id}"]:not([aria-disabled])`).count())await page.locator(`[data-plus="${id}"]`).click();i++;if(i>40)break;}
