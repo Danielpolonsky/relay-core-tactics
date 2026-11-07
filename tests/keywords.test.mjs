@@ -30,6 +30,6 @@ test('Bastion Root and freezing vocabulary explain the action restrictions and c
  const keys=words.parts(text).filter(p=>p.key).map(p=>p.key);
  for(const key of ['charge','root','jab','chill','frozen','thaw','warm','shatter'])assert.ok(keys.includes(key),key);
  assert.equal(keys.filter(k=>k==='root').length,2);
- assert.match(words.glossary.root[1],/can still Jab/);assert.match(words.glossary.root[1],/end of the unit’s next own turn/);
- assert.match(words.glossary.frozen[1],/Shield-only damage does not thaw/);assert.match(words.glossary.thaw[1],/without needing a card or another acting unit/);
+ assert.match(words.glossary.root[1],/Jab and nonmoving cards still work/);assert.match(words.glossary.root[1],/through next own turn/);
+ assert.match(words.glossary.frozen[1],/Shield-only damage cannot thaw/);assert.match(words.glossary.thaw[1],/no card\/actor needed/);
 });

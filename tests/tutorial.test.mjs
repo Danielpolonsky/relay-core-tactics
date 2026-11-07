@@ -38,7 +38,7 @@ test('Every guided order is legal, spends real energy, teaches paid deployment a
 });
 test('Training rejects off-step orders atomically and survives a serialized checkpoint',()=>{
  const s=T.makeTutorial(),snapshot=structuredClone(s);
- assert.throws(()=>T.applyTutorial(s,0,{type:'end'}),/current tutorial step/);assert.deepEqual(s,snapshot);
+ assert.throws(()=>T.applyTutorial(s,0,{type:'end'}),/Follow this step/);assert.deepEqual(s,snapshot);
  const saved=JSON.parse(JSON.stringify(T.applyTutorial(s,0,T.tutorialCommand(s,0))));
  const resumed=T.applyTutorial(saved,1,T.tutorialCommand(saved,1));assert.equal(resumed.units['N:stalker'].health,0);E.invariants(resumed);
 });

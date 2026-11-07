@@ -22,7 +22,7 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   await page.locator('[data-peek="bastion"]').click();
   await boldKeywords('.crew-inspection .kw[data-kw]');
   const root=page.locator('.signature-box p [data-kw="root"]').first();assert.equal(await root.innerText(),'Root');await root.focus();await page.keyboard.press('Enter');await pop(/Root/);
-  assert.match(await page.locator('.kw-pop-body').innerText(),/can still Jab/);assert.match(await page.locator('.kw-pop-body').innerText(),/next own turn/);
+  assert.match(await page.locator('.kw-pop-body').innerText(),/Jab and nonmoving cards still work/);assert.match(await page.locator('.kw-pop-body').innerText(),/next own turn/);
   await page.screenshot({path:path.join(artifacts,'keywords-bastion-'+width+(offline?'-offline':'')+'.png')});
   await tap(page.locator('#kw-pop [data-kw="cleanse"]').first());await pop(/Cleanse/);await tap(page.locator('#kw-pop [data-kw="frozen"]').first());await pop(/Frozen/);await tap(page.locator('#kw-pop [data-kw="thaw"]').first());await pop(/Thaw/);
   await page.keyboard.press('Escape');assert.equal(await page.locator('#back-builder').isVisible(),true);assert.ok(await page.locator('.signature-box [data-kw="charge"]').count());

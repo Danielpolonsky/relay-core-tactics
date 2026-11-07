@@ -8,21 +8,21 @@ const p=(q,r)=>({q,r});
 const basic=(action,actorId,extra)=>({type:'basic',action,actorId,...extra});
 const step=(chapter,title,why,instruction,order,success)=>({chapter,title,why,instruction,order,success});
 export const tutorialSteps=[
- step(1,'Move into position','Win by defeating the rival general. Teal health bars are yours; coral bars are the rival’s. All five teammates share your 2 energy.','Tap Zip, tap the outlined teal hex in front of it, then Confirm.',basic('step','S:zip',{path:[p(0,1)]}),'Zip moved for 1 energy, without using a card. Its teal readiness dot is now grey. You have 1 energy left.'),
- step(1,'Jab without a card','Move and Jab are separate basics: each unit gets one of each per turn, at 1 energy each. This practice defender has just 1 health left.','Choose Jab with Zip, tap the outlined rival Stalker, review the damage, then Confirm.',basic('jab','S:zip',{targetId:'N:stalker'}),'Zip’s Jab knocked out Stalker. A knocked-out crew member can come back only if its owner pays to redeploy it, once; a second knockout is permanent. Generals never return. Both of Zip’s basic-action dots are now grey.'),
- step(1,'End your first turn','You spent both energy: moving brought Zip into attack range, then Jab cleared a defender. The training rival will pass its turns while you learn.','Press End turn. Your hand will refill to 5 and your next turn starts with 3 energy.',{type:'end'},'Your second turn begins with 3 energy. Energy grows 2 → 3 → 4 → 5 → 6; unused energy never carries over. Move and Jab are ready again.'),
- step(2,'Protect a teammate','Cards use energy too. Formation gives 2 shield beside an ally. Sentinel is beside your general; shield absorbs incoming damage before health.','Tap Formation, choose Sentinel, then Confirm.',{type:'play',definitionId:'cmd_guard',actorId:'S:sentinel',mode:'printed'},'Sentinel gained 2 shield. The first spell shield this turn also earned shared Charge. Personal cards have an owner portrait; shared cards like Formation work for any crew member.'),
- step(2,'Build a powered connection','Robots and finished buildings link when adjacent. A Circuit touching your general, Volt, or a Charge Generator has power. Gold lines show that connection.','Tap Relay Pylon, choose Volt, then tap the outlined hex beside your crew and Confirm.',{type:'play',definitionId:'build_relay_pylon',actorId:'S:volt',mode:'printed',hex:p(-1,2)},'You spent the last 2 energy on a Relay Pylon. It is under construction until your next turn; buildings cannot act immediately.'),
- step(2,'Let construction finish','The Pylon is beside Sentinel and Volt. Once active and powered, it gives a connected crew member 1 shield at the start of your turns.','Press End turn. Watch the Pylon finish and its Circuit turn gold.',{type:'end'},'Your Pylon is active and powered, and it shielded a connected teammate. You now have 4 energy. Buildings support the push; robot guns cannot shoot generals.'),
- step(2,'Bring another fighter forward','Share your energy across teammates. Ram hits hard but moves only 1 hex with its basic Move. Different units have different Move, Jab damage, and range.','Tap Ram, tap the outlined teal hex ahead and to the right, then Confirm.',basic('step','S:ram',{path:[p(1,2)]}),'Ram spent its basic Move. You have 3 energy left. You can still use a movement card on Ram this turn.'),
- step(2,'Use your general to support','Your general stays in the shaded home zone. Its command spends shared energy and faction resources. War Protocol gives an ally shield and Power +1 for its next hit this turn.','Tap War Protocol, then tap Ram and Confirm.',{type:'general',actorId:'S:mechanarch',targetId:'S:ram'},'Ram gained shield and Power +1. War Protocol spent 2 energy and 1 shared Charge; an eligible first shield can also earn Charge. You have 1 energy left.'),
- step(2,'Cards can add another move','Dash is separate from the basic Move Ram already used. It moves up to 3 hexes for 1 energy. A real match asks you to balance movement, protection, and attacks.','Tap Dash, choose Ram, then tap the outlined hex toward the rival and Confirm.',{type:'play',definitionId:'cmd_dash',actorId:'S:ram',mode:'printed',path:[p(1,1),p(1,0),p(1,-1)]},'Ram advanced again despite its spent basic Move. Next, jump to a prepared endgame to learn how crew finish a general.'),
- step(3,'Close in on the general','Prepared endgame: the rival general has already lost 6 of its 12 health. That damage can never heal. Enemy effects must originate within 2 hexes of a general, even with a longer-range card.','Volt is 3 hexes away. Move Volt onto the outlined hex to get within 2, then Confirm.',basic('step','S:volt',{path:[p(1,-2)]}),'Volt is now within 2 hexes of the rival general, with clear sight. Its ranged Jab can reach the general from here.'),
- step(3,'Make permanent progress','Volt’s Jab has range 2 and deals 1 damage. The rival general’s remaining health is shown at the top of the board.','Choose Jab with Volt, tap the rival general, then Confirm.',basic('jab','S:volt',{targetId:'N:matriarch'}),'The rival general fell from 6 to 5 health. General health never heals; protecting your own general is just as important as pushing forward.'),
- step(3,'Set up a stronger attack','Ram’s Jab deals 3 damage but only at range 1. Sentinel is already beside the general, ready to help with a coordinated card attack.','Move Ram one hex onto the outlined space beside the rival general, then Confirm.',basic('step','S:ram',{path:[p(2,-3)]}),'Ram is adjacent to the general. Moving and attacking cost separate energy; Ram still has its basic Jab ready.'),
- step(3,'Use the basic hit first','You have 2 energy left. Ram can Jab for 3, then use a card for another hit. Attack cards are separate from the basic Jab.','Choose Jab with Ram, tap the rival general, then Confirm.',basic('jab','S:ram',{targetId:'N:matriarch'}),'Ram dealt 3 damage. The rival general has 2 health left, and you have 1 energy for a finishing card.'),
- step(3,'Finish together','Crossfire deals 2 damage, or 3 when another ally is adjacent to the target. Sentinel supplies that support. Defeating the general ends the match immediately.','Tap Crossfire, choose Ram, tap the rival general, check the preview, then Confirm.',{type:'play',definitionId:'cmd_strike',actorId:'S:ram',mode:'printed',targetId:'N:matriarch'},'You defeated the rival general using real match rules: move into range, spend shared energy, support teammates, and combine basics with cards.'),
- step(2,'Deploy a teammate','In a real match your crew start in reserve, off the board. Each unit has its own deploy cost, paid from the same energy as moves and cards. Volt is waiting in the Deploy tray above the board.','Tap Volt’s card in the Deploy tray, tap the glowing home hex, then Confirm.',{type:'deploy',unitId:'S:volt',hex:p(-2,3)},'Volt entered at full health for 2 energy and can act right away when you have energy left. Each crew member can be deployed twice: after a first knockout you may pay again once; a second knockout is permanent.')
+ step(1,'Move into position','Defeat rival general. Teal health: yours; coral: rival. All 5 teammates share 2 energy.','Tap Zip → outlined teal hex ahead → Confirm.',basic('step','S:zip',{path:[p(0,1)]}),'Zip moved: 1 energy, no card. Teal readiness dot: grey. 1 energy left.'),
+ step(1,'Jab without a card','Each unit: 1 Move + 1 Jab per turn, 1 energy each. This defender has 1 health.','Zip: Jab → outlined rival Stalker → review damage → Confirm.',basic('jab','S:zip',{targetId:'N:stalker'}),'Zip’s Jab knocked out Stalker. Crew: 1 paid redeploy; second knockout permanent. Generals never return. Both Zip readiness dots: grey.'),
+ step(1,'End your first turn','Move brought Zip into range; Jab cleared defender. Both energy spent. Training rival passes while you learn.','End turn: refill hand to 5; next turn starts with 3 energy.',{type:'end'},'Turn 2: 3 energy. Growth: 2 → 3 → 4 → 5 → 6. Unspent energy expires. Move/Jab ready again.'),
+ step(2,'Protect a teammate','Cards cost energy. Formation: 2 shield beside an ally. Sentinel is beside general. Shield absorbs before health.','Tap Formation → Sentinel → Confirm.',{type:'play',definitionId:'cmd_guard',actorId:'S:sentinel',mode:'printed'},'Sentinel: +2 shield. First spell shield also earned shared Charge. Portrait: personal, owner only. Shared cards: any crew.'),
+ step(2,'Build a powered connection','Adjacent robots/finished buildings form Circuits. General, Volt or Charge Generator powers them. Gold lines show power.','Tap Relay Pylon → Volt → outlined hex beside crew → Confirm.',{type:'play',definitionId:'build_relay_pylon',actorId:'S:volt',mode:'printed',hex:p(-1,2)},'Relay Pylon cost last 2 energy. Under construction until next own turn; cannot act yet.'),
+ step(2,'Let construction finish','Pylon is beside Sentinel/Volt. Active, powered turn start: connected crew gains 1 shield.','End turn. Pylon finishes; Circuit turns gold.',{type:'end'},'Pylon active/powered; shielded connected crew. 4 energy now. Buildings support; robot guns cannot shoot generals.'),
+ step(2,'Bring another fighter forward','Shared energy; different Move, Jab damage and Range per unit. Ram hits hard; basic Move: 1 hex.','Tap Ram → outlined teal hex ahead/right → Confirm.',basic('step','S:ram',{path:[p(1,2)]}),'Ram used basic Move. 3 energy left. Movement cards can still move Ram this turn.'),
+ step(2,'Use your general to support','General stays in shaded home zone. Command uses shared energy/resources. War Protocol: ally gains shield; Power +1 for next hit this turn.','Tap War Protocol → Ram → Confirm.',{type:'general',actorId:'S:mechanarch',targetId:'S:ram'},'Ram: shield + Power +1. Cost: 2 energy + 1 shared Charge. First eligible shield can earn Charge. 1 energy left.'),
+ step(2,'Cards can add another move','Dash: up to 3 hexes for 1 energy, separate from spent basic Move. Balance movement, protection and attacks.','Tap Dash → Ram → outlined hex toward rival → Confirm.',{type:'play',definitionId:'cmd_dash',actorId:'S:ram',mode:'printed',path:[p(1,1),p(1,0),p(1,-1)]},'Dash moved Ram after basic Move. Next: prepared endgame; finish a general.'),
+ step(3,'Close in on the general','Prepared endgame: rival general lost 6 of 12 health; cannot heal. All enemy effects require source within 2, including longer-range cards.','Volt is 3 hexes away. Move to outlined hex within 2 → Confirm.',basic('step','S:volt',{path:[p(1,-2)]}),'Volt within 2 of general, with clear sight. Ranged Jab can reach.'),
+ step(3,'Make permanent progress','Volt’s Jab: range 2, damage 1. Rival general’s health: top of board.','Volt: Jab → rival general → Confirm.',basic('jab','S:volt',{targetId:'N:matriarch'}),'Rival general: 6 → 5 health. Cannot heal. Protect your general while advancing.'),
+ step(3,'Set up a stronger attack','Ram’s Jab: 3 damage, range 1. Sentinel is beside general for a coordinated card attack.','Move Ram 1 hex to outlined space beside rival general → Confirm.',basic('step','S:ram',{path:[p(2,-3)]}),'Ram beside general; Jab ready. Move/attack cost separate energy.'),
+ step(3,'Use the basic hit first','2 energy left. Ram can Jab for 3, then play an attack card. Cards and Jab are separate.','Ram: Jab → rival general → Confirm.',basic('jab','S:ram',{targetId:'N:matriarch'}),'Ram dealt 3. Rival general: 2 health. 1 energy left for finishing card.'),
+ step(3,'Finish together','Crossfire: 2 damage; 3 with another adjacent ally. Sentinel supplies support. Defeating general ends match immediately.','Tap Crossfire → Ram → rival general → check preview → Confirm.',{type:'play',definitionId:'cmd_strike',actorId:'S:ram',mode:'printed',targetId:'N:matriarch'},'General defeated. Move into range, share energy, support allies; combine basics/cards.'),
+ step(2,'Deploy a teammate','Normal crew start off-board in reserve. Each has a deploy cost; shares energy with moves/cards. Volt waits in Deploy tray.','Tap Volt in Deploy tray → glowing home hex → Confirm.',{type:'deploy',unitId:'S:volt',hex:p(-2,3)},'Volt: full health for 2 energy; acts immediately with energy left. 2 deployments per crew: pay again after first knockout; second permanent.')
 ];
 
 function orderedHand(s,definitions){
@@ -59,7 +59,7 @@ export function tutorialAllows(s,index,command){
  return Object.entries(expected).every(([k,v])=>k==='path'?E.eq(command.path?.at(-1),v.at(-1)):JSON.stringify(command[k])===JSON.stringify(v));
 }
 export function applyTutorial(s,index,command){
- if(!tutorialAllows(s,index,command))throw new Error('Follow the current tutorial step, or use Show me.');
+ if(!tutorialAllows(s,index,command))throw new Error('Follow this step or use Show me.');
  let next=E.apply(s,command);E.invariants(next);
  if(command.type==='end'){next=E.apply(next,{type:'end'});E.invariants(next);}
  return next;
@@ -68,21 +68,21 @@ export function applyTutorial(s,index,command){
 // Keep the first lesson focused. Infrastructure is a separate, optional lesson.
 export const tutorialTracks={core:[0,1,2,3,14,9,10,11,12,13],buildings:[4,5,6,7,8]};
 export const tutorialNotes={
- 0:['Move Zip','Zip moved for 1 energy. You still have 1 energy to spend.'],
- 1:['Make an attack','Nice hit. A unit can Move and Jab in the same turn.'],
- 2:['Start a fresh turn','Next turn: 3 energy. End turn also refills your hand to 5.'],
- 3:['Play a card','Formation added shield. Shield absorbs damage before health.'],
- 4:['Build a Pylon','Your Pylon is being built. It finishes at the start of your next turn.'],
- 5:['Power the team','The Pylon is ready. Gold links show its powered connection.'],
- 6:['Move a teammate','Ram used its basic Move. A movement card can still move it again.'],
- 7:['Your general can help','War Protocol gave Ram shield and Power for its next hit.'],
- 8:['Go further with a card','Dash moved Ram again. Cards and basic actions work together.'],
- 9:['Get within range','Volt is now close enough to attack the general.'],
- 10:['Hit the general','The general lost 1 health. General health never heals.'],
- 11:['Bring Ram closer','Ram hits harder, but it needs to be right beside the target.'],
- 12:['Use a stronger hit','Ram dealt 3 damage. The rival general has just 2 health left.'],
- 13:['Finish together','You defeated the general. That is how you win General Assault.'],
- 14:['Deploy a teammate','Volt joined at full health. Deploying uses the same energy as everything else.']
+ 0:['Move Zip','Zip moved: 1 energy spent, 1 left.'],
+ 1:['Make an attack','Move + Jab can share a turn.'],
+ 2:['Start a fresh turn','Next turn: 3 energy. End turn: refill hand to 5.'],
+ 3:['Play a card','Formation added shield; absorbs before health.'],
+ 4:['Build a Pylon','Pylon under construction; finishes next own turn start.'],
+ 5:['Power the team','Pylon ready. Gold links: powered Circuit.'],
+ 6:['Move a teammate','Ram’s basic Move spent. Movement cards still work.'],
+ 7:['Your general can help','War Protocol: Ram gains shield + Power for next hit.'],
+ 8:['Go further with a card','Dash moved Ram again. Combine cards + basics.'],
+ 9:['Get within range','Volt can now reach the general.'],
+ 10:['Hit the general','General lost 1 health; cannot heal.'],
+ 11:['Bring Ram closer','Ram hits harder; must be adjacent.'],
+ 12:['Use a stronger hit','Ram dealt 3. Rival general: 2 health left.'],
+ 13:['Finish together','General defeated. General Assault won.'],
+ 14:['Deploy a teammate','Volt deployed at full health; uses shared energy.']
 };
 export function makeTrack(track='core'){
  let s=makeTutorial();

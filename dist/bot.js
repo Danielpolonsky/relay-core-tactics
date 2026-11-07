@@ -42,11 +42,11 @@ function evaluatePosition(s,team){const foe=other(team);if(isAssault(s))return a
 // Fixed work budgets make decisions reproducible, including on slower phones.
 // 'standard' remains the saved-game ID for Normal.
 export const DIFFICULTIES=Object.freeze([
- {id:'very-easy',name:'Very Easy',description:'A forgiving rival that sometimes overlooks a better move.',width:1,depth:1,nodes:300,plans:6,replies:0,samples:1},
- {id:'easy',name:'Easy',description:'Spots simple attacks and short combinations.',width:2,depth:2,nodes:700,plans:3,replies:0,samples:1},
- {id:'standard',name:'Normal',description:'Plans a turn and checks enemy counterattacks.',width:5,depth:6,nodes:1800,plans:3,replies:2,replyNodes:300,samples:1},
- {id:'hard',name:'Hard',description:'Searches wider, weighs possible enemy hands and checks its next response.',width:8,depth:6,nodes:2600,plans:4,replies:3,replyNodes:400,samples:2},
- {id:'nightmare',name:'Nightmare',description:'Our strongest rival. Anticipates replies and plans its following turn. May think longer.',width:12,depth:6,nodes:3600,plans:4,replies:4,replyNodes:600,samples:3}
+ {id:'very-easy',name:'Very Easy',description:'Forgiving; sometimes misses better moves.',width:1,depth:1,nodes:300,plans:6,replies:0,samples:1},
+ {id:'easy',name:'Easy',description:'Spots attacks and short combinations.',width:2,depth:2,nodes:700,plans:3,replies:0,samples:1},
+ {id:'standard',name:'Normal',description:'Plans turns; checks counterattacks.',width:5,depth:6,nodes:1800,plans:3,replies:2,replyNodes:300,samples:1},
+ {id:'hard',name:'Hard',description:'Searches wider; weighs enemy hands and next response.',width:8,depth:6,nodes:2600,plans:4,replies:3,replyNodes:400,samples:2},
+ {id:'nightmare',name:'Nightmare',description:'Strongest rival. Anticipates replies; plans next turn. Thinks longer.',width:12,depth:6,nodes:3600,plans:4,replies:4,replyNodes:600,samples:3}
 ].map(Object.freeze));
 export const difficultyProfile=id=>DIFFICULTIES.find(d=>d.id===(id==='normal'?'standard':id))||DIFFICULTIES[2];
 const hashText=text=>{let n=2166136261;for(const c of text)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
