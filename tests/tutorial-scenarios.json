@@ -224,7 +224,7 @@
             "shield": 1
           },
           "S:patch": {
-            "shield": 1
+            "shield": 0
           }
         },
         "energy": 1
@@ -335,7 +335,7 @@
             "health": 5
           },
           "N:patch": {
-            "health": 3
+            "health": 4
           },
           "N:hook": {
             "health": 6
@@ -685,9 +685,12 @@
             "momentum": false
           },
           "N:spark": {
-            "health": 0,
-            "position": null,
-            "respawnAtOwnerTurn": 5
+            "health": 1,
+            "position": {
+              "q": 1,
+              "r": -1
+            },
+            "respawnAtOwnerTurn": null
           }
         },
         "core": {

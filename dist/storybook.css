@@ -1550,3 +1550,63 @@ html.sb:not(#_):not(#__):not(#___) .overlay .modal .glossary.sb-folds .sb-short{
 html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet :is(.crew-info-section,.crew-info-family)>h3:not(.sb-head){display:inline-block!important;margin:14px 0 8px!important;padding:3px 22px 5px!important;border:0!important;color:var(--sb-ink)!important;font:900 13px/1.2 var(--sb-font)!important;letter-spacing:.03em!important;text-transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 18' preserveAspectRatio='none'%3E%3Cpath d='M3 5L13 1H69L79 5L72 10L79 16L69 14H13L3 16L10 10Z' fill='%23f7e8c8' stroke='%231e1620' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 11H69V14H13Z' fill='%23e3cba0'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
 html.sb:not(#_):not(#__):not(#___) .overlay .modal.match-sheet :is(.crew-info-section,.crew-info-family)>h3:not(.sb-head) :is(span,small){background:none!important;color:inherit!important;font:inherit!important;padding:0!important}
+/* Nov 8 simplification: target tag on card faces, selected-unit readout on phones, Jab reach ring, one defining rule. */
+html.sb:not(#_):not(#__):not(#___) :is(.command-card .card-art,.sb-dc-art){position:relative}
+html.sb:not(#_):not(#__):not(#___) .card-reach{position:absolute;right:2px;bottom:2px;z-index:2;display:inline-flex;align-items:center;gap:1px;max-width:calc(100% - 4px);padding:1px 4px 1px 2px;border:1.5px solid var(--sb-ink);border-radius:6px;background:#fbf1d8;color:#3a2414;font:800 8.5px/1.15 var(--sb-font);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 1.5px 0 var(--sb-ink)}
+html.sb:not(#_):not(#__):not(#___) .card-reach i{display:inline-flex;flex:none}
+html.sb:not(#_):not(#__):not(#___) .card-reach .ink-ico{width:10px;height:10px}
+html.sb:not(#_):not(#__):not(#___) .card-reach.r-enemy{background:#f8d5c8;color:#7c2a1b}
+html.sb:not(#_):not(#__):not(#___) .card-reach:is(.r-ally,.r-allyOther){background:#d3efe8;color:#17544f}
+html.sb:not(#_):not(#__):not(#___) .card-reach.r-self{background:#f7e3a6;color:#5b3a0e}
+html.sb:not(#_):not(#__):not(#___) .card-reach:is(.r-hex,.r-path,.r-unit){background:#efe2c6;color:#4f311c}
+@media (min-width:701px){html.sb:not(#_):not(#__):not(#___) .command-card .card-reach{font-size:9.5px;padding:2px 5px 2px 3px}html.sb:not(#_):not(#__):not(#___) .command-card .card-reach .ink-ico{width:11px;height:11px}}
+html.sb:not(#_):not(#__):not(#___) .card-target-line{margin:2px 0 0!important;font-size:12.5px}
+html.sb:not(#_):not(#__):not(#___) .card-target-line b{font-weight:800}
+/* Selected unit (desktop plate): one defining rule under the stats. */
+html.sb:not(#_):not(#__):not(#___) .unit-plate .plate-rule{display:block;margin:4px 0 2px;font:600 11.5px/1.3 var(--sb-body);color:#4f311c}
+html.sb:not(#_):not(#__):not(#___) .unit-plate .plate-rule>b{font:800 11.5px/1.3 var(--sb-font);color:var(--sb-ink);margin-right:3px}
+/* Phones: selected unit's live stats over the turn plaque (it is your turn while you select). */
+html.sb:not(#_):not(#__):not(#___) .sel-readout{position:absolute;z-index:6;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:2px 8px 3px;border:3px solid var(--sb-ink);border-radius:8px 11px 10px 8px;background:linear-gradient(180deg,#fff6e0 0 4px,#f7e8c8 4px calc(100% - 5px),#e3cba0 calc(100% - 5px));box-shadow:0 3px 0 var(--sb-ink);color:var(--sb-ink);text-align:left;cursor:pointer;overflow:hidden}
+html.sb:not(#_):not(#__):not(#___) .sel-readout[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-name{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-name b{font:900 12.5px/1.05 var(--sb-font);letter-spacing:.02em;text-transform:uppercase;flex:none}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-name small{font:800 10px/1.05 var(--sb-font);color:#7a4f2c;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-stats{display:flex;gap:6px;white-space:nowrap}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-stat{display:inline-flex;align-items:center;gap:1px;font:900 11.5px/1 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-stat .ink-ico{width:11px;height:11px}
+html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-stat.sh{color:#2d6aa0}
+html.sb:not(#_):not(#__):not(#___) body.sel-readout-on #turn-pill{visibility:hidden}
+@media (max-width:380px){html.sb:not(#_):not(#__):not(#___) .sel-readout{padding-inline:6px}html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-name b{font-size:11.5px}html.sb:not(#_):not(#__):not(#___) .sel-readout .ro-stats{gap:4px}}
+/* Attack reach: enemies the chosen unit's basic Jab could hit from where it stands. */
+html.sb:not(#_):not(#__):not(#___) #tokens .unit.in-reach:not(.targetable) .target-ring{opacity:1;fill:#e0533c;fill-opacity:.14;stroke:#b8321f;stroke-width:3.4;stroke-dasharray:7 5;transform-box:fill-box;transform-origin:center;transform:scale(.84);animation:none}
+/* Faction sheet: this side's units, each with its one defining rule. */
+html.sb:not(#_):not(#__):not(#___) .fx-units{display:grid;gap:6px}
+html.sb:not(#_):not(#__):not(#___) .fx-unit{display:flex;align-items:center;gap:8px;width:100%;padding:5px 10px 5px 6px;border:2px solid var(--sb-ink);border-radius:10px;background:var(--sb-paperbg);box-shadow:0 2px 0 var(--sb-ink);color:var(--sb-ink);text-align:left;cursor:pointer}
+html.sb:not(#_):not(#__):not(#___) .fx-unit svg{flex:none;width:40px;height:40px}
+html.sb:not(#_):not(#__):not(#___) .fx-unit.off{opacity:.72}
+html.sb:not(#_):not(#__):not(#___) .fx-unit-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .fx-unit-text b{font:900 13.5px/1.15 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) .fx-unit-text b em{font-style:normal;font-weight:700;font-size:11px;color:#7a4f2c}
+html.sb:not(#_):not(#__):not(#___) .fx-unit-text small{font:600 12px/1.3 var(--sb-body);color:#3a2414}
+html.sb:not(#_):not(#__):not(#___) .fx-unit-text small i{font:800 12px/1.3 var(--sb-font);font-style:normal;color:var(--sb-red-lo)}
+/* Exact rules: optional, folded under the identity line. */
+html.sb:not(#_):not(#__):not(#___) :is(.cs-rules,.faction-rules){margin-top:8px}
+html.sb:not(#_):not(#__):not(#___) :is(.cs-rules,.faction-rules)>summary{cursor:pointer;font:800 12.5px/1.3 var(--sb-font)}
+html.sb:not(#_):not(#__):not(#___) :is(.cs-rules,.faction-rules)>.sb-pts{margin-top:6px}
+/* Starter onboarding: the guided first match is the first thing a new player sees; easy presets are marked. */
+html.sb:not(#_):not(#__):not(#___) .home-tile.start-here{position:relative}
+html.sb:not(#_):not(#__):not(#___) .home-tile .start-tag{position:absolute;left:50%;top:-6px;transform:translateX(-50%) rotate(-3deg);z-index:2;padding:1px 7px 2px;border:2px solid var(--sb-ink);border-radius:7px;background:var(--sb-gold);color:var(--sb-ink);font:900 10px/1.1 var(--sb-font);letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 0 var(--sb-ink);pointer-events:none}
+html.sb:not(#_):not(#__):not(#___) .deck-info .easy-tag{display:inline-block;align-self:flex-start;margin:2px 0 1px;padding:0 6px 1px;border:1.5px solid var(--sb-ink);border-radius:6px;background:#d3efe8;color:#17544f;font:900 9.5px/1.3 var(--sb-font);font-style:normal;letter-spacing:.03em;text-transform:uppercase}
+html.sb:not(#_):not(#__):not(#___) .deck-info .deck-desc{display:block;font-weight:600;line-height:1.3;opacity:.95}
+html.sb:not(#_):not(#__):not(#___) .card-reach .rw{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.sb:not(#_):not(#__):not(#___) .card-reach b{flex:none;margin-left:2px;font-weight:900}
+@media (max-width:700px){html.sb:not(#_):not(#__):not(#___) .command-card .card-reach{right:1px;bottom:1px;padding:1px 3px;font-size:8px;border-width:1.25px}html.sb:not(#_):not(#__):not(#___) .command-card .card-reach i{display:none}}
+/* How to play: two essential rows per step; the rest is optional. */
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more{margin-top:2px}
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more>summary{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 0;cursor:pointer;font:800 12px/1.3 var(--sb-font);color:var(--sb-red-lo);list-style:none}
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more>summary::-webkit-details-marker{display:none}
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more>summary::after{content:'▾';font-size:11px}
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more[open]>summary::after{content:'▴'}
+html.sb:not(#_):not(#__):not(#___) .how-step .sb-more>summary small{font:inherit;color:#7a4f2c}
+html.sb:not(#_):not(#__):not(#___) .fx-unit.off{opacity:1;background:linear-gradient(180deg,#eadbb9,#e3cba0)}
+html.sb:not(#_):not(#__):not(#___) .wb-card .wb-art{position:relative}

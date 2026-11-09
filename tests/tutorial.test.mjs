@@ -21,7 +21,7 @@ test('Every guided order is legal, spends real energy, teaches paid deployment a
   if(command.type!=='end')assert.ok(E.legalActions(s,{mode:command.type==='basic'?command.action:command.type==='general'?'general':command.type==='deploy'?'deploy':command.mode,cardId:command.cardId,actorId:command.actorId||command.unitId}).some(a=>T.tutorialAllows(s,i,a)),T.tutorialSteps[i].title);
   s=T.applyTutorial(s,i,command);E.invariants(s);assert.equal(s.players.S.energy,energy[i],T.tutorialSteps[i].title);
   if(i===1){assert.equal(s.units['N:stalker'].health,0);assert.equal(s.units['N:stalker'].position,null);assert.equal(E.canDeploy(s,s.units['N:stalker']),false,'No free return');}
-  if(i===3){assert.equal(s.units['S:sentinel'].shield,3);assert.equal(s.players.S.resource,2);}
+  if(i===3){assert.equal(s.units['S:sentinel'].shield,3);assert.equal(s.players.S.resource,0);}
   if(i===14){const v=s.units['S:volt'];assert.deepEqual(v.position,{q:-2,r:3});assert.equal(v.deployments,1);assert.equal(v.health,E.CH.volt.maxHealth);assert.ok(s.events.some(e=>e.type==='deploy'));}
   if(i===10)assert.equal(E.general(s,'N').health,5);
   if(i===12)assert.equal(E.general(s,'N').health,2);

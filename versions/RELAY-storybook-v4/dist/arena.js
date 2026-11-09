@@ -5,7 +5,7 @@ export const MATCH_KEY='relay.arena.match.v1';
 export const ARENA={id:ARENA_ID,name:'Moonlit Garden',subtitle:'3 rivals. Claim the garden.',badge:'Garden Champion'};
 export const OPPONENTS=Object.freeze([
  {id:'fence-runners',name:'The Fence Runners',title:'Pip’s patrol',portrait:'pip',faction:'squirrels',difficulty:'very-easy',difficultyName:'Very Easy',deckId:'assault_bramble_pack',mapId:'atrium',
-  strategy:'Fast squirrels gather Acorns; attack opposite sides.',lesson:'Watch your flanks',tip:'Keep allies close. Block opposite-side squirrel flanks.',winTip:'Good positioning prevents Surround.',
+  strategy:'Squirrels use movement and coordinated attacks.',lesson:'Watch your flanks',tip:'Keep allies close. Watch for allies supporting an attack.',winTip:'Separate their attackers to limit support.',
   commonCards:['cmd_dash','cmd_dash','cmd_guard','fac_forage','fac_pincer','fac_picnic']},
  {id:'bloomkeeper',name:'The Bloomkeeper',title:'The colony stirs',portrait:'mycel',faction:'aliens',difficulty:'easy',difficultyName:'Easy',deckId:'assault_bloom_colony',mapId:'atrium',
   strategy:'The Bloom spreads Spores, then consumes them.',lesson:'Break the colony',tip:'Focus attacks to knock out threats. Cleanse Spores before rival consumes them.',winTip:'Remove infected threats to starve the colony.'},
@@ -13,7 +13,7 @@ export const OPPONENTS=Object.freeze([
   strategy:'The Rimebound stack Chill; Frozen crew cannot act.',lesson:'Keep your crew moving',tip:'3 Chill: Freeze. Thaw: 1 energy. Health damage/Cleanse also free crew.',winTip:'Timely Thaw keeps attacks moving.'}
 ]);
 export const opponent=id=>OPPONENTS.find(o=>o.id===id)||null;
-export function emptyProgress(){return {version:1,arenaId:ARENA_ID,completed:[],records:{},settledRuns:[],selectedDeckId:'assault_first_crew'};}
+export function emptyProgress(){return {version:1,arenaId:ARENA_ID,completed:[],records:{},settledRuns:[],selectedDeckId:'assault_robots_easy'};}
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 export function normalizeProgress(value){
  const p=emptyProgress();if(value?.version!==1||value.arenaId!==ARENA_ID)return p;

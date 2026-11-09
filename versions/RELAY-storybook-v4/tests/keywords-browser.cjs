@@ -18,29 +18,27 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   await tap(page.locator('#spotlight-prompt [data-kw="general"]').first());await pop(/General/);await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#kw-pop')));
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('#tutorial-guide').isVisible(),true);assert.equal(await page.locator('#exit-tutorial').count(),0,'Escape closes the explanation, not the lesson');
   assert.equal(await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2')),progress);await page.locator('#tutorial-pause').click();await page.locator('#exit-tutorial').click();
-  await page.locator('#customize').click();assert.ok(await page.locator('.deck-builder [data-kw="circuit"]').count());await tap(page.locator('.deck-builder [data-kw="circuit"]').first());await pop(/Circuit/);await page.locator('#kw-close').click();
+  await page.locator('#customize').click();assert.ok(await page.locator('.deck-builder [data-kw]').count());await tap(page.locator('.deck-builder [data-kw]').first());await pop();await page.locator('#kw-close').click();
   await page.locator('[data-peek="bastion"]').click();
   await boldKeywords('.crew-inspection .kw[data-kw]');
-  const root=page.locator('.signature-box p [data-kw="root"]').first();assert.equal(await root.innerText(),'Root');await root.focus();await page.keyboard.press('Enter');await pop(/Root/);
-  assert.match(await page.locator('.kw-pop-body').innerText(),/Jab and nonmoving cards still work/);assert.match(await page.locator('.kw-pop-body').innerText(),/next own turn/);
-  await page.screenshot({path:path.join(artifacts,'keywords-bastion-'+width+(offline?'-offline':'')+'.png')});
-  await tap(page.locator('#kw-pop [data-kw="cleanse"]').first());await pop(/Cleanse/);await tap(page.locator('#kw-pop [data-kw="frozen"]').first());await pop(/Frozen/);await tap(page.locator('#kw-pop [data-kw="thaw"]').first());await pop(/Thaw/);
-  await page.keyboard.press('Escape');assert.equal(await page.locator('#back-builder').isVisible(),true);assert.ok(await page.locator('.signature-box [data-kw="charge"]').count());
+  await tap(page.locator('.signature-box strong [data-kw="passive_armor"]').first());await pop(/Armor/);await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.signature-box [data-kw="charge"]').count(),0,'Removed resources have no explanations');
   await page.locator('#back-builder').click();await page.locator('[data-peek="sentinel"]').click();await tap(page.locator('.signature-box strong [data-kw="passive_poweredArmor"]'));await pop(/Powered armor/);
-  await tap(page.locator('#kw-pop [data-kw="circuit"]').first());await pop(/Circuit/);await tap(page.locator('#kw-pop [data-kw="building_charge_generator"]').first());await pop(/Charge Generator/);
+  await tap(page.locator('#kw-pop [data-kw="circuit"]').first());await pop(/Circuit/);await tap(page.locator('#kw-pop [data-kw="building_charge_generator"]').first());await pop(/Power Generator/);
   await page.locator('#kw-close').click();await page.locator('#back-builder').click();await page.locator('#back-setup').click();await page.locator('[data-home-tab="battle"]').click();await page.locator('#quick-play').click();await page.locator('#mode-select').selectOption('local');await page.locator('#start-match').click();
   const saved=await page.evaluate(()=>localStorage.getItem('relay.match.v7'));
   const layout=await page.evaluate(()=>{
    const instruction=document.querySelector('#instruction'),flow=instruction.querySelector('.kw-flow'),text=flow?.getBoundingClientRect(),parent=instruction.getBoundingClientRect();
    return {flowDisplay:flow&&getComputedStyle(flow).display,fits:!text||(text.x>=parent.x&&text.right<=parent.right+1),colors:[...document.querySelectorAll('#objective-text .kw,.hand-sub .kw,#instruction .kw')].every(word=>getComputedStyle(word).color===getComputedStyle(word.parentElement).color)};
   });assert.equal(layout.flowDisplay,'block','Instruction keeps the sentence in one flex item');assert.ok(layout.fits,'Instruction sentence fits beside the portrait');assert.ok(layout.colors,'Keywords inherit readable colors on dark surfaces');
-  if(width<=700){await page.locator('[data-plaque="robots"]').first().click();await tap(page.locator('.signature-box [data-kw="charge"]').first());}
-  else await tap(page.locator('.faction-meter strong [data-kw="charge"]').first());
-  await pop(/Charge/);await page.locator('#kw-close').click();if(width<=700)await page.locator('#modal-root [data-close]').click();
+  // Faction sheet: identity first, exact rules folded; terms inside the unfolded rules still explain themselves.
+  {const chip=page.locator('[data-plaque]:visible,.faction-meter:visible').first();if(await chip.count()){await chip.click({position:{x:12,y:12}});await page.locator('#modal-root .fx-rules .sb-fold-head').click();await tap(page.locator('#modal-root .fx-rules [data-kw]').first());await pop();await page.locator('#kw-close').click();await page.locator('#modal-root [data-close]').click();}}
   if(width>700){await page.locator('.crew-card .stat.rng').first().focus();await page.keyboard.press('Enter');await pop(/Range/);await page.keyboard.press('Escape');}
   const handWord=page.locator('.command-card .card-summary [data-kw]').first();if(await handWord.isVisible()){await tap(handWord);await pop();assert.equal(await page.locator('.command-card.active').count(),0,'Reading a keyword does not select its card');await page.locator('#kw-close').click();}
   await page.locator('#help').click();await tap(page.locator('.help-body [data-kw="personal"]').first());await pop(/Personal/);await page.keyboard.press('Escape');assert.equal(await page.locator('#back-game').isVisible(),true);
-  await page.locator('[data-help-tab="keywords"]').click();await tap(page.locator('.glossary [data-kw="drive"]').first());await pop(/Drive/);
+  await page.locator('[data-help-tab="keywords"]').click();assert.equal(await page.locator('.glossary [data-kw="drive"],.glossary [data-kw="charge"],.glossary [data-kw="evolve"]').count(),0);
+  await tap(page.locator('.glossary [data-kw="root"]').first());await pop(/Root/);assert.match(await page.locator('.kw-pop-body').innerText(),/Jab and nonmoving cards still work/);
+  await tap(page.locator('#kw-pop [data-kw="cleanse"]').first());await pop(/Cleanse/);await tap(page.locator('#kw-pop [data-kw="frozen"]').first());await pop(/Frozen/);await tap(page.locator('#kw-pop [data-kw="thaw"]').first());await pop(/Thaw/);
   await page.screenshot({path:path.join(artifacts,'keywords-'+width+(offline?'-offline':'')+'.png')});await page.locator('#kw-close').click();await page.locator('#back-game').click();
   assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),saved);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await ctx.close();
   console.log(width+'px: Bastion Root explanation, nested frost help, tutorial, workshop, passives, cards, rules, keyboard/touch and unchanged saves passed'+(offline?' offline':'')+'.');

@@ -1,5 +1,13 @@
 # Testing
 
+## November 8 — v0.14 simplification
+
+- npm test: 279 pass, including 14 new simplification tests. Coverage includes actual-health Drain, Counterfire loop/range/knockout safety, Contagion spread/caps, Advance/core pickup/Root/traps, enemy swaps, printed shield sharing, retired resource/family side effects, saved-deck completion and exact replay. Existing all-card tests verify reachable legal actions and invariants for every card in both modes.
+- Hosted: simplification, ui-layout, keywords, crew-info, hold-inspect, deployment, deploy-tray, spotlight, workshop, home/account sync, rimebound, online and multiplayer-layout pass. Multiplayer uses real two-browser rooms, both seats/objectives and six screen sizes; holds do not deploy, Crew/Cards switching keeps the frame stable, authoritative turns and North reconnect work.
+- Standalone: simplification, keywords, spotlight and offline-browser pass. The offline bot suite verifies no HTTP requests or page errors; both release files are identical. Browser checks use Edge with phone emulation, not a physical installed phone.
+- Eight Very Easy paid-deployment selfplay matches, across all four factions in both objectives, preserve invariants and replay exactly. This is an integration sample, not evidence of faction balance or strong Heist play. See docs/simplification-selfplay-results.json for the content fingerprint, commands and outcomes.
+- Older historical browser-suite failures are documented below; this entry claims only the named checks. The delegated visual pass also checked pacing, cycle, returns, tutorial, cards-crosses, friend-entry, bot and action-confirmation before the rules migration. Cache relay-v4-storybook-20.
+
 ## November 5 - Multiplayer frame and shared deployment/card tray
 
 - `npm test`: 265 passed.

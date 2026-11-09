@@ -1,5 +1,15 @@
 # RELAY — Complete handoff for Claude
 
+## November 8 — Simpler rules and information hierarchy (v0.14)
+
+- Each crew now has one explicit passive and at most one personal card. Former second personal cards are shared by their faction; all 57 crew/143 cards stay available. Patch uses Patch Up as its personal card.
+- Shared Charge/Acorn economies, implicit Robot Link/Pulse/Drive bonuses, Momentum discounts and universal alien Symbiosis/Evolve are removed. Printed energy is the action budget. Robot networks remain; aliens use Spores/Consume; frost retains universal Thaw/Warm counterplay. Unit passives include Counterfire, Drain, Contagion, Advance and Quick cover. See SIMPLIFICATION.md and the rewritten FACTIONS/BUILDINGS/GENERALS/RIMEBOUND references.
+- Claude Opus 5.5 high implemented all visual work: target/range tags, selected-unit readout on phones, current Jab reach, one ability/personal-card explanation, identity-first faction sheets and folded exact rules. The board dimensions, stationary action row and Crew/Cards deployment switch remain. No new action-preview system.
+- New content fields: faction identity/points, character identity, preset recommended/description. One First Steps preset per faction/objective; the first recommended robot preset is the default. Workshop customization defaults to the active deck. Existing selected/saved decks remain available; completeDeck retains legal shared choices and fills extra slots with neutral cards first.
+- Newcomer Battle shows the existing guided first match first; roster and deck editing stay unlocked. Updated tutorial wording and six practice-puzzle expected states for removed automatic bonuses. TUTORIAL_VERSION is 4; old matches/rooms/replays need a fresh start because the content fingerprint changed.
+- 279 unit tests pass, including the new simplification suite; every card still has reachable legal plays in Assault and Heist. New simplification-browser checks defaults, one ability/card, folded rules, selected-unit stats/reach and stable board/save at 320, 390 and desktop, hosted and offline. See TESTING.md for the full checked set and limited selfplay sample.
+- Cache relay-v4-storybook-20, package 0.14.0. Both offline files rebuilt and identical; v4 snapshot mirrors changed runtime, tests and references.
+
 ## November 7 - Short rules on paper cards, a garden that gets eaten, a steady order row
 
 - **Copy pass (Codex, branch `text-pass`, merged):** player-facing text is shorter everywhere. Structured fields were added next to the old text fields; see `artifacts/copy-pass-report.md` in that worktree for the full list.

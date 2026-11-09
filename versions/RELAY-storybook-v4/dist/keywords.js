@@ -89,6 +89,17 @@ export function createKeywords(content,base=BASE_GLOSSARY){
  glossary.mark=['Mark',"Enables Pulse: first qualifying primary hit per Pulse robot/turn echoes 1 damage to another nearby Marked enemy. Lasts through rival’s reply; expires at source team’s next turn end.",{"short":"Enables Pulse echoes; expires after source team’s next turn.","points":["Enables Pulse: first qualifying primary hit per Pulse robot/turn echoes 1 damage to another nearby Marked enemy.","Lasts through rival’s reply","expires at source team’s next turn end."]}];
  glossary.pulse=['Pulse family',"Once per turn: Pulse robot’s primary damage to a Marked enemy echoes 1 to nearest other Marked enemy within 2, with line of sight. Echoes cannot echo.",{"short":"Hit Marked enemies to echo 1 damage, once per turn.","points":["Once per turn: Pulse robot’s primary damage to a Marked enemy echoes 1 to nearest other Marked enemy within 2, with line of sight.","Echoes cannot echo."]}];
  glossary.charge=['Charge',"Shared Robot resource: start 1, cap 5. First actual spell/command shield gain on own team turn: +1 Charge. Active Generators also produce it. Guns/spells spend it. Passive/shared shields generate none.",{"short":"Shared Robot resource: start 1, cap 5.","points":["Shared Robot resource: start 1, cap 5.","First actual spell/command shield gain on own team turn: +1 Charge.","Active Generators also produce it.","Guns/spells spend it.","Passive/shared shields generate none."]}];
+ // Keep the reference vocabulary aligned with the active rules. Removed faction
+ // systems must not reappear as clickable explanations in otherwise simple text.
+ for(const key of ['link','pulse','drive','momentum','charge','acorns','forage','symbiosis','evolve'])delete glossary[key];
+ const rule=(key,title,description)=>{glossary[key]=[title,description,{short:description,points:[description]}];};
+ rule('mark','Mark','A tag used by printed card effects. Lasts through the rival’s reply; expires at the end of the source team’s next turn.');
+ rule('spores','Spores','Infection on enemies, up to 3. Consume spends it for a printed effect; Cleanse and knockout remove it.');
+ rule('consume','Consume','Remove the target’s Spores to power the card’s printed effect.');
+ rule('circuit','Circuit · Powered','Adjacent robots and finished robot buildings connect. Your general, Volt or a Power Generator powers the connected Circuit.');
+ rule('damage','Damage · hit','Damage spends shield, then health. Basic attacks use the unit’s attack stat; cards use their printed damage.');
+ rule('cleanse','Cleanse','Remove Mark, Spores, Root, Chill and Frozen. Removing cold grants Warm. Health and shields stay.');
+ rule('surround','Supported target','A unit with Team strike gains +1 basic attack damage when another ally is adjacent to its target. Other units gain no automatic flank bonus.');
  const add=(key,title,description)=>{glossary[key]=[title,description];aliases.push({key,word:title});};
  for(const building of content.buildings||[])add('building_'+building.id,building.name,building.maxHealth+' health. '+building.text+' Build within 2 of crew; active next own turn start.');
  for(const [id,words] of Object.entries({relay_pylon:['Pylon','Pylons'],charge_generator:['Generator','Generators'],arc_turret:['Turret','Turrets'],siege_cannon:['Cannon','Cannons'],acorn_cache:['Cache','Caches'],living_husk:['Husk','Husks'],decoy_drey:['Drey','Dreys','Decoy','Decoys']}))if(glossary['building_'+id])for(const word of words)aliases.push({key:'building_'+id,word});

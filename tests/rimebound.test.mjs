@@ -27,10 +27,10 @@ const damage=n=>n.events.find(e=>e.type==='damage')?.amount;
 
 test('Rimebound has 12 crew, 32 owned/shared spells and four valid 14-card presets',()=>{
  assert.equal(frost.length,12);assert.equal(C.cards.filter(d=>d.faction==='frost').length,32);
- assert.equal(C.cards.filter(d=>d.faction==='frost'&&d.kind==='common').length,8);
+ assert.equal(C.cards.filter(d=>d.faction==='frost'&&d.kind==='common').length,20);
  assert.equal(new Set(C.cards.map(d=>d.id)).size,C.cards.length);
- for(const u of frost){assert.equal(u.signatureCardIds.length,2);for(const id of u.signatureCardIds){assert.equal(E.CA[id].actor,u.id);assert.equal(E.CA[id].faction,'frost');}}
- const presets=[...C.presets,...C.assaultPresets].filter(d=>d.faction==='frost');assert.equal(presets.length,4);
+ for(const u of frost){assert.equal(u.signatureCardIds.length,1);for(const id of u.signatureCardIds){assert.equal(E.CA[id].actor,u.id);assert.equal(E.CA[id].faction,'frost');}}
+ const presets=[...C.presets,...C.assaultPresets].filter(d=>d.faction==='frost');assert.equal(presets.length,6);
  for(const d of presets){const objective=d.objective||'heist';E.validateDeck(d,{size:objective==='assault'?4:3});const s=E.createMatch({south:d,north:d,objective});E.invariants(s);assert.equal(s.players.S.hand.length,5);assert.equal(E.personalCards(d).length+d.commonCards.length,14);assert.equal(E.general(s,'S')?.characterId,objective==='assault'?'wintermere':undefined);}
 });
 
@@ -93,7 +93,7 @@ test('Guiding Glow team cleanse Thaws and heals cold crew without healing the ge
 });
 
 test('Shatter consumes cold before damage, grants Warm, and uses the larger Frozen bonus',()=>{
- for(const [isFrozen,expected]of [[false,3],[true,4]]){let s=fixture();if(isFrozen)freeze(s,'N:hook');else coldUnit(s,'N:hook');const health=s.units['N:hook'].health;s=play(s,'fac_rime_shatter','S:icicle',{targetId:'N:hook'});assert.equal(health-s.units['N:hook'].health,expected);assert.equal(s.units['N:hook'].chill,0);assert.equal(s.units['N:hook'].frozen,null);assert.ok(E.warmed(s,s.units['N:hook']));assert.deepEqual(s.events.filter(e=>['thaw','damage','shatter'].includes(e.type)).map(e=>e.type),['thaw','damage','shatter']);}
+ for(const [isFrozen,expected]of [[false,3],[true,4]]){let s=fixture();if(isFrozen)freeze(s,'N:hook');else coldUnit(s,'N:hook');const health=s.units['N:hook'].health;s=play(s,'fac_rime_shatter','S:icicle',{targetId:'N:hook'});assert.equal(health-s.units['N:hook'].health,expected);assert.equal(s.units['N:hook'].chill,0);assert.equal(s.units['N:hook'].frozen,null);assert.ok(E.warmed(s,s.units['N:hook']));assert.deepEqual(s.events.filter(e=>['thaw','damage','shatter'].includes(e.type)&&!(e.type==='damage'&&e.unitId.startsWith('S:'))).map(e=>e.type),['thaw','damage','shatter']);}
  const s=fixture(),cardId=addCard(s,'fac_rime_shatter'),before=structuredClone(s);assert.throws(()=>E.apply(s,{type:'play',cardId,actorId:'S:icicle',targetId:'N:hook'}),/Shatter needs/);assert.deepEqual(s,before);
 });
 
@@ -184,6 +184,6 @@ test('Bot evaluations are finite and value Chilled and Frozen enemies above equa
 
 test('Standard bot uses a known Shatter to finish cold crew with private rival piles reordered',()=>{
  const s=fixture();s.players.S.energy=2;for(const u of E.alive(s,'S')){u.basicMoveTurn=s.globalTurn;u.basicJabTurn=s.globalTurn;}
- s.players.S.discardPile.push(...s.players.S.hand.splice(0));const cardId=addCard(s,'fac_rime_shatter');coldUnit(s,'N:hook');s.units['N:hook'].health=3;s.players.N.hand.reverse();s.players.N.drawPile.reverse();
+ s.players.S.discardPile.push(...s.players.S.hand.splice(0));s.units['N:hook'].characterId='zip';const cardId=addCard(s,'fac_rime_shatter');coldUnit(s,'N:hook');s.units['N:hook'].health=3;s.players.N.hand.reverse();s.players.N.drawPile.reverse();
  const before=structuredClone(s),a=chooseAction(s,{difficulty:'standard'});assert.equal(a.type,'play');assert.equal(a.cardId,cardId);assert.equal(a.targetId,'N:hook');assert.equal(s.units[a.actorId].team,'S');assert.deepEqual(s,before);const n=E.apply(s,a);E.invariants(n);assert.equal(n.units['N:hook'].health,0);assert.ok(n.events.some(e=>e.type==='shatter'));
 });

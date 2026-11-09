@@ -6,19 +6,19 @@ const visibleAlive=(s,t)=>evaluationContext?.s===s?evaluationContext.units.filte
 const visibleStructures=(s,t)=>evaluationContext?.s===s?evaluationContext.buildings.filter(b=>!t||b.team===t):structures(s,t);
 // Estimate reply pressure from visible positions and public robot identities only.
 const coldPenalty=(s,u)=>frozen(s,u)?16+(carries(s,u)?22:0):(u.chill||0)*3;
-function danger(s,u){const threats=visibleAlive(s,other(u.team)).map(v=>{const d=dist(v.position,u.position),visible=los(s,v.position,u.position),range=u.isGeneral?Math.min(2,jabRange(v)):jabRange(v),power=jabPower(v)+(v.power||0)+(v.momentum?1:0);return frozen(s,v)?0:d<=range&&visible?power:d<=range+speed(v)?power*.55:0;}).sort((a,b)=>b-a);return (threats[0]||0)+(threats[1]||0)*.65;}
+function danger(s,u){const threats=visibleAlive(s,other(u.team)).map(v=>{const d=dist(v.position,u.position),visible=los(s,v.position,u.position),range=u.isGeneral?Math.min(2,jabRange(v)):jabRange(v),power=jabPower(v)+(v.power||0);return frozen(s,v)?0:d<=range&&visible?power:d<=range+speed(v)?power*.55:0;}).sort((a,b)=>b-a);return (threats[0]||0)+(threats[1]||0)*.65;}
 function tacticsValue(s,t){let score=0;for(const u of visibleAlive(s,t).filter(u=>!u.isGeneral)){
  const pressure=danger(s,u),health=u.health+u.shield;
  score-=Math.max(0,pressure-health+1)*5;
  if(surrounded(s,u,other(t)))score-=5;
- if(u.evolved)score+=10;
- // Crew with infection can fuel Bloom consumption/evolution. Frozen crew
+
+ // Crew with infection can fuel Bloom consumption. Frozen crew
  // are already penalized above; their shields still protect the next thaw.
  if(s.players[other(t)].faction==='aliens')score-=(u.spores||0)*1.5;
  }return score;}
 // Reserves retain value; losing a unit's final life is a permanent material loss.
 function reserveValue(s,t){if(s.deploymentMode!=='paid')return 0;return Object.values(s.units).filter(u=>u.team===t&&!u.isGeneral).reduce((n,u)=>n+(u.position?30:u.deployments>=2?-40:u.deployments===1?8:16),0);}
-function assaultValue(s,team){let score=0;for(const t of [team,other(team)]){const sign=t===team?1:-1,g=general(s,t),enemy=general(s,other(t)),crew=visibleAlive(s,t).filter(u=>!u.isGeneral),foes=visibleAlive(s,other(t)).filter(u=>!u.isGeneral);score+=sign*(infrastructureValue(s,t)+g.health*65+g.shield*3+(s.players[t].resource||0)*2+crew.reduce((n,u)=>n+u.health*3+u.shield*2+(u.evolved?10:0)+(u.power||0)*3+(u.momentum?3:0)-(u.spores||0)*2-(u.root?3:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)-(4-crew.length)*30);
+function assaultValue(s,team){let score=0;for(const t of [team,other(team)]){const sign=t===team?1:-1,g=general(s,t),enemy=general(s,other(t)),crew=visibleAlive(s,t).filter(u=>!u.isGeneral),foes=visibleAlive(s,other(t)).filter(u=>!u.isGeneral);score+=sign*(infrastructureValue(s,t)+g.health*65+g.shield*3+crew.reduce((n,u)=>n+u.health*3+u.shield*2+(u.power||0)*3-(u.spores||0)*2-(u.root?3:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)-(4-crew.length)*30);
  const goals=cells(s).filter(p=>dist(p,enemy.position)<=2&&(!Object.values(s.units).some(v=>v.isGeneral&&v.position&&v.position.q===p.q&&v.position.r===p.r)));
  for(const u of crew){const d=shortestDistance(s,u.position,goals);score-=sign*d*7;const range=dist(u.position,enemy.position);if(range<=2&&los(s,u.position,enemy.position))score+=sign*(10+Math.min(jabPower(u),2)*3);}
  const threats=foes.map(u=>{const d=dist(u.position,g.position);return d<=2&&los(s,u.position,g.position)?jabPower(u)+2:d<=speed(u)+1?1:0;}).sort((a,b)=>b-a);const pressure=(threats[0]||0)+(threats[1]||0)*.6;score-=sign*(pressure*8+Math.max(0,pressure-g.health-g.shield)*35);if(pressure>0)for(const u of crew)if(dist(u.position,g.position)<=2)score+=sign*4;
@@ -30,7 +30,7 @@ export function evaluate(s,team){
  try{return evaluatePosition(s,team);}finally{evaluationContext=previous;}
 }
 function evaluatePosition(s,team){const foe=other(team);if(isAssault(s))return assaultValue(s,team);let score=(s.players[team].score-s.players[foe].score)*1200;
- for(const t of [team,foe]){const sign=t===team?1:-1,us=visibleAlive(s,t),them=visibleAlive(s,other(t));score+=sign*(infrastructureValue(s,t)+(s.players[t].resource||0)*2.5+us.reduce((n,u)=>n+u.health*4+u.shield*2.4+(u.momentum?3:0)+(u.power||0)*2.5-(u.mark?3:0)-(u.spores||0)*3-(u.root?4:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)+(s.zones||[]).filter(z=>z.team===t).length*2);score-=sign*(3-us.length)*36;
+ for(const t of [team,foe]){const sign=t===team?1:-1,us=visibleAlive(s,t),them=visibleAlive(s,other(t));score+=sign*(infrastructureValue(s,t)+us.reduce((n,u)=>n+u.health*4+u.shield*2.4+(u.power||0)*2.5-(u.mark?3:0)-(u.spores||0)*3-(u.root?4:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)+(s.zones||[]).filter(z=>z.team===t).length*2);score-=sign*(3-us.length)*36;
  const carrier=s.core.mode==='carried'?s.units[s.core.carrierId]:null;
  if(carrier?.team===t){const d=shortestDistance(s,carrier.position,side(t).extraction);score+=sign*(165-d*23+Math.min(carrier.health+carrier.shield,8)*5);if(s.extraction?.team===t)score+=sign*200;
  const pressure=danger(s,carrier),hp=carrier.health+carrier.shield;score-=sign*(pressure*5+Math.max(0,pressure-hp+1)*35);if(contested(s,carrier))score-=sign*18;

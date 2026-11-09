@@ -13,7 +13,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
    let {ctx,page}=await fresh(width,width<700?844:800);
    // Battle tab: logo, chosen deck, big Battle button, everything on one screen on phones
    assert.ok(await page.locator('.home-logo').isVisible(),'The logo heads the Battle tab');
-   assert.match(await page.locator('#change-deck').innerText(),/FORWARD FOUNDRY/i);
+   assert.match(await page.locator('#change-deck').innerText(),/FIRST STEPS/i);
    const fit=await page.evaluate(()=>{const v=document.querySelector('.home-view');return v.scrollHeight-v.clientHeight;});if(width<700)assert.ok(fit<=1,'Battle tab fits without scrolling: '+fit);
    for(const t of ['decks','factions','learn','battle']){await tab(page,t);assert.equal(await page.locator(`[data-home-tab="${t}"]`).getAttribute('aria-current'),'page');}
    // Core Heist switch changes the Battle subtitle and the deck size

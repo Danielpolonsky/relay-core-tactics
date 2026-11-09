@@ -76,8 +76,4 @@ test('Direct Phase Gate placement waits for both distinct target hexes',()=>{
  h.tap(a.hexes[1]);assert.equal(h.snapshot().commits,1);
  assert.equal(E.structures(h.snapshot().state,'S').filter(b=>b.kind==='gate').length,2);
 });
-test('A target-free self spell works without a Confirm button',()=>{
- const h=spell('fac_overcharge'),before=h.snapshot(),a=before.available[0];h.preview(a);h.finish();
- const after=h.snapshot();assert.equal(after.commits,1);assert.equal(after.state.players.S.energy,5);
- assert.equal(after.state.players.S.resource,before.state.players.S.resource+2);
-});
+test('A target-free self spell works without a Confirm button',()=>{const h=spell('fac_vent'),a=h.snapshot().available[0];h.preview(a);h.finish();const after=h.snapshot();assert.equal(after.commits,1);assert.equal(after.state.players.S.energy,5);assert.equal(after.state.players.S.resource,0);});

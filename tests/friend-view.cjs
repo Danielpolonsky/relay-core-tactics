@@ -8,10 +8,11 @@ async function waitForUnitsSettled(page){
 }
 
 async function assertOwnArmyBelow(page,{initial=false}={}){
- // Phones show a small faction chip per side (rival up top, yours by your energy); desktop shows faction meters instead.
- await page.waitForFunction(()=>!!document.querySelector('#own-chip [data-plaque]'));
+ // A faction chip exists only when it carries a live counter. Board orientation
+ // must also work for robot/squirrel Assault teams with no resource meter.
+ await page.waitForFunction(()=>!!document.querySelector('#board')?.dataset.cx);
  await waitForUnitsSettled(page);
- if(await page.locator('[data-plaque][aria-label^="Your"]').isVisible()){
+ if(await page.locator('[data-plaque][aria-label^="Your"]').isVisible()&&await page.locator('[data-plaque][aria-label^="Rival"]').isVisible()){
   const {own,rival}=await page.evaluate(()=>{
    const box=label=>{const r=document.querySelector('[data-plaque][aria-label^="'+label+'"]').getBoundingClientRect();return {y:r.y,height:r.height};};
    return {own:box('Your'),rival:box('Rival')};
