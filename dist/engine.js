@@ -18,7 +18,9 @@ export const offBoard=(s,p)=>dist(p,{q:0,r:0})>radius(s)||isAssault(s)&&(C.assau
 export const cells=s=>{const a=[],n=radius(s);for(let r=-n;r<=n;r++)for(let q=-n;q<=n;q++)if(!offBoard(s,{q,r}))a.push({q,r});return a;};
 export const other=t=>t==='S'?'N':'S';
 export const side=(t,s)=> (isAssault(s)?C.assaultBoard:C.board)[t==='S'?'south':'north'];
-export const units=s=>Object.values(s.units).sort((a,b)=>a.id.localeCompare(b.id,'en'));
+// Same order as sorting by id every call; the collation is done once per roster because the bot asks thousands of times a turn.
+const unitOrder=new Map();
+export const units=s=>{const ids=Object.keys(s.units),k=ids.join('|');let order=unitOrder.get(k);if(!order){if(unitOrder.size>64)unitOrder.clear();order=Object.values(s.units).sort((a,b)=>a.id.localeCompare(b.id,'en')).map(u=>ids.find(id=>s.units[id]===u));unitOrder.set(k,order);}return order.map(id=>s.units[id]);};
 export const alive=(s,t)=>units(s).filter(u=>u.position&&(!t||u.team===t));
 export const structures=(s,t)=>Object.values(s.buildings||{}).filter(b=>b.position&&(!t||b.team===t)).sort((a,b)=>a.id.localeCompare(b.id,'en'));
 export const entity=(s,id)=>s.units[id]||s.buildings?.[id];
@@ -35,6 +37,8 @@ export const coreCanTravel=s=>coreTravelLeft(s)>0;
 function spendCoreTravel(s,n=1){assert(coreTravelLeft(s)>=n,'The core has already traveled its limit this turn');s.coreTravelUsed=(s.coreTravelTurn===s.globalTurn?(s.coreTravelUsed||0):0)+n;s.coreTravelTurn=s.globalTurn;}
 export const cardCost=(s,d,a)=>d.effect.handler==='build'&&CH[a?.characterId]?.passive?.type==='builderDiscount'?Math.max(1,d.energy-1):d.energy;
 const assert=(b,msg='Illegal command')=>{if(!b)throw new Error(msg);};
+// Match state is plain data (objects, arrays, primitives). This copy is several times faster than structuredClone, which the bot's search calls thousands of times a turn.
+const cloneState=v=>{if(v===null||typeof v!=='object')return v;if(Array.isArray(v)){const n=v.length,a=new Array(n);for(let i=0;i<n;i++)a[i]=cloneState(v[i]);return a;}const o={};for(const k in v)o[k]=cloneState(v[k]);return o;};
 const project=p=>({x:Math.sqrt(3)*(p.q+p.r/2),y:1.5*p.r});
 // Clip a segment against each crate's open hex interior. Tangencies remain visible.
 const visibility=new Map(),distanceCache=new Map();
@@ -192,7 +196,7 @@ function spell(s,a,t,e,command,ctx){const team=a.team,p=s.players[team],origin=t
  }}echo(s,a,ctx);checkExtraction(s);
 }
 
-export function apply(state,command,{record=true}={}){const s=structuredClone(state);s.events=[];assert(s.phase==='actions','Match has ended');const team=s.activeTeam,p=s.players[team];
+export function apply(state,command,{record=true}={}){const s=cloneState(state);s.events=[];assert(s.phase==='actions','Match has ended');const team=s.activeTeam,p=s.players[team];
  if(command.type==='deploy'){const u=s.units[command.unitId];assert(s.deploymentMode==='paid','Deployment is unavailable in this training match');assert(u&&u.team===team&&!u.isGeneral&&!u.position,'Choose a friendly crew unit in reserve');assert(u.deployments<2,'This unit is permanently knocked out');assert((u.deployAvailableOwnerTurn||0)<=p.turnsStarted,'This unit can return on your next turn');const cost=deployCost(s,u);assert(Number.isInteger(cost)&&cost>=1&&p.energy>=cost,'Not enough energy to deploy this unit');const choices=deploymentHexes(s,u),hex=command.hex||choices[0];assert(hex&&choices.some(p=>eq(p,hex)),'Choose a free home hex');p.energy-=cost;Object.assign(u,{position:{...hex},health:CH[u.characterId].maxHealth,shield:0,mark:null,momentum:false,respawnAtOwnerTurn:null,spores:0,root:null,power:0,evolved:false,passiveUsedTurn:null,armorUsedTurn:null,chill:0,frozen:null,warm:null,deployAvailableOwnerTurn:0,deployments:u.deployments+1});event(s,'deploy',{unitId:u.id,team,cost,redeployment:u.deployments===2});enterZones(s,u);if(u.position)pickup(s,u);
  }else if(command.type==='thaw'){const u=s.units[command.targetId];assert(p.energy>=1,'Not enough energy');assert(u?.position&&u.team===team&&!u.isGeneral&&cold(s,u),'Choose a friendly Chilled or Frozen crew unit');thawUnit(s,u);p.energy--;}else if(command.type==='structure'||command.type==='travel'){infrastructureCommand(s,command);}else if(command.type==='end'){endTurn(s);}else if(command.type==='concede'){s.phase='ended';s.winner=other(team);s.resultReason='concession';}else{
  const basic=command.type==='basic',royal=command.type==='general';let def;
