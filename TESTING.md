@@ -1,5 +1,12 @@
 # Testing
 
+## November 17 — v0.15 pacing, record, arenas and daily battle
+
+- `npm test`: 286 pass. New `tests/extras.test.mjs` covers record settling (once per match, streaks, titles, fastest Assault win, saved-record cleanup), the match story replayed from a real bot match, the rival-turn recap, concession ownership, three-arena progression and the daily battle (same matchup for everyone on a day, legal decks, varied days, daily streak and lapse). `arena.test.mjs` expects three clears to earn the first badge and open Arena 2.
+- `tests/arena-browser.cjs` now passes hosted and `--offline` at 1365, 390 and 320. It had been failing before this work on a stale loss-text check, its finishing-blow fixture assumed crew start on the board (paid deployment starts them in reserve), and it looked for Leave replay without opening the replay menu. It also checks the "Open The Tool Shed" step after the first arena.
+- Full browser run: the same 24 of 34 suites pass as on the v0.14 baseline (arena-browser now also passes). The other failures were all present before this work: assault, balance, factions, fullscreen, infrastructure, input-shortcuts, mobile-panels, pacing (old fixtures and wording) and phase-gate (expects a second server on port 4182). `hold-inspect-browser.cjs --offline` passes.
+- Screens checked at 390×844, 844×390, 1365×768 and 1440×900: result summary and rematch, account record card, home arena row, three-arena page with a folded finished arena, daily battle card and match, selected-card panel, desktop deploy tray, pause preferences with Music.
+
 ## November 8 — v0.14 simplification
 
 - npm test: 279 pass, including 14 new simplification tests. Coverage includes actual-health Drain, Counterfire loop/range/knockout safety, Contagion spread/caps, Advance/core pickup/Root/traps, enemy swaps, printed shield sharing, retired resource/family side effects, saved-deck completion and exact replay. Existing all-card tests verify reachable legal actions and invariants for every card in both modes.

@@ -1,5 +1,20 @@
 # RELAY — Complete handoff for Claude
 
+## November 17 — Faster, livelier matches and reasons to come back (v0.15, branch fable/fun-pass)
+
+Presentation and progression only: no card, crew, building or rule numbers changed. The one rules-level fix is who a concession belongs to (below).
+
+- **Bot speed:** `apply()` copies state with a plain-data clone instead of `structuredClone`; `units()` caches its sorted id order; the bot worker turns off stack capture. Same results, several times faster bot turns.
+- **Rival turns:** the worker thinks while the previous order animates. Rival orders animate at 0.8× (0.5× with the new **Quick rival turns** preference). A **Speed up** button sits over the disabled End turn button during the rival's turn. When your turn returns, a short recap chip (`#turn-recap`, built by `addRecap`/`recapItems` in `extras.js`) lists the rival's knockouts, hits, freezes and arrivals; tapping it opens the journal. Your hand stays visible on the rival's turn, and the tray switches to Cards after the last deploy.
+- **Weight:** heavy hits and knockouts jolt the board, your screen edge flashes when your general is hurt, phones vibrate briefly, and low-health pills pulse. New synth sounds for heal, shield, chill, freeze, thaw, shatter, deploy and general hits, all through one compressed master bus. Optional generated **Music** (`settings.music`, off by default, no audio files).
+- **Result screen:** summary table (general health or cores, damage, knockouts, cards played), standout crew, local record line and **Rematch** (same decks, map, bot level and first turn). Wide/short screens put the summary beside the podium. Arena results show the same summary through the `resultExtra` hook.
+- **Local record** (`relay.record.v1`, `extras.js`): each solo match against the bot settles once into wins, streak, best streak, fastest Assault win, per-faction record and a cosmetic title (Seedling → Garden Legend). Shown on the result screen, the profile chip and the account page. Lessons, pass-and-play and friend rooms do not count.
+- **Arenas:** three arenas of three rivals each (Moonlit Garden, The Tool Shed, The Old Oak), built from existing presets, maps and bot levels. See ARENA.md. Old progress loads unchanged.
+- **Daily battle** (top of the arena page): one fixed General Assault matchup per calendar day from existing presets, maps and bot levels, with a day seed (`daily()` in `extras.js`). The first win each day adds to a daily streak in the record.
+- **Look:** the selected card/unit panel is a storybook paper card; desktop deploy-tray cards are larger.
+- **Concession fix:** `{type:'concede',team}` concedes for the named side. Solo games send `team:'S'`, so conceding from the menu during the rival's turn no longer awards you the win. Commands without `team` behave as before (replays unchanged); friend rooms already conceded for the requesting seat.
+- New `dist/extras.js` and `dist/extras.css` (loaded last) are listed in `sw.js` and embedded by `build-standalone.mjs`. Cache `relay-v5-fun-1`. Tests: new `tests/extras.test.mjs`; `arena.test.mjs` and `arena-browser.cjs` updated for multiple arenas (the browser test also had a stale loss-text check that stopped it early).
+
 ## November 8 — Simpler rules and information hierarchy (v0.14)
 
 - Each crew now has one explicit passive and at most one personal card. Former second personal cards are shared by their faction; all 57 crew/143 cards stay available. Patch uses Patch Up as its personal card.

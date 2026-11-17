@@ -5,12 +5,13 @@ export const RECORD_KEY='relay.record.v1';
 // Cosmetic titles only. Stats stay fixed and every card stays unlocked.
 export const RANKS=Object.freeze([[0,'Seedling'],[1,'Sprout'],[4,'Scout'],[10,'Tactician'],[20,'Captain'],[40,'Marshal'],[75,'Garden Legend']]);
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
-export function emptyRecord(){return {version:1,games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,fastestWin:null,byFaction:{},settled:[]};}
+export function emptyRecord(){return {version:1,games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,fastestWin:null,byFaction:{},settled:[],daily:{last:null,streak:0,best:0,wins:0}};}
 export function normalizeRecord(value){
  const r=emptyRecord();if(value?.version!==1)return r;
  for(const k of ['games','wins','losses','draws','streak','bestStreak'])r[k]=count(value[k]);
  r.fastestWin=Number.isSafeInteger(value.fastestWin)&&value.fastestWin>0?value.fastestWin:null;
  if(value.byFaction&&typeof value.byFaction==='object')for(const [id,f] of Object.entries(value.byFaction).slice(0,12))if(typeof id==='string'&&id.length<40&&f&&typeof f==='object')r.byFaction[id]={games:count(f.games),wins:count(f.wins)};
+ const d=value.daily;if(d&&typeof d==='object'){r.daily={last:isDayKey(d.last)?d.last:null,streak:count(d.streak),best:count(d.best),wins:count(d.wins)};}
  if(Array.isArray(value.settled))r.settled=[...new Set(value.settled.filter(id=>typeof id==='string'&&id.length<120))].slice(-60);
  return r;
 }
@@ -20,16 +21,29 @@ export function rank(record){
 }
 // One finished solo match settles once, even if its result screen is opened again after a reload.
 export function settleRecord(record,match){
- const r=normalizeRecord(record),{id,outcome,faction,rounds,objective}=match||{};
+ const r=normalizeRecord(record),{id,outcome,faction,rounds,objective,daily}=match||{};
  if(typeof id!=='string'||!id||!['win','loss','draw'].includes(outcome)||r.settled.includes(id))return {record:r,changed:false};
  const before=rank(r);r.games++;r[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
  if(outcome==='win'){r.streak++;r.bestStreak=Math.max(r.bestStreak,r.streak);if(objective==='assault'&&Number.isSafeInteger(rounds)&&rounds>0)r.fastestWin=r.fastestWin===null?rounds:Math.min(r.fastestWin,rounds);}
  else if(outcome==='loss')r.streak=0;
  if(typeof faction==='string'&&faction.length<40){const f=r.byFaction[faction]||{games:0,wins:0};f.games++;if(outcome==='win')f.wins++;r.byFaction[faction]=f;}
+ let dailyWin=false;if(outcome==='win'&&isDayKey(daily)&&r.daily.last!==daily&&(!r.daily.last||r.daily.last<daily)){const d=r.daily;d.streak=d.last===previousDay(daily)?d.streak+1:1;d.best=Math.max(d.best,d.streak);d.wins++;d.last=daily;dailyWin=true;}
  r.settled.push(id);r.settled=r.settled.slice(-60);
- const after=rank(r);return {record:r,changed:true,outcome,rankUp:after.index>before.index?after.name:null,bestStreak:outcome==='win'&&r.streak>1&&r.streak===r.bestStreak};
+ const after=rank(r);return {record:r,changed:true,outcome,dailyWin,rankUp:after.index>before.index?after.name:null,bestStreak:outcome==='win'&&r.streak>1&&r.streak===r.bestStreak};
 }
 
+// Daily battle: one General Assault matchup per calendar day, identical on every device.
+// Built only from existing preset decks, maps and bot levels; no rule changes.
+export const isDayKey=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k);
+export const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+export function previousDay(key){const [y,m,d]=key.split('-').map(Number);return dayKey(new Date(y,m-1,d-1));}
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+export function daily(content,key){
+ const h=hash('relay-daily:'+key),decks=content.assaultPresets.filter(d=>d.faction&&!/_easy$|^assault_first_crew$/.test(d.id)),you=decks[h%decks.length],rivals=decks.filter(d=>d.faction!==you.faction),rival=rivals[Math.floor(h/7)%rivals.length];
+ return {key,south:you.id,north:rival.id,mapId:['atrium','depot','crosscut'][Math.floor(h/131)%3],difficulty:Math.floor(h/977)%3?'hard':'standard',seed:hash('relay-daily-seed:'+key)};
+}
+// Today's daily is "won" once; the streak counts consecutive days won and lapses after a missed day.
+export function dailyStatus(record,key){const d=normalizeRecord(record).daily;return {won:d.last===key,streak:d.last===key||d.last===previousDay(key)?d.streak:0,best:d.best,wins:d.wins};}
 const teamOf=id=>String(id||'').slice(0,1);
 const blankUnit=()=>({damage:0,kos:0,taken:0,healed:0});
 const blankTeam=()=>({damage:0,kos:0,healing:0,cards:0,deploys:0,lost:0,generalDamage:0});
