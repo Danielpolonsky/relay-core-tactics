@@ -51,8 +51,9 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
       root.backgroundSize.replace(/[\d.]+px$/,v=>Math.round(parseFloat(v))+'px'),getComputedStyle(document.body).backgroundImage,
       getComputedStyle(stage).backgroundImage,getComputedStyle(document.querySelector('.ios-status-strip')).display];
     });
-    const artHeight=largeViewport||h;
-    assert.deepEqual(layout,[0,artHeight,artHeight,true,false,'100% '+artHeight+'px','none','none','none']);
+    const pageHeight=largeViewport||h;
+    const artHeight=Math.round(pageHeight+top*.7);
+    assert.deepEqual(layout,[0,pageHeight,pageHeight,true,false,'100% '+artHeight+'px','none','none','none']);
     for(const sel of ['#art-north','#threat-toggle','#menu','#art-south','#end-turn',hand]){
      const r=await page.locator(sel).boundingBox();
      assert.ok(r&&r.width>0&&r.height>0&&r.y>=top-1&&r.y+r.height<=h-bottom+1&&r.x>=-1&&r.x+r.width<=width+1,sel+' '+JSON.stringify(r));
@@ -61,6 +62,20 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
    await page.waitForTimeout(1700);
    await check(height,'#hand');
    async function checkArt(h){
+    // The inner pool rim runs from 12.3% to 69% of the illustration.
+    // Check the actual tile faces rather than the SVG's padded viewBox.
+    const bounds=await page.locator('#tiles [data-hex]').evaluateAll(tiles=>{
+     const boxes=tiles.map(tile=>tile.getBoundingClientRect());
+     return [Math.min(...boxes.map(b=>b.left)),Math.max(...boxes.map(b=>b.right)),
+      Math.min(...boxes.map(b=>b.top)),Math.max(...boxes.map(b=>b.bottom))];
+    });
+    const [left,right,north,south]=bounds;
+    assert.ok(left>width*.035&&Math.abs(left+right-width)<2,'Water margin '+bounds);
+    if(!largeViewport||h===largeViewport){
+     const pondHeight=h+top*.7;
+     assert.ok(north>pondHeight*.123&&south<pondHeight*.69,'Pool bounds '+bounds);
+     assert.ok(Math.abs((north+south)/2-pondHeight*.407)<h*.02,'Pool centre '+bounds);
+    }
     const shot=await page.screenshot({path:path.join(artifacts,'installed-'+engine+'-'+width+'-'+h+'-'+top+'.png')});
     // Compare the rendered outer rows with the illustration itself. A
     // matching solid colour or a faded/repeated strip must fail this test.
@@ -82,7 +97,7 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
       for(let i=start;i<start+count;i++)total+=Math.abs(pixels[i]-expected[i]);
       return total/(count*.75);
      });
-    },[shot.toString('base64'),largeViewport||h]);
+    },[shot.toString('base64'),Math.round((largeViewport||h)+top*.7)]);
     assert.ok(errors.every(e=>e<8),'Art error at top/bottom: '+errors.join(', '));
    }
    await checkArt(height);
@@ -106,4 +121,3 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
-
