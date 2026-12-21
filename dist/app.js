@@ -724,18 +724,21 @@ function start(options={}){handView=null;botRush=false;botFresh=true;recap=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]standalone=1/.test(location.search));
-// iOS home-screen apps can disagree with 100dvh; keep the game fitted to the actual window.
-// Installed iOS apps can report a short innerHeight, so measure the pinned #app box instead.
-// Installed apps: measure the #app box pinned to the window edges (iOS can report a short innerHeight).
-// Never size to screen.height: iOS cuts off anything below the window it actually gives the app.
-const fitApp=()=>{let h=window.innerHeight;if(document.documentElement.classList.contains('standalone'))h=$('#app').getBoundingClientRect().height||h;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');placeDock();};
-// iOS keeps the status-bar setting from the moment an icon was added. An icon added with the old see-through bar shows a
-// safe-area inset at the top while iOS gives it a window shorter than the screen (WebKit 301994): blur on top, empty band below.
-// Only re-adding the icon clears it, so say so once per launch.
-setTimeout(()=>{if(!document.documentElement.classList.contains('standalone')||!/iPhone|iPod/.test(navigator.userAgent)||innerHeight<innerWidth||sessionStorage.getItem('relay.readd-hint'))return;
- const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden';document.body.append(pr);const top=pr.offsetHeight;pr.remove();
- if(top>0&&Math.max(screen.width,screen.height)-innerHeight>20){sessionStorage.setItem('relay.readd-hint','1');toast('Old Home Screen settings. Remove RELAY’s icon, then re-add it for full screen.');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),9000);}},1500);
-fitApp();requestAnimationFrame(fitApp);setTimeout(fitApp,400);addEventListener('resize',fitApp);addEventListener('resize',()=>{if($('.sb-dc-name'))fitDeckNames();fitHomePorch();fitCardNames();});addEventListener('orientationchange',()=>setTimeout(fitApp,250));
+// In an installed game the body spans the window, while #app can be inset
+// to protect the controls. Sheets and dialogs need the full window height.
+function fitApp(){
+ const root=document.documentElement;
+ const h=root.classList.contains('standalone')?document.body.getBoundingClientRect().height:window.innerHeight;
+ root.style.setProperty('--app-h',Math.round(h||innerHeight)+'px');
+ placeDock();
+}
+function refitApp(){requestAnimationFrame(fitApp);}
+fitApp();refitApp();setTimeout(fitApp,400);
+addEventListener('resize',fitApp);
+addEventListener('pageshow',refitApp);
+if(document.documentElement.classList.contains('standalone')&&'ResizeObserver' in window)new ResizeObserver(refitApp).observe(document.body);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refitApp();});
+addEventListener('resize',()=>{if($('.sb-dc-name'))fitDeckNames();fitHomePorch();fitCardNames();});addEventListener('orientationchange',()=>setTimeout(fitApp,250));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.RELAY_STANDALONE){
  let controlled=!!navigator.serviceWorker.controller,registration;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)$('#update-chip').hidden=false;controlled=true;});
