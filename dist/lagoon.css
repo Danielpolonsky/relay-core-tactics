@@ -23,13 +23,39 @@ body.illustrated:not(.board-focus){
  background:#386c25 url('lagoon/brook.webp') center/100% 100% no-repeat!important;
  overflow:hidden!important;
 }
+/* Paint on the root canvas so the background also covers any space
+   beyond WebKit's fixed-position viewport. Blend into the same grass
+   colour if the OS only propagates the solid page colour below it. */
+html.standalone:has(body.illustrated:not(.board-focus)){
+ --safe-top:env(safe-area-inset-top,0px);
+ --pond-extra:min(var(--screen-extra,0px),var(--safe-top));
+ --pond-height:calc(var(--app-h,100dvh) + var(--pond-extra));
+ --pond-grass:#386c25;
+ --pond-shade:#30571e;
+ --edge-fade:clamp(min(24px,var(--safe-top)),calc(var(--pond-extra) * 1.3),46px);
+ background-color:var(--pond-grass)!important;
+ background-image:
+  linear-gradient(to bottom, transparent calc(var(--app-h,100dvh) - var(--edge-fade)),
+    #386c2580 calc(var(--app-h,100dvh) - var(--edge-fade) * .5),
+    #386c25f5 calc(var(--app-h,100dvh) - var(--edge-fade) * .1),
+    var(--pond-grass) var(--app-h,100dvh),#284f19 100%),
+  url('lagoon/brook.webp')!important;
+ background-size:100% var(--pond-height),100% calc(var(--app-h,100dvh) + var(--safe-top) * .2)!important;
+ background-position:center top!important;
+ background-repeat:no-repeat!important;
+}
 html.standalone body.illustrated:not(.board-focus){
  position:fixed!important;inset:0!important;height:auto!important;min-height:0!important;
- /* The art already provides 3% clear space below the hand. */
+ background:transparent!important;
+ --pond-top:calc(var(--safe-top) + min(9px,var(--safe-top) * .18));
  --pond-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 2dvh));
- --status-bar:#284e20;
- background:linear-gradient(to bottom,#284e20e6,transparent calc(var(--pond-top) + 12px)),
-            #386c25 url('lagoon/brook.webp') center top/100% calc(100% + var(--pond-top) * .22) no-repeat!important;
+ --status-bar:var(--pond-shade);
+}
+html.standalone body.illustrated:not(.board-focus) .ios-status-strip{
+ /* Keep high-contrast details below the frosted part of the system bar. */
+ height:calc(var(--safe-top) + 17px)!important;
+ background:linear-gradient(to bottom,var(--pond-shade) 0%,#30571eef 45%,#30571e99 68%,transparent 100%)!important;
+ background-clip:border-box!important;pointer-events:none!important;
 }
 body.illustrated:not(.board-focus) #app{
  display:block!important;position:fixed!important;inset:var(--pond-top) 0 var(--pond-bottom)!important;margin:auto!important;

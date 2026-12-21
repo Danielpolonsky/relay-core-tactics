@@ -729,7 +729,15 @@ document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]stan
 function fitApp(){
  const root=document.documentElement;
  const h=root.classList.contains('standalone')?document.body.getBoundingClientRect().height:window.innerHeight;
- root.style.setProperty('--app-h',Math.round(h||innerHeight)+'px');
+ const height=Math.round(h||innerHeight);
+ root.style.setProperty('--app-h',height+'px');
+ // A standalone iPhone can report a short window AND a nonzero top
+ // inset. Only extend the artwork. Never move controls outside that window.
+ if(root.classList.contains('standalone')){
+  const missing=screen.height-height;
+  const extra=isiOS&&innerWidth<height&&Math.abs(screen.width-innerWidth)<2&&missing>0&&missing<=80?missing:0;
+  root.style.setProperty('--screen-extra',extra+'px');
+ }
  placeDock();
 }
 function refitApp(){requestAnimationFrame(fitApp);}
