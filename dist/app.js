@@ -724,25 +724,18 @@ function start(options={}){handView=null;botRush=false;botFresh=true;recap=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 document.documentElement.classList.toggle('standalone',isStandalone()||/[?&]standalone=1/.test(location.search));
-// In an installed game the body spans the window, while #app can be inset
-// to protect the controls. Sheets and dialogs need the full window height.
+// The installed page can be taller than the usable window at launch.
+// Keep dialogs inside that window until WebKit finishes resizing.
 function fitApp(){
  const root=document.documentElement;
- const h=root.classList.contains('standalone')?document.body.getBoundingClientRect().height:window.innerHeight;
- const height=Math.round(h||innerHeight);
- root.style.setProperty('--app-h',height+'px');
- // A standalone iPhone can report a short window AND a nonzero top
- // inset. Only extend the artwork. Never move controls outside that window.
- if(root.classList.contains('standalone')){
-  const missing=screen.height-height;
-  const extra=isiOS&&innerWidth<height&&Math.abs(screen.width-innerWidth)<2&&missing>0&&missing<=80?missing:0;
-  root.style.setProperty('--screen-extra',extra+'px');
- }
+ const h=root.classList.contains('standalone')?Math.min(innerHeight,document.body.getBoundingClientRect().height):innerHeight;
+ root.style.setProperty('--app-h',Math.round(h||innerHeight)+'px');
  placeDock();
 }
 function refitApp(){requestAnimationFrame(fitApp);}
 fitApp();refitApp();setTimeout(fitApp,400);
-addEventListener('resize',fitApp);
+addEventListener('resize',refitApp);
+if(document.documentElement.classList.contains('standalone'))window.visualViewport?.addEventListener('resize',refitApp);
 addEventListener('pageshow',refitApp);
 if(document.documentElement.classList.contains('standalone')&&'ResizeObserver' in window)new ResizeObserver(refitApp).observe(document.body);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refitApp();});

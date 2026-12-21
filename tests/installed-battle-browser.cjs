@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'../dist');
 const engine=process.env.RELAY_TEST_BROWSER==='webkit'?'webkit':'chromium';
 const origin='http://127.0.0.1:4173/';
-const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,844],[393,793,59,34,852],[375,667,20,0],[430,932,59,34]];
+const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,844],[393,793,59,34,852],[375,667,20,0],[430,932,59,34],[430,873,59,34,932]];
 (async()=>{
  const browser=await playwright[engine].launch(engine==='webkit'?{}:browserLaunchOptions());
  const errors=[];
@@ -25,24 +25,34 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
     const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});
     if(!name.endsWith('.css'))return route.fulfill({path:file});
-    const body=fs.readFileSync(file,'utf8').replace(/env\(safe-area-inset-(top|bottom)(?:,\s*0px)?\)/g,(_,side)=>(side==='top'?top:bottom)+'px');
+    let body=fs.readFileSync(file,'utf8').replace(/env\(safe-area-inset-(top|bottom)(?:,\s*0px)?\)/g,(_,side)=>(side==='top'?top:bottom)+'px');
+    // Reproduce launches where 100vh is already the screen height but
+    // 100dvh and the fixed viewport are still short.
+    if(name==='/lagoon.css'&&physical>height&&top)body=body.replace(/\b100vh\b/g,physical+'px');
     return route.fulfill({contentType:'text/css',body});
    });
    await page.goto(origin);
    assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
+   const largeViewport=physical>height&&top?physical:0;
+   assert.equal(await page.evaluate(()=>Math.round(document.documentElement.getBoundingClientRect().height)),largeViewport||height);
    await page.locator('#battle').tap();
    await page.locator('html.standalone body.illustrated #art-north').waitFor();
    async function check(h,hand){
+    // Headless WebKit may defer its resize event until the next paint
+    // when the root keeps the same large height across a window resize.
+    if(engine==='webkit'&&largeViewport)await page.screenshot();
     await page.waitForFunction(value=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h'))===value,h);
     const layout=await page.evaluate(()=>{
      const root=getComputedStyle(document.documentElement);
      const stage=document.querySelector('#app');
      const rect=document.body.getBoundingClientRect();
-     return [rect.top,rect.bottom,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h')),root.backgroundImage.includes('brook.webp'),root.backgroundSize.split(',')[0].trim(),getComputedStyle(document.body).backgroundImage,getComputedStyle(stage).backgroundImage];
+     return [rect.top,Math.round(rect.bottom),Math.round(document.documentElement.getBoundingClientRect().height),
+      root.backgroundImage.includes('brook.webp'),root.backgroundImage.includes('gradient'),
+      root.backgroundSize.replace(/[\d.]+px$/,v=>Math.round(parseFloat(v))+'px'),getComputedStyle(document.body).backgroundImage,
+      getComputedStyle(stage).backgroundImage,getComputedStyle(document.querySelector('.ios-status-strip')).display];
     });
-    const gap=physical-h;
-    const artHeight=h+(gap>0&&gap<=80?Math.min(top,gap):0);
-    assert.deepEqual(layout,[0,h,h,true,'100% '+artHeight+'px','none','none']);
+    const artHeight=largeViewport||h;
+    assert.deepEqual(layout,[0,artHeight,artHeight,true,false,'100% '+artHeight+'px','none','none','none']);
     for(const sel of ['#art-north','#threat-toggle','#menu','#art-south','#end-turn',hand]){
      const r=await page.locator(sel).boundingBox();
      assert.ok(r&&r.width>0&&r.height>0&&r.y>=top-1&&r.y+r.height<=h-bottom+1&&r.x>=-1&&r.x+r.width<=width+1,sel+' '+JSON.stringify(r));
@@ -50,31 +60,45 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
    }
    await page.waitForTimeout(1700);
    await check(height,'#hand');
-   const shot=await page.screenshot({path:path.join(artifacts,'installed-'+engine+'-'+width+'-'+height+'-'+top+'.png')});
-   if(top && physical>height){
-    // When iOS clips the page here, the last painted row must meet the
-    // fallback colour without a visible seam, including below the flowers.
-    const delta=await page.evaluate(async data=>{
-     const img=new Image();
-     img.src='data:image/png;base64,'+data;
-     await img.decode();
+   async function checkArt(h){
+    const shot=await page.screenshot({path:path.join(artifacts,'installed-'+engine+'-'+width+'-'+h+'-'+top+'.png')});
+    // Compare the rendered outer rows with the illustration itself. A
+    // matching solid colour or a faded/repeated strip must fail this test.
+    const errors=await page.evaluate(async ([data,artHeight])=>{
+     const shot=new Image(),art=new Image();
+     shot.src='data:image/png;base64,'+data;
+     art.src='lagoon/brook.webp';
+     await Promise.all([shot.decode(),art.decode()]);
      const canvas=document.createElement('canvas');
-     canvas.width=img.width;
+     canvas.width=shot.width;canvas.height=shot.height;
      const ctx=canvas.getContext('2d');
-     ctx.drawImage(img,0,1-img.height);
-     const row=ctx.getImageData(0,0,img.width,1).data;
-     return row.reduce((max,v,i)=>Math.max(max,Math.abs(v-[56,108,37,255][i%4])),0);
-    },shot.toString('base64'));
-    assert.ok(delta<6,'Bottom edge colour mismatch: '+delta);
+     ctx.drawImage(shot,0,0);
+     const pixels=ctx.getImageData(0,0,shot.width,shot.height).data;
+     ctx.drawImage(art,0,0,shot.width,artHeight);
+     const expected=ctx.getImageData(0,0,shot.width,shot.height).data;
+     return [0,shot.height-8].map(y=>{
+      const start=y*shot.width*4,count=8*shot.width*4;
+      let total=0;
+      for(let i=start;i<start+count;i++)total+=Math.abs(pixels[i]-expected[i]);
+      return total/(count*.75);
+     });
+    },[shot.toString('base64'),largeViewport||h]);
+    assert.ok(errors.every(e=>e<8),'Art error at top/bottom: '+errors.join(', '));
+   }
+   await checkArt(height);
+   if(largeViewport){
+    await page.setViewportSize({width,height:physical});
+    await check(physical,'#hand');
+    await checkArt(physical);
+    await page.setViewportSize({width,height});
+    await check(height,'#hand');
    }
    await page.locator('#hand-view-toggle').tap();
    await check(height,'#return-status');
    await page.setViewportSize({width,height:height-50});
-
    await check(height-50,'#return-status');
    await page.setViewportSize({width,height});
    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
-
    await check(height,'#return-status');
    console.log(engine,width,height,top,bottom,'passed');
    await page.close();
