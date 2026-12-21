@@ -180,6 +180,29 @@ body.illustrated:not(.board-focus) #app #basic-actions button.used>.enamel{filte
 }
 }
 
+@layer enamel {
+@media(max-width:700px) and (orientation:portrait){
+
+/* A faction illustration behind each reserve and personal card. */
+body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).robots{--scene:66.667% 66.667%}
+body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).squirrels{--scene:33.333% 100%}
+body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).aliens{--scene:0% 100%}
+body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).frost{--scene:100% 66.667%}
+body.illustrated:not(.board-focus) #app #hand .command-card .card-art.owned,body.illustrated:not(.board-focus) #app #return-status .deploy-card:not(.out){
+ background:radial-gradient(ellipse at 50% 53%,#ffefb9 0%,#fff2a7df 26%,#ffdf7944 50%,transparent 70%),url('lagoon/cards.webp') var(--scene,66.667% 66.667%)/555% 414% no-repeat!important;
+}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-art{background:none!important;border:none!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-art .figurine,body.illustrated:not(.board-focus) #app #hand .card-art.owned .figurine{
+ filter:drop-shadow(0 0 1px ivory) drop-shadow(1px 3px 2px #512909aa)!important;
+}
+body.illustrated:not(.board-focus) #app #hand .card-art.owned .figurine{width:110%!important;left:-5%!important;top:16%!important}
+body.illustrated:not(.board-focus) #app #undo:not([hidden]){font:900 3.6cqw/1 var(--round)!important;background:var(--ivory)!important;background-size:100% 1200%!important;box-shadow:0 3px 3px #2e340873!important;color:#51311b!important;border:0!important;text-shadow:0 1px 0 #fff4c9!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-more b{font:900 2.65cqw/1 var(--round)!important;text-align:center!important;white-space:nowrap!important;letter-spacing:-.03em!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-more{padding-inline:0!important;min-width:16cqw!important}
+body.illustrated:not(.board-focus) #rival-skip{background:var(--orange)!important;color:ivory!important;border:0!important;border-radius:99px!important;font:900 3.5vw/1 var(--round)!important}
+
+}
+}
 /* Lagoon uses a named layer for presentation overrides. The older unlayered
    rules still control the layout, input states and accessibility modes. */
 @font-face{font-family:Lagoon;src:url('fonts/dm-sans-700.ttf');font-weight:600 1000}
