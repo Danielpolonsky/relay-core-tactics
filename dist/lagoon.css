@@ -1,3 +1,185 @@
+/* Painted battle frame. Percentages reference the 852 x 1846 portrait illustration.
+   Preserve the original input elements, focus order, state and handlers. */
+@layer enamel {
+#app .art-plaque, #app .enamel {display:none!important}
+#board .etch,#app .enamel .etch{overflow:hidden!important;pointer-events:none!important;max-width:none!important;max-height:none!important}
+#board .etch use {pointer-events:none!important} #app .enamel .etch {display:inline!important}
+#board .unit .unit-art {animation:none!important;transform:none!important}
+#board .unit .toy-health {filter:drop-shadow(0 1px 1px #411a1490)}
+#board .unit .toy-health *{pointer-events:none!important}
+#board .grass{filter:none!important}
+#board #tiles .gold{display:none!important}
+#board #tiles .hex-wrap:is(.available,.chosen) .gold{display:block!important;filter:drop-shadow(0 0 4px #ffcc22)!important}
+#board #tiles .hex-wrap.target-enemy .gold{filter:hue-rotate(-40deg)!important}
+#board #tiles .hex-wrap.available .hex-move{fill:#fffdd0!important;stroke:#d58f0c!important}
+#board .tile-crate{filter:drop-shadow(2px 4px 3px #3f421780)!important}
+#board #tiles .hex-wrap .hex{pointer-events:fill!important}
+@media (max-width:700px) and (orientation:portrait){
+body.illustrated:not(.board-focus){
+ background:#386c25 url('lagoon/brook.webp') center center/cover no-repeat!important;overflow:hidden!important;
+}
+body.illustrated:not(.board-focus) #app{
+ display:block!important;position:fixed!important;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;margin:auto!important;
+ height:auto!important;width:min(100%,62dvh)!important;max-height:none!important;max-width:none!important;min-height:0!important;
+ background:url('lagoon/brook.webp') center/100% 100% no-repeat!important;
+ padding:0!important;border:0!important;isolation:isolate;overflow:visible!important;container-type:inline-size;
+}
+body.illustrated:not(.board-focus) #app :is(.topbar,.top-actions,.game-layout,.arena,.board-wrap,.board-tools,.bottom-dock,.command-panel,.dock-head,.phase-title,.action-row,.basic-tray,#basic-actions,.hand-section,.commit-row){
+ display:contents!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important;transform:none!important;filter:none!important;contain:none!important;
+}
+body.illustrated:not(.board-focus) #app :is(.squad-panel,.scoreboard,.hand-heading,#home,#turn-pill,#sel-readout,#board-zoom,#help,#sound,.local-label,#coach,#phase-title,#steps,#basic-status,.panel-bottom,#cycle-side,#faction-status,#objective-text,.objective-strip,#plaques,footer,.basic-label,#preview,.phase-title h1,#instruction,#action-options,#selected-details,.dock-head h1,#island){display:none!important}
+body.illustrated:not(.board-focus) #app #board{
+ position:absolute!important;display:block!important;top:8.6%!important;left:0!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none!important;padding:0!important;
+ width:100%!important;height:59.6%!important;max-width:none!important;max-height:none!important;min-height:0!important;min-width:0!important;aspect-ratio:auto!important;overflow:visible!important;
+ filter:none!important;background:none!important;z-index:1!important;pointer-events:auto!important
+}
+body.illustrated:not(.board-focus) #app :is(.art-plaque,#menu,#threat-toggle,#energy,#hand-view-toggle,#general-command,#basic-actions button,#end-turn,#cancel,#confirm,#cycle-selected,#thaw-command):not([hidden]){
+ display:block!important;position:absolute!important;inset:auto!important;left:var(--x)!important;top:var(--y)!important;width:var(--w)!important;height:var(--paint-height)!important;
+ box-sizing:border-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;transform:none!important;overflow:visible!important;z-index:6!important;
+ font-size:0!important;color:transparent!important;text-shadow:none!important;outline-offset:2px!important;white-space:nowrap!important;
+ background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;animation:none!important;opacity:1!important;clip-path:none!important;visibility:visible!important;
+ border-radius:100vmax!important;filter:drop-shadow(0 1.05cqw .7cqw #30230480)!important;pointer-events:auto!important;
+}
+body.illustrated:not(.board-focus) #app :is(.art-plaque,#menu,#threat-toggle,#energy,#hand-view-toggle,#general-command,#basic-actions button,#end-turn,#cancel,#confirm)>:not(.enamel),
+body.illustrated:not(.board-focus) #app :is(.art-plaque,#menu,#threat-toggle,#energy,#hand-view-toggle,#general-command,#basic-actions button,#end-turn,#cancel,#confirm,.action-row,.game-layout)::before,
+body.illustrated:not(.board-focus) #app :is(.art-plaque,#menu,#threat-toggle,#energy,#hand-view-toggle,#general-command,#basic-actions button,#end-turn,#cancel,#confirm,.action-row,.game-layout)::after {display:none!important;content:none!important}
+body.illustrated:not(.board-focus) #app .enamel{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;overflow:visible!important;transform:none!important;filter:none!important;opacity:1!important;pointer-events:none!important;margin:0!important;z-index:4!important;
+}
+#art-north{--x:15.1%;--y:1.8%;--w:69.5%;--paint-height:6.6%}
+#art-south{--x:16.65%;--y:69.95%;--w:66%;--paint-height:6.15%}
+#threat-toggle{--x:2.7%;--y:2.5%;--w:11.2%;--paint-height:5.15%}
+#menu{--x:86.2%;--y:2.25%;--w:11.05%;--paint-height:5.25%}
+#general-command{--x:3.1%;--y:70.28%;--w:11.8%;--paint-height:5.45%}
+#hand-view-toggle{--x:84.6%;--y:70.28%;--w:11.8%;--paint-height:5.45%}
+#energy{--x:1.8%;--y:77.1%;--w:19.5%;--paint-height:5.55%}
+#basic-actions [data-basic="step"]{--x:21.68%;--y:77%;--w:23.7%;--paint-height:5.75%}
+#basic-actions [data-basic="jab"]{--x:45.85%;--y:77.1%;--w:21.3%;--paint-height:5.5%}
+#end-turn,#confirm{--x:67.7%;--y:77.02%;--w:30.2%;--paint-height:5.7%}
+#cancel{--x:21.75%;--y:77.07%;--w:23.6%;--paint-height:5.55%}
+#cycle-selected{--x:45.8%;--y:77.1%;--w:21.4%;--paint-height:5.5%}
+#thaw-command{--x:1%;--y:58%;--w:20%;--paint-height:4.6%}
+body.illustrated:not(.board-focus) #app :is(button:active)>.enamel {transform:translateY(.55cqw) scale(.97)!important}
+body.illustrated:not(.board-focus) #app :is(#basic-actions button.active,#threat-toggle[aria-pressed=true],#general-command.active,.their-turn)>.enamel {filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffcf03)!important}
+body.illustrated:not(.board-focus) #app button:is(:disabled,.used)>.enamel:not(.card-paint){filter:saturate(.5) brightness(.85)!important}
+body.illustrated:not(.board-focus) #app #hand:not([hidden]){
+ display:flex!important;position:absolute!important;inset:84% 2.85% auto!important;width:94.3%!important;height:12.95%!important;
+ align-items:stretch!important;justify-content:center!important;gap:1.05cqw!important;max-height:none!important;padding:0!important;overflow:visible!important;
+ transform:none!important;background:none!important;opacity:1!important;z-index:5!important;pointer-events:auto!important
+}
+body.illustrated:not(.board-focus) #app #hand button.command-card{
+ display:block!important;position:relative!important;inset:auto!important;flex:0 1 18cqw!important;width:18cqw!important;height:100%!important;
+ min-height:0!important;min-width:0!important;max-height:none!important;max-width:none!important;
+ border:0!important;border-radius:3.8cqw!important;overflow:visible!important;background:none!important;
+ transform:none!important;box-shadow:none!important;filter:drop-shadow(0 1.1cqw .8cqw #132407b5)!important;
+ opacity:1!important;animation:none!important;margin:0!important;padding:0!important;clip-path:none!important;
+}
+body.illustrated:not(.board-focus) #app #hand .command-card.active{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #ffed42) drop-shadow(0 0 6px gold)!important;transform:translateY(-1.2cqw)!important;outline:.55cqw solid #fff5a0!important}
+body.illustrated:not(.board-focus) #app #hand :is(.card-top,.card-owner-badge,.card-name,.card-chips,.card-summary,.card-bottom),body.illustrated:not(.board-focus) #app #hand :is(.card-face,.command-card,.card-art)::after,body.illustrated:not(.board-focus) #app #hand :is(.card-face,.command-card,.card-art)::before{display:none!important;content:none!important}
+body.illustrated:not(.board-focus) #app #hand :is(.card-face,.card-art){
+ display:block!important;position:absolute!important;inset:0!important;height:100%!important;width:100%!important;
+ min-height:0!important;border-radius:3.7cqw!important;padding:0!important;border:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 40%,#fff4bf,#60bcdc 75%,#19477d)!important;filter:none!important;transform:none!important;box-shadow:none!important;
+}
+body.illustrated:not(.board-focus) #app #hand .card-art .scene-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important}
+body.illustrated:not(.board-focus) #app #hand .card-art>.figurine{width:100%!important;height:74%!important;position:absolute!important;left:0!important;top:15%!important}
+body.illustrated:not(.board-focus) #app #hand .spell-emblem{z-index:3!important;position:absolute!important;right:9%!important;bottom:11%!important}
+body.illustrated:not(.board-focus) #app :is(#return-status:not([hidden]),#selected-details,#action-options){position:absolute!important;inset:84% 2% auto!important;width:96%!important;height:13.2%!important;max-height:none!important;min-height:0!important;margin:0!important;z-index:7!important;pointer-events:auto!important}
+body.illustrated.order-panel:not(.board-focus) #app #selected-details{display:block!important;overflow-y:auto!important;background:var(--vanilla)!important;border:2px solid #fff0cb!important;border-radius:4cqw!important;padding:1.3cqw!important;box-shadow:0 4px 0 #b38a44,0 7px 7px #49220377!important}
+body.illustrated.order-panel:not(.board-focus) #app #action-options:not(:empty):not([hidden]){display:flex!important;inset:64% 4% auto!important;height:auto!important;width:92%!important;z-index:10!important}
+body.illustrated:not(.board-focus) #app #return-status:not([hidden]){display:block!important}
+body.illustrated:not(.board-focus) #app :is(.deploy-tray,.deploy-cards,.deploy-yours){height:100%!important;max-height:none!important;min-height:0!important}
+body.illustrated:not(.board-focus) #app .deploy-card{min-height:0!important;max-height:none!important;height:100%!important}
+body.illustrated:not(.board-focus) #app :is(#hand,#return-status)[hidden],body.illustrated.order-panel:not(.board-focus) #app :is(#hand,#return-status):not([hidden]),body.illustrated.needs-answer:not(.board-focus) #app #end-turn:not([hidden]),body.illustrated.selecting:not(.basic-mode):not(.board-focus) #app #basic-actions :is([data-basic=step],[data-basic=jab]),body.illustrated:not(.board-focus) #app :is(#cancel,#cycle-selected,#confirm,#thaw-command)[hidden]{display:none!important}
+body.illustrated:not(.board-focus) #app :is(#cancel,#confirm,#cycle-selected,#thaw-command):not([hidden]):enabled{
+ background:var(--ivory)!important;background-size:100% 1200%!important;font:900 3.45cqw/1 var(--round)!important;color:#4e2b10!important;
+}
+
+body.illustrated:not(.board-focus) #app :is(#cancel,#confirm)>.enamel{width:70%!important;height:40%!important;left:15%!important;top:26%!important}
+body.illustrated:not(.board-focus) #app :is(#rival-chip,#own-chip){position:absolute!important;left:1%!important;top:8.3%!important;z-index:7!important}
+body.illustrated:not(.board-focus) #app #own-chip{top:65%!important}
+body.illustrated:not(.board-focus) #app .side-chip:not(:has(.sc-val)){display:none!important}
+body.illustrated:not(.board-focus) #app #undo:not([hidden]){position:absolute!important;inset:8.6% 1.6% auto auto!important;z-index:9!important}
+body.illustrated:not(.board-focus) #app #turn-banner{position:absolute!important;top:44%!important;z-index:20!important}
+
+body.illustrated:not(.board-focus) #app :is(#rival-chip,#own-chip){width:auto!important;right:auto!important;bottom:auto!important;height:auto!important}
+body.illustrated:not(.board-focus) #app .side-chip-host[data-value="0"]{display:none!important}
+body.illustrated:not(.board-focus) #app #circuit-lines{opacity:.45!important;transform:translateY(3px)}
+body.illustrated:not(.board-focus) #app #circuit-lines line:first-child{stroke-width:7px}
+body.illustrated:not(.board-focus) #app #circuit-lines line{stroke-width:3px}
+body.illustrated:not(.board-focus) #app #circuit-lines circle{display:none}
+body.illustrated:not(.board-focus) #app .bubble{display:none!important}
+body.illustrated:not(.board-focus) #app #general-command:not([hidden]){z-index:6!important}
+body.illustrated.selecting.basic-mode:not(.board-focus) #app #cancel:not([hidden]){--x:1%;--y:70.6%;--w:15.4%;--paint-height:4.6%;z-index:8!important}
+body.illustrated.selecting.basic-mode:not(.board-focus) #app #general-command:not([hidden]){display:none!important}
+body.illustrated.selecting:not(.order-selected):not(.basic-mode):not(.board-focus) #app #cancel:not([hidden]){--x:22%;--w:44%}
+body.illustrated.selecting:not(.order-selected):not(.basic-mode):not(.board-focus) #app #cancel:not([hidden])>.enamel{width:41%!important;left:29%!important}
+body.illustrated:not(.board-focus) #app #selected-details .unit-plate{display:none!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-card{width:100%!important;max-height:none!important;min-height:0!important}
+body.illustrated:not(.board-focus) #app .side-chip-host{max-width:16%!important}
+body.illustrated:not(.board-focus) #app #art-north{pointer-events:auto!important}
+body.illustrated:not(.board-focus) #app #board #tiles{filter:drop-shadow(0 8px 5px #095b5190)!important}
+body.illustrated:not(.board-focus) #app #online-bar:not([hidden]){position:absolute!important;inset:63% 1% auto!important;width:14%!important;display:block!important;z-index:8!important}
+body.illustrated:not(.board-focus) #app #online-bar:not(.trouble) :is(.ob-who,.ob-side){display:none!important}
+body.illustrated:not(.board-focus) #app #online-bar.trouble{width:96%!important;top:36%!important}
+
+
+body.illustrated:not(.board-focus) #app :is(#confirm,#cancel):not([hidden]):enabled{font-size:0!important;color:transparent!important}
+body.illustrated:not(.board-focus) #app #selected-details:has(.order-art){padding:1.6cqw 2cqw 1.6cqw 22cqw!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-card:has(.order-art){padding:0!important;position:static!important;margin:0!important;display:block!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-card .order-art{position:absolute!important;inset:8% auto auto 1.75%!important;width:18%!important;height:82%!important;margin:0!important;transform:none!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-head{margin:0!important;display:flex!important;align-items:center!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-name{font:900 4.5cqw/1 var(--round)!important;color:#4b2812!important}
+body.illustrated:not(.board-focus) #app #selected-details .selected-card-text{font:700 3.45cqw/1.15 var(--round)!important;color:#634125!important;margin:0!important;max-height:none!important;overflow:visible!important;display:block!important}
+body.illustrated:not(.board-focus) #app #selected-details .actor-choices{margin:1cqw 0 0!important;min-height:0!important;padding:0 0 1.3cqw!important}
+body.illustrated:not(.board-focus) #app #selected-details .actor-choices button{font:900 3.4cqw/1 var(--round)!important;padding:0 2cqw!important;min-height:0!important;height:8.6cqw!important;display:flex!important;gap:1cqw!important;align-items:center!important}
+body.illustrated:not(.board-focus) #app #hand-view-toggle.has-ready .enamel{filter:drop-shadow(0 0 3px #fff4a2) drop-shadow(0 0 4px #ffc710)!important}
+body.illustrated:not(.board-focus) #app :is(#cancel,#confirm):enabled:not([hidden])>.enamel{height:42%!important;top:24%!important}
+body.illustrated:not(.board-focus) #app #board #tiles .hex-wrap.available:not(.chosen) .gold{opacity:.3!important}
+body.illustrated:not(.board-focus) #app #board #tiles .hex-wrap.available .hex-move{r:5px!important;opacity:.85!important}
+body.illustrated:not(.board-focus) #app #board:has(#route .trail-arrow) #tiles .hex-wrap.available :is(.gold,.hex-move){opacity:.08!important}
+body.illustrated:not(.board-focus) #app #board #route .trail-arrow:first-child{fill-opacity:.48;filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 0 8px #ffa200)!important}
+body.illustrated:not(.board-focus) #app #board #route .trail-arrow:last-child{stroke:#fffde0;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fff)!important}
+
+
+
+body.illustrated:not(.board-focus) #app #hand .command-card.active>.enamel{transform:none!important}
+body.illustrated:not(.board-focus) #app #selected-details .sel-warn{color:#9e401e!important;background:none!important;border:0!important;padding:0!important;font:900 3.4cqw/1.15 var(--round)!important;margin:.3cqw 0!important}
+body.illustrated:not(.board-focus) #app #selected-details .open-reserves{font:900 3.45cqw/1 var(--round)!important;padding:0 4cqw!important;min-height:8.4cqw!important;box-shadow:0 .6cqw 0 #16615d!important;border-radius:6cqw!important;border:1px solid #e0ffcc!important;background:var(--teal,#1f897b)!important;color:ivory!important;margin:1cqw 0 1.5cqw!important}
+body.illustrated:not(.board-focus) #app #selected-details .actor-choices button{flex-direction:row!important}
+body.illustrated:not(.board-focus) #app #selected-details .actor-choices .figurine{height:6cqw!important;width:6cqw!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card:not(.out){border:0!important;overflow:visible!important;box-shadow:0 1cqw 1cqw #402509a1!important;background:radial-gradient(ellipse at 40% 60%,#fff3aa,#7ae4e4 57%,#166ca7)!important;border-radius:3.5cqw!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card:not(.out) .dc-cost{display:none!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-name{font:900 3.25cqw/1 var(--round)!important;z-index:6!important;padding:.8cqw .2cqw!important;height:auto!important;bottom:2%!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-lives,body.illustrated:not(.board-focus) #app #return-status .dc-flag{z-index:6!important}
+body.illustrated:not(.board-focus) #app #return-status .dc-art{top:10%!important;height:75%!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card.picked{filter:drop-shadow(0 0 3px #fffbad) drop-shadow(0 0 5px #ffc100)!important;outline:2px solid #fff8ac!important}
+body.illustrated:not(.board-focus) #app #turn-banner{font:900 3.55cqw/1.2 var(--round)!important;white-space:nowrap!important}
+body.illustrated:not(.board-focus) #app #board #tiles .hex-wrap.available .hex-move{opacity:.9!important}
+body.illustrated:not(.board-focus) #app #board:has(#route .trail-arrow) #tiles .hex-wrap.available .hex-move{opacity:0!important}
+
+}
+}
+
+
+@layer enamel {
+body.illustrated #toast{font:900 15px/1.2 var(--round)!important;background:var(--vanilla)!important;color:#57351b!important;box-shadow:0 4px 0 #bf904b,0 6px 10px #45220775!important;border-radius:22px!important;border:1px solid #fff0c0!important}
+@media(min-width:1024px) and (min-height:650px) {
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy) {
+ position:relative!important;isolation:isolate!important;overflow:visible!important;box-shadow:none!important;filter:drop-shadow(0px 3px 2px #55290044)!important;
+ background:none!important;border:none!important;font-size:0!important;color:transparent!important;padding:0!important;
+}
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy) :not(svg):not(svg *),
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy)>svg:not(.enamel),
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy)::before,
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy)::after{display:none!important;content:none!important}
+body.illustrated:not(.board-focus) #app #energy{width:80px!important;min-width:80px!important;height:46px!important;min-height:46px!important;display:block!important}
+body.illustrated:not(.board-focus) #app #end-turn{max-width:170px!important;width:min(88%,170px)!important;min-width:0!important;justify-self:center!important;align-self:center!important;margin-inline:auto!important;height:60px!important}
+body.illustrated:not(.board-focus) #app :is(#end-turn,#basic-actions button,#energy)>.enamel{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;pointer-events:none!important}
+body.illustrated:not(.board-focus) #app #basic-actions button.active>.enamel{filter:drop-shadow(0 0 3px #ffbd00) drop-shadow(0 0 5px #ffc400)!important}
+body.illustrated:not(.board-focus) #app #basic-actions button.used>.enamel{filter:grayscale(.7) brightness(.8)!important}
+}
+}
+
 /* Lagoon uses a named layer for presentation overrides. The older unlayered
    rules still control the layout, input states and accessibility modes. */
 @font-face{font-family:Lagoon;src:url('fonts/dm-sans-700.ttf');font-weight:600 1000}
