@@ -129,7 +129,89 @@ function frost(id,team,size){
 }
 
 // Preserve the original public rendering API for board pieces, crew lists and cards.
+// Each sheet contains four rows of four figurines. Clip at the cell boundary,
+// even in nested SVG contexts whose parents allow shadows to overflow.
+const figures = new Map();
+const sheets = ['circuit','bloom','bramble','frost'];
+[
+ [
+  "patch",
+  "coil",
+  "loom",
+  "spark",
+  "fuse",
+  "glint",
+  "zip",
+  "hook",
+  "rook",
+  "volt",
+  "relay",
+  "bastion",
+  "ram",
+  "sentinel",
+  "architect",
+  "mechanarch"
+ ],
+ [
+  "vesper",
+  "mycel",
+  "leech",
+  "oracle",
+  "wisp",
+  "brood",
+  "thorn",
+  "maw",
+  "prism",
+  "molt",
+  "nexus",
+  "eclipse",
+  "stalker",
+  "carapace",
+  "grafter",
+  "matriarch"
+ ],
+ [
+  "pip",
+  "hazel",
+  "bramble",
+  "flint",
+  "tuck",
+  "willow",
+  "scout",
+  "burrow",
+  "oak",
+  "nib",
+  "maple",
+  "kingnut",
+  "scrapper",
+  "dart",
+  "waykeeper",
+  "kingbriar"
+ ],
+ [
+  "flurry",
+  "sleet",
+  "rimeguard",
+  "icicle",
+  "snowcap",
+  "drift",
+  "hail",
+  "permafrost",
+  "glaze",
+  "whiteout",
+  "hoarfang",
+  "meltwick",
+  "mintCrystal",
+  "coralCrystal",
+  "energyBolt",
+  "wintermere"
+ ]
+].forEach((ids,group)=>ids.forEach((id,i)=>figures.set(id,[sheets[group],i])));
 export function robot(id,team='S',size=64){
+  if(figures.has(id)){
+    const [sheet,i]=figures.get(id);
+    return `<svg class="figurine" style="overflow:hidden" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><svg width="100" height="100" viewBox="${i%4*100} ${Math.floor(i/4)*100} 100 100" style="overflow:hidden!important"><image width="400" height="400" href="lagoon/${sheet}.webp"/></svg></svg>`;
+  }
   if(frostIds.has(id))return frost(id,team,size);
   if(id==='mechanarch'||id==='matriarch'||id==='kingbriar')return general(id,team,size);
   if(id==='ram'||id==='sentinel'||id==='architect')return specialistMech(id,team,size);

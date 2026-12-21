@@ -9,7 +9,7 @@ const rooms=createRoomsHandler(localStore(path.join(import.meta.dirname,'.relay-
 // Local development only: a relaxed sign-up limit so repeated test runs do not lock out localhost.
 const accounts=createAccountsHandler(localStore(path.join(import.meta.dirname,'.relay-online','accounts')),{signupLimit:1000});
 const api={'/.netlify/functions/relay-rooms':rooms,'/.netlify/functions/relay-accounts':accounts};
-const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.ttf':'font/ttf'};
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf'};
 http.createServer(async(req,res)=>{
  const handler=api[req.url.split('?')[0]];if(handler){
   try{const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>65536){res.writeHead(413).end();return;}chunks.push(chunk);}const request=new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Buffer.concat(chunks)}:{})});const result=await handler(request);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(await result.text());}catch{res.writeHead(500).end();}return;
