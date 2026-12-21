@@ -154,6 +154,8 @@ function dressBattle(){
  }
  $('#energy').setAttribute('aria-label',$('#energy').title);
  $('#energy').insertAdjacentHTML('beforeend',Paint.energy(state.players[state.activeTeam].energy,E.energyAllowance(state,state.activeTeam)));
+ const cycle=$('#cycle-selected');
+ if(!cycle.querySelector('.enamel'))cycle.insertAdjacentHTML('beforeend',Paint.cycle());
  for(const id of ['cancel','confirm']){
    const b=$('#'+id);
    b.setAttribute('aria-label',b.textContent.trim());
@@ -437,10 +439,10 @@ function drawTiles(){const A=E.isAssault(state),ph=phoneMQ.matches||innerHeight<
  $('#tiles').innerHTML=cells.slice().sort((a,b)=>xy(a).y-xy(b).y).map(p=>{
   const {x,y}=xy(p),crate=map.blocked.some(v=>E.eq(v,p)),pad=homeOf(p),topC="transparent";
   return `<g class="hex-wrap ${crate?'blocked':pad?'base-'+pad:''}" data-wrap="${E.key(p)}">
-   ${Paint.tile('tile',x,y,'grass')}
+   ${Paint.tile(crate?(y<icy?'coral':'aqua'):'tile',x,y,'grass')}
    ${Paint.tile('gold',x,y,'gold')}
    ${!A&&pad?relief(pad===viewTeam()?3:2,x,y+2,94.4,106,'pad'):''}
-   <path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,43.4,9)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/>${crate?Paint.stamp(y<icy?'shard':'gem',x-27,y-49,54,72,'tile-crate'):''}</g>`;}).join('');
+   <path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,43.4,9)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/>${crate?Paint.crystal(x,y,y<icy):''}</g>`;}).join('');
  // Use the same legal path for hover, focus, touch and confirmed movement.
  const preview=e=>{
   const tile=e.target.closest('[data-hex]');
@@ -500,7 +502,7 @@ function placeDock(){placeBoardTool();{const B=$('#board'),vb=B?.viewBox?.baseVa
 function hpPill(hp,shield,T,dots,gold){return Paint.health(Math.max(0,hp),shield,dots);}
 function badge(x,y,fill,txt,col='#fff'){return `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="8.5" fill="${fill}" stroke="#102225" stroke-width="2"/><text y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${txt}</text></g>`;}
 function renderUnits(){const host=$('#tokens'),human=humanTurn();const occupants=new Map(E.units(state).filter(u=>u.position).map(u=>[E.key(u.position),u]));
- for(const cell of $$('#tiles [data-wrap]')){const u=occupants.get(cell.dataset.wrap),tone=u?u.team===viewTeam()?'aqua':'coral':'tile'; if(cell.dataset.tone===tone)continue;cell.dataset.tone=tone;const [q,r]=cell.dataset.wrap.split(',').map(Number),{x,y}=xy({q,r});cell.querySelector('.grass').outerHTML=Paint.tile(tone,x,y,'grass');}
+ for(const cell of $$('#tiles [data-wrap]:not(.blocked)')){const u=occupants.get(cell.dataset.wrap),tone=u?u.team===viewTeam()?'aqua':'coral':'tile'; if(cell.dataset.tone===tone)continue;cell.dataset.tone=tone;const [q,r]=cell.dataset.wrap.split(',').map(Number),{x,y}=xy({q,r});cell.querySelector('.grass').outerHTML=Paint.tile(tone,x,y,'grass');}
 let depth=0;for(const u of E.units(state).sort((a,b)=>(a.position?xy(a.position).y:0)-(b.position?xy(b.position).y:0))){let g=document.getElementById(`unit-${u.id}`);if(!u.position){g?.remove();continue;}if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id=`unit-${u.id}`;g.setAttribute('class','unit');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.onclick=e=>{e.stopPropagation();pickUnit(u.id);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickUnit(u.id);}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspect(u.id);}};g.setAttribute('aria-keyshortcuts','I');g.setAttribute('aria-description','Press I for full details');host.append(g);}if(host.children[depth]!==g&&document.activeElement!==g)host.insertBefore(g,host.children[depth]||null);depth++;g.style.pointerEvents='';g.setAttribute('tabindex','0');g.style.opacity='1';const {x,y}=xy(u.position);g.style.transform=`translate(${x}px,${y}px)`;g.setAttribute('aria-label',`${u.team===viewTeam()?'Your':'Rival'} ${CH[u.characterId].name}. ${u.health} health, ${u.shield} shield${E.carries(state,u)?'. Carrying core':''}${u.mark?'. Marked':''}${u.spores?'. '+u.spores+' Spores':''}${E.rooted(state,u)?'. Rooted':''}${u.chill?'. '+u.chill+' Chill':''}${E.frozen(state,u)?'. Frozen':''}${E.warmed(state,u)?'. Warm':''}`);
  const targetable=available.some(a=>actionFocus(a).some(p=>E.eq(p,u.position))),mine=u.team===state.activeTeam,showDots=human&&mine,mvReady=!E.frozen(state,u)&&!basicUsed(u,'step'),jbReady=!E.frozen(state,u)&&!basicUsed(u,'jab'),T=TEAM[u.team],c=CH[u.characterId],nm=c.name.toUpperCase(),w=nm.length*6.4+18,friendTarget=u.team===state.activeTeam;
  g.classList.toggle('frozen',E.frozen(state,u));g.classList.toggle('low',u.isGeneral?u.health<=4:u.health===1&&c.maxHealth>2);g.classList.toggle('selected',actorId===u.id);g.classList.toggle('surrounded',E.surrounded(state,u,E.other(u.team)));g.classList.toggle('targetable',targetable);g.classList.toggle('spent',human&&mine&&!mvReady&&!jbReady);g.classList.toggle('rival',u.team!==viewTeam());
@@ -968,7 +970,7 @@ function lagoonArt(d,team,size){
  if(i<0)i=d.effect.handler==='build'?15:fac[d.faction];
  if(i==null)return '';
  const emblem=common.includes(d.id)?'':`<span class="spell-emblem">${hasCardArt(d.id)?cardIllustration(d.id,32):buildingArt(d.effect.buildingId,team,32)}</span>`;
- return `<svg class="card-illo scene-art" preserveAspectRatio="xMidYMid slice" viewBox="${i%4*100+1} ${Math.floor(i/4)*100+1} 98 98" width="${size}" height="${size}" style="overflow:hidden" aria-hidden="true"><image width="400" height="400" href="lagoon/cards.webp"/></svg>`+emblem;
+ return `<svg class="card-illo scene-art" preserveAspectRatio="none" viewBox="${i%4*100+1} ${Math.floor(i/4)*150+1} 98 148" width="${size}" height="${size}" style="overflow:hidden" aria-hidden="true"><image width="400" height="600" href="lagoon/cards.webp"/></svg>`+emblem;
 }
 function cardArt(d,team='S',size=48){const pic=lagoonArt(d,team,size);if(pic)return pic;const b=d.effect.handler==='build'?CH[d.effect.buildingId]:null;if(hasCardArt(d.id))return cardIllustration(d.id,size)+ownerBadge(d,team);if(b)return buildingArt(b.id,team,size)+ownerBadge(d,team);return d.kind==='signature'?robot(d.actor,team,Math.round(size*1.25)):inkIcon(cardChips(d)[0]?.[0]||'card',Math.round(size*.62));}
 const artKind=d=>hasCardArt(d.id)?'illo':d.effect.handler==='build'?'building':d.kind==='signature'?'personal':'spell';

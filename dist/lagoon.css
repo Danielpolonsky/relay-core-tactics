@@ -82,7 +82,7 @@ body.illustrated:not(.board-focus) #app #hand :is(.card-face,.card-art){
 }
 body.illustrated:not(.board-focus) #app #hand .card-art .scene-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important}
 body.illustrated:not(.board-focus) #app #hand .card-art>.figurine{width:100%!important;height:74%!important;position:absolute!important;left:0!important;top:15%!important}
-body.illustrated:not(.board-focus) #app #hand .spell-emblem{z-index:3!important;position:absolute!important;right:9%!important;bottom:11%!important}
+body.illustrated:not(.board-focus) #app #hand .spell-emblem{z-index:3!important;position:absolute!important;right:7%!important;bottom:7%!important;width:30%!important}
 body.illustrated:not(.board-focus) #app :is(#return-status:not([hidden]),#selected-details,#action-options){position:absolute!important;inset:84% 2% auto!important;width:96%!important;height:13.2%!important;max-height:none!important;min-height:0!important;margin:0!important;z-index:7!important;pointer-events:auto!important}
 body.illustrated.order-panel:not(.board-focus) #app #selected-details{display:block!important;overflow-y:auto!important;background:var(--vanilla)!important;border:2px solid #fff0cb!important;border-radius:4cqw!important;padding:1.3cqw!important;box-shadow:0 4px 0 #b38a44,0 7px 7px #49220377!important}
 body.illustrated.order-panel:not(.board-focus) #app #action-options:not(:empty):not([hidden]){display:flex!important;inset:64% 4% auto!important;height:auto!important;width:92%!important;z-index:10!important}
@@ -189,7 +189,7 @@ body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).squirrel
 body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).aliens{--scene:0% 100%}
 body.illustrated:not(.board-focus) #app :is(.deploy-card,.command-card).frost{--scene:100% 66.667%}
 body.illustrated:not(.board-focus) #app #hand .command-card .card-art.owned,body.illustrated:not(.board-focus) #app #return-status .deploy-card:not(.out){
- background:radial-gradient(ellipse at 50% 53%,#ffefb9 0%,#fff2a7df 26%,#ffdf7944 50%,transparent 70%),url('lagoon/cards.webp') var(--scene,66.667% 66.667%)/555% 414% no-repeat!important;
+ background:radial-gradient(ellipse at 50% 53%,#ffefb9 0%,#fff2a7df 26%,#ffdf7944 50%,transparent 70%),url('lagoon/cards.webp') var(--scene,66.667% 66.667%)/422% 410% no-repeat!important;
 }
 body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-art{background:none!important;border:none!important}
 body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-art .figurine,body.illustrated:not(.board-focus) #app #hand .card-art.owned .figurine{
@@ -201,6 +201,36 @@ body.illustrated:not(.board-focus) #app #return-status .deploy-more b{font:900 2
 body.illustrated:not(.board-focus) #app #return-status .deploy-more{padding-inline:0!important;min-width:16cqw!important}
 body.illustrated:not(.board-focus) #rival-skip{background:var(--orange)!important;color:ivory!important;border:0!important;border-radius:99px!important;font:900 3.5vw/1 var(--round)!important}
 
+}
+}
+
+@layer enamel {
+@media (max-width:700px) and (orientation:portrait) {
+body.illustrated:not(.board-focus) #app #cycle-selected:not([hidden]):enabled{font-size:0!important;color:transparent!important}
+body.illustrated:not(.board-focus) #app #cycle-selected:not([hidden])>.enamel{width:95%!important;left:2.5%!important;top:-3%!important}
+body.illustrated:not(.board-focus) #app #return-status:not([hidden]){
+ display:flex!important;align-items:stretch!important;justify-content:center!important;gap:1.05cqw!important;inset:84% 2.85% auto!important;
+ width:94.3%!important;height:12.95%!important;padding:0!important;border:0!important;overflow:visible!important;
+}
+body.illustrated:not(.board-focus) #app #return-status :is(.deploy-tray,.deploy-yours,.deploy-cards){display:contents!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-label{display:none!important}
+body.illustrated:not(.board-focus) #app #return-status :is(button.deploy-card,button.deploy-more){
+ position:relative!important;inset:auto!important;flex:0 1 18cqw!important;width:18cqw!important;max-width:none!important;min-width:0!important;
+ height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;
+ align-self:stretch!important;margin:0!important;transform:none!important;aspect-ratio:auto!important;
+}
+body.illustrated:not(.board-focus) #app #return-status .deploy-complete{flex:1!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-art{inset:13% 3% auto!important;width:94%!important;height:68%!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-card .dc-name{bottom:4%!important;inset-inline:3%!important;width:94%!important;font-size:3.35cqw!important;line-height:1.15!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-more{display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;align-items:center!important;gap:0!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-rivals{display:grid!important;grid-template-columns:repeat(2,7.1cqw)!important;gap:1cqw .6cqw!important;width:auto!important}
+body.illustrated:not(.board-focus) #app #return-status .rival-face{width:7.1cqw!important;height:7.1cqw!important;background:radial-gradient(#fff4bf,#dfac6d)!important;border-radius:40%!important}
+body.illustrated:not(.board-focus) #app #return-status .rival-face svg{width:100%!important;height:95%!important}
+body.illustrated:not(.board-focus) #app #return-status .rf-lives{bottom:-.35cqw!important;z-index:1!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-more b{font-size:3.2cqw!important}
+body.illustrated:not(.board-focus) #app #return-status .deploy-more .deploy-rival-label{font-size:2.9cqw!important}
+body.illustrated:not(.board-focus) #app #hand .card-art.owned .figurine{width:94%!important;left:3%!important;top:19%!important;height:72%!important}
+body.illustrated:not(.board-focus) #app #hand .card-art .scene-art{inset:2.3% 3.5% 4%!important;width:93%!important;height:93.7%!important}
 }
 }
 /* Lagoon uses a named layer for presentation overrides. The older unlayered
