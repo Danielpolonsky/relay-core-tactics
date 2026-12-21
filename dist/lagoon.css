@@ -338,3 +338,23 @@ button:active:not(:disabled){translate:0 2px}
  #turn-pill{overflow:visible!important}
  #round-label{font-family:Lagoon,sans-serif!important}
 }
+@layer lagoon {
+ /* Separate full-bleed inspection cards from the captioned deck thumbnails. */
+ .card-def-sheet .def-big.sb-dcard .sb-dc-art>.scene-art,.card-inspection .ci-card .ci-art>.scene-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important
+ }
+ .ci-card,.def-big.sb-dcard{height:clamp(142px,39vh,325px)!important}
+ .home-view.home-decks .sb-card-grid .sb-dc-art>.scene-art{transform:none!important;position:absolute!important;inset:0!important;width:100%!important;height:calc(100% - 10px)!important}
+ .home-view.home-decks .sb-card-grid .sb-dcard{aspect-ratio:4/5.4!important}
+ .home-view.home-decks .sb-card-grid .sb-dc-name{min-height:19px!important}
+ .home-view.home-decks .sb-card-grid .sb-dc-copies{bottom:23px!important}
+ @media(min-width:600px){
+  .home-view.home-decks .sb-card-grid{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))!important;gap:16px 10px!important}
+  .home-view.home-decks .sb-card-grid .sb-dcard{max-width:150px!important;justify-self:center}
+  .home-view.home-decks .sb-dcard .sb-dc-name>span{font-size:13px!important}
+ }
+ .modal.home,.home-shell{overflow:clip!important}
+ .showcase-piece{border-radius:26px!important}
+ .showcase-piece:focus-visible{outline-offset:0!important;outline:2px solid #3288b0!important}
+ .sb-stage .sb-deck{overflow:visible!important}
+}
