@@ -39,7 +39,6 @@
  html.standalone .secondary-portrait .secondary-edge{
   display:block!important;position:absolute!important;left:0!important;width:100%!important;pointer-events:none!important;transform:scaleY(-1);
  }
- html.standalone .secondary-portrait .secondary-edge-top{height:var(--exact-top,0px)!important;bottom:100%!important}
  html.standalone .secondary-portrait .secondary-edge-bottom{height:var(--exact-bottom,0px)!important;top:100%!important}
  @media(min-width:600px){
   #modal-root .modal.exact-lobby .home-art-plane[data-approved-secondary],.secondary-portrait{

@@ -14,10 +14,10 @@ function zone(x,y,w,h){const pct=(n,m)=>(100*n/m).toFixed(5)+'%';return `--sx:${
 const sr=s=>`<span class="secondary-sr-only">${label(s)}</span>`;
 const hit=(name,coords,attr)=>`<button type="button" class="secondary-hit" style="${zone(...coords)}" ${attr} aria-label="${label(name)}">${sr(name)}</button>`;
 function dock(current){return `<nav class="secondary-nav" aria-label="Main menu">${nav.map(([v,name,...coords])=>hit(name,coords,`data-home-tab="${v}"${current===v?' aria-current="page"':''}`)).join('')}</nav>`;}
-function edges(src){return [['top',0],['bottom',1830]].map(([side,y])=>`<svg class="secondary-edge secondary-edge-${side}" viewBox="0 ${y} 853 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="${src}" width="853" height="1844"></image></svg>`).join('');}
+function bottomEdge(src){return `<svg class="secondary-edge secondary-edge-bottom" viewBox="0 1830 853 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="${src}" width="853" height="1844"></image></svg>`;}
 function plane(tab,display,contents,src){return `<div class="home-art-plane secondary-portrait" data-approved-secondary="${tab}">
  <h1 class="secondary-sr-only">${display}</h1>
- <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">${edges(label(src))}
+ <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">${bottomEdge(label(src))}
  ${contents}${dock(tab)}</div>`;}
 export function paintedFactionLanding({src=plates.factions}={}){
  const houses=[

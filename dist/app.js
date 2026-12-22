@@ -868,7 +868,6 @@ const homeViews={
  const hit=(klass,id,label)=>`<button type="button" class="art-hit ${klass}" id="${id}" aria-label="${esc(label)}"><span class="sr-only">${esc(label)}</span></button>`;
  const nav=HOME_TABS.map(([id,label])=>`<button type="button" class="art-hit art-nav-${id}" data-home-tab="${id}" ${id==='battle'?'aria-current="page"':''}><span class="sr-only">${esc(label)}</span></button>`).join('');
  return `<div class="home-art-plane">
- <svg class="home-art-edge" viewBox="0 0 853 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="lagoon/home-approved.webp" width="853" height="1844"></image></svg>
  <h1 class="sr-only">RELAY Core Tactics</h1>
  <details class="art-settings"><summary class="art-hit" aria-label="Settings"><span class="sr-only">Settings</span></summary>
  <div class="home-ill-menu-panel"><h2>Settings</h2>
