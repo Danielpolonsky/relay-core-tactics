@@ -6,9 +6,9 @@ const path=require('node:path');
 const engine=process.env.RELAY_TEST_BROWSER==='webkit'?'webkit':'chromium';
 const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
 const landmarks={
- battle:[['.art-settings summary',827,51],['#change-deck',542,871],['#battle',541,1003],
+ battle:[['#change-deck',542,871],['#battle',541,1003],
   ['#play-friend',327,1158],['#quick-play',536,1158],['#learn-tutorial',732,1158]],
- learn:[['summary',827,51],['[data-learn=tutorial]',543,925],['[data-learn=rules]',370,1061],
+ learn:[['[data-learn=tutorial]',543,925],['[data-learn=rules]',370,1061],
   ['[data-learn=factions]',693,1061],['[data-learn=keywords]',377,1160],['[data-learn=puzzles]',686,1160]],
  factions:[['[data-open-faction=robots]',543,275],['[data-unit-info=mechanarch]',539,544],
   ['[data-open-faction=aliens]',555,828],['[data-open-faction=squirrels]',550,975],['[data-open-faction=frost]',540,1134]]
@@ -39,6 +39,15 @@ const landmarks={
     }));
     if(reference)assert.deepEqual(rects,reference,name+' dock shifted');else reference=rects;
     if(name==='decks')continue;
+    // The gear is independent of the painted center, even on short phones.
+    if(name==='battle'||name==='learn'){
+     assert.ok(await page.locator('.home-art-plane summary').evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.right<=innerWidth&&r.right>=innerWidth-10&&r.top>=0&&r.top<=10&&
+       r.width>=44&&r.height>=44&&getComputedStyle(el).backgroundImage.includes('gear.webp')&&
+       el.contains(document.elementFromPoint(r.right-r.width/2,r.top+r.height/2));
+     }),name+' settings not reachable in the corner');
+    }
     const missed=await page.evaluate(async targets=>{
      const art=document.querySelector('.home-art-plane');
      const img=art.querySelector('img.secondary-approved-bitmap');
@@ -56,6 +65,28 @@ const landmarks={
   // Follow each painted hit target, not just the default screenshot.
   const factions=['robots','aliens','squirrels','frost'];
   await tab('learn');
+  await tap('.secondary-settings summary');
+  await tap('#secondary-settings-trigger');
+  await tap('[data-close]');
+  await tap('[data-learn=rules]');
+  assert.ok(await page.locator('.guide-sign.rules').evaluate(el=>getComputedStyle(el).backgroundImage.includes('guide-titles.webp')));
+  await tap('.sb-more summary');
+  assert.ok(await page.locator('.sb-more[open] .sb-pts').first().isVisible());
+  await tap('[data-help-tab=board]');
+  assert.ok(await page.locator('.legend-row').count()>2);
+  await tap('[data-help-tab=factions]');
+  await tap('.fx-faction .sb-fold-head');
+  assert.ok(await page.locator('.fx-faction.open .sb-fold-body').isVisible());
+  await tap('[data-help-tab=keywords]');
+  const search=page.locator('#glossary-filter');
+  await search.fill('zzzzzz');
+  assert.equal(await page.locator('.gl-term:visible').count(),0);
+  await search.fill('Adjacent');
+  await tap('[data-term=adjacent] .sb-fold-head');
+  assert.ok(await page.locator('[data-term=adjacent] .sb-fold-body').isVisible());
+  await tap('#practice');
+  assert.equal(await page.locator('[data-lesson] .guide-medal').count(),6);
+  await tap('.quest-board [data-close]');
   await tap('[data-learn=factions]');
   const dock=await page.locator('.garden-dock').boundingBox();
   await tap('[data-unit-info=mechanarch]');
@@ -170,6 +201,14 @@ const landmarks={
   await tap('.art-settings summary');
   const menu=await page.locator('.home-ill-menu-panel').boundingBox();
   assert.ok(menu&&menu.y>=0&&menu.y+menu.height<=669,'settings must open inside the screen');
+  const sound=page.locator('#home-sound');
+  const originalSound=await sound.getAttribute('aria-label');
+  await tap('#home-sound');
+  assert.notEqual(await sound.getAttribute('aria-label'),originalSound);
+  await tap('#home-sound');
+  await tap('[data-objective=heist]');
+  assert.equal(await page.locator('[data-objective=heist]').getAttribute('aria-checked'),'true');
+  await tap('[data-objective=assault]');
   await tap('.art-settings summary');
   await tap('#battle');
   await page.locator('#hand').waitFor();
@@ -210,6 +249,17 @@ const landmarks={
    await tap(action);
    if(action!=='#go-battle')assert.deepEqual(await save(),original);
    if(action!=='#keep-saved')await page.locator('#hand').waitFor();
+  }
+  await tap('#menu');await tap('#main-menu');
+  const saved=await save();
+  for(let index=0;index<6;index++){
+   await tab('learn');
+   await tap('[data-learn=puzzles]');
+   await tap('[data-lesson="'+index+'"]');
+   await page.locator('.quest-board').waitFor({state:'detached'});
+   await page.locator('#hand').waitFor();
+   assert.deepEqual(await save(),saved,'puzzle changed regular save');
+   await tap('#menu');await tap('#main-menu');
   }
   assert.deepEqual(errors,[]);
   console.log(engine,'garden, navigation, deck switching, filters, inspection and battle prompt passed');
