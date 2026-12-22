@@ -32,7 +32,16 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
     return route.fulfill({contentType:'text/css',body});
    });
    await page.goto(origin);
-   assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
+   assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').count(),0);
+   assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/viewport-fit=cover/);
+   async function checkHeader(){
+    const props=await page.locator('body > header.ios-status-strip').evaluate(el=>{
+     const s=getComputedStyle(el), r=el.getBoundingClientRect();
+     return [el.childNodes.length,r.x,r.y,r.width,r.height,s.position,s.opacity,
+       s.pointerEvents,s.backgroundClip,s.backgroundImage,s.filter,s.backgroundColor];
+    });
+    assert.deepEqual(props,[0,0,0,width,44,'fixed','1','none','text','none','none','rgb(22, 41, 7)']);
+   }
    const largeViewport=physical>height&&top?physical:0;
    // A continuous strip of painted canopy must meet the header without
    // shifting the touch targets, even on launches reporting no top inset.
@@ -45,17 +54,17 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
      const view=document.querySelector('.home-art-plane,.relay-deck-catalog');
      const header=document.querySelector('.home-art-plane,.dc-hero');
      const art=getComputedStyle(view,'::before');
-     const strip=getComputedStyle(document.querySelector('.ios-status-strip'));
      const rect=header.getBoundingClientRect();
-     return [rect.top,parseFloat(art.height),art.backgroundImage,art.filter,strip.display,strip.backgroundClip];
+     return [rect.top,parseFloat(art.height),art.backgroundImage,art.filter];
     });
-    const [y,extension,image,filter,display,clip]=geometry;
+    const [y,extension,image,filter]=geometry;
     const label=tab+' '+width+'x'+height+' inset '+top;
-    assert.ok(display==='none'||clip==='text',label+' visible status strip');
-    assert.ok(y>=top && Math.abs(y-extension)<1,label+' artwork gap '+JSON.stringify(geometry));
+    await checkHeader();
+    assert.ok(y>=top && extension>0 && Math.abs(y-extension)<1,label+' artwork gap '+JSON.stringify(geometry));
     assert.ok(image.includes((['decks','factions'].includes(tab)?tab:'home')+'-canopy.webp'),label+' wrong art');
     assert.equal(filter,'none',label+' filtered canopy');
-    if(width===390 && height===844)await page.screenshot({path:path.join(artifacts,'canopy-'+tab+'.png')});
+    if(width===390 && (height===844 || top===0))
+     await page.screenshot({path:path.join(artifacts,'canopy-'+engine+'-'+top+'-'+tab+'.png')});
    }
    assert.equal(await page.evaluate(()=>Math.round(document.documentElement.getBoundingClientRect().height)),largeViewport||height);
    await page.locator('#battle').tap();
@@ -72,11 +81,12 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
      return [rect.top,Math.round(rect.bottom),Math.round(document.documentElement.getBoundingClientRect().height),
       root.backgroundImage.includes('brook.webp'),root.backgroundImage.includes('gradient'),
       root.backgroundSize.replace(/[\d.]+px$/,v=>Math.round(parseFloat(v))+'px'),getComputedStyle(document.body).backgroundImage,
-      getComputedStyle(stage).backgroundImage,getComputedStyle(document.querySelector('.ios-status-strip')).display];
+      getComputedStyle(stage).backgroundImage];
     });
     const pageHeight=largeViewport||h;
     const artHeight=Math.round(pageHeight+top*.7);
-    assert.deepEqual(layout,[0,pageHeight,pageHeight,true,false,'100% '+artHeight+'px','none','none','none']);
+    assert.deepEqual(layout,[0,pageHeight,pageHeight,true,false,'100% '+artHeight+'px','none','none']);
+    await checkHeader();
     for(const sel of ['#art-north','#threat-toggle','#menu','#art-south','#end-turn',hand]){
      const r=await page.locator(sel).boundingBox();
      assert.ok(r&&r.width>0&&r.height>0&&r.y>=top-1&&r.y+r.height<=h-bottom+1&&r.x>=-1&&r.x+r.width<=width+1,sel+' '+JSON.stringify(r));

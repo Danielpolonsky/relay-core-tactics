@@ -1097,13 +1097,22 @@ html.sb:not(#_):not(#__):not(#___) :is(input,textarea)::placeholder{color:#5c4a3
 /* ---------- installed iPhone app: edge to edge, no blur, no empty bands ---------- */
 /* Any band iOS still paints outside the window (WebKit 301994) takes the page colour: the brown of the tab bar and card tray. */
 html.sb.standalone,html.sb.standalone body{min-height:0;background-color:#4f311c}
-/* iOS 27 blurs the top of a home-screen app unless a full-width fixed element over 10px tall sits there; the status bar then
-   takes that element's colour. background-clip:text keeps it invisible: iOS reads the colour from the style, not the pixels. */
+/* Keep this header empty. WebKit can sample its declared color at launch,
+   while text clipping leaves the entire illustration visible and tappable.
+   Use a fixed size even if the system has already reserved the status area. */
 .ios-status-strip{display:none}
-html.standalone .ios-status-strip{display:block;position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;
- background-color:var(--status-bar,#0f1a31);-webkit-background-clip:text;background-clip:text}
-html.standalone:has(.modal.home){--status-bar:#3f2715}
-html.standalone:has(.modal.home .home-view:not(.home-battle)){--status-bar:#2a1a10}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+ body > .ios-status-strip {
+  position:fixed;top:0;left:0;right:0;height:44px;box-sizing:border-box;
+  z-index:2147483647;pointer-events:none;
+  background-color:#162907;
+  -webkit-background-clip:text;background-clip:text;
+ }
+ @media (display-mode:standalone) {
+  body > .ios-status-strip{display:block}
+ }
+ html.standalone body > .ios-status-strip{display:block}
+}
 /* the card tray runs to the bottom edge; the home-indicator gap is inside the tray, not a strip of page below it */
 html.sb.standalone:not(#_):not(#__):not(#___) #app{padding-bottom:0!important}
 html.sb.standalone:not(#_):not(#__):not(#___) .bottom-dock{padding-bottom:calc(6px + var(--sab,env(safe-area-inset-bottom)))!important}
