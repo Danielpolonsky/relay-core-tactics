@@ -261,6 +261,38 @@ const landmarks={
    assert.deepEqual(await save(),saved,'puzzle changed regular save');
    await tap('#menu');await tap('#main-menu');
   }
+  // Reopen an old match with the original North/South log strings. The recap
+  // and desktop journal share a renderer, even when the sidebar is hidden.
+  await page.reload();
+  await page.locator('#battle').waitFor();
+  await page.evaluate(()=>{
+   const key='relay.match.v7',match=JSON.parse(localStorage.getItem(key));
+   match.log=['Sentinel deployed for 2 energy.','—— Rival crew · turn 1 ——',
+    'Dart deployed for 1 energy.','North · Dart used basic Move.','—— Your crew · turn 2 ——'];
+   localStorage.setItem(key,JSON.stringify(match));
+  });
+  await page.reload();
+  await tap('#battle');
+  await tap('#resume-match');
+  await page.locator('#turn-recap').evaluate(el=>el.click());
+  const title=page.locator('.journal-sheet h2');
+  assert.equal(await title.textContent(),'Match journal');
+  for(const [width,height] of [[390,668],[320,500]]){
+   await page.setViewportSize({width,height});
+   assert.ok(await title.evaluate(el=>{
+    const box=el.getBoundingClientRect(),text=document.createRange();
+    text.selectNodeContents(el);
+    const r=text.getBoundingClientRect();
+    return text.getClientRects().length===1&&r.top>box.top+box.height*.16&&r.bottom<box.bottom-box.height*.16&&
+     r.width<box.width*.7&&box.top>=0;
+   }),'journal title must stay inside its painted banner');
+  }
+  const rival=page.locator('.journal-turn').nth(1);
+  assert.equal(await rival.locator('h3').textContent(),'Rival crew · Turn 1');
+  assert.deepEqual(await rival.locator('.journal-entry').allTextContents(),
+   ['Dart deployed for 1 energy.','Dart used basic Move.']);
+  await tap('.journal-sheet [data-close]');
+  await page.locator('#hand').waitFor();
   assert.deepEqual(errors,[]);
   console.log(engine,'garden, navigation, deck switching, filters, inspection and battle prompt passed');
  }finally{await browser.close()}

@@ -1390,7 +1390,38 @@ function leaveReplay(){if(!replay)return;({state,initial,log}=replay);replay=nul
 function replayWhat(a){if(!a)return 'Start of match';if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end')return (a.team==='N'?'North':'South')+' ends the turn';if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
 function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');document.body.append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command">←</button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command">→</button><button class="secondary" id="rb-leave">Leave</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
 function replayMenu(){modal(`<div class="eyebrow">MATCH REPLAY</div><h2 style="margin-top:12px">Find the turning point.</h2><p>Command ${replay.index} of ${replay.commands.length}. Step through with the bar at the bottom of the board, or here.</p><div class="replay-controls"><button id="prev" class="secondary" ${replay.index===0?'disabled':''}>← Previous</button><button id="next" class="primary" ${replay.index===replay.commands.length?'disabled':''}>Next →</button></div><div class="modal-actions"><button id="view-replay" class="secondary">Back to the board</button><button id="leave-replay" class="secondary">Leave replay</button></div>`);$('#prev').onclick=()=>{replayStep(replay.index-1);replayMenu();};$('#next').onclick=()=>{replayStep(replay.index+1);replayMenu();};$('#view-replay').onclick=closeModal;$('#leave-replay').onclick=leaveReplay;}
-function journal(){modal(`${closeButton()}<div class="eyebrow">MATCH JOURNAL</div><h2 style="margin-top:12px">Every little move.</h2><div style="margin-top:20px">${log.length?log.slice(-100).reverse().map(t=>`<div class="journal-entry">${esc(t)}</div>`).join(''):'<p class="journal-empty">No orders recorded yet.</p>'}</div>`);wireClose();}
+// Saved journals store the south crew as "Your crew", including in pass-and-play.
+// Interpret the old labels at display time without rewriting the player's save.
+function journalSide(team){
+ if(!onlineEnabled&&state.mode==='local')return team==='S'?'South crew':'North crew';
+ return team===viewTeam()?'Your crew':'Rival crew';
+}
+function journal(){
+ const turns=[];
+ const marker=/^—— (Your crew|Rival crew) · turn (\d+) ——$/;
+ const first=Math.max(0,log.length-100);
+ let turn={team:onlineEnabled?null:initial.activeTeam,number:1,orders:[]};
+ for(let i=0;i<log.length;i++){
+  const line=String(log[i]),match=marker.exec(line);
+  if(match){
+   if(turn.orders.length)turns.push(turn);
+   turn={team:match[1]==='Your crew'?'S':'N',number:match[2],orders:[]};
+  }else if(i>=first){
+   const order=line.replace(/^(North|South) · /,(_,side)=>side[0]===turn.team?'':journalSide(side[0])+' · ')
+    .replace(/^(Your crew|Rival crew) /,(_,crew)=>journalSide(crew==='Your crew'?'S':'N')+' ');
+   turn.orders.push(order);
+  }
+ }
+ if(turn.orders.length||log.length)turns.push(turn);
+ const entries=turns.reverse().map(({team,number,orders})=>{
+  const heading=team?journalSide(team)+' · Turn '+number:'Earlier orders';
+  return `<section class="journal-turn"><h3 data-user-text class="journal-band ${team===viewTeam()?'allied':''}">${heading}</h3>
+   ${orders.length?orders.map(t=>`<div class="journal-entry" data-user-text>${esc(t)}</div>`).join(''):'<p class="journal-empty">No orders this turn yet.</p>'}</section>`;
+ }).join('');
+ modal(`${closeButton()}<h2 data-user-text class="book-banner">Match journal</h2>
+  <div class="journal-list">${entries||'<p class="journal-empty">No orders recorded yet.</p>'}</div>`,'match-sheet journal-sheet');
+ wireClose();
+}
 function menu(){if(onlineEnabled&&onlineView?.state){onlineMenu();return;}if(tutorial){tutorialMenu();return;}if(replay){replayMenu();return;}modal(`${closeButton()}<div class="sheet-heading panel-band"><h2>Paused</h2></div><p class="panel-note" data-user-text>Match saves automatically</p><button id="return-game" class="primary pause-resume">Back to game</button><div class="pause-links">${pocket.matches&&E.isAssault(state)?'<button id="fit-board" class="secondary">Enlarge board</button>':''}<button id="rules-menu" class="secondary" aria-label="How to play">Rules</button><button id="main-menu" class="secondary">Main menu</button><button id="new-match" class="secondary">New match</button>${scene?'<button id="hint" class="secondary">Show hint</button><button id="reset-lesson" class="secondary">Restart puzzle</button>':'<button id="review" class="secondary" aria-label="Watch replay">Replay</button><button id="export" class="secondary">Export replay</button>'}</div><details class="pause-options"><summary>Preferences</summary><div class="pause-settings">${prefsHTML()}</div></details>${savedGame&&scene?'<button id="restore-match" class="text-btn pause-danger">Resume saved match</button>':''}${!scene&&state.phase!=='ended'?'<button id="concede" class="danger pause-concede">Concede match…</button>':''}`,'match-sheet pause-sheet');wireClose();bindPrefs();
  const options=$('.pause-options');
  options.ontoggle=()=>{if(options.open)options.scrollIntoView({block:'nearest'});};
