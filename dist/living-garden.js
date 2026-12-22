@@ -590,6 +590,35 @@ function measure(){
  ratio=sy/sx;animalX=min(1,ratio);animalY=min(1,1/ratio)
 }
 const size=new ResizeObserver(measure);
+// Optional, local-only frame pacing meter. Counts changed canvas frames,
+// including sheet waits in elapsed time. No network reporting.
+function frameMeter(){
+ if(new URLSearchParams(location.search).get('fps')!=='1')return null;
+ const el=document.createElement('pre');
+ el.style.cssText='position:fixed;z-index:2147483646;top:env(safe-area-inset-top,0px);left:0;margin:0;padding:6px;background:#11241bef;color:white;font:bold 12px/15px monospace;pointer-events:none';
+ document.body.append(el);
+ const rows=new Map();
+ let start=0,stamp=0,prev=0,lastPose=-1,label='',draws=0,maxGap=0,misses=0,round=0;
+ return (name,n)=>{
+  const now=performance.now();
+  if(now-prev>3000||!prev){start=prev=now;draws=misses=maxGap=0;label=name}
+  if(n===lastPose)return;
+  const gap=now-prev;prev=now;lastPose=n;
+  if(gap>45)misses++;
+  maxGap=Math.max(gap,maxGap);
+  if(name!==label){
+   const dur=(now-start)/1000;
+   rows.set(label,label.padEnd(9)+' '+(draws/dur).toFixed(1)+' fps  '+Math.round(maxGap)+'ms  '+misses);
+   start=now;draws=misses=maxGap=0;label=name;round++;stamp=0;
+  }
+  draws++;
+  if(now-stamp>500){
+   stamp=now;
+   el.textContent='RELAY · '+label+' · '+((now-start)/1000).toFixed(1)+'s · '+Math.round((draws-1)*1000/Math.max(now-start,1))+' fps\nCompleted    avg     worst   >45ms\n'+Array.from(rows.values()).join('\n')
+  }
+ }
+}
+const meter=frameMeter();
 function animate(now){
  frame=requestAnimationFrame(animate);
  if(scene!=='home'&&last&&now-last<1000/60-1)return;
@@ -601,7 +630,8 @@ function animate(now){
    const background=c;c=foreground;
    c.clearRect(316,230,360,328);
    try{fisher()}finally{c=background}
-   drawnPose=poseNumber
+   drawnPose=poseNumber;
+   meter?.(playhead<25.6?"Fishing":playhead<38.4?"Bird":"Juggling",poseNumber)
   }
   const tick=Math.round(time*30);
   if(backdropFrame===tick&&painting===ready)return;
