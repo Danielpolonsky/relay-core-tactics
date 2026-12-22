@@ -20,3 +20,34 @@
  @keyframes garden-arrive {from{translate:0 7px;opacity:.4}to{translate:0 0;opacity:1}}
  @keyframes garden-nudge {0%,67%,100%{translate:0}81%{translate:6% 0}}
 }
+
+/* Keep the workbench name distinct from the editable deck label. */
+@layer garden {
+#modal-root .wb-shell .wb-top .workshop-heading {
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:.42em!important;
+ color:#fff1ad!important;font:700 clamp(21px,6.2cqw,32px)/1.18 RelayDeckHand,Georgia,serif!important;
+ letter-spacing:-.02em!important;white-space:nowrap!important;padding:0 0 4px!important;
+ -webkit-text-stroke:.13em #582007!important;paint-order:stroke fill!important;
+ text-shadow:0 2px #e89629,0 4px #572006,0 5px 4px #2f120a9c!important;
+}
+#modal-root .wb-top .workshop-heading::before,
+#modal-root .wb-top .workshop-heading::after {
+ content:"";width:.48em;height:.48em;transform:rotate(45deg);
+ border-radius:20%;border:2px solid #ffcb4d;
+ background:linear-gradient(135deg,#b4ffff,#11d7ba 47%,#008d81 50%,#02584f);
+ box-shadow:inset 1px 1px #fff9c5,0 0 0 1.5px #743311,2px 2px 2px #351100b3;
+}
+}
+#selected-details .sel-head .order-energy {
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ font:800 clamp(16px,4.7vw,23px)/1 RelayDeckHand,Georgia,serif;
+ color:#512209;text-shadow:0 1px #fff8d3;letter-spacing:0;
+ gap:.06em;min-width:2.22em;height:1.5em;padding:0 .28em;box-sizing:border-box;
+ border:1.5px solid #ac5b11;border-radius:.56em;
+ background:linear-gradient(#fff8d6,#ffe1a1);
+ box-shadow:inset 0 2px 1px #fffefa,inset 0 -2px 1px #f7c26b,0 2px #864207,0 3px 4px #60340b44;
+}
+#selected-details .sel-head .order-energy i {
+ display:block;width:.84em;height:1.12em;
+ background:url(lagoon/kit.webp) 66.667% 33.333%/400% 400% no-repeat;
+}

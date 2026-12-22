@@ -1,3 +1,4 @@
+import {performer} from './court.js';
 // A single, non-interactive paint layer. Coordinates follow the wide menu prints
 // (875 x 1167) or the full-bleed pool (540 x 1167), including their cropped edges.
 const {sin,cos,PI,abs,pow,min,max,atan2}=Math, TAU=2*PI;
@@ -158,7 +159,7 @@ function splash(t,x,y,delay=0){
   oval(X,Y,1.8*(1-f),3.3*(1-f),'#d2ffff','#e2fff6a0',.7,.34*i)
  }
 }
-// The three routines share a single timeline. Each atlas contains 48 complete
+// Legacy sprite fallback for browsers without AVC decoding. Each atlas contains 48 complete
 // poses (six columns by eight rows), trimmed against the same lily-pad origin.
 // The bird visits first, then juggling, then fishing on wraparound.
 const crops=[[30,71,228,230],[20,72,238,230],[18,76,240,226],[30,70,228,232],[27,66,232,236],[28,67,230,234],[33,75,228,230],[40,82,226,224],[40,71,236,234],[32,65,240,236],[26,65,280,236],[36,70,286,230],[45,70,278,234],[39,72,284,228],[37,70,286,234],[42,61,280,240],[42,62,280,244],[39,71,278,230],[36,71,254,232],[44,71,220,230],[46,69,242,232],[33,69,254,232],[35,63,250,238],[44,63,276,236],[44,70,234,234],[36,80,232,226],[35,78,228,228],[31,67,228,234],[25,66,234,236],[19,71,240,230],[18,76,240,226],[30,72,228,230],[30,71,228,230],[12,73,246,228],[8,53,250,248],[21,19,238,282],[31,30,228,272],[20,37,238,264],[17,33,242,268],[28,38,240,264],[30,77,228,224],[19,78,240,224],[17,77,242,224],[27,69,278,232],[31,37,292,264],[17,32,292,270],[17,75,242,226],[30,72,228,230],[30,71,228,230],[27,72,232,230],[19,75,240,226],[20,13,238,288],[27,22,232,280],[22,16,236,286],[20,21,238,280],[36,16,222,286],[31,18,228,284],[26,12,232,290],[16,17,242,284],[32,19,226,282],[23,45,236,256],[22,78,236,224],[19,77,240,224],[29,72,230,230]];
@@ -247,11 +248,13 @@ function prepareFisher(t){
  }
  return true
 }
-function fisher(){
- const index=sheetIndex(poseNumber),local=poseNumber%pageFrames;
- const [x,y,w,h]=crops[index],t=playhead;
+function actionName(t){
+ return t<25.6?'Fishing':t<38.4?'Bird':t<51.2?'Juggling':t<60.8?'Spyglass':t<70.4?'Tea':t<80?'Rope':t<89.6?'Plane':'Bubbles'
+}
+function groundEffects(){
+ const t=playhead;
  const turned=gate(t,3.17,23.55,1.73),lifted=gate(t,5.96,20.58,1.21);
- const jump=clamp((t-38.4-9.83)/.49),air=4*jump*(1-jump);
+ const jump=clamp((t-38.4-9.83)/.49),rope=clamp((mod(t-72.96,.73)-.125)/.508),air=t>=72.96&&t<77.34?4*rope*(1-rope):4*jump*(1-jump);
  const step=gate(t,31,35.7,1.14)*6+gate(t,34.78,37.2,.87)*7;
  at(432+turned*8+step,518,0,1,.29);
  light(0,0,98+air*8,'#142904',.73-air*.29);light(0,-1,68,'#1e2203',.64-air*.36);end();
@@ -262,6 +265,10 @@ function fisher(){
  if(t>9.7&&t<12.8)ripple(627,407,mod((t-9.7)*1.19),25,.34,.83);
  splash(t,626,407,12.4);splash(t,613,407,13.53);
  splash(t,624,413,18.66);
+}
+function fisher(){
+ const index=sheetIndex(poseNumber),local=poseNumber%pageFrames;
+ const [x,y,w,h]=crops[index];
  c.drawImage(pages.get(index).img,local%6*w,Math.floor(local/6)*h,w,h,316+x,230+y,w,h);
 }
 function monarch(t,dy,tap){
@@ -530,7 +537,7 @@ function menu(t,kind,tap){
  pool(t,kind);
  const home=kind==='home',learn=kind==='learn';
  if(home){
-  fountain(t,241,280,1);
+  fountain(t,241,280,1);if(painting)groundEffects();
   leaf(149,575,-.37,.94,t);leaf(722,548,3.26,.9,t,-1);
   leaf(155,130,-.28,.98,t);leaf(720,146,3.15,.88,t,-1);
   ripple(645,355,mod(t*.42),77,.18,.47);
@@ -563,12 +570,17 @@ const art=document.createElement('canvas');
 art.setAttribute('aria-hidden','true');
 art.className='living-garden';
 c=art.getContext('2d');
-// A small foreground surface decouples 60 Hz character animation from
+// A small foreground surface decouples high-refresh character animation from
 // the cost of repainting the entire garden. Use native atlas resolution.
 const actor=document.createElement('canvas');
 actor.width=360;actor.height=328;actor.setAttribute('aria-hidden','true');
 actor.style.cssText='position:absolute;display:block;pointer-events:none;max-width:none;max-height:none;z-index:0;will-change:transform;'+
  'left:'+(-31.067+162.134*316/875)+'%;top:'+23000/1167+'%;width:'+162.134*360/875+'%;height:'+32800/1167+'%';
+const stage=actor.cloneNode();
+let legacy=false,releaseTimer=0;
+const player=performer(stage,()=>{
+ legacy=true;stage.replaceWith(actor);previousTime=time;playhead=25.6;drawnPose=-1
+});
 const foreground=actor.getContext('2d');
 foreground.setTransform(1,0,0,1,-316,-230);
 foreground.lineJoin=foreground.lineCap='round';
@@ -579,7 +591,7 @@ let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
  if(!width||!height)return;
- const pixels=scene==='home'?1021125:1750000;
+ const pixels=scene==='home'?700000:1750000;
  const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
  backdropFrame=-1;
  const w=Math.round(width*d),h=Math.round(height*d);
@@ -614,7 +626,7 @@ function frameMeter(){
   draws++;
   if(now-stamp>500){
    stamp=now;
-   el.textContent='RELAY · '+label+' · '+((now-start)/1000).toFixed(1)+'s · '+Math.round((draws-1)*1000/Math.max(now-start,1))+' fps\nCompleted    avg     worst   >45ms\n'+Array.from(rows.values()).join('\n')
+   el.textContent='RELAY '+(legacy?'sheets':'motion')+' · '+label+' · '+((now-start)/1000).toFixed(1)+'s · '+Math.round((draws-1)*1000/Math.max(now-start,1))+' fps\nCompleted    avg     worst   >45ms\n'+Array.from(rows.values()).join('\n')
   }
  }
 }
@@ -625,13 +637,24 @@ function animate(now){
  if(last)time+=min(.064,(now-last)/1000);
  last=now;
  if(scene==='home'){
-  const ready=prepareFisher(time);
+  let ready=false;
+  if(!legacy){
+   preparePad();const dt=time-previousTime;previousTime=time;
+   const id=plate?player.tick(dt):-1;
+   if(id>=0){
+    playhead=id/120;ready=true;
+    if(meter)meter(actionName(playhead),id)
+   }
+  }
+  if(legacy){
+  ready=prepareFisher(time);
   if(ready&&drawnPose!==poseNumber){
    const background=c;c=foreground;
    c.clearRect(316,230,360,328);
    try{fisher()}finally{c=background}
    drawnPose=poseNumber;
    meter?.(playhead<25.6?"Fishing":playhead<38.4?"Bird":"Juggling",poseNumber)
+  }
   }
   const tick=Math.round(time*30);
   if(backdropFrame===tick&&painting===ready)return;
@@ -649,7 +672,7 @@ function sync(){
  const stop=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion');
  if(host!==target||stop||!target||scene!==kind){
   if(scene==='home'){
-   actor.remove();foreground.clearRect(316,230,360,328);
+   stage.remove();actor.remove();clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>player.close(),15000);foreground.clearRect(316,230,360,328);
    painting=false;drawnPose=backdropFrame=-1;
    for(const i of pages.keys())if(i!==sheetIndex(poseNumber))discard(i)
   }
@@ -663,7 +686,7 @@ function sync(){
    'position:absolute;top:0;left:-31.067%;width:162.134%;height:100%;z-index:0';
   art.style.cssText=layout+';display:block;pointer-events:none;max-width:none;max-height:none;user-select:none';
   if(battle)host.insertBefore(art,document.getElementById('app'));else host.append(art);
-  if(scene==='home')host.append(actor);
+  if(scene==='home'){clearTimeout(releaseTimer);host.append(legacy?actor:stage)}
   measure();size.observe(art)
  }
  if(!frame)frame=requestAnimationFrame(animate)

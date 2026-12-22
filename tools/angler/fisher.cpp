@@ -170,7 +170,26 @@ void render(const string& file){
  }
  for(int y=0;y<H;y++)for(int x=0;x<W;x++)if(ids[y][x]==Eye&&depth[y][x]>-500&&x%5==0&&y%5==0){
  for(int j=-44;j<=44;j++)for(int i=-44;i<=44;i++)if(y+j>=0&&y+j<H&&x+i>=0&&x+i<W){auto b=pixels[y+j][x+i];float a=exp(-(i*i+j*j)/640.f);for(int k=0;k<3;k++)b[k]=min(255.f,b[k]+a*(k==0?1.3f:5.f));}}
- FILE* fp=fopen(file.c_str(),"wb");fwrite(pixels,1,sizeof pixels,fp);fclose(fp);
+ FILE* fp=fopen(file.c_str(),"wb");if(!fp)exit(1);
+ if(file.find(".rgb")!=string::npos){
+  // Supersample to a premultiplied RGB plane above an equal-sized matte.
+  static unsigned char packed[656][360][4];
+  for(int y=0;y<328;y++)for(int x=0;x<360;x++){
+   int sum[4]={};
+   for(int j=0;j<S;j++)for(int i=0;i<S;i++){
+    auto b=pixels[y*S+j][x*S+i];
+    if(b[3])for(int k=0;k<4;k++)sum[k]+=b[k];
+   }
+   for(int k=0;k<3;k++){
+    packed[y][x][k]=(sum[k]+S*S/2)/(S*S);
+    packed[y+328][x][k]=(sum[3]+S*S/2)/(S*S);
+   }
+   packed[y][x][3]=packed[y+328][x][3]=255;
+   if(sum[3]&&(x==0||x==359||y==0||y==327)){fprintf(stderr,"Clipped %s\n",file.c_str());exit(3);}
+  }
+  fwrite(packed,1,sizeof packed,fp);
+ }else fwrite(pixels,1,sizeof pixels,fp);
+ fclose(fp);
 }
 
 // Cloth is anchored at the collar. Wind travels diagonally down the folds.
@@ -668,9 +687,222 @@ void juggle(float t){
   orb(p,t,n%3,value);
  }
 }
-void frame(float t){ if(t<25.6f)fishing(t);else if(t<38.4f)visitBird(t-25.6f);else juggle(t-38.4f); }
+// All interludes are exact multiples of the 3.2 second breathing cycle.
+// Props travel from the far side of the cape to a specific hand.
+float beats(float t){return blinkAt(t,1.08f)+blinkAt(t,4.18f)+blinkAt(t,7.51f);}
+V pocket(F f,int side){return f({side*47.f,44,-12});}
+void sparks(V p,float age,float rad,M tint){
+ if(age<=0||age>=1)return;
+ for(int k=0;k<10;k++){
+  float a=k*T/10;V q=p+V{cos(a),sin(a),.2f*sin(a*3)}*(rad*(.4f+.7f*age))-Y*(14*age*age);
+  ball(q,1.8f*sin(P*age),k%2?tint:Line,8);
+ }
+}
+void scout(float t){
+ float lift=gate(t,1.24,2.62,7.12,8.42),draw=gate(t,.62,1.16,8.38,9.14);
+ float unfold=gate(t,2.49,3.29,6.88,7.46),hold=gate(t,1.08,1.47,8.13,8.61);
+ float sweep=gate(t,3.3,4.86,5.37,6.88),surprise=gate(t,5.57,5.91,6,6.7);
+ float turn=lift*(.97f-.64f*sweep);
+ dynamics(t,.35f*lift*sin(2*t),3*surprise,.69f*surprise);
+ focus=.8f*sin(phase);
+ F f=actor(t,.32f+turn,-.075f*lift-.18f*surprise,.06f*lift*sin(t*2),{4*lift,4*surprise-3*sweep,0},.55f*sin(turn*P),0,turn*.54f);
+ F h=face(f,.09f*lift-.15f*sweep,.12f*lift-.22f*sweep-.12f*surprise,.06f*sweep,beats(t)*(1-lift)+blinkAt(t,5.87f),0);
+ V d=h.z;
+ V lens=h({-16,-7,48});
+ V base=mix(pocket(f,-1),lens,lift)-f.x*(24*sin(P*lift));
+ V axisVec=unit(mix(f.z,d,lift));
+ V hand=base+axisVec*(8*lift)-h.y*(14*lift);
+ arm(f,-1,mix(relaxed(f,-1),hand,draw),draw,h.y);
+ V far=base+axisVec*19-h.y*19+f.x*20;
+ arm(f,1,mix(relaxed(f,1),far,unfold),unfold,Y);
+ if(hold>.01){
+  F tubeFrame=axis(base,axisVec,h.y);
+  float len=hold*(35+55*unfold);
+  cyl(tubeFrame,9*hold,11*hold,len,Velvet);
+  for(int k=0;k<3;k++){
+   F section=tubeFrame.move(Y*(len*k/3));
+   cyl(section,(9+k*2)*hold,(10+k*2)*hold,len/3,Wood);
+   ring(section,(10+k*2)*hold,2.4f*hold,Gold);
+   ring(section.move(Y*(len*.23f)),(10+k*2)*hold,1.1f*hold,Brass);
+  }
+  F rim=tubeFrame.move(Y*len);
+  ring(rim,14*hold,3*hold,Gold);oval(rim,{13*hold,3*hold,13*hold},Aqua);
+  ball(rim({-4,3,6}),2.45f*hold,Line);
+ }
+}
+void teatime(float t){
+ float hold=gate(t,1.02,1.5,8.04,8.55),draw=gate(t,.44,1.16,8.38,9.08),present=gate(t,1.2,2.18,7.23,8.38);
+ float sip=gate(t,2.43,3.23,3.84,4.52)+gate(t,5,5.84,6.28,6.89);
+ float toast=gate(t,6.62,7.16,7.2,7.91);
+ float tip=gate(t,3.16,3.68,3.74,4.17)+gate(t,5.73,6.16,6.24,6.64);
+ float settleTea=gate(t,4.24,4.59,4.64,4.99);
+ dynamics(t,.12f*sin(phase)*present,3*sip,.32f*toast);
+ focus=.8f*sin(phase)-2.3f*present;
+ F f=actor(t,.32f+.32f*present+.27f*sip-.57f*toast,-.12f*tip-.07f*toast,.055f*toast,{0,-5*settleTea,0},0,0,0);
+ F h=face(f,.16f*present-.32f*toast,.15f*present-.19f*tip-.24f*toast,.1f*toast,max(beats(t),.9f*tip),.05f*present);
+ V c=mix(pocket(f,1),f({24,78,63}),present);
+ c=mix(c,h({7,-23,72}),sip);
+ c=mix(c,V{81,119,35},toast);
+ F mug=F{c}.yaw(.55f*present).pitch(-.67f*tip);
+ V r=mix(relaxed(f,-1),mug({-17,-14,-6}),present-.99f*toast*present);
+ V l=mix(relaxed(f,1),mug({23,0,1}),draw);
+ arm(f,-1,r,present,Y,.56f*present);arm(f,1,l,draw,Y);
+ if(hold<.01f)return;
+ mug.x=mug.x*hold;mug.y=mug.y*hold;mug.z=mug.z*hold;
+ oval(mug.move(Y*-1.f),{19,13,19},Milk,26);
+ ring(mug.move(Y*8),16.4,2,Gold);
+ ring(mug.move(Y*-13),11,2,Gold);
+ oval(mug.move(Y*11),{14.2f,1,14.2f},Bark);
+ ring(mug.move(X*20).pitch(P/2),9,2.8,Gold);
+ for(int i=0;i<6;i++){
+  F k=mug.yaw(i*T/6).move({0,-2,18.8f});
+  jewel(k,3.7,5.2,Emerald);
+ }
+}
+void skip(float t){
+ float grip=gate(t,.55,1.52,7.95,9.05),length=gate(t,1.34,2.11,7.56,8.24);
+ float twirl=e(t,1.87,2.55),wind=e(t,6.94,7.6);
+ float speed=gate(t,1.91,2.58,6.94,7.56);
+ float q=sat((t-2.56f)/4.38f);
+ float angle=T*(-.25f+.25f*twirl+6*q+.25f*wind);
+ float jumps=0,dip=0,foot=0;
+ for(int i=0;i<6;i++){
+  float u=(t-(2.56f+.73f*(i+.52f)));
+  float b=sat((u+.254f)/.508f);
+  jumps+=4*b*(1-b);foot+=sin(b*P)*(i%2?1:-1);
+  dip+=gate(u,-.36,-.31,-.30,-.223)+gate(u,.23,.29,.30,.36);
+ }
+ dynamics(t,.12f*foot,6*jumps-4*dip,.86f*speed*(.58f+.42f*sin(angle-1.6f)));
+ focus=.8f*sin(phase)-2*length;
+ F f=actor(t,.32f-.39f*grip,.12f*length-.1f*jumps,.08f*foot,{5*foot,29*jumps-7*dip,0},foot,29*jumps,-.2f*length);
+ face(f,0,.13f*length-.12f*jumps,.045f*foot,beats(t),0);
+ V ends[2];
+ for(int j:{-1,1}){
+  V hand=mix(relaxed(f,j),f({j*75.f,65+cos(angle)*10,18+sin(angle)*14}),grip);
+  arm(f,j,hand,grip,f.z);
+  ends[j>0]=hand+f.z*18;
+  if(grip>.01){tube(hand-f.z*13,ends[j>0],4*grip,Velvet);ball(ends[j>0],5*grip,Gold);}
+ }
+ if(length<.01f)return;
+ V last=ends[0];
+ for(int i=1;i<=64;i++){
+  float u=i/64.f,s=sin(P*u);
+  V p=mix(ends[0],ends[1],u);
+  float a=angle-.16f*speed*s;
+  p=p+V{-cos(P*u)*s*82,cos(a)*(123+44*cos(a))*s,128*sin(a)*s};
+  p=mix(mix(ends[0],ends[1],u)+V{0,-50*s,-26*s},p,length);
+  if(length<.95f&&min(u,1-u)>length*.525f){last=p;continue;}
+  tube(last,p,2.1f,i%6<3?Gold:Trim);ball(p,2,Gold,8);last=p;
+ }
+}void glider(F f,float scale){
+ f.x=f.x*scale;f.y=f.y*scale;f.z=f.z*scale;
+ V tip=f({32,0,0}),tail=f({-19,-11,0});
+ for(int j:{-1,1}){
+  V wing=f({-25,6,21.f*j}),crease=f({-12,0,j*3.f});
+  flat(tip,wing,crease,j>0?White:Milk);
+  flat(tip,tail,crease,Trim);
+  tube(tip,wing,1.05f*scale,Gold);
+  tube(wing,crease,.83f*scale,Trim);
+  V a=mix(wing,tip,.24f),b=mix(crease,tip,.24f);
+  tube(a,b,1.7f*scale,Emerald);
+  tube(mix(a,tip,.17f),mix(b,tip,.17f),1.2f*scale,Aqua);
+ }
+}
+void plane(float t){
+ float grab=gate(t,.45,1.34,8.26,9.08),release=gate(t,2.47,2.72,6.89,7.22);
+ float raise=gate(t,1.04,1.92,7.58,8.55);
+ float prep=gate(t,1.51,2.22,2.24,2.71);
+ float launch=gate(t,2.22,2.77,2.79,3.57);
+ float watch=gate(t,2.35,3.34,5.11,6.51);
+ float lookLeft=gate(t,4.71,5.94,5.99,7.01);
+ float catchIt=gate(t,6.14,7.0,7.27,7.9);
+ float bend=gate(t,7.07,7.36,7.44,7.92);
+ float turn=watch*1.54f-1.22f*lookLeft+.4f*raise+.43f*launch;
+ dynamics(t,.34f*turn-.28f*prep,2*bend,.9f*launch+.31f*watch);
+ focus=.8f*sin(phase)+2.7f*watch+1.8f*lookLeft;
+ F f=actor(t,.32f+turn,.15f*launch+.13f*bend-.12f*watch,-.1f*prep+.16f*lookLeft,
+  {8*launch-7*lookLeft,4*launch-6*bend,0},.88f*sin(watch*P)-.65f*lookLeft,0,.92f*watch-.68f*lookLeft);
+ face(f,.22f*raise-.2f*prep-.15f*watch-.44f*lookLeft,.14f*raise-.19f*watch-.1f*lookLeft,.06f*watch,beats(t),.06f*watch);
+ V hand=mix(pocket(f,1),V{76,92,35},raise);
+ hand=mix(hand,{41,112,-3},prep);
+ hand=mix(hand,V{88,103,2},launch);
+ hand=mix(hand,{78,88,29},catchIt);
+ V right=mix(relaxed(f,-1),V{37,74,65},catchIt*.6f);
+ arm(f,-1,right,.38f*catchIt,Y,.6f*catchIt);
+ arm(f,1,mix(relaxed(f,1),hand,grab*(1-.96f*gate(t,2.77,3.8,5.94,6.91))),grab,unit({.46f,1,0}),.7f*release);
+ float visible=gate(t,1.02,1.33,8.17,8.62);
+ if(visible<.01f)return;
+ V p=hand+Y*16;
+ float a=sat((t-2.61f)/1.08f),b=sat((t-3.69f)/1.52f),c=sat((t-5.21f)/.97f),d=sat((t-6.18f)/.92f);
+ if(t>2.61f)p=bezier(p,{173,155,5},{200,166,-14},{184,185,-74},a);
+ if(t>3.69f)p=bezier({184,185,-74},{150,214,-132},{-41,196,-100},{-77,143,-78},b);
+ if(t>5.21f)p=bezier({-77,143,-78},{-84,116,-42},{-75,92,39},{-31,102,77},c);
+ if(t>6.18f)p=bezier({-31,102,77},{5,118,110},{60,113,74},hand+Y*16,d);
+ float heading=P*e(t,3.3,4.05)+P*e(t,5.12,5.97);
+ float bank=.45f*gate(t,3.18,3.62,4.19,4.64)-.58f*gate(t,4.98,5.47,5.74,6.08);
+ glider(F{p}.yaw(heading-.24f).roll(.19f*launch+.27f*a-.63f*b+.43f*c-.07f*d).pitch(bank-.26f),visible);
+}
+void soap(V p,float r,float age){
+ if(r<.15f)return;
+ V prev=p+X*r;
+ for(int i=1;i<=42;i++){
+  float a=i*T/42;
+  V next=p+(X*cos(a)+up*sin(a))*r;
+  if(i%14!=1)tube(prev,next,i>14&&i<20?1.38f:.88f,i<9?Aqua:i<20?Line:i<31?Amethyst:Aqua,7);
+  prev=next;
+ }
+ ball(p-X*(r*.43f)+up*(r*.55f),r*.14f,Line);
+ ball(p-X*(r*.13f)+up*(r*.71f),r*.08f,White);
+ ball(p+X*(r*.56f)-up*(r*.52f),r*.09f,Gold);
+}
+void bubbles(float t){
+ float grab=gate(t,.41,1.16,8.37,9.03),upWand=gate(t,1.02,2.26,5.41,6.61);
+ float hold=gate(t,.96,1.31,8.13,8.54),jar=gate(t,1.06,1.85,6.34,7.5);
+ float puff=gate(t,2.06,2.76,3.26,3.7)+gate(t,3.71,4.2,4.74,5.14);
+ float followBubble=gate(t,4.37,5.69,6.41,7.25),pop=gate(t,6.25,6.56,6.61,7.22);
+ float start=gate(t,6.59,6.76,6.84,7.26);
+ dynamics(t,.24f*upWand-.21f*start,2*puff,.6f*start);
+ focus=.8f*sin(phase)+2.3f*followBubble;
+ F f=actor(t,.32f+.49f*upWand+.23f*followBubble,.11f*puff-.17f*start,-.09f*pop,
+  {6*puff+8*pop-4*start,-4*puff-6*start,0},.51f*start,0,.11f*upWand);
+ F h=face(f,.18f*upWand+.24f*followBubble,.05f*upWand-.23f*followBubble,.08f*followBubble,max(beats(t),blinkAt(t,6.73)),.055f*upWand);
+ V wand=mix(pocket(f,1),V{77+5*puff,86,42},upWand);
+ V loop=wand+V{6,38,-5};
+ V jarHand=mix(pocket(f,-1),V{8,64,64},jar);
+ 
+ arm(f,-1,mix(relaxed(f,-1),jarHand,grab),grab,Y);
+ V hand=mix(wand,V{95,108,22},pop);
+ arm(f,1,mix(relaxed(f,1),hand,grab),grab,Y);
+ if(hold<.01f)return;
+ loop=hand+V{6,38,-5}*hold;
+ tube(hand-Y*12,loop-Y*(12*hold),2.4f*hold,Gold);
+ ring(F{loop}.yaw(.54f).pitch(P/2),13*hold,2.5f*hold,Gold);
+ ball(hand-Y*12,4*hold,Aqua);
+ F bottle=F{jarHand+Y*9};
+ oval(bottle,{11*hold,13*hold,11*hold},Emerald);
+ ring(bottle.move(Y*(11*hold)),8*hold,2.4f*hold,Gold);
+ for(int i=0;i<4;i++){
+  float born=2.28f+i*.57f;
+  float end=i==3?6.61f:born+2.72f;
+  float age=t-born;
+  V target=i==3?V{105,154,19}:V{148.f+23*i,218.f-28*i,1};
+  float u=sat((age-.33f)/(end-born-.33f));
+  if(age<0)continue;
+  V p=mix(V{87,124,37},target,u)+V{15*sin(5*u+i),18*sin(P*u),0}*sin(P*u);
+  p=mix(loop,p,e(age,.14f,.48f));
+  if(t<end)soap(p,(i==3?22.f:10.f+3*i)*e(age,0,.38f),age);
+  else sparks(target,(t-end)/.34f,i==3?28:18,Aqua);
+ }
+}
+void frame(float t){ if(t<25.6f)fishing(t);else if(t<38.4f)visitBird(t-25.6f);else if(t<51.2f)juggle(t-38.4f);else if(t<60.8f) scout(t-51.2f);else if(t<70.4f)teatime(t-60.8f);else if(t<80)skip(t-70.4f);else if(t<89.6f)plane(t-80);else bubbles(t-89.6f); }
 int main(int argc,char** argv){
  tris.reserve(130000);
+ if(argc==4 && string(argv[1])=="batch"){
+  for(int n=atoi(argv[2]);n<atoi(argv[3]);n++){
+   tris.clear();frame(n/120.f);render(to_string(n)+".rgb");
+  }
+  return 0;
+ }
  for(int i=1;i<argc;i++){
   if(string(argv[i]).find_first_not_of("0123456789.")!=string::npos)return 2;
   tris.clear();frame(float(atof(argv[i])));render(string(argv[i])+".raw");
