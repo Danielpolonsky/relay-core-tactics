@@ -236,3 +236,130 @@ export const CARD_ART={
 // Returns the card's illustration as an inline SVG, or '' when that card has no drawing yet.
 export function cardIllustration(id,size=48){const body=CARD_ART[id];if(!body)return '';return `<svg class="card-illo" viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true"><g stroke="${I}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;}
 export const hasCardArt=id=>Object.prototype.hasOwnProperty.call(CARD_ART,id);
+
+// Quiet Relay battle orders: opaque matte fields with one big, painted silhouette.
+// Frame shapes and rarity are deliberately owned by the caller, not the artwork.
+const ORDER_PALETTES={
+ neutral:{name:'Neutral',background:'#b5ad77',ink:'#645032',light:'#d0c89e',crest:'M-3 0 0-3 3 0 0 3Z'},
+ robots:{name:'The Circuit',background:'#73a99a',ink:'#23594e',light:'#a3c6af',crest:'M-3-2H0V2H3M-3 2H-2M2-2H3'},
+ aliens:{name:'The Bloom',background:'#a693b1',ink:'#503b60',light:'#c9b7cf',crest:'M-3 1Q-3-3 0-3T3 1Q0 4-3 1ZM0 0v.2'},
+ squirrels:{name:'The Bramblefolk',background:'#c59462',ink:'#683f24',light:'#ddba8c',crest:'M-3-1H3Q2.5 2.5 0 3.5-2.5 2.5-3-1ZM-3-1Q-2-4 1-3L2-4'},
+ frost:{name:'The Rimebound',background:'#87acc5',ink:'#385e79',light:'#b3cbdd',crest:'M0-3.5v7M-3-1.75l6 3.5M-3 1.75l6-3.5'},
+};
+export const quietOrderPalette=factionId=>ORDER_PALETTES[factionId]||ORDER_PALETTES.neutral;
+
+const OQ='#483326',QH='#fff1c9',QA='#db9b49',QY='#ffcf59',QG='#4e9b78',QL='#8ac7a4',QD='#285c49',QC='#5b9cba',QB='#bfe2e9',QR='#bf694f',QP='#9674ae';
+const qpath=(d,fill='none',stroke=OQ,sw=2.3)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const qrect=(x,y,w,h,r,fill,stroke=OQ,sw=2.3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const qcircle=(x,y,r,fill,stroke=OQ,sw=2.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const qglint=(d,ink=QH)=>qpath(d,'none',ink,1.35);
+const qcross='M-2.8-8h5.6v5.2H8v5.6H2.8V8h-5.6V2.8H-8v-5.6h5.2z';
+const qbolt='M3-15L-13 3h11l-2 13L13-3H2z';
+const qshield='M0-22 20-14v15C20 12 9 19 0 24-9 19-20 12-20 1v-15Z';
+const qice='M-20-8-2-23 17-16 22 2 6 21-16 15Z';
+const qchevrons=qpath('M-14-9h7l9 9-9 9h-7l9-9ZM-1-9h7l9 9-9 9h-7l9-9Z',QY,'#794a27',1.43);
+
+// The large art is purpose-based, not a portrait or multiple competing icons.
+// Dash and Field Repair follow the approved wooden sign and enamel medkit.
+const QUIET_GLYPHS={
+ dash:()=>qrect(-4,-21,8,44,2,'#a26e43')+qpath('M-20-14H7l16 14L9 14H-20q-4 0-4-4v-20q0-4 4-4z',QA)+qpath('M-20-11H7L18 0 7 10h-27z','#d58b3b','none')+qchevrons+qglint('M-21-10v-1q1-1 3-1h17')+qcircle(-20,6,1.55,QY,'#81502b',1),
+ repair:()=>qpath('M-8-12v-6q0-3 4-3h9q4 0 4 4v5h-4v-5H-4v5z',QG,QD)+qrect(-21,-13,42,32,6,QG,QD)+qpath('M-21-4h42v-3q0-6-6-6h-30q-6 0-6 6z',QL,QD)+qpath('M-15 15q13 2 27 0','none',QD,1.2)+`<g transform="translate(0 7)">${qpath(qcross,QH,'none')}</g>`,
+ shield:()=>qpath(qshield,QG)+qpath('M0-16 14-11V0q0 7-14 16Q-14 8-14 0v-11z','#76a97b','none')+qpath('M0-16v32','none',QH,2.2)+qglint('M-15-12-7-16'),
+ fist:()=>qpath('M-19 0v-7q0-6 6-7l20-3q7-2 9 3l6 12q3 8-6 12L2 17h-12l-3-8Z',QR)+qpath('M-15 8h11l4 10-10 3h-10v-9Z',QH)+qpath('M-4-12l3 10m4-11 3 10m4-10 3 8','none','#804132',1.9)+qglint('M-13-9-8-10'),
+ shove:()=>qpath('M-19-7H3v-9L21 0 3 16V7h-22z',QA)+qpath('M-13-5H2L7-7l9 7-9 7-5-3h-15z',QY,'none')+qpath('M-23-8v16','none','#785131',3),
+ swap:()=>qpath('M-21-6Q-10-20 7-14v-6L21-9 6 0v-5Q-8-9-14-1Z',QC)+qpath('M21 6Q10 20-7 14v6L-21 9-6 0v5Q8 9 14 1Z',QA)+qglint('M-16-8q8-7 16-5M16 8Q8 15 0 13'),
+ strike:()=>qpath('M0-24 5-8 18-14 14-1 24 6 10 9 9 23-1 14-14 21-12 7-24 0-10-4-14-17-4-12Z',QR)+qpath('M0-14 3-4l10 2-6 6-2 10-6-7-9 2 5-9z',QY,'none')+qglint('M-10 1-5-2'),
+ bolt:()=>qpath(qbolt,QA)+qpath('M2-9l-8 10h9l-2 7 7-8H0z',QY,'none'),
+ lens:()=>qcircle(0,0,19,QC)+qcircle(0,0,13,QH)+qcircle(0,0,6,QC)+qcircle(0,0,2.3,OQ,'none')+qpath('M0-23v6M0 17v6M-23 0h6M17 0h6','none',OQ,2.4),
+ brush:()=>qpath('M-17 12q6-3 9-13l6-6L8 1l-10 15-17 5z',QC)+qpath('M-4-6 8-19q4-4 7-2 5 3 0 8L5-1Z',QA)+qpath('M-11 8l-3 8M-6 9l-2 5','none',QH,1.5),
+ coil:()=>qrect(-17,-16,34,33,5,QC)+qrect(-9,-21,18,6,2,'#6e8684')+qpath('M-10-9h20m-20 5h20m-20 5h20m-20 5h20','none',QH,2.3)+qglint('M-14-10v18'),
+ hook:()=>qpath('M-9-21q7-3 12 5L15 5q5 12-6 17-12 4-17-7l-2-5 9 4 1 2q3 5 8 1t2-8L-5-13z',QC)+qglint('M1-13 13 9'),
+ chain:()=>qpath('M-18-5l9-10q6-7 13-1l3 4-4 6-4-3q-3-2-5 1l-7 8q-3 5 3 6l6-6 4 4-8 9q-7 4-13-2t3-16Z',QC)+qpath('M18 5 9 15q-6 7-13 1l-3-4 4-6 4 3q3 2 5-1l7-8q3-5-3-6L4 0 0-4l8-9q7-4 13 2t-3 16Z',QA),
+ orders:()=>qpath('M-12-21H8l7 6v37h-28V-17z',QH)+qpath('M8-21v7h7M-7-10H8M-7-4H8M-7 2H6','none','#886347',1.8)+qcircle(5,13,5,QR)+qglint('M3 12l1 2 3-3'),
+ portal:()=>qpath('M-18 21V-3q0-19 18-19T18-3v24H8V-1q0-12-8-12T-8-1v22Z',QC)+qpath('M-8 21V-1q0-12 8-12T8-1v22z','#586b8d','none')+qglint('M-15-4Q-14-15-4-18'),
+ vent:()=>qpath('M-22-4q0-4 4-4H6q4 0 4-4t-5-4H3m-24 16h37q4 0 4-5M-20 8h27q5 0 5 5t-7 5','none',OQ,8)+qpath('M-22-4q0-4 4-4H6q4 0 4-4t-5-4H3m-24 16h37q4 0 4-5M-20 8h27q5 0 5 5t-7 5','none',QB,4.8),
+ cog:()=>{const pts=Array.from({length:32},(_,i)=>{const t=i*Math.PI/16,r=i%4<2?21:17;return [Math.cos(t)*r,Math.sin(t)*r].map(x=>x.toFixed(1)).join(',')}).join(' ');return `<polygon points="${pts}" fill="${QC}"/>`+qcircle(0,0,9,QH)+qcircle(0,0,3,'#553b2a','none')+qglint('M-12-8-9-12');},
+ seed:()=>qpath('M-19 7Q-22-8-5-18 13-26 20-12 27 2 13 16-2 23-19 7Z',QP)+qpath('M-15 9Q-3-1 9-14','none','#ddc5dc',2.4)+qcircle(8,3,2.4,QH,'none')+qcircle(1,8,1.6,QH,'none'),
+ mushroom:()=>qpath('M-7-2H8l3 19q1 4-9 4-11 0-11-4z',QH)+qpath('M-24-3QL-18-14-7-19Q1-23 10-18 23-13 24-3 20 6 0 5-20 7-24-3Z'.replace('QL','L'),QP)+qcircle(-9,-8,3,QH,'none')+qcircle(8,-11,2.4,QH,'none'),
+ tendril:()=>qpath('M-17 16q10-10 12-24 4-15 18-12 9 3 6 11-2 6-10 1 5 1 5-3 0-5-5-3-8 4-6 14 0 15-14 23z',QG)+qglint('M-4 12q5-7 5-18'),
+ eye:()=>qpath('M-24 0Q-10-18 0-16 13-16 24 0 13 16 0 16-10 17-24 0Z',QH)+qcircle(0,0,10,QP)+qcircle(0,0,4,'#4c355d','none')+qcircle(3,-4,2,QH,'none'),
+ mouth:()=>qpath('M-22-8Q0-24 22-8q-8 28-22 29Q-15 19-22-8Z',QP)+qpath('M-15-5Q0-10 15-5 9 10 0 12-9 12-15-5Z','#523f61')+qpath('M-12-5-6 5-4-7 4-7 6 4 11-5z',QH,'none'),
+ gem:()=>qpath('M-19-6-7-20H11L20-5 1 22z',QC)+qpath('M-7-19-5-6 1 20 8-6l3-13M-19-6h39','none',QB,2)+qglint('M-16-7-8-16'),
+ carapace:()=>qpath('M-24 12q2-31 24-32 22 1 24 32Q0 21-24 12Z',QP)+qpath('M-16 11q3-17 16-24 13 7 16 24M0-13v31','none','#654f83',2.8)+qglint('M-18 7q2-13 11-18','#d7c9e7'),
+ pool:()=>qpath('M-24 6Q-20-2-12-1l7-10 9 2 3 5 9 3 8 7-10 10H-12z',QP)+qpath('M-18 6Q0-3 18 6 0 15-18 6Z',QB)+qpath('M-7 6q7-3 14 0','none','#5b8e9a',1.3),
+ paw:()=>qpath('M-16 8q1-8 9-9l3-7q4-5 8 0l3 7q8 0 9 9 1 9-8 8l-8-3-8 3q-9 1-8-8Z',QA)+qcircle(-15,-7,5,QA)+qcircle(-6,-14,5,QA)+qcircle(6,-14,5,QA)+qcircle(15,-7,5,QA)+qglint('M-11 7q2-4 6-4'),
+ acorn:()=>qpath('M-13-5h26v6Q13 16 0 22-13 15-13 1z',QA)+qpath('M-17-4q0-15 17-15T17-4z','#8d5c3c')+qpath('M0-19q1-6 5-6M-11-10l6-4m0 6 9-5','none','#c78c56',2)+qglint('M-8 1q-1 8 4 11'),
+ basket:()=>qpath('M-22-7h44l-7 25h-30z',QA)+qpath('M-14-8q0-12 14-12T14-8M-17-1l4 15m4-15 3 15m6-15v15m8-15-2 15m11-15-4 15','none','#81512e',2.8)+qglint('M-21-6h42'),
+ branch:()=>qpath('M-21 16Q-10 7-9-18l5-4 3 13 11-7 6 3-8 12 14-3 2 5-15 9-19 13z',QA)+qglint('M-15 15Q-4 8 2-5'),
+ sling:()=>qpath('M-5 21-6 2-18-16l3-4 14 12 11-13 6 4L6 1v20z',QA)+qpath('M-15-17 0-10 13-18','none','#805c49',3)+qcircle(0,-10,3,QR)+qglint('M-3 17V3'),
+ trap:()=>qpath('M-23 11-19-5-12 3-9-12-1-1 6-13 12 3 19-7 24 11 15 19h-30z','#a7a17a')+qpath('M-18 11h36','none','#544933',2.7)+qglint('M-12 15H9'),
+ tunnel:()=>qpath('M-23 19V7Q-21-20 0-22 21-21 23 7v12z',QA)+qpath('M-13 19V6q0-18 13-18T13 6v13z','#593e36')+qpath('M-11 17Q0 7 11 17Z','#927557','none')+qglint('M-18 6q3-16 13-21'),
+ crown:()=>qpath('M-20-12-9-5 0-19 9-5 20-12 16 13h-32z',QA)+qpath('M-15 8h30M-2-3l2-3 2 3-2 3z','none',QH,2)+qglint('M-10 9h7'),
+ plume:()=>qpath('M-19 18Q-6 10-6-4-6-18 15-20 24-5 11 4 4 11-10 11l-7 12z',QB)+qpath('M-14 17 14-14M-3 7q2-7 1-13M2 6l8-3M4-1l-1-8','none','#6793a8',1.75),
+ ice:()=>qpath(qice,QC)+qpath('M-20-8-2 0 17-16M-2 0 6 21M-2 0 22 2','none',QB,2.4)+qglint('M-15-9-3-18'),
+ crack:()=>qpath(qice,QC)+qpath('M-20-8-2 0 17-16M-2 0 6 21','none',QB,1.45)+qpath('M4-20-5-8 3-3-4 7 3 20','none','#45617c',2.85),
+ flake:()=>qpath('M0-21v42M-18-10l36 20M-18 10l36-20M-5-15 0-10l5-5M-5 15l5-5 5 5M-14-10l2 6-7 1M14 10l-2-6 7-1M-14 10l2-6-7-1M14-10l-2 6 7 1','none','#37576b',5.5)+qpath('M0-21v42M-18-10l36 20M-18 10l36-20M-5-15 0-10l5-5M-5 15l5-5 5 5M-14-10l2 6-7 1M14 10l-2-6 7-1M-14 10l2-6-7-1M14-10l-2 6 7 1','none',QB,3.2),
+ snowball:()=>qcircle(0,0,19,QB)+qpath('M-18 7Q0 17 16 9 9 23-6 17Z',QC,'none')+qcircle(-6,-5,2,QC,'none')+qcircle(4,2,1.65,QC,'none')+qglint('M-12-6q3-5 9-6'),
+ cocoa:()=>qpath('M12-8h6q7 0 6 6-1 8-11 8Z',QA)+qpath('M-19-12h33v19q0 10-8 10H-9q-10 0-10-9z',QR)+qpath('M-13-14h21M-9-20q-4-4 0-6m10 6q-4-4 0-6','none',QH,1.85)+qglint('M-15-4v10'),
+ blanket:()=>qpath('M-20-15h31l10 10v22h-31q-10 0-10-9z',QB)+qpath('M11-15v10h10M-20 5h41','none',QC,2.1)+qpath('M-15 16v5m6-5v5m6-5v5m6-5v5m6-5v5m6-5v5','none','#5b8ba3',1.7),
+ skate:()=>qpath('M-13-19h13v14l16 5q8 2 8 8h-40l-2-12Z',QC)+qpath('M-17 8v8H14q9 0 10-8M2-5l-10 4m14-2-9 4','none',QH,3)+qpath('M-17 16H15q9 0 9-8','none',OQ,1.35),
+ lantern:()=>qpath('M-7-15v-4q0-4 7-4 6 0 6 4v4m-14 30v4H8v-4','none',OQ,2.7)+qpath('M-15-15h30l-4 32H-11z',QA)+qpath('M-10-10h20L7 11H-7z',QY)+qpath('M0 9q-9-2 0-13 7 8 0 13Z',QH,'none'),
+ hut:()=>qpath('M-18-1 0-19 18-1v20h-36z',QB)+qpath('M-23 0 0-23 23 0M-5 19V6q5-5 10 0v13','none',OQ,2.7)+qglint('M-15-1-4-13'),
+ pylon:()=>qpath('M-13 18h26v5h-26zM-10-6 0-22 10-6 7 18H-7z',QC)+qpath('M-10-6H10M0-19v33','none',QB,2)+qcircle(0,-5,4,QH),
+ cannon:()=>qpath('M-18 14h34v7h-34zM-13 14V5H8v9M-13-4l22-12 8 12L-6 8Z',QC)+qpath('M10-16l4-3 8 11-5 4z',QB)+qglint('M-9-4 7-12'),
+ rune:()=>qpath('M0-22 19-11v22L0 22-19 11v-22z',QP)+qpath('M0-13 10 0 0 13-10 0Z',QB)+qglint('M-15-9-5-15'),
+};
+const ORDER_GROUPS={
+ dash:'cmd_dash sig_slipstream sig_pip_scamper sig_scout_signal',
+ repair:'cmd_repair sig_patch_up sig_bastion_battery sig_glaze_compress',
+ fist:'cmd_strike sig_permafrost_fist',
+ shove:'cmd_shove sig_repulsor sig_lunge sig_backstep sig_oak_ram',
+ swap:'cmd_swap sig_intercept sig_maple_trade',
+ shield:'cmd_guard sig_brace sig_bastion_siege sig_prism_shell sig_molt_adapt fac_grid fac_cache sig_rimeguard_shell',
+ lens:'cmd_mark sig_tag sig_primer sig_oracle_vision sig_sleet_read',
+ bolt:'cmd_bolt sig_pulse sig_volt_arc fac_overcharge fac_discharge fac_rail',
+ brush:'cmd_cleanse sig_glaze_polish',
+ coil:'cmd_jam sig_volt_capacitor build_charge_generator',
+ hook:'sig_reel_in sig_snatch sig_grapple sig_maw_tug',
+ chain:'sig_link_line sig_tuck_ransom',
+ orders:'sig_relay_orders sig_tuck_rob',
+ strike:'sig_scatterburst sig_ricochet sig_oracle_doom sig_eclipse_nova sig_flint_bomb fac_rupture sig_hail_storm sig_permafrost_avalanche',
+ portal:'sig_relay_gate sig_wisp_rift sig_nexus_fold build_phase_gate',
+ vent:'fac_vent sig_wisp_veil sig_pip_pocket fac_rally sig_whiteout_veil sig_hoarfang_howl fac_rime_whiteout',
+ cog:'fac_reboot',
+ seed:'sig_vesper_seed sig_vesper_bloom sig_thorn_barb fac_seed fac_exchange',
+ mushroom:'sig_mycel_grow sig_eclipse_dark fac_bloom build_spore_organ',
+ tendril:'sig_mycel_web sig_thorn_snare fac_tendrils build_mycel_root',
+ eye:'sig_nexus_awakening sig_scout_ambush',
+ mouth:'sig_siphon sig_consume_signal sig_leech_drain sig_leech_harvest sig_maw_bite',
+ gem:'sig_prism_ray sig_icicle_pierce sig_icicle_cut fac_rime_icebolt',
+ carapace:'sig_molt_shed sig_grafter_husk',
+ pool:'sig_brood_pool sig_brood_chorus fac_miasma',
+ paw:'sig_bramble_stampede sig_willow_trail sig_willow_rally fac_pincer sig_flurry_pounce',
+ acorn:'sig_hazel_harvest sig_nib_volley fac_forage fac_barrage',
+ basket:'sig_hazel_feast sig_nib_cache sig_maple_pantry fac_picnic build_acorn_cache',
+ branch:'sig_bramble_wall sig_oak_shelter',
+ sling:'sig_flint_slingshot',
+ trap:'sig_burrow_trap',
+ tunnel:'sig_burrow_tunnel build_tunnel_entrance',
+ crown:'sig_kingnut_decree sig_kingnut_crown',
+ plume:'sig_sleet_feather',
+ ice:'sig_whiteout_deepfreeze fac_rime_flashfreeze',
+ crack:'sig_hoarfang_fang fac_rime_shatter',
+ flake:'fac_rime_frostbite',
+ snowball:'sig_flurry_snowball sig_hail_hailstone',
+ cocoa:'sig_snowcap_cocoa',
+ blanket:'sig_snowcap_blanket fac_rime_snowdrift',
+ skate:'sig_drift_skate sig_drift_froststep fac_rime_slide',
+ lantern:'sig_meltwick_trail sig_meltwick_glow',
+ hut:'sig_rimeguard_shelter fac_rime_shelter sig_waykeeper_decoy',
+ pylon:'build_relay_pylon',
+ cannon:'build_arc_turret sig_architect_siege',
+};
+const ORDER_GLYPH_FOR=Object.fromEntries(Object.entries(ORDER_GROUPS).flatMap(([glyph,ids])=>ids.split(' ').map(id=>[id,glyph])));
+export const quietOrderIcon=definition=>ORDER_GLYPH_FOR[typeof definition==='string'?definition:definition?.id]||'rune';
+export function quietOrderIllustration(definition,factionId,size=48){
+ const tone=quietOrderPalette(factionId),key=quietOrderIcon(definition),fid=Object.hasOwn(ORDER_PALETTES,factionId)?factionId:'neutral';
+ // A few low-opacity dry-brush swatches, never gradients, bloom or particles.
+ return `<svg class="quiet-order-art" viewBox="-34 -34 68 68" width="${size}" height="${size}" role="presentation" focusable="false" aria-hidden="true" data-order-icon="${key}" data-order-faction="${fid}"><rect x="-34" y="-34" width="68" height="68" fill="${tone.background}"/><path d="M-34-25q28-7 58-1l10 7v7q-38-9-68 1zm0 55q27-2 68-10v8q-44 6-68 7z" fill="${tone.light}" opacity=".2"/><path d="M-32-20q31-7 60 0M-26 29q24-1 54-7" fill="none" stroke="${tone.ink}" stroke-width=".6" opacity=".13"/><g stroke-linecap="round" stroke-linejoin="round" stroke="${OQ}" stroke-width="2.3" transform="translate(0 2)">${QUIET_GLYPHS[key]()}</g><g transform="translate(26.5 -26.5)" fill="none" stroke="${tone.ink}" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><circle r="5.2" fill="${tone.light}" opacity=".69" stroke="none"/><path d="${tone.crest}"/></g></svg>`;
+}

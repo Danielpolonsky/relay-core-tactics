@@ -1,0 +1,34 @@
+/* Same painted wood and silhouette as the accepted Dash screenshot; the match behind it is left live. */
+#modal-root .overlay:has(.painted-inspector){background:#132f29a8!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:8px!important}
+#modal-root .modal.painted-inspector{width:min(91vw,438px)!important;max-width:none!important;max-height:calc(100dvh - 16px)!important;margin:auto!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:auto!important;overscroll-behavior:contain;color:#46240f}
+#modal-root .painted-card-popup{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:674 / 979;margin:0;font-family:Lagoon,Georgia,serif;text-align:center;color:#47230f}
+.painted-card-chrome{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+#modal-root .painted-card-title{position:absolute;top:9.5%;left:26%;right:28%;margin:0!important;padding:0!important;text-align:center;color:#4b230e!important;font:900 clamp(17px,5.4vw,31px)/1.02 Lagoon,Georgia,serif;max-height:9%;overflow:hidden;overflow-wrap:break-word;text-shadow:0 1px #fff1bc;font-variant-ligatures:none}
+#modal-root .painted-card-close{position:absolute;z-index:5;top:5.8%;right:.9%;width:16%;height:11.5%;min-width:42px;min-height:42px;display:block;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%;cursor:pointer}
+#modal-root .painted-card-close:focus-visible,#modal-root .painted-card-more summary:focus-visible{outline:3px solid #061d19;outline-offset:1px}
+#modal-root .painted-card-face-area{position:absolute;top:20.2%;left:21.2%;width:56%;height:52.7%;display:grid;place-items:center;isolation:isolate}
+#modal-root .painted-card-face-area .painted-neutral-image{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;display:block}
+#modal-root .painted-card-face-area .painted-legacy-face{display:grid;grid-template-rows:1fr auto;align-items:stretch;width:95%;height:96%;padding:11% 8% 4%;aspect-ratio:380/564;position:relative;background:var(--roc-paper,#e5d4a2);border:5px solid var(--rarity,#7e5c3d);border-radius:13px;box-shadow:0 3px 0 #8b5421,inset 0 0 0 2px #ffd68b;overflow:hidden}
+#modal-root .painted-legacy-face .roc-art,#modal-root .painted-legacy-face .quiet-order-art{max-width:100%!important;min-height:0}
+.painted-legacy-face .roc-cost{top:4%;left:5%;color:#47230f}
+.painted-legacy-face .roc-hand-rarity{top:4%;right:5%}
+.painted-legacy-face .roc-title{font-size:clamp(13px,3.5vw,19px);min-height:1.5em}
+#modal-root .painted-card-facts{position:absolute;top:73.7%;left:12.5%;width:75%;height:19.1%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;color:#47230f!important;padding:0 4px 5px;font-family:Lagoon,Georgia,serif}
+#modal-root .painted-card-rarity-token{display:flex;justify-content:center;align-items:center;min-height:1.35rem}
+#modal-root .painted-card-rarity-token .rarity-badge{background:linear-gradient(#ffedbd,#e8b778)!important;border:1px solid #a87039;box-shadow:0 2px #9b622e;color:#47230f!important;font:900 clamp(10px,3.3vw,17px)/1 Lagoon,Georgia,serif;padding:.28em .66em}
+#modal-root .painted-card-rarity-token .rarity-badge span{color:inherit!important}
+#modal-root .painted-card-rarity-token .rarity-badge svg{fill:var(--rarity-light)!important;stroke:var(--rarity)!important}
+#modal-root .painted-card-rule{margin:.38rem 0 .11rem;font:900 clamp(13px,4.3vw,24px)/1.12 Lagoon,Georgia,serif;color:#47230f!important;text-shadow:0 1px #fff6d7}
+#modal-root .painted-card-cost-line{font:800 clamp(11px,3vw,17px)/1.12 Lagoon,Georgia,serif;margin:.45em 0 .25em;color:#685440!important}
+#modal-root .painted-card-more summary{cursor:pointer;font:700 clamp(11px,2.9vw,14px)/1.25 system-ui,sans-serif;color:#644329;display:list-item;min-height:24px}
+#modal-root .painted-card-more-content{border-top:1px solid #b68a51;font:14px/1.35 system-ui,sans-serif;color:#392415}
+#modal-root .painted-card-more-content p{margin:5px 0}
+#modal-root .painted-card-more-content svg{width:23px;height:23px}
+#modal-root .painted-card-more-content i:empty{display:none}
+#modal-root .painted-card-more-content .ci-note{padding:5px!important;background:#f9df9f!important;color:#422711!important;margin:3px 0!important}
+@media(max-height:610px){#modal-root .modal.painted-inspector{width:min(91vw,388px)!important}}
+@layer lagoon{
+ #modal-root .modal.painted-inspector{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+ #modal-root .overlay:has(.painted-inspector){background:#132f29a8!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #modal-root .modal.painted-inspector .painted-card-rarity-token .rarity-badge span{color:#47230f!important}
+}

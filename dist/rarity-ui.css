@@ -1,0 +1,107 @@
+/* Relay collectible presentation; no selectors touch the board or hit targets. */
+[data-rarity=common],[data-relay-rarity=common]{--rarity:#676461;--rarity-light:#d8d0c4;--rarity-ink:#fffaf2;--frame:inset(0 round 8px)}
+[data-rarity=uncommon],[data-relay-rarity=uncommon]{--rarity:#316d3b;--rarity-light:#acd08d;--rarity-ink:#f8fff1;--frame:polygon(7% 0,93% 0,100% 8%,100% 90%,88% 100%,12% 100%,0 90%,0 8%)}
+[data-rarity=rare],[data-relay-rarity=rare]{--rarity:#245ca5;--rarity-light:#9ccbff;--rarity-ink:#f4fbff;--frame:polygon(13% 0,87% 0,100% 11%,100% 89%,87% 100%,13% 100%,0 89%,0 11%)}
+[data-rarity=epic],[data-relay-rarity=epic]{--rarity:#74508d;--rarity-light:#d9acec;--rarity-ink:#fff6ff;--frame:polygon(10% 0,90% 0,100% 11%,100% 34%,94% 42%,94% 58%,100% 66%,100% 89%,90% 100%,10% 100%,0 89%,0 66%,6% 58%,6% 42%,0 34%,0 11%)}
+[data-rarity=legendary],[data-relay-rarity=legendary]{--rarity:#a26a2a;--rarity-light:#ffe3a2;--rarity-ink:#362108;--frame:polygon(0 9%,20% 9%,31% 0,69% 0,80% 9%,100% 9%,100% 90%,82% 90%,71% 100%,29% 100%,18% 90%,0 90%)}
+.rarity-badge{display:inline-flex;align-items:center;justify-content:center;gap:.32em;padding:.19em .48em;min-width:0;max-width:max-content;border-radius:10px;background:var(--rarity);color:var(--rarity-ink);font:800 .72rem/1.1 system-ui,sans-serif;letter-spacing:.015em;vertical-align:middle;white-space:nowrap;text-shadow:none;pointer-events:none}
+.rarity-badge[data-rarity=legendary]{background:#e9a53a}
+.rarity-badge svg{display:block;flex:0 0 auto;width:1em;height:1em;fill:var(--rarity-light);stroke:var(--rarity-ink);stroke-width:1.15;overflow:visible;filter:none!important}
+.rarity-badge.rarity-compact{padding:3px;border:1px solid var(--rarity-ink);border-radius:5px;line-height:1}
+.rarity-compact svg{width:12px;height:12px}
+.rarity-compact .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0;white-space:nowrap}
+.roc-art{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;pointer-events:none}
+.roc-art .quiet-order-art{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;filter:none!important}
+body #app #hand .command-card .roc-hand-face,.sb-dcard[data-relay-rarity],.ci-card[data-relay-rarity],.crew-spell-card[data-relay-rarity]{position:relative;isolation:isolate}
+body #app #hand .command-card .roc-hand-face{
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;position:relative!important;
+ width:100%!important;height:100%!important;align-items:stretch!important;min-width:0!important;min-height:0!important;
+ padding:3px!important;border:1px solid #624026!important;border-radius:8px!important;
+ background:var(--roc-paper,#deddbb)!important;box-shadow:inset 0 0 0 1px var(--rarity-light),inset 0 0 0 3px var(--rarity)!important;
+ overflow:hidden!important;box-sizing:border-box!important;clip-path:var(--frame)
+}
+body #app #hand .command-card.active .roc-hand-face{outline:0!important;box-shadow:inset 0 0 0 2px #ffed9c,inset 0 0 0 4px var(--rarity)!important}
+body #app #hand .command-card[data-relay-rarity]:focus-visible{outline:3px solid #fff2a2!important;outline-offset:1px!important}
+.roc-hand-art{display:grid;place-items:center;min-height:0;margin:7px 2px 0;overflow:hidden;border-radius:5px}
+.roc-hand-art .quiet-order-art{object-fit:contain}
+.roc-cost,.roc-hand-rarity,.rarity-top-corner,.rarity-unit-corner{position:absolute;z-index:3;pointer-events:none}
+.roc-cost{top:3px;left:4px;display:flex;align-items:center;gap:2px;padding:1px 3px;border:1px solid #835623;border-radius:5px;background:#fff1c9;color:#3a2215;font:900 clamp(10px,3.05vw,17px)/1.05 Lagoon,Georgia,serif;text-shadow:none}
+.roc-cost b{color:#9a5a1f;font-family:system-ui,sans-serif;font-size:.9em}
+.roc-hand-rarity,.rarity-top-corner,.rarity-unit-corner{top:4px;right:4px}
+.roc-title{align-self:end;display:grid!important;place-items:center;min-height:16px;box-sizing:border-box;line-height:1.07;padding:2px 1px;
+ background:#fff0c9;border:1px solid #b68b52;border-radius:5px;color:#422719;text-align:center;
+ font:850 clamp(8px,2.45vw,12px)/1.05 Lagoon,Georgia,serif;text-shadow:none;overflow-wrap:anywhere;z-index:2}
+.roc-out{position:absolute;bottom:18px;left:2px;right:2px;z-index:2;text-align:center;color:#fff7de;background:#472b1acb;font:650 8px/1.12 system-ui;padding:1px}
+.modal .sb-dcard[data-relay-rarity],.modal .ci-card[data-relay-rarity],.modal .cs-card[data-relay-rarity],.modal .crew-spell-card[data-relay-rarity],
+#app .deploy-card[data-relay-rarity],.modal .wb-face[data-relay-rarity],.modal .unit-select[data-relay-rarity],.modal .sb-lu[data-relay-rarity],.modal .wb-crew-slot[data-relay-rarity]{
+ outline:1px solid var(--rarity-light);outline-offset:-3px;border-color:var(--rarity)!important;
+}
+.modal .wb-face[data-relay-rarity],.modal .unit-select[data-relay-rarity]{border-radius:9px}
+.modal .wb-slot[data-relay-rarity]{position:relative;border-color:var(--rarity);outline:1px solid var(--rarity-light);outline-offset:-2px}
+.modal .wb-slot>.rarity-compact{position:absolute;right:2px;bottom:2px}
+.modal .wb-slot>.rarity-compact svg{width:9px;height:9px}
+.modal .wb-face .rarity-badge,.modal .unit-select .rarity-badge{justify-self:center;margin:2px auto;font-size:.59rem}
+.modal .sb-lu>.rarity-badge,.modal .wb-crew-slot>.rarity-badge{position:absolute;right:2px;top:2px}
+.modal .crew-spell-head .rarity-badge{margin-left:auto}
+.unit-plate .rarity-badge,.sel-title .rarity-badge{font-size:.63rem}
+@media (max-width:395px){.roc-cost{left:3px;top:3px}.roc-hand-rarity,.rarity-unit-corner{top:3px;right:3px}.roc-hand-rarity svg,.rarity-unit-corner svg{width:10px;height:10px}.roc-hand-art{margin-inline:1px}.roc-title{min-height:14px}.roc-out{bottom:16px}}
+@media (min-width:760px){.roc-title{font-size:clamp(11px,1.1vw,15px)}.roc-hand-art{margin-top:10px}.roc-hand-rarity svg{width:15px;height:15px}}
+.rarity-badge, .rarity-badge span {color:var(--rarity-ink,#fff1ca)!important}
+.crew-tile[data-relay-rarity],.deck-unit[data-relay-rarity]{outline:1px solid var(--rarity);outline-offset:-1px;position:relative}
+.crew-tile>.rarity-badge,.deck-unit>.rarity-badge{position:absolute;z-index:2;right:3px;top:3px}
+@layer enamel {
+ body.illustrated:not(.board-focus) #app #hand .command-card .roc-hand-face {background:var(--roc-paper,#deddbb)!important}
+ body.illustrated:not(.board-focus) #app #hand .command-card[data-relay-rarity] {background:transparent!important}
+}
+@layer lagoon {
+ #modal-root .modal .rarity-badge,#modal-root .modal .rarity-badge > span {color:var(--rarity-ink)!important}
+}
+@layer enamel{
+ body.illustrated:not(.board-focus) #app #hand .command-card .roc-hand-face{
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;border:1px solid #624026!important;
+ box-shadow:inset 0 0 0 1px var(--rarity-light),inset 0 0 0 3px var(--rarity)!important;padding:3px!important;border-radius:8px!important
+ }
+ body.illustrated:not(.board-focus) #app #hand .command-card.active .roc-hand-face{box-shadow:inset 0 0 0 2px #ffed9c,inset 0 0 0 4px var(--rarity)!important}
+}
+
+/* The approved painted neutral faces include their printed name, rim, seal, and base energy cost. */
+.roc-painted>.painted-neutral-image{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.painted-neutral-image{pointer-events:none;user-select:none;position:relative}
+.painted-neutral-cost{position:absolute;left:4.2%;top:5%;width:35%;height:15%;z-index:3;display:flex;align-items:center;justify-content:center;gap:3%;font:900 clamp(9px,3vw,18px)/1 Lagoon,Georgia,serif;color:#46230e!important;background:linear-gradient(#fff3d0,#f5cc84);border-radius:32%;border:1px solid #ad7a39;box-shadow:inset 0 1px #fff3ca;white-space:nowrap}
+.painted-neutral-cost svg{width:25%;height:75%}
+@layer enamel {
+ body.illustrated:not(.board-focus) #app #hand .command-card[data-painted-neutral] .painted-neutral-hand{display:block!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important}
+ body.illustrated:not(.board-focus) #app #hand .command-card[data-painted-neutral] .painted-neutral-hand>.painted-neutral-image{width:100%!important;height:100%!important;object-fit:fill!important;display:block!important}
+}
+@layer lagoon {
+ #app #hand .command-card[data-painted-neutral] .painted-neutral-hand{display:block!important;background:none!important;border:0!important;padding:0!important;position:absolute!important;inset:0!important;box-shadow:none!important;width:100%!important;height:100%!important;overflow:visible!important}
+ #app #hand .command-card[data-painted-neutral] .painted-neutral-image{width:100%!important;height:100%!important;object-fit:fill!important;display:block!important}
+ .modal :is(.sb-dcard,.ci-card)[data-painted-neutral]{padding:0!important;background:transparent!important;border:none!important;outline:0!important;box-shadow:none!important}
+ .modal :is(.sb-dcard,.ci-card)[data-painted-neutral]>.sb-dc-art,.modal .ci-card[data-painted-neutral]>.ci-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}
+ .modal :is(.sb-dcard,.ci-card)[data-painted-neutral] :is(.ci-ribbon,.ci-cost,.sb-dc-cost,.sb-dc-name,.rarity-top-corner){display:none!important}
+ .modal :is(.sb-dcard,.ci-card)[data-painted-neutral] .painted-neutral-image{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+}
+@layer lagoon {
+ #modal-root .modal .ci-card[data-painted-neutral],
+ #modal-root .modal .def-big.sb-dcard[data-painted-neutral]{
+  width:clamp(114px,43vw,210px)!important;height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:380/564!important;overflow:visible!important;border:0!important;background:transparent!important;
+ }
+ #modal-root .modal :is(.ci-card,.def-big)[data-painted-neutral] :is(.ci-art,.sb-dc-art,.roc-painted){
+  overflow:visible!important;aspect-ratio:380/564!important;padding:0!important;
+ }
+ #modal-root .modal :is(.ci-card,.def-big)[data-painted-neutral] .painted-neutral-image{aspect-ratio:380/564!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important}
+}
+@layer lagoon{
+ #modal-root .modal .ci-hero:has(.ci-card[data-painted-neutral]) .ci-title h2,
+ #modal-root .modal .def-sheet-top:has(.def-big[data-painted-neutral]) h2 {margin:6px auto!important}
+}
+/* The portrait selector also matches badge SVGs; keep the new rarity marker in its corner. */
+html.sb:not(#_):not(#__):not(#___) .sb-lu > .rarity-badge.rarity-compact{
+ width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;
+ padding:2px!important;overflow:hidden!important;transform:none!important;
+}
+html.sb:not(#_):not(#__):not(#___) .sb-lu > .rarity-badge.rarity-compact > svg{
+ width:12px!important;height:12px!important;max-width:12px!important;max-height:12px!important;
+ min-width:12px!important;min-height:12px!important;transform:none!important;
+}

@@ -1,0 +1,163 @@
+/* Relay: portrait garden home. All labels, focus and click targets are real controls. */
+.home-shell[data-illustrated-home]{
+ --home-paper:linear-gradient(180deg,#fff3c9,#f8dda2 43%,#eeb969 89%);
+ --home-teal:linear-gradient(180deg,#13bab0 0%,#039f9b 14%,#017775 61%,#005853 100%);
+ --home-timber:linear-gradient(180deg,#fff4a8 0%,#a86622 18%,#ffc85e 34%,#9c4611 87%,#f0ac41);
+ --home-cream:#fff1c4;--home-brown:#5d2b12;
+ background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat;
+ color:var(--home-cream); isolation:isolate;position:relative;
+ min-height:100vh;min-height:100svh;box-sizing:border-box;
+ padding:max(env(safe-area-inset-top,0px),8px) clamp(8px,3vw,22px) max(env(safe-area-inset-bottom,0px),8px);
+}
+.home-ill-scene{min-height:inherit;position:relative;display:flex;flex-direction:column}
+.home-ill-top{position:absolute;top:0;right:0;z-index:2}
+.home-ill-top button,.home-ill-settings{display:grid;place-items:center;aspect-ratio:1;width:clamp(40px,10vw,66px);padding:0;border:4px solid #ffc961;border-radius:50%;background:var(--home-teal);color:#ffdb76;box-shadow:0 3px 0 #995010,inset 0 0 0 2px #fff3ad80;text-shadow:0 2px 1px #66310e;font-size:clamp(20px,7vw,40px)}
+.home-ill-title{display:block;position:relative;width:min(91%,490px);aspect-ratio:740/334;align-self:center;margin:clamp(4px,1.9vh,18px) auto 0;background:url("lagoon/home-wordmark.svg") center/contain no-repeat;text-indent:0}
+.home-ill-title > span,.home-ill-title > small{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.home-ill-actions{display:flex;flex-direction:column;align-items:stretch;gap:clamp(5px,1.15vh,14px);margin:auto auto clamp(8px,2.5vh,26px);padding-top:min(27vh,65vw);width:min(100%,520px)}
+.home-ill-actions select,.home-ill-steps,.home-ill-picker,.home-ill-side,.home-ill-nav button{
+ background:var(--home-paper);color:var(--home-brown);border:2px solid #99501b;
+ box-shadow:0 3px 0 #783c13,0 0 0 2px #f2ab44,inset 0 1px 1px 2px #fff6d4;
+ text-shadow:0 1px #fff7d5;border-radius:999px;font-weight:900
+}
+.home-ill-actions select,.home-ill-steps,.home-ill-picker{max-width:77%;margin:auto;min-height:36px;padding:4px 14px;font-size:clamp(13px,3.9vw,23px)}
+.home-ill-battle{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:clamp(65px,12vh,118px);border:clamp(5px,2vw,11px) solid transparent;background:var(--home-teal) padding-box,var(--home-timber) border-box;border-radius:999px;color:var(--home-cream);font:900 clamp(30px,9.2vw,62px)/1 Georgia,serif;letter-spacing:.035em;text-shadow:0 3px 0 #99541e,0 5px 5px #092827;box-shadow:0 5px 1px #783d11,inset 0 2px 1px 2px #7cf5dd,inset 0 -4px 2px #003e3b}
+.home-ill-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;min-height:42px}
+.home-ill-side button{border:0;border-right:1px solid #a8672d;background:none;color:inherit;text-shadow:inherit;font-weight:inherit;min-width:0;padding:4px 2px;font-size:clamp(12px,3.4vw,21px);white-space:nowrap}
+.home-ill-side button:last-child{border:0}
+.home-ill-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.8vw,11px);width:min(100%,540px);align-self:center;border:4px solid #b16b2a;border-radius:23px;padding:6px;background:linear-gradient(#b66526,#744219);box-shadow:0 4px 2px #50300b,inset 0 0 0 2px #ffbf64}
+.home-ill-nav button{min-width:0;min-height:48px;display:grid;justify-content:center;align-content:center;gap:1px;padding:4px 1px;border-radius:15px;font-size:clamp(10px,3.1vw,17px);line-height:1.09}
+.home-ill-nav button[aria-current],.home-ill-nav button[aria-selected=true],.home-ill-nav button.active{background:var(--home-teal);color:var(--home-cream);text-shadow:0 2px 1px #024440}
+.home-ill-nav button span:first-child:not(:only-child){font-size:clamp(16px,5vw,31px)}
+.home-shell[data-illustrated-home] button:focus-visible,.home-shell[data-illustrated-home] select:focus-visible{outline:3px solid #fffad9;outline-offset:3px}
+@media(min-width:720px){.home-shell[data-illustrated-home]{background-size:auto 100%;background-color:#1f3709}}
+@media(max-height:740px){.home-ill-actions{padding-top:min(17vh,53vw);margin-bottom:8px}.home-ill-title{width:min(77%,380px)}}
+.home-shell[data-illustrated-home]{display:flex;flex-direction:column}
+.home-ill-scene{min-height:0;flex:1}
+.home-ill-nav button[aria-current="false"]{background:var(--home-paper);color:var(--home-brown);text-shadow:0 1px #fff7d5}
+
+/* Full-bleed canvas and separately inset hit targets. */
+body:has(.illustrated-lobby) .ios-status-strip{display:none!important}
+body:has(.illustrated-lobby) #modal-root .overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#modal-root .overlay:has(.illustrated-lobby){padding:0!important}
+#modal-root .modal.illustrated-lobby{padding:0!important;max-height:none!important;height:100%!important;max-width:none!important;width:100%!important;border:0!important;border-radius:0!important;overflow:auto!important;background:#223614!important}
+#modal-root .illustrated-lobby .home-shell[data-illustrated-home]{width:100%!important;max-width:none!important;height:100%;min-height:min(100%,520px)!important;grid-template-rows:none!important;gap:0!important;overflow:visible;background-position:center!important;padding-inline:clamp(10px,3.5vw,24px)!important;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important}
+#modal-root .illustrated-lobby .home-ill-header{position:absolute;z-index:8;top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));left:clamp(10px,3.5vw,24px);right:clamp(10px,3.5vw,24px);display:flex;justify-content:space-between;pointer-events:none;align-items:flex-start}
+#modal-root .illustrated-lobby .home-ill-header>*{pointer-events:auto}
+#modal-root .illustrated-lobby .home-ill-header #profile{min-height:44px;max-width:110px;overflow:hidden}
+#modal-root .illustrated-lobby .home-ill-menu{position:relative}
+#modal-root .illustrated-lobby .home-ill-settings{min-width:44px;margin-left:auto;list-style:none;cursor:pointer;line-height:1}
+#modal-root .illustrated-lobby .home-ill-settings::-webkit-details-marker{display:none}
+#modal-root .illustrated-lobby .home-ill-menu-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(80vw,330px);max-height:62dvh;overflow:auto;display:grid;gap:8px;padding:12px;border:3px solid #99501b;border-radius:17px;background:var(--home-paper);color:#4a2619;box-shadow:0 5px 18px #211006}
+#modal-root .illustrated-lobby .home-ill-menu-panel button{min-height:42px}
+#modal-root .illustrated-lobby .home-ill-menu-controls{display:flex;gap:8px}
+#modal-root .illustrated-lobby .home-ill-title{margin-top:clamp(47px,8vh,88px);width:min(84%,410px);flex:none}
+#modal-root .illustrated-lobby .home-ill-actions{padding-top:0}
+#modal-root .illustrated-lobby .home-ill-nav{flex:none}
+#modal-root .illustrated-lobby .home-ill-nav button{min-height:44px}
+#modal-root .illustrated-lobby .home-ill-nav svg{display:block;margin:auto;width:25px;height:25px}
+#modal-root .illustrated-lobby .home-ill-battle svg{width:min(10vw,38px);height:auto}
+@media(max-height:680px){
+ #modal-root .illustrated-lobby .home-ill-title{margin-top:36px;width:min(72%,320px)}
+ #modal-root .illustrated-lobby .home-ill-battle{min-height:60px}
+ #modal-root .illustrated-lobby .home-ill-nav svg{width:21px;height:21px}
+}
+@media(min-width:720px){
+ #modal-root .illustrated-lobby .home-shell[data-illustrated-home]{margin:auto;background-size:cover!important;max-width:min(660px,100vw)!important}
+ #modal-root .illustrated-lobby .home-ill-actions,#modal-root .illustrated-lobby .home-ill-nav{max-width:460px}
+}
+#modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat!important;color:#fff1c4!important}
+#modal-root .modal.illustrated-lobby .home-ill-actions #battle{background:var(--home-teal) padding-box,var(--home-timber) border-box!important;color:#fff1c4!important;text-shadow:0 3px 0 #99541e,0 5px 5px #092827!important;border:clamp(5px,2vw,11px) solid transparent!important}
+@layer lagoon {
+ #modal-root .overlay:has(.illustrated-lobby){padding:0!important;background:#223614!important}
+ #modal-root .modal.illustrated-lobby{background:#223614!important;padding:0!important;overflow:auto!important}
+ #modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat!important;color:#fff1c4!important;overflow:visible!important}
+ #modal-root .modal.illustrated-lobby .home-ill-actions #battle{background:var(--home-teal) padding-box,var(--home-timber) border-box!important;color:#fff1c4!important;text-shadow:0 3px 0 #99541e,0 5px 5px #092827!important;border:clamp(5px,2vw,11px) solid transparent!important;border-radius:999px!important}
+ #modal-root .modal.illustrated-lobby .home-ill-side button:before,#modal-root .modal.illustrated-lobby .home-ill-side button:after{display:none!important;content:none!important}
+ #modal-root .modal.illustrated-lobby .home-ill-title{background:url("lagoon/home-wordmark.svg") center / contain no-repeat!important;display:block!important;visibility:visible!important;min-height:66px}
+}
+/* Keep the control as high as the system icon band permits; this never insets the artwork. */
+html.standalone #modal-root .illustrated-lobby .home-ill-header{top:max(6px,calc(env(safe-area-inset-top,0px) + 2px))}
+html.standalone #modal-root .illustrated-lobby .home-shell[data-illustrated-home]{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+#modal-root .illustrated-lobby .home-ill-header #profile .who{display:none!important}
+@layer lagoon {
+ #modal-root .modal.illustrated-lobby .home-ill-header #profile{display:grid!important;place-items:center!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;overflow:hidden!important;border:2px solid #ffd37d!important;border-radius:50%!important;background:#4d7953!important}
+ #modal-root .modal.illustrated-lobby .home-ill-header #profile .avatar{display:grid!important;place-items:center!important;width:100%!important;height:100%!important}
+}
+@media(min-width:720px){
+ #modal-root .illustrated-lobby .home-shell[data-illustrated-home]{max-width:min(485px,100vw)!important}
+ #modal-root .illustrated-lobby .home-ill-title{width:min(82%,375px);margin-top:clamp(48px,7.5vh,78px)}
+}
+
+/* Exact approved, hand-illustrated Home plate. All hit targets and labels are semantic DOM.
+   Reference geometry: 853 × 1844. The screen is never a detached image map. */
+@layer lagoon {
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] {
+  isolation:isolate!important;position:relative!important;
+  background:#254414 url("lagoon/home-garden.webp") center 1%/cover no-repeat!important;
+  width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;overflow:hidden!important;
+  padding:0!important;display:grid!important;place-items:center!important;box-shadow:none!important;
+  --exact-top:0px;--exact-bottom:0px;
+ }
+ html.standalone #modal-root .modal.exact-lobby .home-shell[data-exact-home] {
+  --exact-top:env(safe-area-inset-top,0px);--exact-bottom:env(safe-area-inset-bottom,0px);
+ }
+ #modal-root .modal.exact-lobby .home-art-plane{
+  position:absolute;inset-block:var(--exact-top) var(--exact-bottom);inset-inline:0;margin-inline:auto;
+  width:100%;z-index:1;
+  background:#243d14 url("lagoon/home-approved.webp") center/100% 100% no-repeat;
+ }
+ @media(min-width:600px){
+  #modal-root .modal.exact-lobby .home-art-plane {width:min(100%, calc((100dvh - var(--exact-top) - var(--exact-bottom)) * 853 / 1844));}
+ }
+ #modal-root .modal.exact-lobby .art-settings,#modal-root .modal.exact-lobby .art-nav{display:contents}
+ #modal-root .modal.exact-lobby .art-hit{
+  position:absolute!important;left:var(--ax);top:var(--ay);width:var(--aw)!important;height:var(--ah)!important;
+  z-index:2;display:block!important;padding:0!important;margin:0!important;min-height:0!important;min-width:0!important;max-height:none!important;max-width:none!important;
+  appearance:none!important;background:transparent!important;box-shadow:none!important;border:none!important;
+  color:transparent!important;text-shadow:none!important;border-radius:18px;list-style:none;cursor:pointer;
+ }
+ #modal-root .modal.exact-lobby .art-hit:before,#modal-root .modal.exact-lobby .art-hit:after{
+  display:none!important;content:none!important;
+ }
+ #modal-root .modal.exact-lobby summary.art-hit::-webkit-details-marker{display:none!important}
+ #modal-root .modal.exact-lobby .art-hit:focus-visible{outline:3px solid #fffad0!important;outline-offset:-2px!important;}
+ #modal-root .modal.exact-lobby .art-hit:active{box-shadow:inset 0 0 0 3px #fff8cb9c!important}
+ #modal-root .modal.exact-lobby .art-settings summary{
+  --ax:85.3%;--ay:.35%;--aw:14%;--ah:7.1%;z-index:5;min-width:min(44px,14%)!important;min-height:44px!important;
+ }
+ #modal-root .modal.exact-lobby .art-deck{--ax:21.1%;--ay:57.59%;--aw:57.68%;--ah:5.43%}
+ #modal-root .modal.exact-lobby .art-battle{--ax:1.99%;--ay:63.34%;--aw:95.9%;--ah:13.23%}
+ #modal-root .modal.exact-lobby .art-friend{--ax:3.63%;--ay:77.02%;--aw:30.14%;--ah:6.8%}
+ #modal-root .modal.exact-lobby .art-custom{--ax:33.76%;--ay:77.02%;--aw:30.01%;--ah:6.8%}
+ #modal-root .modal.exact-lobby .art-tutorial{--ax:63.77%;--ay:77.02%;--aw:32.71%;--ah:6.8%}
+ #modal-root .modal.exact-lobby .art-nav-battle{--ax:3.63%;--ay:87.25%;--aw:22.74%;--ah:8.57%}
+ #modal-root .modal.exact-lobby .art-nav-decks{--ax:27.19%;--ay:87.53%;--aw:22.86%;--ah:8.14%}
+ #modal-root .modal.exact-lobby .art-nav-factions{--ax:50.29%;--ay:87.53%;--aw:23.10%;--ah:8.14%}
+ #modal-root .modal.exact-lobby .art-nav-learn{--ax:74.21%;--ay:87.53%;--aw:22.51%;--ah:8.14%}
+ #modal-root .modal.exact-lobby .art-settings .home-ill-menu-panel{
+  z-index:6;top:max(48px,7.2%);right:2%;position:absolute;max-height:min(66vh,475px);width:min(85%,330px);
+  background:linear-gradient(#fff3c9,#f0cf8f);box-shadow:0 5px 14px #27180acc
+ }
+ #modal-root .modal.exact-lobby .art-settings:not([open]) .home-ill-menu-panel{display:none!important}
+ #modal-root .modal.exact-lobby .art-settings .home-ill-menu-panel h2{margin:0;font-size:1.25rem;color:#512b16!important}
+ #modal-root .modal.exact-lobby .art-dynamic-deck{
+  position:absolute;left:28%;width:54%;top:13%;height:68%;display:grid;place-items:center;
+  background:linear-gradient(#ffe5a0,#ffebba 35%,#fae1a5 80%,#fcd98b);
+  color:#572711!important;overflow:hidden;padding:0 2px;white-space:nowrap;text-overflow:ellipsis;
+  font:900 clamp(9px,3.2vw,15px)/1 Lagoon,Georgia,serif;letter-spacing:.025em;text-transform:uppercase;
+ }
+}
+@media(prefers-contrast:more){
+ #modal-root .modal.exact-lobby .art-hit:focus-visible{outline:4px solid white!important;outline-offset:0!important}
+}
+/* Smooth full-bleed extensions use the plate's edge pixels, with no filter or blur. */
+.home-art-edge{display:none}
+html.standalone .exact-lobby .home-art-edge{
+ display:block;position:absolute;left:0;bottom:100%;width:100%;height:var(--exact-top);pointer-events:none;
+ transform:scaleY(-1);mask-image:linear-gradient(black 0%,transparent 67%);
+}
+html.standalone .exact-lobby .home-art-plane::after{
+ content:"";display:block;position:absolute;left:0;top:100%;width:100%;height:100%;pointer-events:none;
+ background:url("lagoon/home-approved.webp") center/100% 100% no-repeat;transform:scaleY(-1);
+}

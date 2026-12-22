@@ -1,0 +1,52 @@
+/* Uses the same canvas dimensions/insets as exact Home; specific enough
+   to neutralize its Home art only for the two secondary landing planes. */
+@layer lagoon {
+ .secondary-sr-only{position:absolute!important;height:1px!important;width:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+ #modal-root .modal.exact-lobby .home-art-plane[data-approved-secondary],.secondary-portrait{
+  isolation:isolate;position:absolute;inset-block:var(--exact-top,0px) var(--exact-bottom,0px);inset-inline:0;margin-inline:auto;width:100%;z-index:1;
+  background:none!important;
+ }
+ .secondary-approved-bitmap{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;
+  display:block!important;padding:0!important;margin:0!important;border:0!important;filter:none!important;pointer-events:none!important;user-select:none;
+ }
+ .secondary-nav,.secondary-settings{display:contents}
+ #modal-root .modal.exact-lobby .secondary-hit,.secondary-portrait .secondary-hit{
+  position:absolute!important;left:var(--sx)!important;top:var(--sy)!important;width:var(--sw)!important;height:var(--sh)!important;
+  display:block!important;appearance:none!important;min-width:0!important;min-height:0!important;max-height:none!important;max-width:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:14px!important;background:transparent!important;color:transparent!important;
+  box-shadow:none!important;text-shadow:none!important;font-size:0!important;cursor:pointer;list-style:none!important;z-index:2;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ }
+ .secondary-hit::before,.secondary-hit::after,.secondary-hit::marker,.secondary-hit::-webkit-details-marker{display:none!important;content:none!important}
+ #modal-root .modal.exact-lobby .secondary-hit:focus-visible,.secondary-portrait .secondary-hit:focus-visible{
+  outline:3px solid #fff4bc!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 4px #29533f7d!important;
+ }
+ #modal-root .modal.exact-lobby .secondary-hit:active,.secondary-portrait .secondary-hit:active{box-shadow:inset 0 0 0 3px #fff3b7a8!important}
+ #modal-root .modal.exact-lobby .secondary-settings summary,.secondary-portrait summary.secondary-hit{z-index:5;min-width:min(44px,13%)!important;min-height:44px!important}
+ #modal-root .modal.exact-lobby .secondary-settings-panel,.secondary-portrait .secondary-settings-panel{
+  position:absolute;z-index:6;top:max(47px,7.2%);right:2%;width:min(85%,330px);max-height:min(66vh,475px);
+  overflow:auto;display:grid;gap:8px;padding:12px;border:3px solid #99501b;border-radius:17px;
+  background:linear-gradient(#fff3c9,#f0cf8f);color:#4a2619;box-shadow:0 5px 14px #27180acc;
+ }
+ .secondary-settings:not([open]) .secondary-settings-panel{display:none!important}
+ .secondary-settings-panel h2{margin:0;font-size:1.25rem;color:#512b16!important}
+ .secondary-settings-panel button{min-height:42px}
+ .secondary-edge{display:none!important}
+ /* Crop only a narrow decorative strip for standalone insets; never stretch, crop
+    or duplicate navigation under system chrome. Main plane still aligns precisely. */
+ html.standalone #modal-root .modal.exact-lobby .home-art-plane[data-approved-secondary]::after{content:none!important;display:none!important}
+ html.standalone .secondary-portrait .secondary-edge{
+  display:block!important;position:absolute!important;left:0!important;width:100%!important;pointer-events:none!important;transform:scaleY(-1);
+ }
+ html.standalone .secondary-portrait .secondary-edge-top{height:var(--exact-top,0px)!important;bottom:100%!important}
+ html.standalone .secondary-portrait .secondary-edge-bottom{height:var(--exact-bottom,0px)!important;top:100%!important}
+ @media(min-width:600px){
+  #modal-root .modal.exact-lobby .home-art-plane[data-approved-secondary],.secondary-portrait{
+   width:min(100%,calc((100dvh - var(--exact-top,0px) - var(--exact-bottom,0px)) * 853 / 1844));
+  }
+ }
+ @media(prefers-contrast:more){
+  #modal-root .modal.exact-lobby .secondary-hit:focus-visible,.secondary-portrait .secondary-hit:focus-visible{outline:4px solid white!important}
+ }
+}
