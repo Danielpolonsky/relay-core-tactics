@@ -1106,3 +1106,77 @@ body.selecting #board .bubble{display:none!important}
 }
 
 }
+
+/* Order ink: one warm material, three unmistakable shapes. A solid rim is
+   the source, broken outlines are legal cells, the double rim is confirmed.
+   Touch geometry, terrain allegiance, route previews and pawn sizes stay put. */
+@layer enamel{
+:root{--order-ink:#ffe9a7;--order-edge:#945422;--order-apricot:#efaa54}
+#board #tiles .hex-wrap .order-ink{display:none;pointer-events:none}
+#app #board #tiles .hex-wrap:is(.origin,.available,.chosen) .order-ink{display:inline}
+#app #board #tiles .order-rim{fill:none;stroke:var(--order-ink);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 1.5px 0 var(--order-edge))}
+#app #board #tiles .hex-wrap.available:not(.chosen,.origin) .order-rim{stroke-dasharray:7 7;stroke-width:3;stroke-linecap:round}
+#app #board #tiles .order-notch{fill:var(--order-ink);stroke:var(--order-edge);stroke-width:1.5}
+#app #board #tiles .hex-wrap.origin:not(.chosen) .order-notch{display:none}
+#app #board #tiles .hex-wrap.chosen .order-rim{stroke-width:5}
+#app #board #tiles .hex-wrap.chosen .order-notch{stroke-width:2.5}
+body.illustrated:not(.board-focus) #app #board #tiles .hex-wrap.available:not(.chosen) .gold{opacity:.22!important;filter:none!important}
+body.illustrated:not(.board-focus) #app #board #tiles .hex-wrap.available .hex-move{opacity:0!important}
+body.illustrated:not(.board-focus) #app #hand .command-card.active{outline:3px solid var(--order-ink)!important;outline-offset:-2px!important;filter:drop-shadow(0 2px 0 var(--order-edge)) drop-shadow(0 0 2px var(--order-apricot))!important}
+#app #board #tokens .unit.selected .unit-art{filter:drop-shadow(1px 0 1px var(--order-ink)) drop-shadow(-1px -1px 1px var(--order-ink)) drop-shadow(0 3px 2px var(--order-edge))!important}
+#app #board #tiles .tile-crate{filter:none!important}
+#order-help[hidden]{display:none!important}
+#order-help{position:fixed;z-index:9000;pointer-events:none;max-width:min(255px,calc(100vw - 16px));width:max-content;box-sizing:border-box;padding:7px 11px;border:1px solid #c69c68;border-radius:10px;background:#312a2a;color:#fff3d9;font:600 13px/1.28 system-ui,sans-serif;box-shadow:0 3px 10px #321a223d}
+}
+
+/* The pool's floating leaf pavers. Edges come from one vector footprint, not
+   irregular transparent pixels from the illustration atlas. Water remains
+   visible in the equal gutters between cells. The hit paths stay unchanged. */
+@layer enamel {
+#app #board #tiles{filter:none!important}
+#app #board #tiles .lily-paver{--lily-face:url(#lily-leaf);--lily-rim:url(#lily-leaf-edge);--lily-stitch:#3d6940}
+#app #board #tiles [data-lily-tone=mint] .lily-paver{--lily-face:url(#lily-mint);--lily-rim:url(#lily-mint-edge);--lily-stitch:#346c64}
+#app #board #tiles [data-lily-tone=rose] .lily-paver{--lily-face:url(#lily-rose);--lily-rim:url(#lily-rose-edge);--lily-stitch:#89554b}
+#app #board #tiles .lily-water-shadow{fill:#0b5359;opacity:.64}
+#app #board #tiles .lily-edge{fill:var(--lily-rim);stroke:var(--lily-stitch);stroke-width:1.15}
+#app #board #tiles .lily-face{fill:var(--lily-face)}
+#app #board #tiles .lily-veins{fill:none;stroke:#faffbd;stroke-width:1.45;stroke-linecap:round;opacity:.24}
+#app #board #tiles .lily-glint{stroke:#fffae2;stroke-width:1.7}
+#app #board #tiles .blocked .lily-veins{opacity:.13}
+#app #board #tiles .hex-wrap .hex:not(:focus-visible){fill:transparent!important;stroke:none!important;filter:none!important}
+#app #board #tiles .hex-wrap .hex:focus-visible{fill:none!important;stroke:#fff7d8!important;stroke-width:3.2!important;filter:drop-shadow(0 1px 1px #124d52)!important}
+#app #board #tiles .hex-move{display:none!important}
+#app #board #tiles .order-rim{stroke:#fff1bb;stroke-width:4;filter:drop-shadow(0 1px 0 #6a4d27) drop-shadow(0 -1px 0 #6a4d27)}
+#app #board #tiles .hex-wrap.available:not(.chosen,.origin) .order-rim{stroke-width:3.3;stroke-dasharray:8 5}
+#app #board #tiles .hex-wrap.chosen .order-rim{stroke-width:5.2}
+#app #board #tiles .order-notch{fill:#fff1bb;stroke:#6a4d27;stroke-width:1.6}
+}
+
+@layer enamel {
+#app #board #tiles .hex-wrap:is(.available,.chosen,.origin) .lily-edge{stroke:#4a542d;stroke-width:1.5}
+#app #board #tiles .hex-wrap:is(.available,.chosen) .lily-light{fill:#fff5a5;opacity:.20}
+#app #board #tiles .hex-wrap.origin .lily-light{fill:#fff5a5;opacity:.32}
+#app #board #tiles .hex-wrap.chosen .lily-light{opacity:.39}
+#app #board #tiles .order-ink{filter:drop-shadow(0 1px 2px #393b1b88)}
+}
+
+/* Refine the playground to the approved notched leaf mockup. Only the shared
+   tile art is changed: center coordinates and hit paths remain the same. */
+@layer enamel {
+#app #board #tiles .lily-paver{--lily-fold:url(#lily-leaf-fold);--lily-stitch:#356638}
+#app #board #tiles [data-lily-tone=mint] .lily-paver{--lily-fold:url(#lily-mint-fold);--lily-stitch:#276666}
+#app #board #tiles [data-lily-tone=rose] .lily-paver{--lily-fold:url(#lily-rose-fold);--lily-stitch:#884e43}
+#app #board #tiles .lily-fold{fill:var(--lily-fold)}
+#app #board #tiles .lily-ripple-depth{stroke:#07565c;stroke-width:2.4;opacity:.75}
+#app #board #tiles .lily-ripple-sun{stroke:url(#lily-water-trace);stroke-width:1.05;opacity:.8}
+#app #board #tiles .lily-water-shadow{stroke:#07565c;stroke-width:1.5;opacity:.73}
+#app #board #tiles .lily-edge{stroke-width:.85}
+#app #board #tiles .lily-veins{opacity:.66}
+#app #board #tiles .lily-vein-shadow{stroke:#507318;stroke-width:1.25;opacity:.38;transform:translate(.5px,.6px)}
+#app #board #tiles .lily-vein-light{stroke:url(#lily-vein-light);stroke-width:.95;opacity:.93}
+#app #board #tiles .lily-glint{stroke:#fdffd2;stroke-width:1.1;opacity:.36}
+#app #board #tiles .blocked .lily-veins{opacity:.29}
+#app #board #tiles .order-notch{display:none}
+#app #board #tiles .hex-wrap.available:not(.origin,.chosen) .order-rim{stroke-width:3.05;stroke-dasharray:8 6}
+#app #board #tiles .hex-wrap.origin .order-rim{stroke-width:3.7}
+}
