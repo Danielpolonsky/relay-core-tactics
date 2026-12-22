@@ -69,7 +69,7 @@ static BOOL isRelay(NSURL *url) {
     self.game.frame = bounds;
     self.spinner.center = CGPointMake(bounds.size.width / 2, bounds.size.height / 2);
     self.retry.frame = CGRectMake(8, bounds.size.height / 2 - 32, bounds.size.width - 16, 64);
-    if ([self.game.scrollView respondsToSelector:@selector(topEdgeEffect)]) {
+    if (@available(iOS 26.0, *)) {
         self.game.scrollView.topEdgeEffect.hidden = YES;
         self.game.scrollView.bottomEdgeEffect.hidden = YES;
     }

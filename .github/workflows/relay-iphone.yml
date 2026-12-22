@@ -7,6 +7,8 @@ on:
       - 'ios/main.m'
       - 'ios/Info.plist'
       - 'ios/build.sh'
+      - 'ios/simulator.sh'
+      - 'ios/CheckFrame.swift'
       - '.github/workflows/relay-iphone.yml'
 permissions:
   contents: read
@@ -27,4 +29,12 @@ jobs:
           name: Relay-iPhone
           path: artifacts/Relay.ipa
           if-no-files-found: error
+          retention-days: 7
+      - run: bash ios/simulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Relay-screen
+          path: artifacts/Relay-Home.png
+          if-no-files-found: warn
           retention-days: 7
