@@ -70,12 +70,21 @@ const landmarks={
     const cards=[...el.querySelectorAll('.realm-card')];
     return cards.length===(id==='frost'?12:15)&&el.clientWidth>=el.scrollWidth&&
      cards.every(card=>card.dataset.realm===id&&card.clientWidth>85&&card.clientHeight>75&&
+      card.querySelector('.realm-price .gold-bolt')&&card.dataset.relayRarity&&
+      card.querySelector('.rarity-badge')?.dataset.rarity===card.dataset.relayRarity&&
       getComputedStyle(card).backgroundImage.includes('frames.webp')&&card.querySelector('.realm-caption').textContent);
    },id),id+' roster is clipped or missing');
    await checkFrames();
    await page.setViewportSize({width:320,height:500});
    await checkFrames();
    await page.setViewportSize({width:390,height:668});
+   if(id==='robots'){
+    await tap('.realm-unit');
+    assert.equal(await page.locator('.realm-inspector .realm-name').innerText(),'Patch');
+    await page.locator('.book-card img').waitFor();
+    assert.equal(await page.locator('.book-card .card-type').count(),0);
+    await tap('.realm-arrow[data-close]');
+   }
    await tap('.realm-model');
    await tap('#back-factions');
    await tap('.realm-rules-toggle');
@@ -86,6 +95,8 @@ const landmarks={
    const name=await last.locator('.realm-caption').innerText();
    await last.tap();
    assert.equal(await page.locator('.realm-inspector .realm-name').innerText(),name);
+   assert.ok(await page.locator('.book-stat.health').evaluate(el=>getComputedStyle(el).backgroundImage.includes('badges.webp')));
+   assert.ok(await page.locator('.book-entry h4').count()>0);
    for(const index of [1,2,0]){
     await tap('[data-crew-page="'+index+'"]');
     await page.waitForFunction(i=>{const el=document.querySelector('.crew-pager');return Math.abs(el.scrollLeft-i*el.clientWidth)<2},index);
@@ -157,11 +168,42 @@ const landmarks={
   assert.equal(await page.locator('.sb-lineup button').count(),5);
   await tab('battle');
   await tap('.art-settings summary');
+  const menu=await page.locator('.home-ill-menu-panel').boundingBox();
+  assert.ok(menu&&menu.y>=0&&menu.y+menu.height<=669,'settings must open inside the screen');
   await tap('.art-settings summary');
   await tap('#battle');
   await page.locator('#hand').waitFor();
   const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
   const original=await save();
+  const checkHand=async(selector,width,height)=>{
+   const cards=await page.locator(selector).evaluateAll(nodes=>nodes.map(el=>{
+    const r=el.getBoundingClientRect(),under=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return {...r.toJSON(),reachable:el.contains(under)};
+   }));
+   const end=await page.locator('#end-turn').boundingBox();
+   assert.equal(cards.length,5);
+   assert.ok(cards.every((r,i)=>r.reachable&&r.width>=Math.min(.175*width,.102*height)&&
+    Math.abs(r.height/r.width-1.5)<.04&&r.top>=end.y+end.height-1&&r.bottom<=height+1&&
+    r.left>=(i?cards[i-1].right:0)&&r.right<=width+1),JSON.stringify({width,height,cards,end}));
+  };
+  for(const [width,height] of [[320,500],[375,550],[390,797],[430,746],[390,668]]){
+   await page.setViewportSize({width,height});
+   await checkHand('#hand [data-card]',width,height);
+  }
+  await tap('#hand-view-toggle');
+  await checkHand('#return-status :is(.deploy-card,.deploy-more)',390,668);
+  await tap('#hand-view-toggle');
+  await tap('#art-south');
+  await tap('[data-fx-unit]');
+  await tap('[data-crew-page="1"]');
+  await page.locator('.book-stat.health').waitFor();
+  await tap('#back-to-match');
+  await tap('#menu');
+  await tap('.pause-options summary');
+  await page.locator('#setting-motion').waitFor();
+  await tap('.pause-options summary');
+  await tap('#return-game');
+  assert.deepEqual(await save(),original);
   for(const action of ['#keep-saved','#resume-match','#go-battle']){
    if(action!=='#resume-match'){await tap('#menu');await tap('#main-menu');}
    await tap('#battle');await page.locator('.garden-confirm').waitFor();
