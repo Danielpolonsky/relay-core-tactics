@@ -65,28 +65,23 @@ export function artCard(d,cost){
 
 // The pedestal is the board hex itself. Only the polished stones project above it.
 export function crystal(x,y,rose){
- const [light,mid,shade,dark,tip]=rose?
- ['#ffeadd','#ffabac','#ec717d','#a93353','#ffc8c8']:
- ['#defeff','#7ae9d9','#26bfb5','#057d83','#b3fff9'];
- function prism(dx,dy,angle,scale){
+ // Compact toward the centre of the *top* face. Neither the cluster nor its
+ // contact shadow runs into the next obstacle tile, even in adjacent rows.
+ const [lit,body,side,line]=rose?
+ ['#ffcec0','#eb8b91','#b56379','#8e5366']:
+ ['#b1f0db','#69cbbb','#439795','#346e77'];
+ function stone(dx,dy,angle,scale){
   return `<g transform="translate(${dx} ${dy}) rotate(${angle}) scale(${scale})">
-   <path d="M-15 -41L0 -63 15 -41 14 -6 0 1 -14 -6Z" stroke="url(#crystal-bevel)" stroke-width="2.25" stroke-linejoin="round" fill="${mid}"/>
-   <path fill="${shade}" d="M0 -32L15 -41 14 -6 0 1Z"/>
-   <path fill="${dark}" d="M0 1L14 -22 14 -6Z"/>
-   <path fill="${light}" d="M-15 -41L0 -63 0 -32Z"/>
-   <path fill="${tip}" d="M0 -63L15 -41 0 -32Z"/>
-   <path fill="white" opacity=".96" d="M-15 -41L0 -63 -8 -43 0 -32Z"/>
-   <path fill="${light}" opacity=".62" d="M-15 -41L0 -32 -14 -13Z"/>
-   <path fill="white" opacity=".4" d="M0 -32L15 -41 1 -18Z"/>
-   <path fill="url(#crystal-shine)" d="M-15 -41L0 -63 15 -41 14 -6 0 1 -14 -6Z"/>
-   <path fill="white" opacity=".35" d="M-14 -24L14 -39 14 -34 -14 -21Z"/>
-   <path stroke="white" stroke-width="1.1" stroke-linejoin="round" opacity=".84" fill="none" d="M-14 -8L-15 -41 0 -63 15 -41 0 -32 -15 -41M0 -32V-2"/>
+   <path d="M-9 -18 Q-9 -21 -7 -23 L-1 -33 Q0 -35 2 -33 L9 -22 Q10 -20 10 -18 L9 -2 Q8 1 1 3 Q-6 2 -9 -1Z" fill="${body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>
+   <path d="M1 -32L8 -21 1 -15 -7 -21Z" fill="${lit}"/>
+   <path d="M1 -15L9 -20 8 -2 1 2Z" fill="${side}"/>
+   <path d="M-6 -19L-5 -5" stroke="${lit}" opacity=".57" stroke-width="2.4" stroke-linecap="round"/>
   </g>`;
  }
- return `<g class="tile-crate" pointer-events="none" transform="translate(${x} ${y}) scale(.92 1)">
-  <ellipse cy="12" rx="33" ry="16" fill="#342240" opacity=".46" style="filter:blur(3px)"/>
-  ${prism(0,9,0,1.2)}${prism(-13,13,-25,.74)}${prism(12,15,27,.75)}${prism(0,25,0,.55)}
-  <path fill="white" d="M-16 -49Q-16 -41 -23 -40Q-17 -39 -16 -31Q-15 -39 -9 -40Q-16 -41 -16 -49Z"/>
+ return `<g class="tile-crate" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y})">
+  <ellipse cy="12" rx="24" ry="8" fill="#364e42" opacity=".20"/>
+  <ellipse cy="11" rx="17" ry="4.2" fill="#354d44" opacity=".22"/>
+  ${stone(-10,9,-25,.69)}${stone(1,7,5,1.07)}${stone(10,12,29,.66)}${stone(-2,14,-14,.48)}
  </g>`;
 }
 // Rounded, hand-lettered Cycle wordmark. Accessible name remains on the button.
