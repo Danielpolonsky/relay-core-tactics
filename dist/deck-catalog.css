@@ -59,7 +59,6 @@
 #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button{opacity:1!important;appearance:none!important;max-width:none!important;min-width:0!important;min-height:0!important;display:block!important;background:transparent!important;color:transparent!important;text-shadow:none!important;box-shadow:none!important;border:0!important;font:inherit!important;margin:0!important;padding:0!important;transform:none!important}
 #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button>*{opacity:0!important}
 #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button::before,#modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button::after{display:none!important}
-@media (display-mode:standalone){.relay-deck-catalog .dc-back{top:max(20%,env(safe-area-inset-top));height:53%}}
 @media (max-height:620px){#modal-root .home-shell:has(.relay-deck-catalog){--dc-max:min(100vw,445px)}}
 
 /* Match the original image without leaving a legacy navigation skin above it. */
@@ -78,4 +77,37 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .home-shell:has(.relay-deck-catal
  html.sb:not(#_):not(#__):not(#___) #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button{filter:none!important;background:none!important;color:transparent!important;text-shadow:none!important;box-shadow:none!important}
  html.sb:not(#_):not(#__):not(#___) #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button::before,html.sb:not(#_):not(#__):not(#___) #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button::after,html.sb:not(#_):not(#__):not(#___) #modal-root .home-shell:has(.relay-deck-catalog)>.home-tabs button>*{visibility:hidden!important;opacity:0!important}
  .relay-deck-catalog .dc-card.dc-entire-paint{border:0!important;background:transparent!important;box-shadow:0 2px 3px #3a2417aa!important}
+}
+
+/* Installed iPhone: reserve the OS status region for artwork, not headings or controls.
+   The margin above Decks also clears the soft lower edge of the native status-bar treatment. */
+html.standalone #modal-root .home-shell[data-catalog-shell]{
+ --dc-status-top:env(safe-area-inset-top,0px);
+ --dc-art-inset:calc(var(--dc-status-top) * 1.34);
+}
+@supports (-webkit-touch-callout: none){
+ @media(max-width:600px){
+  html.standalone #modal-root .home-shell[data-catalog-shell]{--dc-art-inset:max(48px,calc(var(--dc-status-top) * 1.34))}
+ }
+}
+html.standalone #modal-root .relay-deck-catalog::before{
+ content:"";display:block;flex:0 0 var(--dc-art-inset,0px);min-height:0;
+ background:#26370b url('./lagoon/home-garden.webp') center top / 100% auto no-repeat;
+}
+html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
+html.standalone:has(.deck-catalog-home) .ios-status-strip{display:none!important}
+@layer lagoon{
+ html.standalone #modal-root .overlay:has(.deck-catalog-home){padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@layer enamel{
+ html.standalone #modal-root .overlay:has(.deck-catalog-home){padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+/* Match the crown panel’s first illustrated pixels to the cap; no blur/filter is applied. */
+html.standalone #modal-root .relay-deck-catalog .dc-hero{overflow:visible}
+html.standalone #modal-root .relay-deck-catalog .dc-hero::before{
+ content:"";position:absolute;inset-inline:0;bottom:100%;height:100%;pointer-events:none;
+ background:var(--dc-photo) no-repeat 0 0 / 100% var(--dc-img-h);
+ transform:scaleY(-1);
+ -webkit-mask-image:linear-gradient(#000 0%,transparent 15%);
+ mask-image:linear-gradient(#000 0%,transparent 15%);
 }
