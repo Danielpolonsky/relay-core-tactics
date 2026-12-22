@@ -51,3 +51,221 @@
  display:block;width:.84em;height:1.12em;
  background:url(lagoon/kit.webp) 66.667% 33.333%/400% 400% no-repeat;
 }
+
+/* Painted buttons, deck notes and inspectors use the first priority layer. */
+@layer garden {
+#modal-root .pause-sheet .pause-links {display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:8px 0!important}
+#modal-root .pause-sheet .pause-links button.secondary,
+#modal-root .pause-sheet button#restore-match {
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ font:700 clamp(12px,3.55vw,17px)/1 RelayDeckHand,Georgia,serif!important;
+ padding:0 5% 2px 7%!important;gap:4%!important;min-height:clamp(40px,6.45dvh,52px)!important;
+ color:#4d230c!important;filter:drop-shadow(0 2px 1px #79390958)!important
+}
+#modal-root .pause-sheet .pause-links button.secondary:before,
+#modal-root .pause-sheet button#restore-match:before{
+ display:block!important;content:""!important;position:static!important;opacity:1!important;
+ flex:none!important;width:1.9em!important;height:1.9em!important;transform:none!important;
+ background:transparent url(lagoon/icons.webp) var(--pic) /400% 400% no-repeat!important;filter:drop-shadow(0 1.5px 1px #6f260865)!important
+}
+#fit-board{--pic:0% 66.667%} #rules-menu{--pic:100% 0%} #main-menu{--pic:66.667% 0%}
+#new-match{--pic:0% 0%} #review{--pic:33.333% 66.667%} #export{--pic:33.333% 0%}
+#hint{--pic:66.667% 66.667%} #reset-lesson{--pic:0% 33.333%} #restore-match{--pic:33.333% 33.333%}
+#modal-root .pause-sheet button#restore-match{margin:5px auto!important;justify-content:center!important;width:95%!important;gap:6px!important;background:transparent url(garden/deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;border:0!important}
+#modal-root .pause-sheet .pause-links button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center!important}
+#modal-root .pause-sheet button#return-game:before{background:transparent url(lagoon/icons.webp) 0 0/400% 400% no-repeat!important;border:0!important}
+#modal-root .pause-sheet .pause-links button:active{transform:translateY(2px) scale(.96)!important}
+#modal-root .pause-sheet button#concede{color:#842e16!important;font-size:14px!important;text-decoration:underline!important}
+#modal-root .dc-legacy .gd-use .deck-note{
+ display:block!important;width:94%!important;margin:3px auto 4px;padding:8px 9px;
+ background:linear-gradient(100deg,#edb66c,#ffe6af 8%,#fff1c9 47%,#ffdfa1 94%,#eeb266);
+ border-radius:11px 15px;border:2px solid #e8a44d;
+ box-shadow:0 2px 1px #48170895,0 0 0 2px #823804,inset 0 1px 2px #fffad4;
+}
+#modal-root .dc-legacy .gd-use .deck-note span,#modal-root .dc-legacy .gd-use .deck-note b{
+ color:#552409!important;text-shadow:0 1px #fff4d3!important;font:700 clamp(12px,3.45vw,16px)/1.22 RelayDeckHand,Georgia,serif!important;letter-spacing:0!important;text-transform:none!important
+}
+#modal-root .dc-legacy .deck-counts{display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px}
+#modal-root .dc-legacy .gd-use .deck-counts b{color:#00534f!important}
+#modal-root .dc-legacy .gd-use .deck-counts span{border-left:1px solid #b57637;padding-left:6px;font-size:clamp(11px,3vw,14px)!important}
+#modal-root .dc-legacy .deck-plan{display:block!important;margin:5px 2px 0;padding-top:5px;border-top:1px solid #cc913eaa;text-wrap:balance}
+
+#modal-root .modal.painted-inspector .painted-card-title{color:#512008!important;font:700 clamp(16px,5.1vw,24px)/1 RelayDeckHand,Georgia,serif!important;text-shadow:0 1px #fffbdf!important;inset:9% 22% auto!important;height:7.8%!important;display:grid!important;align-items:center!important}
+#modal-root .painted-inspector .painted-card-popup{container-type:inline-size}
+#modal-root .painted-inspector .painted-card-face-area{inset:20.5% auto auto 27%!important;width:46%!important;height:43%!important;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#modal-root .painted-inspector .painted-card-face-area>*{max-height:100%!important;max-width:100%!important;min-height:0!important}
+#modal-root .painted-inspector .painted-card-facts{
+ top:65%!important;bottom:8%!important;left:9%!important;width:82%!important;height:auto!important;
+ display:flex!important;flex-direction:column;align-items:center;justify-content:safe center;gap:4px;
+ padding:4px 7px!important;z-index:2;overflow:auto!important;scrollbar-color:#a56224 #fee0a8;scrollbar-width:thin;
+}
+#modal-root .painted-inspector .painted-card-facts>*{flex:none}
+#modal-root .painted-inspector .painted-card-facts :is(p,strong,small,.kw){color:#522407!important;text-shadow:0 1px #fff8d8!important;font-family:RelayDeckHand,Georgia,serif!important}
+#modal-root .painted-inspector .painted-card-facts p{margin:0!important;font-size:clamp(13px,4.2cqw,18px)!important;line-height:1.24!important}
+#modal-root .painted-inspector .painted-card-cost-line strong{font-size:clamp(12px,3.6cqw,17px)!important;color:#045850!important}
+#modal-root .painted-inspector .painted-card-rarity-token{min-height:0!important}
+#modal-root .painted-inspector .painted-card-rarity-token .rarity-badge{font-size:clamp(11px,3cqw,14px)!important}
+#modal-root .painted-inspector .painted-card-more{width:100%!important}
+#modal-root .painted-inspector .painted-card-more summary{
+ margin:0 auto!important;padding:8px 15px 10px!important;display:block!important;list-style:none!important;
+ font:700 clamp(14px,4.2cqw,18px)/1.15 RelayDeckHand,Georgia,serif!important;cursor:pointer;
+ width:74%!important;color:#fff6d7!important;text-shadow:0 2px #004541!important;
+ background:transparent url(garden/deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important;
+}
+#modal-root .painted-inspector summary::-webkit-details-marker{display:none}
+#modal-root .painted-inspector summary:after{content:' ▾'}
+#modal-root .painted-inspector .painted-card-popup:has(details[open]) .painted-card-face-area{visibility:hidden}
+#modal-root .painted-inspector .painted-card-facts:has(details[open]){
+ top:20%!important;bottom:9%!important;justify-content:flex-start;
+ padding:4% 4% 2%!important;background:linear-gradient(#ffedc5,#ffe2a7);
+ border:2px solid #ca8438;border-radius:16px;box-shadow:inset 0 2px 5px #94520056,0 2px #fff6c7;
+}
+#modal-root .painted-inspector details[open] summary:after{content:' ▴'}
+#modal-root .painted-inspector details[open] .painted-card-more-content{
+ text-align:left;border:0!important;display:grid;gap:6px;margin-top:8px;
+}
+#modal-root .painted-inspector .painted-card-more-content p{padding:8px 10px!important;background:#fff7db!important;border-radius:9px;box-shadow:0 2px #c8924c}
+#modal-root .painted-inspector .painted-card-more-content strong{color:#005a51!important}
+}
+
+@layer garden {
+body.board-focus #app .board-wrap {background:transparent!important}
+body:is(.board-focus,.replaying,.puzzle-play) #app{background:transparent!important}
+body.puzzle-play #app #plaques,body.puzzle-play #app .side-chip-host{display:none!important}
+#board .unit-art > foreignObject{overflow:visible!important;pointer-events:none!important}
+#board .unit-art.playing>svg{display:none!important}
+#board .unit-art canvas{width:100%!important;height:100%!important;max-width:none!important;display:block;pointer-events:none!important}
+body.replaying #replay-bar {display:flex!important;gap:5px!important;align-items:center;justify-content:center;position:fixed!important;inset:auto 2vw max(2.8dvh,env(safe-area-inset-bottom))!important;z-index:100!important;
+ width:min(96vw,560px)!important;transform:none!important;margin:auto!important;padding:9px 10px!important;box-sizing:border-box;min-height:63px;
+ border:3px solid #bf7220!important;box-shadow:inset 0 2px #fffac5,0 4px #6d2d0f,0 7px 8px #5524076b!important;border-radius:24px!important;
+ background:linear-gradient(#fff5ce,#ffd28c)!important}
+body.replaying #replay-bar button{min-width:40px!important;height:38px!important;padding:0 10px 4px!important;border:0!important;background:var(--jade)!important;color:#fff4da!important;text-shadow:0 2px #005146!important;font:700 18px RelayDeckHand,sans-serif!important;box-shadow:none!important}
+body.replaying #replay-bar #rb-leave{background:var(--orange)!important;font-size:14px!important}
+body.replaying #replay-bar :is(.rb-text,b,small){color:#582609!important;text-shadow:0 1px #fffae0!important;font-family:RelayDeckHand,sans-serif!important}
+body.replaying #replay-bar .rb-text{flex:1;min-width:0}
+body.replaying #app :is(.bottom-dock,#art-south,#art-north,#general-command,#energy,#hand,#end-turn,.commit-row,#hand-view-toggle,#basic-actions){display:none!important}
+@media(max-width:700px) and (orientation:portrait){
+body.puzzle-play:not(.board-focus),body.replaying:not(.board-focus){background:#478e60 url(lagoon/shore.webp) center/100% 100% no-repeat!important}
+html body.illustrated.replaying:not(.board-focus) #app,
+body:is(.replaying,.puzzle-play):not(.board-focus) #app{
+ position:fixed!important;inset:0!important;margin:auto!important;width:min(100vw,64dvh)!important;height:100dvh!important;max-height:none!important;max-width:none!important;padding:0!important;
+ --top-edge:max(1.4dvh,env(safe-area-inset-top));--bottom-edge:max(1.1dvh,env(safe-area-inset-bottom));--slot:clamp(36px,6.1dvh,57px)
+}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app :is(.topbar,.top-actions,.game-layout,.arena,.board-wrap,.bottom-dock,.command-panel,.dock-head,.phase-title,.hand-section,.action-row,.basic-tray,.commit-row){display:contents!important}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app :is(#island,.objective-strip,.squad-panel,#home,#sound,#help,#board-zoom,.scoreboard,#journal-toggle,.basic-label,#basic-status,.panel-bottom,.hand-heading,.board-tools,#phase-title,#steps,#undo,#preview,#sel-readout,#coach,.local-label,footer,#map-label,.art-plaque){display:none!important}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #board{
+ position:absolute!important;left:2%!important;top:calc(var(--top-edge) + var(--slot) + .5dvh)!important;width:96%!important;
+ height:calc(72dvh - var(--top-edge) - var(--slot))!important;max-height:none!important;
+ padding:0!important;margin:0!important;transform:none!important;overflow:visible!important;
+}
+body.illustrated.replaying:not(.board-focus) #app .arena #board,body.replaying:not(.board-focus) #app #board{
+ left:2%!important;width:96%!important;max-width:none!important;min-width:0!important;
+ height:min(128vw,calc(81dvh - var(--top-edge) - var(--slot)))!important;
+}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app :is(#menu,#threat-toggle,#turn-pill){
+ position:absolute!important;inset:var(--top-edge) auto auto 4%!important;width:var(--slot)!important;height:var(--slot)!important;min-width:0!important;min-height:0!important;
+ padding:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;
+ background:none!important;border:0!important;box-shadow:none!important;font-size:0!important;filter:var(--carved)!important;transform:none!important;z-index:5!important
+}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #menu{left:auto!important;right:4%!important}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #turn-pill{left:19%!important;width:62%!important;background:transparent url(garden/deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;gap:6px!important;flex-direction:row!important;border-radius:0!important}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #turn-pill :is(#turn-who,#round-label){
+ display:block!important;position:static!important;color:#502308!important;background:none!important;border:0!important;text-shadow:0 1px #fffad8!important;font:700 4.3vw/1 RelayDeckHand,sans-serif!important;padding:0 0 3px!important;box-shadow:none!important;
+}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #turn-pill #round-label{font-size:3vw!important;color:#00655b!important}
+body.puzzle-play:not(.board-focus) #app #instruction{
+ display:flex!important;align-items:center;justify-content:center;text-align:center!important;
+ position:absolute!important;inset:auto 3% calc(22.4dvh + var(--bottom-edge))!important;width:94%!important;
+ height:clamp(34px,5.9dvh,65px)!important;min-height:0!important;max-height:none!important;padding:2px 4% 4px!important;margin:0!important;
+ background:transparent url(garden/deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;border:0!important;box-shadow:none!important;
+ font:700 clamp(11px,3.4vw,16px)/1.14 RelayDeckHand,sans-serif!important;color:#53230b!important;text-shadow:0 1px #fff7cd!important;text-wrap:balance;overflow:auto!important;white-space:normal!important
+}
+body.puzzle-play #app #instruction::before,body.puzzle-play #app #instruction::after{display:none!important}
+body.puzzle-play:not(.board-focus) #app :is(#basic-actions,.commit-row,#energy,#end-turn){
+ position:absolute!important;inset:auto auto calc(15.65dvh + var(--bottom-edge)) 2%!important;
+ height:var(--slot)!important;width:17%!important;min-height:0!important;min-width:0!important;display:flex!important;margin:0!important;padding:0!important;align-items:center;
+ transform:none!important;background:none!important;border:0!important;box-shadow:none!important;z-index:6!important;font-size:0!important;
+}
+body.puzzle-play:not(.board-focus) #app #end-turn{left:auto!important;right:2%!important;width:22%!important}
+body.puzzle-play:not(.board-focus) #app :is(#energy,#end-turn,#menu,#threat-toggle,[data-basic],#confirm,#cancel,#cycle-selected)>:not(.enamel){display:none!important}
+body.puzzle-play:not(.board-focus) #app :is(#basic-actions,.commit-row){
+ left:20%!important;width:55%!important;gap:2px!important;align-items:center!important;justify-content:center!important
+}
+body.puzzle-play:not(.board-focus) #app :is(#basic-actions,.commit-row) button:not([hidden]){
+ display:flex!important;position:relative!important;flex:1 1 0!important;width:0!important;max-width:46%!important;height:100%!important;max-height:none!important;min-width:0!important;min-height:0!important;align-items:center;justify-content:center;
+ margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;filter:var(--carved)!important;font-size:0!important;transform:none!important;
+}
+body.puzzle-play:not(.board-focus) #app :is(#basic-actions,.commit-row) button:disabled{filter:grayscale(.75) brightness(.82)!important}
+body.puzzle-play:not(.board-focus) #app #basic-actions button[data-basic=handoff]:not([hidden]){background:var(--butter)!important;font:700 3.6vw RelayDeckHand,sans-serif!important;color:#542606!important;text-shadow:0 1px #fff8db!important;padding-bottom:4px!important}
+body.puzzle-play:not(.board-focus) #app #basic-actions button[data-basic=handoff] .b-label{display:inline!important;color:inherit!important;font:inherit!important}
+body.puzzle-play:not(.board-focus) #app #basic-actions button[data-basic=handoff]::before{content:"";display:block!important;position:static;width:1.24em;height:1.24em;background:url(lagoon/kit.webp) 100% 66.667%/400% 400% no-repeat!important}
+body.puzzle-play:not(.board-focus) #app .enamel,body.replaying:not(.board-focus) #app :is(#menu,#threat-toggle) .enamel{display:block!important;width:100%!important;height:100%!important;position:static!important;max-width:none!important;filter:drop-shadow(0 2px 1px #4c1b085c)!important}
+body.puzzle-play.selecting:not(.board-focus) #app #basic-actions,body.puzzle-play:not(.selecting):not(.board-focus) #app .commit-row,body.puzzle-play.selecting:not(.board-focus) #app #hand,body.puzzle-play:not(.selecting) #app #selected-details,
+body.replaying:not(.board-focus) #app :is(#basic-actions,.commit-row,#energy,#end-turn,#instruction,#selected-details,#hand){display:none!important}
+body.puzzle-play:not(.board-focus) #app :is(#hand,#selected-details){
+ position:absolute!important;inset:auto 2% var(--bottom-edge)!important;padding:0!important;margin:0!important;max-height:none!important;width:96%!important;height:15dvh!important;min-height:0!important;gap:3px!important;overflow:auto!important;transform:none!important;
+}
+body.puzzle-play:not(.board-focus):not(.selecting) #app #hand{display:flex!important;align-items:center!important;justify-content:center}
+body.puzzle-play:not(.board-focus) #app #hand button.command-card{flex:1 1 0!important;min-width:0!important;max-width:21%!important;height:99%!important;width:auto!important;max-height:none!important}
+body.puzzle-play.selecting:not(.board-focus) #app #selected-details{display:flex!important;background:linear-gradient(#fff9e4,#ffde9d)!important;box-shadow:0 3px #955120!important;padding:5px 8px!important;border:2px solid #ffedc4!important;border-radius:14px!important}
+}
+}
+
+@layer garden {
+body.board-focus #app :is(.art-plaque,#plaques,.topbar,.bottom-dock,.scoreboard,.side-chip-host,.objective-strip,.squad-panel){display:none!important}
+body.board-focus .zoom-hint{
+ background:var(--butter)!important;border:none!important;box-shadow:none!important;font:700 13px/1 RelayDeckHand,sans-serif!important;
+ height:39px!important;display:flex;align-items:center;justify-content:center;padding:0 13px 3px!important;pointer-events:none;
+}
+body.board-focus #app #board-zoom{background:var(--jade)!important;color:white!important;border:0!important;box-shadow:none!important}
+body.replaying #replay-bar button#rb-prev,body.replaying #replay-bar button#rb-next{background:transparent url(garden/deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important}
+body.replaying #replay-bar .rb-text small{background:none!important;border:0!important;box-shadow:none!important}
+body.puzzle-play #app #turn-pill{justify-content:center!important;align-items:center!important}
+body.puzzle-play #app #basic-actions button[data-basic=handoff]:not([hidden]){flex-direction:row!important;gap:0!important}
+body.puzzle-play #app #basic-actions button[data-basic=handoff]::after,
+body.puzzle-play #app .commit-row button::before,body.puzzle-play #app .commit-row button::after{display:none!important;content:none!important}
+body.puzzle-play #app #basic-actions button[data-basic=handoff]::before{background:none!important;width:0!important;height:0!important;content:none!important}
+@media(max-width:700px) and (orientation:portrait){
+body.puzzle-play:not(.board-focus) #app .commit-row button:is(#cancel,#cycle-selected,#confirm):not([hidden]){
+ background:transparent url(garden/deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+ border-radius:0!important;font:700 clamp(12px,3.55vw,16px)/1 RelayDeckHand,sans-serif!important;color:#52200c!important;
+ text-shadow:0 1px #fff8cb!important;padding-bottom:3px!important
+}
+body.puzzle-play:not(.board-focus) #app .commit-row #confirm:not([hidden]){
+ background:transparent url(garden/deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important;
+ color:#fff3cf!important;text-shadow:0 2px #044535!important
+}
+body.puzzle-play:not(.board-focus) #app .commit-row button .enamel{display:none!important}
+body.puzzle-play:not(.board-focus) #app .commit-row #cycle-selected:not([hidden]){font-size:0!important}
+body.puzzle-play:not(.board-focus) #app .commit-row #cycle-selected:not([hidden]) .enamel{display:block!important;width:88%!important;height:80%!important}
+body.puzzle-play:not(.board-focus) #app .commit-row #cancel:not([hidden]){font-size:0!important}
+body.puzzle-play:not(.board-focus) #app .commit-row #cancel:not([hidden])::after{content:'Cancel'!important;display:block!important;position:static!important;background:none!important;font:700 clamp(12px,3.45vw,16px) RelayDeckHand,sans-serif!important;color:#52200c!important}
+body.puzzle-play.selecting:not(.board-focus) #app #selected-details{display:block!important;overflow:auto!important;scrollbar-width:thin}
+body.puzzle-play #app #selected-details .sel-card{
+ display:block!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;background:none!important;
+ border:none!important;padding:0 3px!important;margin:0!important;box-shadow:none!important
+}
+body.puzzle-play #app #selected-details .order-art,body.puzzle-play #app #selected-details .sel-meta,body.puzzle-play #app #selected-details .sel-actor{display:none!important}
+body.puzzle-play #app #selected-details .sel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;height:auto!important;min-height:0!important}
+body.puzzle-play #app #selected-details .sel-title{display:flex!important;align-items:center!important;gap:4px!important}
+body.puzzle-play #app #selected-details .selected-card-text{display:block!important;max-height:none!important;margin:1px auto 3px!important;line-height:1.12!important;color:#552507!important;white-space:normal!important;font:700 clamp(12px,3.3vw,15px)/1.14 RelayDeckHand,sans-serif!important}
+body.puzzle-play #app #selected-details .actor-choices{display:flex!important;width:100%!important;gap:3px!important;height:auto!important;flex-wrap:wrap!important;margin:0!important;align-items:center!important;justify-content:center!important}
+body.puzzle-play #app #selected-details .actor-choices button{flex:1 1 22%!important;height:clamp(30px,5dvh,43px)!important;min-height:0!important;background:transparent url(garden/deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important;color:#fff4d4!important;text-shadow:0 2px #004541!important;font:700 clamp(12px,3.3vw,15px) RelayDeckHand,sans-serif!important;padding:0 5px 3px!important;box-shadow:none!important;border:none!important}
+body.puzzle-play #app #selected-details .order-energy{font-size:15px!important}
+}
+}
+
+@layer garden {
+body.puzzle-play:not(.board-focus) #app .commit-row button:is(#cancel,#confirm,#cycle-selected):not([hidden]){
+ font-size:0!important;gap:0!important;padding:0 5px 3px!important;
+}
+body.puzzle-play:not(.board-focus) #app .commit-row button#cancel:not([hidden])::after{content:none!important;display:none!important}
+body.puzzle-play:not(.board-focus) #app .commit-row button:is(#cancel,#confirm):not([hidden]) .enamel{display:block!important;width:83%!important;height:55%!important;filter:none!important}
+body.puzzle-play:not(.board-focus) #app .commit-row button#confirm:not([hidden]) .enamel{filter:brightness(0) invert(1)!important}
+body.board-focus #app .zoom-hint,body.board-focus .zoom-hint{width:225px!important;max-width:72vw!important}
+body.replaying #replay-bar button:is(#rb-prev,#rb-next):not([hidden]){border:0!important;box-shadow:none!important;background:#008580!important;border-radius:50%!important;border:2px solid #e29a29!important}
+body.replaying #replay-bar button::before,body.replaying #replay-bar button::after{display:none!important}
+body.replaying #replay-bar .rb-text small{display:block!important;color:#895124!important;font-size:12px!important}
+body:is(.puzzle-play,.replaying):not(.board-focus) #app #turn-pill :is(#turn-who,#round-label){transform:translateY(3px)!important}
+body #app #board .unit:not(.selected,.targetable) .unit-art.playing{filter:none!important}
+}

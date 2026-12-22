@@ -594,7 +594,7 @@ let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
  if(!width||!height)return;
- const pixels=scene==='home'?340000:1750000;
+ const pixels=scene==='home'?340000:scene==='battle'?800000:1750000;
  const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
  backdropFrame=-1;
  const w=Math.round(width*d),h=Math.round(height*d);
@@ -609,7 +609,7 @@ const size=new ResizeObserver(measure);
 // including sheet waits in elapsed time. No network reporting.
 function frameMeter(){
  if(new URLSearchParams(location.search).get('fps')!=='1')return null;
- const el=document.createElement('pre');
+ const el=document.createElement('pre');el.id='relay-fps';
  el.style.cssText='position:fixed;z-index:2147483646;top:env(safe-area-inset-top,0px);left:0;margin:0;padding:6px;background:#11241bef;color:white;font:bold 12px/15px monospace;pointer-events:none';
  document.body.append(el);
  const rows=new Map();
@@ -636,7 +636,7 @@ function frameMeter(){
 const meter=frameMeter();
 function animate(now){
  frame=requestAnimationFrame(animate);
- if(scene!=='home'&&last&&now-last<1000/60-1)return;
+ if(scene!=='home'&&last&&now-last<1000/(scene==='battle'?30:60)-1)return;
  if(last)time+=min(.064,(now-last)/1000);
  last=now;
  if(scene==='home'){
@@ -666,7 +666,7 @@ function animate(now){
 }
 function sync(){
  const plane=root.querySelector('.home-art-plane'),decks=root.querySelector('.dc-hero');
- const battle=!root.querySelector('.overlay')&&document.body.matches('.illustrated:not(.board-focus)');
+ const battle=!root.querySelector('.overlay')&&document.body.matches('.illustrated,.puzzle-play,.board-focus,.replaying');
  const banner=root.querySelector('.realm-header');
  const target=plane||decks||banner||(battle?document.body:null);
  const kind=plane?(plane.dataset.approvedSecondary||'home'):decks?'decks':banner?'realm':'battle';
