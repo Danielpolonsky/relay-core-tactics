@@ -1,4 +1,4 @@
-import {performer} from './court.js';
+import {createPlayer} from './court.js';
 // A single, non-interactive paint layer. Coordinates follow the wide menu prints
 // (875 x 1167) or the full-bleed pool (540 x 1167), including their cropped edges.
 const {sin,cos,PI,abs,pow,min,max,atan2}=Math, TAU=2*PI;
@@ -578,8 +578,11 @@ actor.style.cssText='position:absolute;display:block;pointer-events:none;max-wid
  'left:'+(-31.067+162.134*316/875)+'%;top:'+23000/1167+'%;width:'+162.134*360/875+'%;height:'+32800/1167+'%';
 const stage=actor.cloneNode();
 let legacy=false,releaseTimer=0;
-const player=performer(stage,()=>{
- legacy=true;stage.replaceWith(actor);previousTime=time;playhead=25.6;drawnPose=-1
+const player=createPlayer(stage,()=>{
+ legacy=true;player.surface.replaceWith(actor);previousTime=time;playhead=25.6;drawnPose=-1
+},(id,stamp)=>{
+ playhead=id/120;
+ meter?.(actionName(playhead),id,stamp)
 });
 const foreground=actor.getContext('2d');
 foreground.setTransform(1,0,0,1,-316,-230);
@@ -591,14 +594,14 @@ let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
  if(!width||!height)return;
- const pixels=scene==='home'?700000:1750000;
+ const pixels=scene==='home'?340000:1750000;
  const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
  backdropFrame=-1;
  const w=Math.round(width*d),h=Math.round(height*d);
  if(art.width!==w)art.width=w;
  if(art.height!==h)art.height=h;
- const sx=w/(scene==='decks'?390:scene==='battle'||scene==='realm'?540:875),sy=h/(scene==='decks'?91.64:scene==='realm'?202.5:1167);
- c.setTransform(sx,0,0,sy,0,0);c.lineJoin=c.lineCap='round';
+ const sx=w/(scene==='home'?575:scene==='decks'?390:scene==='battle'||scene==='realm'?540:875),sy=h/(scene==='home'?850:scene==='decks'?91.64:scene==='realm'?202.5:1167);
+ c.setTransform(sx,0,0,sy,scene==='home'?-150*sx:0,0);c.lineJoin=c.lineCap='round';
  ratio=sy/sx;animalX=min(1,ratio);animalY=min(1,1/ratio)
 }
 const size=new ResizeObserver(measure);
@@ -611,9 +614,9 @@ function frameMeter(){
  document.body.append(el);
  const rows=new Map();
  let start=0,stamp=0,prev=0,lastPose=-1,label='',draws=0,maxGap=0,misses=0,round=0;
- return (name,n)=>{
-  const now=performance.now();
-  if(now-prev>3000||!prev){start=prev=now;draws=misses=maxGap=0;label=name}
+ return (name,n,now=performance.now())=>{
+  if(!name){prev=stamp=0;lastPose=-1;return}
+  if(!prev){start=prev=now;draws=misses=maxGap=0;label=name}
   if(n===lastPose)return;
   const gap=now-prev;prev=now;lastPose=n;
   if(gap>45)misses++;
@@ -626,7 +629,7 @@ function frameMeter(){
   draws++;
   if(now-stamp>500){
    stamp=now;
-   el.textContent='RELAY '+(legacy?'sheets':'motion')+' · '+label+' · '+((now-start)/1000).toFixed(1)+'s · '+Math.round((draws-1)*1000/Math.max(now-start,1))+' fps\nCompleted    avg     worst   >45ms\n'+Array.from(rows.values()).join('\n')
+   el.textContent='RELAY '+(legacy?'sheets':player.threaded?'worker':'motion')+' · '+label+' · '+((now-start)/1000).toFixed(1)+'s · '+Math.round((draws-1)*1000/Math.max(now-start,1))+' fps\nCompleted    avg     worst   >45ms\n'+Array.from(rows.values()).join('\n')
   }
  }
 }
@@ -641,10 +644,8 @@ function animate(now){
   if(!legacy){
    preparePad();const dt=time-previousTime;previousTime=time;
    const id=plate?player.tick(dt):-1;
-   if(id>=0){
-    playhead=id/120;ready=true;
-    if(meter)meter(actionName(playhead),id)
-   }
+   ready=id>=0;
+   if(ready!==painting)player.surface.style.visibility=ready?'visible':'hidden'
   }
   if(legacy){
   ready=prepareFisher(time);
@@ -672,7 +673,7 @@ function sync(){
  const stop=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion');
  if(host!==target||stop||!target||scene!==kind){
   if(scene==='home'){
-   stage.remove();actor.remove();clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>player.close(),15000);foreground.clearRect(316,230,360,328);
+   meter?.(null);player.pause();player.surface.remove();actor.remove();clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>player.close(),15000);foreground.clearRect(316,230,360,328);
    painting=false;drawnPose=backdropFrame=-1;
    for(const i of pages.keys())if(i!==sheetIndex(poseNumber))discard(i)
   }
@@ -683,10 +684,11 @@ function sync(){
   const layout=battle?'position:fixed;top:0;left:0;width:100%;height:'+
    (document.documentElement.classList.contains('standalone')?'calc(100vh + var(--safe-top,0px) * .7)':'100%')+';z-index:0':
    decks||banner?'position:absolute;inset:0;width:100%;height:100%;z-index:'+(banner?-1:1):
+   kind==='home'?'position:absolute;top:0;left:'+(-31.067+162.134*150/875)+'%;width:'+162.134*575/875+'%;height:'+85000/1167+'%;z-index:0':
    'position:absolute;top:0;left:-31.067%;width:162.134%;height:100%;z-index:0';
   art.style.cssText=layout+';display:block;pointer-events:none;max-width:none;max-height:none;user-select:none';
   if(battle)host.insertBefore(art,document.getElementById('app'));else host.append(art);
-  if(scene==='home'){clearTimeout(releaseTimer);host.append(legacy?actor:stage)}
+  if(scene==='home'){clearTimeout(releaseTimer);player.surface.style.visibility='hidden';host.append(legacy?actor:player.surface)}
   measure();size.observe(art)
  }
  if(!frame)frame=requestAnimationFrame(animate)
@@ -694,7 +696,7 @@ function sync(){
 function react(e){
  if(!host||!poolCut[scene]||e.target.closest('button,details,.garden-dock')||host.querySelector('details[open]'))return;
  const box=art.getBoundingClientRect();
- const x=(scene==='battle'?540:875)*(e.clientX-box.left)/box.width,y=1167*(e.clientY-box.top)/box.height;
+ const x=(scene==='home'?150:0)+(scene==='battle'?540:scene==='home'?575:875)*(e.clientX-box.left)/box.width,y=(scene==='home'?850:1167)*(e.clientY-box.top)/box.height;
  if(scene==='home'&&x>332&&x<558&&y>291&&y<544)return;
  if(y<140||y>810)return;
  splashes.push([x,y,time]);if(splashes.length>4)splashes.shift()
