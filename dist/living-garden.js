@@ -158,11 +158,14 @@ function splash(t,x,y,delay=0){
   oval(X,Y,1.8*(1-f),3.3*(1-f),'#d2ffff','#e2fff6a0',.7,.34*i)
  }
 }
-// Whole, opaque poses wherever the character is drawn. Each sheet has 6x8
-// frames at 30 Hz. Per-sheet crop boxes share an origin on the lily pad.
-const crops=[[35,72,224,230],[36,70,222,232],[28,67,230,234],[46,76,218,232],[40,64,236,238],[40,65,282,236],[49,70,274,230],[49,62,274,238],[49,62,272,238],[49,71,240,228],[51,69,238,232],[49,64,270,236],[46,70,232,240],[42,65,220,244],[28,65,230,236],[36,72,222,230]];
+// The three routines share a single timeline. Each atlas contains 48 complete
+// poses (six columns by eight rows), trimmed against the same lily-pad origin.
+// The bird visits first, then juggling, then fishing on wraparound.
+const crops=[[30,71,228,230],[20,72,238,230],[18,76,240,226],[30,70,228,232],[27,66,232,236],[28,67,230,234],[33,75,228,230],[40,82,226,224],[40,71,236,234],[32,65,240,236],[26,65,280,236],[36,70,286,230],[45,70,278,234],[39,72,284,228],[37,70,286,234],[42,61,280,240],[42,62,280,244],[39,71,278,230],[36,71,254,232],[44,71,220,230],[46,69,242,232],[33,69,254,232],[35,63,250,238],[44,63,276,236],[44,70,234,234],[36,80,232,226],[35,78,228,228],[31,67,228,234],[25,66,234,236],[19,71,240,230],[18,76,240,226],[30,72,228,230],[30,71,228,230],[12,73,246,228],[8,53,250,248],[21,19,238,282],[31,30,228,272],[20,37,238,264],[17,33,242,268],[28,38,240,264],[30,77,228,224],[19,78,240,224],[17,77,242,224],[27,69,278,232],[31,37,292,264],[17,32,292,270],[17,75,242,226],[30,72,228,230],[30,71,228,230],[27,72,232,230],[19,75,240,226],[20,13,238,288],[27,22,232,280],[22,16,236,286],[20,21,238,280],[36,16,222,286],[31,18,228,284],[26,12,232,290],[16,17,242,284],[32,19,226,282],[23,45,236,256],[22,78,236,224],[19,77,240,224],[29,72,230,230]];
+const pageFrames=48, fps=60, period=crops.length*pageFrames;
 const pages=new Map();
-let plate=null,loadingPad=false,playhead=0,previousTime=0;
+let plate=null,loadingPad=false,playhead=25.6,previousTime=0;
+let cursor=32*pageFrames,poseNumber=cursor;
 function preparePad(){
  if(plate||loadingPad)return;
  loadingPad=true;
@@ -184,43 +187,74 @@ function preparePad(){
  bg.onerror=()=>{setTimeout(()=>{loadingPad=false},5000)};
  bg.src='lagoon/quiet-pad.webp'
 }
-function sheet(i){
- if(!pages.has(i)){
-  const img=new Image(),entry={img,ready:false};
-  pages.set(i,entry);
-  img.decoding='async';
-  img.onload=async()=>{
-   try{await img.decode()}catch{}
-   entry.ready=img.naturalWidth>0
-  };
-  img.onerror=()=>setTimeout(()=>{if(pages.get(i)===entry)pages.delete(i)},3000);
-  img.src='lagoon/angler-'+i+'.webp'
- }
- return pages.get(i)
+
+// Queue compressed sheets ahead of the playhead. Decode only the current
+// page and two successors, so the full timeline never occupies GPU memory.
+function discard(i){
+ const entry=pages.get(i);
+ pages.delete(i);
+ entry.img?.close?.()
 }
+async function decodeSheet(blob){
+ if(typeof createImageBitmap==='function'){
+  try{return await createImageBitmap(blob)}catch{}
+ }
+ const img=new Image(),url=URL.createObjectURL(blob);
+ img.decoding='async';
+ try{
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+  if(img.decode)await img.decode();
+  return img
+ }finally{URL.revokeObjectURL(url)}
+}
+function requestSheet(i,decode){
+ let entry=pages.get(i);
+ if(!entry){
+  entry={};pages.set(i,entry);
+  fetch('lagoon/royal-'+i+'.webp').then(res=>{
+   if(!res.ok)throw Error('sheet unavailable');
+   return res.blob()
+  }).then(blob=>{entry.blob=blob}).catch(()=>retry(i,entry))
+ }
+ if(decode&&entry.blob&&!entry.pending&&!entry.img){
+  entry.pending=true;
+  decodeSheet(entry.blob).then(img=>{
+   if(pages.get(i)!==entry){img.close?.();return}
+   entry.img=img;entry.blob=null
+  }).catch(()=>retry(i,entry))
+ }
+ return entry
+}
+function retry(i,entry){
+ setTimeout(()=>{if(pages.get(i)===entry)discard(i)},2500)
+}
+const sheetIndex=n=>Math.floor(n/pageFrames);
 function prepareFisher(t){
- const delta=min(.064,max(0,t-previousTime));previousTime=t;
+ const delta=min(.05,max(0,t-previousTime));previousTime=t;
  preparePad();
- const candidate=mod(playhead+delta,25.6);
- const target=Math.floor(candidate*30/48);
- if(plate&&sheet(target).ready)playhead=candidate;
- const i=Math.floor(playhead*30/48),next=(i+1)%crops.length;
- const pose=sheet(i);
- if(!plate||!pose.ready)return false;
- // Keep the opening pose and the two sheets needed for playback. A slow download holds
- // the previous pose, including its water effects, without skipping a beat.
- sheet(next);
- for(const index of pages.keys())if(index!==0&&index!==i&&index!==next)pages.delete(index);
- c.drawImage(plate,199.82,209.54,475.37,475.51);
+ const i=sheetIndex(poseNumber);
+ const current=requestSheet(i,true);
+ if(!plate||!current.img)return false;
+ const depth=navigator.connection?.saveData?2:5;
+ for(let j=1;j<=depth;j++)requestSheet((i+j)%crops.length,j<=2);
+ for(const k of pages.keys())if(mod(k-i,crops.length)>depth)discard(k);
+ // Quantize only the displayed pose. Keep the fractional time to avoid
+ // duplicate frames when requestAnimationFrame timestamps vary by fractions of a ms.
+ const proposal=mod(cursor+delta*fps,period);
+ const n=Math.round(proposal)%period;
+ if(pages.get(sheetIndex(n))?.img){
+  cursor=proposal;poseNumber=n;playhead=n/fps
+ }
  return true
 }
 function fisher(){
- const n=Math.floor(playhead*30),index=Math.floor(n/48),local=n%48;
- const [x,y,w,h]=crops[index],t=n/30;
+ const index=sheetIndex(poseNumber),local=poseNumber%pageFrames;
+ const [x,y,w,h]=crops[index],t=playhead;
  const turned=gate(t,3.17,23.55,1.73),lifted=gate(t,5.96,20.58,1.21);
- // Contact shadows stay on the pad while the cape lifts and the feet turn.
- at(432+turned*8,518,0,1,.29);
- light(0,0,98,'#142904',.73);light(0,-1,68,'#1e2203',.64);end();
+ const jump=clamp((t-38.4-9.83)/.49),air=4*jump*(1-jump);
+ const step=gate(t,31,35.7,1.14)*6+gate(t,34.78,37.2,.87)*7;
+ at(432+turned*8+step,518,0,1,.29);
+ light(0,0,98+air*8,'#142904',.73-air*.29);light(0,-1,68,'#1e2203',.64-air*.36);end();
  if(lifted<1){
   at(513,510,-.52,1,.29);light(0,0,53,'#292101',.68*(1-lifted));end()
  }
@@ -330,7 +364,7 @@ const poolCut={
 };
 function pool(t,kind){
  const battle=kind==='battle',home=kind==='home',learn=kind==='learn';
- c.save();c.clip(path(home&&plate&&pages.get(Math.floor(playhead*30/48))?.ready?openPool:poolCut[kind]));
+ c.save();c.clip(path(home&&painting?openPool:poolCut[kind]));
 
  const holes=battle?[[30,249,25,23],[536,271,62,52],[34,728,31,20]]:
  home?[[179,451,43,21],[215,440,50,19],[643,344,78,28],[688,439,45,19],[754,389,34,13],[242,329,64,24]]:
@@ -488,7 +522,7 @@ function realm(t,id){
  }
 }
 function menu(t,kind,tap){
- const fishing=kind==='home'&&prepareFisher(t);
+ if(kind==='home'&&painting)c.drawImage(plate,199.82,209.54,475.37,475.51);
  if(kind!=='decks')sun(t,true);
  if(kind==='decks'){
   at(-65,0,0,.42);sun(t,true);end();fountain(t,347,47,.49);glint(195,16,6*cycle(t,4,1.2,.65));return
@@ -496,7 +530,7 @@ function menu(t,kind,tap){
  pool(t,kind);
  const home=kind==='home',learn=kind==='learn';
  if(home){
-  fountain(t,241,280,1);if(fishing)fisher();
+  fountain(t,241,280,1);
   leaf(149,575,-.37,.94,t);leaf(722,548,3.26,.9,t,-1);
   leaf(155,130,-.28,.98,t);leaf(720,146,3.15,.88,t,-1);
   ripple(645,355,mod(t*.42),77,.18,.47);
@@ -529,13 +563,25 @@ const art=document.createElement('canvas');
 art.setAttribute('aria-hidden','true');
 art.className='living-garden';
 c=art.getContext('2d');
+// A small foreground surface decouples 60 Hz character animation from
+// the cost of repainting the entire garden. Use native atlas resolution.
+const actor=document.createElement('canvas');
+actor.width=360;actor.height=328;actor.setAttribute('aria-hidden','true');
+actor.style.cssText='position:absolute;display:block;pointer-events:none;max-width:none;max-height:none;z-index:0;will-change:transform;'+
+ 'left:'+(-31.067+162.134*316/875)+'%;top:'+23000/1167+'%;width:'+162.134*360/875+'%;height:'+32800/1167+'%';
+const foreground=actor.getContext('2d');
+foreground.setTransform(1,0,0,1,-316,-230);
+foreground.lineJoin=foreground.lineCap='round';
+let painting=false,backdropFrame=-1,drawnPose=-1;
 let animalX=1,animalY=1;
 const splashes=[];
 let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
  if(!width||!height)return;
- const d=min(2,devicePixelRatio,Math.sqrt(1750000/(width*height)));
+ const pixels=scene==='home'?1021125:1750000;
+ const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
+ backdropFrame=-1;
  const w=Math.round(width*d),h=Math.round(height*d);
  if(art.width!==w)art.width=w;
  if(art.height!==h)art.height=h;
@@ -546,9 +592,22 @@ function measure(){
 const size=new ResizeObserver(measure);
 function animate(now){
  frame=requestAnimationFrame(animate);
- if(last&&now-last<1000/60-1)return;
+ if(scene!=='home'&&last&&now-last<1000/60-1)return;
  if(last)time+=min(.064,(now-last)/1000);
- last=now;c.clearRect(0,0,880,1170);
+ last=now;
+ if(scene==='home'){
+  const ready=prepareFisher(time);
+  if(ready&&drawnPose!==poseNumber){
+   const background=c;c=foreground;
+   c.clearRect(316,230,360,328);
+   try{fisher()}finally{c=background}
+   drawnPose=poseNumber
+  }
+  const tick=Math.round(time*30);
+  if(backdropFrame===tick&&painting===ready)return;
+  painting=ready;backdropFrame=tick
+ }
+ c.clearRect(0,0,880,1170);
  if(scene==='realm')realm(time,host.dataset.realm);else if(scene==='battle')arena(time);else menu(time,scene,tap)
 }
 function sync(){
@@ -559,9 +618,14 @@ function sync(){
  const kind=plane?(plane.dataset.approvedSecondary||'home'):decks?'decks':banner?'realm':'battle';
  const stop=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion');
  if(host!==target||stop||!target||scene!==kind){
+  if(scene==='home'){
+   actor.remove();foreground.clearRect(316,230,360,328);
+   painting=false;drawnPose=backdropFrame=-1;
+   for(const i of pages.keys())if(i!==sheetIndex(poseNumber))discard(i)
+  }
   cancelAnimationFrame(frame);frame=last=0;size.disconnect();art.remove();host=null;
   if(!target||stop)return;
-  host=target;scene=kind;time=0;tap=-10;playhead=previousTime=0;splashes.length=0;
+  host=target;scene=kind;time=0;tap=-10;previousTime=0;splashes.length=0;
   // Match the full painting, including the bleed on short and wide screens.
   const layout=battle?'position:fixed;top:0;left:0;width:100%;height:'+
    (document.documentElement.classList.contains('standalone')?'calc(100vh + var(--safe-top,0px) * .7)':'100%')+';z-index:0':
@@ -569,6 +633,7 @@ function sync(){
    'position:absolute;top:0;left:-31.067%;width:162.134%;height:100%;z-index:0';
   art.style.cssText=layout+';display:block;pointer-events:none;max-width:none;max-height:none;user-select:none';
   if(battle)host.insertBefore(art,document.getElementById('app'));else host.append(art);
+  if(scene==='home')host.append(actor);
   measure();size.observe(art)
  }
  if(!frame)frame=requestAnimationFrame(animate)
