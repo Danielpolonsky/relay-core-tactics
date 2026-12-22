@@ -2,23 +2,18 @@
 // This module never owns navigation, gameplay calls, settings, rosters or dialogs.
 const WIDTH=853, HEIGHT=1844;
 const plates={
- factions:'secondary/factions-approved.webp',
- learn:'secondary/learn-approved.webp',
+ factions:'garden/factions.webp',
+ learn:'garden/learn.webp',
 };
-const nav=[
- ['battle','Battle',28,1601,201,164],['decks','Decks',229,1601,198,164],
- ['factions','Factions',427,1601,206,164],['learn','Learn',633,1601,194,164],
-];
+
 const label=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function zone(x,y,w,h){const pct=(n,m)=>(100*n/m).toFixed(5)+'%';return `--sx:${pct(x,WIDTH)};--sy:${pct(y,HEIGHT)};--sw:${pct(w,WIDTH)};--sh:${pct(h,HEIGHT)}`;}
 const sr=s=>`<span class="secondary-sr-only">${label(s)}</span>`;
 const hit=(name,coords,attr)=>`<button type="button" class="secondary-hit" style="${zone(...coords)}" ${attr} aria-label="${label(name)}">${sr(name)}</button>`;
-function dock(current){return `<nav class="secondary-nav" aria-label="Main menu">${nav.map(([v,name,...coords])=>hit(name,coords,`data-home-tab="${v}"${current===v?' aria-current="page"':''}`)).join('')}</nav>`;}
-function bottomEdge(src){return `<svg class="secondary-edge secondary-edge-bottom" viewBox="0 1830 853 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="${src}" width="853" height="1844"></image></svg>`;}
 function plane(tab,display,contents,src){return `<div class="home-art-plane secondary-portrait" data-approved-secondary="${tab}">
  <h1 class="secondary-sr-only">${display}</h1>
- <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">${bottomEdge(label(src))}
- ${contents}${dock(tab)}</div>`;}
+ <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">
+ ${contents}</div>`;}
 export function paintedFactionLanding({src=plates.factions}={}){
  const houses=[
   ['robots','The Circuit',12,256,824,190],['aliens','The Bloom',13,960,827,182],

@@ -1,0 +1,248 @@
+/* One dock for all four menus. The dock occupies its own row, independent
+   of how much vertical room the mobile browser leaves for the artwork. */
+@layer garden {
+ #modal-root .home-shell:has(>.garden-dock) {
+  --dock-width:min(100vw,560px,74dvh);
+  --dock-height:calc(var(--dock-width) * 215 / 853);
+  --chin:0px;
+  position:relative!important;
+  overflow:clip!important;
+ }
+ html.standalone #modal-root .home-shell:has(>.garden-dock){--chin:env(safe-area-inset-bottom,0px)}
+ #modal-root .garden-dock{
+  position:absolute!important;bottom:var(--chin)!important;left:50%!important;
+  transform:translateX(-50%)!important;width:var(--dock-width)!important;height:var(--dock-height)!important;
+  margin:0!important;padding:0 2.8%!important;display:grid!important;grid-template-columns:repeat(4,1fr);
+  gap:0!important;z-index:10;background:url(dock.webp) center var(--row,0%)/100% 400% no-repeat!important;
+  box-sizing:border-box;
+ }
+ .garden-dock[data-current=decks]{--row:33.333333%}
+ .garden-dock[data-current=factions]{--row:66.666667%}
+ .garden-dock[data-current=learn]{--row:100%}
+ #modal-root .garden-dock::after{
+  content:"";position:absolute;top:99%;width:100%;height:var(--chin);background:url(../lagoon/home-approved.webp) bottom/100% auto;
+ }
+ #modal-root :is(.garden-dock,.garden-confirm) button,
+ #modal-root .relay-deck-catalog .dc-tabs button,
+ #modal-root .dc-legacy :is(.mode-switch button,.sb-deck-quick>*,.sb-lu){
+  display:block!important;appearance:none!important;margin:0!important;padding:0!important;border:none!important;
+  background:transparent!important;box-shadow:none!important;min-width:0!important;min-height:0!important;
+  color:transparent!important;font-size:0!important;text-shadow:none!important;transform:none!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;
+ }
+ #modal-root :is(.garden-dock,.garden-confirm) button::before,
+ #modal-root :is(.garden-dock,.garden-confirm) button::after,
+ #modal-root .relay-deck-catalog :is(.dc-tabs,.mode-switch,.sb-deck-quick) > *::before,
+ #modal-root .relay-deck-catalog :is(.dc-tabs,.mode-switch,.sb-deck-quick) > *::after{display:none!important}
+ #modal-root :is(.garden-dock,.garden-confirm,.dc-tabs,.sb-deck-quick,.mode-switch) :is(button,a):focus-visible{
+  outline:3px solid #fffbd2!important;outline-offset:-4px!important;
+ }
+ #modal-root :is(.garden-dock,.garden-confirm) button:active{background:#fff5ab33!important;border-radius:24px!important}
+
+ /* The original center occupies 853/1844 of the art height. The new outer
+    garden fills 3/4. The last 15% of each print is replaced by the live dock. */
+ #modal-root .home-shell[data-exact-home]{container-type:size}
+ #modal-root .modal.exact-lobby .home-art-plane{
+  --frame:calc((100cqh - var(--exact-top) - var(--chin) - var(--dock-height)) / .85);
+  height:var(--frame)!important;width:min(100%,calc(var(--frame) * 853 / 1844))!important;
+  bottom:auto!important;background:none!important;
+ }
+ #modal-root .modal.exact-lobby .home-art-plane:not([data-approved-secondary])::after,
+ #modal-root .modal.exact-lobby .secondary-approved-bitmap{
+  position:absolute!important;inset:0 auto auto 50%!important;
+  width:162.134%!important;height:100%!important;transform:translateX(-50%)!important;
+  display:block!important;pointer-events:none;clip-path:inset(0 0 14.85% 0);z-index:-1;
+ }
+ #modal-root .modal.exact-lobby .home-art-plane:not([data-approved-secondary])::after{
+  content:""!important;background:url(../lagoon/home-wide.webp) center / 100% 100% no-repeat!important;
+ }
+ html.standalone #modal-root .modal.exact-lobby .home-art-plane::before{
+  width:162.134%;left:-31.067%;right:auto;
+ }
+ #modal-root .modal.home:has(.garden-dock) .home-view{
+  padding-bottom:calc(var(--dock-height) + var(--chin))!important;
+ }
+ #modal-root .modal.home.deck-catalog-home .home-shell{
+  width:var(--dock-width)!important;max-width:none!important;height:100%!important;
+  padding:0 0 calc(var(--dock-height) + var(--chin))!important;
+ }
+ #modal-root .modal.home.deck-catalog-home .home-view{padding:0!important;overflow:clip!important}
+ #modal-root .modal.home.deck-catalog-home{height:100%!important;max-height:none!important;overflow:clip!important}
+ #modal-root .overlay:has(.deck-catalog-home){padding:0!important}
+
+ /* Keep the dialog on a dimmed garden. The default, non-destructive action
+    is also the first focusable control. */
+ #modal-root .overlay:has(.garden-confirm){
+  display:grid!important;place-items:center!important;background:linear-gradient(#06211099,#120c08bd),url(../lagoon/home-wide.webp) center/cover!important;
+  backdrop-filter:none!important;padding:0!important;
+ }
+ #modal-root .modal.garden-confirm{
+  display:block!important;position:relative!important;inset:auto!important;transform:none!important;
+  width:min(95vw,88dvh,490px)!important;aspect-ratio:1;height:auto!important;max-height:none!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;
+  padding:0!important;margin:auto!important;background:transparent url(new-battle.webp) center/contain no-repeat!important;
+  filter:drop-shadow(0 8px 8px #16090294);
+ }
+ #modal-root .garden-confirm::before,#modal-root .garden-confirm::after{display:none!important}
+ #modal-root .garden-confirm button{position:absolute!important;left:11%;width:78%!important;height:18.5%!important;border-radius:999px!important}
+ #modal-root .garden-confirm #resume-match{top:46%}
+ #modal-root .garden-confirm #go-battle{top:66%}
+ #modal-root .garden-confirm #keep-saved{left:81%;top:9%;width:15%!important;height:15%!important}
+
+ /* Match the 552 x 677 board viewBox and keep a portrait hand of cards. */
+ @media(max-width:700px) and (orientation:portrait){
+  html:not(.standalone) body.illustrated:not(.board-focus) #app{width:min(100%,49.35dvh)!important}
+  html:not(.standalone) body.illustrated:not(.board-focus) #app #hand button.command-card{
+   flex-basis:min(18cqw,8.64dvh)!important;
+  }
+ }
+}
+
+@layer garden {
+ .relay-deck-catalog{
+  --hand:RelayDeckHand,Georgia,serif;
+  --chocolate:#532408;
+ }
+ /* Reuse the original first deck label and filter lettering. Native select
+    behavior stays intact underneath the painted button. */
+ .dc-active-name[data-first]{opacity:0}
+ #modal-root .dc-active-name:not([data-first]){left:10%!important;top:14%!important;height:65%!important;width:39%!important;gap:5%!important}
+ #modal-root .dc-active-name:not([data-first]) span{width:71%!important;padding:5% 1%!important;text-align:center;background:linear-gradient(#ffeec1,#ffd586)!important;font-size:clamp(13px,3.7vw,21px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #modal-root .dc-active-name:not([data-first]) svg{width:24%!important;flex-basis:24%!important;height:79%!important;padding:1.5%!important;border-radius:20%!important;background:#047a65!important;stroke:#ffda78!important;fill:#ffda78!important}
+ #modal-root .dc-select{
+  display:flex!important;position:absolute!important;left:3.5%!important;height:100%!important;top:0!important;width:40%!important;
+  border:0!important;box-shadow:none!important;background:none!important;
+ }
+ #modal-root .dc-select select{
+  display:block!important;opacity:0!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;z-index:2;cursor:pointer;font-size:16px!important;
+ }
+ .dc-select i,.dc-select b,.dc-count{opacity:0}
+ #modal-root .dc-select:has(:focus-visible){outline:3px solid #ffed91}
+ #modal-root .dc-filter:has(option:checked:not([value=all])) :is(.dc-select b,.dc-count){
+  opacity:1!important;display:flex!important;align-items:center!important;justify-content:center!important;text-wrap:nowrap!important;color:#49200a!important;font:700 clamp(12px,3.3vw,19px)/1 var(--hand)!important;
+  text-shadow:0 1px #fff6c6;white-space:nowrap;
+ }
+ #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select{width:53%!important}
+ #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select b{
+  position:absolute!important;inset:9% 0 auto!important;width:100%!important;height:78%!important;padding:1% 14% 0 4%!important;white-space:nowrap!important;max-height:none!important;
+  background:url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+ }
+ #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select i{opacity:1;right:9%;width:4%;top:36%}
+ .dc-count{position:absolute!important;right:3%;width:28%;height:64%;background:linear-gradient(#ffdb91,#ecac55)!important;border-radius:50px!important}
+
+ /* Coordinates refer to the 1024 x 1536 hand-painted sheet. */
+ #modal-root .relay-deck-catalog[data-tab=my] .dc-tabs,
+ #modal-root .dc-legacy :is(.mode-switch,.sb-deck-quick,.sb-lineup){
+  background-image:url(deck-kit.webp)!important;background-repeat:no-repeat!important;
+  background-size:calc(102400% / var(--w)) calc(153600% / var(--h))!important;
+  background-position:calc(var(--x) * 100% / (1024 - var(--w))) calc(var(--y) * 100% / (1536 - var(--h)))!important;
+  background-color:transparent!important;box-shadow:none!important;border:none!important;
+ }
+ #modal-root .relay-deck-catalog[data-tab=my] .dc-tabs{
+  --x:30;--y:59;--w:964;--h:140;
+  background-color:#593015!important;padding:1% 11% 1% 12%!important;
+ }
+ #modal-root .relay-deck-catalog :is(.dc-scroll,.dc-legacy){
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none!important;touch-action:pan-y pinch-zoom;
+  overflow-anchor:none;scroll-snap-type:none!important;min-height:0!important;scrollbar-width:none;
+  padding:0!important;isolation:isolate;
+ }
+ #modal-root .relay-deck-catalog :is(.dc-scroll,.dc-legacy){background:#753f1e url(boards.webp) center top/100% auto repeat-y!important}
+ #modal-root .relay-deck-catalog [hidden]{display:none!important}
+ #modal-root .dc-legacy .sb-deckshow{display:block!important;position:static!important;background:none!important;padding:2% 0 0!important;border:0!important;margin:0!important;box-shadow:none!important}
+ #modal-root .dc-legacy :is(.mode-switch,.sb-deck-quick){
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:1%!important;
+  width:94%!important;padding:0!important;margin:0 auto 1.5%!important;
+  height:auto!important;aspect-ratio:var(--w)/var(--h);border-radius:0!important;
+ }
+ #modal-root .dc-legacy .mode-switch{--x:42;--y:237;--w:938;--h:126}
+ #modal-root .dc-legacy .mode-switch:has([data-objective=heist][aria-checked=true]){--y:396}
+ #modal-root .dc-legacy .sb-deck-quick{--x:34;--y:556;--w:956;--h:141}
+ #modal-root .dc-legacy :is(.mode-switch,.sb-deck-quick)>*{
+  width:100%!important;height:100%!important;max-width:none!important;border-radius:100px!important;
+ }
+ #modal-root .dc-legacy .sb-lineup{
+  --x:25;--y:892;--w:974;--h:320;position:relative!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;
+  flex-wrap:nowrap!important;gap:0!important;margin:2% auto 0!important;
+  width:100%!important;height:auto!important;aspect-ratio:974/320;padding:0 5% 6.5%!important;
+ }
+ #modal-root .dc-legacy .sb-lu{
+  flex:1 1 0!important;max-width:23%!important;height:auto!important;position:relative!important;
+  border-radius:0!important;overflow:visible!important;
+ }
+ #modal-root .dc-legacy .sb-lu.gen{flex:1.35 1 0!important;max-width:28%!important}
+ #modal-root .dc-legacy .sb-lu .figurine{width:100%!important;height:auto!important;display:block!important;overflow:visible!important}
+ #modal-root .dc-legacy .sb-lu :is(i,.rarity-badge){display:none!important}
+ #modal-root .dc-legacy .sb-lu b{
+  background:url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  box-shadow:none!important;border:none!important;font:700 clamp(9px,2.5vw,15px)/1.05 var(--hand)!important;
+  color:var(--chocolate)!important;text-shadow:0 1px #fff2c5!important;padding:5px 2px!important;
+  width:100%!important;display:block!important;white-space:nowrap!important;
+ }
+ #modal-root .dc-legacy .sb-cards-head{display:flex!important;justify-content:space-between;width:94%;margin:1% auto 0!important}
+ #modal-root .dc-legacy :is(.sb-cards-label,.sb-cards-count,.home-sub,.sb-cards-note){
+  color:#ffefbf!important;font:700 clamp(14px,4vw,22px)/1.2 var(--hand)!important;letter-spacing:0!important;
+  text-shadow:0 2px 1px #361506!important;background:transparent!important;border:none!important;box-shadow:none!important;
+  padding:2px!important;text-transform:none!important;
+ }
+ #modal-root .dc-legacy .sb-cards-note{font-size:12px!important;text-align:center;margin:0 8px 10px}
+ #modal-root .dc-legacy .home-sub{font-size:18px!important;margin:0!important;padding:12px 0 6px!important;text-align:center}
+ #modal-root .dc-legacy .dc-copies{
+  position:absolute;z-index:5;bottom:22%;right:1%;background:#007978;color:#fff5bc;
+  border:2px solid #ffce66;border-radius:10px;font:700 13px/1 var(--hand);padding:2px 4px;
+ }
+ #modal-root .dc-legacy .sb-lu:not(:focus-visible){outline:0!important}
+ #modal-root .dc-legacy .sb-lu b{max-width:100%!important;border-radius:999px!important}
+ #modal-root .dc-legacy .home-sub{display:block!important;text-align:center!important;width:100%!important}
+ #modal-root .dc-legacy .gd-list{display:grid;gap:10px;padding:6px 3% 13px;grid-template-columns:minmax(0,1fr)}
+ #modal-root .dc-legacy .gd-entry{
+  padding:10px 12px;color:#fff3cb;text-align:center;
+  background:url(deck-kit.webp) center 97.95%/104.5% 573% no-repeat;
+  border-radius:14px;box-shadow:0 3px 3px #2d1208;
+ }
+ #modal-root .dc-legacy :is(.gd-use,.gd-new,.gd-tools button,.gd-filters button,.gd-sync){
+  appearance:none!important;position:static!important;display:grid!important;place-items:center;
+  gap:3px!important;padding:0!important;margin:0!important;min-height:0!important;min-width:0!important;width:100%!important;
+  background:none!important;box-shadow:none!important;border:0!important;
+  font:700 14px/1.1 var(--hand)!important;letter-spacing:0!important;color:#fff1c8!important;
+  text-shadow:0 2px #44220a!important;text-align:center!important;text-transform:none!important;
+ }
+ #modal-root .dc-legacy :is(.gd-use,.gd-new,.gd-tools button,.gd-filters button,.gd-sync)::before,
+ #modal-root .dc-legacy :is(.gd-use,.gd-new,.gd-tools button,.gd-filters button,.gd-sync)::after{display:none!important}
+ #modal-root .dc-legacy .gd-use .gd-title{
+  display:block!important;width:88%!important;min-height:38px!important;
+  color:#4e240d!important;font:700 16px/1.1 var(--hand)!important;padding:8px 12px!important;
+  text-shadow:0 1px #fff1bf!important;overflow-wrap:anywhere!important;
+ }
+ #modal-root .dc-legacy .gd-use[aria-pressed=true] .gd-title:before{content:'✓ ';display:inline}
+ #modal-root .dc-legacy .gd-crew{display:flex!important;justify-content:center;gap:3px;margin:0 auto}
+ #modal-root .dc-legacy .gd-crew svg{width:min(13vw,62px)!important;height:auto!important}
+ #modal-root .dc-legacy .gd-info{display:block;color:#fff3cb!important;font:700 13px/1.2 var(--hand)!important}
+ #modal-root .dc-legacy .gd-confirm{padding:8px;color:#fff3cb!important;text-align:center;font:700 14px/1.4 var(--hand)}
+ #modal-root .dc-legacy :is(.gd-tools,.gd-filters){display:flex;gap:5px;justify-content:center;margin:6px auto}
+ #modal-root .dc-legacy .gd-filters{flex-wrap:wrap;padding:0 3%}
+ #modal-root .dc-legacy :is(.gd-tools button,.gd-filters button,.gd-use .gd-title){
+  background:transparent url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  color:#53240a!important;text-shadow:0 1px #fff2c6!important;border-radius:99px!important;
+ }
+ #modal-root .dc-legacy :is(.gd-tools button,.gd-filters button){
+  padding:0 10px!important;height:36px!important;min-width:28%!important;width:auto!important;
+  flex:1 1 0;max-width:150px!important;
+ }
+ #modal-root .dc-legacy .gd-filters button{font-size:13px!important}
+ #modal-root .dc-legacy :is(.gd-tools button:only-child,.gd-use[aria-pressed=true] .gd-title,.gd-filters button[aria-checked=true],.gd-sync){
+  color:#fff4ca!important;text-shadow:0 1px #452411!important;
+  background:transparent url(deck-kit.webp) 93.5% 51.6% / 216% 1280% no-repeat!important;
+ }
+ #modal-root .dc-legacy button.gd-sync{width:61%!important;height:42px!important;margin:auto!important}
+ #modal-root .dc-legacy button.gd-new{width:50%!important;margin:auto!important;aspect-ratio:468/139;background:transparent url(deck-kit.webp) 93.7% 39.9% / 218% 1105% no-repeat!important}
+}
+@layer garden {
+ #modal-root .dc-art .card-illo{display:block!important;width:98%!important;height:auto!important;filter:drop-shadow(0 2px 1px #401d0d5e)}
+ #modal-root .dc-card:not(.dc-entire-paint) .dc-name{font:700 clamp(8px,12cqi,16px)/1 var(--hand)!important;height:21%!important;letter-spacing:0!important}
+ #modal-root .dc-card:not(.dc-entire-paint) .dc-energy{font:700 20cqi/1 var(--hand)!important}
+ #modal-root .dc-card:not(.dc-entire-paint) .dc-art{inset:9% 5% 19%!important}
+ #modal-root .dc-card:not(.dc-entire-paint) .dc-seal svg{width:78%!important;height:76%!important}
+}

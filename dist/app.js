@@ -858,7 +858,17 @@ function profileChipHTML(){const fid=E.factionOf(activeDeck()),g=C.generals.find
 function recordCardHTML(){const r=X.rank(record),f=Object.entries(record.byFaction).filter(([id])=>faction(id)).sort((a,b)=>b[1].games-a[1].games);return `<div class="record-card" data-user-text><div class="record-top"><span class="record-rank">${esc(r.name)}</span><span class="record-next">${record.games?(r.next?plural(r.toNext,'win')+' to '+esc(r.next):'Top title reached'):'Win a battle against the bot to earn your first title.'}</span></div><div class="record-stats"><div><b>${record.wins}</b><small>Wins</small></div><div><b>${record.games}</b><small>Battles</small></div><div><b>${record.streak}</b><small>Streak</small></div><div><b>${record.bestStreak}</b><small>Best streak</small></div></div>${f.length?`<div class="record-factions">${f.map(([id,v])=>`<span class="${id}">${inkIcon(factionIcon(id),16)} ${esc(faction(id).species||faction(id).name)} <b>${v.wins}/${v.games}</b></span>`).join('')}</div>`:''}${record.daily.wins?`<p class="record-note">Daily battles won: ${record.daily.wins} · best streak ${plural(record.daily.best,'day')}.</p>`:''}${record.fastestWin?`<p class="record-note">Fastest General Assault win: ${plural(record.fastestWin,'round')}.</p>`:''}<p class="record-note">Battles against the bot. Kept on this device.</p></div>`;}
 function renderProfileChip(){const el=$('#profile');if(!el)return;el.outerHTML=profileChipHTML();$('#profile').onclick=()=>welcome('account');}
 function deckCard(d,act,mine){const fid=E.factionOf(d),f=faction(fid),on=d.id===act.id,personal=E.personalCards(d).length;
- return `<article class="deck-card ${fid} ${on?'in-use':''}"><button class="deck-use" data-use-deck="${esc(d.id)}" aria-pressed="${on}" aria-label="Use ${esc(d.name)}"><span class="deck-crew">${d.characters.map(id=>`<span class="deck-unit"${rarityAttrs('unit',id)}>${rarityBadge('unit',id,true)}${robot(id,'S',46)}<i aria-hidden="true">${CH[id].deploymentCost}</i></span>`).join('')}</span><span class="deck-info"><b data-user-text>${esc(d.name)}</b>${d.recommended&&!mine?'<i class="easy-tag">Easy start</i>':''}${d.description&&!mine?`<small class="deck-desc" data-user-text>${esc(d.description)}</small>`:''}<small>${f.name} · ${personal} personal + ${14-personal} shared</small></span>${on?'<i class="in-use-tag">IN USE</i>':''}</button><div class="deck-tools">${mine?`<button data-edit-deck="${esc(d.id)}">Edit</button><button data-copy-deck="${esc(d.id)}">Copy</button><button data-delete-deck="${esc(d.id)}" class="danger" aria-expanded="${deleteArmed===d.id}">Delete</button>`:`<button data-copy-deck="${esc(d.id)}">Copy &amp; edit</button>`}</div>${mine&&deleteArmed===d.id?`<div class="deck-delete-confirm"><p>Delete saved deck <strong>${esc(d.name)}</strong> from your collection?</p><button data-confirm-delete="${esc(d.id)}" class="danger">Delete deck</button><button data-cancel-delete>Keep deck</button></div>`:''}</article>`;}
+ return `<article data-deck-faction="${fid}" ${!mine&&starterFilter!=="all"&&starterFilter!==fid?"hidden":""} class="gd-entry">
+ <button class="gd-use" data-use-deck="${esc(d.id)}" aria-pressed="${on}" aria-label="Use ${esc(d.name)}">
+ <span class="gd-title" data-user-text>${esc(d.name)}</span>
+ <span class="gd-crew" aria-hidden="true">${d.characters.map(id=>robot(id,'S',48)).join('')}</span>
+ <span class="gd-info">${f.name} · ${personal} personal + ${14-personal} shared</span>
+ ${d.description&&!mine?`<span class="gd-info" data-user-text>${esc(d.description)}</span>`:''}
+ </button>
+ <div class="gd-tools">
+ ${mine?`<button data-edit-deck="${esc(d.id)}">Edit</button><button data-copy-deck="${esc(d.id)}">Copy</button><button data-delete-deck="${esc(d.id)}" aria-expanded="${deleteArmed===d.id}">Delete</button>`:`<button data-copy-deck="${esc(d.id)}">Copy &amp; edit</button>`}
+ </div>
+ ${mine&&deleteArmed===d.id?`<div class="gd-confirm">Delete “${esc(d.name)}” from your decks?<div class="gd-tools"><button data-confirm-delete="${esc(d.id)}">Delete deck</button><button data-cancel-delete>Keep deck</button></div></div>`:''}</article>`;}
 const modeSwitch=()=>`<div class="mode-switch" role="radiogroup" aria-label="Game mode"><button role="radio" data-objective="assault" aria-checked="${setupObjective==='assault'}">General Assault</button><button role="radio" data-objective="heist" aria-checked="${setupObjective==='heist'}">Core Heist</button></div>`;
 const homeViews={
  battle(){
@@ -866,7 +876,6 @@ const homeViews={
  const diff=difficultyProfile(settings.difficulty).name,A=setupObjective==='assault';
  const name=shortDeckName(d),defaultDeck=name.trim().toLowerCase()==='first steps';
  const hit=(klass,id,label)=>`<button type="button" class="art-hit ${klass}" id="${id}" aria-label="${esc(label)}"><span class="sr-only">${esc(label)}</span></button>`;
- const nav=HOME_TABS.map(([id,label])=>`<button type="button" class="art-hit art-nav-${id}" data-home-tab="${id}" ${id==='battle'?'aria-current="page"':''}><span class="sr-only">${esc(label)}</span></button>`).join('');
  return `<div class="home-art-plane">
  <h1 class="sr-only">RELAY Core Tactics</h1>
  <details class="art-settings"><summary class="art-hit" aria-label="Settings"><span class="sr-only">Settings</span></summary>
@@ -879,25 +888,23 @@ const homeViews={
  ${hit('art-friend','play-friend','Friend: play with a friend')}
  ${hit('art-custom','quick-play','Custom match')}
  ${hit('art-tutorial','learn-tutorial','Tutorial')}
- <nav class="art-nav" aria-label="Main menu">${nav}</nav>
+
  </div>`;},
  decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=setupObjective==='assault'?C.assaultPresets:C.presets,fid=E.factionOf(act),f=faction(fid),A=setupObjective==='assault',g=C.generals.find(x=>x.faction===fid),own=savedDecks.some(d=>d.id===act.id);
   const counts=new Map();for(const id of [...E.personalCards(act),...act.commonCards])counts.set(id,(counts.get(id)||0)+1);const total=[...counts.values()].reduce((a,b)=>a+b,0);
-  const tile=([id,n])=>{const d=CA[id];if(!d)return '';const fac=factionOfDef(d)||'neutral',sig=d.kind==='signature';return `<button class="sb-dcard ${fac}" data-def-info="${id}"${paintedMark(d)}${rarityAttrs('card',d.id)} aria-label="${esc(d.name)}, ${rarityLabel('card',d.id)} rarity, ${d.energy} energy${n>1?', '+n+' copies':''}${sig?', '+esc(CH[d.actor].name)+' only':''}. ${esc(summary(d))}. Open card details"><span class="sb-dc-art">${cardArt(d,'S',58)}${reachHTML(d)}</span><span class="sb-dc-cost">${d.energy}</span><span class="rarity-top-corner">${rarityBadge('card',d.id,true)}</span><span class="sb-dc-name"><span>${esc(d.name)}</span></span><span class="sb-dc-chips">${chipHTML(cardChips(d))}</span>${n>1?`<i class="sb-dc-copies" aria-hidden="true">×${n}</i>`:''}</button>`;};
   const unit=(id,gen)=>`<button class="sb-lu ${gen?'gen':''}" data-lineup-info="${id}"${rarityAttrs('unit',id)} aria-label="${esc(CH[id].name)}, ${rarityLabel('unit',id)} rarity${gen?', general':', deploy '+CH[id].deploymentCost+' energy'}. Open details">${robot(id,'S',gen?84:62)}${gen?'':`<i aria-hidden="true">${CH[id].deploymentCost}</i>`}<b>${esc(CH[id].name)}</b>${rarityBadge('unit',id,true)}</button>`;
-  const legacyHTML=`<section class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
-   <div class="sb-deck-sign"><span class="sb-deck-crest" aria-hidden="true">${inkIcon(factionIcon(fid),24)}</span><h2 data-user-text>${esc(shortDeckName(act))}</h2><button class="sb-deck-edit" data-sb-edit="${esc(act.id)}" aria-label="${own?'Edit':'Copy and edit'} ${esc(act.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M9 3H15V18H9Z" fill="#f2b25c" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 18H15L12 23Z" fill="#f3d9ab" stroke="#1e1620" stroke-width="2" stroke-linejoin="round"/><path d="M9 3Q9 0 12 0Q15 0 15 3Z" fill="#e0533c" stroke="#1e1620" stroke-width="2"/></g></svg></button></div>
+  const myDecksHTML=myCards=>`<section class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
    ${modeSwitch()}
    <div class="sb-deck-quick"><a class="secondary sb-jump" href="#my-decks" data-jump="my-decks">Switch deck ↓</a><button class="secondary" id="new-deck-top">+ New deck</button></div>
    <div class="sb-lineup" role="group" aria-label="Crew">${act.characters.slice(0,Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}${A&&g?unit(g.id,true):''}${act.characters.slice(Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}</div>
    <div class="sb-cards-head"><span class="sb-cards-label">${f.name} cards</span><span class="sb-cards-count">${total} / 14</span></div>
-   <div class="sb-card-grid">${[...counts].map(tile).join('')}</div><p class="sb-cards-note" data-user-text>${total} cards · ${counts.size} different${total>counts.size?' · ×2 = 2 copies':''}. Tap cards for full rules.</p>
+   <div class="dc-grid my-card-grid">${myCards}</div><p class="sb-cards-note" data-user-text>${total} cards · ${counts.size} different${total>counts.size?' · ×2 = 2 copies':''}. Tap cards for full rules.</p>
   </section>
   <h3 class="home-sub" id="my-decks" data-user-text>Your decks</h3>
-  <div class="deck-list">${mine.map(d=>deckCard(d,act,true)).join('')}<button class="deck-card new-deck" id="new-deck"><span class="plus">+</span><b>New deck</b><small>Pick ${size} crew, then fill to 14 cards</small></button></div>
-  ${account.signedIn?'':`<button class="sync-nudge" id="nudge-signin">${inkIcon('ready',18)}<span>Sign in to sync decks across devices</span></button>`}
-  <div class="shelf-head"><h3 class="home-sub" data-user-text>Starter decks</h3><span class="shelf-nav"><button class="secondary" data-shelf="-1" aria-label="Scroll starter decks left">‹</button><button class="secondary" data-shelf="1" aria-label="Scroll starter decks right">›</button></span></div><div class="starter-filter" role="radiogroup" aria-label="Starter faction">${['all',...C.factions.map(f=>f.id)].map(id=>`<button role="radio" data-starter-filter="${id}" aria-checked="${starterFilter===id}">${id==='all'?'All':esc(faction(id).name.replace(/^The /,''))}</button>`).join('')}</div><div class="deck-list starters">${[...presets].filter(d=>starterFilter==='all'||E.factionOf(d)===starterFilter).sort((a,b)=>(b.id===act.id)-(a.id===act.id)||!!b.recommended-!!a.recommended).map(d=>deckCard(d,act,false)).join('')}</div>`;
-  return renderDecksCatalog({cards:C.cards,activeName:shortDeckName(act),activeId:act.id,activeFaction:fid,factionOfDef,cardArt,paintedCard:paintedURL,rarityMeta:id=>getRarityMeta('card',id),legacyHTML});
+  <div class="gd-list">${mine.map(d=>deckCard(d,act,true)).join('')}<button class="gd-new" id="new-deck" aria-label="New deck"></button></div>
+  ${account.signedIn?'':`<button class="gd-sync" id="nudge-signin">Sign in to sync decks</button>`}
+  <h3 class="home-sub" data-user-text>Starter decks</h3><div class="gd-filters" role="radiogroup" aria-label="Starter faction">${['all',...C.factions.map(f=>f.id)].map(id=>`<button role="radio" data-starter-filter="${id}" aria-checked="${starterFilter===id}">${id==='all'?'All':esc(faction(id).name.replace(/^The /,''))}</button>`).join('')}</div><div class="gd-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)||!!b.recommended-!!a.recommended).map(d=>deckCard(d,act,false)).join('')}</div>`;
+  return renderDecksCatalog({cards:C.cards,counts,activeName:shortDeckName(act),activeId:act.id,activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
  },
  factions(){return `<div class="home-head"><h2 data-user-text>Factions</h2></div><p class="home-note">All ${C.characters.length} crew + ${C.generals.length} generals unlocked. Fixed stats. Tap a faction for crew.</p>${C.factions.map(f=>{const g=C.generals.find(x=>x.faction===f.id),open=openFaction===f.id;
   return `<section class="faction-panel ${f.id} ${open?'open':''}"><button class="faction-head" data-open-faction="${f.id}" aria-expanded="${open}"><span class="faction-portrait">${robot(g.id,'S',72)}</span><span class="faction-text"><small>${facKicker(f)}</small><b>${f.name}</b><em>${esc(factionIdentity(f))}</em></span><i>${open?'−':'+'}</i></button>${open?`<div class="faction-body"><details class="faction-rules"><summary>Exact rules</summary>${ptsHTML(factionRules(f))}</details><div class="crew-grid"><button class="crew-tile gen" data-unit-info="${g.id}" aria-label="${esc(g.name)}: general. Open details"${rarityAttrs('unit',g.id)}>${rarityBadge('unit',g.id,true)}<span class="ct-gem gen" aria-hidden="true">♛</span>${robot(g.id,'S',52)}<b>${esc(g.name)}</b><small class="ct-role">General</small></button>${C.characters.filter(c=>c.faction===f.id).map(c=>`<button class="crew-tile" data-unit-info="${c.id}" aria-label="${c.name}: deploy ${c.deploymentCost} energy"${rarityAttrs('unit',c.id)}>${rarityBadge('unit',c.id,true)}<span class="ct-gem" aria-hidden="true">${c.deploymentCost}</span>${robot(c.id,'S',52)}<b>${c.name}</b>${miniStats(c)}</button>`).join('')}</div></div>`:''}</section>`;}).join('')}`;},
@@ -934,30 +941,39 @@ function defSheet(id,back){const c=CA[id];if(!c)return;const owner=c.kind==='sig
 function undoBar(msg,undo,until=Date.now()+10000,sig=null){undoBar.pending={msg,undo,until,sig};let b=$('#undo-bar');const host=$('#modal-root .modal')||document.body;if(!b||b.parentElement!==host){b?.remove();b=document.createElement('div');b.id='undo-bar';b.setAttribute('role','status');host.append(b);b.addEventListener('focusin',()=>clearTimeout(undoBar.t));b.addEventListener('focusout',()=>{clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{b.hidden=true;},6000);});}b.innerHTML=`<span>${esc(msg)}</span><button class="secondary" id="undo-bar-btn">Undo</button>`;b.hidden=false;clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{if(!b.contains(document.activeElement)){b.hidden=true;undoBar.pending=null;}},Math.max(0,until-Date.now()));$('#undo-bar-btn').onclick=()=>{b.hidden=true;clearTimeout(undoBar.t);undoBar.pending=null;undo();};}
 let wbFolded=null,wbOrigin=null;const wbFold=(d,size)=>wbFolded??(innerHeight<=700&&d.characters.length===size);
 function chooseDifficulty(){const cur=difficultyProfile(settings.difficulty).id;returnHome=true;homeTab='battle';modal(`${closeButton()}<div class="sheet-heading"><h2>Bot difficulty</h2></div><div class="diff-list" role="radiogroup" aria-label="Bot difficulty">${DIFFICULTIES.map(d=>`<button role="radio" class="diff-option ${d.id===cur?'active':''}" aria-checked="${d.id===cur}" data-diff="${d.id}"><b>${d.name}</b><small>${esc(d.description)}</small></button>`).join('')}</div>`,'match-sheet standard-sheet difficulty-sheet');wireClose();$$('[data-diff]').forEach(el=>el.onclick=()=>{settings.difficulty=el.dataset.diff;saveSettings();welcome('battle');$('#home-difficulty')?.focus({preventScroll:true});});}
+function gardenDock(tab){
+ return `<nav class="garden-dock" aria-label="Main menu" data-current="${tab}">${HOME_TABS.map(([id,label])=>`<button type="button" data-home-tab="${id}" aria-label="${label}" ${id===tab?'aria-current="page"':''}><span class="sr-only">${label}</span></button>`).join('')}</nav>`;
+}
 function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
  const illustrated=tab==='battle'||tab==='learn'||(tab==='factions'&&!openFaction);
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
  const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>paintedFactionLanding():()=>paintedLearnLanding({settingsHTML:`<h2>Settings</h2><div class="home-ill-menu-controls">${profileChipHTML()}${actions}</div><button type="button" id="secondary-settings-trigger">Game preferences</button>`});
- modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}</div>`:
+ modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()} ${tab==='account'?recordCardHTML():''}</div>
- <nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav></div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
+ ${tab==="decks"||tab==="factions"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
  wirePaintedSecondary($('#modal-root'));
  const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{homeTab='learn';returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet');bindPrefs();wireClose();};
 
  fitDeckNames();fitHomePorch();document.fonts?.ready.then(()=>{if($('.sb-dc-name'))fitDeckNames();fitHomePorch();});
  const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
  if($('#profile'))$('#profile').onclick=e=>{welcome.kb=e.detail===0;welcome('account');if(welcome.kb)$('#profile')?.focus({preventScroll:true});};
- if(homeOpener){const t=$(homeOpener);homeOpener=null;if(t&&(document.activeElement===document.body||!$('#modal-root').contains(document.activeElement)||document.activeElement?.id==='profile'))t.focus({preventScroll:false});}
+ if(homeOpener){const t=$(homeOpener);homeOpener=null;if(t&&(document.activeElement===document.body||!$('#modal-root').contains(document.activeElement)||document.activeElement?.id==='profile'))t.focus({preventScroll:tab==='decks'});}
  if($('#view-crew'))$('#view-crew').onclick=()=>welcome('decks');
  $$('[data-def-info]').forEach(el=>el.onclick=()=>defSheet(el.dataset.defInfo,homeTab));
  $$('[data-hero]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.hero],'battle'));
  $$('[data-lineup-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.lineupInfo],'decks'));
  if($('#new-deck-top'))$('#new-deck-top').onclick=()=>$('#new-deck')?.click();
- $$('[data-jump]').forEach(el=>el.onclick=e=>{e.preventDefault();$('#'+el.dataset.jump)?.scrollIntoView({behavior:settings.motion?'smooth':'auto',block:'start'});});
- $$('.deck-list.starters').forEach(l=>l.addEventListener('focusin',e=>{const card=e.target.closest('.deck-card');if(card)card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}));
- $$('[data-shelf]').forEach(el=>el.onclick=()=>{const l=$('.deck-list.starters');if(l)l.scrollBy({left:Number(el.dataset.shelf)*l.clientWidth*.85,behavior:settings.motion?'smooth':'auto'});});
- $$('[data-starter-filter]').forEach(el=>el.onclick=()=>{starterFilter=el.dataset.starterFilter;const y=$('.home-view')?.scrollTop||0;welcome('decks');const v=$('.home-view');if(v)v.scrollTop=y;});
+ $$('[data-jump]').forEach(el=>el.onclick=e=>{
+  e.preventDefault();
+  const target=$('#'+el.dataset.jump),panel=target.closest('.dc-legacy');
+  panel.scrollTo({top:panel.scrollTop+target.getBoundingClientRect().top-panel.getBoundingClientRect().top,behavior:settings.motion?'smooth':'auto'});
+ });
+ $$('[data-starter-filter]').forEach(el=>el.onclick=()=>{
+  starterFilter=el.dataset.starterFilter;
+  $$('[data-starter-filter]').forEach(b=>{b.tabIndex=b===el?0:-1;b.setAttribute('aria-checked',String(b===el));});
+  $$('.starters [data-deck-faction]').forEach(d=>d.hidden=starterFilter!=='all'&&d.dataset.deckFaction!==starterFilter);
+ });
  if(homeReturn&&homeReturn.tab===tab){const r=homeReturn;homeReturn=null;const v=$('.home-view');if(v)v.scrollTop=r.scroll;const f=r.focus&&$(r.focus);if(f){f.focus({preventScroll:true});}}else homeReturn=null;
  if($('#home-difficulty'))$('#home-difficulty').onclick=chooseDifficulty;
  $$('[data-home-tab]').forEach(el=>el.onclick=e=>{const kb=e.detail===0;if(el.dataset.homeTab==='factions')openFaction=null;welcome(el.dataset.homeTab);if(kb)$('[data-home-tab="'+el.dataset.homeTab+'"]')?.focus({preventScroll:true});});
@@ -971,7 +987,7 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
    opts.addEventListener('keydown',e=>{if(e.key==='Escape'&&opts.open){e.stopPropagation();opts.open=false;opts.querySelector('summary').focus();}});
    $('.home-art-plane').addEventListener('pointerdown',e=>{if(opts.open&&!opts.contains(e.target))opts.open=false;});
   }
-  if($('#resume'))$('#resume').onclick=()=>{({state,initial,log}=structuredClone(savedGame));restored=true;setupObjective=E.isAssault(state)?'assault':'heist';clearSelection();drawTiles();closeModal();if(state.phase==='ended')result();};
+  if($('#resume'))$('#resume').onclick=resumeMatch;
   $('#change-deck').onclick=()=>welcome('decks');
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
   $('#battle').onclick=()=>savedGame&&savedGame.state.phase!=='ended'?confirmBattle():quickBattle();
@@ -981,7 +997,7 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
  }
  if(tab==='decks'){
   const find=id=>allDecks().find(d=>d.id===id);
-  $$('[data-use-deck]').forEach(el=>el.onclick=()=>{setActiveDeck(el.dataset.useDeck);toast(find(el.dataset.useDeck).name+' is ready for Battle.');welcome('decks');});
+  $$('[data-use-deck]').forEach(el=>el.onclick=()=>{setActiveDeck(el.dataset.useDeck);welcome('decks');});
   $$('[data-edit-deck]').forEach(el=>el.onclick=()=>{returnHome=true;builderFrom='home';crewBuilder(structuredClone(find(el.dataset.editDeck)));});
   $$('[data-copy-deck]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.copyDeck);returnHome=true;builderFrom='home';crewBuilder({...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   $$('[data-delete-deck]').forEach(el=>el.onclick=()=>{deleteArmed=el.dataset.deleteDeck;welcome('decks');});$$('[data-cancel-delete]').forEach(el=>el.onclick=()=>{deleteArmed=null;welcome('decks');});$$('[data-confirm-delete]').forEach(el=>el.onclick=()=>{const id=el.dataset.confirmDelete,d=find(id);deleteArmed=null;savedDecks=savedDecks.filter(v=>v.id!==id);if(custom?.id===id)custom=null;storeDecks();toast((d?.name||'Deck')+' deleted.');welcome('decks');});
@@ -1001,7 +1017,22 @@ function unitInfo(c,from='factions'){const size=deckSize(),spellText=x=>size===4
  modal(`${closeButton()}${crewInfoHeader(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet');wireClose();$('#back-factions').onclick=()=>welcome(from);$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
 function quickBattle(){const d=activeDeck(),fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
-function confirmBattle(){modal(`<div class="eyebrow">NEW BATTLE</div><h2 style="margin-top:12px">Start a new battle?</h2><p>Replaces unfinished match. Resume first to finish it.</p><div class="modal-actions"><button class="primary" id="go-battle">Start battle →</button><button class="secondary" id="keep-saved">Back</button></div>`);$('#go-battle').onclick=quickBattle;$('#keep-saved').onclick=()=>welcome('battle');}
+function resumeMatch(){
+ ({state,initial,log}=structuredClone(savedGame));
+ restored=true;setupObjective=E.isAssault(state)?'assault':'heist';
+ clearSelection();drawTiles();closeModal();if(state.phase==='ended')result();
+}
+function confirmBattle(){
+ modal(`<h2 class="sr-only">New Battle?</h2>
+ <p class="sr-only" id="replace-match">Starting over will replace your unfinished match.</p>
+ <button id="resume-match" aria-label="Resume match"></button>
+ <button id="go-battle" aria-label="Start new battle" aria-describedby="replace-match"></button>
+ <button id="keep-saved" aria-label="Back to menu"></button>`,'garden-confirm');
+ $('#resume-match').onclick=resumeMatch;
+ $('#go-battle').onclick=quickBattle;
+ $('#keep-saved').onclick=()=>welcome('battle');
+ $('.garden-confirm').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('#keep-saved').click();}};
+}
 function wireAccount(){
  $$('[data-account-mode]').forEach(el=>el.onclick=()=>{accountMode=el.dataset.accountMode;welcome('account');});
  if($('#pw-toggle'))$('#pw-toggle').onclick=()=>{const i=$('#acct-pass'),on=i.type==='password';i.type=on?'text':'password';const b=$('#pw-toggle');b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password');i.focus();};
