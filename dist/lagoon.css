@@ -342,7 +342,7 @@ button:active:not(:disabled){translate:0 2px}
 .board-wrap{background:#36b9b1 url('lagoon/pond.webp') center/100% 100% no-repeat!important;box-shadow:0 4px 10px #1a49493d!important}
 #tiles{filter:drop-shadow(0 6px 3px #15574b73)}
 .hex-wrap>path:first-child{fill:#81993d!important;stroke:#71843a!important;stroke-width:1.8px!important}
-.hex-wrap>path:nth-child(2){display:none!important}
+/* Position-independent painting: never hide the SVG hex hit areas. */
 #board .hex-wrap .hex{fill:url(#grassTop)!important;stroke:#83993a!important;stroke-width:2.8px!important}
 .hex-wrap:is(.base-S,.base-N) .tile-bevel{stroke:#fffec3!important}
 .hex-wrap.base-N .hex,.hex-wrap.base-S .hex{filter:brightness(1.04)}
