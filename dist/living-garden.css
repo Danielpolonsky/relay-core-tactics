@@ -1,0 +1,22 @@
+/* Decorative motion only. Leave combat transforms, hit areas and scroll
+   positions under the control of the existing game. */
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.reduced-motion) #modal-root .realm-header .realm-model .figurine {
+  animation: garden-idle 4.1s ease-in-out infinite;
+ }
+ body:not(.reduced-motion) #modal-root :is(.painted-card-face-area,.guide-sign,.home-ill-menu-panel,.garden-confirm,.realm-unit,.quest-row) {
+  animation: garden-arrive .34s cubic-bezier(.18,.83,.36,1.21) both;
+ }
+ body:not(.reduced-motion) #modal-root .quest-arrow {
+  animation: garden-nudge 3.25s ease-in-out infinite;
+ }
+ body:not(.reduced-motion) #modal-root .painted-card-face-area::after {
+  content:"";pointer-events:none;position:absolute;inset:2.5% 3%;border-radius:7%;
+  background:linear-gradient(115deg,transparent 42%,#fffcbe35 48%,#fffffba3 50%,transparent 57%) 100% 0/350% 100%;
+  animation:garden-foil 6s .4s ease-in-out infinite;
+ }
+ @keyframes garden-foil {0%{background-position:100% 0}22%,100%{background-position:0% 0}}
+ @keyframes garden-idle {0%,100%{translate:0 0}50%{translate:0 -3%}}
+ @keyframes garden-arrive {from{translate:0 7px;opacity:.4}to{translate:0 0;opacity:1}}
+ @keyframes garden-nudge {0%,67%,100%{translate:0}81%{translate:6% 0}}
+}
