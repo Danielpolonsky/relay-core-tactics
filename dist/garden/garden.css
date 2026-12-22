@@ -106,9 +106,6 @@
  /* Reuse the original first deck label and filter lettering. Native select
     behavior stays intact underneath the painted button. */
  .dc-active-name[data-first]{opacity:0}
- #modal-root .dc-active-name:not([data-first]){left:10%!important;top:14%!important;height:65%!important;width:39%!important;gap:5%!important}
- #modal-root .dc-active-name:not([data-first]) span{width:71%!important;padding:5% 1%!important;text-align:center;background:linear-gradient(#ffeec1,#ffd586)!important;font-size:clamp(13px,3.7vw,21px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
- #modal-root .dc-active-name:not([data-first]) svg{width:24%!important;flex-basis:24%!important;height:79%!important;padding:1.5%!important;border-radius:20%!important;background:#047a65!important;stroke:#ffda78!important;fill:#ffda78!important}
  #modal-root .dc-select{
   display:flex!important;position:absolute!important;left:3.5%!important;height:100%!important;top:0!important;width:40%!important;
   border:0!important;box-shadow:none!important;background:none!important;
@@ -245,4 +242,191 @@
  #modal-root .dc-card:not(.dc-entire-paint) .dc-energy{font:700 20cqi/1 var(--hand)!important}
  #modal-root .dc-card:not(.dc-entire-paint) .dc-art{inset:9% 5% 19%!important}
  #modal-root .dc-card:not(.dc-entire-paint) .dc-seal svg{width:78%!important;height:76%!important}
+}
+
+/* The browser and workshop use the same portraits and printed frames.
+   The only moving part of a roster is its list, between toolbar and dock. */
+@layer garden {
+ #modal-root :is(.realm-library,.realm-header) button {
+  display:block!important; min-height:0!important;min-width:0!important;max-height:none!important;max-width:none!important;
+  border:0!important;margin:0!important;padding:0!important;box-shadow:none!important;background:transparent!important;
+  border-radius:0!important;appearance:none!important;touch-action:manipulation;
+ }
+ #modal-root :is(.realm-library,.realm-header) button::before,
+ #modal-root :is(.realm-library,.realm-header) button::after{content:none!important}
+ #modal-root .realm-library{
+  position:absolute!important;inset:var(--exact-top,0px) 0 calc(var(--dock-height) + var(--chin))!important;
+  width:var(--dock-width)!important;margin:auto!important;display:flex!important;flex-direction:column;
+  background:#753f1e url(boards.webp) center top / 100% auto repeat-y!important;
+  container-type:inline-size;overflow:hidden!important;
+ }
+ .realm-header{position:relative;width:100%;flex:none;aspect-ratio:8/3;
+  background:url(realms.webp) center var(--scene,0%)/100% 400% no-repeat;box-shadow:0 3px 5px #381201a6;z-index:1}
+ .realm-header[data-realm=aliens]{--scene:33.333333%}
+ .realm-header[data-realm=squirrels]{--scene:66.666667%}
+ .realm-header[data-realm=frost]{--scene:100%}
+ #modal-root .realm-header .realm-model{position:absolute!important;inset:27% 32% 0!important;width:36%!important;height:73%!important;}
+ #modal-root .realm-model .figurine{position:absolute!important;top:0;left:0;width:100%!important;height:76%!important;
+  filter:drop-shadow(0 3px 2px #341b0c75);max-width:none!important;max-height:none!important}
+ #modal-root .realm-header .realm-name,#modal-root .realm-toolbar .realm-index{
+  color:#52270c!important;text-shadow:0 1px #fff6c4!important;text-align:center;
+  font:700 clamp(12px,3.65cqw,19px)/1 RelayDeckHand,Georgia,serif!important;
+  background:transparent url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  display:grid!important;place-items:center;padding-bottom:2%!important;
+ }
+ .realm-model .realm-name{position:absolute;inset:74% 0 0}
+ .realm-card{--x:70;--y:21;--w:534;--h:470;display:block;position:relative;width:100%;container-type:inline-size}
+ .realm-card:is([data-realm=aliens],[data-realm=frost]){--x:650}
+ .realm-card:is([data-realm=squirrels],[data-realm=frost]){--y:503}
+ #modal-root .realm-header .realm-arrow{
+  --x:72;--y:1008;--w:208;--h:212;position:absolute!important;top:37%!important;left:4%;
+  width:max(44px,13%)!important;height:auto!important;
+ }
+ #modal-root .realm-header .realm-arrow.right{--x:973;right:4%;left:auto}
+ #modal-root .realm-toolbar .realm-rules-toggle{--x:307;--y:1002;--w:637;--h:218;width:100%!important;height:auto!important}
+ #modal-root :is(.realm-header .realm-arrow,.realm-toolbar .realm-rules-toggle,.realm-card){
+  aspect-ratio:var(--w)/var(--h)!important;
+  background-image:url(frames.webp)!important;background-repeat:no-repeat!important;
+  background-size:calc(125400% / var(--w)) calc(125400% / var(--h))!important;
+  background-position:calc(var(--x) * 100% / (1254 - var(--w))) calc(var(--y) * 100% / (1254 - var(--h)))!important;
+ }
+ .realm-toolbar,.realm-traits{
+  display:grid;grid-template-columns:34% 1fr 34%;align-items:center;text-align:center;
+  padding:1.25% 2.5%;font:700 clamp(14px,4.3cqw,22px)/1.1 RelayDeckHand,Georgia,serif;color:#fff1b8;
+  background:linear-gradient(#49190490,transparent,#471b0ab3);border-block:2px solid #e29c43;text-shadow:0 2px 2px #300e05;flex:none;
+ }
+ #modal-root .realm-toolbar .realm-index{height:100%!important;width:100%!important;font-size:clamp(14px,4.2cqw,22px)!important}
+ .realm-scroll{min-height:0;flex:1 1 0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;scrollbar-width:none;padding:2% 1.6% 4%}
+ .realm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw 1cqw}
+ #modal-root .realm-library .realm-unit .realm-card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+ #modal-root .realm-library .realm-unit{width:100%!important;height:auto!important;filter:drop-shadow(0 2px 2px #2b0e01b3)}
+ #modal-root .realm-card .figurine{display:block!important;position:absolute!important;
+  inset:5% 11% auto!important;width:78%!important;height:71%!important;max-width:none!important;max-height:none!important;
+  filter:drop-shadow(0 2px 1px #461e0777);margin:0!important}
+ #modal-root .realm-card :is(.realm-price,.realm-caption){display:grid;place-items:center;position:absolute;
+  inset:77% 13% 5%;color:#502308!important;text-shadow:0 1px #fff5bb!important;
+  font:700 11.4cqw/1 RelayDeckHand,Georgia,serif!important;letter-spacing:0!important;white-space:nowrap}
+ #modal-root .realm-card .realm-price{inset:1% 75% 73% 2%;font-size:14cqw!important}
+ #realm-rules{margin:0 1% 3%;padding:4%;background:linear-gradient(#fff5d7,#ffd787);color:#452006;
+  border:3px solid #c5791b;border-radius:16px;box-shadow:inset 0 0 0 2px #fff2ac,0 3px 5px #321300;
+  font:700 clamp(14px,3.9cqw,19px)/1.4 RelayDeckHand,Georgia,serif;text-align:left}
+ #realm-rules :is(.sb-pt,p,strong){color:#49220d!important;text-shadow:none!important}
+ #realm-rules p{margin:6px 0 0}
+ #modal-root .realm-inspector,#modal-root .deck-builder:has(.wb-shell[data-realm]){
+  background:#75401f url(boards.webp) center top/100% auto repeat-y!important;
+  border:0!important;border-radius:0!important;padding:0!important;overflow:hidden!important;
+ }
+ #modal-root .realm-inspector{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  width:min(100vw,500px,79dvh)!important;height:100dvh!important;max-height:100dvh!important;
+  max-width:100vw!important;container-type:inline-size;
+ }
+ .realm-traits{display:flex;justify-content:center;gap:4%;font-size:clamp(13px,3.6cqw,18px);padding:1%}
+ #modal-root .realm-inspector .crew-pager-tabs{display:flex!important;flex:none!important;padding:2%!important;gap:1%;margin:0!important;background:none!important;border:none!important;box-shadow:none!important}
+ #modal-root :is(.realm-inspector .crew-pager-tabs button,.realm-inspector .modal-actions button,.wb-factions button,.wb-info,.wb-jump,.wb-tabs button,#save-crew){
+  flex:1 1 0;min-width:0!important;margin:0!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  color:#49200a!important;text-shadow:0 1px #fff8bb!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+  font:700 clamp(13px,3.8cqw,18px)/1.1 RelayDeckHand,Georgia,serif!important;
+ }
+ #modal-root :is(.realm-inspector .crew-pager-tabs button.active,.realm-inspector .modal-actions button.primary,.wb-factions button.active,.wb-info,.wb-tabs button[aria-selected=true],#save-crew){
+  background-position:93.5% 51.6%!important;color:#fff3cf!important;text-shadow:0 2px 1px #00443e!important;
+ }
+ #modal-root .realm-inspector .crew-pager-tabs button{height:44px!important;padding:0 0 3px!important}
+ .realm-inspector .crew-pager-tabs i{display:none!important}
+ #modal-root .realm-inspector .crew-pager{display:flex!important;min-height:0!important;flex:1 1 0!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 2%!important;border:3px solid #f2b548;border-radius:16px;background:linear-gradient(#ffedbe,#ffe3a6)!important}
+ #modal-root .realm-inspector .crew-page{flex:0 0 100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-align:start;padding:3%!important;color:#452306!important;overscroll-behavior:contain}
+ #modal-root .realm-inspector .modal-actions{display:flex!important;flex:none!important;gap:2%!important;background:none!important;padding:2% 3% max(2%,env(safe-area-inset-bottom))!important;margin:0!important}
+ #modal-root .realm-inspector .modal-actions button{height:52px!important;padding:0 2% 4px!important}
+ #modal-root .realm-library.home-factions{padding:0!important;gap:0!important}
+ #modal-root .realm-library .realm-unit.crew-tile{position:relative!important;aspect-ratio:534/470!important;overflow:visible!important;outline-offset:-2px}
+ #modal-root .realm-inspector .modal-actions{flex-direction:row!important;border:0!important;box-shadow:none!important}
+ #modal-root .realm-inspector .modal-actions button{width:auto!important;flex:1 1 0!important}
+ #modal-root .realm-inspector .crew-page>:first-child{margin-top:0!important}
+ #modal-root .realm-inspector .crew-page .crew-info-section h3{margin-top:4px!important}
+ #modal-root .realm-inspector .crew-page .cs-facts{display:grid;gap:12px}
+ #modal-root .realm-inspector .crew-page .cs-fact{padding:10px!important}
+ #modal-root .realm-inspector .crew-page .cs-stat{border-color:#b47223!important;box-shadow:0 2px #955415!important}
+ /* Workshop: keep the name, faction buttons and save action in place. */
+ #modal-root .wb-shell[data-realm]{container-type:inline-size;overflow:hidden!important}
+ #modal-root .wb-top{padding:6px 3% 8px!important;gap:8px!important}
+ #modal-root .wb-top #back-setup{background:transparent url(frames.webp) 6.884% 96.74%/602.88% 591.5% no-repeat!important;
+  box-shadow:none!important;border:0!important;color:transparent!important;text-shadow:none!important;width:46px!important;height:47px!important}
+ #modal-root .wb-title small{background:none!important;color:#ffde96!important;text-shadow:0 1px 2px #230c01!important;font:700 13px/1.1 RelayDeckHand,Georgia,serif!important;letter-spacing:.04em!important}
+ #modal-root .wb-title #deck-name{
+  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  font:700 clamp(16px,4.4cqw,20px)/1 RelayDeckHand,Georgia,serif!important;
+  display:block!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#49200a!important;
+  height:38px!important;padding:0 8% 3px!important;min-width:0!important;text-align:center;
+ }
+ #modal-root .wb-factions{padding:0 1.5% 2%!important;gap:1%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #modal-root .wb-factions button{padding:0 0 5px!important;min-height:54px!important;overflow:visible!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
+ #modal-root .wb-factions button span{font:700 clamp(9px,3cqw,16px)/1.15 RelayDeckHand,Georgia,serif!important;letter-spacing:-.025em!important}
+ #modal-root .wb-factions button svg{height:34px!important;width:34px!important;margin:-3px 0 0!important}
+ #modal-root .wb-view{padding:0 2% 16px!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+ #modal-root .wb-deck{padding:8px 3%!important;border:2px solid #e39b39!important;box-shadow:0 3px #572003,inset 0 0 0 2px #ffe9a6!important}
+ #modal-root .wb-deck .wb-collapse{color:#552409!important;box-shadow:none!important;background:#ffcf764f!important;border:1px solid #ca852d!important;border-radius:10px!important;font:700 clamp(12px,3.5cqw,18px)/1.2 RelayDeckHand,Georgia,serif!important;padding:5px 8px!important}
+ #modal-root .wb-faction-line{white-space:normal!important;line-height:1.2!important;max-height:none!important;font-size:clamp(12px,3.2cqw,16px)!important;color:#562409!important}
+ #modal-root .wb-crew-row{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important;gap:1%!important}
+ #modal-root .wb-crew-row .wb-crew-slot{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;min-width:0!important;padding:3px 0!important;height:19cqw!important;gap:0!important;position:relative!important;border-radius:10px!important}
+ #modal-root .wb-crew-row .wb-crew-slot.empty{background:linear-gradient(#b17034,#d69b55)!important;box-shadow:inset 0 2px 5px #723407!important;border:1px solid #fbe5b2!important}
+ #modal-root .wb-crew-row .empty :is(b,.plus){color:#fff5d4!important;text-shadow:0 1px 1px #552006!important;border:0!important}
+ #modal-root .wb-crew-row .wb-crew-slot .figurine{height:11cqw!important;width:100%!important;margin:0!important}
+ #modal-root .wb-crew-row .wb-crew-slot b{font:700 clamp(8px,2.5cqw,13px)/1.15 RelayDeckHand,Georgia,serif!important;padding:0!important;margin:0!important;max-width:100%!important;text-overflow:ellipsis!important}
+ #modal-root .wb-crew-row .wb-crew-slot :is(.rarity-badge,.crown){display:none!important}
+ #modal-root .wb-slot.empty{background:linear-gradient(145deg,#aa6532,#87451d)!important;border:2px solid #d79748!important;box-shadow:inset 0 2px 4px #51280d!important}
+ #modal-root .wb-sub{display:grid!important;grid-template-columns:1fr 36%;gap:2px!important;align-items:center!important;margin:12px 0 8px!important}
+ #modal-root .wb-sub :is(h3,h3 b,small){font:700 clamp(16px,4.5cqw,22px)/1.1 RelayDeckHand,Georgia,serif!important;color:#fff3cf!important;text-shadow:0 2px 1px #351200!important;text-align:left!important;letter-spacing:0!important}
+ #modal-root .wb-shell .wb-sub small{font-size:clamp(11px,3.1cqw,16px)!important;grid-column:1!important}
+ #modal-root .wb-sub .wb-jump{display:flex!important;align-items:center!important;justify-content:center!important;grid-column:2;grid-row:1/3;width:100%!important;padding:0 0 4px!important;height:42px!important;font-size:clamp(11px,3.4cqw,17px)!important}
+ #modal-root .wb-crew-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 1.5%!important}
+ #modal-root .wb-unit .unit-select{background:linear-gradient(#ffdc87,#fff1c4)!important;border:0!important;box-shadow:0 2px 3px #431a09!important;
+  border-radius:13px!important;padding:0 0 42px!important;position:relative!important;gap:2px!important;height:100%!important;min-height:0!important}
+ #modal-root .wb-unit .realm-card{flex:none}
+ #modal-root .wb-unit.active .unit-select{outline:3px solid #74ffca!important;outline-offset:-1px!important;background:linear-gradient(#fff2bc,#abf7d9)!important}
+ #modal-root .wb-unit .unit-select .pick-number{inset:1px 0 auto auto!important;width:24px!important;height:24px!important;transform:none!important;z-index:2!important;background:#047f70!important;color:#fff8d3!important;border:2px solid #ffed8c!important}
+ #modal-root .wb-unit .mini-stats{margin:0!important;gap:2px!important;padding:1px!important}
+ #modal-root .wb-unit .personal-count{margin:0!important;color:#542407!important;border:0!important;background:transparent!important;font-size:10px!important}
+ #modal-root .wb-unit .wb-info{position:absolute!important;inset:auto 0 0!important;width:100%!important;min-height:0!important;height:41px!important;padding:0 0 3px!important;font-size:clamp(12px,3.5cqw,18px)!important}
+ #modal-root .wb-tabs button{padding:3px!important;min-height:43px!important;font-size:clamp(13px,3.5cqw,17px)!important}
+ #modal-root .wb-shell .builder-footer{background:linear-gradient(#6a351bee,#421901ee)!important;border-top:2px solid #e6a53c!important}
+ #modal-root .builder-footer #save-crew{flex:0 0 38%!important;height:49px!important;padding:0 0 4px!important}
+}
+
+@layer garden {
+ /* Custom names cover the starter name without spilling off the plaque. */
+ #modal-root .dc-deck-strip .dc-active-name:not([data-first]){
+  display:grid!important;grid-template-columns:21% minmax(0,1fr)!important;gap:1%!important;
+  left:10%!important;width:42%!important;top:18%!important;height:54%!important;align-items:center!important;
+ }
+ #modal-root .dc-deck-strip .dc-active-name:not([data-first]) svg{width:100%!important;height:100%!important;padding:11%!important;background:#047a65!important;stroke:#ffda78!important;fill:#ffda78!important}
+ #modal-root .dc-deck-strip .dc-active-name:not([data-first])>span{
+  text-align:center;background:linear-gradient(#ffeec1,#ffd586)!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  padding:4% 2%!important;text-wrap:nowrap!important;overflow:hidden!important;
+  font:700 clamp(12px,3.6vw,19px)/1.15 RelayDeckHand,Georgia,serif!important;
+  color:#52270c!important;letter-spacing:0!important;
+ }
+ #modal-root .wb-shell :is(.wb-unit,.wb-card){border:0!important;box-shadow:none!important;border-radius:13px!important}
+ #modal-root .wb-shell .wb-card{background:linear-gradient(#fff1c4,#ffd284)!important;box-shadow:0 2px #552706,inset 0 0 0 2px #eaa033!important}
+ #modal-root .wb-card .wb-face{background:none!important;color:#49200a!important}
+ #modal-root .wb-card .wb-face .wb-name{font:700 clamp(13px,3.6cqw,18px)/1.15 RelayDeckHand,Georgia,serif!important;color:#52270c!important}
+ #modal-root .wb-card .wb-count{background:linear-gradient(#047f70,#035249)!important;border-radius:0 0 12px 12px!important}
+ #modal-root .wb-card .wb-count button{background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  border:0!important;box-shadow:none!important;color:#512607!important;text-shadow:0 1px #ffe091!important;font-size:24px!important}
+ #modal-root .wb-shell :is(.wb-face,.wb-big)[data-painted-neutral] .wb-art{width:100%!important;height:99px!important;position:relative!important;display:block!important;margin:0 auto!important;background:none!important}
+ #modal-root .wb-shell :is(.wb-face,.wb-big)[data-painted-neutral] :is(.roc-painted,.painted-neutral-image){
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+ #modal-root .wb-shell :is(.wb-face,.wb-big)[data-painted-neutral]>.wb-cost{display:none!important}
+ #modal-root .wb-sheet .wb-sheet-card{
+  color:#502206!important;background:linear-gradient(#fff3cb,#ffdd96)!important;border:4px solid #bd701c!important;
+  box-shadow:0 3px 0 #4c2209,inset 0 0 0 2px #fff8d1!important;max-height:94%!important;overflow:auto!important;
+ }
+ #modal-root .wb-sheet .wb-sheet-card h3{color:#542409!important;text-shadow:0 1px #fff7d4!important;font:700 clamp(17px,5cqw,24px)/1.12 RelayDeckHand,Georgia,serif!important}
+ #modal-root .wb-sheet .wb-sheet-actions button{
+  color:#572306!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  text-shadow:0 1px #fff5c5!important;border:0!important;box-shadow:none!important;padding:0 0 3px!important;
+  font:700 clamp(14px,4cqw,20px)/1 RelayDeckHand,Georgia,serif!important;
+ }
+ #modal-root .wb-sheet .wb-sheet-actions button.primary{background-position:93.5% 51.6%!important;color:#fff5d7!important;text-shadow:0 1px #00302f!important}
 }

@@ -906,10 +906,6 @@ const homeViews={
   <h3 class="home-sub" data-user-text>Starter decks</h3><div class="gd-filters" role="radiogroup" aria-label="Starter faction">${['all',...C.factions.map(f=>f.id)].map(id=>`<button role="radio" data-starter-filter="${id}" aria-checked="${starterFilter===id}">${id==='all'?'All':esc(faction(id).name.replace(/^The /,''))}</button>`).join('')}</div><div class="gd-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)||!!b.recommended-!!a.recommended).map(d=>deckCard(d,act,false)).join('')}</div>`;
   return renderDecksCatalog({cards:C.cards,counts,activeName:shortDeckName(act),activeId:act.id,activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
  },
- factions(){return `<div class="home-head"><h2 data-user-text>Factions</h2></div><p class="home-note">All ${C.characters.length} crew + ${C.generals.length} generals unlocked. Fixed stats. Tap a faction for crew.</p>${C.factions.map(f=>{const g=C.generals.find(x=>x.faction===f.id),open=openFaction===f.id;
-  return `<section class="faction-panel ${f.id} ${open?'open':''}"><button class="faction-head" data-open-faction="${f.id}" aria-expanded="${open}"><span class="faction-portrait">${robot(g.id,'S',72)}</span><span class="faction-text"><small>${facKicker(f)}</small><b>${f.name}</b><em>${esc(factionIdentity(f))}</em></span><i>${open?'−':'+'}</i></button>${open?`<div class="faction-body"><details class="faction-rules"><summary>Exact rules</summary>${ptsHTML(factionRules(f))}</details><div class="crew-grid"><button class="crew-tile gen" data-unit-info="${g.id}" aria-label="${esc(g.name)}: general. Open details"${rarityAttrs('unit',g.id)}>${rarityBadge('unit',g.id,true)}<span class="ct-gem gen" aria-hidden="true">♛</span>${robot(g.id,'S',52)}<b>${esc(g.name)}</b><small class="ct-role">General</small></button>${C.characters.filter(c=>c.faction===f.id).map(c=>`<button class="crew-tile" data-unit-info="${c.id}" aria-label="${c.name}: deploy ${c.deploymentCost} energy"${rarityAttrs('unit',c.id)}>${rarityBadge('unit',c.id,true)}<span class="ct-gem" aria-hidden="true">${c.deploymentCost}</span>${robot(c.id,'S',52)}<b>${c.name}</b>${miniStats(c)}</button>`).join('')}</div></div>`:''}</section>`;}).join('')}`;},
- learn(){const row=(id,ic,title,text)=>`<button class="learn-row" data-learn="${id}"><span class="learn-icon">${inkIcon(ic,26)}</span><span><b>${title}</b><small>${text}</small></span><i>›</i></button>`;
-  return `<div class="home-head"><h2 data-user-text>Learn</h2></div><div class="learn-list">${row('tutorial','ready','Guided first match','Guided match · about 10 minutes.')}${row('rules','info','How to play','Turns, energy, Move, Jab, cards and winning.')}${row('factions','crown','Faction guide','Each faction’s strengths.')}${row('keywords','card','Keyword glossary','Bold game terms, explained.')}${row('puzzles','jab','Practice puzzles','6 short tactical puzzles.')}</div>${installHint()}`;},
  account(){
   if(!account.online())return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card"><p>Accounts: website or installed app. Offline decks stay on this device.</p></div>`;
   if(account.signedIn)return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card signed"><div class="account-who">${robot(C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,'S',64)}<div><b data-user-text>${esc(account.name)}</b><small data-user-text>@${esc(account.session.username)}</small></div></div>
@@ -926,6 +922,7 @@ const homeViews={
    <button id="account-submit" class="primary" type="submit">${create?'Create account':'Sign in'}</button></form>
    <p class="account-fine" data-user-text>${create?'No email needed. Local decks join your new account.':'Sign in to add local decks to your account.'}</p></div>`;}
 };
+let crewReturn=null;
 let starterFilter='all',homeReturn=null;
 function inspectorFace(c,team,cost){
  if(paintedFace(c))return paintedImage(c)+paintedCost(c,cost);
@@ -941,17 +938,57 @@ function defSheet(id,back){const c=CA[id];if(!c)return;const owner=c.kind==='sig
 function undoBar(msg,undo,until=Date.now()+10000,sig=null){undoBar.pending={msg,undo,until,sig};let b=$('#undo-bar');const host=$('#modal-root .modal')||document.body;if(!b||b.parentElement!==host){b?.remove();b=document.createElement('div');b.id='undo-bar';b.setAttribute('role','status');host.append(b);b.addEventListener('focusin',()=>clearTimeout(undoBar.t));b.addEventListener('focusout',()=>{clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{b.hidden=true;},6000);});}b.innerHTML=`<span>${esc(msg)}</span><button class="secondary" id="undo-bar-btn">Undo</button>`;b.hidden=false;clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{if(!b.contains(document.activeElement)){b.hidden=true;undoBar.pending=null;}},Math.max(0,until-Date.now()));$('#undo-bar-btn').onclick=()=>{b.hidden=true;clearTimeout(undoBar.t);undoBar.pending=null;undo();};}
 let wbFolded=null,wbOrigin=null;const wbFold=(d,size)=>wbFolded??(innerHeight<=700&&d.characters.length===size);
 function chooseDifficulty(){const cur=difficultyProfile(settings.difficulty).id;returnHome=true;homeTab='battle';modal(`${closeButton()}<div class="sheet-heading"><h2>Bot difficulty</h2></div><div class="diff-list" role="radiogroup" aria-label="Bot difficulty">${DIFFICULTIES.map(d=>`<button role="radio" class="diff-option ${d.id===cur?'active':''}" aria-checked="${d.id===cur}" data-diff="${d.id}"><b>${d.name}</b><small>${esc(d.description)}</small></button>`).join('')}</div>`,'match-sheet standard-sheet difficulty-sheet');wireClose();$$('[data-diff]').forEach(el=>el.onclick=()=>{settings.difficulty=el.dataset.diff;saveSettings();welcome('battle');$('#home-difficulty')?.focus({preventScroll:true});});}
+// Keep the landing art and all four rosters inside the same garden shell.
+function realmHeader(c,canSwitch){
+ const id=c.faction, index=C.factions.findIndex(f=>f.id===id);
+ const arrow=step=>{
+  const target=C.factions[(index+step+C.factions.length)%C.factions.length];
+  return `<button type="button" class="realm-arrow ${step<0?'left':'right'}" data-open-faction="${target.id}" aria-label="${step<0?'Previous':'Next'} faction, ${esc(target.name)}"></button>`;
+ };
+ const figure=`${robot(c.id,'S',120)}<span class="realm-name" data-user-text>${esc(c.name)}</span>`;
+ return `<div class="realm-header" data-realm="${id}">
+  ${canSwitch?arrow(-1)+arrow(1)+`<button type="button" class="realm-model" data-unit-info="${c.id}" aria-label="${esc(c.name)}, general. View abilities">${figure}</button>`:
+  `<button type="button" class="realm-arrow left" data-close aria-label="Back"></button><div class="realm-model">${figure}</div>`}
+ </div>`;
+}
+function realmCard(c){
+ return `<span class="realm-card" data-user-text data-realm="${c.faction}">
+  ${robot(c.id,'S',94)}
+  <span class="realm-price" aria-label="${c.deploymentCost} energy">${c.deploymentCost}</span>
+  <span class="realm-caption">${esc(c.name)}</span>
+ </span>`;
+}
+function factionRoster(id){
+ const f=faction(id), general=C.generals.find(g=>g.faction===id), roster=C.characters.filter(c=>c.faction===id);
+ return `<section class="realm-library home-factions" aria-label="${esc(f.name)}">
+  <h1 class="sr-only">${esc(f.name)}</h1>
+  ${realmHeader(general,true)}
+  <div class="realm-toolbar" data-user-text>
+   <button class="realm-index" type="button" data-faction-index>‹ Factions</button>
+   <span>${roster.length} Crew</span>
+   <button class="realm-rules-toggle" type="button" aria-expanded="false" aria-controls="realm-rules" aria-label="Faction rules"></button>
+  </div>
+  <div class="realm-scroll" role="region" aria-label="${esc(f.name)} crew" tabindex="0">
+   <div id="realm-rules" hidden><strong>${esc(factionIdentity(f))}</strong>${ptsHTML(factionRules(f))}<p>The gold number is the energy cost to deploy a crew member.</p></div>
+   <div class="realm-grid">${roster.map(c=>`<button type="button" class="realm-unit crew-tile" data-unit-info="${c.id}" aria-label="${esc(c.name)}, ${c.deploymentCost} energy. View abilities and stats">${realmCard(c)}</button>`).join('')}</div>
+  </div>
+ </section>`;
+}
+function rosterInspector(c){
+ return `<h2 class="sr-only">${esc(c.name)}</h2>${realmHeader(c,false)}
+ <div class="realm-traits" data-user-text><span>${c.isGeneral?'General':`Deploy · ${c.deploymentCost} energy`}</span>${rarityBadge('unit',c.id)}</div>`;
+}
 function gardenDock(tab){
  return `<nav class="garden-dock" aria-label="Main menu" data-current="${tab}">${HOME_TABS.map(([id,label])=>`<button type="button" data-home-tab="${id}" aria-label="${label}" ${id===tab?'aria-current="page"':''}><span class="sr-only">${label}</span></button>`).join('')}</nav>`;
 }
 function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
- const illustrated=tab==='battle'||tab==='learn'||(tab==='factions'&&!openFaction);
+ const illustrated=tab==='battle'||tab==='learn'||tab==='factions';
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
- const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>paintedFactionLanding():()=>paintedLearnLanding({settingsHTML:`<h2>Settings</h2><div class="home-ill-menu-controls">${profileChipHTML()}${actions}</div><button type="button" id="secondary-settings-trigger">Game preferences</button>`});
+ const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction):paintedFactionLanding():()=>paintedLearnLanding({settingsHTML:`<h2>Settings</h2><div class="home-ill-menu-controls">${profileChipHTML()}${actions}</div><button type="button" id="secondary-settings-trigger">Game preferences</button>`});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()} ${tab==='account'?recordCardHTML():''}</div>
- ${tab==="decks"||tab==="factions"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
+ ${tab==="decks"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
  wirePaintedSecondary($('#modal-root'));
  const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{homeTab='learn';returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet');bindPrefs();wireClose();};
 
@@ -1007,14 +1044,28 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
   bindDecksCatalog($('.relay-deck-catalog'),{onHome:()=>welcome('battle')});
  }
  if(tab==='factions'){
-  $$('[data-open-faction]').forEach(el=>el.onclick=()=>{openFaction=openFaction===el.dataset.openFaction?null:el.dataset.openFaction;welcome('factions');});
+  const list=$('.realm-scroll');
+  if(list){
+   const close=()=>{openFaction=null;welcome('factions');};
+   $('[data-faction-index]').onclick=close;
+   const rules=$('#realm-rules'),toggle=$('.realm-rules-toggle');
+   const showRules=show=>{rules.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
+   toggle.onclick=()=>{showRules(rules.hidden);list.scrollTop=0;};
+   $('.realm-library').onkeydown=e=>{if(e.key==='Escape'&&$('#kw-pop').hidden){e.stopPropagation();if(!rules.hidden)showRules(false);else close();}};
+   if(crewReturn?.id===openFaction){showRules(crewReturn.rules);list.scrollTop=crewReturn.top;}
+  }
+  crewReturn=null;
+  $$('[data-open-faction]').forEach(el=>el.onclick=()=>{openFaction=el.dataset.openFaction;welcome('factions');});
   $$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
  }
- if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
+ if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){openFaction=null;welcome('factions');return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
  if(tab==='account')wireAccount();
 }
-function unitInfo(c,from='factions'){const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
- modal(`${closeButton()}${crewInfoHeader(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet');wireClose();$('#back-factions').onclick=()=>welcome(from);$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
+function unitInfo(c,from='factions'){
+ const list=$('.realm-scroll');
+ if(list)crewReturn={id:openFaction,top:list.scrollTop,rules:!$('#realm-rules').hidden};
+ const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
+ modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();$('#back-factions').onclick=()=>welcome(from);$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
 function quickBattle(){const d=activeDeck(),fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
 function resumeMatch(){
@@ -1117,17 +1168,18 @@ function lagoonArt(d,team,size){
 }
 function cardArt(d,team='S',size=48){return paintedFace(d)?`<span class="roc-art roc-painted">${paintedImage(d)}</span>`:`<span class="roc-art">${quietOrderIllustration(d,factionOfDef(d)||'neutral',size)}</span>`;}
 const artKind=d=>hasCardArt(d.id)?'illo':d.effect.handler==='build'?'building':d.kind==='signature'?'personal':'spell';
-function workshopArt(c,size){return cardArt(c,'S',size);}
-function crewBuilder(draft=structuredClone(custom&&custom.characters.length===(setupObjective==='assault'?4:3)?custom:activeDeck()),tab='faction'){
+function workshopArt(c,size){return !paintedFace(c)&&hasCardArt(c.id)?cardIllustration(c.id,size):cardArt(c,'S',size);}
+function crewBuilder(draft=structuredClone(custom&&custom.characters.length===(setupObjective==='assault'?4:3)?custom:activeDeck()),tab='faction',drafts=new Map()){
  const size=setupObjective==='assault'?4:3,fid=draft.characters.length?CH[draft.characters[0]].faction:draft.faction||'robots',f=faction(fid),gen=C.generals.find(g=>g.faction===fid),signatures=E.personalCards(draft),slots=E.commonSlots(draft),remaining=slots-draft.commonCards.length;draft.faction=fid;
- const scroll=$('.wb-view')?.scrollTop||0,spellText=c=>size===4&&c.assaultText?c.assaultText:c.text;
+ if(!$('.wb-shell')&&!drafts.size&&!$('.realm-inspector'))wbFolded=innerHeight<=700&&draft.characters.length===size;
+ const scroll=$('.wb-shell')?.dataset.realm===fid?$('.wb-view').scrollTop:0,spellText=c=>size===4&&c.assaultText?c.assaultText:c.text;
  const all=[...signatures,...draft.commonCards],avg=all.length?(all.reduce((n,id)=>n+CA[id].energy,0)/all.length).toFixed(1):'–';
  const library=C.cards.filter(c=>c.kind==='common'&&(tab==='faction'?c.faction===fid:!c.faction)).sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
  const mini=(c,extra='')=>`<span class="wb-cost">${c.energy}</span><span class="wb-art ${hasCardArt(c.id)?'illo ':''}${cardKind(c)}">${workshopArt(c,34)}</span>${rarityBadge('card',c.id,true)}${extra}`;
  const count=id=>draft.commonCards.filter(x=>x===id).length;
  const status=draft.characters.length===size&&remaining===0?'Ready: '+size+' units · 14 cards':draft.characters.length!==size?'Choose '+(size-draft.characters.length)+' more unit'+(size-draft.characters.length===1?'':'s'):remaining<0?'Remove '+(-remaining)+' shared cards':'Choose '+remaining+' more shared card'+(remaining===1?'':'s');
- modal(`<div class="wb-shell"><header class="setup-top wb-top"><button class="icon-btn back-btn" id="back-setup" data-close aria-label="${builderFrom==='home'?'Back to your decks':'Back to match setup'}">‹</button><div class="setup-title wb-title"><small data-user-text>THE DECK WORKSHOP</small><input id="deck-name" maxlength="32" value="${esc(draft.name||f.name+' deck')}" placeholder="Name your deck" aria-label="Deck name"></div></header>
- <div class="wb-factions" role="tablist" aria-label="Faction">${C.factions.map(v=>`<button data-faction="${v.id}" role="tab" aria-selected="${v.id===fid}" class="${v.id} ${v.id===fid?'active':''}">${robot(v.starter[0],'S',34)}<span>${v.id==='frost'?'Frost':v.species}</span></button>`).join('')}</div>
+ modal(`<div class="wb-shell" data-realm="${fid}"><header class="setup-top wb-top"><button class="icon-btn back-btn" id="back-setup" data-close aria-label="${builderFrom==='home'?'Back to your decks':'Back to match setup'}">‹</button><div class="setup-title wb-title"><small data-user-text>Deck Workshop</small><input id="deck-name" maxlength="32" value="${esc(draft.name||f.name+' deck')}" placeholder="Name your deck" aria-label="Deck name"></div></header>
+ <div class="wb-factions" role="tablist" aria-label="Faction">${C.factions.map(v=>`<button data-faction="${v.id}" role="tab" aria-selected="${v.id===fid}" class="${v.id} ${v.id===fid?'active':''}">${robot(C.generals.find(g=>g.faction===v.id).id,'S',38)}<span>${esc(v.name.replace(/^The /,''))}</span></button>`).join('')}</div>
  <div class="wb-view">
   <section class="wb-deck ${fid} ${wbFold(draft,size)?'collapsed':''}"><button class="wb-collapse" id="wb-collapse" aria-expanded="${!wbFold(draft,size)}">${wbFold(draft,size)?`<span>Deck: ${draft.characters.length}/${size} crew · ${E.personalCards(draft).length+draft.commonCards.length}/14 cards</span><b>Show ▾</b>`:'<b>Hide my deck ▴</b>'}</button>
    <p class="wb-faction-line">${f.mechanic?`<b>${f.mechanic}</b> · `:''}${esc(factionIdentity(f))}</p>
@@ -1139,35 +1191,38 @@ function crewBuilder(draft=structuredClone(custom&&custom.characters.length===(s
    ${remaining<0?'<p class="deck-warning">Remove '+(-remaining)+' shared cards to make room for the selected units’ personal spells.</p>':''}
   </section>
   <section class="wb-collection">
-   <div class="wb-sub" data-user-text><h3>${f.species} crew</h3><small>Pick ${size} units · tap to add · ⓘ details</small><button class="wb-jump" data-jump-shared>Shared cards ↓</button></div>
-   <div class="wb-crew-grid">${C.characters.filter(c=>c.faction===fid).map(c=>{const n=draft.characters.indexOf(c.id),sp=c.signatureCardIds.length;return `<article class="wb-unit ${n>=0?'active':''}"><button class="unit-select" data-robot="${c.id}"${rarityAttrs('unit',c.id)} aria-pressed="${n>=0}">${n>=0?`<span class="pick-number" aria-label="In your crew">✓${''}</span>`:''}<span class="wb-cost dc"><span class="sr-only">Deploy for </span>${c.deploymentCost}<span class="sr-only"> energy</span></span>${robot(c.id,'S',56)}<b class="wb-unit-name">${c.name}</b>${rarityBadge('unit',c.id)}${miniStats(c)}<span class="personal-count ${sp?'':'none'}" data-user-text>${sp?inkIcon('card',11)+sp+' personal':'no personal cards'}</span></button><button class="wb-info" data-peek="${c.id}" aria-label="Details: ${c.name}, abilities and spells">${inkIcon('info',16)}<span>Details</span></button></article>`;}).join('')}</div>
+   <div class="wb-sub" data-user-text><h3>${esc(f.name)}</h3><small>Pick ${size} crew · Tap to select</small><button class="wb-jump" data-jump-shared>Shared cards ↓</button></div>
+   <div class="wb-crew-grid">${C.characters.filter(c=>c.faction===fid).map(c=>{const n=draft.characters.indexOf(c.id),sp=c.signatureCardIds.length;return `<article class="wb-unit ${n>=0?'active':''}"><button class="unit-select" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}" data-robot="${c.id}"${rarityAttrs('unit',c.id)} aria-pressed="${n>=0}">${n>=0?`<span class="pick-number" aria-label="In your crew">✓${''}</span>`:''}${realmCard(c)}${miniStats(c)}<span class="personal-count ${sp?'':'none'}" data-user-text>${sp?inkIcon('card',11)+sp+' personal':'no personal cards'}</span></button><button class="wb-info" data-peek="${c.id}" aria-label="Details: ${c.name}, abilities and spells">${inkIcon('info',16)}<span>Details</span></button></article>`;}).join('')}</div>
    <div class="wb-sub" data-user-text><h3>Shared cards <b>${draft.commonCards.length}/${slots}</b></h3><small>Tap a card to read it</small></div>
    <div class="seg wb-tabs" role="tablist" aria-label="Shared cards" id="wb-shared"><button data-tab="faction" role="tab" aria-checked="${tab==='faction'}" aria-selected="${tab==='faction'}">${f.species} · ${C.cards.filter(c=>c.kind==='common'&&c.faction===fid).length}</button><button data-tab="neutral" role="tab" aria-checked="${tab==='neutral'}" aria-selected="${tab==='neutral'}">Neutral · ${C.cards.filter(c=>c.kind==='common'&&!c.faction).length}</button></div>
-   <div class="spell-library wb-lib">${library.map(c=>{const n=count(c.id),k=cardKind(c);return `<article class="wb-card ${k} ${c.faction||'neutral'} ${n?'in-deck':''}"><button class="wb-face" data-card-info="${c.id}"${rarityAttrs('card',c.id)} aria-label="${esc(c.name)}: read card, ${rarityLabel('card',c.id)} rarity"><span class="wb-cost">${c.energy}</span><span class="wb-type">${k==='building'?'BUILDING':'SPELL'}</span><span class="wb-art ${hasCardArt(c.id)?'illo ':''}${k}">${workshopArt(c,44)}${reachHTML(c)}</span><b class="wb-name">${c.name}</b>${rarityBadge('card',c.id)}<span class="card-chips">${chipHTML(cardChips(c))}</span></button><div class="wb-count"><button data-minus="${c.id}" aria-label="Remove ${esc(c.name)}" ${!n?'disabled':''}>−</button><span class="pips" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button data-plus="${c.id}" aria-label="Add ${esc(c.name)}${n>=2?'. Two copies already, the most a deck can hold':remaining<=0?'. Deck is full at 14':''}" ${n>=2||remaining<=0?`aria-disabled="true" data-block="${n>=2?'Max 2 copies/deck.':'Deck full: 14 cards. Remove 1 first.'}"`:''}>+</button></div></article>`;}).join('')}</div>
+   <div class="spell-library wb-lib">${library.map(c=>{const n=count(c.id),k=cardKind(c);return `<article class="wb-card ${k} ${c.faction||'neutral'} ${n?'in-deck':''}"><button class="wb-face"${paintedMark(c)} data-card-info="${c.id}"${rarityAttrs('card',c.id)} aria-label="${esc(c.name)}: read card, ${rarityLabel('card',c.id)} rarity"><span class="wb-cost">${c.energy}</span><span class="wb-type">${k==='building'?'BUILDING':'SPELL'}</span><span class="wb-art ${hasCardArt(c.id)?'illo ':''}${k}">${workshopArt(c,44)}${reachHTML(c)}</span><b class="wb-name">${c.name}</b>${rarityBadge('card',c.id)}<span class="card-chips">${chipHTML(cardChips(c))}</span></button><div class="wb-count"><button data-minus="${c.id}" aria-label="Remove ${esc(c.name)}" ${!n?'disabled':''}>−</button><span class="pips" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button data-plus="${c.id}" aria-label="Add ${esc(c.name)}${n>=2?'. Two copies already, the most a deck can hold':remaining<=0?'. Deck is full at 14':''}" ${n>=2||remaining<=0?`aria-disabled="true" data-block="${n>=2?'Max 2 copies/deck.':'Deck full: 14 cards. Remove 1 first.'}"`:''}>+</button></div></article>`;}).join('')}</div>
   </section>
  </div>
  <div class="builder-footer"><span data-user-text><b>${status}</b><small>${signatures.length} personal + ${draft.commonCards.length} shared = ${all.length} / 14</small></span><button id="save-crew" class="primary" ${draft.characters.length!==size||remaining!==0?'disabled':''}>Save deck →</button></div>
  <div class="wb-sheet" id="wb-sheet" hidden></div></div>`,'deck-builder');
  wireClose();$('.wb-view').scrollTop=scroll;
- const rememberName=()=>{draft.name=$('#deck-name').value.trim().slice(0,32)||f.name+' deck';},rerender=()=>{rememberName();crewBuilder(draft,tab);};
+ const rememberName=()=>{draft.name=$('#deck-name').value.trim().slice(0,32)||f.name+' deck';},rerender=()=>{rememberName();crewBuilder(draft,tab,drafts);};
  $('#back-setup').onclick=()=>builderFrom==='home'?welcome(homeTab):setup(setupKeep?.squad||'',setupKeep||{});
- $$('[data-faction]').forEach(el=>el.onclick=()=>{if(el.dataset.faction===fid)return;const f=faction(el.dataset.faction);crewBuilder({id:null,name:f.name+' deck',faction:f.id,characters:[],commonCards:[]});});
+ $$('[data-faction]').forEach(el=>el.onclick=()=>{if(el.dataset.faction===fid)return;rememberName();drafts.set(fid,draft);
+  const f=faction(el.dataset.faction);
+  undoBar.pending=null;$('#undo-bar')?.remove();
+  crewBuilder(drafts.get(f.id)||{id:null,name:f.name+' deck',faction:f.id,characters:[],commonCards:[]},'faction',drafts);});
  const toggleUnit=id=>{if(draft.characters.includes(id)){const before=structuredClone(draft);draft.characters=draft.characters.filter(x=>x!==id);rerender();undoBar('Removed '+CH[id].name+' and their personal cards.',()=>{draft=before;rerender();},undefined,JSON.stringify([draft.characters,draft.commonCards]));return;}else if(draft.characters.length<size)draft.characters.push(id);else{toast('Your crew is full. Tap a unit in your crew to remove it first.');return;}rerender();};
  $$('[data-robot]').forEach(el=>el.onclick=()=>toggleUnit(el.dataset.robot));
  $$('[data-crew-slot]').forEach(el=>el.onclick=()=>toggleUnit(el.dataset.crewSlot));
- $$('[data-peek]').forEach(el=>el.onclick=()=>{rememberName();const c=CH[el.dataset.peek],selected=draft.characters.includes(c.id),wy=$('.wb-view')?.scrollTop||0,peekBack=()=>{crewBuilder(draft,tab);const v=$('.wb-view');if(v)v.scrollTop=wy;$('[data-peek="'+c.id+'"]')?.focus({preventScroll:true});};modal(`${closeButton()}${crewInfoHeader(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="pick-detail" class="primary" ${!selected&&draft.characters.length===size?'disabled':''}>${selected?'Remove from team':'Add to team'}</button><button id="back-builder" class="secondary">Back to deck</button></div>`,'crew-inspection match-sheet page-sheet');$('[data-close]').onclick=peekBack;$('#back-builder').onclick=peekBack;$('#pick-detail').onclick=()=>{draft.characters=selected?draft.characters.filter(id=>id!==c.id):[...draft.characters,c.id];crewBuilder(draft,tab);};});
+ $$('[data-peek]').forEach(el=>el.onclick=()=>{rememberName();const c=CH[el.dataset.peek],selected=draft.characters.includes(c.id),wy=$('.wb-view')?.scrollTop||0,peekBack=()=>{crewBuilder(draft,tab,drafts);const v=$('.wb-view');if(v)v.scrollTop=wy;$('[data-peek="'+c.id+'"]')?.focus({preventScroll:true});};modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="pick-detail" class="primary" ${!selected&&draft.characters.length===size?'disabled':''}>${selected?'Remove from team':'Add to team'}</button><button id="back-builder" class="secondary">Back to deck</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');$('[data-close]').onclick=peekBack;$('#back-builder').onclick=peekBack;$('#pick-detail').onclick=()=>{draft.characters=selected?draft.characters.filter(id=>id!==c.id):[...draft.characters,c.id];peekBack();};});
  $$('[data-minus]').forEach(el=>el.onclick=()=>{const before=structuredClone(draft);draft.commonCards.splice(draft.commonCards.indexOf(el.dataset.minus),1);rerender();undoBar('Removed '+CA[el.dataset.minus].name+'.',()=>{draft=before;rerender();},undefined,JSON.stringify([draft.characters,draft.commonCards]));});
  $$('[data-jump-shared]').forEach(el=>el.onclick=()=>{$('#wb-shared')?.scrollIntoView({block:'start',behavior:'auto'});$('#wb-shared [aria-selected=true]')?.focus({preventScroll:true});});
 if(undoBar.pending?.sig&&undoBar.pending.sig!==JSON.stringify([draft.characters,draft.commonCards])){undoBar.pending=null;$('#undo-bar')?.remove();}
 if($('.wb-collapse'))$('.wb-collapse').onclick=()=>{wbFolded=!wbFold(draft,size);rerender();};
 $$('[data-plus]').forEach(el=>el.onclick=()=>{if(el.dataset.block){toast(el.dataset.block);return;}draft.commonCards.push(el.dataset.plus);rerender();});
  $$('[data-slot]').forEach(el=>el.onclick=()=>{wbOrigin='[data-slot="'+el.dataset.slot+'"]';openCard(el.dataset.slotCard);});
- $$('[data-tab]').forEach(el=>el.onclick=()=>{rememberName();crewBuilder(draft,el.dataset.tab);});
+ $$('[data-tab]').forEach(el=>el.onclick=()=>{rememberName();crewBuilder(draft,el.dataset.tab,drafts);});
  // Card sheet: the whole card, what kind it is, and Add/Remove right there.
  const sheet=$('#wb-sheet'),closeSheet=()=>{const back=sheet.dataset.from;wbOrigin=null;sheet.hidden=true;sheet.innerHTML='';$('.wb-view')?.removeAttribute('inert');$('.wb-top')?.removeAttribute('inert');$('.wb-factions')?.removeAttribute('inert');$('.builder-footer')?.removeAttribute('inert');$('#app')?.removeAttribute('inert');const t=back&&$(back);if(t&&t.getClientRects().length)t.focus({preventScroll:false});else($('.wb-collapse')||$('#deck-name'))?.focus({preventScroll:true});};
  const openCard=id=>{sheet.dataset.from=wbOrigin||'[data-slot-card="'+id+'"],[data-card-info="'+id+'"]';const c=CA[id],k=cardKind(c),b=k==='building'?CH[c.effect.buildingId]:null,n=count(id),owner=c.kind==='signature'?CH[c.actor]:null;
   const kindLine=owner?`<span class="kind personal">PERSONAL SPELL · ${owner.name.toUpperCase()} ONLY</span><p class="kind-note" data-user-text>${owner.name} card: ${owner.name} only, after deployment (deploy ${owner.deploymentCost} energy; cast ${c.energy}). Leaves with ${owner.name}.</p>`:k==='building'?`<span class="kind building">${c.faction?faction(c.faction).species.toUpperCase():'NEUTRAL'} BUILDING · ${b.maxHealth} HP</span><p class="kind-note" data-user-text>Shared: any crew can build it. Up to 2 copies.</p>`:`<span class="kind spell">${c.faction?faction(c.faction).species.toUpperCase():'NEUTRAL'} SPELL</span><p class="kind-note" data-user-text>Shared: any crew can cast it. Up to 2 copies.</p>`;
-  sheet.innerHTML=`<div class="wb-sheet-card ${k}" role="dialog" aria-label="${esc(c.name)}"><button class="icon-btn wb-sheet-close" aria-label="Close card">×</button><div class="wb-sheet-top"><span class="wb-big ${k} ${c.kind==='signature'?CH[c.actor].faction:c.faction||'neutral'}"><span class="wb-cost">${c.energy}</span><span class="wb-art ${hasCardArt(c.id)?'illo ':''}${k}">${workshopArt(c,64)}</span></span><div><h3 data-user-text>${c.name}</h3>${rarityBadge('card',c.id)}${kindLine.replace(/<p class="kind-note"[\s\S]*<\/p>/,'')}</div></div><p class="wb-sheet-text">${linkify(spellText(c))}</p>${(kindLine.match(/<p class="kind-note"[\s\S]*<\/p>/)||[''])[0]}${owner?'':`<div class="wb-sheet-actions"><button class="secondary" data-sheet-minus="${id}" ${!n?'disabled':''}>− Remove</button><span class="pips big" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button class="primary" data-sheet-plus="${id}" ${n>=2||remaining<=0?'disabled':''}>+ Add</button>${n>=2||remaining<=0?`<p class="wb-sheet-why">${n>=2?'Max 2 copies/deck.':'Deck full: 14 cards. Remove 1 first.'}</p>`:''}</div>`}</div>`;
+  sheet.innerHTML=`<div class="wb-sheet-card ${k}" role="dialog" aria-label="${esc(c.name)}"><button class="icon-btn wb-sheet-close" aria-label="Close card">×</button><div class="wb-sheet-top"><span class="wb-big ${k} ${c.kind==='signature'?CH[c.actor].faction:c.faction||'neutral'}"${paintedMark(c)}><span class="wb-cost">${c.energy}</span><span class="wb-art ${hasCardArt(c.id)?'illo ':''}${k}">${workshopArt(c,64)}</span></span><div><h3 data-user-text>${c.name}</h3>${rarityBadge('card',c.id)}${kindLine.replace(/<p class="kind-note"[\s\S]*<\/p>/,'')}</div></div><p class="wb-sheet-text">${linkify(spellText(c))}</p>${(kindLine.match(/<p class="kind-note"[\s\S]*<\/p>/)||[''])[0]}${owner?'':`<div class="wb-sheet-actions"><button class="secondary" data-sheet-minus="${id}" ${!n?'disabled':''}>− Remove</button><span class="pips big" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button class="primary" data-sheet-plus="${id}" ${n>=2||remaining<=0?'disabled':''}>+ Add</button>${n>=2||remaining<=0?`<p class="wb-sheet-why">${n>=2?'Max 2 copies/deck.':'Deck full: 14 cards. Remove 1 first.'}</p>`:''}</div>`}</div>`;
   sheet.dataset.from=sheet.dataset.from||'';for(const el of [$('.wb-view'),$('.wb-top'),$('.wb-factions'),$('.builder-footer'),$('#app')])el?.setAttribute('inert','');sheet.onkeydown=e=>{if(e.key!=='Tab')return;const f=[...sheet.querySelectorAll('button:not([disabled]),[href],input,summary,[tabindex]:not([tabindex="-1"]),[data-kw]')].filter(x=>x.offsetParent!==null&&x.tabIndex>=0);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}};sheet.hidden=false;sheet.querySelector('.wb-sheet-close').onclick=closeSheet;sheet.querySelector('.wb-sheet-close').focus({preventScroll:true});sheet.onclick=e=>{if(e.target===sheet)closeSheet();};
   sheet.querySelector('[data-sheet-plus]')?.addEventListener('click',()=>{draft.commonCards.push(id);openCardAfter=id;rerender();});
   sheet.querySelector('[data-sheet-minus]')?.addEventListener('click',()=>{const before=structuredClone(draft);draft.commonCards.splice(draft.commonCards.indexOf(id),1);openCardAfter=id;rerender();undoBar('Removed '+c.name+'.',()=>{draft=before;rerender();},undefined,JSON.stringify([draft.characters,draft.commonCards]));});

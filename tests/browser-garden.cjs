@@ -53,8 +53,57 @@ const landmarks={
     assert.deepEqual(missed,[],name+' '+width+'x'+height);
    }
   }
+  // Follow each painted hit target, not just the default screenshot.
+  const factions=['robots','aliens','squirrels','frost'];
+  await tab('learn');
+  await tap('[data-learn=factions]');
+  const dock=await page.locator('.garden-dock').boundingBox();
+  await tap('[data-unit-info=mechanarch]');
+  await tap('#back-factions');
+  for(const id of factions){
+   await tap('[data-open-faction='+id+']');
+   const header=page.locator('.realm-header'),list=page.locator('.realm-scroll');
+   assert.equal(await header.getAttribute('data-realm'),id);
+   assert.equal(await page.locator('.home-top,.home-view').count(),0);
+   assert.deepEqual(await page.locator('.garden-dock').boundingBox(),dock);
+   const checkFrames=async()=>assert.ok(await list.evaluate((el,id)=>{
+    const cards=[...el.querySelectorAll('.realm-card')];
+    return cards.length===(id==='frost'?12:15)&&el.clientWidth>=el.scrollWidth&&
+     cards.every(card=>card.dataset.realm===id&&card.clientWidth>85&&card.clientHeight>75&&
+      getComputedStyle(card).backgroundImage.includes('frames.webp')&&card.querySelector('.realm-caption').textContent);
+   },id),id+' roster is clipped or missing');
+   await checkFrames();
+   await page.setViewportSize({width:320,height:500});
+   await checkFrames();
+   await page.setViewportSize({width:390,height:668});
+   await tap('.realm-model');
+   await tap('#back-factions');
+   await tap('.realm-rules-toggle');
+   assert.ok(await page.locator('#realm-rules').isVisible());
+   const scroll=await list.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop});
+   assert.ok(scroll>0);
+   const last=page.locator('.realm-unit').last();
+   const name=await last.locator('.realm-caption').innerText();
+   await last.tap();
+   assert.equal(await page.locator('.realm-inspector .realm-name').innerText(),name);
+   for(const index of [1,2,0]){
+    await tap('[data-crew-page="'+index+'"]');
+    await page.waitForFunction(i=>{const el=document.querySelector('.crew-pager');return Math.abs(el.scrollLeft-i*el.clientWidth)<2},index);
+   }
+   await tap('.realm-arrow[data-close]');
+   assert.ok(await page.locator('#realm-rules').isVisible());
+   assert.ok(Math.abs(await list.evaluate(el=>el.scrollTop)-scroll)<2);
+   await tap('.realm-rules-toggle');
+   await tap('.realm-arrow.right');
+   assert.equal(await header.getAttribute('data-realm'),factions[(factions.indexOf(id)+1)%4]);
+   assert.equal(await list.evaluate(el=>el.scrollTop),0);
+   await tap('.realm-arrow.left');
+   assert.equal(await header.getAttribute('data-realm'),id);
+   await tap('[data-faction-index]');
+  }
+  await tab('decks');
   const filter='.dc-select select';
-  for(const id of ['squirrels','robots','all']){
+  for(const id of ['neutral',...factions,'all']){
    await page.selectOption(filter,id);
    const cards=await page.locator('.dc-scroll .dc-card:visible').evaluateAll(bs=>bs.map(b=>b.dataset.catalogFaction));
    assert.ok(cards.length>0&&cards.every(f=>id==='all'||id===f));
@@ -78,6 +127,34 @@ const landmarks={
   await tap('.my-card-grid .dc-card');
   await tap('#def-back');
   await panel.waitFor();
+  await tap('.dc-edit');
+  const builder=page.locator('.wb-view');
+  for(const id of factions){
+   await tap('[data-faction='+id+']');
+   assert.equal(await page.locator('.wb-shell').getAttribute('data-realm'),id);
+   assert.ok(await builder.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollTop===0));
+   await page.fill('#deck-name','Draft '+id);
+   if(id!=='frost'){
+    await tap('[data-peek]');
+    await tap('#pick-detail');
+    assert.equal(await page.locator('[data-robot][aria-pressed=true]').count(),1);
+   }
+   await tap('.wb-jump');
+   assert.ok(await builder.evaluate(el=>el.scrollTop>0));
+  }
+  for(const id of factions){
+   await tap('[data-faction='+id+']');
+   assert.equal(await page.inputValue('#deck-name'),'Draft '+id);
+   assert.equal(await page.locator('[data-robot][aria-pressed=true]').count(),id==='frost'?4:1);
+  }
+  // A glossary word in a user-supplied deck name must not create nested links.
+  await page.fill('#deck-name','Flower Crew');
+  await tap('#save-crew');
+  await panel.waitFor();
+  const label=page.locator('.dc-active-name>span');
+  assert.equal(await label.innerText(),'Flower Crew');
+  assert.ok(await label.evaluate(el=>!el.childElementCount&&el.offsetHeight<=el.parentElement.clientHeight));
+  assert.equal(await page.locator('.sb-lineup button').count(),5);
   await tab('battle');
   await tap('.art-settings summary');
   await tap('.art-settings summary');
