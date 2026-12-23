@@ -376,27 +376,27 @@ html body:not(.board-focus) #app #board,html body:not(.board-focus) #app #board 
    of the narrower control strip. Leave clearance for the tallest crown. */
 @layer garden {
 html body.board-focus,html body:is(.puzzle-play,.replaying):not(.board-focus){
- background:#036975 url(lagoon/sunpool.webp) center 39%/cover no-repeat!important
+ background:#036975 url(lagoon/pond-water.webp) center 39%/cover no-repeat!important
 }
 html body.board-focus #app .board-wrap{background:transparent!important}
 html body:not(.board-focus) #app .board-wrap{background:transparent!important}
 html body.replaying #app #plaques{display:none!important}
 @media(min-width:701px){
  html body,html body:is(.puzzle-play,.replaying):not(.board-focus){
-  background:#036975 url(lagoon/sunpool-wide.webp) center/100% 100% no-repeat!important
+  background:#036975 url(lagoon/pond-water.webp) center 36%/cover no-repeat!important
  }
  #board.side-plates #plaques > g:first-child .flank{transform:translate(390px,221px) scale(.67)}
  #board.side-plates #plaques > g:last-child .flank{transform:translate(-390px,-196px) scale(.67)}
 }
 @media(max-width:700px){
- html body{background:#057784 url(lagoon/sunpool.webp) center top/100% 100% no-repeat!important}
+ html body{background:#057784 url(lagoon/pond-water.webp) center top/100% 100% no-repeat!important}
 }
 @media(max-width:700px) and (orientation:portrait){
  html body:is(.illustrated,.puzzle-play,.replaying):not(.board-focus){
-  background:#057784 url(lagoon/sunpool.webp) center top/100% 100% no-repeat!important
+  background:#057784 url(lagoon/pond-water.webp) center top/100% 100% no-repeat!important
  }
  html.standalone:has(body.illustrated:not(.board-focus)){
-  background:#057784 url(lagoon/sunpool.webp) center top/100% calc(100vh + var(--safe-top)*.7) no-repeat!important
+  background:#057784 url(lagoon/pond-water.webp) center top/100% calc(100vh + var(--safe-top)*.7) no-repeat!important
  }
  html.standalone body.illustrated:not(.board-focus){background:transparent!important}
  html body.illustrated:not(.replaying,.board-focus) #app .arena #board{
@@ -415,7 +415,7 @@ html body.replaying #app #plaques{display:none!important}
 @layer garden {
 @media(max-width:700px) and (orientation:portrait){
  html body.board-focus, html body.replaying:not(.board-focus),html.standalone body.illustrated.replaying:not(.board-focus){
-  background:#057784 url(lagoon/sunpool.webp) center top / 100% 119% no-repeat!important
+  background:#057784 url(lagoon/pond-water.webp) center top / 100% 119% no-repeat!important
  }
 }
 }
@@ -426,4 +426,10 @@ html body.replaying #app #plaques{display:none!important}
   transform:none!important
  }
 }
+}
+@layer garden {
+ #app #board.pond-live #tiles .lily-paver{display:none!important}
+ #app #board #tiles .lily-paver svg{overflow:hidden!important;max-width:none!important;max-height:none!important}
+ #app #board #tiles .hex-wrap .order-rim{stroke-width:3.3;stroke:#ffe680}
+ #app #board #tiles .hex-wrap.chosen .order-rim{stroke:#fffce2;stroke-width:5}
 }

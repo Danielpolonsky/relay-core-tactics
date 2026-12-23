@@ -1,3 +1,4 @@
+import {heave} from './lily-pond.js';
 // Unit coordinates are in hundredths of a portrait. The painted atlas is the
 // skin. Each tuple locates the head, the working paw/tool, the supporting
 // leg split and the loose extremity (ear, wing, plume, cape or tail).
@@ -437,12 +438,15 @@ function syncStage(){
  // The grid can be foreshortened to fit a short phone. Keep the figures
  // proportional and their feet locked to the projected cell centers.
  const kx=Math.min(1,m.d/m.a),ky=Math.min(1,m.a/m.d);
- const matrix=(v,x=1,y=1)=>'matrix('+[x*v.a/sx,x*v.b/sy,y*v.c/sx,y*v.d/sy,(v.e-box.left)/sx,(v.f-box.top)/sy].join(',')+')';
+ const matrix=(v,x=1,y=1,rise=0)=>'matrix('+[x*v.a/sx,x*v.b/sy,y*v.c/sx,y*v.d/sy,(v.e-box.left)/sx,(v.f+m.d*rise-box.top)/sy].join(',')+')';
  const list=[];
  for(const [g,r] of cast){
   if(!g.isConnected)continue;
   const v=g.getScreenCTM();
-  if(v)list.push([r,matrix(v,kx,ky),getComputedStyle(g).opacity])
+  if(v){
+   const rise=heave((v.e-m.e)/m.a,(v.f-m.f)/m.d);
+   list.push([r,matrix(v,kx,ky,rise),getComputedStyle(g).opacity])
+  }
  }
  plane.style.visibility='visible';
  fx.style.transform=matrix(m);

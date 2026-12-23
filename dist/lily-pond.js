@@ -1,0 +1,267 @@
+// Coordinates are in the board's own space. Movement never changes a cell's
+// target, pathfinding, or the simulation's random stream.
+const {sin,cos,PI,abs,min,max,hypot,exp,atan2}=Math;
+const clamp=x=>max(0,min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x));
+const mix=(a,b,u)=>a+(b-a)*u;
+const positions=[
+ [0,1,36,2,3],[4,5,6,7,8,9],[10,11,12,13,14],[15,24,17,18,9,3],
+ [21,22,23,24,25,26,27],[14,6,30,31,1,33],[34,35,36,37,38],
+ [39,40,12,8,41,27],[42,43,6,44,45]
+];
+const red=[16,19,20],blue=[28,29,32];
+let pads=[],board,sheet,left,right,top,bottom,cx,cy,pondTime=0,previous=0;
+const byKey=new Map(),drops=[],footfalls=[];
+let flight=null,nextFlight=0,nextSpray=0;
+const ready=()=>sheet?.naturalWidth&&sheet.complete;
+
+export function layout(svg,cells){
+ board=svg;
+ if(!sheet){sheet=new Image();sheet.src='lagoon/pond-leaves.webp'}
+ board.classList.remove('pond-live');
+ previous=0;pondTime=0;nextSpray=2.6;flight=null;nextFlight=.36;
+ byKey.clear();drops.length=footfalls.length=0;
+ pads=cells.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const ys=[...new Set(pads.map(p=>p.y))];
+ top=ys[0];bottom=ys.at(-1);cy=(top+bottom)/2;
+ left=min(...pads.map(p=>p.x));right=max(...pads.map(p=>p.x));cx=(left+right)/2;
+ let i=0,j=0;
+ for(const [row,y] of ys.entries()){
+  const line=pads.filter(p=>p.y===y);
+  const choices=positions[row+Math.floor((9-ys.length)/2)]||positions[4];
+  line.forEach((p,k)=>{
+   const index=choices[k%choices.length];
+   p.index=p.rock?(y<cy?red[i++%3]:blue[j++%3]):index;
+   const n=p.index,pick=p.seed;
+   p.s=p.rock?1.01:.975+.035*pick;
+   p.angle=p.rock?0:(pick-.5)*.095;
+   p.phase=6.28*pick+n*.77;p.mass=0;p.dx=0;p.dy=0;p.tilt=0;
+   p.motion=[];p.occupied=false;p.busy=false;
+   byKey.set(p.key,p)
+  })
+ }
+ for(const p of pads)p.neighbors=pads.filter(q=>p!==q&&!q.rock&&hypot(p.x-q.x,p.y-q.y)<85);
+}
+export function tile(key){
+ const p=byKey.get(key),x=p.index%7*144,y=Math.floor(p.index/7)*124;
+ return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+')">'+
+  '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
+  '<svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"><use href="#pond-sheet"/></svg></g>'
+}
+export function occupy(units,others){
+ const blocked=new Set(others);
+ for(const p of pads){
+  p.occupied=units.has(p.key);
+  p.busy=p.rock||p.occupied||p.base||blocked.has(p.key);
+  if(!previous)p.mass=+p.occupied;
+ }
+}
+export function stop(){
+ previous=0;board?.classList.remove('pond-live')
+}
+export function clear(){
+ footfalls.length=drops.length=0;
+ for(const p of pads){p.motion.length=0;p.release=p.land=0}
+}
+// Invert the walk's CSS ease-in-out so a three-hex stride lands on
+// intermediate leaves at the same moment as the feet.
+function contact(f){
+ if(f===1||f===0)return f;
+ let lo=0,hi=1;
+ for(let i=0;i<13;i++){
+  const t=(lo+hi)/2;
+  if(smooth(t)<f)lo=t;else hi=t
+ }
+ const v=(lo+hi)/2;
+ return 3*.42*v*(1-v)**2+3*.58*v*v*(1-v)+v**3
+}
+export function walk(keys,delay,duration,forced=false){
+ const at=performance.now()+delay;
+ for(let i=0;i<keys.length;i++){
+  const p=byKey.get(keys[i]);if(!p||p.rock)continue;
+  const last=i===keys.length-1;
+  const other=byKey.get(keys[i-1]||keys[1]);
+  const dir=other?Math.sign(other.x-p.x)||.45:1;
+  const stamp=at+duration*contact(i/(keys.length-1));
+  if(i===0)p.release=stamp;
+  if(last)p.land=stamp;
+  footfalls.push({p,at:stamp-(i?37:0),dir,weight:i===0?-1.9:last?(forced?5.8:4.6):3.5})
+ }
+}
+export function deploy(key){
+ const p=byKey.get(key);if(!p)return;
+ p.land=performance.now()+108;p.mass=0;
+ footfalls.push({p,at:p.land-32,dir:-.58,weight:5.8})
+}
+// Carry characters and their heart labels with the actual contact surface.
+// Fade the offset out in transit, even on long card moves or a swap.
+export function heave(x,y){
+ if(!previous)return 0;
+ for(const p of pads)if(abs(p.x-x)<31&&abs(p.y-y)<31)
+  return p.dy*(1-smooth((hypot(p.x-x,p.y-y)-5)/26));
+ return 0
+}
+function disturb(p,now,weight,dir,spread=true){
+ if(!p||p.rock)return;
+ p.motion.push({at:now,weight,dir});
+ if(spread)for(const q of p.neighbors)q.motion.push({at:now+.13,weight:weight*.17,dir:(q.x-p.x)/76})
+}
+function spray(p,t,dir,strength){
+ drops.push({p,t,x:p.x+dir*27,y:p.y+12,dir,strength})
+}
+function animatePads(t,now,dt){
+ for(let i=footfalls.length-1;i>=0;i--){
+  const h=footfalls[i];if(h.at>now)continue;
+  footfalls.splice(i,1);
+  if(now-h.at>850)continue;
+  const a=t-(now-h.at)/1000;
+  disturb(h.p,a,h.weight,h.dir);
+  if(h.weight>3)spray(h.p,a+.048,h.dir,h.weight/6)
+ }
+ for(const p of pads){
+  if(p.rock)continue;
+  const loaded=p.occupied?now>=(p.land||0):now<(p.release||0);
+  p.mass+=(+loaded-p.mass)*(1-exp(-dt*13));
+  const a=p.phase+t*(1.16+.85*p.seed);
+  const wave=sin(p.x*.022+p.y*.014-1.78*t);
+  let dy=(1-.36*p.mass)*(1.32*sin(a)+.66*wave+.32*sin(2.57*t-p.phase));
+  let tilt=.019*cos(a)+.013*wave;
+  for(let n=p.motion.length-1;n>=0;n--){
+   const h=p.motion[n],age=t-h.at;
+   if(age<0)continue;
+   if(age>1.55){p.motion.splice(n,1);continue}
+   const q=1.52*h.weight*exp(-4.75*age)*sin(14.2*age);
+   dy+=q;tilt+=h.dir*q*.013
+  }
+  p.dy=max(-4.8,min(7.8,dy+1.38*p.mass));
+  p.dx=.58*sin(.68*a)+.49*cos(p.y*.023+t*.97);
+  p.tilt=tilt*(1-.35*p.mass)
+ }
+}
+function arc(c,x,y,w,h,a,b,color,width){
+ c.beginPath();c.ellipse(x,y,w,h,0,a,b);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+}
+function dot(c,x,y,r,paint){
+ c.fillStyle=paint;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()
+}
+function bob(c,p,t){
+ const i=p.index,x=p.x+p.dx,y=p.y+p.dy;
+ c.save();c.translate(x,y);c.rotate(p.angle+p.tilt);c.scale(p.s,p.s);
+ c.beginPath();c.ellipse(0,6,33,26,0,0,2*PI);c.fillStyle='#002c4590';c.fill();
+ const a=t*1.86+p.phase,u=.5+.5*sin(a),v=.5+.5*cos(a*.71);
+ c.globalAlpha=.20+.41*u;
+ arc(c,0,4,36+u*3,28+u*3,.32+v,1.96+v,'#8cf9ed',1.12);
+ arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);
+ c.globalAlpha=1;
+ c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
+ c.restore()
+}
+
+// Fish cruise the exposed pockets along the banks and periodically cut
+// through a row. The submerged layer is drawn before the floating leaves.
+function swimmer(c,t,id,drawFish){
+ const phase=[.31,2.95,1.7][id],sign=id===1?1:-1;
+ const u=t*[.39,.34,.28][id]+phase;
+ const x0=id===2?cx+sin(u)*(right-cx+7):
+   (sign>0?right:left)-sign*(20+27*sin(2*u)+134*(.5+.5*cos(u*.83+phase))**5);
+ const y0=id===2?cy+(bottom-top)*(.36*sin(.59*u+1.3)) + 12*sin(u*4):
+   cy+(.46*(bottom-top))*cos(u);
+ const vx=id===2?cos(u)*(right-cx+7):sign*(-54*cos(2*u)+278.05*sin(u*.83+phase)*(.5+.5*cos(u*.83+phase))**4);
+ const vy=id===2?(bottom-top)*.2124*cos(.59*u+1.3)+48*cos(u*4):-.46*(bottom-top)*sin(u);
+ const heading=atan2(vy,vx);
+ const depth=.74+.17*sin(u*2.1);
+ const size=[.90,.76,.98][id];
+ const tx=x0-cos(heading)*17*size,ty=y0-sin(heading)*17*size;
+ c.save();c.translate(tx,ty);c.rotate(heading);
+ const pulse=(t*.97+phase)%1;
+ c.globalAlpha=.65*sin(pulse*PI);
+ arc(c,-pulse*12,0,16+15*pulse,6+9*pulse,-1.24,1.24,'#abfff4',1.25);
+ c.restore();
+ drawFish(x0,y0,heading,size,t+phase,id===1?1:0,depth);
+ for(const p of pads){
+  if(p.rock||t<p.wakeUntil)continue;
+  const dx=p.x-x0,dy=p.y-y0;
+  if(abs(dx)>41||abs(dy)>35||dx*dx+dy*dy>1480||dx*vx+dy*vy<0)continue;
+  p.wakeUntil=t+1.23;
+  disturb(p,t,1.56,-Math.sign(dx),false);
+  if(p.busy||t<nextSpray||abs(dx)<12)continue;
+  spray(p,t,-Math.sign(dx),1);nextSpray=t+3.4+(p.phase%2)
+ }
+}
+function droplets(c,t){
+ for(let i=drops.length-1;i>=0;i--){
+  const {p,t:start,x,y,dir,strength:s}=drops[i],a=t-start;
+  if(a<0)continue;
+  if(a>1.38){drops.splice(i,1);continue}
+  c.save();
+  for(let j=0;j<2;j++){
+   const w=(a-j*.18)/1.15;if(w<0||w>1)continue;
+   c.globalAlpha=(1-w)*s;
+   arc(c,x,y+2,6+32*Math.sqrt(w),2+14*w,-.3,3.5,'#aaffff',1.5)
+  }
+  if(a<.24){
+   const q=a/.24;
+   c.save();c.translate(x,y);c.scale(dir*s,s*4*q*(1-q));
+   c.globalAlpha=.79*(1-q*q);c.beginPath();c.moveTo(-9,1);
+   c.quadraticCurveTo(-4,-1,-5,-10);c.quadraticCurveTo(1,-2,4,-15);
+   c.quadraticCurveTo(5,-4,11,-7);c.quadraticCurveTo(6,-4,9,1);
+   c.fillStyle='#7fe5ef';c.fill();c.strokeStyle='#e7ffff';c.lineWidth=1.4;c.stroke();c.restore()
+  }
+  for(let j=0;j<7;j++){
+   const u=(a-.018*j)/(.38+.039*(j%4));if(u<0||u>1)continue;
+   const X=x+u*(dir*(5-5*j)+4*sin(j));
+   const Y=y+p.dy*u-4*u*(1-u)*(14+11*sin(j*2.1)+9*s)+u*(5*cos(j)-5);
+   c.globalAlpha=s*(1-smooth((u-.75)*4));
+   const r=1.35+1.25*sin(j+.34)**2;
+   dot(c,X,Y,r,'#4fbedacc');dot(c,X-.42,Y-.75,r*.64,'#eaffff')
+   if(u>.8){
+    const w=(u-.8)*5;
+    arc(c,X,Y,1+5*w,.8+w,0,2*PI,'#e4ffff',.9)
+   }
+  }
+  c.restore()
+ }
+}
+function visit(c,t,drawButterfly){
+ if(!flight){
+  if(t<nextFlight)return;
+  const possible=pads.filter(p=>!p.busy&&abs(p.x-cx)>90&&p.y>top+5&&p.y<bottom-5);
+  if(!possible.length){nextFlight=t+2;return}
+  const p=possible[Math.floor(Math.random()*possible.length)],side=p.x>cx?1:-1;
+  const x=side>0?right+49:left-49,y=cy+(p.y<cy?-1:1)*(bottom-cy)*.92;
+  flight={p,x,y,side,start:t,leave:t+5.5+Math.random()*3}
+ }
+ const f=flight,{p,x,y,side}=f,h=t-f.start;
+ if(p.busy&&t<f.leave){
+  if(h<2.5){f.leave=t-2.5+h}else f.leave=t
+ }
+ const out=t-f.leave,rest=out<0?smooth((h-1.9)/.6):1-smooth(out/.48);
+ const u=out<0?min(1,h/2.5):1-out/2.5;
+ if(u<=0&&out>=0){flight=null;nextFlight=t+3+Math.random()*4;return}
+ if(h>=2.5&&!f.landed&&out<0){disturb(p,t,.84,side,false);f.landed=true}
+ const k=smooth(u),arch=sin(PI*u);
+ const X=mix(x,p.x+p.dx+side*9,k)+arch*(20*cos(u*7)+6*sin(t*6));
+ const Y=mix(y,p.y+p.dy-6,k)+arch*(38*sin(u*6)+9*cos(t*4));
+ const bank=side*(out<0?-.9:.92)+.42*sin(t*2.4)*(1-rest);
+ c.save();c.globalAlpha=smooth(u*4);
+ c.beginPath();c.ellipse(X+3,Y+6+arch*9,9,3,bank,0,PI*2);c.fillStyle='#112c364f';c.fill();
+ drawButterfly(t,X,Y,.68+.16*arch,bank,rest);c.restore()
+}
+export function paint(c,canvas,now,drawFish,drawButterfly){
+ if(!ready()||!pads.length||!board.isConnected)return;
+ const m=board.getScreenCTM(),box=canvas.getBoundingClientRect();
+ if(!m?.a||!m.d||!box.width||!box.height)return;
+ const sx=canvas.width/box.width,sy=canvas.height/box.height;
+ const dt=previous?min(.065,(now-previous)/1000):0;
+ previous=now;pondTime+=dt;
+ const t=pondTime;
+ c.save();
+ c.setTransform(sx*m.a,sy*m.b,sx*m.c,sy*m.d,sx*(m.e-box.left),sy*(m.f-box.top));
+ c.lineCap='round';
+ for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
+ animatePads(t,now,dt);
+ for(const p of pads)bob(c,p,t);
+ droplets(c,t);visit(c,t,drawButterfly);
+ c.restore();
+ if(!board.classList.contains('pond-live'))board.classList.add('pond-live')
+}
+

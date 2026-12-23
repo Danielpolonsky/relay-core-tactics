@@ -1,3 +1,4 @@
+import * as Pond from './lily-pond.js';
 import {createPlayer} from './court.js';
 // A single, non-interactive paint layer. Coordinates follow the wide menu prints
 // (875 x 1167) or the full-bleed pool (540 x 1167), including their cropped edges.
@@ -371,31 +372,13 @@ const poolCut={
 };
 function pool(t,kind){
  const battle=kind==='battle',home=kind==='home',learn=kind==='learn';
- if(battle&&landscape){
-  c.save();c.clip(path('M53 191Q56 120 112 120H419Q483 120 481 232V812Q476 941 427 941H110Q54 941 53 814Z'));
-  shoal(t,139,485,39,303,.33,PI,1.02,0);
-  shoal(t,384,519,45,297,-.38,.41,1.02,1);
-  shoal(t,266,743,153,78,.38,1.9,.92,2);
-  for(const [x,y] of [[106,357],[421,678],[351,196],[171,744]]){
-   ripple(x,y,mod(t*.42+x*.05),26,1.1,.74)
-  }
-  end();return
- }
  c.save();c.clip(path(home&&painting?openPool:poolCut[kind]));
 
- const holes=battle?[[46,199,60,49],[510,742,48,39]]:
- home?[[179,451,43,21],[215,440,50,19],[643,344,78,28],[688,439,45,19],[754,389,34,13],[242,329,64,24]]:
+ const holes=battle?[]:home?[[179,451,43,21],[215,440,50,19],[643,344,78,28],[688,439,45,19],[754,389,34,13],[242,329,64,24]]:
  learn?[[170,322,38,14],[700,297,35,15],[780,343,47,20]]:
  [[235,446,37,13],[645,453,36,14],[619,386,63,22],[262,383,61,18]];
  for(const [x,y,a,b] of holes){c.beginPath();c.rect(-1,-1,880,1170);c.moveTo(x+a,y);c.ellipse(x,y,a,b,0,0,TAU);c.clip('evenodd')}
- if(battle){
-  // Drawn underneath #app. Fish duck under the real board silhouette.
-  shoal(t,53,408,52,258,.374,PI,1.02,0);
-  shoal(t,53,413,39,254,.374,PI-.36,.64,1);
-  shoal(t,489,457,46,264,-.426,.41,.96,1);
-  shoal(t,270,750,228,72,.38,1.9,.92,2);
-  shoal(t,259,155,210,54,-.43,2.2,.74,2);
- }else if(home){
+ if(home){
   shoal(t,270,406,79,34,.535,3.83,1.09,0);
   shoal(t,266,406,87,36,.535,3.17,.71,1);
   // The cast scatters the koi away from the bobber and the returning fish.
@@ -405,7 +388,7 @@ function pool(t,kind){
  }else if(learn){
   shoal(t,182,385,39,105,.57,3,.78,0);
   shoal(t,703,370,33,80,-.73,.08,.87,1)
- }else{
+ }else if(!battle){
   shoal(t,283,423,78,19,.67,1.68,.88,1);
   shoal(t,603,420,65,17,-.7,1,.85,0)
  }
@@ -489,31 +472,27 @@ function beetle(t,x,y,heading,s){
  for(let k of [-1,1]){oval(1,k*4,2,1.9,'#301b17');oval(-6,k*3.5,1.65,1.55,'#361f17')}
  oval(-2,-5,3.6,1.6,'#fff9cda9',null,1,.24);end();end()
 }
-function arena(t){
- sun(t,false);pool(t,'battle');if(landscape)return;
- for(let i=0;i<2;i++){
-  ripple(37,207,mod(t*.54+i*.5),55,.46,.85);
-  ripple(521,748,mod(t*.38+i*.5),84,.52,.58);
-  ripple(30,721,mod(t*.4+i*.5),47,.5,.6);
+function arena(t,now){
+ if(budget<=1.25){
+  // Keep moving wakes and touch rings on slower devices without compositing
+  // the extra full-screen layer for reflected light.
+  for(const [x,y,stamp] of splashes){
+   const a=(t-stamp)/.95;
+   if(a>=0&&a<1)ripple(x,y,a,51,.49,.9)
+  }
+  for(let i=0;i<4;i++){
+   const u=mod(.39*t+i*.31);
+   ripple(i%2?509:37,250+i*143,u,52,.47,.54)
+  }
+ }else if(glow&&now-lastGlint>=65){
+  const front=c;c=glow;
+  c.clearRect(0,0,540,1167);sun(t,false);pool(t,'battle');
+  c=front;lastGlint=now
  }
- for(let i=0;i<10;i++){
-  const p=mod(t*(.27+i%3*.041)+.627*i);
-  const x=(i%2?508:28)+sin(t*2+i)*4+13*cos(i*5),y=370+(i%5)*83-p*59;
-  const r=2+(i%4)*1.23;
-  c.save();c.globalAlpha*=sin(p*PI)*.92;
-  oval(x,y,r,r,'#03a0af50','#befffbbe',.9);oval(x-r*.33,y-r*.51,r*.29,r*.2,'white');end()
- }
- leaf(-7,38,1.31,1,t);leaf(552,69,2.67,.98,t,-1);
- leaf(-9,933,-.38,.82,t);leaf(549,925,3.5,.92,t,-1);
- // On a wide screen keep the pace of the beetle and its proportions natural.
- const phase=t*.24+.13*sin(t*1.25);
- const x=269+302*sin(phase);
- beetle(t,x,947+5*sin(x*.043)+.6*sin(t*14),atan2(.215*cos(.043*x)*cos(phase),cos(phase)),.89);
- const flight=mod(t,15);
- if(flight<8){
-  const u=flight/8;
-  butterfly(t,547-115*sin(PI*u)+35*cos(u*TAU),-30+202*sin(PI*u)+12*sin(t*4),.78,-1.2+u*3.1,0)
- }
+ // Wildlife and the pads share the board's coordinate system.
+ const ax=animalX,ay=animalY;
+ animalX=animalY=1;
+ try{Pond.paint(c,art,now,koi,butterfly)}finally{animalX=ax;animalY=ay}
 }
 // Drifting snow, spores, falling leaves and tiny sparks stay in the scene
 // behind each faction's general and the two navigation arrows.
@@ -576,6 +555,12 @@ function menu(t,kind,tap){
 }
 const root=document.querySelector('#modal-root');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// The slow light patterns have a separate paint budget from feet and wakes.
+const glints=document.createElement('canvas');
+glints.setAttribute('aria-hidden','true');
+glints.className='living-garden';
+const glow=glints.getContext('2d');
+let lastGlint=-100,budget=2,samples=0,late=0;
 const art=document.createElement('canvas');
 art.setAttribute('aria-hidden','true');
 art.className='living-garden';
@@ -598,15 +583,23 @@ const foreground=actor.getContext('2d');
 foreground.setTransform(1,0,0,1,-316,-230);
 foreground.lineJoin=foreground.lineCap='round';
 let painting=false,backdropFrame=-1,drawnPose=-1;
-let animalX=1,animalY=1,landscape=false;
+let animalX=1,animalY=1;
 const splashes=[];
 let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
- landscape=matchMedia('(min-width:701px)').matches;
+
  if(!width||!height)return;
- const pixels=scene==='home'?340000:scene==='battle'?800000:1750000;
- const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
+ const pixels=scene==='home'?340000:scene==='battle'?1270000:1750000;
+ if(scene==='battle'&&glow){
+  glints.hidden=budget<=1.25;
+  glints.style.display=glints.hidden?'none':'block';
+  const scale=min(1.15,Math.sqrt(420000/(width*height)));
+  glints.width=Math.round(width*scale);glints.height=Math.round(height*scale);
+  glow.setTransform(glints.width/540,0,0,glints.height/1167,0,0);
+  glow.lineJoin=glow.lineCap='round';lastGlint=-100
+ }
+ const d=min(scene==='battle'?budget:2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
  backdropFrame=-1;
  const w=Math.round(width*d),h=Math.round(height*d);
  if(art.width!==w)art.width=w;
@@ -647,7 +640,15 @@ function frameMeter(){
 const meter=frameMeter();
 function animate(now){
  frame=requestAnimationFrame(animate);
- if(scene!=='home'&&last&&now-last<1000/(scene==='battle'?30:60)-1)return;
+ if(scene!=='home'&&last&&now-last<1000/60-1)return;
+ // Drop only the pond resolution on sustained missed frames, never the controls or units.
+ if(scene==='battle'&&last&&devicePixelRatio>1&&budget>1.25){
+  if(now-last>24&&now-last<120)late++;
+  if(++samples===48){
+   if(late>12){budget=budget>1.6&&late<25?1.55:1.25;measure()}
+   samples=late=0
+  }
+ }
  if(last)time+=min(.064,(now-last)/1000);
  last=now;
  if(scene==='home'){
@@ -674,15 +675,11 @@ function animate(now){
  }
  c.clearRect(0,0,880,1170);
  if(scene==='realm')realm(time,host.dataset.realm);
- else if(scene==='battle'){
-  c.save();
-  if(!landscape&&document.body.matches('.board-focus,.replaying'))c.scale(1,1.19);
-  arena(time);end()
- }else menu(time,scene,tap)
+ else if(scene==='battle')arena(time,now);else menu(time,scene,tap)
 }
 function sync(){
  const plane=root.querySelector('.home-art-plane'),decks=root.querySelector('.dc-hero');
- const battle=!root.querySelector('.overlay')&&document.body.matches('.illustrated,.puzzle-play,.board-focus,.replaying');
+ const battle=!root.querySelector('.overlay')&&document.body.matches('.illustrated,.puzzle-play,.board-focus,.replaying,.paid-deployment,.assault,.learning-match');
  const banner=root.querySelector('.realm-header');
  const target=plane||decks||banner||(battle?document.body:null);
  const kind=plane?(plane.dataset.approvedSecondary||'home'):decks?'decks':banner?'realm':'battle';
@@ -693,6 +690,7 @@ function sync(){
    painting=false;drawnPose=backdropFrame=-1;
    for(const i of pages.keys())if(i!==sheetIndex(poseNumber))discard(i)
   }
+  if(scene==='battle'){Pond.stop();glints.remove();samples=late=0}
   cancelAnimationFrame(frame);frame=last=0;size.disconnect();art.remove();host=null;
   if(!target||stop)return;
   host=target;scene=kind;time=0;tap=-10;previousTime=0;splashes.length=0;
@@ -703,7 +701,12 @@ function sync(){
    kind==='home'?'position:absolute;top:0;left:'+(-31.067+162.134*150/875)+'%;width:'+162.134*575/875+'%;height:'+85000/1167+'%;z-index:0':
    'position:absolute;top:0;left:-31.067%;width:162.134%;height:100%;z-index:0';
   art.style.cssText=layout+';display:block;pointer-events:none;max-width:none;max-height:none;user-select:none';
-  if(battle)host.insertBefore(art,document.getElementById('app'));else host.append(art);
+  if(battle){
+   art.style.willChange='transform';
+   const app=document.getElementById('app');
+   glints.style.cssText=art.style.cssText;
+   host.insertBefore(glints,app);host.insertBefore(art,app)
+  }else host.append(art);
   if(scene==='home'){clearTimeout(releaseTimer);player.surface.style.visibility='hidden';host.append(legacy?actor:player.surface)}
   measure();size.observe(art)
  }

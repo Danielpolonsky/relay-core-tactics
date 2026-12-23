@@ -4,6 +4,7 @@ import {waveCardIds} from './painted-wave.js';
 import {paintedFactionLanding,paintedLearnLanding,wirePaintedSecondary} from './secondary/painted-secondary.js';
 import {renderDecksCatalog,bindDecksCatalog} from './deck-catalog.js';
 import {paintedPopup} from './painted-popup.js';
+import * as Pond from './lily-pond.js';
 import * as Crew from './crew-motion.js';
 import * as Paint from './battle-art.js';
 import * as E from './engine.js';
@@ -240,7 +241,7 @@ function selectDeploy(id){const u=state.units[id];if(!u)return;if(mode==='deploy
  if(!humanTurn()||u.team!==state.activeTeam){toast(reserveReason(u,humanTurn()));return;}if(!E.canDeploy(state,u)){toast(CH[u.characterId].name+': '+reserveReason(u,true));return;}
  clearSelection();mode='deploy';actorId=id;recompute();const hexes=available.map(a=>a.hex);if(hexes.length===1&&!tutorial){focused=hexes[0];selectedAction=available[0];}render();}
 function deployFx(command){setTimeout(()=>sound('deploy'),settings.motion?330:0);if(!settings.motion||document.body.classList.contains('reduced-motion'))return;const u=state.units[command.unitId];if(!u?.position)return;const {x,y}=xy(u.position),el=document.getElementById('unit-'+u.id),again=u.deployments>1;
- Crew.walk(el,[{x,y:y+55},{x,y}],0,430,false);
+ Pond.deploy(E.key(u.position));Crew.walk(el,[{x,y:y+55},{x,y}],0,430,false);
  el?.animate([{transform:`translate(${x}px,${y-90}px) scale(.55)`,opacity:0},{transform:`translate(${x}px,${y+6}px) scale(1.15,.82)`,opacity:1,offset:.62},{transform:`translate(${x}px,${y-4}px) scale(.96,1.05)`,offset:.8},{transform:`translate(${x}px,${y}px) scale(1)`}],{duration:620,easing:'cubic-bezier(.2,.9,.3,1.1)'});
  setTimeout(()=>{ring(u.position,'#f4c443',0,42);burst(u.position,again?'#df785e':'#f4c443',10,34,560);const text=svgEl('text',{x,y:y-44,class:'float-text deploy','text-anchor':'middle'});text.textContent=again?'BACK IN!':'DEPLOYED!';text.style.transformOrigin=`${x}px ${y-50}px`;$('#effects').append(text);setTimeout(()=>text.remove(),1100);},380);}
 function renderReturns(){
@@ -435,7 +436,7 @@ function animateCommand(command,prev,next,cardRect){if(!settings.motion||documen
  const launch=t,style=plan?.move.style,early=['pull','push','back','snatch'].includes(style);
  if(early)t+=Math.round((style==='pull'?265:175)*animK);
  // movement (every unit that changed hex)
- let moveDur=0;for(const u of E.units(next)){const a=prev.units[u.id];if(!a?.position||!u.position||E.eq(a.position,u.position))continue;const g=document.getElementById('unit-'+u.id);if(!g)continue;let pts=[a.position];if(command.actorId===u.id&&command.path?.length&&command.type!=='travel')pts=[a.position,...command.path];if(!E.eq(pts.at(-1),u.position))pts.push(u.position);const steps=pts.length-1,forced=command.type!=='remote'&&command.actorId!==u.id,kf=[];pts.forEach((p,i)=>{const v=xy(p);if(i>0){const w=xy(pts[i-1]);kf.push({transform:`translate(${(v.x+w.x)/2}px,${(v.y+w.y)/2-(forced?5:4)}px)`,offset:(i-.5)/steps});}kf.push({transform:`translate(${v.x}px,${v.y}px)`,offset:i/steps});});kf[0].offset=0;const dur=(command.type==='travel'?420:Math.min(1250,(forced?235:345)*steps))*animK;Crew.walk(g,pts.map(xy),t,dur,forced);g.style.transition='none';const an=g.animate(kf,{duration:dur,delay:t,easing:'ease-in-out',fill:'backwards'});an.onfinish=()=>g.style.transition='';if(!forced&&command.type!=='travel'&&steps>0){
+ let moveDur=0;for(const u of E.units(next)){const a=prev.units[u.id];if(!a?.position||!u.position||E.eq(a.position,u.position))continue;const g=document.getElementById('unit-'+u.id);if(!g)continue;let pts=[a.position];if(command.actorId===u.id&&command.path?.length&&command.type!=='travel')pts=[a.position,...command.path];if(!E.eq(pts.at(-1),u.position))pts.push(u.position);const steps=pts.length-1,forced=command.type!=='remote'&&command.actorId!==u.id,kf=[];pts.forEach((p,i)=>{const v=xy(p);if(i>0){const w=xy(pts[i-1]);kf.push({transform:`translate(${(v.x+w.x)/2}px,${(v.y+w.y)/2-(forced?5:4)}px)`,offset:(i-.5)/steps});}kf.push({transform:`translate(${v.x}px,${v.y}px)`,offset:i/steps});});kf[0].offset=0;const dur=(command.type==='travel'?420:Math.min(1250,(forced?235:345)*steps))*animK;Pond.walk(pts.map(p=>E.key(p)),t,dur,forced);Crew.walk(g,pts.map(xy),t,dur,forced);g.style.transition='none';const an=g.animate(kf,{duration:dur,delay:t,easing:'ease-in-out',fill:'backwards'});an.onfinish=()=>g.style.transition='';if(!forced&&command.type!=='travel'&&steps>0){
    const trail=svgEl('g',{'pointer-events':'none'},lightPath(pts.map(xy)));
    $('#route').append(trail);
    trail.animate([{opacity:1},{opacity:.95,offset:.63},{opacity:0}],{duration:dur+390,delay:t,fill:'backwards'}).finished.then(()=>trail.remove(),()=>trail.remove());
@@ -569,22 +570,17 @@ function drawTiles(){Action.reset();const A=E.isAssault(state),ph=phoneMQ.matche
   ['mintBase','#a0f8e5','#48c6b6','#228b89'], ['redBase','#ffb29a','#f68e76','#c75242'],
   ['goldTop','#fffdb7','#ffe770','#f3b538'], ['creme','#fffdf1','#fff1d8','#e3c399']
  ].map(([id,a,b,c])=>`<linearGradient id="${id}" x2=".25" y2="1"><stop stop-color="${a}"/><stop offset=".68" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join(''));
- // Shared painted surfaces. Keep the seam and rim inside the hex's hit path.
- if(!$('#relay-lily-defs'))defs.insertAdjacentHTML('beforeend',`<g id="relay-lily-defs">
- ${['lotus','lotus-b','lotus-mint','lotus-rose'].map(name=>`<image id="pad-${name}" href="lagoon/${name}.webp" x="-37.2" y="-43" width="74.4" height="85.6" preserveAspectRatio="none"/>`).join('')}
- <path id="lily-outline" d="${rhex(0,0,42,11)}"/></g>`);
+ // The SVG atlas is also the reduced-motion and first-paint fallback.
+ if(!$('#pond-sheet'))defs.insertAdjacentHTML('beforeend','<image id="pond-sheet" href="lagoon/pond-leaves.webp" width="1008" height="868"/>');
+ Pond.layout($('#board'),cells.map(p=>({...xy(p),key:E.key(p),seed:rnd(p,71),
+  rock:map.blocked.some(v=>E.eq(v,p)),base:!A&&!!homeOf(p)})));
  // Paint from the far bank forward, leaving the original SVG paths as hit areas.
  $('#tiles').innerHTML=cells.slice().sort((a,b)=>xy(a).y-xy(b).y).map(p=>{
   const {x,y}=xy(p),crate=map.blocked.some(v=>E.eq(v,p)),pad=homeOf(p),topC="transparent";
-  const surface=crate?(y<icy?'lotus-rose':'lotus-mint'):!A&&pad?(pad===viewTeam()?'lotus-mint':'lotus-rose'):rnd(p,71)<.55?'lotus':'lotus-b';
   return `<g class="hex-wrap ${crate?'blocked':pad?'base-'+pad:''}" data-wrap="${E.key(p)}" data-lily-tone="${crate?(y<icy?'rose':'mint'):'leaf'}">
-   <g class="lily-paver" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y}) scale(1 ${KY})">
-    <use class="lily-water-shadow" href="#lily-outline" y="3"/>
-    <use href="#pad-${surface}"/>
-    <use class="lily-light" href="#lily-outline" transform="translate(0 -.85) scale(.941)" fill="none"/>
-   </g>
+   ${Pond.tile(E.key(p))}
    ${!A&&pad?`<path d="M-16 -5L0 5 16 -5M-16 7L0 17 16 7" transform="translate(${x} ${y}) scale(1 ${pad===viewTeam()?1:-1})" fill="none" stroke="#fffbd8" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" opacity=".8" pointer-events="none"/>`:''}
-   <path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,43.4,9)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/><g class="order-ink" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y})"><path class="order-rim" d="${rhex(0,0,39.4,5)}"/><path class="order-notch" d="M-4.3 27l4.3 -4.6 4.3 4.6 -4.3 4.6Z"/></g>${crate?Paint.crystal(x,y,y<icy):''}</g>`;}).join('');
+   <path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,43.4,9)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/><g class="order-ink" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y})"><path class="order-rim" d="${rhex(0,0,39.4,5)}"/><path class="order-notch" d="M-4.3 27l4.3 -4.6 4.3 4.6 -4.3 4.6Z"/></g></g>`;}).join('');
  // Use the same legal path for hover, focus, touch and confirmed movement.
  const preview=e=>{
   const tile=e.target.closest('[data-hex]');
@@ -644,6 +640,9 @@ function placeDock(){placeBoardTool();{const B=$('#board'),vb=B?.viewBox?.baseVa
 function hpPill(hp,shield,T,dots,gold){return Paint.health(Math.max(0,hp),shield,dots);}
 function badge(x,y,fill,txt,col='#fff'){return `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="8.5" fill="${fill}" stroke="#102225" stroke-width="2"/><text y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${txt}</text></g>`;}
 function renderUnits(){const host=$('#tokens'),human=humanTurn();const occupants=new Map(E.units(state).filter(u=>u.position).map(u=>[E.key(u.position),u]));
+ const reserved=Object.values(state.buildings||{}).filter(b=>b.position).map(b=>E.key(b.position));
+ if(state.core?.mode==='ground'&&state.core.position)reserved.push(E.key(state.core.position));
+ Pond.occupy(occupants,reserved);
  for(const cell of $$('#tiles [data-wrap]:not(.blocked)')){const u=occupants.get(cell.dataset.wrap),tone=u?u.team===viewTeam()?'mint':'rose':'leaf';if(cell.dataset.lilyTone!==tone)cell.dataset.lilyTone=tone;}
 let depth=0;for(const u of E.units(state).sort((a,b)=>(a.position?xy(a.position).y:0)-(b.position?xy(b.position).y:0))){let g=document.getElementById(`unit-${u.id}`);if(!u.position){g?.remove();continue;}if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id=`unit-${u.id}`;g.setAttribute('class','unit');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.onclick=e=>{e.stopPropagation();pickUnit(u.id);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickUnit(u.id);}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspect(u.id);}};g.setAttribute('aria-keyshortcuts','I');g.setAttribute('aria-description','Press I for full details');host.append(g);}if(host.children[depth]!==g&&document.activeElement!==g)host.insertBefore(g,host.children[depth]||null);depth++;g.style.pointerEvents='';g.setAttribute('tabindex','0');g.style.opacity='1';const {x,y}=xy(u.position);g.style.transform=`translate(${x}px,${y}px)`;g.setAttribute('aria-label',`${u.team===viewTeam()?'Your':'Rival'} ${CH[u.characterId].name}. ${u.health} health, ${u.shield} shield${E.carries(state,u)?'. Carrying core':''}${u.mark?'. Marked':''}${u.spores?'. '+u.spores+' Spores':''}${E.rooted(state,u)?'. Rooted':''}${u.chill?'. '+u.chill+' Chill':''}${E.frozen(state,u)?'. Frozen':''}${E.warmed(state,u)?'. Warm':''}`);
  const targetable=available.some(a=>actionFocus(a).some(p=>E.eq(p,u.position))),mine=u.team===state.activeTeam,showDots=human&&mine,mvReady=!E.frozen(state,u)&&!basicUsed(u,'step'),jbReady=!E.frozen(state,u)&&!basicUsed(u,'jab'),T=TEAM[u.team],c=CH[u.characterId],nm=c.name.toUpperCase(),w=nm.length*6.4+18,friendTarget=u.team===state.activeTeam;
@@ -1514,7 +1513,7 @@ function startReplay(){if(onlineEnabled){toast("Online replay unavailable.");ret
 function replayStep(i){
  if(!replay||i<0||i>replay.commands.length)return;
  const previous=state,forward=i===replay.index+1;
- Action.reset();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();
+ Action.reset();Pond.clear();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();
  state=structuredClone(replay.initial);for(const a of replay.commands.slice(0,i))state=E.apply(state,a);
  replay.index=i;render();
  if(forward&&settings.motion&&!document.body.classList.contains('reduced-motion')){
@@ -1522,7 +1521,7 @@ function replayStep(i){
   animateCommand(a,previous,state,null);if(a.type==='deploy')deployFx(a);
  }
 }
-function leaveReplay(){if(!replay)return;Action.reset();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();({state,initial,log}=replay);replay=null;drawTiles();closeModal();render();}
+function leaveReplay(){if(!replay)return;Action.reset();Pond.clear();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();({state,initial,log}=replay);replay=null;drawTiles();closeModal();render();}
 function replayWhat(a){if(!a)return 'Start of match';if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end')return (a.team==='N'?'North':'South')+' ends the turn';if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
 function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);arrangeBattle();if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');document.body.append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command">←</button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command">→</button><button class="secondary" id="rb-leave">Leave</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
 function replayMenu(){modal(`<div class="eyebrow">MATCH REPLAY</div><h2 style="margin-top:12px">Find the turning point.</h2><p>Command ${replay.index} of ${replay.commands.length}. Step through with the bar at the bottom of the board, or here.</p><div class="replay-controls"><button id="prev" class="secondary" ${replay.index===0?'disabled':''}>← Previous</button><button id="next" class="primary" ${replay.index===replay.commands.length?'disabled':''}>Next →</button></div><div class="modal-actions"><button id="view-replay" class="secondary">Back to the board</button><button id="leave-replay" class="secondary">Leave replay</button></div>`);$('#prev').onclick=()=>{replayStep(replay.index-1);replayMenu();};$('#next').onclick=()=>{replayStep(replay.index+1);replayMenu();};$('#view-replay').onclick=closeModal;$('#leave-replay').onclick=leaveReplay;}
