@@ -1,6 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';
 const src=path.join(import.meta.dirname,'dist'),destination=process.argv[2]||path.join(import.meta.dirname,'RELAY.html');
-const pics=Object.fromEntries(fs.readdirSync(path.join(src,'lagoon')).map(name=>[name.slice(0,-5),'data:image/webp;base64,'+fs.readFileSync(path.join(src,'lagoon',name)).toString('base64')]));
+const pics=Object.fromEntries(fs.readdirSync(path.join(src,'lagoon'),{withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>entry.name).map(name=>[name.slice(0,-5),'data:image/webp;base64,'+fs.readFileSync(path.join(src,'lagoon',name)).toString('base64')]));
 const read=f=>{
  let text=fs.readFileSync(path.join(src,f),'utf8');
  if(f==='art.js')text='const pics='+JSON.stringify(pics)+';\n'+text.replace('lagoon/${sheet}.webp','${pics[sheet]}');

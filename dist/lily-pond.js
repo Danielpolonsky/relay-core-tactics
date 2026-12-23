@@ -1,3 +1,5 @@
+import * as GeneralFX from './general-ambience.js';
+import {gradeLeafAtlas,leafPigmentFilter,standingGenerals,boardPoint,currentGeneralPose,updateGeneralCenters,boundedPadDisplacement,ambienceAvailable} from './pond-visual.js';
 // Coordinates are in the board's own space. Movement never changes a cell's
 // target, pathfinding, or the simulation's random stream.
 const {sin,cos,PI,abs,min,max,hypot,exp,atan2}=Math;
@@ -9,10 +11,37 @@ const positions=[
  [39,40,12,8,41,27],[42,43,6,44,45]
 ];
 const red=[16,19,20],blue=[28,29,32];
-let pads=[],board,sheet,left,right,top,bottom,cx,cy,pondTime=0,previous=0;
+let pads=[],board,sheet,gradedSheet,bakedSheet,gradeSettled=false,gradeFailed=false,gradeFallback=false,left,right,top,bottom,cx,cy,pondTime=0,previous=0;
+let generalRoster=[],generalCenters=[];const generalCache=new Map(),generalTargets=new Map(),generalPoses=new Map();let ambienceError=false,ambienceActive=false;
+const resetAmbience=()=>{ambienceActive=false;generalCache.clear();generalPoses.clear();generalCenters=[];try{GeneralFX.resetGeneralAmbience?.()}catch{}};
+function disableAmbience(err){if(!ambienceError)console.warn('General ambience disabled for this board:',err);ambienceError=true;resetAmbience();}
+function paintAmbience(c,t,pass){
+ if(!ambienceActive||ambienceError)return;
+ c.save();try{GeneralFX.paintGeneralAmbience?.(c,t,generalCenters,pass,pads)}catch(err){disableAmbience(err)}finally{c.restore()}
+}
+function padAmbience(p,t){
+ if(!ambienceActive||ambienceError)return boundedPadDisplacement(p,null);
+ try{return boundedPadDisplacement(p,GeneralFX.mechanarchDisplacement?.(p.x,p.y,t,generalCenters))}catch(err){disableAmbience(err);return boundedPadDisplacement(p,null)}
+}
 const byKey=new Map(),drops=[],footfalls=[];
 let flight=null,nextFlight=0,nextSpray=0;
-const ready=()=>sheet?.naturalWidth&&sheet.complete;
+const sheetReady=()=>sheet?.naturalWidth&&sheet.complete;
+const ready=()=>sheetReady()&&gradeSettled;
+// A failed request retains the exact old grade and appearance. Use the baked
+// immutable image on normal connections, only a one-time conversion as fallback.
+function fallbackGrade(){
+ if(!gradeFailed||!sheetReady()||gradeFallback)return;
+ gradeFallback=true;
+ try{
+  const graded=document.createElement('canvas');graded.width=sheet.naturalWidth;graded.height=sheet.naturalHeight;
+  const ctx=graded.getContext('2d',{willReadFrequently:true});ctx.drawImage(sheet,0,0);
+  const data=ctx.getImageData(0,0,graded.width,graded.height);
+  if(!gradeLeafAtlas(data.data,graded.width,graded.height)){gradeSettled=true;return}
+  ctx.putImageData(data,0,0);
+  if(typeof createImageBitmap==='function')createImageBitmap(graded).then(bitmap=>{gradedSheet=bitmap;gradeSettled=true},()=>{gradedSheet=graded;gradeSettled=true});
+  else {gradedSheet=graded;gradeSettled=true}
+ }catch{gradedSheet=null;gradeSettled=true;}
+}
 
 
 // Map the painted luminance to a new set of leaf pigments. Keep the exact
@@ -28,7 +57,7 @@ const pigments={
 const colors={},sprites=new Map();
 const gray='.25 .625 .125 0 0 ';
 export function filters(){
- return Object.entries(pigments).map(([name,stops])=>{
+ return leafPigmentFilter()+Object.entries(pigments).map(([name,stops])=>{
   const rgb=stops.map(h=>h.match(/../g).map(v=>parseInt(v,16)));
   colors[name]=Array.from({length:256},(_,i)=>{
    const x=i/255*(rgb.length-1),j=min(rgb.length-2,Math.floor(x));
@@ -60,8 +89,9 @@ function applyColor(p){
  if((p.color||'')===color)return;
  p.color=color;
  p.art??=board.querySelector('[data-wrap="'+key+'"] .lily-paver');
- if(!color){p.image=null;p.art.removeAttribute('filter');return}
- p.image=ready()?sprite(p):null;
+ if(!color){p.image=null;p.art.removeAttribute('filter');p.art.querySelector('svg')?.setAttribute('filter','url(#pond-olive)');return}
+ p.image=sheetReady()?sprite(p):null;
+ p.art.querySelector('svg')?.removeAttribute('filter');
  p.art.setAttribute('filter','url(#pond-'+color+')')
 }
 export function signals(map){
@@ -80,9 +110,18 @@ export function focusColor(key){
 export function layout(svg,cells){
  drag=over=focus=null;
  board=svg;
- if(!sheet){sheet=new Image();sheet.onload=()=>{for(const p of pads)if(p.color)p.image=sprite(p)};sheet.src='lagoon/pond-leaves.webp'}
+ if(!sheet){
+  // Both images are immutable decoded textures. Do not put a mutable Canvas
+  // source through dozens of per-frame lily sprite draws. Do not reveal the
+  // canvas until the matching static and live color treatments are ready.
+  sheet=new Image();bakedSheet=new Image();
+  sheet.onload=()=>{for(const p of pads)if(p.color)p.image=sprite(p);fallbackGrade()};
+  bakedSheet.onload=()=>{gradedSheet=bakedSheet;gradeSettled=true};
+  bakedSheet.onerror=()=>{gradeFailed=true;fallbackGrade()};
+  sheet.src='lagoon/pond-leaves.webp';bakedSheet.src='lagoon/pond-leaves-olive.webp';
+ }
  board.classList.remove('pond-live');
- previous=0;pondTime=0;nextSpray=2.6;flight=null;nextFlight=.36;
+ previous=0;pondTime=0;nextSpray=2.6;flight=null;nextFlight=.36;generalRoster=[];generalTargets.clear();resetAmbience();ambienceError=false;
  byKey.clear();drops.length=footfalls.length=0;
  pads=cells.sort((a,b)=>a.y-b.y||a.x-b.x);
  const ys=[...new Set(pads.map(p=>p.y))];
@@ -111,21 +150,32 @@ export function tile(key){
  const p=byKey.get(key),x=p.index%7*144,y=Math.floor(p.index/7)*124;
  return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+
   '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
-  '<svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"><use href="#pond-sheet"/></svg></g>'
+  '<svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock?'':' filter="url(#pond-olive)"')+'><use href="#pond-sheet"/></svg></g>'
 }
 export function occupy(units,others){
- const blocked=new Set(others);
+ const blocked=new Set(others);generalRoster=standingGenerals(units);
+ generalTargets.clear();
+ const ids=new Set(generalRoster.map(g=>g.id));
+ for(const [key,u] of units)if(ids.has(u.id)&&byKey.has(key))generalTargets.set(u.id,byKey.get(key));
+ for(const id of generalPoses.keys())if(!ids.has(id))generalPoses.delete(id);
  for(const p of pads){
   p.occupied=units.has(p.key);
   p.busy=p.rock||p.occupied||p.base||blocked.has(p.key);
   if(!previous)p.mass=+p.occupied;
  }
 }
+// Called by Crew.syncStage with its already-computed screen matrices and
+// opacity. No additional DOM reads or style/layout flushes from this hook.
+export function observeGeneralPose(id,boardMatrix,unitMatrix,opacity){
+ if(!generalTargets.has(id)||ambienceError)return;
+ const point=boardPoint(boardMatrix,unitMatrix);
+ if(point)generalPoses.set(id,{point,opacity:Number(opacity),stamp:performance.now()});
+}
 export function stop(){
- previous=0;board?.classList.remove('pond-live')
+ previous=0;resetAmbience();board?.classList.remove('pond-live')
 }
 export function clear(){
- footfalls.length=drops.length=0;
+ footfalls.length=drops.length=0;resetAmbience();
  for(const p of pads){p.motion.length=0;p.release=p.land=0}
 }
 // Invert the walk's CSS ease-in-out so a three-hex stride lands on
@@ -198,9 +248,10 @@ function animatePads(t,now,dt){
    const q=1.52*h.weight*exp(-4.75*age)*sin(14.2*age);
    dy+=q;tilt+=h.dir*q*.013
   }
-  p.dy=max(-4.8,min(7.8,dy+1.38*p.mass));
-  p.dx=.58*sin(.68*a)+.49*cos(p.y*.023+t*.97);
-  p.tilt=tilt*(1-.35*p.mass)
+  const fx=padAmbience(p,t);
+  p.dy=max(-4.8,min(7.8,dy+1.38*p.mass+fx.dy));
+  p.dx=.58*sin(.68*a)+.49*cos(p.y*.023+t*.97)+fx.dx;
+  p.tilt=tilt*(1-.35*p.mass)+fx.tilt
  }
 }
 function arc(c,x,y,w,h,a,b,color,width){
@@ -219,7 +270,13 @@ function bob(c,p,t){
  arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);
  c.globalAlpha=1;
  if(p.image)c.drawImage(p.image,-39,-34,78,68);
- else c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
+ else c.drawImage(!p.rock&&gradedSheet?gradedSheet:sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
+ // Quiet neutral contact shading only while a real crew rests on this leaf.
+ // The existing heart/status/target art is above the pond and untouched.
+ if(!p.rock&&!p.color&&p.mass>.05){
+  c.save();c.globalAlpha=.27*p.mass;c.fillStyle='#183f26';c.beginPath();c.ellipse(1,11,17,7,0,0,PI*2);c.fill();
+  c.globalAlpha=.13*p.mass;arc(c,0,9,23,13,.22,2.82,'#e8e5a2',1.05);c.restore()
+ }
  c.restore()
 }
 
@@ -321,12 +378,21 @@ export function paint(c,canvas,now,drawFish,drawButterfly){
  const dt=previous?min(.065,(now-previous)/1000):0;
  previous=now;pondTime+=dt;
  const t=pondTime;
+ if(!ambienceError&&ambienceAvailable(board.ownerDocument)){
+  ambienceActive=true;
+  try{generalCenters=updateGeneralCenters(generalRoster,generalCache,m,
+   id=>currentGeneralPose(generalPoses.get(id),generalTargets.get(id),now),dt)}catch(err){disableAmbience(err)}
+ }else if(ambienceActive)resetAmbience();
  c.save();
  c.setTransform(sx*m.a,sy*m.b,sx*m.c,sy*m.d,sx*(m.e-box.left),sy*(m.f-box.top));
  c.lineCap='round';
  for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
  animatePads(t,now,dt);
+ // Both paint passes share the existing decorative canvas and its RAF.
+ // Every SVG hit path, actor, health pill, status badge and marker is above it.
+ paintAmbience(c,t,'water');
  for(const p of pads)bob(c,p,t);
+ paintAmbience(c,t,'surface');
  droplets(c,t);visit(c,t,drawButterfly);
  c.restore();
  if(!board.classList.contains('pond-live'))board.classList.add('pond-live')

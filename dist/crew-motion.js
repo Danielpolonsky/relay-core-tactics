@@ -1,4 +1,4 @@
-import {heave} from './lily-pond.js';
+import {heave,observeGeneralPose} from './lily-pond.js';
 // Gait and strike style are shared by both views.
 const books=['circuit','bloom','bramble','frost'];
 const bones=[
@@ -521,7 +521,9 @@ function syncStage(){
   if(v){
    const rise=heave((v.e-m.e)/m.a,(v.f-m.f)/m.d);
    const scale=Math.min(m.a,m.d*1.18);
-   list.push([r,matrix(v,scale/m.a,scale/m.d,rise),getComputedStyle(g).opacity])
+   const opacity=getComputedStyle(g).opacity;
+   observeGeneralPose(g.id.slice(5),m,v,opacity);
+   list.push([r,matrix(v,scale/m.a,scale/m.d,rise),opacity])
   }
  }
  plane.style.visibility='visible';
