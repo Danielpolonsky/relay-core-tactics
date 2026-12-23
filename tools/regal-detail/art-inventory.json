@@ -1,0 +1,4363 @@
+{
+  "base": "aa83f4739835d1c5e4ef4dc4a0bc664eedf25f91",
+  "totalDetailStates": 215,
+  "uniqueArtIdentities": 204,
+  "ready": 1,
+  "groups": {
+    "robots": {
+      "general": 1,
+      "crew": 15,
+      "shared-spell": 18,
+      "personal-spell": 12,
+      "building-card": 5,
+      "built-structure": 5
+    },
+    "aliens": {
+      "general": 1,
+      "crew": 15,
+      "personal-spell": 12,
+      "shared-spell": 18,
+      "building-card": 3,
+      "built-structure": 3
+    },
+    "squirrels": {
+      "general": 1,
+      "crew": 15,
+      "personal-spell": 12,
+      "shared-spell": 18,
+      "building-card": 3,
+      "built-structure": 3
+    },
+    "frost": {
+      "general": 1,
+      "crew": 12,
+      "personal-spell": 12,
+      "shared-spell": 20
+    },
+    "neutral": {
+      "shared-spell": 10
+    }
+  },
+  "items": [
+    {
+      "id": "mechanarch",
+      "name": "Mechanarch",
+      "faction": "robots",
+      "kind": "general",
+      "rarity": "legendary",
+      "expectedPrice": "health",
+      "artIdentity": "mechanarch",
+      "source": "lagoon/circuit.webp",
+      "behavior": "Give the target 1 shield. Give the target +1 damage on its next hit this turn. Once per turn.",
+      "frameBrief": "Recognizable official Mechanarch figure within Circuit commander environment. Personal ornaments and War Protocol motif flow from surroundings into carved frame, without text baked in.",
+      "ready": false,
+      "routes": [
+        "battle-general",
+        "journal-general",
+        "builder-general",
+        "faction-general"
+      ]
+    },
+    {
+      "id": "matriarch",
+      "name": "Matriarch",
+      "faction": "aliens",
+      "kind": "general",
+      "rarity": "legendary",
+      "expectedPrice": "health",
+      "artIdentity": "matriarch",
+      "source": "lagoon/bloom.webp",
+      "behavior": "Add 2 Spores. Once per turn.",
+      "frameBrief": "Recognizable official Matriarch figure within Bloom commander environment. Personal ornaments and Royal Infection motif flow from surroundings into carved frame, without text baked in.",
+      "ready": true,
+      "routes": [
+        "battle-general",
+        "journal-general",
+        "builder-general",
+        "faction-general"
+      ]
+    },
+    {
+      "id": "kingbriar",
+      "name": "King Briar",
+      "faction": "squirrels",
+      "kind": "general",
+      "rarity": "legendary",
+      "expectedPrice": "health",
+      "artIdentity": "kingbriar",
+      "source": "lagoon/bramble.webp",
+      "behavior": "Ready the target’s spent basic Move. Give the target 1 shield. Once per turn.",
+      "frameBrief": "Recognizable official King Briar figure within Bramblefolk commander environment. Personal ornaments and Breakthrough Order motif flow from surroundings into carved frame, without text baked in.",
+      "ready": false,
+      "routes": [
+        "battle-general",
+        "journal-general",
+        "builder-general",
+        "faction-general"
+      ]
+    },
+    {
+      "id": "wintermere",
+      "name": "Wintermere",
+      "faction": "frost",
+      "kind": "general",
+      "rarity": "legendary",
+      "expectedPrice": "health",
+      "artIdentity": "wintermere",
+      "source": "lagoon/frost.webp",
+      "behavior": "Add 2 Chill. Once per turn.",
+      "frameBrief": "Recognizable official Wintermere figure within Rimebound commander environment. Personal ornaments and Winter’s Grasp motif flow from surroundings into carved frame, without text baked in.",
+      "ready": false,
+      "routes": [
+        "battle-general",
+        "journal-general",
+        "builder-general",
+        "faction-general"
+      ]
+    },
+    {
+      "id": "patch",
+      "name": "Patch",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "patch",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "At your turn start, heal the most wounded adjacent crew ally by 1.",
+      "frameBrief": "Official Patch character in its role (Mender); choose art-driven carved border motifs for Patch's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "coil",
+      "name": "Coil",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "coil",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Once per turn, a card or command granting you shield gives the least-shielded adjacent ally 1 shield.",
+      "frameBrief": "Official Coil character in its role (Share shield); choose art-driven carved border motifs for Coil's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "loom",
+      "name": "Loom",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "loom",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Once per turn, a card or command granting you shield gives the least-shielded adjacent ally 1 shield.",
+      "frameBrief": "Official Loom character in its role (Share shield); choose art-driven carved border motifs for Loom's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "spark",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After surviving an enemy hit within 2 hexes, hit back for 1. Retaliation cannot trigger retaliation.",
+      "frameBrief": "Official Spark character in its role (Counterfire); choose art-driven carved border motifs for Spark's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "fuse",
+      "name": "Fuse",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "fuse",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After surviving an enemy hit within 2 hexes, hit back for 1. Retaliation cannot trigger retaliation.",
+      "frameBrief": "Official Fuse character in its role (Counterfire); choose art-driven carved border motifs for Fuse's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "glint",
+      "name": "Glint",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "glint",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After surviving an enemy hit within 2 hexes, hit back for 1. Retaliation cannot trigger retaliation.",
+      "frameBrief": "Official Glint character in its role (Counterfire); choose art-driven carved border motifs for Glint's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "zip",
+      "name": "Zip",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "zip",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After a basic Move, gain 1 shield.",
+      "frameBrief": "Official Zip character in its role (Quick cover); choose art-driven carved border motifs for Zip's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "hook",
+      "name": "Hook",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "hook",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After surviving an enemy hit within 2 hexes, hit back for 1. Retaliation cannot trigger retaliation.",
+      "frameBrief": "Official Hook character in its role (Counterfire); choose art-driven carved border motifs for Hook's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "rook",
+      "name": "Rook",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "rook",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "After a basic attack knocks out adjacent crew, advance onto its hex if able.",
+      "frameBrief": "Official Rook character in its role (Advance); choose art-driven carved border motifs for Rook's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "volt",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "At your turn start, gain 1 shield.",
+      "frameBrief": "Official Volt character in its role (Self repair); choose art-driven carved border motifs for Volt's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "relay",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Once per turn, a card or command granting you shield gives the least-shielded adjacent ally 1 shield.",
+      "frameBrief": "Official Relay character in its role (Share shield); choose art-driven carved border motifs for Relay's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "bastion",
+      "name": "Bastion",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "epic",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "bastion",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Reduce the first enemy hit each turn by 1.",
+      "frameBrief": "Official Bastion character in its role (Armor); choose art-driven carved border motifs for Bastion's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "vesper",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Your first basic attack each turn adds 1 Spore to its surviving target.",
+      "frameBrief": "Official Vesper character in its role (Infectious); choose art-driven carved border motifs for Vesper's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "mycel",
+      "name": "Mycel",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "mycel",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "At your turn start, heal the most wounded adjacent crew ally by 1.",
+      "frameBrief": "Official Mycel character in its role (Mender); choose art-driven carved border motifs for Mycel's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "leech",
+      "name": "Leech",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "leech",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Basic attacks heal you by the health damage dealt.",
+      "frameBrief": "Official Leech character in its role (Drain); choose art-driven carved border motifs for Leech's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "oracle",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Basic attacks on infected enemies spread 1 Spore to adjacent enemies.",
+      "frameBrief": "Official Oracle character in its role (Contagion); choose art-driven carved border motifs for Oracle's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "wisp",
+      "name": "Wisp",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "wisp",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "After a basic Move, gain 1 shield.",
+      "frameBrief": "Official Wisp character in its role (Quick cover); choose art-driven carved border motifs for Wisp's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "brood",
+      "name": "Brood",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "brood",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Your first basic attack each turn adds 1 Spore to its surviving target.",
+      "frameBrief": "Official Brood character in its role (Infectious); choose art-driven carved border motifs for Brood's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "thorn",
+      "name": "Thorn",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "thorn",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "After surviving an enemy hit within 2 hexes, hit back for 1. Retaliation cannot trigger retaliation.",
+      "frameBrief": "Official Thorn character in its role (Counterfire); choose art-driven carved border motifs for Thorn's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "maw",
+      "name": "Maw",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "maw",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Basic attacks heal you by the health damage dealt.",
+      "frameBrief": "Official Maw character in its role (Drain); choose art-driven carved border motifs for Maw's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "prism",
+      "name": "Prism",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "prism",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Basic attacks on infected enemies spread 1 Spore to adjacent enemies.",
+      "frameBrief": "Official Prism character in its role (Contagion); choose art-driven carved border motifs for Prism's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "molt",
+      "name": "Molt",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "molt",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Reduce the first enemy hit each turn by 1.",
+      "frameBrief": "Official Molt character in its role (Armor); choose art-driven carved border motifs for Molt's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "nexus",
+      "name": "Nexus",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "nexus",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "At your turn start, heal the most wounded adjacent crew ally by 1.",
+      "frameBrief": "Official Nexus character in its role (Mender); choose art-driven carved border motifs for Nexus's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "epic",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "eclipse",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Basic attacks on infected enemies spread 1 Spore to adjacent enemies.",
+      "frameBrief": "Official Eclipse character in its role (Contagion); choose art-driven carved border motifs for Eclipse's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "pip",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "After a basic Move, gain 1 shield.",
+      "frameBrief": "Official Pip character in its role (Quick cover); choose art-driven carved border motifs for Pip's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "hazel",
+      "name": "Hazel",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "hazel",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "At your turn start, heal the most wounded adjacent crew ally by 1.",
+      "frameBrief": "Official Hazel character in its role (Mender); choose art-driven carved border motifs for Hazel's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "bramble",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Reduce the first enemy hit each turn by 1.",
+      "frameBrief": "Official Bramble character in its role (Armor); choose art-driven carved border motifs for Bramble's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "flint",
+      "name": "Flint",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "flint",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic attacks deal +1 damage if another ally is adjacent to the target.",
+      "frameBrief": "Official Flint character in its role (Team strike); choose art-driven carved border motifs for Flint's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "tuck",
+      "name": "Tuck",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "tuck",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "After a basic attack knocks out adjacent crew, advance onto its hex if able.",
+      "frameBrief": "Official Tuck character in its role (Follow through); choose art-driven carved border motifs for Tuck's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "willow",
+      "name": "Willow",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "willow",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "At your turn start, heal the most wounded adjacent crew ally by 1.",
+      "frameBrief": "Official Willow character in its role (Mender); choose art-driven carved border motifs for Willow's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "scout",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic attacks deal +1 damage if another ally is adjacent to the target.",
+      "frameBrief": "Official Scout character in its role (Team strike); choose art-driven carved border motifs for Scout's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "burrow",
+      "name": "Burrow",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "burrow",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "After a basic Move, gain 1 shield.",
+      "frameBrief": "Official Burrow character in its role (Quick cover); choose art-driven carved border motifs for Burrow's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "oak",
+      "name": "Oak",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "oak",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Reduce the first enemy hit each turn by 1.",
+      "frameBrief": "Official Oak character in its role (Armor); choose art-driven carved border motifs for Oak's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "nib",
+      "name": "Nib",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "nib",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic attacks deal +1 damage if another ally is adjacent to the target.",
+      "frameBrief": "Official Nib character in its role (Team strike); choose art-driven carved border motifs for Nib's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "maple",
+      "name": "Maple",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "maple",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "After a basic Move, gain 1 shield.",
+      "frameBrief": "Official Maple character in its role (Quick cover); choose art-driven carved border motifs for Maple's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "kingnut",
+      "name": "Kingnut",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "epic",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "kingnut",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic attacks deal +1 damage if another ally is adjacent to the target.",
+      "frameBrief": "Official Kingnut character in its role (Team strike); choose art-driven carved border motifs for Kingnut's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "ram",
+      "name": "Ram",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "ram",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Basic attacks: +1 damage to buildings.",
+      "frameBrief": "Official Ram character in its role (Demolition chassis); choose art-driven carved border motifs for Ram's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "sentinel",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Own turn start in a powered Circuit: gain 1 shield.",
+      "frameBrief": "Official Sentinel character in its role (Powered armor); choose art-driven carved border motifs for Sentinel's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "faction": "robots",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "architect",
+      "source": "lagoon/circuit.webp",
+      "factionCrewSheet": "lagoon/crew-circuitN.webp",
+      "behavior": "Building cards: −1 energy (min 1).",
+      "frameBrief": "Official Architect character in its role (Prefabrication); choose art-driven carved border motifs for Architect's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "stalker",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "First basic attack each turn: add 1 Spore after damage.",
+      "frameBrief": "Official Stalker character in its role (Infectious claws); choose art-driven carved border motifs for Stalker's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "carapace",
+      "name": "Carapace",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "carapace",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "First enemy hit each global turn: −1 damage (min 0).",
+      "frameBrief": "Official Carapace character in its role (Chitin plates); choose art-driven carved border motifs for Carapace's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "grafter",
+      "name": "Grafter",
+      "faction": "aliens",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "grafter",
+      "source": "lagoon/bloom.webp",
+      "factionCrewSheet": "lagoon/crew-bloomN.webp",
+      "behavior": "Own turn start beside an active friendly living building: gain 1 shield.",
+      "frameBrief": "Official Grafter character in its role (Colony shelter); choose art-driven carved border motifs for Grafter's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "scrapper",
+      "name": "Scrapper",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "scrapper",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic attacks deal +1 damage if another ally is adjacent to the target.",
+      "frameBrief": "Official Scrapper character in its role (Team strike); choose art-driven carved border motifs for Scrapper's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "dart",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield.",
+      "frameBrief": "Official Dart character in its role (Running shot); choose art-driven carved border motifs for Dart's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "waykeeper",
+      "name": "Waykeeper",
+      "faction": "squirrels",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "waykeeper",
+      "source": "lagoon/bramble.webp",
+      "factionCrewSheet": "lagoon/crew-brambleN.webp",
+      "behavior": "After tunnel travel: gain 1 shield.",
+      "frameBrief": "Official Waykeeper character in its role (Safe passage); choose art-driven carved border motifs for Waykeeper's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "flurry",
+      "name": "Flurry",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "flurry",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Your first damaging basic attack each turn gives surviving enemy crew 1 Chill.",
+      "frameBrief": "Official Flurry character in its role (Frost touch); choose art-driven carved border motifs for Flurry's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "sleet",
+      "name": "Sleet",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "sleet",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Your first damaging basic attack each turn gives surviving enemy crew 1 Chill.",
+      "frameBrief": "Official Sleet character in its role (Frost touch); choose art-driven carved border motifs for Sleet's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "rimeguard",
+      "name": "Rimeguard",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "rimeguard",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "First enemy hit each global turn: −1 damage (min 0).",
+      "frameBrief": "Official Rimeguard character in its role (Ice Armor); choose art-driven carved border motifs for Rimeguard's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "icicle",
+      "name": "Icicle",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "icicle",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Basic attacks deal +1 damage to Chilled or Frozen enemies.",
+      "frameBrief": "Official Icicle character in its role (Icebreaker); choose art-driven carved border motifs for Icicle's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "snowcap",
+      "name": "Snowcap",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "snowcap",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "When your cards Thaw crew, heal that crew by 1.",
+      "frameBrief": "Official Snowcap character in its role (Warm care); choose art-driven carved border motifs for Snowcap's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "drift",
+      "name": "Drift",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "drift",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Basic Move of 2+ hexes: next basic Jab this turn bypasses 1 shield.",
+      "frameBrief": "Official Drift character in its role (Snowrunner); choose art-driven carved border motifs for Drift's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "hail",
+      "name": "Hail",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "hail",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Your first damaging basic attack each turn gives surviving enemy crew 1 Chill.",
+      "frameBrief": "Official Hail character in its role (Frost touch); choose art-driven carved border motifs for Hail's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "permafrost",
+      "name": "Permafrost",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "epic",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "permafrost",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "First enemy hit each global turn: −1 damage (min 0).",
+      "frameBrief": "Official Permafrost character in its role (Ice Armor); choose art-driven carved border motifs for Permafrost's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "glaze",
+      "name": "Glaze",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "glaze",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Thawed from Chill/Frozen: gain 1 shield.",
+      "frameBrief": "Official Glaze character in its role (Crystal Shell); choose art-driven carved border motifs for Glaze's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "whiteout",
+      "name": "Whiteout",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "rare",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "whiteout",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Thawed from Chill/Frozen: gain 1 shield.",
+      "frameBrief": "Official Whiteout character in its role (Crystal Shell); choose art-driven carved border motifs for Whiteout's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "hoarfang",
+      "name": "Hoarfang",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "uncommon",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "hoarfang",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "Basic attacks deal +1 damage to Chilled or Frozen enemies.",
+      "frameBrief": "Official Hoarfang character in its role (Icebreaker); choose art-driven carved border motifs for Hoarfang's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "meltwick",
+      "name": "Meltwick",
+      "faction": "frost",
+      "kind": "crew",
+      "rarity": "common",
+      "expectedPrice": "health-or-deployment-energy",
+      "artIdentity": "meltwick",
+      "source": "lagoon/frost.webp",
+      "factionCrewSheet": "lagoon/crew-frostN.webp",
+      "behavior": "When your cards Thaw crew, heal that crew by 1.",
+      "frameBrief": "Official Meltwick character in its role (Warm care); choose art-driven carved border motifs for Meltwick's role and props. Match working unit identity without inventing game powers.",
+      "ready": false,
+      "routes": [
+        "battle-active-crew",
+        "battle-reserve",
+        "journal-crew",
+        "builder-crew",
+        "faction-crew"
+      ]
+    },
+    {
+      "id": "sig_siphon",
+      "name": "Siphon",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_siphon",
+      "source": "foliage/sig_siphon.webp",
+      "behavior": "Steal up to 2 shield for a chosen ally; deal 1 damage to the enemy.",
+      "builds": null,
+      "frameBrief": "Use the actual Siphon illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_patch_up",
+      "name": "Patch Up",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "patch",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_patch_up",
+      "source": "foliage/sig_patch_up.webp",
+      "behavior": "Heal a wounded crew ally 2; at full health, give 1 more shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Patch Up illustration, showing the owner Patch doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_brace",
+      "name": "Bulwark",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "coil",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_brace",
+      "source": "foliage/sig_brace.webp",
+      "behavior": "Gain 2 shield; push adjacent enemy crew 1 hex away.",
+      "builds": null,
+      "frameBrief": "Use the actual Bulwark illustration, showing the owner Coil doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_intercept",
+      "name": "Intercept",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_intercept",
+      "source": "foliage/sig_intercept.webp",
+      "behavior": "Swap with an ally; gain 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Intercept illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_link_line",
+      "name": "Link Line",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "loom",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_link_line",
+      "source": "foliage/sig_link_line.webp",
+      "behavior": "Give up to 2 allies 1 shield; already shielded crew also heal 1.",
+      "builds": null,
+      "frameBrief": "Use the actual Link Line illustration, showing the owner Loom doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_reel_in",
+      "name": "Reel In",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_reel_in",
+      "source": "foliage/sig_reel_in.webp",
+      "behavior": "Pull aligned crew up to 2 hexes; friendly crew gain 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Reel In illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_tag",
+      "name": "Tag",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "spark",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_tag",
+      "source": "foliage/sig_tag.webp",
+      "behavior": "Mark up to 2 enemies.",
+      "builds": null,
+      "frameBrief": "Use the actual Tag illustration, showing the owner Spark doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_pulse",
+      "name": "Pulse",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_pulse",
+      "source": "foliage/sig_pulse.webp",
+      "behavior": "Deal 2 damage; if Marked, bounce 1 to another Marked enemy within 2 of the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Pulse illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_scatterburst",
+      "name": "Scatterburst",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "fuse",
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_scatterburst",
+      "source": "foliage/sig_scatterburst.webp",
+      "behavior": "Blast a hex: occupant takes 2 damage, adjacent units take 1. Hits allies too.",
+      "builds": null,
+      "frameBrief": "Use the actual Scatterburst illustration, showing the owner Fuse doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_primer",
+      "name": "Primer",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_primer",
+      "source": "foliage/sig_primer.webp",
+      "behavior": "Mark an enemy; deal 1 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Primer illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_ricochet",
+      "name": "Ricochet",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "glint",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_ricochet",
+      "source": "foliage/sig_ricochet.webp",
+      "behavior": "Deal 2 damage; bounce 1 to another enemy within 1 of the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Ricochet illustration, showing the owner Glint doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_consume_signal",
+      "name": "Consume Signal",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_consume_signal",
+      "source": "foliage/sig_consume_signal.webp",
+      "behavior": "Remove an enemy’s Mark; deal 3 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Consume Signal illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_slipstream",
+      "name": "Slipstream",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "zip",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_slipstream",
+      "source": "foliage/sig_slipstream.webp",
+      "behavior": "Move up to 4 hexes, through allies.",
+      "builds": null,
+      "frameBrief": "Use the actual Slipstream illustration, showing the owner Zip doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_snatch",
+      "name": "Snatch",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_snatch",
+      "source": "foliage/sig_snatch.webp",
+      "behavior": "Move up to 3 hexes; gain 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Snatch illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_grapple",
+      "name": "Grapple",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "hook",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_grapple",
+      "source": "foliage/sig_grapple.webp",
+      "behavior": "Pull aligned enemy crew up to 2 hexes; a full pull deals 1 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Grapple illustration, showing the owner Hook doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_repulsor",
+      "name": "Repulsor",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_repulsor",
+      "source": "foliage/sig_repulsor.webp",
+      "behavior": "Push adjacent enemy crew 1 hex if clear; deal 1 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Repulsor illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_lunge",
+      "name": "Lunge",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "rook",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_lunge",
+      "source": "foliage/sig_lunge.webp",
+      "behavior": "Move up to 1 hex; deal 3 damage to an adjacent enemy.",
+      "builds": null,
+      "frameBrief": "Use the actual Lunge illustration, showing the owner Rook doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_backstep",
+      "name": "Backstep",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_backstep",
+      "source": "foliage/sig_backstep.webp",
+      "behavior": "Deal 1 damage; optionally retreat up to 2 hexes.",
+      "builds": null,
+      "frameBrief": "Use the actual Backstep illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_dash",
+      "name": "Dash",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_dash",
+      "source": "foliage/cmd_dash.webp",
+      "behavior": "Move up to 3 hexes.",
+      "builds": null,
+      "frameBrief": "Use the actual Dash illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_strike",
+      "name": "Crossfire",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_strike",
+      "source": "foliage/cmd_strike.webp",
+      "behavior": "Deal 2 damage (+1 beside another ally).",
+      "builds": null,
+      "frameBrief": "Use the actual Crossfire illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_shove",
+      "name": "Shove",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_shove",
+      "source": "foliage/cmd_shove.webp",
+      "behavior": "Push adjacent enemy crew 1 hex into a free space.",
+      "builds": null,
+      "frameBrief": "Use the actual Shove illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_swap",
+      "name": "Swap",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_swap",
+      "source": "foliage/cmd_swap.webp",
+      "behavior": "Swap places with an ally.",
+      "builds": null,
+      "frameBrief": "Use the actual Swap illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_guard",
+      "name": "Formation",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_guard",
+      "source": "foliage/cmd_guard.webp",
+      "behavior": "Gain 1 shield (+1 beside an ally).",
+      "builds": null,
+      "frameBrief": "Use the actual Formation illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_mark",
+      "name": "Scramble",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_mark",
+      "source": "foliage/cmd_mark.webp",
+      "behavior": "Remove 1 shield and Mark an enemy.",
+      "builds": null,
+      "frameBrief": "Use the actual Scramble illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_bolt",
+      "name": "Overload",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_bolt",
+      "source": "foliage/cmd_bolt.webp",
+      "behavior": "Deal 2 damage (+1 if Marked).",
+      "builds": null,
+      "frameBrief": "Use the actual Overload illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_repair",
+      "name": "Field Repair",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_repair",
+      "source": "foliage/cmd_repair.webp",
+      "behavior": "Heal a wounded crew ally 3; give it 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Field Repair illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_cleanse",
+      "name": "Purge",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_cleanse",
+      "source": "foliage/cmd_cleanse.webp",
+      "behavior": "Cleanse an ally. Give it 1 shield (+1 if a status was removed).",
+      "builds": null,
+      "frameBrief": "Use the actual Purge illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "cmd_jam",
+      "name": "EMP Field",
+      "faction": "neutral",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "cmd_jam",
+      "source": "foliage/cmd_jam.webp",
+      "behavior": "Enemies on or adjacent to a hex lose 2 shield and become Marked.",
+      "builds": null,
+      "frameBrief": "Use the actual EMP Field illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_volt_capacitor",
+      "name": "Capacitor",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "volt",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_volt_capacitor",
+      "source": "foliage/sig_volt_capacitor.webp",
+      "behavior": "Give the target 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Capacitor illustration, showing the owner Volt doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_volt_arc",
+      "name": "Arc Network",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_volt_arc",
+      "source": "foliage/sig_volt_arc.webp",
+      "behavior": "Deal 3 damage. Deal 1 damage to other enemies adjacent to the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Arc Network illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_relay_orders",
+      "name": "Fresh Orders",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "relay",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_relay_orders",
+      "source": "foliage/sig_relay_orders.webp",
+      "behavior": "Give the target 1 shield. Ready the target’s spent basic Move.",
+      "builds": null,
+      "frameBrief": "Use the actual Fresh Orders illustration, showing the owner Relay doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_relay_gate",
+      "name": "Phase Gate",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_relay_gate",
+      "source": "foliage/sig_relay_gate.webp",
+      "behavior": "Blink to a free hex. Give allies within 1 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Phase Gate illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_bastion_battery",
+      "name": "Self Repair",
+      "faction": "robots",
+      "kind": "personal-spell",
+      "owner": "bastion",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_bastion_battery",
+      "source": "foliage/sig_bastion_battery.webp",
+      "behavior": "Heal yourself 2.",
+      "builds": null,
+      "frameBrief": "Use the actual Self Repair illustration, showing the owner Bastion doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_bastion_siege",
+      "name": "Siege Formation",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_bastion_siege",
+      "source": "foliage/sig_bastion_siege.webp",
+      "behavior": "Deal 1 damage. Root the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Siege Formation illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_vesper_seed",
+      "name": "Spore Needle",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "vesper",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_vesper_seed",
+      "source": "foliage/sig_vesper_seed.webp",
+      "behavior": "Deal 1 damage. Add 2 Spores.",
+      "builds": null,
+      "frameBrief": "Use the actual Spore Needle illustration, showing the owner Vesper doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_vesper_bloom",
+      "name": "Contagion",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_vesper_bloom",
+      "source": "foliage/sig_vesper_bloom.webp",
+      "behavior": "Choose an infected enemy. Add 2 Spores to other adjacent enemies.",
+      "builds": null,
+      "frameBrief": "Use the actual Contagion illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_mycel_web",
+      "name": "Mycelial Web",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "mycel",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_mycel_web",
+      "source": "foliage/sig_mycel_web.webp",
+      "behavior": "Heal crew allies within 2 by 1. Give allies within 2 beside infected enemies 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Mycelial Web illustration, showing the owner Mycel doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_mycel_grow",
+      "name": "Accelerated Growth",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_mycel_grow",
+      "source": "foliage/sig_mycel_grow.webp",
+      "behavior": "Add 1 Spore to each infected enemy. Give allies within 2 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Accelerated Growth illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_leech_drain",
+      "name": "Colony Drain",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "leech",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_leech_drain",
+      "source": "foliage/sig_leech_drain.webp",
+      "behavior": "Deal 1 damage + 1 per Spore; heal yourself by the health damage dealt (up to 2).",
+      "builds": null,
+      "frameBrief": "Use the actual Colony Drain illustration, showing the owner Leech doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_leech_harvest",
+      "name": "Harvest Host",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_leech_harvest",
+      "source": "foliage/sig_leech_harvest.webp",
+      "behavior": "Consume the target’s Spores. Heal crew allies within 2 by 1 per consumed Spore (up to 2).",
+      "builds": null,
+      "frameBrief": "Use the actual Harvest Host illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_oracle_vision",
+      "name": "Shared Vision",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "oracle",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_oracle_vision",
+      "source": "foliage/sig_oracle_vision.webp",
+      "behavior": "Add 1 Spore. Draw 1 card.",
+      "builds": null,
+      "frameBrief": "Use the actual Shared Vision illustration, showing the owner Oracle doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_oracle_doom",
+      "name": "Foretold Rupture",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_oracle_doom",
+      "source": "foliage/sig_oracle_doom.webp",
+      "behavior": "Consume the target’s Spores. Deal 1 damage + 2 per consumed Spore.",
+      "builds": null,
+      "frameBrief": "Use the actual Foretold Rupture illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_wisp_rift",
+      "name": "Rift Step",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "wisp",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_wisp_rift",
+      "source": "foliage/sig_wisp_rift.webp",
+      "behavior": "Blink to a free hex. Add 1 Spore to enemies within 1.",
+      "builds": null,
+      "frameBrief": "Use the actual Rift Step illustration, showing the owner Wisp doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_wisp_veil",
+      "name": "Veil Escort",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_wisp_veil",
+      "source": "foliage/sig_wisp_veil.webp",
+      "behavior": "Give the target 2 shield. Cleanse the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Veil Escort illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_brood_pool",
+      "name": "Brood Pool",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "brood",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_brood_pool",
+      "source": "foliage/sig_brood_pool.webp",
+      "behavior": "Place a visible trap: the next enemy entering gains 2 Spores; lasts 2 own turns.",
+      "builds": null,
+      "frameBrief": "Use the actual Brood Pool illustration, showing the owner Brood doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_brood_chorus",
+      "name": "Brood Chorus",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_brood_chorus",
+      "source": "foliage/sig_brood_chorus.webp",
+      "behavior": "Deal 1 damage. Add 1 Spore.",
+      "builds": null,
+      "frameBrief": "Use the actual Brood Chorus illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_thorn_snare",
+      "name": "Tendril Snare",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "thorn",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_thorn_snare",
+      "source": "foliage/sig_thorn_snare.webp",
+      "behavior": "Deal 1 damage. Root the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Tendril Snare illustration, showing the owner Thorn doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_thorn_barb",
+      "name": "Barbed Signal",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_thorn_barb",
+      "source": "foliage/sig_thorn_barb.webp",
+      "behavior": "Deal 1 damage (+2 against infected enemies).",
+      "builds": null,
+      "frameBrief": "Use the actual Barbed Signal illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_maw_bite",
+      "name": "Devour",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "maw",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_maw_bite",
+      "source": "foliage/sig_maw_bite.webp",
+      "behavior": "Deal 3 damage; heal yourself by the health damage dealt.",
+      "builds": null,
+      "frameBrief": "Use the actual Devour illustration, showing the owner Maw doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_maw_tug",
+      "name": "Feeding Tendril",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_maw_tug",
+      "source": "foliage/sig_maw_tug.webp",
+      "behavior": "Pull the aligned target up to 2 hexes. Add 1 Spore.",
+      "builds": null,
+      "frameBrief": "Use the actual Feeding Tendril illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_prism_ray",
+      "name": "Splinter Ray",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "prism",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_prism_ray",
+      "source": "foliage/sig_prism_ray.webp",
+      "behavior": "Deal 2 damage. Deal 1 damage to other infected enemies within 2 of the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Splinter Ray illustration, showing the owner Prism doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_prism_shell",
+      "name": "Crystal Symbiosis",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_prism_shell",
+      "source": "foliage/sig_prism_shell.webp",
+      "behavior": "Give the target 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Crystal Symbiosis illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_molt_shed",
+      "name": "Shed Skin",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "molt",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_molt_shed",
+      "source": "foliage/sig_molt_shed.webp",
+      "behavior": "Heal crew allies within 2 by 2 (except yourself).",
+      "builds": null,
+      "frameBrief": "Use the actual Shed Skin illustration, showing the owner Molt doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_molt_adapt",
+      "name": "Adaptive Carapace",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_molt_adapt",
+      "source": "foliage/sig_molt_adapt.webp",
+      "behavior": "Give yourself 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Adaptive Carapace illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_nexus_fold",
+      "name": "Colony Fold",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "nexus",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_nexus_fold",
+      "source": "foliage/sig_nexus_fold.webp",
+      "behavior": "Swap places with the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Colony Fold illustration, showing the owner Nexus doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_nexus_awakening",
+      "name": "Colony Awakening",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_nexus_awakening",
+      "source": "foliage/sig_nexus_awakening.webp",
+      "behavior": "Give crew allies within 2 +1 damage on their next hit this turn. Add 1 Spore to each infected enemy.",
+      "builds": null,
+      "frameBrief": "Use the actual Colony Awakening illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_eclipse_nova",
+      "name": "Spore Nova",
+      "faction": "aliens",
+      "kind": "personal-spell",
+      "owner": "eclipse",
+      "rarity": "legendary",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_eclipse_nova",
+      "source": "foliage/sig_eclipse_nova.webp",
+      "behavior": "Consume Spores from visible enemies within 2; deal 1 damage + 1 per consumed Spore to each.",
+      "builds": null,
+      "frameBrief": "Use the actual Spore Nova illustration, showing the owner Eclipse doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_eclipse_dark",
+      "name": "Dark Bloom",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_eclipse_dark",
+      "source": "foliage/sig_eclipse_dark.webp",
+      "behavior": "Place a visible trap: the next enemy entering gains 2 Spores; lasts 2 own turns. Give yourself 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Dark Bloom illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_pip_scamper",
+      "name": "Scamper",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "pip",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_pip_scamper",
+      "source": "foliage/sig_pip_scamper.webp",
+      "behavior": "Move up to 3 hexes, through allies.",
+      "builds": null,
+      "frameBrief": "Use the actual Scamper illustration, showing the owner Pip doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_pip_pocket",
+      "name": "Pocket Sand",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_pip_pocket",
+      "source": "foliage/sig_pip_pocket.webp",
+      "behavior": "Deal 2 damage. Push the target 1 hex away if aligned.",
+      "builds": null,
+      "frameBrief": "Use the actual Pocket Sand illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hazel_harvest",
+      "name": "Autumn Harvest",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "hazel",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hazel_harvest",
+      "source": "foliage/sig_hazel_harvest.webp",
+      "behavior": "Heal the target 3.",
+      "builds": null,
+      "frameBrief": "Use the actual Autumn Harvest illustration, showing the owner Hazel doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hazel_feast",
+      "name": "Forest Feast",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hazel_feast",
+      "source": "foliage/sig_hazel_feast.webp",
+      "behavior": "Heal crew allies within 2 by 2. Give allies within 2 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Forest Feast illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_bramble_wall",
+      "name": "Briar Wall",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "bramble",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_bramble_wall",
+      "source": "foliage/sig_bramble_wall.webp",
+      "behavior": "Give the target 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Briar Wall illustration, showing the owner Bramble doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_bramble_stampede",
+      "name": "Pack Stampede",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_bramble_stampede",
+      "source": "foliage/sig_bramble_stampede.webp",
+      "behavior": "Deal 2 damage. Push the target 1 hex away if aligned.",
+      "builds": null,
+      "frameBrief": "Use the actual Pack Stampede illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_flint_slingshot",
+      "name": "Slingshot",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "flint",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_flint_slingshot",
+      "source": "foliage/sig_flint_slingshot.webp",
+      "behavior": "Deal 1 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Slingshot illustration, showing the owner Flint doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_flint_bomb",
+      "name": "Acorn Bomb",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_flint_bomb",
+      "source": "foliage/sig_flint_bomb.webp",
+      "behavior": "Deal 2 damage. Deal 1 damage to other enemies adjacent to the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Acorn Bomb illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_tuck_rob",
+      "name": "Highway Robbery",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "tuck",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_tuck_rob",
+      "source": "foliage/sig_tuck_rob.webp",
+      "behavior": "Steal up to 2 shield from the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Highway Robbery illustration, showing the owner Tuck doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_tuck_ransom",
+      "name": "Ransom",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_tuck_ransom",
+      "source": "foliage/sig_tuck_ransom.webp",
+      "behavior": "Deal 4 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Ransom illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_willow_trail",
+      "name": "Safe Trail",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "willow",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_willow_trail",
+      "source": "foliage/sig_willow_trail.webp",
+      "behavior": "Give the target 1 shield. Ready the target’s spent basic Move.",
+      "builds": null,
+      "frameBrief": "Use the actual Safe Trail illustration, showing the owner Willow doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_willow_rally",
+      "name": "Rally the Drey",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_willow_rally",
+      "source": "foliage/sig_willow_rally.webp",
+      "behavior": "Give crew allies within 2 +1 damage on their next hit this turn. Heal crew allies within 2 by 1.",
+      "builds": null,
+      "frameBrief": "Use the actual Rally the Drey illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_scout_signal",
+      "name": "Trail Signs",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "scout",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_scout_signal",
+      "source": "foliage/sig_scout_signal.webp",
+      "behavior": "Mark the target. Draw 1 card.",
+      "builds": null,
+      "frameBrief": "Use the actual Trail Signs illustration, showing the owner Scout doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_scout_ambush",
+      "name": "Pack Ambush",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_scout_ambush",
+      "source": "foliage/sig_scout_ambush.webp",
+      "behavior": "Deal 2 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Pack Ambush illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_burrow_tunnel",
+      "name": "Tunnel Hop",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "burrow",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_burrow_tunnel",
+      "source": "foliage/sig_burrow_tunnel.webp",
+      "behavior": "Blink to a free hex; gain 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Tunnel Hop illustration, showing the owner Burrow doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_burrow_trap",
+      "name": "Bramble Trap",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_burrow_trap",
+      "source": "foliage/sig_burrow_trap.webp",
+      "behavior": "Place a visible trap: the next enemy entering takes 2 damage; lasts 2 own turns.",
+      "builds": null,
+      "frameBrief": "Use the actual Bramble Trap illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_oak_shelter",
+      "name": "Under the Boughs",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "oak",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_oak_shelter",
+      "source": "foliage/sig_oak_shelter.webp",
+      "behavior": "Give allies within 1 hex 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Under the Boughs illustration, showing the owner Oak doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_oak_ram",
+      "name": "Oaken Ram",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_oak_ram",
+      "source": "foliage/sig_oak_ram.webp",
+      "behavior": "Deal 3 damage. Push the target 1 hex away if aligned.",
+      "builds": null,
+      "frameBrief": "Use the actual Oaken Ram illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_nib_cache",
+      "name": "Secret Cache",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "nib",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_nib_cache",
+      "source": "foliage/sig_nib_cache.webp",
+      "behavior": "Give yourself 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Secret Cache illustration, showing the owner Nib doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_nib_volley",
+      "name": "Stash Volley",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_nib_volley",
+      "source": "foliage/sig_nib_volley.webp",
+      "behavior": "Deal 3 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Stash Volley illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_maple_trade",
+      "name": "Switcheroo",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "maple",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_maple_trade",
+      "source": "foliage/sig_maple_trade.webp",
+      "behavior": "Swap places with the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Switcheroo illustration, showing the owner Maple doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_maple_pantry",
+      "name": "Emergency Pantry",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_maple_pantry",
+      "source": "foliage/sig_maple_pantry.webp",
+      "behavior": "Heal the target 2. Cleanse the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Emergency Pantry illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_kingnut_decree",
+      "name": "Royal Decree",
+      "faction": "squirrels",
+      "kind": "personal-spell",
+      "owner": "kingnut",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_kingnut_decree",
+      "source": "foliage/sig_kingnut_decree.webp",
+      "behavior": "Give the target +1 damage on its next hit this turn. Ready the target’s spent basic attack.",
+      "builds": null,
+      "frameBrief": "Use the actual Royal Decree illustration, showing the owner Kingnut doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_kingnut_crown",
+      "name": "Crown Volley",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "legendary",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_kingnut_crown",
+      "source": "foliage/sig_kingnut_crown.webp",
+      "behavior": "Deal 3 damage to visible enemies within 2. Give allies within 1 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Crown Volley illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_overcharge",
+      "name": "Overcharge",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_overcharge",
+      "source": "foliage/fac_overcharge.webp",
+      "behavior": "Give the target +1 damage on its next hit this turn.",
+      "builds": null,
+      "frameBrief": "Use the actual Overcharge illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_discharge",
+      "name": "Shared Discharge",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_discharge",
+      "source": "foliage/fac_discharge.webp",
+      "behavior": "Deal 3 damage. Mark other enemies adjacent to the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Shared Discharge illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_grid",
+      "name": "Shield Grid",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_grid",
+      "source": "foliage/fac_grid.webp",
+      "behavior": "Give allies within 2 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Shield Grid illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_vent",
+      "name": "Emergency Vent",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_vent",
+      "source": "foliage/fac_vent.webp",
+      "behavior": "Push adjacent enemy crew 1 hex away.",
+      "builds": null,
+      "frameBrief": "Use the actual Emergency Vent illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_reboot",
+      "name": "Recalibrate",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_reboot",
+      "source": "foliage/fac_reboot.webp",
+      "behavior": "Cleanse an ally; ready its spent basic attack.",
+      "builds": null,
+      "frameBrief": "Use the actual Recalibrate illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rail",
+      "name": "Rail Lance",
+      "faction": "robots",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rail",
+      "source": "foliage/fac_rail.webp",
+      "behavior": "Deal 2 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Rail Lance illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_seed",
+      "name": "Seed the Host",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_seed",
+      "source": "foliage/fac_seed.webp",
+      "behavior": "Add 2 Spores.",
+      "builds": null,
+      "frameBrief": "Use the actual Seed the Host illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_bloom",
+      "name": "Bloom Again",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_bloom",
+      "source": "foliage/fac_bloom.webp",
+      "behavior": "Add 1 Spore to each infected enemy. Heal yourself 1.",
+      "builds": null,
+      "frameBrief": "Use the actual Bloom Again illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rupture",
+      "name": "Host Rupture",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rupture",
+      "source": "foliage/fac_rupture.webp",
+      "behavior": "Consume the target’s Spores. Deal 2 damage + 1 per consumed Spore.",
+      "builds": null,
+      "frameBrief": "Use the actual Host Rupture illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_tendrils",
+      "name": "Root Network",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_tendrils",
+      "source": "foliage/fac_tendrils.webp",
+      "behavior": "Requires an infected enemy. Root the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Root Network illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_exchange",
+      "name": "Spore Communion",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_exchange",
+      "source": "foliage/fac_exchange.webp",
+      "behavior": "Give an ally shield equal to the number of infected enemies; heal it 1.",
+      "builds": null,
+      "frameBrief": "Use the actual Spore Communion illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_miasma",
+      "name": "Miasma",
+      "faction": "aliens",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_miasma",
+      "source": "foliage/fac_miasma.webp",
+      "behavior": "Add 1 Spore to enemies within 2. Deal 1 damage to visible enemies within 2.",
+      "builds": null,
+      "frameBrief": "Use the actual Miasma illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_forage",
+      "name": "Deep Forage",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_forage",
+      "source": "foliage/fac_forage.webp",
+      "behavior": "Give yourself 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Deep Forage illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_barrage",
+      "name": "Nut Barrage",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_barrage",
+      "source": "foliage/fac_barrage.webp",
+      "behavior": "Deal 3 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Nut Barrage illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_picnic",
+      "name": "Pack Picnic",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_picnic",
+      "source": "foliage/fac_picnic.webp",
+      "behavior": "Heal crew allies within 1 by 2.",
+      "builds": null,
+      "frameBrief": "Use the actual Pack Picnic illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_pincer",
+      "name": "Pincer Attack",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_pincer",
+      "source": "foliage/fac_pincer.webp",
+      "behavior": "Deal 2 damage.",
+      "builds": null,
+      "frameBrief": "Use the actual Pincer Attack illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rally",
+      "name": "Second Wind",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rally",
+      "source": "foliage/fac_rally.webp",
+      "behavior": "Ready the target’s spent basic Move. Ready the target’s spent basic attack.",
+      "builds": null,
+      "frameBrief": "Use the actual Second Wind illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_cache",
+      "name": "Stash Defense",
+      "faction": "squirrels",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_cache",
+      "source": "foliage/fac_cache.webp",
+      "behavior": "Give allies within 2 2 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Stash Defense illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_relay_pylon",
+      "name": "Relay Pylon",
+      "faction": "robots",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "build_relay_pylon",
+      "source": "foliage/build_relay_pylon.webp",
+      "behavior": "Build a Relay Pylon. Ready next own turn.",
+      "builds": "relay_pylon",
+      "frameBrief": "Use the actual Relay Pylon illustration; incorporate Relay Pylon's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_charge_generator",
+      "name": "Power Generator",
+      "faction": "robots",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "build_charge_generator",
+      "source": "foliage/build_charge_generator.webp",
+      "behavior": "Build a Power Generator. Ready next own turn.",
+      "builds": "charge_generator",
+      "frameBrief": "Use the actual Power Generator illustration; incorporate Power Generator's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_arc_turret",
+      "name": "Arc Turret",
+      "faction": "robots",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "build_arc_turret",
+      "source": "foliage/build_arc_turret.webp",
+      "behavior": "Build a Arc Turret. Ready next own turn.",
+      "builds": "arc_turret",
+      "frameBrief": "Use the actual Arc Turret illustration; incorporate Arc Turret's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_phase_gate",
+      "name": "Phase Gate",
+      "faction": "robots",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "legendary",
+      "expectedPrice": "energy",
+      "artIdentity": "build_phase_gate",
+      "source": "foliage/build_phase_gate.webp",
+      "behavior": "Build two paired Phase Gate. Ready next own turn.",
+      "builds": "phase_gate",
+      "frameBrief": "Use the actual Phase Gate illustration; incorporate Phase Gate's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_architect_siege",
+      "name": "Siege Cannon",
+      "faction": "robots",
+      "kind": "building-card",
+      "owner": "architect",
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_architect_siege",
+      "source": "foliage/sig_architect_siege.webp",
+      "behavior": "Build a Siege Cannon. Ready next own turn.",
+      "builds": "siege_cannon",
+      "frameBrief": "Use the actual Siege Cannon illustration, showing the owner Architect doing the depicted action; incorporate Siege Cannon's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_spore_organ",
+      "name": "Spore Organ",
+      "faction": "aliens",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "build_spore_organ",
+      "source": "foliage/build_spore_organ.webp",
+      "behavior": "Build a Spore Organ. Ready next own turn.",
+      "builds": "spore_organ",
+      "frameBrief": "Use the actual Spore Organ illustration; incorporate Spore Organ's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_mycel_root",
+      "name": "Mycel Root",
+      "faction": "aliens",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "build_mycel_root",
+      "source": "foliage/build_mycel_root.webp",
+      "behavior": "Build a Mycel Root. Ready next own turn.",
+      "builds": "mycel_root",
+      "frameBrief": "Use the actual Mycel Root illustration; incorporate Mycel Root's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_grafter_husk",
+      "name": "Living Husk",
+      "faction": "aliens",
+      "kind": "building-card",
+      "owner": "grafter",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_grafter_husk",
+      "source": "foliage/sig_grafter_husk.webp",
+      "behavior": "Build a Living Husk. Ready next own turn.",
+      "builds": "living_husk",
+      "frameBrief": "Use the actual Living Husk illustration, showing the owner Grafter doing the depicted action; incorporate Living Husk's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_tunnel_entrance",
+      "name": "Tunnel Entrance",
+      "faction": "squirrels",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "build_tunnel_entrance",
+      "source": "foliage/build_tunnel_entrance.webp",
+      "behavior": "Build a Tunnel Entrance. Ready next own turn.",
+      "builds": "tunnel_entrance",
+      "frameBrief": "Use the actual Tunnel Entrance illustration; incorporate Tunnel Entrance's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "build_acorn_cache",
+      "name": "Trail Cache",
+      "faction": "squirrels",
+      "kind": "building-card",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "build_acorn_cache",
+      "source": "foliage/build_acorn_cache.webp",
+      "behavior": "Build a Trail Cache. Ready next own turn.",
+      "builds": "acorn_cache",
+      "frameBrief": "Use the actual Trail Cache illustration; incorporate Trail Cache's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_waykeeper_decoy",
+      "name": "Decoy Drey",
+      "faction": "squirrels",
+      "kind": "building-card",
+      "owner": "waykeeper",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_waykeeper_decoy",
+      "source": "foliage/sig_waykeeper_decoy.webp",
+      "behavior": "Build a Decoy Drey. Ready next own turn.",
+      "builds": "decoy_drey",
+      "frameBrief": "Use the actual Decoy Drey illustration, showing the owner Waykeeper doing the depicted action; incorporate Decoy Drey's architecture. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_flurry_pounce",
+      "name": "Powder Pounce",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "flurry",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_flurry_pounce",
+      "source": "foliage/sig_flurry_pounce.webp",
+      "behavior": "Move up to 2 hexes. Give enemy crew within 1 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Powder Pounce illustration, showing the owner Flurry doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_flurry_snowball",
+      "name": "Snowball",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_flurry_snowball",
+      "source": "foliage/sig_flurry_snowball.webp",
+      "behavior": "Deal 1 damage. Add 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Snowball illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_sleet_feather",
+      "name": "Rime Feather",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "sleet",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_sleet_feather",
+      "source": "foliage/sig_sleet_feather.webp",
+      "behavior": "Add 2 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Rime Feather illustration, showing the owner Sleet doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_sleet_read",
+      "name": "Cold Read",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_sleet_read",
+      "source": "foliage/sig_sleet_read.webp",
+      "behavior": "Mark the target. Add 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Cold Read illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_rimeguard_shell",
+      "name": "Winter Shell",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "rimeguard",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_rimeguard_shell",
+      "source": "foliage/sig_rimeguard_shell.webp",
+      "behavior": "Give yourself 2 shield. Give enemy crew within 1 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Winter Shell illustration, showing the owner Rimeguard doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_rimeguard_shelter",
+      "name": "Snow Shelter",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_rimeguard_shelter",
+      "source": "foliage/sig_rimeguard_shelter.webp",
+      "behavior": "Thaw the target. Give the target 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Snow Shelter illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_icicle_pierce",
+      "name": "Shard Pierce",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "icicle",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_icicle_pierce",
+      "source": "foliage/sig_icicle_pierce.webp",
+      "behavior": "Remove the target’s cold and deal 2 damage (+1 if Chilled; +2 if Frozen).",
+      "builds": null,
+      "frameBrief": "Use the actual Shard Pierce illustration, showing the owner Icicle doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_icicle_cut",
+      "name": "Glass Cut",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_icicle_cut",
+      "source": "foliage/sig_icicle_cut.webp",
+      "behavior": "Deal 1 damage (+1 if Chilled; +2 if Frozen).",
+      "builds": null,
+      "frameBrief": "Use the actual Glass Cut illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_snowcap_cocoa",
+      "name": "Hot Cocoa",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "snowcap",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_snowcap_cocoa",
+      "source": "foliage/sig_snowcap_cocoa.webp",
+      "behavior": "Thaw the target. Heal the target 3.",
+      "builds": null,
+      "frameBrief": "Use the actual Hot Cocoa illustration, showing the owner Snowcap doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_snowcap_blanket",
+      "name": "Snow Blanket",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_snowcap_blanket",
+      "source": "foliage/sig_snowcap_blanket.webp",
+      "behavior": "Give allies within 2 1 shield. Give enemy crew within 2 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Snow Blanket illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_drift_skate",
+      "name": "Ice Skate",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "drift",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_drift_skate",
+      "source": "foliage/sig_drift_skate.webp",
+      "behavior": "Move up to 3 hexes through allies; gain 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Ice Skate illustration, showing the owner Drift doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_drift_froststep",
+      "name": "Froststep",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_drift_froststep",
+      "source": "foliage/sig_drift_froststep.webp",
+      "behavior": "Blink to a free hex. Thaw yourself.",
+      "builds": null,
+      "frameBrief": "Use the actual Froststep illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hail_storm",
+      "name": "Hailstorm",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "hail",
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hail_storm",
+      "source": "foliage/sig_hail_storm.webp",
+      "behavior": "Deal 1 damage to visible enemies within 2. Give enemy crew within 2 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Hailstorm illustration, showing the owner Hail doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hail_hailstone",
+      "name": "Hailstone",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hail_hailstone",
+      "source": "foliage/sig_hail_hailstone.webp",
+      "behavior": "Deal 2 damage. Push the target 1 hex away if aligned.",
+      "builds": null,
+      "frameBrief": "Use the actual Hailstone illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_permafrost_fist",
+      "name": "Glacial Fist",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "permafrost",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_permafrost_fist",
+      "source": "foliage/sig_permafrost_fist.webp",
+      "behavior": "Deal 3 damage. Add 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Glacial Fist illustration, showing the owner Permafrost doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_permafrost_avalanche",
+      "name": "Avalanche",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "legendary",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_permafrost_avalanche",
+      "source": "foliage/sig_permafrost_avalanche.webp",
+      "behavior": "Deal 2 damage to visible enemies within 1. Give enemy crew within 1 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Avalanche illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_glaze_polish",
+      "name": "Ice Polish",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "glaze",
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_glaze_polish",
+      "source": "foliage/sig_glaze_polish.webp",
+      "behavior": "Give the target 1 shield. Thaw the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Ice Polish illustration, showing the owner Glaze doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_glaze_compress",
+      "name": "Cold Compress",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_glaze_compress",
+      "source": "foliage/sig_glaze_compress.webp",
+      "behavior": "Heal the target 2. Thaw the target.",
+      "builds": null,
+      "frameBrief": "Use the actual Cold Compress illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_whiteout_deepfreeze",
+      "name": "Deep Freeze",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "whiteout",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_whiteout_deepfreeze",
+      "source": "foliage/sig_whiteout_deepfreeze.webp",
+      "behavior": "Add 2 Chill. Draw 1 card.",
+      "builds": null,
+      "frameBrief": "Use the actual Deep Freeze illustration, showing the owner Whiteout doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_whiteout_veil",
+      "name": "White Veil",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_whiteout_veil",
+      "source": "foliage/sig_whiteout_veil.webp",
+      "behavior": "Blink to a free hex. Give enemy crew within 1 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual White Veil illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hoarfang_fang",
+      "name": "Shatter Fang",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "hoarfang",
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hoarfang_fang",
+      "source": "foliage/sig_hoarfang_fang.webp",
+      "behavior": "Remove the target’s cold and deal 1 damage (+1 if Chilled; +2 if Frozen).",
+      "builds": null,
+      "frameBrief": "Use the actual Shatter Fang illustration, showing the owner Hoarfang doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_hoarfang_howl",
+      "name": "Winter Howl",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_hoarfang_howl",
+      "source": "foliage/sig_hoarfang_howl.webp",
+      "behavior": "Give crew allies within 2 +1 damage on their next hit this turn. Give enemy crew within 1 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Winter Howl illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_meltwick_trail",
+      "name": "Lantern Trail",
+      "faction": "frost",
+      "kind": "personal-spell",
+      "owner": "meltwick",
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_meltwick_trail",
+      "source": "foliage/sig_meltwick_trail.webp",
+      "behavior": "Thaw the target. Ready the target’s spent basic Move.",
+      "builds": null,
+      "frameBrief": "Use the actual Lantern Trail illustration, showing the owner Meltwick doing the depicted action; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "sig_meltwick_glow",
+      "name": "Guiding Glow",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "sig_meltwick_glow",
+      "source": "foliage/sig_meltwick_glow.webp",
+      "behavior": "Cleanse crew allies within 2. Give allies within 2 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Guiding Glow illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_frostbite",
+      "name": "Frostbite",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_frostbite",
+      "source": "foliage/fac_rime_frostbite.webp",
+      "behavior": "Add 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Frostbite illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_flashfreeze",
+      "name": "Flash Freeze",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_flashfreeze",
+      "source": "foliage/fac_rime_flashfreeze.webp",
+      "behavior": "Add 2 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Flash Freeze illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_icebolt",
+      "name": "Icebolt",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_icebolt",
+      "source": "foliage/fac_rime_icebolt.webp",
+      "behavior": "Deal 2 damage. Add 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Icebolt illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_shatter",
+      "name": "Shatter",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "rare",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_shatter",
+      "source": "foliage/fac_rime_shatter.webp",
+      "behavior": "Remove the target’s cold and deal 2 damage (+1 if Chilled; +2 if Frozen).",
+      "builds": null,
+      "frameBrief": "Use the actual Shatter illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_snowdrift",
+      "name": "Snowdrift",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "uncommon",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_snowdrift",
+      "source": "foliage/fac_rime_snowdrift.webp",
+      "behavior": "Give enemy crew within 2 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Snowdrift illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_shelter",
+      "name": "Hearth Shelter",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_shelter",
+      "source": "foliage/fac_rime_shelter.webp",
+      "behavior": "Thaw the target. Give the target 1 shield.",
+      "builds": null,
+      "frameBrief": "Use the actual Hearth Shelter illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_slide",
+      "name": "Snow Slide",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "common",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_slide",
+      "source": "foliage/fac_rime_slide.webp",
+      "behavior": "Move up to 2 hexes, through allies.",
+      "builds": null,
+      "frameBrief": "Use the actual Snow Slide illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "fac_rime_whiteout",
+      "name": "Whiteout Squall",
+      "faction": "frost",
+      "kind": "shared-spell",
+      "owner": null,
+      "rarity": "epic",
+      "expectedPrice": "energy",
+      "artIdentity": "fac_rime_whiteout",
+      "source": "foliage/fac_rime_whiteout.webp",
+      "behavior": "Add 1 Chill. Give other enemy crew within 1 of the target 1 Chill.",
+      "builds": null,
+      "frameBrief": "Use the actual Whiteout Squall illustration; carry the existing visible action/object into the outer carved frame with varied per-card ornaments. No extra tactical claims or invented icons.",
+      "ready": false,
+      "routes": [
+        "battle-hand",
+        "deck-catalog",
+        "builder-card"
+      ]
+    },
+    {
+      "id": "relay_pylon",
+      "name": "Relay Pylon",
+      "faction": "robots",
+      "kind": "built-structure",
+      "rarity": "common",
+      "expectedPrice": "health",
+      "artIdentity": "build_relay_pylon",
+      "source": "foliage/build_relay_pylon.webp",
+      "behavior": "Links adjacent robots/buildings into a Circuit. Powered turn start: give 1 shield to its least-shielded connected crew.",
+      "buildCard": "build_relay_pylon",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Relay Pylon, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "charge_generator",
+      "name": "Power Generator",
+      "faction": "robots",
+      "kind": "built-structure",
+      "rarity": "uncommon",
+      "expectedPrice": "health",
+      "artIdentity": "build_charge_generator",
+      "source": "foliage/build_charge_generator.webp",
+      "behavior": "Powers its connected Circuit.",
+      "buildCard": "build_charge_generator",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Power Generator, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "arc_turret",
+      "name": "Arc Turret",
+      "faction": "robots",
+      "kind": "built-structure",
+      "rarity": "rare",
+      "expectedPrice": "health",
+      "artIdentity": "build_arc_turret",
+      "source": "foliage/build_arc_turret.webp",
+      "behavior": "While powered, spend 1 energy to fire once per turn: 2 damage to crew or buildings within 3.",
+      "buildCard": "build_arc_turret",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Arc Turret, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "phase_gate",
+      "name": "Phase Gate",
+      "faction": "robots",
+      "kind": "built-structure",
+      "rarity": "legendary",
+      "expectedPrice": "health",
+      "artIdentity": "build_phase_gate",
+      "source": "foliage/build_phase_gate.webp",
+      "behavior": "1 card builds 2 gates, 4 HP each; active next own turn. Power both. Adjacent crew: spend basic Move + 1 energy to exit beside partner; gain 1 shield. Card discards after both gates removed.",
+      "buildCard": "build_phase_gate",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Phase Gate, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "siege_cannon",
+      "name": "Siege Cannon",
+      "faction": "robots",
+      "kind": "built-structure",
+      "rarity": "epic",
+      "expectedPrice": "health",
+      "artIdentity": "sig_architect_siege",
+      "source": "foliage/sig_architect_siege.webp",
+      "behavior": "While powered, spend 1 energy to fire once per turn: 3 damage to crew or buildings within 3.",
+      "buildCard": "sig_architect_siege",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Siege Cannon, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "spore_organ",
+      "name": "Spore Organ",
+      "faction": "aliens",
+      "kind": "built-structure",
+      "rarity": "uncommon",
+      "expectedPrice": "health",
+      "artIdentity": "build_spore_organ",
+      "source": "foliage/build_spore_organ.webp",
+      "behavior": "Own turn start: add 1 Spore to each enemy within 2 and clear sight. Enemy generals require distance 2.",
+      "buildCard": "build_spore_organ",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Spore Organ, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "mycel_root",
+      "name": "Mycel Root",
+      "faction": "aliens",
+      "kind": "built-structure",
+      "rarity": "uncommon",
+      "expectedPrice": "health",
+      "artIdentity": "build_mycel_root",
+      "source": "foliage/build_mycel_root.webp",
+      "behavior": "Own turn start: heal the most wounded crew ally within 2 for 2.",
+      "buildCard": "build_mycel_root",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Mycel Root, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "living_husk",
+      "name": "Living Husk",
+      "faction": "aliens",
+      "kind": "built-structure",
+      "rarity": "uncommon",
+      "expectedPrice": "health",
+      "artIdentity": "sig_grafter_husk",
+      "source": "foliage/sig_grafter_husk.webp",
+      "behavior": "Grafter only. Living obstacle; withers after 2 active turns.",
+      "buildCard": "sig_grafter_husk",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Living Husk, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "tunnel_entrance",
+      "name": "Tunnel Entrance",
+      "faction": "squirrels",
+      "kind": "built-structure",
+      "rarity": "rare",
+      "expectedPrice": "health",
+      "artIdentity": "build_tunnel_entrance",
+      "source": "foliage/build_tunnel_entrance.webp",
+      "behavior": "Pair 2 entrances. Adjacent crew: spend basic Move + 1 energy to exit beside partner.",
+      "buildCard": "build_tunnel_entrance",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Tunnel Entrance, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "acorn_cache",
+      "name": "Trail Cache",
+      "faction": "squirrels",
+      "kind": "built-structure",
+      "rarity": "common",
+      "expectedPrice": "health",
+      "artIdentity": "build_acorn_cache",
+      "source": "foliage/build_acorn_cache.webp",
+      "behavior": "Crew starting a basic Move beside it get +1 Move (maximum 3). At turn start, heal the most wounded adjacent crew by 1.",
+      "buildCard": "build_acorn_cache",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Trail Cache, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    },
+    {
+      "id": "decoy_drey",
+      "name": "Decoy Drey",
+      "faction": "squirrels",
+      "kind": "built-structure",
+      "rarity": "rare",
+      "expectedPrice": "health",
+      "artIdentity": "sig_waykeeper_decoy",
+      "source": "foliage/sig_waykeeper_decoy.webp",
+      "behavior": "Waykeeper only. First enemy crew entering an adjacent hex takes 2 damage; destroys the drey.",
+      "buildCard": "sig_waykeeper_decoy",
+      "frameBrief": "Same illustrated structure identity and bespoke motif as Decoy Drey, visible actual deployed health via native slot (never spell energy).",
+      "ready": false,
+      "routes": [
+        "battle-building"
+      ]
+    }
+  ]
+}

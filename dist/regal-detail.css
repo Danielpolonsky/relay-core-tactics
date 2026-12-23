@@ -1,0 +1,84 @@
+/* Native scenic popup. All geometry is measured in each asset's normalized
+   canvas. Larger detail mode only, never a hand/cabinet small-card selector. */
+#modal-root .modal.painted-inspector:has(.regal-detail-popup){width:min(95vw,480px,calc(65.8vh - 17px))!important;width:min(95vw,480px,calc(65.8dvh - 17px))!important;max-height:none!important;overflow:visible!important;isolation:isolate;margin:auto!important;padding:0!important;transform:translateY(-1.65dvh)}
+#modal-root .overlay:has(.regal-detail-popup){background:#102f2d8c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#modal-root .regal-detail-popup{position:relative;display:block;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:var(--regal-ratio);margin:0!important;padding:0!important;color:#512008;font:900 16px/1.1 Grandstander,RelayDeckHand,Georgia,serif;text-shadow:0 1px #ffecb5;text-align:center;}
+#modal-root .regal-detail-paint{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:-1;pointer-events:none;user-select:none}
+#modal-root .regal-detail-popup :is(.regal-detail-title,.regal-detail-price,.regal-detail-rule,.regal-detail-rarity){position:absolute;box-sizing:border-box;display:grid;align-content:center;justify-items:center;margin:0!important;padding:0!important;border:0!important;line-height:1.05!important;text-align:center;color:#512008!important;text-shadow:0 1px #fff4d0!important;text-transform:none!important;letter-spacing:0!important;font-family:Grandstander,RelayDeckHand,Georgia,serif!important;font-weight:900!important;min-height:0!important;overflow-wrap:normal}
+#modal-root .regal-detail-popup .regal-detail-title{left:var(--title-left);top:var(--title-top);width:var(--title-width);height:var(--title-height);font-size:var(--regal-title-font)!important;overflow:hidden}
+#modal-root .regal-detail-popup .regal-detail-rarity{left:var(--rarity-left);top:var(--rarity-top);width:var(--rarity-width);height:var(--rarity-height);font-size:var(--regal-rarity-font)!important;overflow:hidden}
+#modal-root .regal-detail-popup .regal-detail-price{left:var(--price-left);top:var(--price-top);width:var(--price-width);height:var(--price-height);font-size:4.65cqw!important;overflow:hidden;white-space:nowrap}
+#modal-root .regal-detail-popup .regal-detail-rule{left:var(--rule-left);top:var(--rule-top);width:var(--rule-width);height:var(--rule-height);font-size:var(--regal-rule-font)!important;line-height:1.12!important;max-height:var(--regal-rule-ceiling);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;text-wrap:wrap;align-content:safe center}
+#modal-root .regal-detail-popup.regal-long-rule .regal-detail-rule{font-size:var(--regal-rule-font)!important;line-height:1.12!important}
+#modal-root .regal-detail-popup.regal-very-long-rule .regal-detail-rule{font-size:var(--regal-rule-font)!important;line-height:1.12!important}
+#modal-root .regal-detail-close{position:absolute;z-index:7;top:var(--close-top);left:var(--close-left);width:var(--close-width);height:var(--close-height);min-width:42px;min-height:42px;display:block;cursor:pointer;border:0!important;border-radius:50%!important;outline-offset:1px;background:transparent!important;box-shadow:none!important;margin:0!important;padding:0!important}
+#modal-root .regal-detail-popup .regal-copy{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;color:#512008!important;-webkit-text-fill-color:#512008!important;-webkit-text-stroke:0!important;font:inherit!important;text-shadow:0 1px #fff4d0!important;line-height:inherit!important;box-sizing:border-box!important}
+#modal-root .regal-detail-popup .regal-copy :is(.kw,.kw-flow,b,strong,small){display:inline!important;font:inherit!important;color:inherit!important;-webkit-text-stroke:0!important;text-shadow:inherit!important;margin:0!important;padding:0!important;white-space:inherit!important;vertical-align:baseline!important}
+#modal-root .regal-detail-price .regal-copy,#modal-root .regal-detail-rarity .regal-copy,#modal-root .regal-detail-title .regal-copy{white-space:nowrap!important}
+#modal-root .regal-long-title .regal-detail-title .regal-copy{white-space:normal!important;text-wrap:wrap;overflow-wrap:anywhere}
+#modal-root .regal-detail-rule .regal-copy{white-space:normal!important;text-wrap:wrap;overflow-wrap:anywhere}
+@layer lagoon{
+ #modal-root .modal .regal-detail-popup .regal-detail-title,#modal-root .modal .regal-detail-popup .regal-detail-title>.regal-copy{color:#512008!important;-webkit-text-fill-color:#512008!important;-webkit-text-stroke:0!important;font:900 var(--regal-title-font)/1.05 Grandstander,RelayDeckHand,Georgia,serif!important;text-shadow:0 1px #fff4d0!important}
+ #modal-root .modal .regal-detail-popup.regal-long-title .regal-detail-title,#modal-root .modal .regal-detail-popup.regal-long-title .regal-detail-title>.regal-copy{font-size:5.45cqw!important;line-height:.99!important}
+}
+/* A blank dynamic seal accepts the *real* shape/color, or actual painted HP/
+   energy icon. Baked General icons are static symbols, never baked values. */
+#modal-root .regal-detail-popup[data-regal-icon-mode=dynamic] :is(.regal-detail-price,.regal-detail-rarity){display:flex!important;justify-content:center;align-items:center;gap:1.25cqw;padding-inline:1.5cqw!important}
+#modal-root .regal-detail-popup[data-regal-icon-mode=dynamic] :is(.regal-detail-price,.regal-detail-rarity)>.regal-copy{width:auto!important;max-width:100%!important;flex:0 1 auto}
+#modal-root .regal-detail-popup[data-regal-icon-mode=dynamic] .regal-detail-price{font-size:4.05cqw!important}
+#modal-root .regal-detail-popup[data-regal-icon-mode=dynamic] .regal-detail-rarity{font-size:var(--regal-rarity-font)!important}
+#modal-root .regal-rarity-symbol{display:inline-grid;place-items:center;flex:none;min-width:0;height:1.12em;width:1.12em;line-height:1;vertical-align:middle}
+#modal-root .regal-rarity-symbol>.rarity-badge{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%;height:100%;font-size:inherit!important;display:grid!important;place-items:center!important;min-width:0!important}
+#modal-root .regal-rarity-symbol>.rarity-badge>span{display:none!important}
+#modal-root .regal-rarity-symbol svg{display:block!important;width:1.12em!important;height:1.12em!important;fill:var(--rarity-light)!important;stroke:var(--rarity)!important;stroke-width:1.5!important;filter:drop-shadow(0 1px 0 #91551d)!important}
+#modal-root .regal-heart{display:block;width:1.26em;height:1.16em;object-fit:contain;flex:none;padding:0!important;margin:0!important;filter:drop-shadow(0 1px 0 #954713)}
+#modal-root .regal-detail-more{position:absolute;inset:0;padding:0!important;margin:0!important;z-index:3;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
+#modal-root .regal-detail-more summary{position:absolute;left:var(--facts-left);top:var(--facts-top);width:var(--facts-width)!important;height:var(--facts-height)!important;min-height:40px!important;display:flex!important;justify-content:center;align-items:center;gap:1.3cqw;padding:0 4% 1.2%!important;margin:0!important;border:0!important;border-radius:999px!important;box-shadow:none!important;background:transparent!important;color:#fff5c8!important;text-shadow:0 1px #454016!important;list-style:none;cursor:pointer;pointer-events:auto;box-sizing:border-box;font:900 var(--regal-facts-font)/1 Grandstander,RelayDeckHand,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important}
+#modal-root .regal-detail-more summary::after{content:none!important}
+#modal-root .regal-detail-more summary::-webkit-details-marker{display:none}
+#modal-root .regal-detail-more summary .regal-chevron{display:block;width:0;height:0;border-left:.95cqw solid transparent;border-right:.95cqw solid transparent;border-top:1.4cqw solid #fff3c3;filter:drop-shadow(0 1px #00483f)}
+#modal-root .regal-detail-popup :is(.regal-detail-close,.regal-detail-more summary,.regal-detail-more-content button,.regal-detail-more-content,.regal-detail-rule):focus-visible{outline:3px solid #fff7bf!important;box-shadow:0 0 0 5px #194b41!important;outline-offset:1px}
+#modal-root .regal-detail-more[open] summary .regal-chevron{transform:rotate(180deg)}
+#modal-root .regal-detail-popup:has(details[open]) :is(.regal-detail-rarity,.regal-detail-price,.regal-detail-rule){visibility:hidden}
+/* The actual hero remains visible in the upper scenic frame. Expanded facts
+   unfold from the lower parchment as painted plaques, not modern web boxes.
+   Scroll genuinely longer rule/target/owner content inside the fixed frame;
+   the real painted close and accordion controls never scroll out of reach. */
+#modal-root .regal-detail-more-content{position:absolute;top:43%;left:8%;right:8%;bottom:calc(100% - var(--facts-top) + 1.4%);border:3px solid #ae6f2d;border-radius:7% 7% 5% 5%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;pointer-events:auto;text-align:left;color:#512008!important;font:700 clamp(13px,4cqw,18px)/1.24 RelayDeckHand,Grandstander,Georgia,serif!important;background:#ffe5aa var(--regal-paper) center/100% 25% repeat-y;box-shadow:inset 0 0 0 2px #ffe4a1,inset 0 3px 6px #98501e66,0 4px 0 #603511,0 6px 10px #2c130985;padding:3.2% 4%;display:flex;flex-direction:column;gap:2.0cqw}
+#modal-root .regal-detail-more-content .regal-facts-heading{padding:0 0 2%;text-align:center;border-bottom:1px solid #c89143}
+#modal-root .regal-detail-more-content .regal-facts-heading h3{margin:0 0 1.8%!important;padding:.38em .8em;background:url(regal-detail-assets/gold-plaque.webp) center/100% 100% no-repeat!important;color:#572709!important;font:900 clamp(15px,5.1cqw,24px)/1 Grandstander,RelayDeckHand,Georgia,serif!important;}
+#modal-root .regal-detail-more-content .regal-facts-label{color:#572709!important;-webkit-text-fill-color:#572709!important;font:inherit!important;text-shadow:0 1px #fff4d0!important;-webkit-text-stroke:0!important}
+#modal-root .regal-detail-more-content .regal-fact-seals{display:flex;gap:2%;justify-content:center;flex-wrap:wrap}
+#modal-root .regal-detail-more-content .regal-fact-seals b{display:flex;justify-content:center;align-items:center;gap:.3em;padding:.46em .8em;background:url(regal-detail-assets/gold-plaque.webp) center/100% 100% no-repeat!important;color:#562708;font:900 clamp(11px,3.7cqw,17px)/1 Grandstander,RelayDeckHand,Georgia,serif!important;white-space:nowrap;text-shadow:0 1px #ffdf89!important;flex:1;min-width:0}
+#modal-root .regal-detail-more-content :is(p,.regal-facts-rule){font:inherit!important;margin:0!important;padding:2% 1%!important;background:none!important;border:0!important;border-bottom:1px solid #d8a76488!important;border-radius:0!important;color:inherit!important;text-shadow:none!important;overflow-wrap:anywhere}
+#modal-root .regal-detail-more-content .regal-facts-rule{text-align:center;font-weight:900!important;border-bottom:1px solid #c89143!important}
+#modal-root .regal-detail-more-content .inspector-codex{width:100%;min-height:42px!important;margin:2% 0!important;padding:3% 5%!important;background:linear-gradient(#24968a,#076257)!important;box-shadow:0 2px #ab762d!important;border:2px solid #edc16a!important;border-radius:18px!important;color:#fff4cb!important;text-decoration:none!important;font:800 clamp(13px,4cqw,19px)/1.15 RelayDeckHand,Georgia,serif!important}
+#modal-root .regal-detail-stat-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));margin:0!important;padding:0!important;gap:1.8%;text-align:center}
+#modal-root .regal-detail-stat-grid>div{background:url(regal-detail-assets/gold-plaque.webp) center/100% 100% no-repeat!important;padding:13% 0 12%;min-width:0;display:grid;align-content:center;min-height:38px}
+#modal-root .regal-detail-stat-grid dt{font:700 clamp(9px,3cqw,14px)/1.05 RelayDeckHand,Georgia,serif;color:#73401b}
+#modal-root .regal-detail-stat-grid dd{margin:2px 0 0!important;font:900 clamp(11px,3.8cqw,18px)/1.05 Grandstander,RelayDeckHand,Georgia,serif;color:#512008}
+@media(max-height:570px){#modal-root .modal.painted-inspector:has(.regal-detail-popup){transform:none}}
+/* Native workshop management remains available in a painted footer, independent
+   of accordion state. It never nests inside the deck chooser's controls. */
+#modal-root .modal.painted-inspector.regal-workshop-modal:has(.regal-detail-popup){width:min(95vw,480px,calc(65.8dvh - 49px))!important;transform:none}
+#modal-root .regal-workshop-actions,#modal-root .regal-builder-actions{display:grid;gap:4px;margin:2px 6px 0;grid-template-columns:1fr 1fr;}
+#modal-root .regal-builder-actions{display:block}
+#modal-root .regal-builder-actions .wb-sheet-actions{display:grid!important;grid-template-columns:1fr auto 1fr;gap:5px;margin:0!important;align-items:center}
+#modal-root .regal-builder-actions .wb-sheet-why{grid-column:1/-1;margin:0!important;text-align:center;background:#ffedb9;border-radius:8px;padding:3px 8px;color:#582d10;font:700 12px/1.2 RelayDeckHand,Georgia,serif}
+#modal-root :is(.regal-builder-actions,.regal-workshop-actions) button{min-height:44px!important;padding:6px 10px!important;box-sizing:border-box;display:block!important;font:900 clamp(12px,4vw,17px)/1.1 RelayDeckHand,Georgia,serif!important;border-radius:16px!important;color:#562708!important;text-shadow:0 1px #fff5d3!important;background:url(regal-detail-assets/gold-plaque.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;margin:0!important;}
+#modal-root :is(.regal-builder-actions,.regal-workshop-actions) button.primary{background:linear-gradient(#23978b,#087269)!important;border:2px solid #f4c874!important;color:#fff6d6!important;text-shadow:0 1px #194537!important;box-shadow:0 2px #9d662b!important}
+#modal-root :is(.regal-builder-actions,.regal-workshop-actions) button:disabled{filter:saturate(.4);opacity:.65}
+#modal-root .wb-sheet:has(.regal-builder-shell){align-items:center!important;background:#133a32ab!important}
+#modal-root .regal-builder-shell{width:min(95vw,480px,calc(65.8dvh - 17px));max-height:98dvh;display:flex;flex-direction:column;justify-content:center;overflow:visible}
+#modal-root .regal-builder-shell.with-actions{width:min(95vw,480px,calc(65.8dvh - 58px));}
+/* Facts retain the visible scenic character and put the actual secondary
+   codex button on a persistent physical strip, independently of text scroll. */
+#modal-root .regal-detail-expanded{position:absolute;top:40.6%;left:8%;right:8%;bottom:calc(100% - var(--facts-top) + 1.4%);border:3px solid #ae6f2d;border-radius:7% 7% 5% 5%;box-sizing:border-box;pointer-events:auto;background:#ffe5aa var(--regal-paper) center/100% 25% repeat-y;box-shadow:inset 0 0 0 2px #ffe4a1,inset 0 3px 6px #98501e66,0 4px 0 #603511,0 6px 10px #2c130985;display:flex;flex-direction:column;overflow:hidden;padding:3px}
+#modal-root .regal-detail-expanded>.regal-detail-more-content{position:relative!important;inset:auto!important;flex:1;min-height:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:2% 3.1%!important;gap:1.4cqw!important;}
+#modal-root .regal-detail-expanded .regal-detail-fixed-actions{display:grid;flex:none;padding:2px 3%;box-shadow:0 -2px 5px #9d62355e;background:linear-gradient(#ffe5a4,#edc174);border-top:1px solid #c1893e}
+#modal-root .regal-detail-fixed-actions .inspector-codex{width:100%;min-height:39px!important;margin:0!important;padding:4px 7px!important;background:linear-gradient(#24968a,#076257)!important;box-shadow:0 2px #ab762d!important;border:2px solid #edc16a!important;border-radius:16px!important;color:#fff4cb!important;text-decoration:none!important;font:800 clamp(12px,3.65cqw,18px)/1.1 RelayDeckHand,Georgia,serif!important;}
+#modal-root .regal-detail-more-content .regal-facts-heading h3{padding:.25em .6em}
+#modal-root .regal-detail-more-content .regal-fact-seals b{padding:.38em .65em}
+#modal-root .regal-detail-more-content .reserve-back{background:url(regal-detail-assets/gold-plaque.webp) center/100% 100% no-repeat!important;border:0!important;color:#512008!important;font:900 4cqw/1.15 RelayDeckHand,Georgia,serif!important;min-height:39px!important}
+
+#modal-root .regal-detail-more summary>span:first-child{white-space:nowrap!important;min-width:0;font:inherit!important}
