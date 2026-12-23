@@ -82,7 +82,9 @@ const limit=n=>max(0,min(1,n));
 const smooth=n=>(n=limit(n),n*n*(3-2*n));
 const beat=(x,c,w)=>smooth(1-abs(x-c)/w);
 const images=new Map();
-const side=112,margin=19,size=side+2*margin,grid=16;
+// Low-density displays show a typical pawn at 60–72 pixels.
+const grid=16;
+let side=(globalThis.devicePixelRatio||1)>1.25?112:92,margin=Math.ceil(side/6),size=side+2*margin;
 const svgNS='http://www.w3.org/2000/svg';
 function texture(p){
  const src=books[p.group];
@@ -149,7 +151,7 @@ function tile(a,b,c,src,dst){
 function pose(r,clock){
  const {p,buf,ctx}=r,{gait,attack}=p;
  const t=clock*.001+r.seed,phase=t*(1.88+p.index%5*.105);
- const frozen=r.g.classList.contains('frozen');
+ const frozen=r.frozen;
  const fly=['wing','hover','jet','swim'].includes(gait),heavy=gait==='heavy';
  const breath=frozen?0:sin(phase),look=frozen?0:sin(t*1.39)*(.5+.5*sin(t*.89));
  const blink=frozen?0:beat(t%(3.7+p.index*.073),2.3,.105);
@@ -301,52 +303,163 @@ function drawStrike(c,attack,x,y,charge,fire,recover,aim,u,white,hot,tint){
  c.restore()
 }
 
-const cast=new Map(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// Animate independently of board layout, pathfinding and scene painting.
+// Only orders and state changes cross threads. An ordinary canvas stays
+// in place until the worker has actually finished its first pose.
+const background=typeof document==='undefined';
+function buffer(canvas){
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const buf=ctx.createImageData(size,size);
+ return {ctx,buf,pixels:new Uint32Array(buf.data.buffer)}
+}
+if(background){
+ const actors=new Map();
+ let running=false,raf=0,offset=0,meter=false;
+ function paint(now){
+  raf=0;
+  if(!running||!actors.size)return;
+  let drawn=0;
+  for(const r of actors.values()){
+   if(r.frozen&&r.ready)continue;
+   pose(r,now+offset);drawn++;
+   if(!r.ready){r.ready=true;postMessage({id:r.id,ready:true})}
+  }
+  if(meter&&drawn)report(now,drawn);
+  if(drawn)raf=requestAnimationFrame(paint)
+ }
+ self.onmessage=({data:d})=>{
+  const {id}=d,r=actors.get(id);
+  if(d.canvas){
+   side=d.side;margin=d.margin;size=d.canvas.width;
+   offset=d.origin-performance.timeOrigin;meter=d.measure;
+   const node={setAttribute:(_,transform)=>postMessage({id,transform})};
+   actors.set(id,{...d,...buffer(d.canvas),node});
+  }else if(d.drop)actors.delete(id);
+  else if(d.order&&r)r.orders.push(d.order);
+  else if(d.clear&&r)r.orders.length=0;
+  else if('frozen' in d&&r){r.frozen=d.frozen;r.ready=false}
+  if('active' in d)running=d.active;
+  if(!raf&&running&&actors.size)raf=requestAnimationFrame(paint)
+ }
+}
+let available=!background&&!!globalThis.Worker&&!!globalThis.HTMLCanvasElement?.prototype.transferControlToOffscreen;
+const pool=[],registry=new Map();
+let serial=0;
+function fallback(){
+ available=false;
+ for(const w of pool)w.terminate();
+ pool.length=0;
+ for(const r of registry.values()){
+  clearTimeout(r.timeout);r.thread=null;
+  if(r.surface?.isConnected)r.surface.replaceWith(r.canvas);
+  else r.node.replaceChildren(r.canvas);
+  r.surface=null;r.ready=false;r.mirrored=undefined;r.host.classList.remove('playing')
+ }
+ registry.clear();resume()
+}
+function drawRemote(r){
+ try{
+  const id=++serial;
+  const slot=(id-1)%(navigator.hardwareConcurrency>=4?2:1);
+  if(!pool[slot]){
+   const w=new Worker(import.meta.url,{type:'module'});
+   pool[slot]=w;
+   w.onerror=fallback;
+   w.onmessage=({data})=>{
+    if(data.fps){
+     w.stats=data;
+     const reports=pool.filter(worker=>worker.stats&&worker.count).map(worker=>worker.stats);
+     if(reports.length)display(min(...reports.map(v=>v.fps)),max(...reports.map(v=>v.worst)),registry.size);
+     return
+    }
+    const a=registry.get(data.id);if(!a)return;
+    if(data.transform)a.node.setAttribute('transform',data.transform);
+    if(data.ready){
+     clearTimeout(a.timeout);
+     a.canvas.replaceWith(a.surface);a.ready=true;
+     if(enabled())a.host.classList.add('playing')
+    }
+   };
+   w.count=0
+  }
+  const w=r.thread=pool[slot];
+  w.count++;w.active=true;
+  r.id=id;registry.set(id,r);
+  r.surface=r.canvas.cloneNode();
+  const canvas=r.surface.transferControlToOffscreen();
+  const {p,seed,orders,turn,facing,stamp,frozen}=r;
+  w.postMessage({id,p,seed,orders,turn,facing,stamp,frozen,side,margin,canvas,origin:performance.timeOrigin,measure,active:true},[canvas]);
+  r.timeout=setTimeout(()=>{if(!r.ready&&enabled())fallback()},2500)
+ }catch{fallback()}
+}
+function release(r){
+ if(!r?.thread)return;
+ clearTimeout(r.timeout);r.thread.postMessage({id:r.id,drop:true});
+ r.thread.count--;registry.delete(r.id);r.thread=null
+}
+function runThreads(active){
+ for(const w of pool)if(w.active!==active){w.active=active;w.postMessage({active})}
+}
+const cast=new Map(),reduce=!background&&matchMedia('(prefers-reduced-motion: reduce)');
 let frame=0;
 const measure=new URLSearchParams(location.search).get('fps')==='1';
 let since=0,count=0,worst=0,prior=0;
 function report(now,n){
- const el=document.getElementById('relay-fps');if(!el)return;
  if(!since||now-prior>700){since=prior=now;count=worst=0}
  count++;worst=Math.max(worst,now-prior);prior=now;
  if(now-since>=2000){
-  el.textContent='RELAY · '+n+' units · '+((count-1)*1000/(now-since)).toFixed(1)+' fps · '+Math.round(worst)+'ms max';
+  const fps=(count-1)*1000/(now-since);
+  if(background)postMessage({fps,worst});else display(fps,worst,n);
   since=0
  }
+}
+function display(fps,gap,n){
+ const el=document.getElementById('relay-fps');if(!el)return;
+ el.textContent='RELAY · '+n+' units · '+fps.toFixed(1)+' fps · '+Math.round(gap)+'ms max'
 }
 function enabled(){return !document.hidden&&!reduce.matches&&!document.body.classList.contains('reduced-motion')&&!document.querySelector('#modal-root .overlay')}
 function tick(now){
  frame=0;if(!enabled())return;
  let visible=false,drawn=0;
  for(const [g,r] of cast){
-  if(!g.isConnected){cast.delete(g);continue}
+  if(!g.isConnected){release(r);cast.delete(g);continue}
   visible=true;
   if(!r.p.ink)texture(r.p);
   if(!r.p.ink)continue;
-  if(g.classList.contains('frozen')&&r.frozen&&r.host.classList.contains('playing'))continue;
-  r.frozen=g.classList.contains('frozen');
-  pose(r,now);drawn++;r.ready=true;r.host.classList.add('playing')
+  const frozen=g.classList.contains('frozen');
+  if(r.thread&&r.frozen!==frozen)r.thread.postMessage({id:r.id,frozen});
+  if(frozen&&r.frozen&&r.ready)continue;
+  r.frozen=frozen;
+  if(available&&!r.thread)drawRemote(r);
+  if(r.thread){
+   while(r.orders.length&&r.orders[0].at+r.orders[0].ms<now)r.orders.shift()
+  }else{pose(r,now);drawn++;r.ready=true}
+  if(r.ready&&!r.host.classList.contains('playing'))r.host.classList.add('playing')
  }
  if(measure&&drawn)report(now,drawn);
+ runThreads(visible);
  if(visible)frame=requestAnimationFrame(tick)
 }
 function resume(){
+ runThreads(enabled());
  if(reduce.matches||document.body.classList.contains('reduced-motion')){
-  for(const r of cast.values()){r.orders.length=0;r.host.classList.remove('playing')}
+  for(const r of cast.values()){r.orders.length=0;r.thread?.postMessage({id:r.id,clear:true});r.host.classList.remove('playing')}
  }
  if(!frame&&cast.size&&enabled())frame=requestAnimationFrame(tick)
 }
+if(!background){
 document.addEventListener('visibilitychange',resume);reduce.addEventListener('change',resume);
 new MutationObserver(resume).observe(document.querySelector('#modal-root'),{childList:true});
 new MutationObserver(resume).observe(document.body,{attributes:true,attributeFilter:['class']});
+}
 export function rig(g,id,rival){
  const p=profiles.get(id);if(!p)return;
  const host=g.querySelector('.unit-art');
  let r=cast.get(g);
  if(!r||r.p!==p){
+  release(r);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
-  const buf=ctx.createImageData(size,size);
+  const local=buffer(canvas);
   const node=document.createElementNS(svgNS,'foreignObject');
   const w=p.index===15?105:94;
   const W=w*size/side;
@@ -354,7 +467,7 @@ export function rig(g,id,rival){
   node.setAttribute('width',W);node.setAttribute('height',W);
   node.setAttribute('pointer-events','none');node.setAttribute('aria-hidden','true');node.append(canvas);
   const facing=rival?-1:1;
-  r={g,p,ctx,node,canvas,buf,pixels:new Uint32Array(buf.data.buffer),orders:[],seed:p.index*.83+p.group*.37+(rival?1.18:.14),turn:facing,facing,stamp:performance.now()};
+  r={g,p,node,canvas,...local,orders:[],seed:p.index*.83+p.group*.37+(rival?1.18:.14),turn:facing,facing,stamp:performance.now()};
   cast.set(g,r)
  }
  r.host=host;host.append(r.node);
@@ -364,7 +477,8 @@ export function rig(g,id,rival){
 function cue(g,kind,delay,ms,steps,x,y,release=0){
  const r=cast.get(g);if(!r||reduce.matches||document.body.classList.contains('reduced-motion'))return;
  const length=Math.hypot(x,y)||1;
- r.orders.push({kind,at:performance.now()+delay,ms,steps,x:x/length,angle:Math.atan2(y,abs(x)),release});
+ const order={kind,at:performance.now()+delay,ms,steps,x:x/length,angle:Math.atan2(y,abs(x)),release};
+ r.orders.push(order);r.thread?.postMessage({id:r.id,order});
 }
 export function walk(g,pts,at,duration,forced){
  const a=pts[0],b=pts.at(-1);
@@ -377,7 +491,7 @@ export function attack(g,from,to,delay,contact){
 export function flinch(g,delay){cue(g,'hit',delay,315,1,0,0)}
 export function clear(){
  for(const r of cast.values()){
-  r.orders.length=0;
+  r.orders.length=0;r.thread?.postMessage({id:r.id,clear:true});
   for(const a of r.g.getAnimations())a.cancel();
  }
 }
