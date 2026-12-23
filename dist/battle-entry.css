@@ -1,5 +1,4 @@
 #battle-entry{position:fixed;inset:0;z-index:2147483640;overflow:hidden;isolation:isolate;touch-action:none;overscroll-behavior:none;cursor:default;user-select:none}
-.ve-at-target{opacity:0!important}
 #battle-entry .ve-scene,#battle-entry .ve-trim{position:absolute;inset:0;pointer-events:none}
 #battle-entry .ve-scene{background:#245f5b radial-gradient(ellipse at 50% 47%,#06383629 12%,#052f3395 80%);background-image:radial-gradient(ellipse at 50% 47%,#06383629 12%,#052f3395 80%),url('lagoon/sunpool-wide.webp');background-size:cover;background-position:center}
 @media(orientation:portrait){#battle-entry .ve-scene{background-image:radial-gradient(ellipse at 50% 46%,#073d3740 12%,#072e3090 85%),url('lagoon/sunpool.webp')}}
@@ -22,3 +21,17 @@
 .ve-painted-ink{display:none}html.relay-hud-ink-ready .ve-painted-ink{display:inline}html.relay-hud-ink-ready .ve-basic-ink{display:none}
 
 #battle-entry[data-reduced=true] .ve-dots i{animation:none}
+
+/* The old HUD slots retain real layout rectangles but cannot paint while their
+   single visible counterparts are in flight, including after a renderer refresh. */
+[data-entry-parked]{clip-path:inset(100%)!important}
+#match-turn-note{position:fixed;z-index:1700;pointer-events:none!important;user-select:none;overflow:visible;line-height:1;isolation:isolate}
+#match-turn-note *{pointer-events:none!important;box-sizing:border-box}
+#match-turn-note .turn-note-card{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:8%;width:100%;opacity:1;overflow:visible;filter:drop-shadow(0 3px 2px #382c1b6b)}
+#match-turn-note strong{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:4.08;margin:0;padding:1.5% 8% 0;background:linear-gradient(#178678,#06554f) center/75% 61% no-repeat;color:#fff8d9;line-height:1;white-space:nowrap;text-align:center;font-family:Grandstander,Lagoon,Georgia,serif;font-weight:900;font-size:clamp(17px,5.8vw,28px);letter-spacing:-.028em;text-shadow:0 2px 0 #155248;isolation:isolate}
+#match-turn-note strong::before{content:"";position:absolute;inset:0;z-index:-1;background:url('garden/folio.webp') center bottom/100% 200% no-repeat}
+#match-turn-note[data-side=rival] strong{background:linear-gradient(#bf6638,#8b3b22) center/75% 61% no-repeat;text-shadow:0 2px 0 #782b20}
+#match-turn-note[data-side=rival] strong::before{filter:url(#rival-enamel)}
+#match-turn-note .tn-crown{position:absolute;top:0;left:42.5%;width:15%;aspect-ratio:1;z-index:1;background:url('lagoon/kit.webp') 33.333% 33.333%/400% 400% no-repeat;filter:drop-shadow(0 2px 1px #68462e90)}
+#match-turn-note[data-side=rival] .tn-crown{background-position:0% 33.333%}
+#match-turn-note small{display:grid;place-items:center;max-width:96%;min-width:52%;width:max-content;padding:3% 6%;margin:-3.4% 0 0;isolation:isolate;z-index:-1;line-height:1.1;text-align:center;border-radius:100px;background:var(--butter,#f6dba2);color:#502c14;font-family:Grandstander,Lagoon,Georgia,serif;font-weight:900;font-size:clamp(11px,3.1vw,15px);text-shadow:0 1px #fff1cf}
