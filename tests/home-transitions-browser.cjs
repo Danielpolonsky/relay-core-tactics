@@ -52,6 +52,19 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await page.waitForFunction(()=>document.querySelector('.garden-dock')?.dataset.current==='learn');
    await page.waitForFunction(()=>!document.documentElement.classList.contains('menu-crossfade'));
    assert.equal(await active(),'learn');
+   // A physical second tap immediately after painting must reach the new dock,
+   // not a blocking snapshot overlay. Do not wait between taps.
+   for(const [first,second] of [['decks','factions'],['learn','battle'],['decks','learn']]){
+    const firstRect=await nav(first).boundingBox();
+    await page.mouse.click(firstRect.x+firstRect.width/2,firstRect.y+firstRect.height/2);
+    await page.waitForFunction(first=>document.querySelector('.garden-dock')?.dataset.current===first,first,{polling:5});
+    const secondRect=await nav(second).boundingBox();
+    await page.mouse.click(secondRect.x+secondRect.width/2,secondRect.y+secondRect.height/2);
+    await page.waitForFunction(second=>document.querySelector('.garden-dock')?.dataset.current===second,second,{timeout:5000});
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('menu-crossfade'));
+    assert.equal(await active(),second);
+   }
+
    // Open the painted faction roster, inspect a live crew member, switch faction,
    // and return to the landing. These routes use the same decoded-surface commit.
    await nav('factions').click();

@@ -1052,7 +1052,7 @@ function useDecodedLanding(){
  for(const attr of placeholder.attributes)if(attr.name!=='src')image.setAttribute(attr.name,attr.value);
  placeholder.replaceWith(image);
 }
-let homeNavigation=0,homeCrossfade=null;
+let homeNavigation=0;
 function navigateWelcome(tab,{unit=null,restore=null,realm=null,keyboard=false,focus=null}={}){
  const from=$('#modal-root .modal'),before=ticket,seq=++homeNavigation;
  const current=()=>seq===homeNavigation&&before===ticket&&from?.isConnected;
@@ -1071,16 +1071,10 @@ function navigateWelcome(tab,{unit=null,restore=null,realm=null,keyboard=false,f
   clearTimeout(wait);
   if(!current())return;
   if(!ready){toast('Menu artwork is not available yet. Please try again.');return;}
-  // Supported browsers capture a real old and new page, never a blank intermediate.
-  // On older WebViews the same predecoded, atomic swap is deliberately immediate.
-  if(!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.startViewTransition){commit();return;}
-  homeCrossfade?.skipTransition();
-  document.documentElement.classList.add('menu-crossfade');
-  let change;
-  try{change=document.startViewTransition(commit);}catch{document.documentElement.classList.remove('menu-crossfade');commit();return;}
-  homeCrossfade=change;
-  change.ready.catch(()=>{});
-  change.finished.catch(()=>{}).finally(()=>{if(homeCrossfade===change){homeCrossfade=null;document.documentElement.classList.remove('menu-crossfade');}});
+  // Swap the fully decoded screen atomically. Native View Transitions can
+  // swallow a tap while their snapshot layer is active; avoid the blocking
+  // layer so rapid navigation works at every instant, even on older WebViews.
+  commit();
  });
 }
 
