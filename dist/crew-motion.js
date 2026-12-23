@@ -118,10 +118,27 @@ bones.forEach((rows,group)=>rows.forEach((line,index)=>{
  });
  profiles.set(id,pair);
 }));
-function width(p){return p.index===15?103:p.id==='vesper'||p.id==='hail'?98:p.gait==='heavy'?92:87}
-export function figure(id,front){
- const p=profiles.get(id)[front?0:1],w=width(p);
- return '<svg class="board-skin" x="'+(-w/2)+'" y="'+(15-w)+'" width="'+w+'" height="'+w+'" overflow="hidden" viewBox="'+p.index%4*100+' '+Math.floor(p.index/4)*100+' 100 100"><image href="'+p.src+'" width="400" height="400"/></svg>'
+// Each packed cell uses the same overhead projection and ground contact.
+const aligned=new Map();
+for(const [slot,id,back,hy,tx,ty,ax,ay] of [
+ [0,'patch',false,68,73,76,50,30],[5,'patch',true,43,75,73,50,34],
+ [1,'vesper',false,62,50,75,15,54],[6,'vesper',true,49,50,74,15,54],
+ [2,'pip',false,73,67,83,50,36],[7,'pip',true,39,71,66,48,70],
+ [3,'rimeguard',false,60,50,82,24,61],[8,'rimeguard',true,38,20,62,54,81],
+ [4,'matriarch',false,59,50,78,76,74],[9,'mechanarch',true,39,84,50,30,80]
+]){
+ const p=profiles.get(id)[+back];
+ aligned.set(p,{...p,src:'lagoon/overhead.webp',slot,hy,tx,ty,ax,ay});
+}
+function profile(id,front,test){
+ const p=profiles.get(id)?.[front?0:1];
+ return (test||p?.index!==15)&&aligned.get(p)||p
+}
+export function overhead(id,front,test){return profile(id,front,test)?.slot!==undefined}
+function width(p){return p.slot!==undefined?84:p.index===15?103:p.id==='vesper'||p.id==='hail'?98:p.gait==='heavy'?92:87}
+export function figure(id,front,test=false){
+ const p=profile(id,front,test),w=width(p),slot=p.slot??p.index;
+ return '<svg class="board-skin" x="'+(-w/2)+'" y="'+((p.slot!==undefined?21:15)-w)+'" width="'+w+'" height="'+w+'" overflow="hidden" viewBox="'+slot%4*100+' '+Math.floor(slot/4)*100+' 100 100"><image href="'+p.src+'" width="400" height="400"/></svg>'
 }
 const paints=[['#fffbe0','#5efefa','#0499ac'],['#fff4ff','#fc98ff','#a742da'],['#fff4ab','#ffc24b','#df551d'],['#f1ffff','#82eaff','#3272e0']];
 const {sin,cos,PI,min,max,abs,sqrt}=Math,tau=PI*2;
@@ -143,7 +160,8 @@ function texture(p){
  const c=document.createElement('canvas');c.width=c.height=side;
  const ctx=c.getContext('2d',{willReadFrequently:true});
  const w=img.naturalWidth/4,h=img.naturalHeight/4;
- ctx.drawImage(img,p.index%4*w,Math.floor(p.index/4)*h,w,h,0,0,side,side);
+ const slot=p.slot??p.index;
+ ctx.drawImage(img,slot%4*w,Math.floor(slot/4)*h,w,h,0,0,side,side);
  const rgba=ctx.getImageData(0,0,side,side).data;
  p.ink=new Uint32Array(rgba.buffer);
  const vertices=p.vertices=[];
@@ -509,7 +527,7 @@ function syncStage(){
  const sx=box.width/100,sy=box.height/100;
  // The grid can be foreshortened to fit a short phone. Keep the figures
  // proportional and their feet locked to the projected cell centers.
- const kx=Math.min(1,m.d/m.a),ky=Math.min(1,m.a/m.d);
+
  const matrix=(v,x=1,y=1,rise=0)=>'matrix('+[x*v.a/sx,x*v.b/sy,y*v.c/sx,y*v.d/sy,(v.e-box.left)/sx,(v.f+m.d*rise-box.top)/sy].join(',')+')';
  const list=[];
  for(const [g,r] of cast){
@@ -517,7 +535,8 @@ function syncStage(){
   const v=g.getScreenCTM();
   if(v){
    const rise=heave((v.e-m.e)/m.a,(v.f-m.f)/m.d);
-   list.push([r,matrix(v,kx,ky,rise),getComputedStyle(g).opacity])
+   const scale=r.p.slot===undefined?Math.min(m.a,m.d):Math.min(m.a,m.d*1.18);
+   list.push([r,matrix(v,scale/m.a,scale/m.d,rise),getComputedStyle(g).opacity])
   }
  }
  plane.style.visibility='visible';
@@ -530,12 +549,12 @@ function syncStage(){
   }
  }
 }
-function layer(w,canvas){
+function layer(w,canvas,base){
  stage();
  const wrap=document.createElement('div'),node=document.createElement('div'),tags=document.createElementNS(svgNS,'svg');
  wrap.className='crew-piece';wrap.hidden=true;node.className='crew-body';tags.setAttribute('width','1');tags.setAttribute('height','1');
  const W=w*size/side;
- node.style.cssText='width:'+W+'px;height:'+W+'px;left:'+(-W/2)+'px;top:'+(15-w-margin*w/side)+'px';
+ node.style.cssText='width:'+W+'px;height:'+W+'px;left:'+(-W/2)+'px;top:'+(base-w-margin*w/side)+'px';
  node.append(canvas);wrap.append(node,tags);plane.insertBefore(wrap,fx);
  return {wrap,node,tags}
 }
@@ -601,15 +620,15 @@ document.addEventListener('visibilitychange',resume);reduce.addEventListener('ch
 new MutationObserver(resume).observe(document.querySelector('#modal-root'),{childList:true});
 new MutationObserver(resume).observe(document.body,{attributes:true,attributeFilter:['class']});
 }
-export function rig(g,id,front){
- const p=profiles.get(id)?.[front?0:1];if(!p)return;
+export function rig(g,id,front,test=false){
+ const p=profile(id,front,test);if(!p)return;
  const host=g.querySelector('.unit-art');
  let r=cast.get(g);
  if(!r||r.p!==p){
   release(r);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const local=buffer(canvas);
-  const {wrap,node,tags}=layer(width(p),canvas);
+  const {wrap,node,tags}=layer(width(p),canvas,p.slot!==undefined?21:15);
   wrap.dataset.view=front?"front":"back";wrap.dataset.unit=id;
   r={g,p,node,wrap,tags,canvas,...local,orders:[],seed:p.index*.83+p.group*.37+(front?1.18:.14),yaw:0,stamp:performance.now()};
   cast.set(g,r)
@@ -620,7 +639,7 @@ export function rig(g,id,front){
  r.tags.replaceChildren(...badges);
  r.wrap.style.zIndex=Array.prototype.indexOf.call(g.parentElement.children,g)+1;
  if(r.shown)host.classList.add('playing');
- if(!r.hit){r.hit=document.createElementNS(svgNS,'rect');r.hit.setAttribute('x',-30);r.hit.setAttribute('y',-54);r.hit.setAttribute('width',60);r.hit.setAttribute('height',55);r.hit.setAttribute('fill','transparent')}
+ if(!r.hit){r.hit=document.createElementNS(svgNS,'rect');r.hit.setAttribute('x',-30);r.hit.setAttribute('y',p.slot!==undefined?-38:-54);r.hit.setAttribute('width',60);r.hit.setAttribute('height',55);r.hit.setAttribute('fill','transparent')}
  host.before(r.hit);
  if(!frame)frame=requestAnimationFrame(tick)
 }
