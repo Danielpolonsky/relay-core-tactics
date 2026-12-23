@@ -1202,3 +1202,9 @@
  #modal-root .wb-shell #wb-shared{border:none!important;background:none!important;padding:0!important;box-shadow:none!important}
  #modal-root .wb-shell .wb-count button[aria-disabled=true]{filter:saturate(.35)}
 }
+@layer garden {
+ /* Keep the sign at its painted proportions on larger screens. */
+ @media (min-width: 480px) {
+  #modal-root .modal.deck-builder{max-width:clamp(420px,66dvh,560px)!important;margin-inline:auto!important}
+ }
+}
