@@ -438,3 +438,101 @@ html body.replaying #app #plaques{display:none!important}
  #app #board #tokens .unit:is(.selected,.targetable,.in-reach) .unit-art{filter:none!important}
  #tutorial-guide:is([data-phase="target"],[data-phase="actor"]) .spotlight-ring{display:none!important}
 }
+
+/* Match the garden's carved title plaques and the team crests on the HUD. */
+@layer garden {
+ #app #turn-banner.garden-turn {
+  --crest-x:33.3333%;--ink:#003d39;
+  display:grid!important;place-items:center!important;position:absolute!important;
+  width:clamp(195px,60vw,300px)!important;max-width:94%!important;
+  height:auto!important;padding:0!important;gap:0!important;overflow:visible!important;
+  background:none!important;border:0!important;border-radius:0!important;
+  filter:drop-shadow(0 3px 3px #00233570)!important;box-shadow:none!important;
+  transform:translate(-50%,-50%)!important;pointer-events:none!important;
+  isolation:isolate;container-type:inline-size
+ }
+ #app #turn-banner.garden-turn.rival-turn{--crest-x:0%;--ink:#762211}
+ #app #turn-banner.garden-turn strong{
+  position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4.08;
+  font:900 22px/1 Grandstander,Lagoon,sans-serif!important;
+  font-size:9.8cqw!important;letter-spacing:-.024em!important;
+  color:#fff7d8!important;text-transform:none!important;
+  text-shadow:0 2px 0 var(--ink),0 3px 3px #30150163!important;
+  padding-top:2.3%;box-sizing:border-box
+ }
+ #app #turn-banner.garden-turn strong::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(garden/folio.webp) center bottom/100% 200% no-repeat
+ }
+ #app #turn-banner.garden-turn.rival-turn strong::before{filter:url(#rival-enamel)}
+ #app #turn-banner.garden-turn strong::after{
+  content:"";position:absolute;width:15%;aspect-ratio:1;top:-37%;left:42.5%;
+  background:url(lagoon/kit.webp) var(--crest-x) 33.3333%/400% 400% no-repeat;
+  filter:drop-shadow(0 2px 1px #491b0980)
+ }
+ #app #turn-banner.garden-turn small{
+  display:grid;place-items:center;background:var(--butter)!important;
+  font:900 12px/1 Grandstander,Lagoon,sans-serif!important;font-size:5.05cqw!important;
+  color:#552910!important;text-shadow:0 1px #fff3ce!important;
+  letter-spacing:0!important;white-space:nowrap;text-transform:none!important;
+  margin-top:-3.2%;min-width:52%;padding:2.5% 7% 3.5%;box-sizing:border-box;z-index:-2
+ }
+ #app #turn-banner.garden-turn.show{animation:turn-rise 1.5s both!important}
+ body.reduced-motion #app #turn-banner.garden-turn.show{animation:none!important}
+ @media(prefers-reduced-motion:reduce){
+  #app #turn-banner.garden-turn.show{animation:none!important;transition:none!important}
+ }
+}
+@keyframes turn-rise{
+ 0%{opacity:0;translate:0 7px;scale:.91}
+ 14%{opacity:1;translate:0 -2px;scale:1.025}
+ 23%,82%{opacity:1;translate:0 0;scale:1}
+ 100%{opacity:0;translate:0 -9px;scale:.985}
+}
+
+@layer garden {
+ body.illustrated #app #selected-details button.open-reserves,
+ #modal-root .returns-modal .reserve-action button.reserve-deploy{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:.44em!important;max-width:100%!important;min-width:0!important;
+  min-height:0!important;height:2.38em!important;box-sizing:border-box!important;
+  padding:.07em 1.5em .09em!important;margin:.19em 0 .32em!important;
+  background:transparent url(garden/jade.webp) center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  filter:drop-shadow(0 2px 1px #703c0d55)!important;
+  color:#fff9db!important;font:900 clamp(11.5px,3.6vw,16px)/1 Grandstander,Lagoon,sans-serif!important;
+  text-shadow:0 1.5px #014c43!important;letter-spacing:0!important;text-transform:none!important;
+  white-space:nowrap!important;overflow:visible!important
+ }
+ #modal-root .returns-modal .reserve-action button.reserve-deploy{font-size:clamp(11px,3.1vw,15px)!important;height:2.7em!important}
+ #modal-root .returns-modal .reserve-action button.reserve-deploy:disabled{filter:grayscale(.7)!important;opacity:.68!important}
+ #app #selected-details .open-reserves .deploy-price,
+ #modal-root .reserve-action .reserve-deploy .deploy-price{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:none;height:1.55em;min-width:2.4em;box-sizing:border-box;
+  background:var(--butter)!important;font:900 .98em/1 Grandstander,Lagoon,sans-serif!important;
+  color:#50220b!important;text-shadow:0 1px #fff7d5!important;padding:0 .38em .08em .25em!important
+ }
+ #app .open-reserves .deploy-price::before,#modal-root .reserve-deploy .deploy-price::before{
+  content:"";display:block;width:.98em;height:1.1em;
+  background:url(lagoon/kit.webp) 66.667% 33.333%/400% 400% no-repeat
+ }
+ body.illustrated #app #selected-details button.open-reserves{
+  display:flex!important;width:fit-content!important;margin:0!important;
+  height:2.26em!important;min-width:10.4em!important
+ }
+ @media(max-width:370px){
+  body.illustrated #app #selected-details:has(.open-reserves) .sel-card .selected-card-text{margin:0 0 1px!important}
+  body.illustrated #app #selected-details:has(.open-reserves){padding-bottom:1px!important}
+ }
+ #modal-root .modal.returns-modal{
+  background:linear-gradient(#fff8df,#ffe7b9)!important;border:3px solid #b46c24!important;
+  box-shadow:inset 0 0 0 2px #fff6d5,inset 0 0 20px #df8f3150,0 5px 0 #743810!important
+ }
+ #modal-root .returns-modal :is(h2,h3,.reserve-inspect strong){color:#542509!important;font-family:Grandstander,Lagoon,sans-serif!important;text-shadow:0 1px #fffcde!important}
+ #modal-root .returns-modal :is(.return-help,.reserve-reason,.reserve-inspect small,.return-all-ready,h3 span){
+  color:#724425!important;font:800 clamp(11px,3.2vw,15px)/1.24 Grandstander,Lagoon,sans-serif!important;text-shadow:none!important
+ }
+ #modal-root .returns-modal .reserve-energy{color:#005952!important;background:#abdec580!important;text-shadow:none!important}
+ #modal-root .returns-modal .reserve-row{border-top:1px solid #c9883638!important}
+}
