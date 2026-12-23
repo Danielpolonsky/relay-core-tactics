@@ -16,9 +16,9 @@ test('updated offline worker reuses only matching predecessor assets, fetches ch
   total++;max=Math.max(max,total);await new Promise(r=>setImmediate(r));fetched.add(req.path);total--;
  }};
  vm.runInNewContext(code,{self:{addEventListener:(k,f)=>handlers[k]=f,skipWaiting:async()=>{activated=true}},caches:{
-  keys:async()=>['relay-v12-23-overhead-2-smooth-nav-taps'],open:async k=>k==='relay-v12-23-overhead-2-smooth-nav-taps'?old:next
+  keys:async()=>['relay-v12-23-instant-menu-paints-1'],open:async k=>k==='relay-v12-23-instant-menu-paints-1'?old:next
  },Request:class{constructor(path){this.path=path}},URL,location:{origin:'https://example.test'}});
  let work;handlers.install({waitUntil:p=>{work=p;}});await work;
- for(const file of ['app.js','./','index.html','menu-paints.js','garden/menu-first-paint.bin','garden/garden.css','deck-catalog.css','deck-catalog.js','home-illustration.css']){assert(fetched.has(file),file);assert(!copied.has(file),file);}
+ for(const file of ['app.js','./','index.html','battle-art.js','battle-entry.js','battle-entry.css']){assert(fetched.has(file),file);assert(!copied.has(file),file);}
  assert(copied.has('engine.js'));assert(copied.has('garden/factions.webp'));assert(max<=4);assert(activated);
 });

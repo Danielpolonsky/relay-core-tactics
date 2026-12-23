@@ -43,12 +43,19 @@ export function health(hp,shield,dots){
 function panel(w,h,body,cls=''){
  return `<svg class="enamel ${cls}" aria-hidden="true" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" width="100%" height="100%">${body}</svg>`;
 }
-export function plaqueArt(id,hp,max,own){
+// Prewarm the shared sheet in parallel, without gating Home. The small vector plaque
+// keeps both names and health readable if a player starts before the painting arrives.
+if(typeof Image!=='undefined'){const ink=new Image();ink.onload=()=>{const ready=()=>document.documentElement.classList.add('relay-hud-ink-ready');if(ink.decode)ink.decode().then(ready,()=>{});else ready();};ink.src=new URL('./lagoon/carving.webp',import.meta.url).href;}
+const generalLabel={mechanarch:'Mechanarch',kingbriar:'King Briar',matriarch:'Matriarch',wintermere:'Wintermere'};
+const xmlValue=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'})[c]);
+export function plaqueArt(id,hp,max,own,alias=''){
+ const fit=alias.length>13?' textLength="286" lengthAdjust="spacingAndGlyphs"':'';
  const name=atlas[id],len=Math.min(292,49*name[2]/name[3]),height=len*name[3]/name[2];
- return stamp(own?'south':'north',0,0,580,118)+stamp(id,278-len/2,55-height/2,len,height)+
- digits(hp+'/'+max,own?499:500,55,31);
+ const basic='<g class="ve-basic-ink"><rect x="5" y="6" rx="46" width="570" height="103" fill="#eed294" stroke="#9f682f" stroke-width="7"/><circle cx="61" cy="55" r="43" fill="'+(own?'#288a81':'#b94e3b')+'" stroke="#f4ba64" stroke-width="5"/><path d="M37 46l13 7 11-18 11 18 13-7-7 28H44Z" fill="#ffe091" stroke="#9e6428" stroke-width="3"/><rect x="429" y="26" rx="27" width="117" height="56" fill="'+(own?'#377c70':'#ac533d')+'"/><text x="276" y="67" text-anchor="middle"'+fit+' style="font:900 '+Math.max(21,Math.min(38,445/(alias||generalLabel[id]).length))+'px Lagoon,Georgia,serif;fill:#4e321f;stroke:none">'+xmlValue(alias||generalLabel[id])+'</text><text x="487" y="65" text-anchor="middle" style="font:900 33px Lagoon,Georgia,serif;fill:#fff5d6;stroke:none">'+hp+'/'+max+'</text></g>';
+ return basic+'<g class="ve-painted-ink">'+stamp(own?'south':'north',0,0,580,118)+(alias?'<text x="278" y="58" text-anchor="middle" dominant-baseline="middle"'+fit+' style="font-family:Lagoon,Georgia,serif!important;font-weight:900!important;font-size:'+Math.max(22,Math.min(44,470/Math.max(1,[...alias].length)))+'px!important;fill:#492816!important;stroke:none!important">'+xmlValue(alias)+'</text>':stamp(id,278-len/2,55-height/2,len,height))+
+ digits(hp+'/'+max,own?499:500,55,31)+'</g>';
 }
-export function plaque(id,hp,max,own){return panel(580,118,plaqueArt(id,hp,max,own))}
+export function plaque(id,hp,max,own,alias=''){return panel(580,118,plaqueArt(id,hp,max,own,alias))}
 export function energy(now,max){return panel(166,102,stamp('energy',0,0,166,102)+digits(now+'/'+max,108,46,34,'b'))}
 export function control(key){
  const [,,w,h]=atlas[key];
