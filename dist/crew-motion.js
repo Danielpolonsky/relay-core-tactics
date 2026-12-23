@@ -148,6 +148,26 @@ function tile(a,b,c,src,dst){
 
 // Wind-up, contact and follow-through are timed to the command's release.
 // A unit can walk and then attack in the same order.
+// Additional pose controls relative to the character's own joints.
+// Lift, wind-up, follow-through, tool reach & elevation, head nod, tail drag.
+const gestures={
+ aim:[0,-.03,.02,-6,-4,-.04,2],fire:[0,.02,-.084,-3,-2,-.06,1],
+ bash:[1,-.04,.06,4,2,.06,-3],block:[0,-.02,.01,1,-6,-.06,2],
+ breathe:[2,-.06,.045,-2,-1,-.10,4],bite:[2,-.03,.058,2,2,.08,4],
+ conduct:[4,-.055,0,-3,-9,-.06,5],dive:[8,-.05,.07,3,3,.10,-5],
+ draw:[0,.02,-.072,-6,0,-.04,-4],dig:[3,-.03,.084,-1,7,.12,4],
+ gaze:[5,-.01,-.018,-3,-3,-.12,3],lash:[3,-.065,.044,4,0,.08,-5],
+ lob:[4,-.095,.055,1,-8,-.08,-5],mend:[1,.045,.026,2,1,.115,2],
+ pour:[0,.02,.05,1,0,.08,3],raise:[5,-.065,-.04,-3,-10,-.09,5],
+ recoil:[3,.01,-.085,-5,-4,-.06,0],reel:[0,.05,-.087,-7,1,-.065,-5],
+ signal:[1,-.02,.014,2,-7,-.076,6],sing:[4,-.04,-.03,-1,-5,-.13,4],
+ skate:[2,.012,.034,2,-1,-.06,-6],slam:[6,-.065,.085,0,6,.11,-2],
+ snatch:[2,.04,-.05,-6,3,.04,-3],spin:[4,-.05,.04,4,0,-.02,6],
+ spring:[9,-.024,.029,2,-2,-.05,-4],sprint:[2,.024,.054,1,2,.04,-5],
+ stab:[1,-.03,.046,5,-2,.02,-1],sweep:[2,-.045,.06,3,-4,.03,4],
+ toss:[2,-.071,.031,2,-6,.051,-3],wrench:[0,.046,.02,-1,0,.07,2]
+};
+
 function pose(r,clock){
  const {p,buf,ctx}=r,{gait,attack}=p;
  const t=clock*.001+r.seed,phase=t*(1.88+p.index%5*.105);
@@ -156,7 +176,7 @@ function pose(r,clock){
  const breath=frozen?0:sin(phase),look=frozen?0:sin(t*1.39)*(.5+.5*sin(t*.89));
  const blink=frozen?0:beat(t%(3.7+p.index*.073),2.3,.105);
  let walk=0,stride=0,raise=0,wind=0,fire=0,recover=0,hit=0,angle=0,charge=0,time=0;
- let facing=r.facing;
+ let facing=r.facing,gesture='',motion=null;
  for(const order of r.orders){
   const u=(clock-order.at)/order.ms;
   if(u<0||u>1)continue;
@@ -165,7 +185,7 @@ function pose(r,clock){
    walk=smooth(u*7)*smooth((1-u)*7);
    stride=u*order.steps*tau;raise=sin(PI*(u*order.steps%1));
   }else{
-   time=u;
+   time=u;gesture=order.gesture;motion=gestures[gesture];
    const release=order.release;
    charge=smooth(u/(release*.8))*smooth((release+.1-u)/.15);
    wind=beat(u,release*.65,release*.35);
@@ -186,20 +206,24 @@ function pose(r,clock){
  const pumping=heavy?.74:slide?.47:1;
  const lift=walk*raise*(leap?6:fly?2:heavy?1.4:3);
  const float=fly?sin(phase*1.48)*2.6:0;
- const bounce=walk*(.9*cos(stride*2)-.7)-lift+float;
+ const [up,draw,thrust,extend,elevate,head,drag]=motion||[0,0,0,0,0,0,0];
+ const action=sin(time*PI)**2;
+ const swivel=gesture==='spin'||gesture==='sweep'?action*sin(time*tau):0;
+ const work=gesture==='mend'||gesture==='wrench'||gesture==='dig'?action*sin(time*tau*2):0;
+ const bounce=walk*(.9*cos(stride*2)-.7)-lift+float-up*action+2.4*work;
  const kick=(leap?load*4:slide?step*7:step*5.2)*pumping;
  const wing=gait==='wing'&&!frozen?sin(t*6.1+stride)*(.46+.54*walk):0;
  const heavyHit=['crush','ram','shield','bite'].includes(attack),thrower=['pick','sword','hook','lash','claw','toss','wrench'].includes(attack);
  const aim=sin(angle),swing=fire-wind*.7;
- const lean=(heavyHit?.17:.108)*swing+walk*(heavy?.052:.09)+step*.026+look*.017-hit*.085;
+ const lean=draw*wind+fire*thrust+.066*swivel+(heavyHit?.17:.108)*swing+walk*(heavy?.052:.09)+step*.026+look*.017-hit*.085;
  const pitch=turn*.45+wind*.12-fire*.14;
  const depth=sin(pitch);
  const shift=sin(lean),roll=cos(lean);
- const nod=breath*.023+step*.07-wind*.09+fire*(.06+aim*.085)+look*.052;
+ const nod=head*action+.04*work+breath*.023+step*.07-wind*.09+fire*(.06+aim*.085)+look*.052;
  const curl=thrower?-.38*wind+.29*fire-.1*recover:attack==='bow'?-.08*wind:0;
- const punch=(attack==='box'?11:heavyHit?5.3:8)*fire-4*wind+(attack==='cannon'?-4:1)*recover;
- const toolY=-(thrower?9:3)*wind+(thrower?3:1)*fire+aim*fire*6;
- const wag=(frozen?0:sin(phase*1.32-.5)*2.45)+step*3.8+wind*2.6-fire*4;
+ const punch=extend*action+swivel*4+(attack==='box'?11:heavyHit?5.3:8)*fire-4*wind+(attack==='cannon'?-4:1)*recover;
+ const toolY=elevate*action+4*work-(thrower?9:3)*wind+(thrower?3:1)*fire+aim*fire*6;
+ const wag=drag*action+swivel*4+(frozen?0:sin(phase*1.32-.5)*2.45)+step*3.8+wind*2.6-fire*4;
  const flap=frozen?0:sin(t*1.86)*1.45+wing*9+walk*2;
  const stomp=heavyHit?fire:0;
  const jaw=attack==='bite'?wind:0;
@@ -249,14 +273,14 @@ function pose(r,clock){
     star(ctx,32+13*cos(t+j*5)-walk*24*f,82+f*17,1.85*sin(f*PI),hot)
    }
   }
-  if(charge>0||fire>0||recover>0){
+  if((!motion||['bash','stab','sweep','bite','dive','fire'].includes(gesture))&&(charge>0||fire>0||recover>0)){
    const origin=p.vertices[Math.round(p.ty*grid/100)*(grid+1)+Math.round(p.tx*grid/100)];
    drawStrike(ctx,attack,(origin.X-margin)/L,(origin.Y-margin)/L,charge,fire,recover,aim,time,white,hot,tint)
   }
   if(hit>0){star(ctx,46,48,hit*15,white);star(ctx,28,38,hit*6,hot)}
  }
  ctx.restore();
- if((r.turn<0)!==r.mirrored){r.mirrored=r.turn<0;r.node.setAttribute('transform',r.mirrored?'scale(-1 1)':'scale(1)')}
+ if((r.turn<0)!==r.mirrored){r.mirrored=r.turn<0;r.setDirection(r.mirrored?'scale(-1 1)':'scale(1)')}
 }
 function star(c,x,y,r,color){
  c.fillStyle=color;c.beginPath();c.moveTo(x,y-r);
@@ -332,8 +356,8 @@ if(background){
   if(d.canvas){
    side=d.side;margin=d.margin;size=d.canvas.width;
    offset=d.origin-performance.timeOrigin;meter=d.measure;
-   const node={setAttribute:(_,transform)=>postMessage({id,transform})};
-   actors.set(id,{...d,...buffer(d.canvas),node});
+   const setDirection=transform=>postMessage({id,transform});
+   actors.set(id,{...d,...buffer(d.canvas),setDirection});
   }else if(d.drop)actors.delete(id);
   else if(d.order&&r)r.orders.push(d.order);
   else if(d.clear&&r)r.orders.length=0;
@@ -373,11 +397,11 @@ function drawRemote(r){
      return
     }
     const a=registry.get(data.id);if(!a)return;
-    if(data.transform)a.node.setAttribute('transform',data.transform);
+    if(data.transform)mirrorPiece(a,data.transform);
     if(data.ready){
      clearTimeout(a.timeout);
      a.canvas.replaceWith(a.surface);a.ready=true;
-     if(enabled())a.host.classList.add('playing')
+     if(enabled())syncStage()
     }
    };
    w.count=0
@@ -392,7 +416,53 @@ function drawRemote(r){
   r.timeout=setTimeout(()=>{if(!r.ready&&enabled())fallback()},2500)
  }catch{fallback()}
 }
+// A transformed SVG foreignObject can create a separate Safari compositing
+// layer at the page origin. Keep bitmap surfaces in normal HTML. The board
+// owns hit testing and animations, including pan, zoom and movement paths.
+let plane,fx;
+function stage(){
+ if(plane?.isConnected)return;
+ const board=document.getElementById('board');
+ plane=document.createElement('div');plane.className='crew-plane';
+ plane.setAttribute('aria-hidden','true');
+ fx=document.createElementNS(svgNS,'svg');fx.classList.add('crew-fx');
+ fx.setAttribute('width','1');fx.setAttribute('height','1');
+ fx.append(document.getElementById('effects'));plane.append(fx);board.after(plane)
+}
+function syncStage(){
+ if(!plane?.isConnected)return;
+ const board=document.getElementById('board'),box=plane.getBoundingClientRect(),m=board.getScreenCTM();
+ if(!m||!m.a||!m.d||!box.width||!board.getClientRects().length){plane.style.visibility='hidden';return}
+ const sx=box.width/100,sy=box.height/100;
+ const matrix=v=>'matrix('+[v.a/sx,v.b/sy,v.c/sx,v.d/sy,(v.e-box.left)/sx,(v.f-box.top)/sy].join(',')+')';
+ const list=[];
+ for(const [g,r] of cast){
+  if(!g.isConnected)continue;
+  const v=g.getScreenCTM();
+  if(v)list.push([r,matrix(v),getComputedStyle(g).opacity])
+ }
+ plane.style.visibility='visible';
+ fx.style.transform=matrix(m);
+ for(const [r,transform,opacity] of list){
+  r.wrap.style.transform=transform;r.wrap.style.opacity=opacity;
+  const on=r.ready&&!reduce.matches&&!document.body.classList.contains('reduced-motion');
+  if(on!==r.shown||r.host.classList.contains('playing')!==on){
+   r.wrap.hidden=!on;r.host.classList.toggle('playing',on);r.shown=on
+  }
+ }
+}
+function layer(w,canvas){
+ stage();
+ const wrap=document.createElement('div'),node=document.createElement('div'),tags=document.createElementNS(svgNS,'svg');
+ wrap.className='crew-piece';wrap.hidden=true;node.className='crew-body';tags.setAttribute('width','1');tags.setAttribute('height','1');
+ const W=w*size/side;
+ node.style.cssText='width:'+W+'px;height:'+W+'px;left:'+(-W/2)+'px;top:'+(15-w-margin*w/side)+'px';
+ node.append(canvas);wrap.append(node,tags);plane.insertBefore(wrap,fx);
+ return {wrap,node,tags}
+}
+function mirrorPiece(r,transform){r.node.style.transform=transform==='scale(-1 1)'?'scaleX(-1)':'none'}
 function release(r){
+ r?.wrap.remove();
  if(!r?.thread)return;
  clearTimeout(r.timeout);r.thread.postMessage({id:r.id,drop:true});
  r.thread.count--;registry.delete(r.id);r.thread=null
@@ -434,8 +504,9 @@ function tick(now){
   if(r.thread){
    while(r.orders.length&&r.orders[0].at+r.orders[0].ms<now)r.orders.shift()
   }else{pose(r,now);drawn++;r.ready=true}
-  if(r.ready&&!r.host.classList.contains('playing'))r.host.classList.add('playing')
+  
  }
+ syncStage();
  if(measure&&drawn)report(now,drawn);
  runThreads(visible);
  if(visible)frame=requestAnimationFrame(tick)
@@ -443,7 +514,7 @@ function tick(now){
 function resume(){
  runThreads(enabled());
  if(reduce.matches||document.body.classList.contains('reduced-motion')){
-  for(const r of cast.values()){r.orders.length=0;r.thread?.postMessage({id:r.id,clear:true});r.host.classList.remove('playing')}
+  for(const r of cast.values()){r.orders.length=0;r.thread?.postMessage({id:r.id,clear:true});r.host.classList.remove('playing');r.wrap.hidden=true;r.shown=false}
  }
  if(!frame&&cast.size&&enabled())frame=requestAnimationFrame(tick)
 }
@@ -460,29 +531,34 @@ export function rig(g,id,rival){
   release(r);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const local=buffer(canvas);
-  const node=document.createElementNS(svgNS,'foreignObject');
-  const w=p.index===15?105:94;
-  const W=w*size/side;
-  node.setAttribute('x',-W/2);node.setAttribute('y',15-w-margin*w/side);
-  node.setAttribute('width',W);node.setAttribute('height',W);
-  node.setAttribute('pointer-events','none');node.setAttribute('aria-hidden','true');node.append(canvas);
+  const {wrap,node,tags}=layer(p.index===15?105:94,canvas);
   const facing=rival?-1:1;
-  r={g,p,node,canvas,...local,orders:[],seed:p.index*.83+p.group*.37+(rival?1.18:.14),turn:facing,facing,stamp:performance.now()};
+  r={g,p,node,wrap,tags,canvas,setDirection:transform=>mirrorPiece(r,transform),...local,orders:[],seed:p.index*.83+p.group*.37+(rival?1.18:.14),turn:facing,facing,stamp:performance.now()};
   cast.set(g,r)
  }
- r.host=host;host.append(r.node);
- if(r.ready&&!reduce.matches&&!document.body.classList.contains('reduced-motion'))host.classList.add('playing');
+ r.host=host;
+ const badges=[];
+ for(let tag=host.nextElementSibling;tag&&!tag.classList.contains('unit-name');tag=tag.nextElementSibling)badges.push(tag.cloneNode(true));
+ r.tags.replaceChildren(...badges);
+ r.wrap.style.zIndex=Array.prototype.indexOf.call(g.parentElement.children,g)+1;
+ if(r.shown)host.classList.add('playing');
+ if(!r.hit){r.hit=document.createElementNS(svgNS,'rect');r.hit.setAttribute('x',-30);r.hit.setAttribute('y',-54);r.hit.setAttribute('width',60);r.hit.setAttribute('height',55);r.hit.setAttribute('fill','transparent')}
+ host.before(r.hit);
  if(!frame)frame=requestAnimationFrame(tick)
 }
-function cue(g,kind,delay,ms,steps,x,y,release=0){
+function cue(g,kind,delay,ms,steps,x,y,release=0,gesture=''){
  const r=cast.get(g);if(!r||reduce.matches||document.body.classList.contains('reduced-motion'))return;
  const length=Math.hypot(x,y)||1;
- const order={kind,at:performance.now()+delay,ms,steps,x:x/length,angle:Math.atan2(y,abs(x)),release};
+ const order={kind,at:performance.now()+delay,ms,steps,x:x/length,angle:Math.atan2(y,abs(x)),release,gesture};
  r.orders.push(order);r.thread?.postMessage({id:r.id,order});
 }
 export function walk(g,pts,at,duration,forced){
  const a=pts[0],b=pts.at(-1);
  cue(g,forced?'hit':'walk',at,duration,pts.length-1,b.x-a.x,b.y-a.y)
+}
+export function perform(g,from,to,delay,ms,gesture){
+ const span=ms+205;
+ cue(g,'attack',delay,span,1,to.x-from.x,to.y-from.y,ms/span,gesture)
 }
 export function attack(g,from,to,delay,contact){
  const windup=min(240,delay);

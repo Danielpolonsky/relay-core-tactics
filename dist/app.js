@@ -1,4 +1,6 @@
-import {waveCardIds,waveCardImage} from './painted-wave.js';
+import * as Action from './action-motion.js';
+import {dragOrders} from './drag-orders.js';
+import {waveCardIds} from './painted-wave.js';
 import {paintedFactionLanding,paintedLearnLanding,wirePaintedSecondary} from './secondary/painted-secondary.js';
 import {renderDecksCatalog,bindDecksCatalog} from './deck-catalog.js';
 import {paintedPopup} from './painted-popup.js';
@@ -164,10 +166,15 @@ function dressBattle(){
    const notice=document.createElement('p');notice.className='sel-warn';notice.textContent=$('#instruction').textContent;panel.prepend(notice);
   }
  }
- for(const [selector,key] of [['#threat-toggle','eye'],['#menu','pause'],['#general-command','gear'],['#hand-view-toggle','hand'],['[data-basic=step]','move'],['[data-basic=jab]','jab'],['#end-turn','end']]){
+ for(const [selector,key] of [['#threat-toggle','eye'],['#menu','pause'],['#general-command','command'],['#hand-view-toggle','hand'],['[data-basic=step]','move'],['[data-basic=jab]','jab'],['#end-turn','end']]){
   const b=$(selector);
   if(!b)continue;
-  if(!b.querySelector('.enamel'))b.insertAdjacentHTML('beforeend',Paint.control(key));
+  if(selector==='#general-command'){
+   const a=CH[E.general(state,state.activeTeam)?.characterId]?.ability;
+   if(a){b.title=a.name+' · '+a.energy+' energy. '+a.text;
+    b.setAttribute('aria-description',a.text);
+    b.insertAdjacentHTML('beforeend',Paint.command(a.name,a.energy))}
+  }else if(!b.querySelector('.enamel'))b.insertAdjacentHTML('beforeend',Paint.control(key));
   if(b.dataset.basic)b.setAttribute('aria-label',b.querySelector('.b-label').textContent+' · '+b.title);
  }
  $('#energy').setAttribute('aria-label',$('#energy').title);
@@ -205,7 +212,7 @@ function renderDeployTray(host,crew,view){
  const t=state.activeTeam,mine=crew.filter(u=>u.team===view),rivals=crew.filter(u=>u.team!==view),canAct=humanTurn()&&t===view;
  const card=u=>{const c=CH[u.characterId],out=u.deployments>=2,waiting=E.returnTurns(state,u)>0,ready=canAct&&E.canDeploy(state,u),poor=!out&&!waiting&&state.players[view].energy<E.deployCost(state,u),picked=mode==='deploy'&&actorId===u.id,label=c.name+' · '+returnLabel(u);
   return `<button class="deploy-card ${c.faction} ${out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle'} ${picked?'picked':''}" data-deploy-pick="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${rarityLabel('unit',c.id)} rarity. Tap to deploy. Hold for unit info."><span class="dc-cost">${out?'×':E.deployCost(state,u)}</span><span class="dc-art">${robot(u.characterId,u.team,40)}</span><span class="dc-name">${esc(c.name)}</span><span class="rarity-unit-corner">${rarityBadge('unit',c.id,true)}</span>${out?'<span class="dc-flag">OUT</span>':waiting?'<span class="dc-flag">NEXT TURN</span>':u.deployments?'<span class="dc-flag last">LAST LIFE</span>':''}${livesPips(u)}${out?'':Paint.artCard({},E.deployCost(state,u))}</button>`;};
- host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap a unit':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<div class="deploy-complete"><span class="deploy-complete-icon" aria-hidden="true">✓</span><span><strong>Crew deployed</strong><small>Every crew member is in play.</small></span></div>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL</span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
+ host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap or drag':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<div class="deploy-complete"><span class="deploy-complete-icon" aria-hidden="true">✓</span><span><strong>Crew deployed</strong><small>Every crew member is in play.</small></span></div>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL</span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
  host.querySelector('.return-summary').onclick=showReturns;
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});
 }
@@ -290,7 +297,7 @@ function rarityBadge(kind,id,compact=false){
 const paintedNeutralIds=new Set(['cmd_dash','cmd_strike','cmd_shove','cmd_swap','cmd_guard','cmd_mark','cmd_bolt','cmd_repair','cmd_cleanse','cmd_jam']);
 const paintedFace=d=>paintedNeutralIds.has(d.id)||waveCardIds.has(d.id);
 const paintedMark=d=>paintedFace(d)?' data-painted-neutral'+(waveCardIds.has(d.id)?' data-painted-faction-card':''):'';
-const paintedURL=d=>!paintedFace(d)?null:waveCardIds.has(d.id)?waveCardImage(d.id):'neutral-art/'+d.id+'.webp';
+const paintedURL=d=>paintedFace(d)?'foliage/'+d.id+'.webp':null;
 const paintedImage=d=>`<img class="painted-neutral-image" src="${paintedURL(d)}" width="380" height="564" draggable="false" alt="">`;
 const paintedCost=(d,cost)=>cost===d.energy?'':`<span class="painted-neutral-cost" aria-hidden="true">${inkIcon('energy',16)}${cost}</span>`;
 const cardFaceStyle=(d)=>{const p=quietOrderPalette(factionOfDef(d)||'neutral');return '--roc-paper:'+p.background+';--roc-ink:'+p.ink+';';};
@@ -365,8 +372,49 @@ function ghostKO(id,prev,delay){const u=prev.units[id]||prev.buildings?.[id];if(
 function hop(el,times=1,delay=0,h=16){if(!el)return;const kf=[{transform:'translate(0,0)'}];for(let i=0;i<times;i++){kf.push({transform:`translate(0,${-h}px)`,offset:(i+.5)/times});kf.push({transform:'translate(0,0)',offset:(i+1)/times});}el.animate(kf,{duration:260*times,delay,composite:'add',easing:'ease-in-out'});}
 function flyCard(rect,to,fac){if(!rect||!to)return;const target=screenPoint(to),c=document.createElement('div');c.className='card-ghost '+(fac||'');Object.assign(c.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});document.body.append(c);const dx=target.x-(rect.left+rect.width/2),dy=target.y-(rect.top+rect.height/2);c.animate([{transform:'translate(0,0) rotate(0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-40}px) rotate(-8deg) scale(.7)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy}px) rotate(6deg) scale(.15)`,opacity:0}],{duration:420,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>c.remove();}
 // Plays the whole command: card flight → movement → attacks → hits → knockouts → reactions.
+// Derive animation endpoints from resolved orders, including secondary
+// targets, intercepted hits, paired gates and units displaced by a card.
+function orderMotion(command,prev,next,actor){
+ const id=command.type==='play'?prev.cardInstances[command.cardId]?.definitionId:
+  command.type==='general'?({mechanarch:'war',matriarch:'infection',kingbriar:'breakthrough',wintermere:'grasp'})[actor?.characterId]:
+  command.type==='basic'?(command.action==='jab'?actor?.characterId:command.action):
+  command.type==='structure'?(command.action==='fire'?'turret':command.action):command.type;
+ const move=Action.moves.get(id);
+ if(!move)return;
+ const uid=command.actorId||command.unitId||command.buildingId||command.targetId;
+ const old=E.entity(prev,uid)?.position,now=E.entity(next,uid)?.position;
+ const origin=old||now;if(!origin)return;
+ const targets=[],include=h=>{if(h&&!targets.some(t=>E.eq(t,h)))targets.push(h)};
+ const ids=command.targetIds||[command.targetId];
+ for(const p of command.hexes||[])include(p);
+ include(command.hex);
+ const before=['pull','push','swap','back','snatch'].includes(move.style);
+ for(const tid of ids.filter(Boolean))include(E.entity(before?prev:next,tid)?.position||E.entity(prev,tid)?.position);
+ if(['trail','portal','back'].includes(move.style))include(now);
+ for(const e of next.events){
+  if(!e.unitId||e.unitId===uid||!['damage','heal','shield','spore','mark','chill','root','thaw','power','freeze'].includes(e.type))continue;
+  if(e.type==='damage'&&e.sourceId&&e.sourceId!==uid)continue;
+  include(E.entity(before?prev:next,e.unitId)?.position||e.position||E.entity(prev,e.unitId)?.position)
+ }
+ if(!targets.length)include(now||origin);
+ const path=[origin,...(command.path||[])];
+ if(now&&!E.eq(path.at(-1),now))path.push(now);
+ return {move,origin,now,uid,targets,path}
+}
+function showOrder(plan,start,span,finishing=false){
+ const {move,uid,origin,now,targets,path}=plan,from=xy(finishing&&now?now:origin),to=targets.map(xy);
+ const g=document.getElementById('unit-'+uid);
+ if(g&&move.id!=='deploy'){
+  const firesEarly=['shot','fan','blast','rain','arc','beam','chain','cross','bounce'].includes(move.style);
+  Crew.perform(g,from,to[0],start,span*(firesEarly?.46:.88),move.gesture)
+ }
+ Action.play(move,from,to,start,span,path.map(xy))
+}
 function animateCommand(command,prev,next,cardRect){if(!settings.motion||document.body.classList.contains('reduced-motion'))return;const ev=next.events,actor=command.actorId&&(next.units[command.actorId]||prev.units[command.actorId]);let t=0;
  if(command.type==='play'){const d=CA[prev.cardInstances[command.cardId]?.definitionId],to=command.hex||command.targetIds?.map(id=>E.entity(next,id)?.position||E.entity(prev,id)?.position).find(Boolean)||(command.targetId&&(E.entity(next,command.targetId)?.position||E.entity(prev,command.targetId)?.position))||actor?.position;flyCard(cardRect,to,d&&factionOfDef(d));t=320*animK;sound('card');}
+ const plan=orderMotion(command,prev,next,actor);
+ const launch=t,style=plan?.move.style,early=['pull','push','back','snatch'].includes(style);
+ if(early)t+=Math.round((style==='pull'?265:175)*animK);
  // movement (every unit that changed hex)
  let moveDur=0;for(const u of E.units(next)){const a=prev.units[u.id];if(!a?.position||!u.position||E.eq(a.position,u.position))continue;const g=document.getElementById('unit-'+u.id);if(!g)continue;let pts=[a.position];if(command.actorId===u.id&&command.path?.length&&command.type!=='travel')pts=[a.position,...command.path];if(!E.eq(pts.at(-1),u.position))pts.push(u.position);const steps=pts.length-1,forced=command.type!=='remote'&&command.actorId!==u.id,kf=[];pts.forEach((p,i)=>{const v=xy(p);if(i>0){const w=xy(pts[i-1]);kf.push({transform:`translate(${(v.x+w.x)/2}px,${(v.y+w.y)/2-(forced?5:4)}px)`,offset:(i-.5)/steps});}kf.push({transform:`translate(${v.x}px,${v.y}px)`,offset:i/steps});});kf[0].offset=0;const dur=(command.type==='travel'?420:Math.min(1250,(forced?235:345)*steps))*animK;Crew.walk(g,pts.map(xy),t,dur,forced);g.style.transition='none';const an=g.animate(kf,{duration:dur,delay:t,easing:'ease-in-out',fill:'backwards'});an.onfinish=()=>g.style.transition='';if(!forced&&command.type!=='travel'&&steps>0){
    const trail=svgEl('g',{'pointer-events':'none'},lightPath(pts.map(xy)));
@@ -377,20 +425,43 @@ function animateCommand(command,prev,next,cardRect){if(!settings.motion||documen
  t+=moveDur;
  // attacks
  const dmg=ev.filter(e=>e.type==='damage'&&e.unitId!==e.sourceId),srcIds=[...new Set(dmg.map(e=>e.sourceId))];
- if(!srcIds.length&&actor?.position&&['play','general'].includes(command.type)&&!moveDur){
+ if(!plan&&!srcIds.length&&actor?.position&&['play','general'].includes(command.type)&&!moveDur){
    const target=command.hex||E.entity(next,command.targetId||command.targetIds?.[0])?.position||actor.position;
    Crew.attack(document.getElementById('unit-'+actor.id),xy(actor.position),xy(target),t,140)
  }
- if(srcIds.length){const AIM=command.type==='end'?0:340*animK;for(const sid of srcIds){const src=E.entity(next,sid)||E.entity(prev,sid),first=dmg.find(e=>e.sourceId===sid),tp=first.position||E.entity(prev,first.unitId)?.position;if(src?.position&&tp)aim(src.position,tp,src.team,t,Math.max(170,AIM+25));}t+=AIM;}
+ if(srcIds.length&&!plan){const AIM=command.type==='end'?0:340*animK;for(const sid of srcIds){const src=E.entity(next,sid)||E.entity(prev,sid),first=dmg.find(e=>e.sourceId===sid),tp=first.position||E.entity(prev,first.unitId)?.position;if(src?.position&&tp)aim(src.position,tp,src.team,t,Math.max(170,AIM+25));}t+=AIM;}
  let hitAt=t;
- for(const sid of srcIds){const src=E.entity(next,sid)||E.entity(prev,sid),first=dmg.find(e=>e.sourceId===sid),tp=first.position||E.entity(prev,first.unitId)?.position;if(!src?.position||!tp)continue;const sp=xy(src.position),tv=xy(tp),dist=E.dist(src.position,tp),el=document.getElementById((src.isBuilding?'building-':'unit-')+sid);const fac=CH[src.characterId]?.faction;if(!src.isBuilding)Crew.attack(el,sp,tv,t,dist<=1?185:120);if(dist<=1&&!src.isBuilding){const dx=(tv.x-sp.x)*.38,dy=(tv.y-sp.y)*.38;el?.animate([{transform:'translate(0,0)'},{transform:`translate(${-dx*.2}px,${-dy*.2}px)`,offset:.3},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:'translate(0,0)'}],{duration:340,delay:t,composite:'add',easing:'ease-in-out'});hitAt=Math.max(hitAt,t+185);setTimeout(()=>sound('jab'),t+170);}else{el?.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,4px) scale(1.06,.92)',offset:.4},{transform:'translate(0,0) scale(1)'}],{duration:240,delay:t,composite:'add'});const fl=projectile(src.position,tp,fac,t+120,src.characterId);hitAt=Math.max(hitAt,t+120+fl);setTimeout(()=>sound('shoot'),t+120);setTimeout(()=>sound('jab'),t+120+fl);}}
+ if(plan){
+  const travels=moveDur&&['trail','swap','portal','back','snatch','push','pull'].includes(style);
+  const delay=travels?launch:t;
+  const span=travels?t-launch:Math.round((plan.move.id==='deploy'?315:style==='build'?570:490)*animK);
+  showOrder(plan,delay,span,!travels&&moveDur>0);
+  hitAt=delay+span
+ }
+ for(const sid of srcIds){const src=E.entity(next,sid)||E.entity(prev,sid),first=dmg.find(e=>e.sourceId===sid),tp=first.position||E.entity(prev,first.unitId)?.position;if(!src?.position||!tp)continue;const sp=xy(src.position),tv=xy(tp),dist=E.dist(src.position,tp),el=document.getElementById((src.isBuilding?'building-':'unit-')+sid);const fac=CH[src.characterId]?.faction;const primary=plan&&sid===plan.uid;
+  if(!primary&&!src.isBuilding){
+   const counter=Action.moves.get(src.characterId);
+   if(counter){const span=plan?hitAt-t:dist<=1?185:420,wind=Math.min(t,200);
+    Crew.perform(el,sp,tv,t-wind,wind+Math.max(120,span),counter.gesture);
+    Action.play(counter,sp,[tv],t-wind,Math.max(130,wind+span))
+   }else Crew.attack(el,sp,tv,t,dist<=1?185:120)
+  }
+  if(plan){
+   if(dist<=1&&!src.isBuilding&&!moveDur&&!['wave','mist','spread','ward','web','rally','rise','wall','portal','build','trap','plant'].includes(style)){
+    const x=(tv.x-sp.x)*.34,y=(tv.y-sp.y)*.34;
+    el?.animate([{transform:'translate(0,0)'},{transform:'translate('+(-x*.28)+'px,'+(-y*.28)+'px)',offset:.32},{transform:'translate('+x+'px,'+y+'px)',offset:.67},{transform:'translate(0,0)'}],{duration:Math.round(470*animK),delay:Math.max(0,hitAt-315*animK),composite:'add',easing:'ease-in-out'})
+   }
+   setTimeout(()=>sound(dist<=1?'jab':'shoot'),Math.max(0,hitAt-(dist<=1?20:220)));
+   continue
+  }
+  if(dist<=1&&!src.isBuilding){const dx=(tv.x-sp.x)*.38,dy=(tv.y-sp.y)*.38;el?.animate([{transform:'translate(0,0)'},{transform:`translate(${-dx*.2}px,${-dy*.2}px)`,offset:.3},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:'translate(0,0)'}],{duration:340,delay:t,composite:'add',easing:'ease-in-out'});hitAt=Math.max(hitAt,t+185);setTimeout(()=>sound('jab'),t+170);}else{el?.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,4px) scale(1.06,.92)',offset:.4},{transform:'translate(0,0) scale(1)'}],{duration:240,delay:t,composite:'add'});const fl=projectile(src.position,tp,fac,t+120,src.characterId);hitAt=Math.max(hitAt,t+120+fl);setTimeout(()=>sound('shoot'),t+120);setTimeout(()=>sound('jab'),t+120+fl);}}
  // hits
  const hitIds=[...new Set(dmg.map(e=>e.unitId))];for(const id of hitIds){const e=dmg.find(x=>x.unitId===id),p=e.position||E.entity(prev,id)?.position;if(!p)continue;impact(p,hitAt);ring(p,'#ff5a3c',hitAt,46);burst(p,'#ff8f4a',9,40,520,hitAt);const el=document.getElementById((E.entity(prev,id)?.isBuilding?'building-':'unit-')+id);if(el){Crew.flinch(el,hitAt);el.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,0)',offset:.15},{transform:'translate(5px,0)',offset:.35},{transform:'translate(-3px,0)',offset:.6},{transform:'translate(0,0)'}],{duration:340,delay:hitAt,composite:'add'});setTimeout(()=>{el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),320);},hitAt);}}
  const selfDmg=ev.filter(e=>e.type==='damage'&&e.unitId===e.sourceId);for(const e of selfDmg){const p=e.position;if(p)impact(p,t);}
  // heals / shields / spores / evolve / build
  const fxSounds=new Set(ev.map(e=>e.type).filter(k=>['heal','shield','chill','freeze','thaw','shatter'].includes(k)));for(const k of fxSounds)setTimeout(()=>sound(k),hitAt+(k==='heal'?120:40));
  for(const e of ev){const p=E.entity(next,e.unitId)?.position;if(!p)continue;if(e.type==='heal'){burst(p,'#7fd6b3',7,26,600,hitAt);}else if(e.type==='shield'){ring(p,'#4a8fc9',hitAt);}else if(e.type==='spore'){burst(p,'#a57cc0',9,30,650,hitAt);}else if(e.type==='evolve'){ring(p,'#b98bd0',hitAt);ring(p,'#b6f0a2',hitAt+150,46);burst(p,'#b6f0a2',12,46,800,hitAt+100);setTimeout(()=>sound('evolve'),hitAt);}}
- if(ev.some(e=>e.type==='build'))setTimeout(()=>sound('build'),t);
+ if(ev.some(e=>e.type==='build'))setTimeout(()=>sound('build'),hitAt);
  // knockouts + cheers
  const kos=ev.filter(e=>e.type==='ko'||e.type==='buildingDestroyed');for(const e of kos)ghostKO(e.unitId,prev,hitAt+60);
  if(kos.length&&actor&&next.units[actor.id]?.position){setTimeout(()=>hop(document.getElementById('unit-'+actor.id),2,0,14),hitAt+500);setTimeout(()=>say(actor.team,'cheer'),hitAt+700);}
@@ -452,7 +523,7 @@ function relief(i,x,y,w,h=w,cls='',strip=false){
  return '<g aria-hidden="true" pointer-events="none" class="relief '+cls+'" transform="translate('+(x-w/2)+' '+(y-h/2)+') scale('+w/tw+' '+h/th+')"><g clip-path="url(#'+(strip?'stripMask':'cellMask')+')"><use x="'+dx+'" y="'+dy+'" href="#'+(strip?'bands':'pieces')+'"/></g></g>';
 }
 function band(i,x,y,w,h){return relief(i,x,y,w,h,'',true)}
-function drawTiles(){const A=E.isAssault(state),ph=phoneMQ.matches||innerHeight<=500,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?42:44,top=minY-83-PL,bottom=maxY+54+PL,deep=ph?42:62;
+function drawTiles(){Action.reset();const A=E.isAssault(state),ph=phoneMQ.matches||innerHeight<=500,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?42:44,top=minY-83-PL,bottom=maxY+54+PL,deep=ph?42:62;
  $('#board').setAttribute('viewBox',`${(minX-padX).toFixed(0)} ${top.toFixed(0)} ${(maxX-minX+2*padX).toFixed(0)} ${(bottom-top).toFixed(0)}`);$('#board').dataset.normalBox=$('#board').getAttribute('viewBox');$('#board').dataset.puzzleBox=[minX-43,minY-78,maxX-minX+86,maxY-minY+134].join(' ');arrangeBattle();Object.assign($('#board').dataset,{top,bottom,cx:(minX+maxX)/2,minY,maxY});
  const slab=(dy,r,fill,k=14)=>cells.map(p=>{const {x,y}=xy(p);return `<path d="${rhex(x,y+dy,r,k)}" fill="${fill}"/>`;}).join('');
  // ring of neighbouring off-board hexes → where props grow
@@ -684,7 +755,7 @@ function basicUsed(u,action){const field=action==='step'?'basicMoveTurn':action=
 function selectionBlockReason(){const u=state.units[actorId];if(!u)return null;const who=CH[u.characterId].name;if(!u.position)return state.deploymentMode==='paid'?who+(u.deployments>=2?' is permanently out. Cycle this personal card.':(u.deployments?' is knocked out. ':' is in reserve. ')+returnLabel(u)+'. Deploy from the tray'+(state.players[state.activeTeam].cyclesUsed?'.':', or Cycle this card.')) :who+' is out. '+returnLabel(u)+'. Knockouts miss 3 own turns.';if(E.frozen(state,u))return who+' is Frozen. Thaw: 1 energy; ally Cleanse; or wait until turn end.';if(basicUsed(u,mode))return who+' already used its basic '+(mode==='step'?'Move':'Jab')+' this turn. Play '+(mode==='step'?'a movement':'an attack')+' card to '+(mode==='step'?'move':'attack')+' again.';const d=mode==='general'?abilityDef(u):mode==='printed'?cardDef(selectedCard):null;if(mode==='general'&&u.generalAbilityTurn===state.globalTurn)return who+' used its command this turn.';const h=d?.effect.handler||mode;if(h==='build'){const b=CH[d.effect.buildingId];if(E.structures(state,u.team).length+(d.effect.count||1)>C.rules.buildingLimits[b.faction])return d.effect.count===2?'Phase Gate needs 2 free slots. Dismantle first.': 'Faction limit: '+C.rules.buildingLimits[b.faction]+' buildings. Dismantle first.';if(!['gate','tunnel'].includes(b.kind)&&E.structures(state,u.team).some(v=>v.characterId===b.id))return b.name+' is in play. Rebuild after destruction/dismantling.';}if(E.rooted(state,u)&&(h==='step'||h==='move'||d?.effect.ops?.some(o=>['move','blink'].includes(o.type))))return who+' is Rooted through next own turn. Attacks/nonmoving spells and pushes/swaps still work.';if(d?.effect.spend&&sharedRes(state.players[u.team].faction)){const need=['all','upTo4'].includes(d.effect.spend)?1:d.effect.spend;if((state.players[u.team].resource||0)<need)return d.name+' needs '+need+' shared '+sharedRes(state.players[u.team].faction)+'. Gather with a teammate first.';}if(d?.effect.ops?.some(o=>o.type==='shatter')&&!E.alive(state,E.other(u.team)).some(v=>E.cold(state,v)))return 'Shatter needs a Chilled or Frozen enemy. Add Chill first.';if(d?.effect.ops?.some(o=>['consume','requireSpore'].includes(o.type))&&!E.alive(state,E.other(u.team)).some(v=>v.spores>0))return d.name+' needs a spored enemy. Seed Spores first.';if(E.carries(state,u)&&(['step','move','handoff','swap','intercept'].includes(h)||d?.effect.ops?.some(o=>['move','blink','swap'].includes(o.type)))&&!E.coreCanTravel(state))return 'Core travel spent. Pickup uses all travel; otherwise 2 hexes/turn.';if(mode==='handoff'&&!E.carries(state,u))return 'Only the carrier can Pass.';return null;}
 function recompute(){available=hasSelection()?E.legalActions(state,{cardId:selectedCard,mode,actorId,buildingId:selectedBuilding}):[];if(tutorial)available=available.filter(a=>!tutorial.waiting&&!tutorial.intro&&T.tutorialAllows(state,tutorialOrder(),a));if(selectedAction&&!available.some(a=>JSON.stringify(a)===JSON.stringify(selectedAction)))selectedAction=null;}
 
-function clearSelection(){firstBuildHex=null;selectedBuilding=null;selectedCard=null;actorId=null;selectedAction=null;focused=null;available=[];mode='printed';}
+function clearSelection(){dropChoice=null;firstBuildHex=null;selectedBuilding=null;selectedCard=null;actorId=null;selectedAction=null;focused=null;available=[];mode='printed';}
 function needsConfirmation(){return settings.confirmActions!==false||!!tutorial;}
 function selfActionSelected(){if(!selectedAction||!['play','general','thaw'].includes(selectedAction.type)||selectedAction.hex||selectedAction.hexes||selectedAction.path?.length)return false;const actor=E.entity(state,actorId),targets=actionFocus(selectedAction);return !!actor?.position&&(!targets.length||targets.every(p=>E.eq(p,actor.position)));}
 function finishSelection(targetTapped=false){if(targetTapped&&typeof document!=='undefined'&&document.body.classList.contains('board-focus'))setBoardFocus(false);if(selectedAction&&!needsConfirmation()&&!modalOpen&&!replay&&humanTurn()&&(targetTapped||selfActionSelected())){commit(selectedAction);return;}render();}
@@ -697,13 +768,18 @@ function bindConfirmationControl(){const control=$('#setting-confirm');if(contro
 function selectionHome(){return selectedCard?'#hand [data-card="'+selectedCard+'"]':mode==='deploy'&&actorId?'[data-deploy-pick="'+actorId+'"]':selectedBuilding?'[id="building-'+selectedBuilding+'"]':actorId?'[id="unit-'+actorId+'"]':null;}
 function refocus(sel){requestAnimationFrame(()=>requestAnimationFrame(()=>{const now=document.activeElement;if(now&&now!==document.body)return;const t=sel&&$(sel);(t&&t.getClientRects().length?t:$('#end-turn'))?.focus({preventScroll:true});}));}
 function focusDrawn(t,before){requestAnimationFrame(()=>requestAnimationFrame(()=>{const fresh=state.players[t].hand.find(x=>!before.includes(x));($(fresh?'#hand [data-card="'+fresh+'"]':'#hand [data-card]')||$('#hand [data-card]'))?.focus({preventScroll:true});}));}
-function selectCard(id){if(!humanTurn())return;if(cycleMode){cycleMode=false;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}firstBuildHex=null;selectedBuilding=null;selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+function selectCard(id){if(!humanTurn())return;dropChoice=null;if(cycleMode){cycleMode=false;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}firstBuildHex=null;selectedBuilding=null;selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectBasic(action,id=null){if(!humanTurn())return;if(id==null&&mode===action&&!tutorial&&phoneMQ.matches){clearSelection();render();return;}const previous=actorId;clearSelection();mode=action;actorId=id||(previous&&state.units[previous]?.team===state.activeTeam?previous:null);if(!actorId&&pocket.matches&&document.body.classList.contains('illustrated')){
  const allies=E.alive(state,state.activeTeam);if(allies.length===1)actorId=allies[0].id;
  }if(action==='handoff'&&state.core.mode==='carried'&&state.units[state.core.carrierId].team===state.activeTeam)actorId=state.core.carrierId;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectThaw(){if(!humanTurn())return;const chosen=state.units[actorId];clearSelection();mode='thaw';actorId=chosen&&chosen.team===state.activeTeam&&E.cold(state,chosen)?chosen.id:null;recompute();if(actorId&&available.length===1&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectGeneral(){if(!humanTurn())return;if(mode==='general'&&!tutorial&&phoneMQ.matches){clearSelection();render();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(!needsConfirmation()&&available.length===1)selectedAction=available[0];finishSelection();}
-function chooseActor(id){const u=state.units[id],d=selectedCard?cardDef(selectedCard):null;if(!u||u.team!==state.activeTeam)return;if(d&&d.actor!=='anyFriendly'&&d.actor!==u.characterId){toast(d.name+' belongs to '+CH[d.actor].name+' only.');return;}if(d&&u.isGeneral){toast('Generals use their own command ability and basic actions.');return;}actorId=id;firstBuildHex=null;focused=null;selectedAction=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1)selectedAction=available[0];finishSelection();}
+function chooseActor(id){
+ if(dropChoice&&dropChoice.card===selectedCard){
+  if(!dropChoice.actors.includes(id)){toast('Choose a highlighted crew member.');return}
+  const p=dropChoice.p;dropChoice=null;actorId=id;selectedAction=null;recompute();pickHex(p);return
+ }
+ const u=state.units[id],d=selectedCard?cardDef(selectedCard):null;if(!u||u.team!==state.activeTeam)return;if(d&&d.actor!=='anyFriendly'&&d.actor!==u.characterId){toast(d.name+' belongs to '+CH[d.actor].name+' only.');return;}if(d&&u.isGeneral){toast('Generals use their own command ability and basic actions.');return;}actorId=id;firstBuildHex=null;focused=null;selectedAction=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1)selectedAction=available[0];finishSelection();}
 function pickUnit(id){const u=state.units[id];if(selectedBuilding&&['fire','travel','repair','dismantle'].includes(mode)&&u?.team===state.activeTeam){if(['travel','repair'].includes(mode)&&!u.isGeneral)chooseActor(id);else toast('Choose a highlighted enemy or a building action.');return;}if(!u?.position)return;if(!humanTurn()){if(!busy)inspect(id);return;}if(!hasSelection()){if(u.team===state.activeTeam)selectBasic('step',id);else inspect(id);return;}if(!actorId&&u.team===state.activeTeam){chooseActor(id);return;}const targetActions=available.filter(a=>actionFocus(a).some(p=>E.eq(p,u.position)));if(targetActions.length){pickHex(u.position);return;}if(selectedCard&&cardDef(selectedCard).kind==='signature'&&u.team===state.activeTeam&&cardDef(selectedCard).actor!==u.characterId){toast(cardDef(selectedCard).name+' belongs to '+CH[cardDef(selectedCard).actor].name+' only.');return;}if(u.team===state.activeTeam&&(mode!=='printed'&&mode!=='general'||cardDef(selectedCard)?.actor==='anyFriendly'))chooseActor(id);else toast(mode==='printed'&&u.isGeneral&&u.team!==state.activeTeam&&actorId&&E.dist(state.units[actorId].position,u.position)>2?'Target the general from within 2 hexes.':mode==='printed'&&u.isGeneral&&cardDef(selectedCard)?.effect.handler==='heal'?'General damage is permanent. Healing restores crew.':selectionBlockReason()||(mode==='step'?'Hex occupied. Choose a highlighted free hex.':'Invalid target. Choose a highlighted target.'));}
 
 function pickHex(p){if(!hasSelection()||!humanTurn())return;if(!actorId){const u=E.at(state,p);if(u?.team===state.activeTeam)chooseActor(u.id);else toast('Choose your unit first.');return;}const actions=available.filter(a=>actionFocus(a).some(v=>E.eq(v,p)));if(!actions.length){toast(selectionBlockReason()||(mode==='step'?(actorId&&state.units[actorId]?.isGeneral?'General: Move 1 within home zone.':'This unit can move up to '+E.moveRange(state,state.units[actorId])+' hexes. Choose a highlighted free destination.'):'Choose a highlighted hex or another order.'));return;}if(selectedCard&&cardDef(selectedCard).effect.count===2&&!firstBuildHex){firstBuildHex={...p};selectedAction=null;focused=null;render();return;}focused=p;selectedAction=actions.sort((a,b)=>(a.path?.length||0)-(b.path?.length||0)||(b.targetIds?.length||0)-(a.targetIds?.length||0))[0];finishSelection(true);}
@@ -739,8 +815,8 @@ function renderCommand(){const t=state.activeTeam,p=state.players[t],human=human
  if(hasSelection()){const basic=mode!=='printed'&&mode!=='general',d=mode==='general'?abilityDef(state.units[actorId]):basic?{name:{step:'Basic Move',jab:'Basic Jab',handoff:'Pass the core'}[mode],text:mode==='step'?'Move up to '+(activeRobot?E.moveRange(state,activeRobot):'your unit’s speed')+' hexes: 1 energy, once per unit/turn. Fewer allowed.':mode==='jab'?'Hit an enemy within '+(activeRobot?E.jabRange(activeRobot):'your unit’s range')+' hexes for '+(activeRobot?E.jabPower(activeRobot):'your unit’s attack')+' damage. Needs line of sight. 1 energy, once per unit/turn; no card.':'Pass to adjacent ally: 1 energy, 1 of core’s 2 travel/turn.'}:cardDef(selectedCard);const cost=basic?1:E.cardCost(state,d,state.units[actorId]);
  const fac=basic||mode==='general'?(activeRobot?CH[activeRobot.characterId].faction:'neutral'):(factionOfDef(d)||'neutral'),owner=mode==='printed'&&d.kind==='signature'?CH[d.actor].name+' only':mode==='printed'&&d.effect?.handler==='build'?'Building':mode==='general'?'General command':basic?'Basic action · no card':'';
  $('#selected-details').innerHTML=(activeRobot?unitPlate(activeRobot,false):'')+'<div class="sel-card '+fac+'"'+(mode==='printed'&&selectedCard?' data-inspect-card="'+selectedCard+'"':'')+'>'+(mode==='printed'&&selectedCard?'<span class="order-art" aria-hidden="true">'+cardArt(d,t,68)+'</span>':'')+'<div class="sel-head">'+(activeRobot?'<span class="sel-actor '+(activeRobot.team===viewTeam()?'':'enemy')+'">'+robot(activeRobot.characterId,activeRobot.team,46)+'</span>':'')+'<div class="sel-title"><span class="sel-name">'+d.name+'</span>'+(mode==='printed'?rarityBadge('card',d.id):'')+'<small class="sel-meta">'+[activeRobot?CH[activeRobot.characterId].name:'',owner,'Costs '+cost+' energy'].filter(Boolean).join(' · ')+'</small></div><span class="order-energy" data-user-text title="'+cost+' energy" aria-label="'+cost+' energy"><i aria-hidden="true"></i>'+cost+'</span>'+(activeRobot?'<button class="plate-info" id="inspect-selected" title="All abilities and personal spells" aria-label="'+CH[activeRobot.characterId].name+' info">'+svgIcon('info')+'<span class="pi-label">'+CH[activeRobot.characterId].name+' · Info</span></button>':'')+'</div><p class="selected-card-text '+(textOpen?'open':'')+'">'+linkify(d.id==='cmd_swap'?'Exchange positions with an allied crew member.':shownText(d))+'</p></div>';requestAnimationFrame(()=>{const t=$('#selected-details .selected-card-text');if(t&&!t.classList.contains('open'))t.classList.toggle('fits',t.scrollHeight<=t.clientHeight+1);});$('#selected-details .selected-card-text').onclick=e=>{if(e.target.closest('[data-kw]'))return;textOpen=!textOpen;e.currentTarget.classList.toggle('open',textOpen);};
- const block=selectionBlockReason();$('#instruction').textContent=block||(p.energy<cost?(mode==='printed'&&selectedCard&&!p.cyclesUsed?'Not enough energy. Cycle replaces this hand card.':'Not enough energy. Cancel and choose another order.'):!actorId?'Choose the unit that acts.':!available.length?'No targets. Choose another action.':selectedAction?(needsConfirmation()?'Review the result, then Confirm.':'Tap a highlighted target to act.'):d.effect?.count===2?(firstBuildHex?'Choose the second gate hex.':'Choose the first gate hex.'):(mode==='step'?'Tap a highlighted hex to move there.':mode==='jab'?'Tap a highlighted enemy to Jab it.':'Tap a highlighted hex or unit.'));$('#instruction').classList.toggle('warn',!!block||p.energy<cost||(!!actorId&&!available.length));
- if(basic||d.actor==='anyFriendly'){const row=document.createElement('div');row.className='actor-choices';row.dataset.label='WHO ACTS?';row.innerHTML=E.alive(state,t).filter(u=>basic||!u.isGeneral).map(u=>'<button class="mode-btn '+(actorId===u.id?'active':'')+'" data-actor="'+u.id+'" title="'+(basicUsed(u,mode)?'Basic '+(mode==='step'?'Move':'Jab')+' used this turn':'Choose '+CH[u.characterId].name)+'">'+robot(u.characterId,t,22).replace('<svg ','<svg class="mini" ')+CH[u.characterId].name+(basicUsed(u,mode)?' <small class="actor-used">Used</small>':'')+'</button>').join('');$('#selected-details').append(row);$$('[data-actor]').forEach(el=>el.onclick=()=>chooseActor(el.dataset.actor));}
+ const block=selectionBlockReason();$('#instruction').textContent=block||(p.energy<cost?(mode==='printed'&&selectedCard&&!p.cyclesUsed?'Low energy · Cycle to redraw.':'Not enough energy.'):!actorId?'Choose the unit that acts.':!available.length?'No targets. Choose another action.':selectedAction?(needsConfirmation()?'Review the result, then Confirm.':'Tap a highlighted target to act.'):d.effect?.count===2?(firstBuildHex?'Choose the second gate hex.':'Choose the first gate hex.'):(mode==='step'?'Tap a highlighted hex to move there.':mode==='jab'?'Tap a highlighted enemy to Jab it.':'Tap a highlighted hex or unit.'));$('#instruction').classList.toggle('warn',!!block||p.energy<cost||(!!actorId&&!available.length));
+ if(basic||d.actor==='anyFriendly'){const row=document.createElement('div');row.className='actor-choices';row.dataset.label='WHO ACTS?';row.innerHTML=E.alive(state,t).filter(u=>(basic||!u.isGeneral)&&(!dropChoice||dropChoice.actors.includes(u.id))).map(u=>'<button class="mode-btn '+(actorId===u.id?'active':'')+'" data-actor="'+u.id+'" title="'+(basicUsed(u,mode)?'Basic '+(mode==='step'?'Move':'Jab')+' used this turn':'Choose '+CH[u.characterId].name)+'">'+robot(u.characterId,t,22).replace('<svg ','<svg class="mini" ')+CH[u.characterId].name+(basicUsed(u,mode)?' <small class="actor-used">Used</small>':'')+'</button>').join('');$('#selected-details').append(row);$$('[data-actor]').forEach(el=>el.onclick=()=>chooseActor(el.dataset.actor));}
  if(focused){const choices=available.filter(a=>actionFocus(a).some(p=>E.eq(p,focused))),labels=new Set(),variants=choices.filter(a=>{const label=describe(a);if(labels.has(label))return false;labels.add(label);return true;});if(variants.length>1)$('#action-options').innerHTML=variants.map(a=>'<button class="option-btn '+(JSON.stringify(a)===JSON.stringify(selectedAction)?'active':'')+'" data-option="'+available.indexOf(a)+'">'+describe(a)+'</button>').join('');$$('[data-option]').forEach(el=>el.onclick=()=>{selectedAction=available[Number(el.dataset.option)];finishSelection(true);});}
  if(activeRobot&&$('#inspect-selected'))$('#inspect-selected').onclick=()=>inspect(activeRobot.id);if(selectedAction){$('#preview').innerHTML=previewHTML(selectedAction);const first=$('#preview .preview-change'),w=$('#confirm .confirm-what');if(first&&w)w.textContent+=' · '+first.textContent;}
  }
@@ -1207,7 +1283,7 @@ function setup(selected='',keep={}){
   </section>
   <p class="setup-rules">${A?'4 crew + general · 14 cards · hand 5 · energy 2 → 6 · paid deploy/1 return · second knockout permanent · general cannot heal/leave home.':'3 crew · 14 cards · hand 5 · energy 2 → 6 · paid deploy/1 return · second knockout permanent.'}</p>
  </div>
- <div class="setup-foot"><button class="battle-btn" id="start-match"><span>START MATCH</span><small id="start-sub"></small></button></div></div>`,'match-setup');
+ <div class="setup-foot"><button class="battle-btn" id="start-match"><span>Start match</span><small id="start-sub"></small></button></div></div>`,'match-setup');
  wireClose();
  const deckOf=id=>presets.find(p=>p.id===id);
  const slot=(d,team)=>{const fid=E.factionOf(d),f=faction(fid),g=C.generals.find(x=>x.faction===fid);
@@ -1441,7 +1517,7 @@ function startReplay(){if(onlineEnabled){toast("Online replay unavailable.");ret
 function replayStep(i){
  if(!replay||i<0||i>replay.commands.length)return;
  const previous=state,forward=i===replay.index+1;
- Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();
+ Action.reset();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();
  state=structuredClone(replay.initial);for(const a of replay.commands.slice(0,i))state=E.apply(state,a);
  replay.index=i;render();
  if(forward&&settings.motion&&!document.body.classList.contains('reduced-motion')){
@@ -1449,7 +1525,7 @@ function replayStep(i){
   animateCommand(a,previous,state,null);if(a.type==='deploy')deployFx(a);
  }
 }
-function leaveReplay(){if(!replay)return;Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();({state,initial,log}=replay);replay=null;drawTiles();closeModal();render();}
+function leaveReplay(){if(!replay)return;Action.reset();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();({state,initial,log}=replay);replay=null;drawTiles();closeModal();render();}
 function replayWhat(a){if(!a)return 'Start of match';if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end')return (a.team==='N'?'North':'South')+' ends the turn';if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
 function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');document.body.append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command">←</button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command">→</button><button class="secondary" id="rb-leave">Leave</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
 function replayMenu(){modal(`<div class="eyebrow">MATCH REPLAY</div><h2 style="margin-top:12px">Find the turning point.</h2><p>Command ${replay.index} of ${replay.commands.length}. Step through with the bar at the bottom of the board, or here.</p><div class="replay-controls"><button id="prev" class="secondary" ${replay.index===0?'disabled':''}>← Previous</button><button id="next" class="primary" ${replay.index===replay.commands.length?'disabled':''}>Next →</button></div><div class="modal-actions"><button id="view-replay" class="secondary">Back to the board</button><button id="leave-replay" class="secondary">Leave replay</button></div>`);$('#prev').onclick=()=>{replayStep(replay.index-1);replayMenu();};$('#next').onclick=()=>{replayStep(replay.index+1);replayMenu();};$('#view-replay').onclick=closeModal;$('#leave-replay').onclick=leaveReplay;}
@@ -1516,6 +1592,52 @@ const ciNote=(cls,ico,html)=>`<p class="ci-note ${cls}" data-user-text><i aria-h
 // Delegate gestures so re-renders do not lose press-and-hold inspection.
 // Radio groups follow the standard pattern: arrow keys move and select, focus follows the new choice after a redraw.
 function installRadioKeys(){document.addEventListener('keydown',e=>{const r=e.target.closest?.('[role=radio],[role=tab]'),tab=r?.getAttribute('role')==='tab',g=r?.closest(tab?'[role=tablist]':'[role=radiogroup]');if(!g||g.matches('.crew-pager-tabs')||!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const all=[...g.querySelectorAll(tab?'[role=tab]:not([disabled])':'[role=radio]:not([disabled])')],i=all.indexOf(r),n=e.key==='Home'?all[0]:e.key==='End'?all.at(-1):all[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+all.length)%all.length];if(!n)return;e.preventDefault();const key=[...n.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');n.click();requestAnimationFrame(()=>(document.querySelector((tab?'[role=tab]':'[role=radio]')+key)||n).focus?.());},true);}
+let dropChoice=null;
+function dragPlan(el){
+ if(el.dataset.deploy&&modalOpen)closeModal();
+ if(!humanTurn()||cycleMode)return;
+ const before=state,side=state.activeTeam;
+ let card=el.dataset.card||el.closest('[data-inspect-card]')?.dataset.inspectCard;
+ const id=el.dataset.deployPick||el.dataset.deploy||el.dataset.actor||el.dataset.crew||(el.id.startsWith('unit-')?el.id.slice(5):null);
+ const unit=state.units[id];
+ if(id&&(!unit||unit.team!==side))return;
+ const deploy=id&&!unit.position;
+ if(!deploy&&id&&selectedCard&&(!actorId||actorId===id))card=selectedCard;
+ const def=card&&cardDef(card);
+ if(!id&&!def)return;
+ const who=id||(card===selectedCard&&actorId)||null;
+ const request=deploy?{mode:'deploy',actorId:id}:def?{mode:'printed',cardId:card,actorId:who}:{mode:'step',actorId:id};
+ const orders=req=>E.legalActions(state,req).filter(a=>!tutorial||T.tutorialAllows(state,tutorialOrder(),a));
+ const legal=orders(request);
+ if(!deploy&&!def)legal.push(...orders({mode:'jab',actorId:id}));
+ const at=p=>legal.filter(a=>actionFocus(a).some(v=>E.eq(v,p)));
+ const owner=p=>def&&!who&&legal.some(a=>a.actorId===E.at(state,p)?.id);
+ const allowed=p=>!!at(p).length||owner(p);
+ const art=def?paintedImage(def):robot(unit.characterId,unit.team,66);
+ return {art,allowed,cells:E.cells(state),drop(p){
+  if(!humanTurn()||state!==before||state.activeTeam!==side)return;
+  const options=at(p);
+  if(!options.length&&!owner(p)){
+   toast(!legal.length?(def?'No available play for '+def.name+'.':'This unit cannot act here.'):'Drop on a highlighted tile.');return
+  }
+  const gate=selectedCard===card?firstBuildHex:null;
+  clearSelection();
+  if(deploy){mode='deploy';actorId=id}
+  else if(def){
+   mode='printed';selectedCard=card;firstBuildHex=gate;
+   if(owner(p)&&(!options.length||def.actor==='anyFriendly'&&options.every(a=>a.actorId!==E.at(state,p)?.id))){
+    chooseActor(E.at(state,p).id);return
+   }
+   const actors=[...new Set(options.map(a=>a.actorId))];
+   if(actors.length>1){
+    dropChoice={card,p,actors};recompute();render();toast('Choose who plays '+def.name+'.');return
+   }
+   actorId=actors[0]||who
+  }else{actorId=id;mode=options[0].action}
+  recompute();pickHex(p)
+ }}
+}
+
 function installHoldInspection(){
  let pending=null,consumed=null;
  const resolve=(target,point)=>{let el=target?.closest?.('#tokens .unit,#building-tokens .building,[data-crew],#hand [data-card],#selected-details [data-inspect-card],[data-return-id]');if(!el&&target?.closest?.('#spotlight-action'))el=spotlight.current?.target?.closest?.('#tokens .unit,#building-tokens .building,#hand [data-card],#selected-details [data-inspect-card],[data-return-id]');if(!el&&tutorial&&point&&target?.closest?.('#tutorial-guide')&&!target.closest('.spotlight-card')){const hit=Array.from(document.querySelectorAll('#board .unit-hit,#board .building-hit')).find(hit=>{const matrix=hit.getScreenCTM();return matrix&&hit.isPointInFill(new DOMPoint(point.clientX,point.clientY).matrixTransform(matrix.inverse()));});el=hit?.parentElement;}if(!el)return null;return {el,id:el.dataset.card||el.dataset.inspectCard||el.dataset.crew||el.dataset.returnId||el.id.replace(/^(unit|building)-/,''),card:!!(el.dataset.card||el.dataset.inspectCard),reserve:!!el.dataset.returnId};};
@@ -1599,7 +1721,7 @@ function finishTutorial(){
  if(core)$('#tutorial-buildings').onclick=()=>startTutorial('buildings');$('#tutorial-done').onclick=()=>{exitTutorial();welcome();};
 }
 
-$('#footer-status').textContent='FIXED STATS · ALL '+C.characters.length+' UNITS UNLOCKED';installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint'),app=$('#app');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');let held=false;const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis){app.inert=true;if(!held)$('#rotate-continue')?.focus({preventScroll:true});held=true;}else if(held){held=false;app.inert=false;}};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();drawTiles();render();welcome();const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');if(inviteCode)onlineIntro(inviteCode);
+$('#footer-status').textContent='FIXED STATS · ALL '+C.characters.length+' UNITS UNLOCKED';dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint'),app=$('#app');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');let held=false;const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis){app.inert=true;if(!held)$('#rotate-continue')?.focus({preventScroll:true});held=true;}else if(held){held=false;app.inert=false;}};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();drawTiles();render();welcome();const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');if(inviteCode)onlineIntro(inviteCode);
 if(account.signedIn)account.refresh({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(p=>{if(!p)return;applyProfile(p);syncState='synced';if($('.modal.home')&&homeTab!=='account')welcome(homeTab);else renderProfileChip();}).catch(()=>{syncState='offline';renderProfileChip();});
 function inspectBuilding(id){const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+buildingArt(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();}
 function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}

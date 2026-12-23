@@ -91,3 +91,16 @@ export function cycle(){
  <path stroke-width="8.6" d="M76 29C53 14 44 64 76 51M88 34Q88 61 105 48M106 34V52Q106 69 91 64M131 35C112 28 111 62 132 53M143 24V53M154 44L169 43C169 27 150 31 154 48Q156 59 169 53" transform="translate(6 0) scale(.902 1)"/>
  </g>`);
 }
+
+// Each general has a different ability. Keep the price visible even in the
+// compact circular control, with the full rules on the selected order.
+export function command(name,cost){
+ const id={'Royal Infection':12,'Winter’s Grasp':25,'Breakthrough Order':11}[name];
+ const emblem=id==null?'<image href="foliage/war.webp" x="8" y="6" width="82" height="82"/>':
+ '<svg x="10" y="8" width="79" height="79" viewBox="'+(id%6*128)+' '+(Math.floor(id/6)*128)+' 128 128" overflow="hidden"><image href="foliage/tricks.webp" width="768" height="640"/></svg>';
+ return panel(105,105,`<defs><radialGradient id="commandJade" cx=".38" cy=".22" r=".78"><stop stop-color="#6df1d6"/><stop offset=".54" stop-color="#10a796"/><stop offset="1" stop-color="#04525c"/></radialGradient></defs>
+ <circle cx="50" cy="54" r="48" fill="#824412"/><circle cx="50" cy="49" r="47" fill="#ffc95c" stroke="#fff2b2" stroke-width="3"/>
+ <circle cx="50" cy="49" r="41" fill="url(#commandJade)" stroke="#b56b1c" stroke-width="3"/>${emblem}
+ <rect x="50" y="69" width="54" height="33" rx="14" fill="#fff1c1" stroke="#864912" stroke-width="3"/>
+ <path d="M66 74 56 88H64L61 97 74 82H67L72 74Z" fill="#ef9816" stroke="#bd6900" stroke-width="1.5"/>${digits(cost,87,85,23,'b')}`,'command-seal')
+}
