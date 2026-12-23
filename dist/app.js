@@ -972,7 +972,7 @@ const focusKey=el=>{if(!el||el===document.body||!el.closest?.('#modal-root'))ret
 function modal(html,className=''){const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}setBoardFocus(false);modalResizeObserver?.disconnect();modalOpen=true;ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';$('#modal-root').innerHTML=`<div class="overlay"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(state.mode==='local')renderHand();const dialog=$('#modal-root .modal');{const u=undoBar.pending;if(u&&/deck-builder/.test(className)&&Date.now()<u.until)undoBar(u.msg,u.undo,u.until,u.sig);else if(u&&!/deck-builder|crew-inspection/.test(className))undoBar.pending=null;}if(keepFocus){const t=dialog.querySelector(keepFocus);if(t)t.focus({preventScroll:true});}dialog.querySelectorAll('[role=radiogroup],[role=tablist]').forEach(g=>{const rs=[...g.querySelectorAll('[role=radio],[role=tab]')],on=r=>r.getAttribute('aria-checked')==='true'||r.getAttribute('aria-selected')==='true';if(rs.some(on))rs.forEach(r=>r.tabIndex=on(r)?0:-1);});{const h=dialog.querySelector('h1,h2');if(h){h.id=h.id||'modal-title-'+ticket;dialog.setAttribute('aria-labelledby',h.id);}else dialog.setAttribute('aria-label',/home/.test(className)?'RELAY home':/deck-builder/.test(className)?'The deck workshop':/handover/.test(className)?'Pass and play':'RELAY');}const hint=$('#modal-root .sheet-scroll-hint'),syncScroll=()=>{if(!dialog.isConnected)return;const r=dialog.getBoundingClientRect();hint.hidden=dialog.scrollHeight<=dialog.clientHeight+2||dialog.scrollTop+dialog.clientHeight>=dialog.scrollHeight-2||r.bottom>innerHeight-12;hint.style.top=Math.round(r.bottom+1)+'px';hint.style.left=Math.round(r.left+r.width/2)+'px';};dialog.addEventListener('scroll',syncScroll,{passive:true});modalResizeObserver=new ResizeObserver(syncScroll);modalResizeObserver.observe(dialog);requestAnimationFrame(syncScroll);if(dialog.querySelector('.crew-pager'))wireCrewPager(dialog);setTimeout(()=>{if(dialog.isConnected&&!dialog.contains(document.activeElement)&&$('#kw-pop').hidden)dialog.querySelector('button')?.focus({preventScroll:true});},30);}
 function closeModal(){homeOpener=null;modalOpen=false;returnHome=false;$('#modal-root').innerHTML='';render();scheduleBot();const r=modalReturn;modalReturn=null;if(r)requestAnimationFrame(()=>{const t=r.el?.isConnected?r.el:r.key&&document.querySelector(r.key);t?.focus?.({preventScroll:true});});}
 const closeButton=()=>'<button class="icon-btn close-modal" data-close aria-label="Close">×</button>';
-function wireClose(){const b=$('[data-close]');if(b)b.onclick=()=>returnHome?welcome(homeTab):closeModal();}
+function wireClose(){const b=$('[data-close]');if(b)b.onclick=()=>returnHome?navigateWelcome(homeTab,{realm:openFaction}):closeModal();}
 function start(options={}){handView=null;botRush=false;botFresh=true;recap=null;hideRecap();ticket++;busy=false;scene=null;replay=null;lastUndo=null;const {daily:dailyKey,...matchOptions}=options;state=E.createMatch({objective:setupObjective,deploymentMode:'paid',...matchOptions,seed:Number.isSafeInteger(options.seed)?options.seed:crypto.getRandomValues(new Uint32Array(1))[0]});if(X.isDayKey(dailyKey))state.daily=dailyKey;arena.attachMatch(state,options.arenaRun);initial=structuredClone(state);log=[];restored=true;clearSelection();drawTiles();closeModal();save();setTimeout(()=>{say(state.activeTeam,'start',true);setTimeout(()=>say(E.other(state.activeTeam),'start',true),1500);},1700);banner(pocket.matches&&E.isAssault(state)&&state.firstTeam==='S'?'YOUR TURN · Tap the card stack to deploy':(state.firstTeam==='S'?'YOUR TURN':'RIVAL TURN')+' · OPENING TURN');}
 // ---- installed-app behaviour (home-screen app on iPhone / Android) -------------------------
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1014,6 +1014,76 @@ function installHint(){if(!isiOS||isStandalone()||settings.installHint===false)r
 let setupKeep=null,homeOpener=null,homeTab='battle',returnHome=false,arenaFromHome=false,builderFrom='setup',openFaction=null,syncState='synced',accountMode='signin',deleteArmed=null;
 const account=new Account({changed:why=>{if(why==='expired')toast('Please sign in again to keep syncing your decks.');renderProfileChip();}});
 const HOME_TABS=[['battle','Battle','jab'],['decks','Decks','card'],['factions','Factions','crown'],['learn','Learn','info']];
+// Keep the current menu visible until the destination's painted surfaces are decoded.
+// In particular, Factions/Learn use a bitmap on top of the Battle garden; replacing
+// the dialog before that bitmap arrives exposes the unrelated Battle painting.
+// Retain the decoded bitmap so even a cold HTTP cache cannot produce a second request.
+const homePaints={
+ battle:['lagoon/home-wide.webp','lagoon/home-garden.webp','lagoon/home-canopy.webp'],
+ decks:['deck-catalog-assets/decks-approved.webp','garden/deck-kit.webp','lagoon/decks-canopy.webp'],
+ factions:['garden/factions.webp','garden/foundry.webp','lagoon/factions-canopy.webp'],
+ learn:['garden/learn.webp','lagoon/home-canopy.webp'],
+};
+const homePaintCache=new Map();
+function decodeHomePaint(src){
+ let item=homePaintCache.get(src);
+ if(item)return item.ready;
+ const image=new Image();
+ item={image,decoded:false};homePaintCache.set(src,item);
+ item.ready=new Promise(resolve=>{
+  const failed=()=>{homePaintCache.delete(src);resolve(false);};
+  image.onload=()=>{const done=()=>{item.decoded=true;resolve(true);};if(image.decode)image.decode().then(done,failed);else done();};
+  image.onerror=failed;
+  image.src=src;
+ });
+ return item.ready;
+}
+function warmHomePaint(tab,realm=null){
+ const srcs=['garden/dock.webp',...(homePaints[tab]||[])];
+ if(tab==='factions'&&realm)srcs.push('garden/gallery-'+realm+'.webp','garden/scene-'+realm+'.webp');
+ return Promise.all(srcs.map(decodeHomePaint)).then(values=>values.every(Boolean));
+}
+function useDecodedLanding(){
+ const placeholder=$('#modal-root .secondary-approved-bitmap');
+ if(!placeholder)return;
+ const item=homePaintCache.get(placeholder.getAttribute('src'));
+ if(!item?.decoded||!item.image.naturalWidth)return;
+ const image=item.image;
+ for(const attr of placeholder.attributes)if(attr.name!=='src')image.setAttribute(attr.name,attr.value);
+ placeholder.replaceWith(image);
+}
+let homeNavigation=0,homeCrossfade=null;
+function navigateWelcome(tab,{unit=null,restore=null,realm=null,keyboard=false,focus=null}={}){
+ const from=$('#modal-root .modal'),before=ticket,seq=++homeNavigation;
+ const current=()=>seq===homeNavigation&&before===ticket&&from?.isConnected;
+ // The current tab doesn't need to rebuild when it is already on its landing.
+ if(homeTab===tab&&tab!=='factions'&&from?.classList.contains('home')&&!unit&&!restore)return;
+ if(homeTab===tab&&tab==='factions'&&!openFaction&&!realm&&from?.querySelector('[data-approved-secondary=factions]'))return;
+ const commit=()=>{
+  if(!current())return;
+  if(tab==='factions')openFaction=realm;
+  welcome(tab,unit,restore);
+  if(keyboard)$('[data-home-tab="'+tab+'"]')?.focus({preventScroll:true});
+  if(focus)$(focus)?.focus({preventScroll:true});
+ };
+ let wait;const deadline=new Promise(resolve=>{wait=setTimeout(()=>resolve(false),8000);});
+ Promise.race([warmHomePaint(tab,realm),deadline]).then(ready=>{
+  clearTimeout(wait);
+  if(!current())return;
+  if(!ready){toast('Menu artwork is not available yet. Please try again.');return;}
+  // Supported browsers capture a real old and new page, never a blank intermediate.
+  // On older WebViews the same predecoded, atomic swap is deliberately immediate.
+  if(!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.startViewTransition){commit();return;}
+  homeCrossfade?.skipTransition();
+  document.documentElement.classList.add('menu-crossfade');
+  let change;
+  try{change=document.startViewTransition(commit);}catch{document.documentElement.classList.remove('menu-crossfade');commit();return;}
+  homeCrossfade=change;
+  change.ready.catch(()=>{});
+  change.finished.catch(()=>{}).finally(()=>{if(homeCrossfade===change){homeCrossfade=null;document.documentElement.classList.remove('menu-crossfade');}});
+ });
+}
+
 const factionIcon=fid=>({robots:'charge',aliens:'spore',squirrels:'acorn',frost:'chill'})[fid]||'card';
 // Starter names repeat the faction ("Circuit · Forward Foundry"); the label above already says it.
 const shortDeckName=d=>savedDecks.some(v=>v.id===d.id)?d.name:d.name.replace(/^[^·]{2,20}·\s*/,'');
@@ -1136,7 +1206,7 @@ function defSheet(id,back){const c=CA[id];if(!c)return;const owner=c.kind==='sig
  homeTab=back;
  modal(paintedPopup({id:c.id,title:c.name,frame:inspectorFace(c,'S',c.energy),rarity:rarityLabel('card',c.id),rarityBadge:rarityBadge('card',c.id),rule,cost:c.energy,printedCost:c.energy,owner:owner?owner.name+' only':'Any crew',target,closeMode:'deck',
  extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p><p>${ciNums(linkify(b.text))}</p>`:owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
- wireClose();$('#def-back').onclick=()=>welcome(back);
+ wireClose();$('#def-back').onclick=()=>navigateWelcome(back,{realm:openFaction});
 }
 function undoBar(msg,undo,until=Date.now()+10000,sig=null){undoBar.pending={msg,undo,until,sig};let b=$('#undo-bar');const host=$('#modal-root .modal')||document.body;if(!b||b.parentElement!==host){b?.remove();b=document.createElement('div');b.id='undo-bar';b.setAttribute('role','status');host.append(b);b.addEventListener('focusin',()=>clearTimeout(undoBar.t));b.addEventListener('focusout',()=>{clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{b.hidden=true;},6000);});}b.innerHTML=`<span>${esc(msg)}</span><button class="secondary" id="undo-bar-btn">Undo</button>`;b.hidden=false;clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{if(!b.contains(document.activeElement)){b.hidden=true;undoBar.pending=null;}},Math.max(0,until-Date.now()));$('#undo-bar-btn').onclick=()=>{b.hidden=true;clearTimeout(undoBar.t);undoBar.pending=null;undo();};}
 let wbFolded=true,wbOrigin=null;
@@ -1229,8 +1299,8 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
   let beforeRules=0;
   book.onclick=()=>{if(rules.hidden)beforeRules=list.scrollTop;showRules(rules.hidden);list.scrollTop=rules.hidden?beforeRules:0;};
   const back=()=>{
-   if(unit)welcome('factions',null,restore);
-   else{openFaction=null;welcome('factions');}
+   if(unit)navigateWelcome('factions',{realm:openFaction,restore});
+   else navigateWelcome('factions');
   };
   $('[data-faction-index]').onclick=back;
   $('.gallery').onkeydown=e=>{
@@ -1246,8 +1316,7 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
   }
   $$('.gallery [data-unit-info]').forEach(el=>el.onclick=()=>{
    const id=el.dataset.unitInfo;
-   welcome('factions',CH[id],unit?restore:{top:list.scrollTop,id,rules:!rules.hidden});
-   $('.gallery-back')?.focus({preventScroll:true});
+   navigateWelcome('factions',{realm:openFaction,unit:CH[id],restore:unit?restore:{top:list.scrollTop,id,rules:!rules.hidden},focus:'.gallery-back'});
   });
  }
 
@@ -1270,6 +1339,7 @@ function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=fals
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()} ${tab==='account'?recordCardHTML():''}</div>
  ${tab==="decks"||tab==="account"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
+ useDecodedLanding();
  wirePaintedSecondary($('#modal-root'));
  const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet');bindPrefs();$('[data-close]').onclick=back;};
 
@@ -1277,7 +1347,7 @@ function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=fals
  const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
  if($('#profile'))$('#profile').onclick=e=>{welcome.kb=e.detail===0;welcome('account');if(welcome.kb)$('#profile')?.focus({preventScroll:true});};
  if(homeOpener){const t=$(homeOpener);homeOpener=null;if(t&&(document.activeElement===document.body||!$('#modal-root').contains(document.activeElement)||document.activeElement?.id==='profile'))t.focus({preventScroll:tab==='decks'});}
- if($('#view-crew'))$('#view-crew').onclick=()=>welcome('decks');
+ if($('#view-crew'))$('#view-crew').onclick=()=>navigateWelcome('decks');
  $$('[data-def-info]').forEach(el=>el.onclick=()=>defSheet(el.dataset.defInfo,homeTab));
  $$('[data-hero]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.hero],'battle'));
  $$('[data-lineup-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.lineupInfo],'decks'));
@@ -1324,7 +1394,7 @@ function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=fals
   menu.querySelector(control)?.focus({preventScroll:true});
  }
  if($('#home-difficulty'))$('#home-difficulty').onclick=()=>chooseDifficulty(settingsReturn('#home-difficulty'));
- $$('[data-home-tab]').forEach(el=>el.onclick=e=>{const kb=e.detail===0;if(el.dataset.homeTab==='factions')openFaction=null;welcome(el.dataset.homeTab);if(kb)$('[data-home-tab="'+el.dataset.homeTab+'"]')?.focus({preventScroll:true});});
+ $$('[data-home-tab]').forEach(el=>el.onclick=e=>navigateWelcome(el.dataset.homeTab,{keyboard:e.detail===0}));
  if($('#home-sound'))$('#home-sound').onclick=()=>{settings.sound=!settings.sound;applySettings();saveSettings();refreshOptions('#home-sound');};
  if($('#learn'))$('#learn').onclick=()=>{returnHome=true;help('basics',settingsReturn('#learn'));};
  $$('[data-objective]').forEach(el=>el.onclick=()=>{setupObjective=el.dataset.objective;refreshOptions('[data-objective='+setupObjective+']');});
@@ -1336,7 +1406,7 @@ function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=fals
    $('.home-art-plane').addEventListener('pointerdown',e=>{if(opts.open&&!opts.contains(e.target))opts.open=false;});
   }
   if($('#resume'))$('#resume').onclick=resumeMatch;
-  $('#change-deck').onclick=()=>welcome('decks');
+  $('#change-deck').onclick=()=>navigateWelcome('decks');
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
   $('#battle').onclick=()=>savedGame&&savedGame.state.phase!=='ended'?confirmBattle():quickBattle();
   $('#learn-tutorial').onclick=tutorialIntro;
@@ -1352,19 +1422,19 @@ function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=fals
   $$('[data-sb-edit]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.sbEdit);if(!d)return;returnHome=true;builderFrom='home';crewBuilder(savedDecks.some(v=>v.id===d.id)?structuredClone(d):{...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   if($('#new-deck'))$('#new-deck').onclick=()=>{returnHome=true;builderFrom='home';const f=faction(E.factionOf(activeDeck()));crewBuilder({id:null,name:f.name+' deck',faction:f.id,characters:[],commonCards:[]});};
   if($('#nudge-signin'))$('#nudge-signin').onclick=()=>welcome('account');
-  bindDecksCatalog($('.relay-deck-catalog'),{onHome:()=>welcome('battle')});
+  bindDecksCatalog($('.relay-deck-catalog'),{onHome:()=>navigateWelcome('battle')});
  }
  if(tab==='factions'){
   wireGallery(unit,restore);
-  $$('[data-open-faction]').forEach(el=>el.onclick=()=>{openFaction=el.dataset.openFaction;welcome('factions');});
+  $$('[data-open-faction]').forEach(el=>el.onclick=()=>navigateWelcome('factions',{realm:el.dataset.openFaction}));
   if(!$('.gallery'))$$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
  }
- if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){openFaction=null;welcome('factions');return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
+ if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){navigateWelcome('factions');return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
  if(tab==='account')wireAccount();
 }
 function unitInfo(c,from='factions'){
  const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
- modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();$('#back-factions').onclick=()=>welcome(from);$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
+ modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();$('#back-factions').onclick=()=>navigateWelcome(from,{realm:openFaction});$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
 function quickBattle(){const d=activeDeck(),fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
 function resumeMatch(){
@@ -1894,6 +1964,7 @@ $('#footer-status').textContent='FIXED STATS · ALL '+C.characters.length+' UNIT
 const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');
 if(!inviteCode&&new URLSearchParams(location.search).get('board-test')==='1')startBoardTest();
 else{drawTiles();render();welcome();if(inviteCode)onlineIntro(inviteCode);}
+setTimeout(()=>{for(const [tab] of HOME_TABS)warmHomePaint(tab);},80);
 if(account.signedIn)account.refresh({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(p=>{if(!p)return;applyProfile(p);syncState='synced';if($('.modal.home')&&homeTab!=='account')welcome(homeTab);else renderProfileChip();}).catch(()=>{syncState='offline';renderProfileChip();});
 function inspectBuilding(id){const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+buildingArt(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();}
 function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}

@@ -698,6 +698,9 @@ function sync(){
   cancelAnimationFrame(frame);frame=last=0;size.disconnect();art.remove();host=null;
   if(!target||stop)return;
   host=target;scene=kind;time=0;tap=-10;previousTime=0;splashes.length=0;
+  // The shared canvas may keep its dimensions across screens. Clear its old
+  // pixels before reparenting, rather than painting a stale scene for one frame.
+  art.width=art.width;
   // Match the full painting, including the bleed on short and wide screens.
   const layout=battle?'position:fixed;top:0;left:0;width:100%;height:'+
    (document.documentElement.classList.contains('standalone')?'calc(100vh + var(--safe-top,0px) * .7)':'100%')+';z-index:0':

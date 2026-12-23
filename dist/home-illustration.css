@@ -171,3 +171,8 @@ html.standalone .exact-lobby .home-art-plane::after{
  background:url("lagoon/home-approved.webp") center/100% 100% no-repeat;transform:scaleY(-1);
 }
 
+
+/* Real browser snapshots keep both painted menus intact during a short crossfade. */
+html.menu-crossfade::view-transition-group(root),
+html.menu-crossfade::view-transition-old(root),
+html.menu-crossfade::view-transition-new(root){animation-duration:160ms;animation-timing-function:ease-in-out}
