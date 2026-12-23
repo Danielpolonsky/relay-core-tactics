@@ -1208,3 +1208,70 @@
   #modal-root .modal.deck-builder{max-width:clamp(420px,66dvh,560px)!important;margin-inline:auto!important}
  }
 }
+
+/* Faction galleries. Each 887 x 1774 illustration holds the sign, two shelves and portrait stage. */
+@layer garden {
+ #modal-root .realm-library.gallery{--art:url(gallery-robots.webp);--ground:#093931;background:var(--ground)!important;gap:0!important;padding:0!important}
+ .gallery[data-gallery=aliens]{--art:url(gallery-aliens.webp)!important;--ground:#33153b!important}
+ .gallery[data-gallery=squirrels]{--art:url(gallery-squirrels.webp)!important;--ground:#51280d!important}
+ .gallery[data-gallery=frost]{--art:url(gallery-frost.webp)!important;--ground:#11395b!important}
+ #modal-root .gallery .gallery-slice{position:relative;margin:0!important;padding:0!important;width:100%;flex:none;
+  background:var(--art) center calc(100% * var(--start) / (1774 - var(--size))) / 100% calc(177400% / var(--size)) no-repeat!important}
+ #modal-root .gallery .gallery-sign{height:24cqw;z-index:1}
+ #modal-root .gallery .gallery-sign button{position:absolute!important;top:33%!important;height:67%!important;width:15%!important}
+ #modal-root .gallery .gallery-sign .gallery-back{left:2%}
+ #modal-root .gallery .gallery-sign .gallery-help{right:2%}
+ #modal-root .gallery .gallery-sign .gallery-switch.prev{left:17%}
+ #modal-root .gallery .gallery-sign .gallery-switch.next{right:17%}
+ #modal-root .gallery .gallery-sign h1,#modal-root .gallery .gallery-stage h2{
+  display:grid!important;place-items:center!important;position:absolute!important;inset:43% 24% 0!important;margin:0!important;padding:0!important;
+  color:#511f06!important;font:700 var(--title)/1 var(--book-hand)!important;letter-spacing:-.025em!important;text-shadow:0 1px #fff5bd,0 -1px #351509!important;
+  background:none!important;border:none!important;box-shadow:none!important;white-space:nowrap!important;pointer-events:none}
+ #modal-root .gallery .gallery-list{position:relative;min-height:0;flex:1 1 0;overflow:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+ #modal-root .gallery .gallery-shelf{height:40cqw}
+ #modal-root .gallery .gallery-shelf:first-of-type{height:44cqw}
+ #modal-root .gallery .gallery-pick{position:absolute!important;transform:translateX(-50%);top:0!important;height:100%!important;width:30%!important;overflow:visible!important}
+ #modal-root .gallery :is(.gallery-pick,.gallery-stage)>.figurine{position:absolute!important;left:50%!important;top:var(--feet)!important;width:26cqw!important;height:26cqw!important;
+  max-width:none!important;max-height:none!important;transform:translate(-50%,-94%);margin:0!important;filter:drop-shadow(0 1cqw .6cqw #240e0499);pointer-events:none}
+ #modal-root .gallery-pick:active>.figurine{transform:translate(-50%,-93%) scale(.94)}
+ #modal-root .gallery .gallery-tag{position:absolute!important;display:grid!important;grid-template-columns:24% 59% 17%;align-items:center;justify-items:center;
+  width:90%;height:7cqw;left:5%;top:var(--plate);transform:translateY(-47%);padding:0 2%;box-sizing:border-box;white-space:nowrap}
+ #modal-root .gallery .gallery-tag b{color:#4c2008!important;text-shadow:0 1px #fff5c2!important;transform:scaleX(var(--fit));font:700 var(--label)/1 var(--book-hand)!important;letter-spacing:-.03em!important}
+ #modal-root .gallery .gallery-price{display:inline-flex;justify-content:center;align-items:center;gap:0;background:linear-gradient(#a56727,#6d3610 65%,#804415);color:#fff4b4!important;border:1px solid #ffdf6c;
+  box-shadow:0 1px 1px #723709,inset 0 1px #622704;border-radius:2.6cqw;padding:0 .55cqw 0 .15cqw;height:5.5cqw;
+  font:700 3.7cqw/1 var(--book-hand)!important;letter-spacing:0!important;text-shadow:0 1px #421501!important}
+ #modal-root .gallery .rarity-badge{display:inline-flex!important;align-items:center;gap:.3em;max-width:none!important;font:700 3.4cqw/1.1 var(--book-hand)!important;letter-spacing:0!important;padding:.18em .5em!important;text-transform:none!important;text-shadow:none!important}
+ #modal-root .gallery .rarity-compact{background:none!important;padding:0!important;border:none!important;box-shadow:none!important;width:4.9cqw!important;height:4.9cqw!important;position:static!important}
+ #modal-root .gallery .rarity-compact svg{width:100%!important;height:100%!important;fill:var(--gem,var(--rarity-light))!important;stroke:var(--rarity)!important;stroke-width:2.5px;stroke-linejoin:round;filter:drop-shadow(0 1px .4px #562402)!important}
+ .gallery-tag [data-rarity=common]{--gem:url(#gem-common)}
+ .gallery-tag [data-rarity=uncommon]{--gem:url(#gem-uncommon)}
+ .gallery-tag [data-rarity=rare]{--gem:url(#gem-rare)}
+ .gallery-tag [data-rarity=epic]{--gem:url(#gem-epic)}
+ #modal-root .gallery .gallery-end{padding:2% 3%;background:linear-gradient(#16080080,transparent)}
+ #modal-root .gallery .gallery-general{width:96%!important;height:18cqw!important;display:flex!important;gap:3%;align-items:center;justify-content:center;margin:0 auto!important;
+  background:transparent url(folio.webp) center bottom/100% 200% no-repeat!important;font:700 4cqw/1.2 var(--book-hand)!important;letter-spacing:0!important;color:#fff8cc!important;text-shadow:0 2px #002e24!important}
+ #modal-root .gallery-general .figurine{width:16cqw!important;height:16cqw!important}
+ #modal-root .gallery .gallery-stage{height:83cqw}
+ #modal-root .gallery .gallery-stage>.figurine{width:46cqw!important;height:46cqw!important}
+ #modal-root .gallery:is([data-gallery=aliens],[data-gallery=squirrels]) .gallery-stage>.figurine{width:38cqw!important;height:38cqw!important}
+ #modal-root .gallery[data-gallery=frost] .gallery-stage>.figurine{height:43cqw!important;width:43cqw!important}
+ #modal-root .gallery .gallery-turn{position:absolute!important;top:39%;width:14%!important;height:14cqw!important;left:2%;background:transparent url(frames.webp) 6.884% 96.74%/602.88% 591.5% no-repeat!important}
+ #modal-root .gallery .gallery-turn.next{left:auto;right:2%;background-position-x:93.02%!important}
+ #modal-root .gallery .gallery-stage h2{inset:var(--plate) 10% auto!important;transform:translateY(-50%);font-size:var(--name)!important}
+ #modal-root .gallery .gallery-role{position:absolute;inset:var(--strip) 12% auto;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:2%;font:700 var(--role)/1 var(--book-hand)!important;text-shadow:0 1px 2px #002d26;color:#fff6cd;white-space:nowrap}
+ #modal-root .gallery .gallery-copy,#modal-root .gallery #realm-rules{margin:0!important;padding:3% 5% 5%!important;border:3px ridge #ffa936!important;border-radius:4cqw!important;
+  color:#582508!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #fff6b3!important;background:#ffe5ae url(page.webp) center/130% 127% no-repeat!important;
+  font:700 clamp(14px,3.95cqw,19px)/1.28 var(--book-hand)!important;text-align:left!important}
+ #modal-root .gallery :is(.gallery-copy,#realm-rules) :is(.kw-flow,.kw,p,.sb-pt,.book-note,strong){font:inherit!important;text-shadow:none!important;color:inherit!important;letter-spacing:0!important}
+ #modal-root .gallery .gallery-copy .kw{color:#963609!important}
+ #modal-root .gallery .gallery-copy p{margin:.15em 0 0!important;text-align:left!important}
+ #modal-root .gallery .gallery-copy h4{font:700 5cqw/1.12 var(--book-hand)!important;color:#532108!important;margin:0!important;text-shadow:0 1px #fff4ce!important;text-align:left!important}
+ #modal-root .gallery .book-entry small{font:700 3.5cqw/1.2 var(--book-hand)!important;color:#037165!important;display:block;margin:.18em 0!important}
+ #modal-root .gallery .gallery-summary{display:flex;align-items:center;gap:2%;margin:0 0 3%}
+ #modal-root .gallery .gallery-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;flex:1}
+ #modal-root .gallery .gallery-stats .book-stat{box-sizing:border-box;display:grid;place-items:center;padding:5% 0 0 36%;width:100%}
+ #modal-root .gallery .gallery-stats .book-stat b{font:700 4.2cqw/1 var(--book-hand)!important}
+ #modal-root .gallery .gallery-stats .book-stat span{display:none}
+ #modal-root .gallery .book-spell{grid-template-columns:23% minmax(0,1fr)}
+ #modal-root .gallery button:focus-visible{outline:2px solid #fff7ac!important;outline-offset:-3px}
+}

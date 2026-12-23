@@ -1116,7 +1116,7 @@ const homeViews={
    <button id="account-submit" class="primary" type="submit">${create?'Create account':'Sign in'}</button></form>
    <p class="account-fine" data-user-text>${create?'No email needed. Local decks join your new account.':'Sign in to add local decks to your account.'}</p></div>`;}
 };
-let crewReturn=null;
+
 let starterFilter='all',homeReturn=null;
 function inspectorFace(c,team,cost){
  if(paintedFace(c))return paintedImage(c)+paintedCost(c,cost);
@@ -1155,22 +1155,92 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
   <span class="realm-caption${c.name.length>8?' long':c.name.length>6?' medium':''}">${esc(c.name)}</span>
  </span>`;
 }
-function factionRoster(id){
- const f=faction(id), general=C.generals.find(g=>g.faction===id), roster=C.characters.filter(c=>c.faction===id);
- return `<section class="realm-library home-factions" aria-label="${esc(f.name)}">
-  <h1 class="sr-only">${esc(f.name)}</h1>
-  ${realmHeader(general,true)}
-  <div class="realm-toolbar" data-user-text>
-   <button class="realm-index" type="button" data-faction-index>‹ Factions</button>
-   <span class="realm-emblem" aria-hidden="true"></span>
-   <button class="realm-rules-toggle" type="button" aria-expanded="false" aria-controls="realm-rules" aria-label="Faction rules"></button>
-  </div>
-  <div class="realm-scroll" role="region" aria-label="${esc(f.name)} crew" tabindex="0">
-   <div id="realm-rules" hidden><strong>${esc(factionIdentity(f))}</strong>${ptsHTML(factionRules(f))}<p>The gold number is the energy cost to deploy a crew member.</p></div>
-   <div class="realm-grid">${roster.map(c=>`<button type="button" class="realm-unit crew-tile" data-unit-info="${c.id}" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}. View abilities and stats">${realmCard(c)}</button>`).join('')}</div>
-  </div>
- </section>`;
-}
+ // Atlas coordinates in the 887 × 1774 paintings. Reuse the second shelf for the entire crew.
+ const galleryArt={
+  robots:{head:220,side:19,rows:[[220,618,513,574],[618,911,807,869]],stage:[912,1764,1429,1634,1722]},
+  aliens:{head:218,side:19,rows:[[218,593,481,547],[593,891,776,840]],stage:[893,1696,1278,1531,1644]},
+  squirrels:{head:214,side:19.75,rows:[[214,610,462,537],[610,909,751,829]],stage:[910,1735,1264,1598,1692]},
+  frost:{head:210,side:19,rows:[[210,578,453,519],[578,866,737,805]],stage:[868,1768,1330,1621,1716]}
+ };
+ function gallerySlice([start,end,feet,plate,role]){
+  const at=y=>100*(y-start)/(end-start)+'%';
+  return `--start:${start};--size:${end-start};--feet:${at(feet)};--plate:${at(plate)};${role?`--strip:${at(role)}`:''}`;
+ }
+ function galleryTitle(f,back){
+  const arrow=step=>{
+   const target=C.factions[(C.factions.findIndex(x=>x.id===f.id)+step+C.factions.length)%C.factions.length];
+   return `<button class="gallery-switch ${step<0?'prev':'next'}" data-open-faction="${target.id}" aria-label="${step<0?'Previous':'Next'} faction, ${esc(target.name)}"></button>`;
+  };
+  return `<header class="gallery-sign gallery-slice" style="--start:0;--size:${galleryArt[f.id].head}">
+   <button class="gallery-back" data-faction-index aria-label="${esc(back)}"></button>
+   ${arrow(-1)}<h1 data-user-text style="--title:${Math.min(7.55,78/f.name.length)}cqw">${esc(f.name)}</h1>${arrow(1)}
+   <button class="gallery-help" aria-expanded="false" aria-controls="realm-rules" aria-label="Faction rules"></button>
+  </header>`;
+ }
+ function factionRoster(id,unit=null){
+  const f=faction(id),general=C.generals.find(g=>g.faction===id),roster=C.characters.filter(c=>c.faction===id),art=galleryArt[id];
+  const gems=[...new Set(roster.map(c=>getRarityMeta('unit',c.id).id))].map(tier=>
+   `<linearGradient id="gem-${tier}" data-rarity="${tier}" x2="25%" y2="100%"><stop stop-color="white"/><stop offset=".37" stop-color="var(--rarity-light)"/><stop offset=".46" stop-color="var(--rarity)"/><stop offset="1" stop-color="var(--rarity-light)"/></linearGradient>`).join('');
+  const generalButton=`<button class="gallery-general" data-unit-info="${general.id}">${robot(general.id,'S',72)}<span data-user-text>General ${esc(general.name)}</span>${rarityBadge('unit',general.id,true)}</button>`;
+  const shelf=(i)=>{
+   const [start,end,feet,plate]=art.rows[i?1:0];
+   return `<div class="gallery-slice gallery-shelf" style="${gallerySlice([start,end,feet,plate])}">${roster.slice(i,i+3).map((c,j)=>
+    `<button type="button" class="gallery-pick" data-unit-info="${c.id}" data-user-text style="left:${[art.side,50,100-art.side][j]}%;--label:${Math.min(3.85,32/(c.name.length+.5))}cqw;--fit:${c.name.length>7 ? .798 : c.name.length===7 ? .862 : 1}" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}. View abilities and stats">
+      ${robot(c.id,'S',120)}
+      <span class="gallery-tag"><span class="gallery-price"><i class="gold-bolt"></i>${c.deploymentCost}</span><b>${esc(c.name)}</b>${rarityBadge('unit',c.id,true)}</span>
+    </button>`).join('')}</div>`;
+  };
+  const rules=`<section id="realm-rules" hidden><strong>${esc(factionIdentity(f))}</strong>${ptsHTML(factionRules(f))}<p>The lightning bolt shows the energy to deploy a unit.</p>${generalButton}</section>`;
+  return `<section class="realm-library gallery" data-gallery="${id}" aria-label="${esc(f.name)}">
+   <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>${gems}</defs></svg>
+   ${galleryTitle(f,unit?'Back to '+f.name:'Back to factions')}
+   <div class="gallery-list" role="region" aria-label="${esc(unit?unit.name+' details':f.name+' crew')}" tabindex="0">
+    ${rules}${unit?galleryDetail(unit,[...roster,general]):Array.from({length:Math.ceil(roster.length/3)},(_,i)=>shelf(3*i)).join('')+`<div class="gallery-end">${generalButton}</div>`}
+   </div></section>`;
+ }
+ function galleryDetail(c,crew){
+  const arrow=step=>{
+   const target=crew[(crew.findIndex(x=>x.id===c.id)+step+crew.length)%crew.length];
+   return `<button class="gallery-turn ${step<0?'prev':'next'}" data-unit-info="${target.id}" aria-label="${step<0?'Previous':'Next'} unit, ${esc(target.name)}"></button>`;
+  };
+  const role=c.isGeneral?'General':unitIdentity(c);
+  return `<div class="gallery-slice gallery-stage" style="${gallerySlice(galleryArt[c.faction].stage)}" data-user-text>
+    ${robot(c.id,'S',240)}${arrow(-1)}${arrow(1)}
+    <h2 style="--name:${Math.min(8.3,80/c.name.length)}cqw">${esc(c.name)}</h2>
+    <div class="gallery-role" style="--role:${Math.min(4.1,64/role.length)}cqw">${esc(role)}${c.isGeneral?'':`<span class="gallery-price" aria-label="${c.deploymentCost} energy"><i class="gold-bolt"></i>${c.deploymentCost}</span>`}</div>
+   </div>
+   <div class="gallery-copy">${crewInfoSections(c,null,x=>deckSize()===4&&x.assaultText?x.assaultText:x.text,true)}</div>`;
+ }
+ function wireGallery(unit,restore){
+  const list=$('.gallery-list');
+  if(!list)return;
+  const rules=$('#realm-rules'),book=$('.gallery-help');
+  const showRules=show=>{rules.hidden=!show;book.setAttribute('aria-expanded',String(show));};
+  let beforeRules=0;
+  book.onclick=()=>{if(rules.hidden)beforeRules=list.scrollTop;showRules(rules.hidden);list.scrollTop=rules.hidden?beforeRules:0;};
+  const back=()=>{
+   if(unit)welcome('factions',null,restore);
+   else{openFaction=null;welcome('factions');}
+  };
+  $('[data-faction-index]').onclick=back;
+  $('.gallery').onkeydown=e=>{
+   if(!$('#kw-pop')?.hidden)return;
+   if(e.key==='Escape'){e.stopPropagation();if(!rules.hidden)book.click();else back();}
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$('.gallery '+(unit?'.gallery-turn':'.gallery-switch')+(e.key==='ArrowLeft'?'.prev':'.next')).click();}
+  };
+  if(!unit&&restore){
+   showRules(restore.rules);list.scrollTop=restore.top;
+   const scope=restore.rules?rules:list;
+   const sel=`[data-unit-info="${restore.id}"]`;
+   scope.querySelector(restore.rules?sel:`.gallery-pick${sel},.gallery-end ${sel}`)?.focus({preventScroll:true});
+  }
+  $$('.gallery [data-unit-info]').forEach(el=>el.onclick=()=>{
+   const id=el.dataset.unitInfo;
+   welcome('factions',CH[id],unit?restore:{top:list.scrollTop,id,rules:!rules.hidden});
+   $('.gallery-back')?.focus({preventScroll:true});
+  });
+ }
+
 function rosterInspector(c,u=null){
  const status=u?crewStatus(c,u):null;
  const side=u?(u.team===viewTeam()?'Yours':'Rival')+' · ':'';
@@ -1182,10 +1252,10 @@ function rosterInspector(c,u=null){
 function gardenDock(tab){
  return `<nav class="garden-dock" aria-label="Main menu" data-current="${tab}">${HOME_TABS.map(([id,label])=>`<button type="button" data-home-tab="${id}" aria-label="${label}" ${id===tab?'aria-current="page"':''}><span class="sr-only">${label}</span></button>`).join('')}</nav>`;
 }
-function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
+function welcome(tab=homeTab,unit=null,restore=null){homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
  const illustrated=tab==='battle'||tab==='learn'||tab==='factions';
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
- const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction):paintedFactionLanding({general:robot('mechanarch','S',150)}):()=>paintedLearnLanding({settingsHTML:gardenSettings()});
+ const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):paintedFactionLanding({general:robot('mechanarch','S',150)}):()=>paintedLearnLanding({settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()} ${tab==='account'?recordCardHTML():''}</div>
@@ -1275,26 +1345,14 @@ function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;i
   bindDecksCatalog($('.relay-deck-catalog'),{onHome:()=>welcome('battle')});
  }
  if(tab==='factions'){
-  const list=$('.realm-scroll');
-  if(list){
-   const close=()=>{openFaction=null;welcome('factions');};
-   $('[data-faction-index]').onclick=close;
-   const rules=$('#realm-rules'),toggle=$('.realm-rules-toggle');
-   const showRules=show=>{rules.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
-   toggle.onclick=()=>{showRules(rules.hidden);list.scrollTop=0;};
-   $('.realm-library').onkeydown=e=>{if(e.key==='Escape'&&$('#kw-pop').hidden){e.stopPropagation();if(!rules.hidden)showRules(false);else close();}};
-   if(crewReturn?.id===openFaction){showRules(crewReturn.rules);list.scrollTop=crewReturn.top;}
-  }
-  crewReturn=null;
+  wireGallery(unit,restore);
   $$('[data-open-faction]').forEach(el=>el.onclick=()=>{openFaction=el.dataset.openFaction;welcome('factions');});
-  $$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
+  if(!$('.gallery'))$$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
  }
  if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){openFaction=null;welcome('factions');return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
  if(tab==='account')wireAccount();
 }
 function unitInfo(c,from='factions'){
- const list=$('.realm-scroll');
- if(list)crewReturn={id:openFaction,top:list.scrollTop,rules:!$('#realm-rules').hidden};
  const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
  modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">Back to ${from==='battle'?'menu':from==='decks'?'your deck':'factions'}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();$('#back-factions').onclick=()=>welcome(from);$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
 function quickBattle(){const d=activeDeck(),fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
@@ -1478,7 +1536,7 @@ function crewStatus(c,u){const paid=state.deploymentMode==='paid';return !u||c.i
 // All character entry points share the same art and navigation. A live unit
 // supplies its current values and team, while the collection shows base stats.
 const CREW_PAGES=[['abilities','Abilities'],['stats','Stats'],['about','About']];
-function crewInfoSections(c,u=null,text=shownText){
+function crewInfoSections(c,u=null,text=shownText,inline=false){
  const reserve=u&&!u.position&&!c.isGeneral,paid=!u||state.deploymentMode==='paid',F=unitFaction(c.id);
  const coin=key=>`<i class="book-coin ${key}" aria-hidden="true"></i>`;
  const entry=(icon,title,kind,body)=>`<article class="book-entry">${coin(icon)}<div><h4 data-user-text>${esc(title)}</h4><small data-user-text>${kind}</small>${body}</div></article>`;
@@ -1513,6 +1571,7 @@ function crewInfoSections(c,u=null,text=shownText){
   `<h4>Two lives · ${c.deploymentCost} energy per deploy</h4><p>Deploy at full health on a free home hex. Pay again to return from your next turn. A second knockout is permanent.</p>`:
   '<h4>Recovery</h4><p>After a knockout, miss three of your turns and return on the fourth.</p>';
  const stats=`<div class="book-stats">${plaques}</div>${status?`<div class="book-state">${status}</div>`:''}<div class="book-facts">${facts}</div>`;
+ if(inline)return `<div class="gallery-summary" data-user-text>${rarityBadge('unit',c.id)}<div class="gallery-stats">${plaques}</div></div>${abilities}${c.isGeneral?'':`<div class="book-facts">${facts}</div>`}`;
  const companions=(c.isGeneral?C.characters:C.generals).filter(x=>x.faction===F.id).slice(0,3);
  const about=`<div class="book-banner" data-user-text>${esc(c.isGeneral?'General':unitIdentity(c)||'Crew')}</div>
   <div class="book-family">${companions.map(x=>robot(x.id,u?.team||'S',72)).join('')}<div><h4 data-user-text>${esc(F.name)}</h4><p>${esc(factionIdentity(F))}</p></div></div>
