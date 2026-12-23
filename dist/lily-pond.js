@@ -23,7 +23,16 @@ function padAmbience(p,t){
  if(!ambienceActive||ambienceError)return boundedPadDisplacement(p,null);
  try{return boundedPadDisplacement(p,GeneralFX.mechanarchDisplacement?.(p.x,p.y,t,generalCenters))}catch(err){disableAmbience(err);return boundedPadDisplacement(p,null)}
 }
+function wildlifeAmbience(id,x,y,t,eligible=true){
+ if(!ambienceActive||ambienceError)return null;
+ try{return GeneralFX.mechanarchWildlifeReaction?.(id,x,y,t,generalCenters,eligible)||null}catch(err){disableAmbience(err);return null;}
+}
+function wildlifeSpark(c,x,y,size,reaction){
+ if(!reaction||!ambienceActive||ambienceError)return;
+ try{GeneralFX.paintWildlifeSpark?.(c,x,y,size,reaction)}catch(err){disableAmbience(err)}
+}
 const byKey=new Map(),drops=[],footfalls=[];
+const fishSparks=[];
 let flight=null,nextFlight=0,nextSpray=0;
 const sheetReady=()=>sheet?.naturalWidth&&sheet.complete;
 const ready=()=>sheetReady()&&gradeSettled;
@@ -122,7 +131,7 @@ export function layout(svg,cells){
  }
  board.classList.remove('pond-live');
  previous=0;pondTime=0;nextSpray=2.6;flight=null;nextFlight=.36;generalRoster=[];generalTargets.clear();resetAmbience();ambienceError=false;
- byKey.clear();drops.length=footfalls.length=0;
+ byKey.clear();drops.length=footfalls.length=fishSparks.length=0;
  pads=cells.sort((a,b)=>a.y-b.y||a.x-b.x);
  const ys=[...new Set(pads.map(p=>p.y))];
  top=ys[0];bottom=ys.at(-1);cy=(top+bottom)/2;
@@ -291,19 +300,25 @@ function swimmer(c,t,id,drawFish){
    cy+(.46*(bottom-top))*cos(u);
  const vx=id===2?cos(u)*(right-cx+7):sign*(-54*cos(2*u)+278.05*sin(u*.83+phase)*(.5+.5*cos(u*.83+phase))**4);
  const vy=id===2?(bottom-top)*.2124*cos(.59*u+1.3)+48*cos(u*4):-.46*(bottom-top)*sin(u);
- const heading=atan2(vy,vx);
+ const reaction=wildlifeAmbience('fish:'+id,x0,y0,t);
+ const x=x0+(reaction?.dx||0),y=y0+(reaction?.dy||0);
+ const heading=atan2(vy,vx)+(reaction?.yaw||0);
  const depth=.74+.17*sin(u*2.1);
  const size=[.90,.76,.98][id];
- const tx=x0-cos(heading)*17*size,ty=y0-sin(heading)*17*size;
+ const tx=x-cos(heading)*17*size,ty=y-sin(heading)*17*size;
  c.save();c.translate(tx,ty);c.rotate(heading);
  const pulse=(t*.97+phase)%1;
  c.globalAlpha=.65*sin(pulse*PI);
  arc(c,-pulse*12,0,16+15*pulse,6+9*pulse,-1.24,1.24,'#abfff4',1.25);
  c.restore();
- drawFish(x0,y0,heading,size,t+phase,id===1?1:0,depth);
+ drawFish(x,y,heading,size,t+phase+(reaction?.beat||0),id===1?1:0,depth);
+ // The real swimmer stays beneath the lily. Its tiny electric accents
+ // briefly arc at the water surface so a nearby pad does not hide the reaction.
+ // Record the actual drawn position; never invent or duplicate a swimmer.
+ if(reaction?.spark>.035&&fishSparks.length<2)fishSparks.push({x,y,size,reaction});
  for(const p of pads){
   if(p.rock||t<p.wakeUntil)continue;
-  const dx=p.x-x0,dy=p.y-y0;
+  const dx=p.x-x,dy=p.y-y;
   if(abs(dx)>41||abs(dy)>35||dx*dx+dy*dy>1480||dx*vx+dy*vy<0)continue;
   p.wakeUntil=t+1.23;
   disturb(p,t,1.56,-Math.sign(dx),false);
@@ -366,9 +381,15 @@ function visit(c,t,drawButterfly){
  const X=mix(x,p.x+p.dx+side*9,k)+arch*(20*cos(u*7)+6*sin(t*6));
  const Y=mix(y,p.y+p.dy-6,k)+arch*(38*sin(u*6)+9*cos(t*4));
  const bank=side*(out<0?-.9:.92)+.42*sin(t*2.4)*(1-rest);
+ // A resting butterfly can feel the same wave via its lily. Never shock
+ // airborne creatures randomly; a little flutter naturally settles back.
+ const reaction=wildlifeAmbience('butterfly',X,Y,t,rest>.75&&out<0);
+ const bx=X+(reaction?.dx||0),by=Y+(reaction?.dy||0);
  c.save();c.globalAlpha=smooth(u*4);
- c.beginPath();c.ellipse(X+3,Y+6+arch*9,9,3,bank,0,PI*2);c.fillStyle='#112c364f';c.fill();
- drawButterfly(t,X,Y,.68+.16*arch,bank,rest);c.restore()
+ c.beginPath();c.ellipse(bx+3,by+6+arch*9,9,3,bank,0,PI*2);c.fillStyle='#112c364f';c.fill();
+ const size=.68+.16*arch;
+ drawButterfly(t+(reaction?.beat||0),bx,by,size,bank+(reaction?.yaw||0),rest*(1-(reaction?.flight||0)));c.restore();
+ wildlifeSpark(c,bx,by,size,reaction)
 }
 export function paint(c,canvas,now,drawFish,drawButterfly){
  if(!ready()||!pads.length||!board.isConnected)return;
@@ -386,13 +407,14 @@ export function paint(c,canvas,now,drawFish,drawButterfly){
  c.save();
  c.setTransform(sx*m.a,sy*m.b,sx*m.c,sy*m.d,sx*(m.e-box.left),sy*(m.f-box.top));
  c.lineCap='round';
- for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
+ fishSparks.length=0;for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
  animatePads(t,now,dt);
  // Both paint passes share the existing decorative canvas and its RAF.
  // Every SVG hit path, actor, health pill, status badge and marker is above it.
  paintAmbience(c,t,'water');
  for(const p of pads)bob(c,p,t);
  paintAmbience(c,t,'surface');
+ for(const s of fishSparks)wildlifeSpark(c,s.x,s.y,s.size,s.reaction);
  droplets(c,t);visit(c,t,drawButterfly);
  c.restore();
  if(!board.classList.contains('pond-live'))board.classList.add('pond-live')

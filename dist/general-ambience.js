@@ -8,6 +8,11 @@ const KINDS={mechanarch:'circuit',wintermere:'rime',matriarch:'bloom',kingbriar:
 const props=['mushrooms','root-daisy','violets','amber-leaf','green-leaf','frost-sheet','winter-eddy','bloom-wisp','briar-wisp','curling-vine'];
 let assets=null,terrain=new Map(),lastFrame=null,lastPulse=null,sources=new Map(),pulses=[],trails=[],fadedSources=new Map();
 let decorCache=new Map(),decorAt=-Infinity,decorPads=null,boundsCache=null,boundsPads=null;const glowStamps=new Map(),flakeStamps=new Map();
+// Only the three actual pond koi and the existing perched butterfly may react.
+// State is presentation-only, bounded and cleared with the board's ambience.
+const wildlife=new Map(),wildlifeIds=new Set(['fish:0','fish:1','fish:2','butterfly']);
+const shockLife=.72,shockCooldown=2.6,shockCap=2,shockBand=7;
+let sparkStamp=null;
 const hash=s=>{let h=2166136261;for(const c of String(s)){h=Math.imul(h^c.charCodeAt(0),16777619)}return (h>>>0)/4294967296};
 const key=p=>p.key??p.x+':'+p.y;
 const worldDist=(x,y,g)=>hypot(x-g.x,(y-g.y)/.77);
@@ -16,7 +21,7 @@ function getAssets(){if(!assets&&typeof Image==='function'){assets={};for(const 
 const available=p=>!p.rock&&!p.occupied&&!p.busy&&!p.base&&!p.color&&!p.signal;
 const strength=(d,r=161)=>1-smooth((d-32)/(r-32));
 const safeTime=t=>Number.isFinite(t)?max(0,t):0;
-export function resetGeneralAmbience(){terrain.clear();sources.clear();fadedSources.clear();pulses.length=trails.length=0;lastPulse=lastFrame=null;decorCache.clear();decorAt=-Infinity;decorPads=boundsPads=null;boundsCache=null;}
+export function resetGeneralAmbience(){terrain.clear();sources.clear();fadedSources.clear();wildlife.clear();pulses.length=trails.length=0;lastPulse=lastFrame=null;decorCache.clear();decorAt=-Infinity;decorPads=boundsPads=null;boundsCache=null;}
 // Real water pulses are emitted from their position at release, not teleported
 // with a moving General. Their exact radial front drives the leaf displacement.
 const pulseLife=2.48,pulseBase=17,pulseSpeed=59,emitEvery=1.38;
@@ -50,6 +55,66 @@ function pulsesAt(t,generals){
 function wave(p,t,d){const age=t-p.start,r=pulseBase+age*pulseSpeed;if(age<0||age>=pulseLife||d<19||d>177)return 0;
  const q=(d-r)/13.5;
  return p.a*exp(-q*q*.68)*sin(q*1.75)*(.95-.58*age/pulseLife)*smooth(age*3);}
+// Contact uses the painted front, not the signed pad-heave zero crossing.
+// Centre, radius, decay and visible arc sectors are shared with circuitWater.
+const pulseOpacity=(p,age)=>p.a*smooth(age*4)*(1-smooth((age-1.15)/(pulseLife-1.15)));
+const circuitStart=(p,age,i)=>p.seed*TAU+i*TAU/3+.18*sin(age*2+p.seed+i);
+const circuitLength=(p,i)=>1.56+.20*sin(i*3+p.seed);
+const wrap=a=>(a%TAU+TAU)%TAU;
+function shownArc(p,age,angle){
+ for(let i=0;i<3;i++){const a=wrap(angle-circuitStart(p,age,i)+.15);
+  if(a<=circuitLength(p,i)+.30)return true;
+ }return false;
+}
+function wildlifeContact(previous,x,y,t,waves){
+ if(!previous||t<=previous.t||t-previous.t>.14)return null;
+ for(const p of waves){
+  const age=t-p.start,oldAge=previous.t-p.start,a=pulseOpacity(p,age);
+  if(age<.04||age>=pulseLife||a<.19||oldAge<0)continue;
+  const X=p.x,Y=p.y+5,dx=x-X,dy=y-Y,d=hypot(dx,dy/.77);
+  if(d<20||d>174)continue;
+  const q=d-pulseBase-age*pulseSpeed;
+  const before=hypot(previous.x-X,(previous.y-Y)/.77)-pulseBase-oldAge*pulseSpeed;
+  // Enter a narrow body-contact band, or cross it between real consecutive
+  // samples. Being near a General or continuously inside a band never fires.
+  if(abs(before)<=shockBand||abs(q)>shockBand&&before*q>0)continue;
+  const k=clamp((before-Math.sign(before)*shockBand)/(before-q));
+  const hitAge=mix(oldAge,age,k),hitX=mix(previous.x,x,k),hitY=mix(previous.y,y,k);
+  if(!shownArc(p,hitAge,atan2((hitY-Y)/.77,hitX-X)))continue;
+  const orientation=atan2(hitY-Y,hitX-X),radius=pulseBase+hitAge*pulseSpeed;
+  return {x:X,y:Y,orientation,at:mix(previous.t,t,k),radius,distance:hypot(hitX-X,(hitY-Y)/.77),age:hitAge,intensity:clamp(a,.40,1)};
+ }
+ return null;
+}
+// Consume the same real wildlife pose which will be drawn this frame. A brief
+// startled swim/flutter returns smoothly to its original cruise; no extra
+// creatures, game state, changes to hits/statuses or arbitrary spark timers.
+// No work for old/reduced-motion clients: the pond caller never invokes this.
+export function mechanarchWildlifeReaction(id,x,y,t,generals,eligible=true){
+ if(!wildlifeIds.has(id)||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(t))return null;
+ const waves=pulsesAt(t,generals);let s=wildlife.get(id),previous=s?.point;
+ if(!s||previous&& (t<previous.t||t-previous.t>.18)){s={point:null,until:-Infinity,shock:null};wildlife.set(id,s);previous=null;}
+ if(s.shock&&t-s.shock.at>=shockLife)s.shock=null;
+ if(!s.shock&&eligible&&t>=s.until&&waves.length){
+  let count=0;for(const v of wildlife.values())if(v.shock&&t-v.shock.at<shockLife)count++;
+  if(count<shockCap){const contact=wildlifeContact(previous,x,y,t,waves);
+   if(contact){s.shock=contact;s.until=t+shockCooldown;}
+  }
+ }
+ s.point={x,y,t};
+ if(!s.shock){s.response=null;return null;}
+ const h=s.shock,u=clamp((t-h.at)/shockLife),e=sin(PI*u),dart=e*(1+.17*sin(u*TAU*2));
+ const extent=(id==='butterfly'?14:11)*h.intensity;
+ const dx=cos(h.orientation)*extent*dart,dy=sin(h.orientation)*extent*dart-(id==='butterfly'?9:3)*e;
+ const response={dx,dy,yaw:.32*sin(u*TAU)*e,beat:.20*e,spark:(1-smooth(u))*h.intensity,
+  flight:id==='butterfly'?e:0,age:t-h.at,contact:h};
+ s.response=response;return response;
+}
+export function mechanarchWildlifeSnapshot(){
+ return [...wildlife].map(([id,s])=>({id,point:{...s.point},until:s.until,shock:s.shock?{...s.shock}:null,
+  rendered:s.response?{x:s.point.x+s.response.dx,y:s.point.y+s.response.dy,dx:s.response.dx,dy:s.response.dy,
+   yaw:s.response.yaw,spark:s.response.spark,age:s.response.age}:s.point?{x:s.point.x,y:s.point.y,dx:0,dy:0,spark:0}:null}));
+}
 export function mechanarchDisplacement(x,y,t,generals){
  if(!Number.isFinite(x)||!Number.isFinite(y))return null;
  let dx=0,dy=0,tilt=0;
@@ -120,17 +185,45 @@ function strokeGlow(c,color,outer,inner,a,wide=5){
 }
 function circuitWater(c,t,generals){
  for(const p of pulsesAt(t,generals)){
-  const age=t-p.start,r=pulseBase+age*pulseSpeed,a=p.a*smooth(age*4)*(1-smooth((age-1.15)/(pulseLife-1.15)));
+  const age=t-p.start,r=pulseBase+age*pulseSpeed,a=pulseOpacity(p,age);
   if(a<.025)continue;
-  for(let i=0;i<3;i++){const start=p.seed*TAU+i*TAU/3+.18*sin(age*2+p.seed+i);
-   arcPath(c,p.x,p.y+5,r,start,1.46+.20*sin(i*3+p.seed),p.seed+i,t,1.35);
-   strokeGlow(c,'#2df8ff','#00a9dd','#edfffa',a*.94,9.2);
-   if(age>.23&&i!==1){arcPath(c,p.x,p.y+5,max(8,r-7),start+.17,.8,p.seed+i,t,1.1);strokeGlow(c,'#5affef','#09aacd','#c6fff8',a*.46,5.1);}
+  // Slightly more legible, longer cyan strokes; same number of paths, same
+  // emitted centres, lifetime, speed and physical pad displacement.
+  for(let i=0;i<3;i++){const start=circuitStart(p,age,i);
+   arcPath(c,p.x,p.y+5,r,start,circuitLength(p,i),p.seed+i,t,1.35);
+   strokeGlow(c,'#40faff','#00b9ed','#f2fffd',a,10.4);
+   if(age>.23&&i!==1){arcPath(c,p.x,p.y+5,max(8,r-7),start+.17,.88,p.seed+i,t,1.1);strokeGlow(c,'#66fff1','#0ab8db','#d8fffc',a*.57,5.9);}
    // Small bright discontinuities read as electric ripples in water, never a gear.
    const an=start+.61,px=p.x+cos(an)*r,py=p.y+5+sin(an)*r*.77;
-   if(i!==1)glow(c,px,py,2.0,'#9efffb',a*.85);
+   if(i!==1)glow(c,px,py,2.2,'#a5fff9',a*.9);
   }
  }
+}
+function sparkPaths(c){
+ c.beginPath();
+ // Small, playful hand-drawn lightning accents around the swimmer, never
+ // a gear, explosion or dark damage overlay; leave its body completely clear.
+ c.moveTo(-22,-13);c.lineTo(-26,-20);c.lineTo(-18,-19);c.lineTo(-20,-27);
+ c.moveTo(19,-12);c.lineTo(26,-16);c.lineTo(21,-21);c.lineTo(28,-25);
+ c.moveTo(16,13);c.lineTo(23,17);c.lineTo(18,22);c.lineTo(26,26);
+ strokeGlow(c,'#8bfcff','#16b0e2','#fffbd6',1,4.8);
+ c.fillStyle='#fff4ab';c.globalAlpha=.96;c.beginPath();
+ c.moveTo(-25,8);c.lineTo(-23,11);c.lineTo(-20,12);c.lineTo(-23,13);c.lineTo(-25,16);c.lineTo(-26,13);c.lineTo(-29,12);c.lineTo(-26,11);c.closePath();c.fill();
+}
+export function paintWildlifeSpark(c,x,y,size,reaction){
+ if(!c||!reaction||reaction.spark<.035)return;
+ if(!sparkStamp&&typeof document!=='undefined'){
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=72;const ctx=stamp.getContext('2d');
+  if(ctx){ctx.translate(36,36);sparkPaths(ctx);sparkStamp=stamp;}
+ }
+ c.save();
+ try{
+  c.translate(x,y);c.rotate(reaction.yaw*.6);const s=size*1.22*(1+.08*sin(reaction.age*21));c.scale(s,s);
+  if(sparkStamp){c.globalAlpha=clamp(reaction.spark*1.09);c.drawImage(sparkStamp,-36,-36,72,72);}
+  else { // Node/mock path for focused tests; modern clients use one stamp.
+   c.globalAlpha=reaction.spark;sparkPaths(c);
+  }
+ }finally{c.restore();}
 }
 function drawProp(c,im,x,y,w,h,angle,alpha){if(!im?.complete||!im.naturalWidth||alpha<.013)return;
  c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha);c.drawImage(im,-w/2,-h/2,w,h);c.restore();}
