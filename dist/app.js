@@ -235,7 +235,7 @@ const livesPips=(u,cls='dc-lives')=>`<span class="${cls}" aria-hidden="true" tit
 function renderDeployTray(host,crew,view){
  const t=state.activeTeam,mine=crew.filter(u=>u.team===view),rivals=crew.filter(u=>u.team!==view),canAct=humanTurn()&&t===view;
  const card=u=>{const c=CH[u.characterId],out=u.deployments>=2,waiting=E.returnTurns(state,u)>0,ready=canAct&&E.canDeploy(state,u),poor=!out&&!waiting&&state.players[view].energy<E.deployCost(state,u),picked=mode==='deploy'&&actorId===u.id,label=c.name+' · '+returnLabel(u);
-  return `<button class="deploy-card ${c.faction} ${out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle'} ${picked?'picked':''}" data-deploy-pick="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${rarityLabel('unit',c.id)} rarity. Tap to deploy. Hold for unit info."><span class="dc-cost">${out?'×':E.deployCost(state,u)}</span><span class="dc-art">${robot(u.characterId,u.team,40)}</span><span class="dc-name">${esc(c.name)}</span><span class="rarity-unit-corner">${rarityBadge('unit',c.id,true)}</span>${out?'<span class="dc-flag">OUT</span>':waiting?'<span class="dc-flag">NEXT TURN</span>':u.deployments?'<span class="dc-flag last">LAST LIFE</span>':''}${livesPips(u)}${out?'':Paint.artCard({},E.deployCost(state,u))}</button>`;};
+  return `<button class="deploy-card ${c.faction} ${out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle'} ${picked?'picked':''}" data-deploy-pick="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${rarityLabel('unit',c.id)} rarity. Tap to deploy. Hold for unit info.">${realmCard(CH[u.characterId],out?null:E.deployCost(state,u),u.team)}${out?'<span class="dc-flag">OUT</span>':waiting?'<span class="dc-flag">NEXT TURN</span>':u.deployments?'<span class="dc-flag last">LAST LIFE</span>':''}${livesPips(u)}</button>`;};
  host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap or drag':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<div class="deploy-complete"><span class="deploy-complete-icon" aria-hidden="true">✓</span><span><strong>Crew deployed</strong><small>Every crew member is in play.</small></span></div>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL</span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
  host.querySelector('.return-summary').onclick=showReturns;
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});
@@ -287,7 +287,7 @@ function showReturns(){
  const row=u=>{
   if(!paid)return `<button class="return-row" data-return-inspect="${u.id}" aria-label="Inspect ${CH[u.characterId].name}: ${returnLabel(u)}">${robot(u.characterId,u.team,46)}<span><strong>${CH[u.characterId].name}</strong><small>${returnLabel(u)}</small></span><b aria-hidden="true">ⓘ</b></button>`;
   const out=u.deployments>=2,ready=canAct&&u.team===view&&E.canDeploy(state,u),verb=u.deployments?'Redeploy':'Deploy';
-  return `<div class="return-row reserve-row ${out?'permanent':''} ${CH[u.characterId].faction}" data-reserve-id="${u.id}"><button class="reserve-inspect" data-return-inspect="${u.id}" aria-label="Inspect ${CH[u.characterId].name}"><span class="reserve-card deploy-card ${CH[u.characterId].faction} ${out?'out':''}"><span class="dc-cost">${out?'×':E.deployCost(state,u)}</span><span class="dc-art">${robot(u.characterId,u.team,40)}</span>${livesPips(u)}</span><span><strong>${CH[u.characterId].name}</strong><small>${u.deployments===0?'Two lives':out?'Permanently out':'Final life'}${out?'':' · '+E.deployCost(state,u)+' energy'}</small></span><span aria-hidden="true">ⓘ</span></button><div class="reserve-action">${out||u.team!==view?'':`<button class="primary reserve-deploy" data-deploy="${u.id}" ${ready?'':'disabled'} aria-label="${verb} ${esc(CH[u.characterId].name)} for ${E.deployCost(state,u)} energy, then choose a home hex">${deployLabel(verb,E.deployCost(state,u))}</button>`}<small class="reserve-reason">${u.team!==view&&!out?'Rival reserve · '+E.deployCost(state,u)+' energy to deploy':reserveReason(u,canAct)}</small></div></div>`;
+  return `<div class="return-row reserve-row ${out?'permanent':''} ${CH[u.characterId].faction}" data-reserve-id="${u.id}"><button class="reserve-inspect" data-return-inspect="${u.id}" aria-label="Inspect ${CH[u.characterId].name}"><span class="reserve-card deploy-card ${CH[u.characterId].faction} ${out?'out':''}">${realmCard(CH[u.characterId],out?null:E.deployCost(state,u),u.team)}${livesPips(u)}</span><span><strong>${CH[u.characterId].name}</strong><small>${u.deployments===0?'Two lives':out?'Permanently out':'Final life'}${out?'':' · '+E.deployCost(state,u)+' energy'}</small></span><span aria-hidden="true">ⓘ</span></button><div class="reserve-action">${out||u.team!==view?'':`<button class="primary reserve-deploy" data-deploy="${u.id}" ${ready?'':'disabled'} aria-label="${verb} ${esc(CH[u.characterId].name)} for ${E.deployCost(state,u)} energy, then choose a home hex">${deployLabel(verb,E.deployCost(state,u))}</button>`}<small class="reserve-reason">${u.team!==view&&!out?'Rival reserve · '+E.deployCost(state,u)+' energy to deploy':reserveReason(u,canAct)}</small></div></div>`;
  };
  modal(`${closeButton()}<div class="eyebrow">${paid?'YOUR CREW · DEPLOYMENT':'CREW RECOVERY'}</div><h2>${paid?'Reserves':'Returning crew'}</h2><p class="return-help">${paid?'Choose a crew member, then tap an aqua lily. You can redeploy once after a knockout.':'Countdown drops at own turn start. Returns at full health when a home hex is free.'}</p>${paid?`<div class="reserve-energy">${state.players[view].energy} energy available${state.activeTeam!==view?' · rival turn':''}</div>`:''}<div class="return-roster">${[view,E.other(view)].map(t=>{const group=crew.filter(u=>u.team===t);return `<section class="return-roster-team ${t===view?'yours':'rival'}" data-return-roster-team="${t}"><h3>${t===view?'Your crew':'Rival crew'} <span>${group.length} ${paid?'off board':'out'}</span></h3>${group.map(row).join('')||'<p class="return-all-ready">All crew are in play.</p>'}</section>`;}).join('')}</div>`,'returns-modal match-sheet page-sheet');
  wireClose();
@@ -1141,16 +1141,18 @@ function realmHeader(c,canSwitch,team='S'){
  };
  const figure=`${robot(c.id,team,120)}<span class="realm-name" data-user-text>${esc(c.name)}</span>`;
  return `<div class="realm-header" data-realm="${id}">
+  ${id==='robots'?'<span class="foundry-title" data-user-text aria-hidden="true">The Circuit</span>':''}
   ${canSwitch?arrow(-1)+arrow(1)+`<button type="button" class="realm-model" data-unit-info="${c.id}" aria-label="${esc(c.name)}, general. View abilities">${figure}</button>`:
   `<button type="button" class="realm-arrow left" data-close aria-label="Back"></button><div class="realm-model">${figure}</div>`}
  </div>`;
 }
-function realmCard(c){
+// Keep the printed scene, portrait, cost, rarity and caption identical in every unit card.
+function realmCard(c,cost=c.deploymentCost,team='S'){
  return `<span class="realm-card"${rarityAttrs('unit',c.id)} data-user-text data-realm="${c.faction}">
-  ${robot(c.id,'S',94)}
-  <span class="realm-price" aria-label="${c.deploymentCost} energy"><i class="gold-bolt" aria-hidden="true"></i>${c.deploymentCost}</span>
+  ${robot(c.id,team,94)}
+  <span class="realm-price" aria-label="${cost===null?'Out':cost+' energy'}">${cost===null?'×':'<i class="gold-bolt" aria-hidden="true"></i>'+cost}</span>
   ${rarityBadge('unit',c.id,true)}
-  <span class="realm-caption">${esc(c.name)}</span>
+  <span class="realm-caption${c.name.length>8?' long':c.name.length>6?' medium':''}">${esc(c.name)}</span>
  </span>`;
 }
 function factionRoster(id){
@@ -1160,7 +1162,7 @@ function factionRoster(id){
   ${realmHeader(general,true)}
   <div class="realm-toolbar" data-user-text>
    <button class="realm-index" type="button" data-faction-index>‹ Factions</button>
-   <span>${roster.length} Crew</span>
+   <span class="realm-emblem" aria-hidden="true"></span>
    <button class="realm-rules-toggle" type="button" aria-expanded="false" aria-controls="realm-rules" aria-label="Faction rules"></button>
   </div>
   <div class="realm-scroll" role="region" aria-label="${esc(f.name)} crew" tabindex="0">
@@ -1183,7 +1185,7 @@ function gardenDock(tab){
 function welcome(tab=homeTab){homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
  const illustrated=tab==='battle'||tab==='learn'||tab==='factions';
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
- const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction):paintedFactionLanding():()=>paintedLearnLanding({settingsHTML:gardenSettings()});
+ const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction):paintedFactionLanding({general:robot('mechanarch','S',150)}):()=>paintedLearnLanding({settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
  <div class="home-view home-${tab}">${homeViews[tab]()} ${tab==='account'?recordCardHTML():''}</div>

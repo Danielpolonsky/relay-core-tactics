@@ -523,7 +523,7 @@ function menu(t,kind,tap){
  if(kind==='decks'){
   at(-65,0,0,.42);sun(t,true);end();fountain(t,347,47,.49);glint(195,16,6*cycle(t,4,1.2,.65));return
  }
- pool(t,kind);
+ if(kind!=='factions')pool(t,kind);
  const home=kind==='home',learn=kind==='learn';
  if(home){
   fountain(t,241,280,1);if(painting)groundEffects();
@@ -542,7 +542,11 @@ function menu(t,kind,tap){
   glint(482,358,5+2*sin(t*4),.78);
   leaf(142,567,.08,.94,t);leaf(737,550,3.07,1,t,-1)
  }else{
-  fountain(t,262,335,.87);monarch(t,-25,tap);
+  // Tiny electrical sparks instead of water over the Circuit workshop.
+  for(let i=0;i<10;i++){
+   const p=mod(t*.27+i*.319);
+   glint((i%2?614:259)+22*sin(i*4+t),522-182*p,4*sin(PI*p),.9,i%2?'#83fffc':'#fff29e')
+  }
   light(289,668,24,'#d597ff',.55+.32*sin(t*2.8));
   for(let i=0;i<6;i++){
    const p=mod(.36*t+i*.317);glint(246+sin(i*4+t*.56)*46,690-61*p,3.6*sin(PI*p),.9,'#ffe0ff')
