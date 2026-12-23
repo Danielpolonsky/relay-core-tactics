@@ -14,9 +14,73 @@ const byKey=new Map(),drops=[],footfalls=[];
 let flight=null,nextFlight=0,nextSpray=0;
 const ready=()=>sheet?.naturalWidth&&sheet.complete;
 
+
+// Map the painted luminance to a new set of leaf pigments. Keep the exact
+// silhouette, veins, curled edges and highlights, including white dew.
+// Only prepare the sprites being used. No pixel work in the animation loop.
+const pigments={
+ aqua: ['071840','043884','0089da','00cfff','87faff','ffffff'],
+ coral:['410f30','8d1239','dc2146','ff5258','ffaa86','fffdf6'],
+ amber:['5a2407','a94304','f17903','ffad04','ffe776','fffef2'],
+ violet:['241847','513288','8156bc','ac82d6','d5b4f4','fff6ff'],
+ pearl:['213276','487ce1','8accff','cffaff','faffff','ffffff']
+};
+const colors={},sprites=new Map();
+const gray='.25 .625 .125 0 0 ';
+export function filters(){
+ return Object.entries(pigments).map(([name,stops])=>{
+  const rgb=stops.map(h=>h.match(/../g).map(v=>parseInt(v,16)));
+  colors[name]=Array.from({length:256},(_,i)=>{
+   const x=i/255*(rgb.length-1),j=min(rgb.length-2,Math.floor(x));
+   return rgb[j].map((v,k)=>mix(v,rgb[j+1][k],x-j))
+  });
+  const curves=['R','G','B'].map((id,k)=>'<feFunc'+id+' type="table" tableValues="'+rgb.map(c=>(c[k]/255).toFixed(4)).join(' ')+'"/>').join('');
+  return '<filter id="pond-'+name+'" color-interpolation-filters="sRGB"><feColorMatrix values="'+gray.repeat(3)+'0 0 0 1 0"/><feComponentTransfer>'+curves+'</feComponentTransfer></filter>'
+ }).join('')
+}
+function sprite(p){
+ const key=p.index+':'+p.color;
+ if(sprites.has(key))return sprites.get(key);
+ const img=document.createElement('canvas');img.width=144;img.height=124;
+ const c=img.getContext('2d',{willReadFrequently:true}),i=p.index;
+ c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,0,0,144,124);
+ const src=c.getImageData(0,0,144,124),data=src.data,ramp=colors[p.color];
+ for(let j=0;j<data.length;j+=4){
+  if(!data[j+3])continue;
+  const v=ramp[(data[j]*2+data[j+1]*5+data[j+2])>>3];
+  data[j]=v[0];data[j+1]=v[1];data[j+2]=v[2]
+ }
+ c.putImageData(src,0,0);sprites.set(key,img);return img
+}
+let drag=null,over=null,focus=null;
+function applyColor(p){
+ if(p.rock)return;
+ const key=p.key,base=drag?drag.get(key):p.signal;
+ const color=drag&&base&&over===key?'amber':!drag&&focus===key?'pearl':base||'';
+ if((p.color||'')===color)return;
+ p.color=color;
+ p.art??=board.querySelector('[data-wrap="'+key+'"] .lily-paver');
+ if(!color){p.image=null;p.art.removeAttribute('filter');return}
+ p.image=ready()?sprite(p):null;
+ p.art.setAttribute('filter','url(#pond-'+color+')')
+}
+export function signals(map){
+ for(const p of pads){p.signal=map.get(p.key);applyColor(p)}
+}
+export function dragColors(map,key){
+ const old=over;over=key;
+ if(drag!==map){drag=map;pads.forEach(applyColor)}
+ else for(const k of [old,key])if(byKey.has(k))applyColor(byKey.get(k))
+}
+export function focusColor(key){
+ const old=focus;focus=key;
+ for(const k of [old,key])if(byKey.has(k))applyColor(byKey.get(k))
+}
+
 export function layout(svg,cells){
+ drag=over=focus=null;
  board=svg;
- if(!sheet){sheet=new Image();sheet.src='lagoon/pond-leaves.webp'}
+ if(!sheet){sheet=new Image();sheet.onload=()=>{for(const p of pads)if(p.color)p.image=sprite(p)};sheet.src='lagoon/pond-leaves.webp'}
  board.classList.remove('pond-live');
  previous=0;pondTime=0;nextSpray=2.6;flight=null;nextFlight=.36;
  byKey.clear();drops.length=footfalls.length=0;
@@ -32,7 +96,9 @@ export function layout(svg,cells){
    const index=choices[k%choices.length];
    p.index=p.rock?(y<cy?red[i++%3]:blue[j++%3]):index;
    const n=p.index,pick=p.seed;
-   p.s=p.rock?1.01:.975+.035*pick;
+   // Keep a sliver of open water even on the widest curled leaves.
+   p.s=p.rock?1.025:([4,12,15,30,39].includes(n) ? .997 : 1.055)+.027*pick;
+   p.sy=p.rock?p.s:1.078+.025*pick+([6,25].includes(n) ? .064 : 0);
    p.angle=p.rock?0:(pick-.5)*.095;
    p.phase=6.28*pick+n*.77;p.mass=0;p.dx=0;p.dy=0;p.tilt=0;
    p.motion=[];p.occupied=false;p.busy=false;
@@ -43,7 +109,7 @@ export function layout(svg,cells){
 }
 export function tile(key){
  const p=byKey.get(key),x=p.index%7*144,y=Math.floor(p.index/7)*124;
- return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+')">'+
+ return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+
   '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
   '<svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"><use href="#pond-sheet"/></svg></g>'
 }
@@ -145,14 +211,15 @@ function dot(c,x,y,r,paint){
 }
 function bob(c,p,t){
  const i=p.index,x=p.x+p.dx,y=p.y+p.dy;
- c.save();c.translate(x,y);c.rotate(p.angle+p.tilt);c.scale(p.s,p.s);
+ c.save();c.translate(x,y);c.rotate(p.angle+p.tilt);c.scale(p.s,p.sy);
  c.beginPath();c.ellipse(0,6,33,26,0,0,2*PI);c.fillStyle='#002c4590';c.fill();
  const a=t*1.86+p.phase,u=.5+.5*sin(a),v=.5+.5*cos(a*.71);
  c.globalAlpha=.20+.41*u;
  arc(c,0,4,36+u*3,28+u*3,.32+v,1.96+v,'#8cf9ed',1.12);
  arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);
  c.globalAlpha=1;
- c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
+ if(p.image)c.drawImage(p.image,-39,-34,78,68);
+ else c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
  c.restore()
 }
 

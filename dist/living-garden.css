@@ -290,8 +290,7 @@ body.order-drag,body.order-drag *{cursor:grabbing!important;user-select:none!imp
 .relay-drag-ghost *{pointer-events:none!important}
 .relay-drag-ghost img,.relay-drag-ghost svg{display:block;width:100%;height:auto;max-height:94px;object-fit:contain}
 .relay-drag-ghost.valid{opacity:1;filter:drop-shadow(0 0 5px #fff5b9) drop-shadow(0 6px 4px #4018047d)}
-#app #board .drag-site{fill:#fff29d44;stroke:#fff5b7;stroke-width:4;stroke-dasharray:7 5;pointer-events:none}
-#app #board .drag-site.drop-here{fill:#ffdc5277;stroke:#fffcd7;stroke-width:7;stroke-dasharray:none;filter:drop-shadow(0 0 5px #d26005)}
+
 #app #general-command .command-seal{filter:drop-shadow(0 2px 1px #42150766)!important}
 #app #general-command.active .command-seal{filter:drop-shadow(0 0 4px #ffed7a)!important}
 body .match-setup .setup-shell :is(button,.slot-label,.slot-name,.slot-name b,.slot-name small,.slot-change,.vs-badge,.setup-label,.setup-title h2,.setup-rules,#difficulty-description,#start-match span,#start-match small){font-family:RelayDeckHand,Lagoon,sans-serif!important}
@@ -430,6 +429,12 @@ html body.replaying #app #plaques{display:none!important}
 @layer garden {
  #app #board.pond-live #tiles .lily-paver{display:none!important}
  #app #board #tiles .lily-paver svg{overflow:hidden!important;max-width:none!important;max-height:none!important}
- #app #board #tiles .hex-wrap .order-rim{stroke-width:3.3;stroke:#ffe680}
- #app #board #tiles .hex-wrap.chosen .order-rim{stroke:#fffce2;stroke-width:5}
+ #app #board #tiles .hex-wrap .hex,
+ #app #board #tiles .hex-wrap .hex:focus-visible{
+  fill:transparent!important;stroke:none!important;filter:none!important;
+  animation:none!important;outline:none!important;pointer-events:fill!important
+ }
+ #app #board :is(.unit,.building):focus-visible{outline:none!important}
+ #app #board #tokens .unit:is(.selected,.targetable,.in-reach) .unit-art{filter:none!important}
+ #tutorial-guide:is([data-phase="target"],[data-phase="actor"]) .spotlight-ring{display:none!important}
 }

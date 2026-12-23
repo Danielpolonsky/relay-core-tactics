@@ -3,11 +3,10 @@
 export function dragOrders(getPlan,board,xy){
  let press=null,block=0;
  const selector='#hand [data-card],[data-deploy-pick],#tokens .unit,[data-crew],#selected-details .order-art,[data-actor],[data-deploy]:not(:disabled)';
- const svg='http://www.w3.org/2000/svg';
  function cleanup(){
   const old=press;press=null;
   if(!old?.plan)return;
-  old.ghost.remove();old.rings.remove();document.body.classList.remove('order-drag');
+  old.ghost.remove();old.plan.clearPreview();document.body.classList.remove('order-drag');
   if(document.body.hasPointerCapture(old.id))document.body.releasePointerCapture(old.id);
   block=performance.now()+600
  }
@@ -32,16 +31,7 @@ export function dragOrders(getPlan,board,xy){
    a.ghost=document.createElement('div');a.ghost.className='relay-drag-ghost';
    a.ghost.setAttribute('aria-hidden','true');a.ghost.innerHTML=plan.art;
    document.body.append(a.ghost);document.body.classList.add('order-drag');
-   a.rings=document.createElementNS(svg,'g');a.rings.setAttribute('pointer-events','none');
-   a.rings.setAttribute('aria-hidden','true');
-   for(const cell of plan.cells){
-    if(!plan.allowed(cell))continue;
-    const {x,y}=xy(cell),ring=document.createElementNS(svg,'circle');
-    ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',30);
-    ring.setAttribute('class','drag-site');ring.setAttribute('data-site',cell.q+','+cell.r);
-    a.rings.append(ring)
-   }
-   board.append(a.rings);
+   plan.preview();
    try{document.body.setPointerCapture(a.id)}catch{}
   }
   if(e.cancelable)e.preventDefault();
@@ -51,7 +41,7 @@ export function dragOrders(getPlan,board,xy){
   const key=cell&&cell.q+','+cell.r;
   if(key!==a.key){
    a.key=key;
-   for(const el of a.rings.children)el.classList.toggle('drop-here',el.dataset.site===key)
+   a.plan.preview(key)
   }
  }
  window.addEventListener('pointerdown',e=>{

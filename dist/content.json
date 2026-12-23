@@ -6785,7 +6785,7 @@
       "paidDeployment": {
         "title": "Deploy crew",
         "points": [
-          "Crew starts in reserve; tap a crew card, then a glowing home hex.",
+          "Crew starts in reserve; tap a crew card, then an aqua home lily.",
           "Pay its shown energy cost.",
           "Crew enters at full health and can act immediately."
         ]
@@ -6830,19 +6830,19 @@
     },
     "board": {
       "move": {
-        "title": "Teal dot",
+        "title": "Aqua lily",
         "points": [
-          "Legal Move for selected unit."
+          "Move or deploy here, or choose this ally or space for an ability."
         ]
       },
       "target": {
-        "title": "Coral/dashed ring",
+        "title": "Coral lily",
         "points": [
-          "Legal target for chosen order."
+          "An enemy you can target. During Move, coral shows who you can Jab from here."
         ]
       },
       "chosen": {
-        "title": "Gold hex",
+        "title": "Gold lily",
         "points": [
           "Acting unit or chosen destination."
         ]
@@ -6867,7 +6867,7 @@
       "reach": {
         "title": "Enemy reach",
         "points": [
-          "Button above board shades possible next-turn targets.",
+          "The eye turns lilies violet where enemies could strike next turn.",
           "Estimates basic Move + Jab.",
           "Ignores line of sight; omits some cards/abilities."
         ]
