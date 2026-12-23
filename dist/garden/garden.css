@@ -13,7 +13,7 @@
   position:absolute!important;bottom:var(--chin)!important;left:50%!important;
   transform:translateX(-50%)!important;width:var(--dock-width)!important;height:var(--dock-height)!important;
   margin:0!important;padding:0 2.8%!important;display:grid!important;grid-template-columns:repeat(4,1fr);
-  gap:0!important;z-index:10;background:url(dock.webp) center var(--row,0%)/100% 400% no-repeat!important;
+  gap:0!important;z-index:10;background:var(--mp-dock,url(dock.webp)) center var(--row,0%)/100% 400% no-repeat!important;
   box-sizing:border-box;
  }
  .garden-dock[data-current=decks]{--row:33.333333%}
@@ -54,7 +54,7 @@
   display:block!important;pointer-events:none;clip-path:inset(0 0 14.85% 0);z-index:-1;
  }
  #modal-root .modal.exact-lobby .home-art-plane:not([data-approved-secondary])::after{
-  content:""!important;background:url(../lagoon/home-wide.webp) center / 100% 100% no-repeat!important;
+  content:""!important;background:var(--mp-home-wide,url(../lagoon/home-wide.webp)) center / 100% 100% no-repeat!important;
  }
  html.standalone #modal-root .modal.exact-lobby .home-art-plane::before{
   width:162.134%;left:-31.067%;right:auto;
@@ -73,7 +73,7 @@
  /* Keep the dialog on a dimmed garden. The default, non-destructive action
     is also the first focusable control. */
  #modal-root .overlay:has(.garden-confirm){
-  display:grid!important;place-items:center!important;background:linear-gradient(#06211099,#120c08bd),url(../lagoon/home-wide.webp) center/cover!important;
+  display:grid!important;place-items:center!important;background:linear-gradient(#06211099,#120c08bd),var(--mp-home-wide,url(../lagoon/home-wide.webp)) center/cover!important;
   backdrop-filter:none!important;padding:0!important;
  }
  #modal-root .modal.garden-confirm{
@@ -136,7 +136,7 @@
  #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select{width:53%!important}
  #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select b{
   position:absolute!important;inset:9% 0 auto!important;width:100%!important;height:78%!important;padding:1% 14% 0 4%!important;white-space:nowrap!important;max-height:none!important;
-  background:url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  background:var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% / 216% 1280% no-repeat!important;
  }
  #modal-root .dc-filter:has(option:checked:not([value=all])) .dc-select i{opacity:1;right:9%;width:4%;top:36%}
  .dc-count{position:absolute!important;right:3%;width:28%;height:64%;background:linear-gradient(#ffdb91,#ecac55)!important;border-radius:50px!important}
@@ -144,7 +144,7 @@
  /* Coordinates refer to the 1024 x 1536 hand-painted sheet. */
  #modal-root .relay-deck-catalog[data-tab=my] .dc-tabs,
  #modal-root .dc-legacy :is(.mode-switch,.sb-deck-quick,.sb-lineup){
-  background-image:url(deck-kit.webp)!important;background-repeat:no-repeat!important;
+  background-image:var(--mp-deck-kit,url(deck-kit.webp))!important;background-repeat:no-repeat!important;
   background-size:calc(102400% / var(--w)) calc(153600% / var(--h))!important;
   background-position:calc(var(--x) * 100% / (1024 - var(--w))) calc(var(--y) * 100% / (1536 - var(--h)))!important;
   background-color:transparent!important;box-shadow:none!important;border:none!important;
@@ -158,7 +158,7 @@
   overflow-anchor:none;scroll-snap-type:none!important;min-height:0!important;scrollbar-width:none;
   padding:0!important;isolation:isolate;
  }
- #modal-root .relay-deck-catalog :is(.dc-scroll,.dc-legacy){background:#753f1e url(boards.webp) center top/100% auto repeat-y!important}
+ #modal-root .relay-deck-catalog :is(.dc-scroll,.dc-legacy){background:#753f1e var(--mp-boards,url(boards.webp)) center top/100% auto repeat-y!important}
  #modal-root .relay-deck-catalog [hidden]{display:none!important}
  #modal-root .dc-legacy .sb-deckshow{display:block!important;position:static!important;background:none!important;padding:2% 0 0!important;border:0!important;margin:0!important;box-shadow:none!important}
  #modal-root .dc-legacy :is(.mode-switch,.sb-deck-quick){
@@ -186,7 +186,7 @@
  #modal-root .dc-legacy .sb-lu .figurine{width:100%!important;height:auto!important;display:block!important;overflow:visible!important}
  #modal-root .dc-legacy .sb-lu :is(i,.rarity-badge){display:none!important}
  #modal-root .dc-legacy .sb-lu b{
-  background:url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  background:var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% / 216% 1280% no-repeat!important;
   box-shadow:none!important;border:none!important;font:700 clamp(9px,2.5vw,15px)/1.05 var(--hand)!important;
   color:var(--chocolate)!important;text-shadow:0 1px #fff2c5!important;padding:5px 2px!important;
   width:100%!important;display:block!important;white-space:nowrap!important;
@@ -209,7 +209,7 @@
  #modal-root .dc-legacy .gd-list{display:grid;gap:10px;padding:6px 3% 13px;grid-template-columns:minmax(0,1fr)}
  #modal-root .dc-legacy .gd-entry{
   padding:10px 12px;color:#fff3cb;text-align:center;
-  background:url(deck-kit.webp) center 97.95%/104.5% 573% no-repeat;
+  background:var(--mp-deck-kit,url(deck-kit.webp)) center 97.95%/104.5% 573% no-repeat;
   border-radius:14px;box-shadow:0 3px 3px #2d1208;
  }
  #modal-root .dc-legacy :is(.gd-use,.gd-new,.gd-tools button,.gd-filters button,.gd-sync){
@@ -234,7 +234,7 @@
  #modal-root .dc-legacy :is(.gd-tools,.gd-filters){display:flex;gap:5px;justify-content:center;margin:6px auto}
  #modal-root .dc-legacy .gd-filters{flex-wrap:wrap;padding:0 3%}
  #modal-root .dc-legacy :is(.gd-tools button,.gd-filters button,.gd-use .gd-title){
-  background:transparent url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% / 216% 1280% no-repeat!important;
   color:#53240a!important;text-shadow:0 1px #fff2c6!important;border-radius:99px!important;
  }
  #modal-root .dc-legacy :is(.gd-tools button,.gd-filters button){
@@ -244,10 +244,10 @@
  #modal-root .dc-legacy .gd-filters button{font-size:13px!important}
  #modal-root .dc-legacy :is(.gd-tools button:only-child,.gd-use[aria-pressed=true] .gd-title,.gd-filters button[aria-checked=true],.gd-sync){
   color:#fff4ca!important;text-shadow:0 1px #452411!important;
-  background:transparent url(deck-kit.webp) 93.5% 51.6% / 216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 93.5% 51.6% / 216% 1280% no-repeat!important;
  }
  #modal-root .dc-legacy button.gd-sync{width:61%!important;height:42px!important;margin:auto!important}
- #modal-root .dc-legacy button.gd-new{width:50%!important;margin:auto!important;aspect-ratio:468/139;background:transparent url(deck-kit.webp) 93.7% 39.9% / 218% 1105% no-repeat!important}
+ #modal-root .dc-legacy button.gd-new{width:50%!important;margin:auto!important;aspect-ratio:468/139;background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 93.7% 39.9% / 218% 1105% no-repeat!important}
 }
 @layer garden {
  #modal-root .dc-art .card-illo{display:block!important;width:98%!important;height:auto!important;filter:drop-shadow(0 2px 1px #401d0d5e)}
@@ -270,7 +270,7 @@
  #modal-root .realm-library{
   position:absolute!important;inset:var(--exact-top,0px) 0 calc(var(--dock-height) + var(--chin))!important;
   width:var(--dock-width)!important;margin:auto!important;display:flex!important;flex-direction:column;
-  background:#753f1e url(boards.webp) center top / 100% auto repeat-y!important;
+  background:#753f1e var(--mp-boards,url(boards.webp)) center top / 100% auto repeat-y!important;
   container-type:inline-size;overflow:hidden!important;
  }
  .realm-header{position:relative;width:100%;flex:none;aspect-ratio:8/3;
@@ -284,7 +284,7 @@
  #modal-root .realm-header .realm-name,#modal-root .realm-toolbar .realm-index{
   color:#52270c!important;text-shadow:0 1px #fff6c4!important;text-align:center;
   font:700 clamp(12px,3.65cqw,19px)/1 RelayDeckHand,Georgia,serif!important;
-  background:transparent url(deck-kit.webp) 6.45% 51.6% / 216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% / 216% 1280% no-repeat!important;
   display:grid!important;place-items:center;padding-bottom:2%!important;
  }
  .realm-model .realm-name{position:absolute;inset:74% 0 0}
@@ -337,7 +337,7 @@
  .realm-traits{display:flex;justify-content:center;gap:4%;font-size:clamp(13px,3.6cqw,18px);padding:1%}
  #modal-root .realm-inspector .crew-pager-tabs{display:flex!important;flex:none!important;padding:2%!important;gap:1%;margin:0!important;background:none!important;border:none!important;box-shadow:none!important}
  #modal-root :is(.realm-inspector .crew-pager-tabs button,.realm-inspector .modal-actions button,.wb-factions button,.wb-info,.wb-jump,.wb-tabs button,#save-crew){
-  flex:1 1 0;min-width:0!important;margin:0!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  flex:1 1 0;min-width:0!important;margin:0!important;background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   color:#49200a!important;text-shadow:0 1px #fff8bb!important;box-shadow:none!important;border:0!important;border-radius:0!important;
   font:700 clamp(13px,3.8cqw,18px)/1.1 RelayDeckHand,Georgia,serif!important;
  }
@@ -404,7 +404,7 @@
  #modal-root .wb-card .wb-face{background:none!important;color:#49200a!important}
  #modal-root .wb-card .wb-face .wb-name{font:700 clamp(13px,3.6cqw,18px)/1.15 RelayDeckHand,Georgia,serif!important;color:#52270c!important}
  #modal-root .wb-card .wb-count{background:linear-gradient(#047f70,#035249)!important;border-radius:0 0 12px 12px!important}
- #modal-root .wb-card .wb-count button{background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+ #modal-root .wb-card .wb-count button{background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   border:0!important;box-shadow:none!important;color:#512607!important;text-shadow:0 1px #ffe091!important;font-size:24px!important}
  #modal-root .wb-shell :is(.wb-face,.wb-big)[data-painted-neutral] .wb-art{width:100%!important;height:99px!important;position:relative!important;display:block!important;margin:0 auto!important;background:none!important}
  #modal-root .wb-shell :is(.wb-face,.wb-big)[data-painted-neutral] :is(.roc-painted,.painted-neutral-image){
@@ -416,7 +416,7 @@
  }
  #modal-root .wb-sheet .wb-sheet-card h3{color:#542409!important;text-shadow:0 1px #fff7d4!important;font:700 clamp(17px,5cqw,24px)/1.12 RelayDeckHand,Georgia,serif!important}
  #modal-root .wb-sheet .wb-sheet-actions button{
-  color:#572306!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  color:#572306!important;background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   text-shadow:0 1px #fff5c5!important;border:0!important;box-shadow:none!important;padding:0 0 3px!important;
   font:700 clamp(14px,4cqw,20px)/1 RelayDeckHand,Georgia,serif!important;
  }
@@ -549,13 +549,13 @@
  #modal-root :is(.standard-sheet,.pause-sheet,.arena-page,.match-help,.home-ill-menu-panel,.home-account,.match-setup) :is(button.primary,button.secondary,.slot-edit,.seg button,.help-tabs button,.mode-switch button,button.danger),
  #modal-root .home-ill-menu-panel>button,#modal-root .home-ill-menu-panel .arena-row,#modal-root .home-ill-menu-controls button,
  #tutorial-guide :is(#tutorial-pause,#tutorial-next){
-  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   border:none!important;border-radius:0!important;box-shadow:none!important;color:#55280d!important;
   font-family:var(--book-hand)!important;font-weight:700!important;letter-spacing:0!important;text-shadow:0 1px #fff3bb!important;
   filter:none!important;min-width:0!important;
  }
  #modal-root :is(.standard-sheet,.pause-sheet,.arena-page,.match-help,.home-ill-menu-panel,.home-account,.match-setup) :is(button.primary,.seg button[aria-checked=true],.mode-switch button[aria-checked=true],.help-tabs button.active,#start-match),
- #tutorial-guide #tutorial-next{background:transparent url(deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important;color:#fff6d7!important;text-shadow:0 2px #004541!important}
+ #tutorial-guide #tutorial-next{background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 93.5% 51.6%/216% 1280% no-repeat!important;color:#fff6d7!important;text-shadow:0 2px #004541!important}
  #modal-root :is(.standard-sheet,.pause-sheet,.arena-page,.match-help,.home-ill-menu-panel,.home-account,.match-setup) :is(button.primary,.seg button[aria-checked=true],.mode-switch button[aria-checked=true],.help-tabs button.active,#start-match) :is(small,span){color:inherit!important}
  #modal-root :is(.standard-sheet,.match-help,.home-account,.pause-sheet) :is(input:not([type=checkbox]),select){
   background:#fff5d4!important;color:#4e260c!important;border-radius:14px!important;border:2px solid #b76c20!important;
@@ -565,7 +565,7 @@
  #modal-root :is(.standard-sheet,.pause-sheet) .toggle-line small{font-size:12px!important;color:#845127!important}
  #modal-root :is(.standard-sheet,.pause-sheet) .toggle-line input{
   appearance:none!important;position:relative!important;flex:none!important;width:38px!important;height:38px!important;
-  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;
  }
  #modal-root :is(.standard-sheet,.pause-sheet) .toggle-line input:after{content:none!important}
@@ -623,11 +623,11 @@
  #modal-root .home-ill-menu-panel button.icon-btn{width:41px!important;flex:none!important}
  #modal-root .match-setup .seg button:not([aria-checked=true]) small{color:#693110!important}
  #modal-root .modal:is(.standard-sheet,.pause-sheet) .toggle-line input:checked{
-  background:transparent url(deck-kit.webp) 93.5% 51.6% /216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 93.5% 51.6% /216% 1280% no-repeat!important;
  }
  #modal-root :is(.standard-sheet,.pause-sheet) .toggle-line input:checked:before{display:none!important}
  #modal-root .modal:is(.standard-sheet,.pause-sheet) .toggle-line input:checked:after{display:block!important;background:none!important;border:0!important;width:auto!important;height:auto!important}
- #modal-root .home-account .account-form button{background:transparent url(deck-kit.webp) 6.45% 51.6% /216% 1280% no-repeat!important;border:0!important;box-shadow:none!important;color:#4f220a!important;font-family:var(--book-hand)!important}
+ #modal-root .home-account .account-form button{background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% /216% 1280% no-repeat!important;border:0!important;box-shadow:none!important;color:#4f220a!important;font-family:var(--book-hand)!important}
  #modal-root .home-account .account-form button.primary{background-position:93.5% 51.6%!important;color:#fff2cf!important}
  #modal-root .modal.standard-sheet:has(.lesson-row,.setup-grid),#modal-root .modal.pause-sheet{
   padding-block:8px!important;border-block:clamp(26px,7vw,36px) solid transparent!important;
@@ -752,7 +752,7 @@
  #modal-root .arena-page .arena-progress{background:none!important;border:0!important;padding:4px 0!important;margin:6px 0 15px!important}
  #modal-root .arena-page progress::-webkit-progress-bar{background:#ac6a31!important}
  #modal-root .arena-page progress::-webkit-progress-value{background:#019684!important}
- #modal-root .arena-page .arena-zone{background:#00635b url(deck-kit.webp) 93.5% 51.6%/216% 1280% no-repeat!important;
+ #modal-root .arena-page .arena-zone{background:#00635b var(--mp-deck-kit,url(deck-kit.webp)) 93.5% 51.6%/216% 1280% no-repeat!important;
   padding:12px 9%!important;border:0!important;box-shadow:none!important;color:#fff5d4!important;border-radius:44px!important}
  #modal-root .modal.arena-page .arena-zone :is(small,b){-webkit-text-fill-color:#fff4cb!important;color:#fff4cb!important;font:700 14px/1.15 var(--book-hand)!important;text-shadow:0 1px #004039!important}
  #modal-root .modal.arena-page .arena-zone small{font-size:12px!important}
@@ -828,7 +828,7 @@
   justify-content:flex-start!important;padding-left:7.5%!important;gap:4%!important;
  }
  #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel .profile-chip{
-  background-image:url(deck-kit.webp)!important;background-size:216% 1280%!important;background-position:6.45% 51.6%!important;
+  background-image:var(--mp-deck-kit,url(deck-kit.webp))!important;background-size:216% 1280%!important;background-position:6.45% 51.6%!important;
   padding:0 6% 1px 4%!important;height:18cqw!important;text-align:left!important;
  }
  #modal-root .home-ill-menu-panel .profile-chip .avatar{width:14cqw!important;height:14cqw!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;flex:none}
@@ -856,7 +856,7 @@
  }
  #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel .mode-switch button{
   width:49%!important;flex:1!important;padding:0 1% 1.5%!important;font-size:clamp(12px,4.55cqw,17px)!important;
-  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
  }
  #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel .mode-switch button[aria-checked=true]{
   background-position:93.5% 51.6%!important;color:var(--cream)!important;text-shadow:0 2px #003831!important;
@@ -908,7 +908,7 @@
  }
  #modal-root .modal.guide-board .help-more{grid-template-columns:1.3fr 1fr 1fr!important;margin-top:1%!important}
  #modal-root .modal.guide-board :is(.help-tabs,.help-more) button{
-  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
+  background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;
   padding:0 0 2px!important;min-height:clamp(40px,12.8cqw,52px)!important;white-space:nowrap!important;
   font:700 clamp(11.5px,4.05cqw,18px)/1 var(--hand)!important;text-decoration:none!important;
  }
@@ -980,7 +980,7 @@
  #modal-root .modal.guide-board .glossary-search>span{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
  #modal-root .modal.guide-board .glossary-search:before{content:"";position:absolute;inset:9% auto auto 6%;height:80%;aspect-ratio:1;background:url(../lagoon/icons.webp) 0 66.667%/400% 400% no-repeat;pointer-events:none}
  #modal-root .modal.guide-board #glossary-filter{
-  display:block!important;background:transparent url(deck-kit.webp) 6.45% 51.6% /216% 1280% no-repeat!important;
+  display:block!important;background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% /216% 1280% no-repeat!important;
   margin:0!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0 8% 3px 19%!important;
   font:700 clamp(16px,5cqw,20px)/1 var(--hand)!important;color:#492209!important;
   width:100%!important;height:clamp(46px,15cqw,60px)!important;appearance:none!important;
@@ -1088,18 +1088,18 @@
  .realm-emblem{justify-self:center;width:34%;aspect-ratio:1;background:url(../lagoon/kit.webp) 33.333% 33.333%/400% 400% no-repeat}
  #modal-root .realm-model .realm-name{padding:0!important;letter-spacing:0!important}
  .realm-header[data-realm=robots],.foundry-landing,.realm-card[data-realm=robots]::before{
-  background:#154744 url(foundry.webp) center /100% 100% no-repeat;
+  background:#154744 var(--mp-foundry,url(foundry.webp)) center /100% 100% no-repeat;
  }
  .realm-header[data-realm=robots]{background-size:100% 139%;background-position:center 55%}
  .realm-card[data-realm=robots]::before{
   content:"";position:absolute;inset:4.7% 4.2% 20.4%;border-radius:12% 12% 6% 6% / 15% 15% 9% 9%;
   box-shadow:inset 0 0 0 1px #8c470c,0 0 0 1px #e7aa38;
-  background-image:linear-gradient(#07212644,#08222c66 59%,transparent 95%),url(foundry.webp);
+  background-image:linear-gradient(#07212644,#08222c66 59%,transparent 95%),var(--mp-foundry,url(foundry.webp));
   background-size:100% 120%;background-position:center 0;
  }
  .foundry-title,.foundry-landing span{
   position:absolute;display:grid;place-items:center;inset:2% 26% 70%;
-  background:url(deck-kit.webp) 6.45% 51.6% /216% 1280% no-repeat;
+  background:var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6% /216% 1280% no-repeat;
   color:#52270c;text-shadow:0 1px #fff6c4;font:700 6cqw/1 var(--book-hand);letter-spacing:0;white-space:nowrap
  }
  .foundry-landing{
@@ -1147,7 +1147,7 @@
  #modal-root .wb-shell .wb-factions{padding:1.5% 1% 1%!important;gap:0!important}
  #modal-root .wb-shell .wb-factions button{height:clamp(49px,15cqw,70px)!important}
  #modal-root .wb-shell .wb-factions button span{font-size:clamp(10px,3.15cqw,16px)!important}
- #modal-root .wb-shell[data-realm] .wb-deck{background:transparent url(deck-kit.webp) 50% 99%/103% 527% no-repeat!important;box-shadow:none!important;padding:0 3% 3%!important;border:none!important;border-radius:0!important;margin:0!important;display:block!important}
+ #modal-root .wb-shell[data-realm] .wb-deck{background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 50% 99%/103% 527% no-repeat!important;box-shadow:none!important;padding:0 3% 3%!important;border:none!important;border-radius:0!important;margin:0!important;display:block!important}
  #modal-root .wb-shell .wb-deck .wb-collapse{display:flex!important;align-items:center!important;justify-content:space-evenly!important;width:104%!important;margin:0 -2% 1%!important;height:clamp(39px,11.7cqw,58px)!important;color:#fff6ce!important;text-shadow:0 1px 2px #003228!important;background:transparent url(folio.webp) center bottom/100% 200% no-repeat!important;box-shadow:none!important;border:none!important;font:700 clamp(12px,3.6cqw,18px)/1 var(--book-hand)!important;padding:0 10%!important}
  #modal-root .wb-collapse :is(b,span){font:inherit!important;color:inherit!important;letter-spacing:0!important}
  #modal-root .wb-shell .wb-collapse b{color:#ffe08a!important}
@@ -1194,7 +1194,7 @@
  #modal-root .wb-shell .wb-lib .wb-face[data-painted-neutral] :is(.wb-name,.wb-type,.wb-cost,.rarity-badge,.card-reach,.card-chips){display:none!important}
  #modal-root .wb-shell :is(.wb-face[data-painted-neutral],.wb-slot:has(.roc-painted)) :is(.wb-art,.roc-painted,.painted-neutral-image){display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:contain!important;margin:0!important;border:0!important;padding:0!important;background:none!important}
  #modal-root .wb-shell .wb-card .wb-count{height:auto!important;display:grid!important;grid-template-columns:38% 24% 38%!important;gap:0!important;padding:0!important;background:transparent!important;border:0!important}
- #modal-root .wb-shell .wb-count button{height:42px!important;width:100%!important;min-width:0!important;min-height:0!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;font:700 21px/1 var(--book-hand)!important;color:#58270c!important;border:none!important;box-shadow:none!important;padding:0 0 4px!important}
+ #modal-root .wb-shell .wb-count button{height:42px!important;width:100%!important;min-width:0!important;min-height:0!important;background:transparent var(--mp-deck-kit,url(deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;font:700 21px/1 var(--book-hand)!important;color:#58270c!important;border:none!important;box-shadow:none!important;padding:0 0 4px!important}
  #modal-root .wb-shell .wb-count button[data-plus]{background-position:93.5% 51.6%!important;color:#fff6d6!important;text-shadow:0 2px #003937!important}
  #modal-root .wb-shell .wb-count .pips{display:flex!important;justify-content:center;gap:2px!important;min-width:0!important}
  #modal-root .wb-shell .wb-count .pips i{width:8px!important;height:8px!important;border:1px solid #ffcc72!important;background:#55290c!important}
@@ -1211,10 +1211,10 @@
 
 /* Faction galleries. Each 887 x 1774 illustration holds the sign, two shelves and portrait stage. */
 @layer garden {
- #modal-root .realm-library.gallery{--art:url(gallery-robots.webp);--ground:#093931;background:var(--ground)!important;gap:0!important;padding:0!important}
- .gallery[data-gallery=aliens]{--art:url(gallery-aliens.webp)!important;--ground:#33153b!important}
- .gallery[data-gallery=squirrels]{--art:url(gallery-squirrels.webp)!important;--ground:#51280d!important}
- .gallery[data-gallery=frost]{--art:url(gallery-frost.webp)!important;--ground:#11395b!important}
+ #modal-root .realm-library.gallery{--art:var(--mp-gallery-robots,url(gallery-robots.webp));--ground:#093931;background:var(--ground)!important;gap:0!important;padding:0!important}
+ .gallery[data-gallery=aliens]{--art:var(--mp-gallery-aliens,url(gallery-aliens.webp))!important;--ground:#33153b!important}
+ .gallery[data-gallery=squirrels]{--art:var(--mp-gallery-squirrels,url(gallery-squirrels.webp))!important;--ground:#51280d!important}
+ .gallery[data-gallery=frost]{--art:var(--mp-gallery-frost,url(gallery-frost.webp))!important;--ground:#11395b!important}
  #modal-root .gallery .gallery-slice{position:relative;margin:0!important;padding:0!important;width:100%;flex:none;
   background:var(--art) center calc(100% * var(--start) / (1774 - var(--size))) / 100% calc(177400% / var(--size)) no-repeat!important}
  #modal-root .gallery .gallery-sign{height:24cqw;z-index:1}
@@ -1279,10 +1279,10 @@
 /* Keep the environment outside the scrollport. Only the dais, plaques
    and their occupants belong to the scrolling illustration. */
 @layer garden {
- #modal-root .realm-library.gallery[data-gallery]{isolation:isolate;overflow:hidden!important;--world:url(scene-robots.webp);--deck:72%;--rim:13.8%;--offset:19%;--depth:10.8%;--gap:6cqw}
- #modal-root .gallery[data-gallery=aliens][aria-label]{--world:url(scene-aliens.webp);--deck:73%;--rim:13.7%;--depth:14%;--gap:7cqw}
- #modal-root .gallery[data-gallery=squirrels][aria-label]{--world:url(scene-squirrels.webp);--deck:60%;--rim:13.65%;--offset:19.75%;--depth:13%;--gap:11.5cqw}
- #modal-root .gallery[data-gallery=frost][aria-label]{--world:url(scene-frost.webp);--deck:63%;--rim:14%;--depth:13.2%;--gap:9.5cqw}
+ #modal-root .realm-library.gallery[data-gallery]{isolation:isolate;overflow:hidden!important;--world:var(--mp-scene-robots,url(scene-robots.webp));--deck:72%;--rim:13.8%;--offset:19%;--depth:10.8%;--gap:6cqw}
+ #modal-root .gallery[data-gallery=aliens][aria-label]{--world:var(--mp-scene-aliens,url(scene-aliens.webp));--deck:73%;--rim:13.7%;--depth:14%;--gap:7cqw}
+ #modal-root .gallery[data-gallery=squirrels][aria-label]{--world:var(--mp-scene-squirrels,url(scene-squirrels.webp));--deck:60%;--rim:13.65%;--offset:19.75%;--depth:13%;--gap:11.5cqw}
+ #modal-root .gallery[data-gallery=frost][aria-label]{--world:var(--mp-scene-frost,url(scene-frost.webp));--deck:63%;--rim:14%;--depth:13.2%;--gap:9.5cqw}
  #modal-root .gallery .gallery-world{position:absolute!important;inset:23.8cqw 0 0;min-height:201.59cqw;pointer-events:none;overflow:hidden;background:var(--world) center top /100% 100% no-repeat;z-index:0}
  #modal-root .gallery .gallery-list[role]{z-index:1;overscroll-behavior-y:none;background:transparent!important;isolation:isolate}
  #modal-root .gallery .gallery-sign.gallery-slice{z-index:3;box-shadow:0 3px 8px #16070270}
@@ -1309,4 +1309,12 @@
  }
  @keyframes display-breathe{0%,100%{scale:1 1;rotate:-.6deg}48%{scale:1.012 .965;rotate:.8deg}}
  @keyframes display-float{0%,100%{translate:0 1%;rotate:1deg}50%{translate:0 -6%;rotate:-2deg}}
+}
+
+/* The covered match has thousands of SVG nodes and hundreds of style selectors.
+   Keep its layout box, but never re-style / rasterize it for a menu tab swap. */
+body:has(#modal-root .modal.home) #app {content-visibility:hidden;}
+
+@layer garden {
+ #modal-root .relay-deck-catalog .dc-card.dc-entire-paint {background-image:var(--dc-under,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;}
 }

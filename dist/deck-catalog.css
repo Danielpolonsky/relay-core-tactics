@@ -1,5 +1,5 @@
 @font-face{font-family:RelayDeckHand;src:url('./deck-catalog-assets/grandstander-bold.ttf') format('truetype');font-weight:700;font-display:swap}
-:root{--dc-photo:url('./deck-catalog-assets/decks-approved.webp')}
+:root{--dc-photo:var(--mp-decks-approved,url('./deck-catalog-assets/decks-approved.webp'))}
 #modal-root .home-shell:has(.relay-deck-catalog){--dc-max:560px;max-inline-size:var(--dc-max)!important;inline-size:100%!important;height:100dvh;max-height:100dvh;display:flex!important;flex-direction:column!important;overflow:hidden!important;min-height:0!important;padding:0!important;isolation:isolate;background:#432816}
 #modal-root .home-shell:has(.relay-deck-catalog)>.home-top{display:none!important}
 #modal-root .home-shell:has(.relay-deck-catalog)>.home-view.home-decks{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;inline-size:100%!important;max-inline-size:none!important;padding:0!important;margin:0!important;overflow:hidden!important;background:none!important}

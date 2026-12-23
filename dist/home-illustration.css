@@ -4,7 +4,7 @@
  --home-teal:linear-gradient(180deg,#13bab0 0%,#039f9b 14%,#017775 61%,#005853 100%);
  --home-timber:linear-gradient(180deg,#fff4a8 0%,#a86622 18%,#ffc85e 34%,#9c4611 87%,#f0ac41);
  --home-cream:#fff1c4;--home-brown:#5d2b12;
- background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat;
+ background:#26370b var(--mp-home-garden,url("lagoon/home-garden.webp")) center / cover no-repeat;
  color:var(--home-cream); isolation:isolate;position:relative;
  min-height:100vh;min-height:100svh;box-sizing:border-box;
  padding:max(env(safe-area-inset-top,0px),8px) clamp(8px,3vw,22px) max(env(safe-area-inset-bottom,0px),8px);
@@ -65,12 +65,12 @@ body:has(.illustrated-lobby) #modal-root .overlay{backdrop-filter:none!important
  #modal-root .illustrated-lobby .home-shell[data-illustrated-home]{margin:auto;background-size:cover!important;max-width:min(660px,100vw)!important}
  #modal-root .illustrated-lobby .home-ill-actions,#modal-root .illustrated-lobby .home-ill-nav{max-width:460px}
 }
-#modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat!important;color:#fff1c4!important}
+#modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b var(--mp-home-garden,url("lagoon/home-garden.webp")) center / cover no-repeat!important;color:#fff1c4!important}
 #modal-root .modal.illustrated-lobby .home-ill-actions #battle{background:var(--home-teal) padding-box,var(--home-timber) border-box!important;color:#fff1c4!important;text-shadow:0 3px 0 #99541e,0 5px 5px #092827!important;border:clamp(5px,2vw,11px) solid transparent!important}
 @layer lagoon {
  #modal-root .overlay:has(.illustrated-lobby){padding:0!important;background:#223614!important}
  #modal-root .modal.illustrated-lobby{background:#223614!important;padding:0!important;overflow:auto!important}
- #modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b url("lagoon/home-garden.webp") center / cover no-repeat!important;color:#fff1c4!important;overflow:visible!important}
+ #modal-root .modal.illustrated-lobby .home-shell[data-illustrated-home]{background:#26370b var(--mp-home-garden,url("lagoon/home-garden.webp")) center / cover no-repeat!important;color:#fff1c4!important;overflow:visible!important}
  #modal-root .modal.illustrated-lobby .home-ill-actions #battle{background:var(--home-teal) padding-box,var(--home-timber) border-box!important;color:#fff1c4!important;text-shadow:0 3px 0 #99541e,0 5px 5px #092827!important;border:clamp(5px,2vw,11px) solid transparent!important;border-radius:999px!important}
  #modal-root .modal.illustrated-lobby .home-ill-side button:before,#modal-root .modal.illustrated-lobby .home-ill-side button:after{display:none!important;content:none!important}
  #modal-root .modal.illustrated-lobby .home-ill-title{background:url("lagoon/home-wordmark.svg") center / contain no-repeat!important;display:block!important;visibility:visible!important;min-height:66px}
@@ -93,7 +93,7 @@ html.standalone #modal-root .illustrated-lobby .home-shell[data-illustrated-home
 @layer lagoon {
  #modal-root .modal.exact-lobby .home-shell[data-exact-home] {
   isolation:isolate!important;position:relative!important;
-  background:#254414 url("lagoon/home-garden.webp") center 1%/cover no-repeat!important;
+  background:#254414 var(--mp-home-garden,url("lagoon/home-garden.webp")) center 1%/cover no-repeat!important;
   width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;overflow:hidden!important;
   padding:0!important;display:grid!important;place-items:center!important;box-shadow:none!important;
   --exact-top:0px;--exact-bottom:0px;
@@ -160,11 +160,11 @@ html.standalone #modal-root .modal.home {
 }
 html.standalone #modal-root .exact-lobby .home-art-plane::before {
  content:"";position:absolute;inset-inline:0;bottom:100%;height:var(--exact-top);
- background:url("lagoon/home-canopy.webp") center bottom / cover no-repeat;
+ background:var(--mp-home-canopy,url("lagoon/home-canopy.webp")) center bottom / cover no-repeat;
  pointer-events:none;
 }
 html.standalone #modal-root .exact-lobby [data-approved-secondary="factions"]::before {
- background-image:url("lagoon/factions-canopy.webp");
+ background-image:var(--mp-factions-canopy,url("lagoon/factions-canopy.webp"));
 }
 html.standalone .exact-lobby .home-art-plane::after{
  content:"";display:block;position:absolute;left:0;top:100%;width:100%;height:100%;pointer-events:none;

@@ -7,7 +7,7 @@ const asset=file=>new URL('./deck-catalog-assets/'+file,import.meta.url).href;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rememberedTab='catalog', rememberedFaction='all', rememberedMyY=0, rememberedY=0, rememberedFocus=null;
 
-export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,rarityMeta=()=>null,myDecksHTML=()=>''}) {
+export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>''}) {
   const cardsArr=Array.isArray(cards)?cards:Object.values(cards||{});
   const F=d=>{const id=factionOfDef(d)||d.faction||'neutral';return factions.some(([k])=>k===id)?id:'neutral'};
   const placed=priority.map(id=>cardsArr.find(d=>d.id===id)).filter(Boolean);
@@ -16,10 +16,12 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
   const tile=(d,copies=0)=>{
     const faction=F(d), r=rarityMeta(d.id), tier=r?.id||'common', label=r?.label||'Common';
     const painted=paintedCard(d);
-    const aperture=paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
+    const aperture=painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
     const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1]].join(', '));
-    const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(painted)+'">':null;
-    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+'" data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+'</button>';
+    const base=painted&&firstPaint(painted);
+    const under=base&&base!==painted?' style="--dc-under:url('+escape(base)+')"':'';
+    const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(base||painted)+'"'+(base&&base!==painted?' data-full-face="'+escape(painted)+'"':'')+'>':null;
+    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+'</button>';
   };
   const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');
@@ -37,7 +39,7 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
     cat.hidden=tab!=='catalog';
     my.hidden=tab!=='my';
     tabs.forEach(b=>{const active=b.dataset.catalogTab===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;if(active&&focus)b.focus()});
-    if(tab==='catalog')region.scrollTop=rememberedY;
+    if(tab==='catalog'){if(rememberedY)region.scrollTop=rememberedY;}
     else my.scrollTop=rememberedMyY;
   };
   my.addEventListener('scroll',()=>{if(!my.hidden&&my.isConnected)rememberedMyY=my.scrollTop},{passive:true});
