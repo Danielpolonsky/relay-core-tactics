@@ -118,10 +118,29 @@ const pocket=matchMedia('(max-width:700px) and (orientation:portrait)');
 function arrangeBattle(){
  const board=$('#board'), enabled=pocket.matches && document.body.classList.contains('illustrated')&&!document.body.classList.contains('board-focus');
  if(!board.dataset.normalBox)return;
- const puzzle=scene&&!document.body.classList.contains('board-focus');
- board.setAttribute('viewBox',puzzle?board.dataset.puzzleBox:enabled?'94 1 552 677':board.dataset.normalBox);
- board.setAttribute('preserveAspectRatio',enabled?'none':'xMidYMid meet');
+ // Only the inline scoreplates require extra space around the board.
+ const sidePlates=!pocket.matches&&board.dataset.roomy==='yes'&&document.body.matches('.illustrated:not(.puzzle-play,.replaying,.board-focus)');
+ board.classList.toggle('side-plates',sidePlates);
+ const free=sidePlates||enabled||document.body.matches('.puzzle-play,.replaying,.board-focus');
+ const [x,y,w,h]=board.dataset.normalBox.split(' ').map(Number);
+ const heist=pocket.matches&&!free&&document.body.matches('.paid-deployment:not(.assault)');
+ const ratio=Number(board.dataset.proportion);
+ const compact=heist&&ratio>0;
+ const fitWidth=Math.max(w,h*ratio/1.16),fitHeight=Math.max(h,w/(ratio||1)/1.13);
+ const inline=compact?[x+(w-fitWidth)/2,y+(h-fitHeight)/2,fitWidth,fitHeight].join(' '):board.dataset.normalBox;
+ board.setAttribute('viewBox',free?board.dataset.playBox:inline);
+ board.setAttribute('preserveAspectRatio',compact||(enabled&&!document.body.classList.contains('replaying'))?'none':'xMidYMid meet');
 }
+// When the gutters can accommodate both banners, spend the vertical space on
+// the end rows. The margins allow for the faction chips above the banners.
+const boardFit=new ResizeObserver(([{contentRect:{width,height}}])=>{
+ const b=$('#board'),roomy=width>=720&&width>=1.63*height?'yes':'no';
+ const proportion=height?(width/height).toFixed(4):'0';
+ if(b.dataset.roomy!==roomy||b.dataset.proportion!==proportion){
+  Object.assign(b.dataset,{roomy,proportion});arrangeBattle()
+ }
+});
+boardFit.observe($('#board'));
 pocket.addEventListener('change',()=>{arrangeBattle();if(state&&document.body.classList.contains('illustrated'))render();});
 function dressBattle(){
  const illustrated=E.isAssault(state)&&state.deploymentMode==='paid'&&!tutorial&&!scene;
@@ -524,7 +543,7 @@ function relief(i,x,y,w,h=w,cls='',strip=false){
 }
 function band(i,x,y,w,h){return relief(i,x,y,w,h,'',true)}
 function drawTiles(){Action.reset();const A=E.isAssault(state),ph=phoneMQ.matches||innerHeight<=500,map=C.maps.find(m=>m.id===state.mapId),cells=E.cells(state),P=cells.map(xy),minX=Math.min(...P.map(p=>p.x)),maxX=Math.max(...P.map(p=>p.x)),minY=Math.min(...P.map(p=>p.y)),maxY=Math.max(...P.map(p=>p.y)),PL=PLAQUE_H,padX=ph?42:44,top=minY-83-PL,bottom=maxY+54+PL,deep=ph?42:62;
- $('#board').setAttribute('viewBox',`${(minX-padX).toFixed(0)} ${top.toFixed(0)} ${(maxX-minX+2*padX).toFixed(0)} ${(bottom-top).toFixed(0)}`);$('#board').dataset.normalBox=$('#board').getAttribute('viewBox');$('#board').dataset.puzzleBox=[minX-43,minY-78,maxX-minX+86,maxY-minY+134].join(' ');arrangeBattle();Object.assign($('#board').dataset,{top,bottom,cx:(minX+maxX)/2,minY,maxY});
+ $('#board').setAttribute('viewBox',`${(minX-padX).toFixed(0)} ${top.toFixed(0)} ${(maxX-minX+2*padX).toFixed(0)} ${(bottom-top).toFixed(0)}`);$('#board').dataset.normalBox=$('#board').getAttribute('viewBox');$('#board').dataset.playBox=[minX-40,minY-86,maxX-minX+80,maxY-minY+134].join(' ');arrangeBattle();Object.assign($('#board').dataset,{top,bottom,cx:(minX+maxX)/2,minY,maxY});
  const slab=(dy,r,fill,k=14)=>cells.map(p=>{const {x,y}=xy(p);return `<path d="${rhex(x,y+dy,r,k)}" fill="${fill}"/>`;}).join('');
  // ring of neighbouring off-board hexes → where props grow
  const ring=[];const seen=new Set(cells.map(E.key));for(const c of cells)for(const d of E.dirs){const n={q:c.q+d.q,r:c.r+d.r},k=E.key(n);if(!seen.has(k)){seen.add(k);ring.push(n);}}
@@ -550,43 +569,21 @@ function drawTiles(){Action.reset();const A=E.isAssault(state),ph=phoneMQ.matche
   ['mintBase','#a0f8e5','#48c6b6','#228b89'], ['redBase','#ffb29a','#f68e76','#c75242'],
   ['goldTop','#fffdb7','#ffe770','#f3b538'], ['creme','#fffdf1','#fff1d8','#e3c399']
  ].map(([id,a,b,c])=>`<linearGradient id="${id}" x2=".25" y2="1"><stop stop-color="${a}"/><stop offset=".68" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join(''));
- // Leaf-paver geometry is in grid units, independent of painting and faction.
- // Every path shares one local coordinate system, while hit areas stay exactly as before.
+ // Shared painted surfaces. Keep the seam and rim inside the hex's hit path.
  if(!$('#relay-lily-defs'))defs.insertAdjacentHTML('beforeend',`<g id="relay-lily-defs">
- ${[
-  ['leaf',['#a7c72d','#7ca717','#608f10','#386616','#bfe956','#cff853']],
-  ['mint',['#49caba','#219b92','#17827e','#1e5d60','#8bf0c5','#aaf6d8']],
-  ['rose',['#ed9c7a','#d37c60','#b26147','#8a4b3e','#ffc6a0','#f4d4a4']],
- ].map(([id,[light,mid,low,shadow,line,shine]])=>`<linearGradient id="lily-${id}" x1=".14" y1=".07" x2=".85" y2=".88"><stop stop-color="${light}"/><stop offset=".46" stop-color="${mid}"/><stop offset=".86" stop-color="${low}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
- <linearGradient id="lily-${id}-edge" x1=".08" y1="0" x2=".83" y2="1"><stop stop-color="${shine}"/><stop offset=".49" stop-color="${line}"/><stop offset=".76" stop-color="${mid}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
- <radialGradient id="lily-${id}-fold" cx=".48" cy=".87" r=".66"><stop stop-color="${shine}" stop-opacity=".58"/><stop offset=".41" stop-color="${light}" stop-opacity=".28"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>`).join('')}
- <radialGradient id="lily-top-glaze" cx="26%" cy="16%" r="70%"><stop stop-color="#fff4bd" stop-opacity=".18"/><stop offset=".85" stop-color="#fff4bd" stop-opacity="0"/></radialGradient>
- <linearGradient id="lily-water-trace" x1="0" y1="0" x2=".54" y2="1"><stop stop-color="#caffdd"/><stop offset=".33" stop-color="#69dfca"/><stop offset=".56" stop-color="#3eb1ad" stop-opacity=".53"/><stop offset=".74" stop-color="#95f8df"/><stop offset="1" stop-color="#affce1" stop-opacity=".63"/></linearGradient>
- <linearGradient id="lily-vein-light" x1=".5" y1="1" x2=".53" y2="0"><stop stop-color="#e5fb8a" stop-opacity=".81"/><stop offset=".45" stop-color="#e5fb8a" stop-opacity=".51"/><stop offset="1" stop-color="#ecfeca" stop-opacity=".19"/></linearGradient>
- <path id="lily-outline" d="M-5.6 -40.4Q0 -43.7 5.6 -40.4L31.1 -25.6Q36.3 -22.6 36.3 -16.4V15.8Q36.3 21.7 31 24.8L8.1 38.3Q4.7 40.4 3.1 36.7L0 27.6 -3.5 37.3Q-4.7 40.3 -7.6 38.8L-31 25Q-36.3 21.9 -36.3 15.8V-16.4Q-36.3 -22.6 -31.1 -25.6Z"/>
- <clipPath id="lily-clip"><use href="#lily-outline" transform="translate(0 -.85) scale(.941)"/></clipPath></g>`);
+ ${['lotus','lotus-b','lotus-mint','lotus-rose'].map(name=>`<image id="pad-${name}" href="lagoon/${name}.webp" x="-37.2" y="-43" width="74.4" height="85.6" preserveAspectRatio="none"/>`).join('')}
+ <path id="lily-outline" d="${rhex(0,0,42,11)}"/></g>`);
  // Paint from the far bank forward, leaving the original SVG paths as hit areas.
  $('#tiles').innerHTML=cells.slice().sort((a,b)=>xy(a).y-xy(b).y).map(p=>{
   const {x,y}=xy(p),crate=map.blocked.some(v=>E.eq(v,p)),pad=homeOf(p),topC="transparent";
+  const surface=crate?(y<icy?'lotus-rose':'lotus-mint'):!A&&pad?(pad===viewTeam()?'lotus-mint':'lotus-rose'):rnd(p,71)<.55?'lotus':'lotus-b';
   return `<g class="hex-wrap ${crate?'blocked':pad?'base-'+pad:''}" data-wrap="${E.key(p)}" data-lily-tone="${crate?(y<icy?'rose':'mint'):'leaf'}">
    <g class="lily-paver" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y}) scale(1 ${KY})">
-    <g class="lily-ripples" fill="none" stroke-linecap="round">
-     <path class="lily-ripple-depth" d="M-36.5 16.1Q-38.3 22.7 -32.6 27.7L-9 42Q-3.8 44.5 0 41.3Q3.9 44.5 8.4 41.7L32.9 27.7Q38.1 24 36.8 15.8"/>
-     <path class="lily-ripple-sun" d="M-35.8 -19Q-36.4 -24.7 -29.4 -28.8L-17.9 -35.1M-27.4 31.6L-10.3 41.8Q-5.5 44.1 -1.7 42.1M9.2 41.4L28.9 29.9"/>
-    </g>
-    <use class="lily-water-shadow" href="#lily-outline" y="1.1"/>
-    <use class="lily-edge" href="#lily-outline"/>
-    <use class="lily-face" href="#lily-outline" transform="translate(0 -.85) scale(.941)"/>
-    <use class="lily-fold" href="#lily-outline" transform="translate(0 -.85) scale(.941)"/>
-    <use href="#lily-outline" transform="translate(0 -.85) scale(.941)" fill="url(#lily-top-glaze)"/>
-    <g class="lily-veins" clip-path="url(#lily-clip)">
-     <path class="lily-vein-shadow" d="M.4 29Q-2 6 -.2 -7Q.7 -22 .5 -38M.1 17Q-10 6 -34 3M-1 11Q-10 -1 -34 -11M-1.1 3Q-9 -13 -23 -25M-.9 -8Q-7 -19 -14 -28M-.4 21Q-13 13 -33 15M1 17Q12 6 35 2M.8 11Q11 -1 33 -12M.2 3Q9 -13 23 -26M.2 -8Q6 -19 15 -29M.7 22Q14 13 33 14"/>
-     <path class="lily-vein-light" d="M0 27Q-2 6 -.2 -7Q.5 -23 .5 -38M-.8 18Q-12 5 -33 4M-1 10Q-11 -3 -34 -11M-1.1 3Q-10 -13 -23 -24M-.9 -8Q-7 -19 -14 -28M-.4 21Q-13 13 -33 15M.9 17Q13 4 35 2M.8 11Q11 -2 33 -12M.2 3Q9 -13 23 -26M.2 -8Q6 -19 15 -29M.7 22Q14 13 33 14"/>
-     <path class="lily-glint" d="M-32 -17Q-32 -20 -27 -23L-14 -30M-21 29L-8 36Q-5 37 -4 34" />
-    </g>
+    <use class="lily-water-shadow" href="#lily-outline" y="3"/>
+    <use href="#pad-${surface}"/>
     <use class="lily-light" href="#lily-outline" transform="translate(0 -.85) scale(.941)" fill="none"/>
    </g>
-   ${!A&&pad?relief(pad===viewTeam()?3:2,x,y+2,94.4,106,'pad'):''}
+   ${!A&&pad?`<path d="M-16 -5L0 5 16 -5M-16 7L0 17 16 7" transform="translate(${x} ${y}) scale(1 ${pad===viewTeam()?1:-1})" fill="none" stroke="#fffbd8" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" opacity=".8" pointer-events="none"/>`:''}
    <path class="hex" data-hex="${E.key(p)}" d="${rhex(x,y,43.4,9)}" stroke="rgba(0,0,0,0)" stroke-width="5" fill="${topC}" role="button" tabindex="${crate?-1:0}" data-home="${A&&pad?pad:''}" aria-label="${crate?'Crate':A&&pad?(pad===viewTeam()?'Your':'Rival')+' general home zone':pad?`${pad==='S'?'South':'North'} extraction pad`:'Hex'} ${p.q}, ${p.r}"/><circle class="hex-move" cx="${x}" cy="${y}" r="7.5" fill="#3dafa5" stroke="#fff" stroke-width="2.5"/><path class="hex-sel" d="${rhex(x,y,34,6)}"/><g class="order-ink" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y})"><path class="order-rim" d="${rhex(0,0,39.4,5)}"/><path class="order-notch" d="M-4.3 27l4.3 -4.6 4.3 4.6 -4.3 4.6Z"/></g>${crate?Paint.crystal(x,y,y<icy):''}</g>`;}).join('');
  // Use the same legal path for hover, focus, touch and confirmed movement.
  const preview=e=>{
@@ -628,7 +625,7 @@ function renderPlaques(){
    const label=A?CH[g.characterId].name:faction(p.faction).name;
    const score=A?g.health+'/'+C.rules.assault.generalHealth:p.score+'/2';
    const y=i?Number(board.maxY)+86:Number(board.minY)-110;
-   if(A)return '<g class="scoreplate" pointer-events="none" transform="translate('+(board.cx-166)+' '+(y-34)+') scale(.573)">'+Paint.plaqueArt(g.characterId,Math.max(0,g.health),C.rules.assault.generalHealth,i)+'</g>';
+   if(A)return '<g transform="translate('+board.cx+' '+y+')"><g class="flank"><g class="scoreplate" pointer-events="none" transform="translate(-166 -34) scale(.573)">'+Paint.plaqueArt(g.characterId,Math.max(0,g.health),C.rules.assault.generalHealth,i)+'</g></g></g>';
    return `<g class="scoreplate" transform="translate(${board.cx} ${y})" pointer-events="none">
     ${band(0,0,1,380,63)}
     ${band(0,-150,1,90,73)}${relief(i?5:4,-150,-2,78)}
@@ -640,7 +637,7 @@ function renderPlaques(){
 // Phone: energy (with your faction chip) and End turn float in the bottom corners of the board area; CSS owns the position.
 function placeBoardTool(){const b=$('#board-zoom');if(!b)return;const target=phoneMQ.matches&&!document.body.classList.contains('board-focus')?$('.top-actions'):$('.board-tools');if(target&&b.parentElement!==target)target.prepend(b);}
 function installBoardPan(){const w=$('.board-wrap');if(!w||w.dataset.pan)return;w.dataset.pan='1';w.addEventListener('focusin',e=>{if(!document.body.classList.contains('board-focus'))return;const r=e.target.getBoundingClientRect(),v=w.getBoundingClientRect(),m=14;if(r.left<v.left+m)w.scrollLeft-=v.left+m-r.left;else if(r.right>v.right-m)w.scrollLeft+=r.right-(v.right-m);if(r.top<v.top+m)w.scrollTop-=v.top+m-r.top;else if(r.bottom>v.bottom-m)w.scrollTop+=r.bottom-(v.bottom-m);});let drag=null;w.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('board-focus')||e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop,moved:false,id:e.pointerId};});w.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;w.scrollLeft=drag.l-dx;w.scrollTop=drag.t-dy;w.classList.add('panning');});const end=e=>{if(!drag)return;const moved=drag.moved;drag=null;w.classList.remove('panning');if(moved){const stop=ev=>{ev.stopPropagation();ev.preventDefault();};w.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>w.removeEventListener('click',stop,{capture:true}),50);}};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('pointerleave',end);}
-function setBoardFocus(on){if(on)installBoardPan();document.body.classList.toggle('board-focus',!!on);{let h=$('.zoom-hint');if(on){if(!h){h=document.createElement('div');h.className='zoom-hint';h.setAttribute('role','status');document.body.append(h);}h.textContent=matchMedia('(pointer:coarse)').matches?'Drag to pan · Tap × to return':'Drag to pan · Click × to return';h.classList.remove('gone');clearTimeout(setBoardFocus.t);setBoardFocus.t=setTimeout(()=>h.classList.add('gone'),4500);}}placeBoardTool();const board=$('.board-wrap');if(board){if(on){board.setAttribute('role','dialog');board.setAttribute('aria-modal','true');board.setAttribute('aria-label','Enlarged battle board');}else{board.removeAttribute('role');board.removeAttribute('aria-modal');board.removeAttribute('aria-label');}}const b=$('#board-zoom');if(b){b.innerHTML=on?'×':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6M7 10h6M10 7v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="zoom-label">Enlarge</span>';b.setAttribute('aria-pressed',String(!!on));b.setAttribute('aria-label',on?'Return to full game':'Enlarge board for easier targeting');b.title=on?'Return to full game':'Enlarge board';}requestAnimationFrame(()=>{placeDock();if(on)$('#board-zoom')?.focus({preventScroll:true});});}
+function setBoardFocus(on){if(on)installBoardPan();document.body.classList.toggle('board-focus',!!on);arrangeBattle();{let h=$('.zoom-hint');if(on){if(!h){h=document.createElement('div');h.className='zoom-hint';h.setAttribute('role','status');document.body.append(h);}h.textContent=matchMedia('(pointer:coarse)').matches?'Drag to pan · Tap × to return':'Drag to pan · Click × to return';h.classList.remove('gone');clearTimeout(setBoardFocus.t);setBoardFocus.t=setTimeout(()=>h.classList.add('gone'),4500);}}placeBoardTool();const board=$('.board-wrap');if(board){if(on){board.setAttribute('role','dialog');board.setAttribute('aria-modal','true');board.setAttribute('aria-label','Enlarged battle board');}else{board.removeAttribute('role');board.removeAttribute('aria-modal');board.removeAttribute('aria-label');}}const b=$('#board-zoom');if(b){b.innerHTML=on?'×':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6M7 10h6M10 7v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="zoom-label">Enlarge</span>';b.setAttribute('aria-pressed',String(!!on));b.setAttribute('aria-label',on?'Return to full game':'Enlarge board for easier targeting');b.title=on?'Return to full game':'Enlarge board';}requestAnimationFrame(()=>{placeDock();if(on)$('#board-zoom')?.focus({preventScroll:true});});}
 function placeDock(){placeBoardTool();{const B=$('#board'),vb=B?.viewBox?.baseVal;if(B&&vb&&vb.width&&B.clientWidth){const k=Math.min(B.clientWidth/vb.width,B.clientHeight/vb.height);B.style.setProperty('--uls',Math.max(1,Math.min(1.22,.68/k)).toFixed(2));B.classList.toggle('compact',k<.5);}}const d=$('.dock-head'),w=$('.board-wrap');if(!d)return;d.classList.remove('tight','above');if(!phoneMQ.matches||!w||document.body.classList.contains('board-focus')||document.body.classList.contains('illustrated')){d.style.removeProperty('top');d.style.removeProperty('bottom');return;}
  // Sit in the board's bottom lane (.board-wrap padding), under the last row of hexes and clear of the hand below.
  const r=w.getBoundingClientRect(),h=d.getBoundingClientRect().height,lane=parseFloat(getComputedStyle(w).paddingBottom)||h;if(!r.height)return;d.style.setProperty('top',Math.round(r.bottom-lane+(lane-h)/2)+'px','important');d.style.setProperty('bottom','auto','important');}
@@ -1527,7 +1524,7 @@ function replayStep(i){
 }
 function leaveReplay(){if(!replay)return;Action.reset();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();({state,initial,log}=replay);replay=null;drawTiles();closeModal();render();}
 function replayWhat(a){if(!a)return 'Start of match';if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end')return (a.team==='N'?'North':'South')+' ends the turn';if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
-function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');document.body.append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command">←</button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command">→</button><button class="secondary" id="rb-leave">Leave</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
+function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);arrangeBattle();if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');document.body.append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command">←</button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command">→</button><button class="secondary" id="rb-leave">Leave</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
 function replayMenu(){modal(`<div class="eyebrow">MATCH REPLAY</div><h2 style="margin-top:12px">Find the turning point.</h2><p>Command ${replay.index} of ${replay.commands.length}. Step through with the bar at the bottom of the board, or here.</p><div class="replay-controls"><button id="prev" class="secondary" ${replay.index===0?'disabled':''}>← Previous</button><button id="next" class="primary" ${replay.index===replay.commands.length?'disabled':''}>Next →</button></div><div class="modal-actions"><button id="view-replay" class="secondary">Back to the board</button><button id="leave-replay" class="secondary">Leave replay</button></div>`);$('#prev').onclick=()=>{replayStep(replay.index-1);replayMenu();};$('#next').onclick=()=>{replayStep(replay.index+1);replayMenu();};$('#view-replay').onclick=closeModal;$('#leave-replay').onclick=leaveReplay;}
 // Saved journals store the south crew as "Your crew", including in pass-and-play.
 // Interpret the old labels at display time without rewriting the player's save.

@@ -434,12 +434,15 @@ function syncStage(){
  const board=document.getElementById('board'),box=plane.getBoundingClientRect(),m=board.getScreenCTM();
  if(!m||!m.a||!m.d||!box.width||!board.getClientRects().length){plane.style.visibility='hidden';return}
  const sx=box.width/100,sy=box.height/100;
- const matrix=v=>'matrix('+[v.a/sx,v.b/sy,v.c/sx,v.d/sy,(v.e-box.left)/sx,(v.f-box.top)/sy].join(',')+')';
+ // The grid can be foreshortened to fit a short phone. Keep the figures
+ // proportional and their feet locked to the projected cell centers.
+ const kx=Math.min(1,m.d/m.a),ky=Math.min(1,m.a/m.d);
+ const matrix=(v,x=1,y=1)=>'matrix('+[x*v.a/sx,x*v.b/sy,y*v.c/sx,y*v.d/sy,(v.e-box.left)/sx,(v.f-box.top)/sy].join(',')+')';
  const list=[];
  for(const [g,r] of cast){
   if(!g.isConnected)continue;
   const v=g.getScreenCTM();
-  if(v)list.push([r,matrix(v),getComputedStyle(g).opacity])
+  if(v)list.push([r,matrix(v,kx,ky),getComputedStyle(g).opacity])
  }
  plane.style.visibility='visible';
  fx.style.transform=matrix(m);

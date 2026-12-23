@@ -367,24 +367,34 @@ const poolCut={
  home:'M0 370Q390 220 875 379V536L723 548L656 525L635 560L620 460L584 456L574 488L521 458L534 400L552 372L550 344L518 327L488 337L484 371L477 310L429 296L404 328L353 344L377 401L345 461L288 480L287 453L240 452L242 544L208 554L171 535L0 489Z',
  factions:'M192 377Q390 316 680 379V465L588 466L528 431L532 375L554 342L547 309L516 301L488 313L483 352L478 287L430 273L401 310L355 320L381 376L347 433L300 457L193 459Z',
  learn:'M150 263L223 241L198 307L169 530L147 514ZM653 248L798 301L792 378L701 502L682 375Z',
- battle:'M0 234Q235 52 540 228V728Q272 868 0 727Z'
+ battle:'M0 99Q206 13 540 108V800Q295 922 0 806Z'
 };
 function pool(t,kind){
  const battle=kind==='battle',home=kind==='home',learn=kind==='learn';
+ if(battle&&landscape){
+  c.save();c.clip(path('M53 191Q56 120 112 120H419Q483 120 481 232V812Q476 941 427 941H110Q54 941 53 814Z'));
+  shoal(t,139,485,39,303,.33,PI,1.02,0);
+  shoal(t,384,519,45,297,-.38,.41,1.02,1);
+  shoal(t,266,743,153,78,.38,1.9,.92,2);
+  for(const [x,y] of [[106,357],[421,678],[351,196],[171,744]]){
+   ripple(x,y,mod(t*.42+x*.05),26,1.1,.74)
+  }
+  end();return
+ }
  c.save();c.clip(path(home&&painting?openPool:poolCut[kind]));
 
- const holes=battle?[[30,249,25,23],[536,271,62,52],[34,728,31,20]]:
+ const holes=battle?[[46,199,60,49],[510,742,48,39]]:
  home?[[179,451,43,21],[215,440,50,19],[643,344,78,28],[688,439,45,19],[754,389,34,13],[242,329,64,24]]:
  learn?[[170,322,38,14],[700,297,35,15],[780,343,47,20]]:
  [[235,446,37,13],[645,453,36,14],[619,386,63,22],[262,383,61,18]];
  for(const [x,y,a,b] of holes){c.beginPath();c.rect(-1,-1,880,1170);c.moveTo(x+a,y);c.ellipse(x,y,a,b,0,0,TAU);c.clip('evenodd')}
  if(battle){
   // Drawn underneath #app. Fish duck under the real board silhouette.
-  shoal(t,94,440,69,218,.374,PI,1.02,0);
-  shoal(t,94,445,58,219,.374,PI-.36,.64,1);
-  shoal(t,462,463,53,196,-.426,.41,.96,1);
-  shoal(t,270,696,193,65,.38,1.9,.92,2);
-  shoal(t,259,225,175,48,-.43,2.2,.74,2);
+  shoal(t,53,408,52,258,.374,PI,1.02,0);
+  shoal(t,53,413,39,254,.374,PI-.36,.64,1);
+  shoal(t,489,457,46,264,-.426,.41,.96,1);
+  shoal(t,270,750,228,72,.38,1.9,.92,2);
+  shoal(t,259,155,210,54,-.43,2.2,.74,2);
  }else if(home){
   shoal(t,270,406,79,34,.535,3.83,1.09,0);
   shoal(t,266,406,87,36,.535,3.17,.71,1);
@@ -480,11 +490,11 @@ function beetle(t,x,y,heading,s){
  oval(-2,-5,3.6,1.6,'#fff9cda9',null,1,.24);end();end()
 }
 function arena(t){
- sun(t,false);pool(t,'battle');
+ sun(t,false);pool(t,'battle');if(landscape)return;
  for(let i=0;i<2;i++){
-  ripple(30,262,mod(t*.54+i*.5),55,.46,.85);
-  ripple(527,288,mod(t*.38+i*.5),84,.52,.58);
-  ripple(32,731,mod(t*.4+i*.5),47,.5,.6);
+  ripple(37,207,mod(t*.54+i*.5),55,.46,.85);
+  ripple(521,748,mod(t*.38+i*.5),84,.52,.58);
+  ripple(30,721,mod(t*.4+i*.5),47,.5,.6);
  }
  for(let i=0;i<10;i++){
   const p=mod(t*(.27+i%3*.041)+.627*i);
@@ -498,7 +508,7 @@ function arena(t){
  // On a wide screen keep the pace of the beetle and its proportions natural.
  const phase=t*.24+.13*sin(t*1.25);
  const x=269+302*sin(phase);
- beetle(t,x,889+5*sin(x*.043)+.6*sin(t*14),atan2(.215*cos(.043*x)*cos(phase),cos(phase)),.89);
+ beetle(t,x,947+5*sin(x*.043)+.6*sin(t*14),atan2(.215*cos(.043*x)*cos(phase),cos(phase)),.89);
  const flight=mod(t,15);
  if(flight<8){
   const u=flight/8;
@@ -588,11 +598,12 @@ const foreground=actor.getContext('2d');
 foreground.setTransform(1,0,0,1,-316,-230);
 foreground.lineJoin=foreground.lineCap='round';
 let painting=false,backdropFrame=-1,drawnPose=-1;
-let animalX=1,animalY=1;
+let animalX=1,animalY=1,landscape=false;
 const splashes=[];
 let scene='',host=null,frame=0,last=0,time=0,tap=-10,ratio=1;
 function measure(){
  const width=art.clientWidth,height=art.clientHeight;
+ landscape=matchMedia('(min-width:701px)').matches;
  if(!width||!height)return;
  const pixels=scene==='home'?340000:scene==='battle'?800000:1750000;
  const d=min(2,devicePixelRatio,Math.sqrt(pixels/(width*height)));
@@ -662,7 +673,12 @@ function animate(now){
   painting=ready;backdropFrame=tick
  }
  c.clearRect(0,0,880,1170);
- if(scene==='realm')realm(time,host.dataset.realm);else if(scene==='battle')arena(time);else menu(time,scene,tap)
+ if(scene==='realm')realm(time,host.dataset.realm);
+ else if(scene==='battle'){
+  c.save();
+  if(!landscape&&document.body.matches('.board-focus,.replaying'))c.scale(1,1.19);
+  arena(time);end()
+ }else menu(time,scene,tap)
 }
 function sync(){
  const plane=root.querySelector('.home-art-plane'),decks=root.querySelector('.dc-hero');
