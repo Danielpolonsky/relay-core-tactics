@@ -1423,11 +1423,11 @@ body:has(#modal-root .modal.home) #app {content-visibility:hidden;}
 
 /* F12: isolated visual-audit repair. */
 @layer garden {
-body.online-trouble #app #online-bar.trouble:not([hidden]){position:fixed!important;z-index:8!important;inset:max(4px,env(safe-area-inset-top)) auto auto 50%!important;transform:translateX(-50%)!important;width:clamp(124px,40vw,204px)!important;height:auto!important;min-height:27px!important;display:grid!important;place-items:center!important;padding:5px 12px!important;background:transparent url(scroll.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;pointer-events:none!important;font:700 13px/1.15 var(--book-hand)!important;color:#4c301d!important;-webkit-text-fill-color:#4c301d!important;text-shadow:none!important}
- body.online-trouble #app #online-bar.trouble :is(.ob-who,.ob-side,.ob-help){display:none!important}
- body.online-trouble #app #online-bar.trouble .ob-state{white-space:nowrap;color:#4c301d!important;-webkit-text-fill-color:#4c301d!important}
- body.online-trouble #app #online-bar.trouble .ob-state:before{width:6px!important;height:6px!important;background:#946122!important;box-shadow:none!important;border:1px solid #613c1b!important}
- body.online-trouble:has(#modal-root .modal) #app #online-bar.trouble{visibility:hidden!important}
+body.relay-friend-battle #app #online-bar:not([hidden]){position:fixed!important;z-index:8!important;inset:max(4px,env(safe-area-inset-top)) auto auto 50%!important;transform:translateX(-50%)!important;width:clamp(124px,40vw,204px)!important;height:auto!important;min-height:27px!important;display:grid!important;place-items:center!important;padding:5px 12px!important;background:transparent url(scroll.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;pointer-events:none!important;font:700 13px/1.15 var(--book-hand)!important;color:#4c301d!important;-webkit-text-fill-color:#4c301d!important;text-shadow:none!important}
+ body.relay-friend-battle #app #online-bar :is(.ob-who,.ob-side,.ob-help){display:none!important}
+ body.relay-friend-battle #app #online-bar .ob-state{white-space:nowrap;color:#4c301d!important;-webkit-text-fill-color:#4c301d!important}
+ body.relay-friend-battle #app #online-bar .ob-state:before{width:6px!important;height:6px!important;background:#946122!important;box-shadow:none!important;border:1px solid #613c1b!important}
+ body.relay-friend-battle:has(#modal-root .modal) #app #online-bar{visibility:hidden!important}
 }
 
 /* F13: isolated visual-audit repair. */
@@ -1493,7 +1493,7 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
 #modal-root#modal-root .result-sheet.reward-page .podium .pod-say{color:#493219!important;-webkit-text-fill-color:#493219!important;background:#fff0cf!important;border:1px solid #c49e5c!important;border-radius:7px!important;max-width:94%!important;margin-inline:auto!important;padding:4px 8px!important;box-shadow:none!important;text-shadow:none!important}
 }
 
-@layer garden { @media (max-width:899px) and (orientation:portrait) { body.online-trouble.illustrated #app #online-bar.trouble:not([hidden]){position:absolute!important;top:8.5%!important;bottom:auto!important;left:50%!important;margin:0!important;min-height:16px!important;height:clamp(16px,2.6dvh,21px)!important;padding:1px 10px!important;line-height:1!important;font-size:12px!important} } }
+@layer garden { @media (max-width:899px) and (orientation:portrait) { body.relay-friend-battle.illustrated #app #online-bar:not([hidden]){position:absolute!important;top:8.5%!important;bottom:auto!important;left:50%!important;margin:0!important;min-height:16px!important;height:clamp(16px,2.6dvh,21px)!important;padding:1px 10px!important;line-height:1!important;font-size:12px!important} } }
 
 /* F03 independent visual review. */
 @layer garden {
@@ -1521,4 +1521,25 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
 #modal-root#modal-root .match-setup :is(.setup-label,.setup-hint,#difficulty-description){color:#fff4d5!important;-webkit-text-fill-color:#fff4d5!important;text-shadow:0 1px 2px #351c0c!important;opacity:1!important}
  #modal-root#modal-root .match-setup .setup-label{font-weight:800!important;line-height:1.25!important;display:block!important}
  #modal-root#modal-root .match-setup .setup-hint{font-weight:600!important;line-height:1.3!important;padding:2px 0!important}
+}
+
+/* Keep the record text in the scroll's actual paper field: its rolled edge art
+   retains a fixed thickness even when stats or a translated note add rows. */
+@layer garden {
+ #modal-root .home-account .record-card.record-card{
+   box-sizing:border-box!important;background:transparent!important;box-shadow:none!important;
+   border:solid transparent!important;border-width:25px 29px 27px!important;
+   border-image: url(scroll.webp) 57 86 54 fill / 25px 29px 27px stretch!important;
+   padding:5px 4px 6px!important;text-align:center!important;
+ }
+ #modal-root .home-account .record-card .record-rank{
+   font-family:var(--book-hand)!important;padding:0 4px!important;
+   text-shadow:none!important;-webkit-text-stroke:0!important;letter-spacing:.01em!important;
+ }
+ #modal-root .home-account .record-card .record-note{
+   margin:6px 0 0!important;opacity:1!important;
+ }
+ @media(max-width:360px){
+  #modal-root .home-account .record-card .record-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ }
 }

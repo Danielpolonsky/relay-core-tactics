@@ -1,5 +1,12 @@
 // Atlas rectangles are [left, top, width, height] in the original illustration.
 const atlas={"north":[3,3,591,122],"south":[599,3,562,113],"energy":[1166,3,166,102],"eye":[1337,3,94,94],"pause":[1436,3,94,97],"gear":[3,129,99,99],"hand":[107,129,99,100],"move":[211,129,202,106],"jab":[418,129,182,100],"end":[605,129,257,105],"shard":[867,129,98,131],"gem":[970,129,102,137],"heart":[1077,129,82,36],"price":[1164,129,70,45],"mechanarch":[1239,129,275,52],"wintermere":[3,270,292,52],"art0":[300,270,139,218],"art1":[444,270,135,218],"art2":[584,270,135,218],"art3":[724,270,136,218],"art4":[865,270,138,218],"rim":[1008,270,154,237],"kingbriar":[1167,270,316,72],"matriarch":[3,511,316,58],"confirm":[324,511,192,48],"cancel":[521,511,165,51],"w0":[691,511,52,64],"w1":[748,511,31,64],"w2":[784,511,46,64],"w3":[835,511,44,64],"w4":[884,511,52,64],"w5":[941,511,45,64],"w6":[991,511,48,64],"w7":[1044,511,43,64],"w8":[1092,511,48,64],"w9":[1145,511,46,64],"w10":[1196,511,39,64],"b0":[1240,511,50,64],"b1":[1295,511,30,64],"b2":[1330,511,45,64],"b3":[1380,511,43,64],"b4":[1428,511,52,64],"b5":[1485,511,45,64],"b6":[3,579,46,64],"b7":[54,579,44,64],"b8":[103,579,47,64],"b9":[155,579,45,64],"b10":[205,579,39,64],"tile":[249,579,204,284],"coral":[458,579,204,284],"aqua":[667,579,204,284],"gold":[876,579,204,284],"piecewintermere":[1085,579,144,166],"pieceflurry":[1234,579,144,149],"piecesleet":[1383,579,148,132],"piecesentinel":[3,867,144,150],"piecepatch":[152,867,133,123],"piecemechanarch":[290,867,162,165],"W":1536,"H":1034};
+// These two extracted plaques carry 5–8 pixels of the old pond between the
+// crown and the rounded end. Follow the actual silhouette, not its atlas box.
+// Working in native atlas coordinates preserves the textured gold bevel.
+const plaqueContours={
+ north:'M0 62C0 27 25 0 61 0C80 0 91 6 104 12Q113 16 135 16H535C565 16 588 34 589 62C589 90 570 109 540 110H129Q108 110 98 115Q84 122 58 122C24 122 0 97 0 65Z',
+ south:'M0 56C0 24 21 0 57 0Q78 0 96 8Q107 12 119 12H506C537 12 560 30 560 58C560 86 539 104 511 105H117Q107 105 98 107Q82 113 56 113C25 113 0 92 0 57Z'
+};
 export function loadArt(defs){
  if(document.getElementById('carvings'))return;
  defs.insertAdjacentHTML('beforeend',`
@@ -10,7 +17,7 @@ export function loadArt(defs){
  <stop stop-color="#ffffff"/><stop offset=".5" stop-color="#fffde3" stop-opacity=".68"/><stop offset="1" stop-color="#1f1737" stop-opacity=".28"/>
  </linearGradient>`);
  defs.insertAdjacentHTML('beforeend',
-  '<image id="carvings" width="'+atlas.W+'" height="'+atlas.H+'" href="lagoon/carving.webp"/>'+Object.keys(atlas).filter(k=>Array.isArray(atlas[k])).map(k=>'<clipPath id="cut-'+k+'"><rect width="'+atlas[k][2]+'" height="'+atlas[k][3]+'"/></clipPath>').join(''));
+  '<image id="carvings" width="'+atlas.W+'" height="'+atlas.H+'" href="lagoon/carving.webp"/>'+Object.keys(atlas).filter(k=>Array.isArray(atlas[k])).map(k=>'<clipPath id="cut-'+k+'">'+(plaqueContours[k]?'<path d="'+plaqueContours[k]+'"/>':'<rect width="'+atlas[k][2]+'" height="'+atlas[k][3]+'"/>')+'</clipPath>').join(''));
 }
 // Everything shares one texture, even when the controls are separate accessible buttons.
 export function stamp(key,x,y,w,h,cls=''){

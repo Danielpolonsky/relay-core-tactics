@@ -14,13 +14,13 @@ function plane(tab,display,contents,src){return `<div class="home-art-plane seco
  <h1 class="secondary-sr-only">${display}</h1>
  <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">
  ${contents}</div>`;}
-export function paintedFactionLanding({src=plates.factions,general=''}={}){
+export function paintedFactionLanding({src=plates.factions}={}){
  const houses=[
   ['robots','The Circuit',12,256,824,190],['aliens','The Bloom',13,960,827,182],
   ['squirrels','The Bramblefolk',13,1155,827,188],['frost','The Rimebound',13,1355,827,192],
  ];
  return plane('factions','Factions',`${houses.slice(0,1).map(([id,name,...xy])=>hit(name,xy,`data-open-faction="${id}"`)).join('')}
- ${general?`<div class="foundry-landing" aria-hidden="true">${general}<span>Mechanarch</span></div>`:''}
+
  ${hit('Mechanarch: general. Open details',[198,450,448,474],'data-unit-info="mechanarch"')}
  ${houses.slice(1).map(([id,name,...xy])=>hit(name,xy,`data-open-faction="${id}"`)).join('')}`,src);
 }

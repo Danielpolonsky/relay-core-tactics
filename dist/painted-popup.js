@@ -1,6 +1,6 @@
 // The chrome is sampled from the owner-approved illustrated Dash inspector; the card and facts are real UI.
 const clean=value=>String(value??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-export function paintedPopup({id,title,frame,rarity,rarityBadge,rule,cost,printedCost,owner,target,notes='',extra='',closeMode='battle'}){
+export function paintedPopup({id,title,frame,rarity,rarityBadge,rule,cost,printedCost,owner,target,notes='',extra='',priceLabel=null,factsLabel='Card facts',closeMode='battle'}){
  const dash=id==='cmd_dash',shortTitle=clean(title),seal=rarityBadge||clean(rarity);
  return `<article class="painted-card-popup" aria-label="${shortTitle} card details" data-card-inspected="${clean(id)}">
   <svg class="painted-card-chrome" viewBox="90 356 674 979" aria-hidden="true" focusable="false">
@@ -19,8 +19,8 @@ export function paintedPopup({id,title,frame,rarity,rarityBadge,rule,cost,printe
   <div class="painted-card-face-area">${frame}</div>
   <div class="painted-card-facts"><div class="painted-card-rarity-token" aria-label="${clean(rarity)} rarity">${seal}</div>
    <p class="painted-card-rule">${rule}</p>
-   <p class="painted-card-cost-line"><strong>${Number(cost)} Energy</strong>${printedCost===cost?'':` <small>(printed ${Number(printedCost)})</small>`}</p>
-   ${owner||target||notes||extra?`<details class="painted-card-more"><summary>Card facts</summary><div class="painted-card-more-content">${target?`<p><strong>Target:</strong> ${clean(target)}</p>`:''}${owner?`<p><strong>Played by:</strong> ${clean(owner)}</p>`:''}${notes}${extra}</div></details>`:''}
+   <p class="painted-card-cost-line"><strong>${priceLabel==null?Number(cost)+' Energy':clean(priceLabel)}</strong>${priceLabel!=null||printedCost===cost?'':` <small>(printed ${Number(printedCost)})</small>`}</p>
+   ${owner||target||notes||extra?`<details class="painted-card-more"><summary>${clean(factsLabel)}</summary><div class="painted-card-more-content">${target?`<p><strong>Target:</strong> ${clean(target)}</p>`:''}${owner?`<p><strong>Played by:</strong> ${clean(owner)}</p>`:''}${notes}${extra}</div></details>`:''}
   </div>
  </article>`;
 }

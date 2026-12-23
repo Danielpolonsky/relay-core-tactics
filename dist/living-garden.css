@@ -536,3 +536,271 @@ html body.replaying #app #plaques{display:none!important}
  #modal-root .returns-modal .reserve-energy{color:#005952!important;background:#abdec580!important;text-shadow:none!important}
  #modal-root .returns-modal .reserve-row{border-top:1px solid #c9883638!important}
 }
+
+/* Grey the complete painted face, not the obsolete cost badge. The selection
+   and keyboard rings remain outside it; inspection/cycling still work. */
+@layer garden {
+ body #app #hand button.command-card.unaffordable>.card-face,
+ body #app .deploy-card.poor>.realm-card{filter:grayscale(1) brightness(.87)!important}
+}
+/* In short touch landscape, use width rather than spending height on the hand.
+   The illustrated panels retain their native handlers. Large tiles get the
+   whole left half; the independently scrollable card rail stays on the right. */
+@layer garden { @media (orientation:landscape) and (max-height:520px) and (pointer:coarse) {
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app {
+   --rail:clamp(270px,45vw,430px); --rail-gap:8px; --field:calc(100% - var(--rail));
+   height:100dvh!important; width:100%!important;max-width:none!important;overflow:hidden!important;
+ }
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .game-layout{display:contents!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .arena{position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:var(--field)!important;height:100%!important;margin:0!important;overflow:hidden!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .board-wrap,
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #board{position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #plaques{display:none!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .topbar{position:absolute!important;inset:0 0 auto auto!important;width:var(--rail)!important;height:42px!important;min-height:0!important;padding:0 5px!important;box-sizing:border-box!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .bottom-dock{position:absolute!important;inset:44px 0 0 auto!important;display:flex!important;flex-flow:column!important;align-items:stretch!important;justify-content:center!important;gap:8px!important;width:var(--rail)!important;height:calc(100% - 44px)!important;padding:39px 7px 35px!important;box-sizing:border-box!important;overflow:auto!important;background:linear-gradient(90deg,#124f5536,#174b5059)!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app :is(.command-panel,.hand-section){position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;box-sizing:border-box!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel{display:flex!important;flex-flow:column!important;padding:3px!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .dock-head{position:static!important;inset:auto!important;display:flex!important;transform:none!important;width:100%!important;justify-content:space-between!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .hand-section {display:flex!important;align-items:center!important;height:clamp(90px,27vh,132px)!important;gap:3px!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .hand-section :is(#hand,#return-status):not([hidden]){position:static!important;inset:auto!important;max-width:100%!important;min-width:0!important;flex:1!important;width:auto!important;height:100%!important;overflow-x:auto!important;overflow-y:hidden!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #hand .command-card{min-width:48px!important;max-width:68px!important;flex:1 0 48px!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .art-plaque{display:block!important;position:absolute!important;left:calc(100% - var(--rail)/2)!important;right:auto!important;transform:translateX(-50%)!important;width:min(68% - 48px,205px)!important;height:32px!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;z-index:4!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #art-north{top:46px!important;bottom:auto!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #art-south{bottom:2px!important;top:auto!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .art-plaque .enamel{display:block!important;inset:0!important;width:100%!important;height:100%!important}
+}}
+@layer garden { @media (orientation:landscape) and (max-height:520px) and (pointer:coarse) {
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel :is(#instruction,#steps,.panel-bottom){display:none!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel .basic-tray{margin:0!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #return-status .deploy-tray{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #return-status .deploy-more{position:static!important;inset:auto!important;width:44px!important;min-width:0!important;max-width:44px!important;padding:0!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #return-status .deploy-cards{overflow-x:auto!important;scrollbar-width:thin!important;padding:3px!important}
+}}
+
+@layer garden {
+body.relay-friend-battle #app #online-bar:not([hidden]):not(.trouble) .ob-state:before{background:#28714b!important}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ html.landscape-ok body.relay-friend-battle.illustrated #app #online-bar:not([hidden]){position:fixed!important;left:auto!important;right:6px!important;top:81px!important;inset-inline-start:auto!important;transform:none!important;width:fit-content!important;min-width:93px!important;max-width:calc(var(--rail) - 12px)!important;min-height:17px!important;height:auto!important;padding:1px 10px!important;font-size:11px!important}
+}
+}
+
+@layer garden {
+#modal-root section.modal.has-inner-paper{overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:clamp(20px,6vw,36px) clamp(16px,4.3vw,30px) clamp(24px,6.8vw,38px)!important}
+#modal-root section.modal.has-inner-paper>.inner-paper-scroll{box-sizing:border-box;max-height:100%;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px;scrollbar-width:thin;padding:3px 2px 8px;flex:0 1 auto;isolation:isolate}
+#modal-root .has-inner-paper #online-back{align-self:flex-start;flex:none}
+#modal-root .has-inner-paper .help-body{overflow:visible!important;max-height:none!important}
+#modal-root .has-inner-paper :is([data-arena-close],.close-modal){z-index:5}
+}
+
+@layer garden {
+#modal-root .realm-library.gallery{display:flex!important;flex-direction:column!important;overflow:hidden!important;position:absolute!important}
+#modal-root .realm-library.gallery>.gallery-sign{isolation:isolate;position:relative!important;flex:0 0 24cqw!important;z-index:4!important;background-color:var(--ground,#254e38)!important}
+#modal-root .realm-library.gallery>.gallery-list{position:relative!important;z-index:1!important;isolation:isolate;min-height:0!important;flex:1 1 0!important;overflow:auto!important;clip-path:inset(0)!important;scroll-padding-block:7px}
+#modal-root .realm-inspector .crew-tabs{background-color:#efd8a1!important;isolation:isolate}
+}
+
+@layer garden {
+#modal-root .friend-room .room-code-card{padding:8px 10px!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center}
+#modal-root .friend-room .room-code-card>.room-code{box-sizing:border-box;display:inline-flex!important;justify-content:center!important;align-items:center;gap:clamp(1px,.7vw,6px);width:auto!important;max-width:100%!important;white-space:nowrap!important;line-height:1.25!important;font:700 clamp(15px,4.8vw,23px)/1.25 var(--book-hand),Georgia,serif!important;font-variant-numeric:tabular-nums;letter-spacing:.035em!important;padding:5px 13px!important;background:transparent url(garden/scroll.webp) center/100% 100% no-repeat!important;color:#523319!important;text-shadow:none!important;border:0!important;box-shadow:none!important}
+#modal-root .room-code-card .room-code i{font-style:normal;opacity:.65}
+#modal-root .room-code-actions{margin-top:7px!important}
+}
+
+@layer garden {
+#modal-root .modal :is(h2.framed-lesson-title,h2.reward-title):not(.sr-only){text-wrap:balance;overflow-wrap:normal!important;box-sizing:border-box}
+#modal-root .modal h2.framed-lesson-title,#modal-root .modal.training-finish h2.reward-title{display:grid!important;place-content:center!important;position:relative!important;padding:12px 17%!important;min-height:62px!important;height:auto!important;line-height:1.1!important;font-size:clamp(18px,5vw,25px)!important;max-width:100%!important;margin:8px auto!important}
+}
+
+@layer garden {
+#modal-root .field-inspector .painted-card-face-area>.realm-card,#modal-root .field-inspector .field-portrait{position:relative!important;display:block!important;width:100%!important;height:100%!important;inset:auto!important;box-sizing:border-box!important}
+#modal-root .field-inspector .field-portrait{background:#e8d6a1 url(garden/foundry.webp) center/cover;border-radius:8%}
+#modal-root .field-inspector .field-portrait .figurine{width:90%!important;height:90%!important;margin:4%}
+#modal-root .field-inspector .inspector-codex{font:700 1em var(--book-hand),Georgia,serif;color:#215849;text-decoration:underline;background:none;border:0;min-height:38px}
+}
+
+@layer garden {
+#modal-root .wb-shell .wb-unit .unit-select{gap:1px!important;height:auto!important;padding:4px 2px 40px!important;justify-content:flex-start!important}
+#modal-root .wb-shell .wb-unit .realm-caption{line-height:1.08!important;font-size:clamp(12px,3.55cqw,18px)!important}
+#modal-root .wb-shell .wb-unit .wb-status{box-sizing:border-box;display:block;margin:2px auto;color:#5c3e22;font:700 clamp(11px,2.95cqw,14px)/1.2 var(--book-hand)!important}
+#modal-root .wb-shell .wb-unit.active .wb-status{color:#14634c}
+#modal-root .wb-shell .wb-unit .unit-select .pick-number{top:2px!important;left:3px!important;right:auto!important;transform:none!important;width:18px!important;height:18px!important;font-size:12px!important}
+#modal-root .wb-shell .wb-unit .wb-info{font-size:clamp(12px,3.5cqw,16px)!important;line-height:1.1!important}
+#modal-root .wb-shell .wb-sub small{max-width:14em;text-wrap:balance}
+}
+
+@layer garden {
+#modal-root .dc-legacy .gd-confirm .gd-tools{display:grid!important;grid-template-columns:1.15fr 1fr;gap:6px;padding-top:5px}
+#modal-root .dc-legacy .gd-confirm button{box-sizing:border-box;min-height:40px!important;display:inline-flex!important;gap:4px;align-items:center;justify-content:center}
+#modal-root .dc-legacy .gd-confirm [data-cancel-delete]{background:var(--mp-deck-kit,url(garden/deck-kit.webp)) 93.5% 51.6%/216% 1280% no-repeat!important;color:#fff7cc!important;-webkit-text-fill-color:#fff7cc!important}
+#modal-root .dc-legacy .gd-confirm [data-confirm-delete]{border-radius:7px!important;border:1.5px solid #934c2e!important;background:#fae9c5!important;color:#813f24!important;-webkit-text-fill-color:#813f24!important;text-shadow:none!important}
+#modal-root .undo-local-deck{display:block;width:95%;margin:5px auto;padding:9px;color:#284d36;background:#f8e4ae;border:1.5px solid #a8844e;border-radius:6px;font:700 15px var(--book-hand)}
+}
+
+@layer garden {
+body.replaying #replay-bar button:is(#rb-prev,#rb-next){display:grid!important;place-items:center;padding:0!important;min-width:40px!important;min-height:40px!important;width:40px!important;height:40px!important}
+body.replaying #replay-bar .replay-carving{display:block!important;width:26px!important;height:25px!important;transform:none!important;filter:drop-shadow(0 1px .5px #40260e)}
+body.replaying #replay-bar button:is(#rb-prev,#rb-next):disabled{opacity:.52!important;filter:grayscale(.84)!important}
+}
+
+@layer garden {
+#modal-root .glossary-no-results:not([hidden]){display:grid;justify-items:center;text-align:center;gap:6px;margin:10px 4px;padding:24px 13%;background:transparent url(garden/scroll.webp) center/100% 100% no-repeat;color:#4b301b}
+#modal-root .glossary-no-results b{font:700 clamp(19px,5vw,25px) var(--book-hand)}
+#modal-root .glossary-no-results p{margin:0;font:600 15px/1.35 var(--book-hand)}
+#modal-root .glossary-no-results button{min-height:42px;font:700 15px var(--book-hand);color:#fff2c7;background:var(--mp-deck-kit,url(garden/deck-kit.webp)) 93.5% 51.6%/216% 1280% no-repeat;border:0;padding:8px 22px}
+}
+
+@layer garden {
+#modal-root :is(.result-sheet,.arena-page) .rs-record{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:5px 10px!important;margin:8px auto!important;padding:4px 9px!important;background:transparent!important}
+#modal-root :is(.result-sheet,.arena-page) .rs-record>span{display:inline-flex!important;align-items:center!important;gap:4px!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;color:#4c331c!important;-webkit-text-fill-color:#4c331c!important;text-shadow:none!important;font:700 14px/1.18 var(--book-hand)!important}
+#modal-root :is(.result-sheet,.arena-page) .rs-record>span:last-child:not([class]){flex-basis:100%;justify-content:center;color:#755b38!important; font-size:13px!important}
+#modal-root .rs-medal{display:inline-block;width:27px;height:27px;flex:none;background-image:url(garden/badges.webp);background-size:356% 540%;border-radius:50%;filter:drop-shadow(0 1px 1px #55361480)}
+#modal-root .rs-medal.rank{background-position:43% 47%}#modal-root .rs-medal.wins{background-position:76% 47%}#modal-root .rs-medal.streak{background-position:8% 48%}
+}
+
+@layer garden {
+@media(min-width:740px){#modal-root .overlay:has(.home:not(.exact-lobby)),#modal-root .overlay:has(.deck-builder),#modal-root .overlay:has(.deck-catalog-home),#modal-root .overlay:has(.home .secondary-portrait){background:#265947 url(lagoon/sunpool-wide.webp) center/cover no-repeat!important}
+#modal-root .overlay:has(.deck-catalog-home) .modal{box-shadow:0 0 60px #17361455!important}}
+}
+
+@layer garden {
+@media (min-width:900px) and (max-width:1199px) and (min-height:560px){
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .game-layout{display:grid!important;grid-template-columns:clamp(139px,16vw,177px) minmax(0,1fr) clamp(208px,23vw,270px)!important;column-gap:clamp(6px,1vw,12px)!important}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .squad-panel{position:relative!important;display:block!important;grid-column:1!important;grid-row:1 / 3!important;width:auto!important;min-width:0!important;align-self:stretch!important;height:auto!important;max-height:calc(100dvh - 80px)!important;overflow:auto!important;padding:8px 5px!important;box-sizing:border-box;scrollbar-width:thin}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .squad-panel .aside-note{display:none!important}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .arena{grid-column:2!important;grid-row:1!important;min-width:0!important}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel{grid-column:3!important;min-width:0!important}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .hand-section{grid-column:2!important;min-width:0!important}
+ body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #crew .crew-card{min-width:0!important;max-width:100%!important}
+}
+}
+
+@layer garden {
+#modal-root details.pw-forgot{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#modal-root details.pw-forgot>summary{color:#285844!important;-webkit-text-fill-color:#285844!important;font:700 15px/1.2 var(--book-hand)!important;padding:8px 0!important;text-decoration:underline;cursor:pointer}
+#modal-root .keeper-slip{margin:3px 0;padding:16px 8%;background:transparent url(garden/scroll.webp) center/100% 100% no-repeat;color:#4c321c}
+#modal-root .keeper-slip strong{display:block;font:700 20px/1.15 var(--book-hand)!important;text-align:center}
+#modal-root .keeper-slip p{background:none!important;border:0!important;box-shadow:none!important;padding:1px 0!important;margin:6px 0!important;font:600 14px/1.28 var(--book-hand)!important}
+#modal-root .keeper-slip button{width:100%!important;padding:6px 4px!important;min-height:38px!important;font:700 14px/1.2 var(--book-hand)!important}
+#modal-root .keeper-slip [data-keep-local]{background:var(--mp-deck-kit,url(garden/deck-kit.webp)) 93.5% 51.6%/216% 1280% no-repeat!important;color:#fff1c5!important;-webkit-text-fill-color:#fff1c5!important}
+#modal-root .keeper-slip [data-start-new]{color:#285844!important;-webkit-text-fill-color:#285844!important;text-decoration:underline!important;background:transparent!important;border:0!important;box-shadow:none!important}
+}
+
+@layer garden {
+#modal-root#modal-root .modal.training-finish h2.reward-title,#modal-root#modal-root .modal h2.framed-lesson-title{background:transparent url(garden/folio.webp) center bottom/100% 200% no-repeat!important;color:#fff0c3!important;-webkit-text-fill-color:#fff0c3!important;text-shadow:0 1px 2px #173729!important}
+#modal-root#modal-root .modal.training-finish h2.reward-title{min-height:82px!important;padding:15px 16%!important;line-height:1.04!important;font-size:clamp(18px,5.2vw,25px)!important}
+}
+
+@layer garden {
+#modal-root#modal-root .modal.guide-board .glossary-no-results:not([hidden]){padding:30px 14% 26px!important}
+#modal-root#modal-root .modal.guide-board .glossary-no-results #clear-terms{color:#fff4d1!important;-webkit-text-fill-color:#fff4d1!important;text-shadow:0 1px 1px #214532!important}
+}
+
+@layer garden {
+#modal-root#modal-root .account-card details.pw-forgot .keeper-slip{padding:24px 10% 20px!important}
+#modal-root#modal-root .account-card details.pw-forgot .keeper-slip p{background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;text-shadow:none!important;color:#49351f!important;-webkit-text-fill-color:#49351f!important}
+#modal-root#modal-root .account-card .keeper-slip button[data-keep-local],#modal-root#modal-root .account-card .keeper-slip button[data-start-new]{color:#244d3c!important;-webkit-text-fill-color:#244d3c!important;text-shadow:none!important;background:#f6e2a9!important;border:1.5px solid #b18036!important;border-radius:10px!important;box-shadow:inset 0 1px #fff5c5!important}
+#modal-root#modal-root .account-card .keeper-slip button[data-start-new]{font-size:13px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+}
+@layer garden { @media (orientation:landscape) and (max-height:520px) and (pointer:coarse) {
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;gap:4px!important;align-items:center!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel :is(.dock-head,.phase-title,.action-row,.commit-row,.basic-tray,#basic-actions){display:contents!important}
+ html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .command-panel :is(#energy,#end-turn,[data-basic],#general-command,#cancel,#confirm,#cycle-selected,#thaw-command):not([hidden]){position:relative!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;align-self:stretch!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important}
+ html.landscape-ok body.illustrated #app .command-panel #energy{grid-area:1/1/2/2!important}
+ html.landscape-ok body.illustrated #app .command-panel #end-turn{grid-area:1/2/2/5!important}
+ html.landscape-ok body.illustrated #app .command-panel [data-basic=step]{grid-area:2/1/3/3!important}
+ html.landscape-ok body.illustrated #app .command-panel [data-basic=jab]{grid-area:2/3/3/5!important}
+ html.landscape-ok body.illustrated #app .command-panel #general-command{grid-area:3/1/4/5!important}
+ html.landscape-ok body.illustrated #app .command-panel #confirm{grid-column:3/5!important}
+ html.landscape-ok body.illustrated #app .command-panel :is(#thaw-command,#cycle-selected,#cancel){grid-column:span 2!important}
+ html.landscape-ok body.illustrated #app .command-panel :is(#action-options,#preview,#selected-details,#coach){grid-column:1/-1!important;position:relative!important;inset:auto!important;width:100%!important;margin:0!important}
+ html.landscape-ok body.illustrated #app .command-panel :is(#action-options,#preview,#selected-details):empty{display:none!important}
+ html.landscape-ok body.illustrated #app .command-panel #own-chip:empty{display:none!important}
+}}
+
+@layer garden { @media(min-width:701px) and (min-height:521px){
+ #app .top-actions #undo:not([hidden]){position:relative!important;inset:auto!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-width:62px!important;min-height:40px!important;padding:4px 9px!important;background:#f7d898!important;border:2px solid #aa7737!important;border-radius:13px!important;color:#503118!important;font:700 15px var(--book-hand)!important;box-shadow:inset 0 2px #ffedb6!important}
+}}
+
+@layer garden {
+#modal-root :is(.result-sheet,.arena-page) .rs-medal{background-image:url(garden/honors.webp)!important;background-size:300% 100%!important}
+#modal-root :is(.result-sheet,.arena-page) .rs-medal.rank{background-position:0 center!important}
+#modal-root :is(.result-sheet,.arena-page) .rs-medal.wins{background-position:50% center!important}
+#modal-root :is(.result-sheet,.arena-page) .rs-medal.streak{background-position:100% center!important}
+}
+
+/* Field rules vary in length. Keep the facts door visible; long descriptions
+   scroll within the rule line, never beneath the outer painted trim. */
+@layer garden{
+ #modal-root .field-inspector .painted-card-popup:not(:has(details[open])) .painted-card-face-area{height:36%!important;inset:19% auto auto 27%!important}
+ #modal-root .field-inspector .painted-card-facts:not(:has(details[open])){top:56%!important;bottom:8%!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;align-content:center;align-items:center;gap:2px;overflow:visible!important;box-sizing:border-box}
+ #modal-root .field-inspector .painted-card-facts:not(:has(details[open])) .painted-card-rule{width:100%;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #modal-root .field-inspector .painted-card-facts:not(:has(details[open])) .painted-card-more{margin:0!important}
+ #modal-root .field-inspector .painted-card-more-content .inspector-codex{display:block;margin:6px auto 0}
+}
+@layer garden{
+ #modal-root .reserve-journal h2:first-of-type{white-space:nowrap!important;padding-inline:clamp(24px,11%,56px)!important;font-size:clamp(17px,4.6vw,24px)!important;box-sizing:border-box}
+}
+
+@layer garden{
+#modal-root .gallery .gallery-pinned-name[hidden]{display:none!important}
+#modal-root .gallery .gallery-pinned-name:not([hidden]){position:absolute;display:grid;place-items:center;left:0;right:0;top:24cqw;height:11cqw;box-sizing:border-box;z-index:3;pointer-events:none;background:linear-gradient(#4e3722,#402715)!important}
+#modal-root .gallery .gallery-pinned-name b{box-sizing:border-box;display:grid;place-items:center;width:72%;height:92%;background:transparent url(garden/sign-ribbon.webp) center/100% 100% no-repeat;color:#fff4c6!important;font:700 clamp(14px,4.5cqw,23px)/1 var(--book-hand)!important;text-shadow:0 1px #214d35}
+#modal-root .gallery.pinned-crew-name .gallery-list{clip-path:inset(11cqw 0 0)!important;scroll-padding-top:12cqw!important}
+#modal-root .gallery.pinned-crew-name .gallery-stage :is(h2,.gallery-role){visibility:hidden!important}
+
+}
+
+@layer garden{
+#modal-root#modal-root .modal.friend-room .inner-paper-scroll>h2{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:100%!important;max-width:100%!important;height:55px!important;min-height:55px!important;padding:0 17%!important;margin:4px auto 8px!important;text-align:center!important;line-height:1.1!important;font-size:clamp(17px,5vw,23px)!important;color:#ffefbf!important;-webkit-text-fill-color:#ffefbf!important;text-shadow:0 1px 2px #184838!important;background:transparent url(garden/sign-ribbon.webp) center/100% 100% no-repeat!important}
+#modal-root#modal-root .modal.friend-room>.inner-paper-scroll{clip-path:inset(0 0 0 round 7px)!important;scroll-padding-bottom:20px!important;padding:5px 4px 14px!important}
+#modal-root#modal-root .modal.friend-room>.room-footer{flex:0 0 auto!important;position:relative!important;inset:auto!important;margin:9px 3px 0!important;padding:4px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:stretch;gap:2px 5px}
+#modal-root#modal-root .friend-room>.room-footer :is(#online-ready,#online-start){width:100%!important;max-width:none!important;min-height:41px!important;height:41px!important;font-size:clamp(12px,3.4vw,16px)!important;line-height:1.05!important;padding:2px 9px!important;margin:0!important}
+#modal-root#modal-root .friend-room>.room-footer .start-why{grid-column:1/-1;margin:0!important;padding:3px 1px 0!important;font-size:12px!important;text-align:center!important}
+#modal-root#modal-root .friend-room>.room-footer #online-home{display:none!important}
+}
+
+@layer garden{
+#modal-root#modal-root .modal.reserve-journal .inner-paper-scroll{clip-path:inset(0 round 7px)!important;scroll-padding-bottom:16px;padding-bottom:15px}
+#modal-root#modal-root .modal.reserve-journal .inner-paper-scroll>h2{box-sizing:border-box!important;display:grid!important;place-items:center!important;text-align:center!important;height:57px!important;min-height:57px!important;margin:7px auto 13px!important;padding:0 40px!important;width:100%!important;max-width:100%!important;white-space:nowrap!important;font-size:clamp(17px,4.5vw,22px)!important;line-height:1.1!important;color:#fff0c7!important;-webkit-text-fill-color:#fff0c7!important;text-shadow:0 1px #004b3b!important;background:transparent url(garden/sign-ribbon.webp) center/100% 100% no-repeat!important}
+
+}
+
+@layer garden{
+#modal-root#modal-root .modal.training-finish h2.reward-title,#modal-root#modal-root .modal h2.framed-lesson-title{background:transparent url(garden/sign-ribbon.webp) center/100% 100% no-repeat!important;font-size:clamp(16px,4.1vw,21px)!important;height:77px!important;min-height:77px!important;padding:9px 16%!important;box-sizing:border-box;line-height:1.03!important;text-wrap:balance}
+
+}
+
+@layer garden{
+#modal-root#modal-root .dc-legacy:has(.gd-confirm){clip-path:inset(0 round 3px);padding:15px 8px 20px!important;scroll-padding-block:15px}
+#modal-root#modal-root .dc-legacy:has(.gd-confirm)>:not(:has(.gd-confirm)),#modal-root .dc-legacy:has(.gd-confirm) .gd-entry:not(:has(.gd-confirm)),#modal-root .dc-legacy .gd-entry:has(.gd-confirm)>.gd-tools{display:none!important}
+#modal-root#modal-root .dc-legacy .gd-confirm{margin:10px auto 0!important;font-size:clamp(14px,4.2vw,18px)!important}
+#modal-root#modal-root .dc-legacy .gd-confirm .gd-tools button{height:43px!important;padding:4px 12px!important;border:none!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;text-shadow:0 1px 2px #361809!important;color:#fff1ce!important;-webkit-text-fill-color:#fff1ce!important}
+#modal-root#modal-root .dc-legacy .gd-confirm button[data-cancel-delete]{background:transparent url(garden/sign-lagoon.webp) center/100% 100% no-repeat!important}
+#modal-root#modal-root .dc-legacy .gd-confirm button[data-confirm-delete]{background:transparent url(garden/sign-ember.webp) center/100% 100% no-repeat!important}
+
+}
+
+@layer garden{
+#modal-root .guide-board .glossary-empty.glossary-status-only{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;padding:0!important;margin:-1px!important;border:0!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+
+}
+
+@layer garden{
+#modal-root#modal-root .account-card details.pw-forgot .keeper-slip{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;background:none!important;border:0!important;padding:4px 0 10px!important;box-shadow:none!important}
+#modal-root#modal-root .account-card .keeper-copy{box-sizing:border-box;display:grid;gap:8px;padding:21px 14% 24px!important;background:transparent url(garden/scroll.webp) center/100% 100% no-repeat!important}
+#modal-root#modal-root .account-card .keeper-doors{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;padding:0 6% 1px}
+#modal-root#modal-root .account-card .keeper-doors button[data-keep-local],#modal-root#modal-root .account-card .keeper-doors button[data-start-new]{box-sizing:border-box!important;width:95%!important;min-height:41px!important;height:41px!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:3px 12px!important;text-decoration:none!important;line-height:1.15!important;font-size:clamp(13px,3.7vw,17px)!important}
+#modal-root#modal-root .account-card .keeper-doors button[data-keep-local]{background:transparent url(garden/sign-lagoon.webp) center/100% 100% no-repeat!important;color:#fff1d2!important;-webkit-text-fill-color:#fff1d2!important;text-shadow:0 1px #17443a!important}
+#modal-root#modal-root .account-card .keeper-doors button[data-start-new]{background:transparent url(garden/sign-brass.webp) center/100% 100% no-repeat!important;color:#522a10!important;-webkit-text-fill-color:#522a10!important;text-shadow:0 1px #ffefbc!important}
+
+}
+
+@layer garden {
+#modal-root#modal-root .account-card details.pw-forgot .keeper-copy{padding:32px 14% 41px!important;gap:8px!important}
+#modal-root#modal-root .account-card details.pw-forgot .keeper-copy p{padding:0!important;margin:0!important;font:600 14px/1.3 var(--book-hand)!important}
+}
+
+@layer garden {
+#toast{box-sizing:border-box!important;min-width:136px;min-height:38px;max-width:min(88vw,490px)!important;display:grid;place-items:center;padding:9px 24px!important;text-align:center;background:transparent url(garden/sign-brass.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #39240b88);color:#4d2b10!important;font:700 clamp(13px,3.4vw,16px)/1.12 var(--book-hand)!important;text-shadow:0 1px #ffeac1}
+body:has(#modal-root .home) #toast{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(68px,11vh,112px))!important}
+}
