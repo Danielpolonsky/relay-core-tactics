@@ -1179,15 +1179,3 @@ body.illustrated:not(.board-focus) #app #hand .command-card.active{outline:3px s
 #app #board #tiles .hex-wrap.available:not(.origin,.chosen) .order-rim{stroke-width:3.05;stroke-dasharray:8 6}
 #app #board #tiles .hex-wrap.origin .order-rim{stroke-width:3.7}
 }
-
-/* Temporary exhibition entry, in the open corner opposite Settings. */
-#modal-root .home-art-plane #board-test{
- position:absolute!important;z-index:6;left:0%;top:.55%;width:30%;height:5.3%;
- display:grid!important;place-items:center;min-width:0;min-height:30px;
- background:transparent url(garden/jade.webp) center/100% 100% no-repeat!important;
- font:normal clamp(11px,min(3.65vw,1.78dvh),18px)/1 Lagoon,sans-serif!important;
- color:#fff1c7!important;text-shadow:0 2px 1px #003b31!important;
- border:0!important;box-shadow:none!important;margin:0!important;padding:0 0 2px!important;
- white-space:nowrap;touch-action:manipulation;filter:drop-shadow(0 2px 2px #421b0e85);
-}
-#modal-root #board-test:active{transform:translateY(2px)}

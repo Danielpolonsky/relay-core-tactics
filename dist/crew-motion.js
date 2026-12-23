@@ -68,44 +68,44 @@ const bones=[
  'meltwick march sun',
  null,null,null,'wintermere wing blizzard'
 ]];
-// Anchors measured in the paired 100-unit cells. Each tuple gives the front
-// eye line, then tool and trailing part centers for front and back art.
+// In each 100-unit projected cell: eye line, then tool and loose part
+// centers for the front view and the same two centers for the back view.
 const anchors=[
  [
- [46,72,69,50,15,74,68,50,14], [33,75,63,23,64,23,62,77,63],
- [50,50,76,20,30,50,71,20,30], [36,50,58,18,61,20,60,79,62],
- [42,75,67,25,15,23,67,69,17], [40,79,37,22,72,20,35,72,76],
- [43,74,66,18,43,72,66,18,43], [37,81,33,22,70,80,31,28,75],
- [43,50,68,27,19,30,65,72,20], [40,74,62,24,37,74,61,23,39],
- [48,70,71,30,19,28,22,74,27], [25,50,59,18,65,24,56,78,58],
- [53,70,76,26,39,73,69,26,40], [48,78,52,38,19,21,48,42,19],
- [38,72,61,21,58,74,56,28,56], [42,81,37,22,74,82,37,28,75]
+ [68,73,76,50,30,75,73,50,34], [68,76,75,24,73,24,73,73,69],
+ [69,50,81,24,37,50,68,24,37], [66,50,81,28,71,22,62,69,75],
+ [72,73,79,26,45,25,60,55,73], [68,78,66,25,76,24,53,58,79],
+ [70,73,72,19,56,73,66,21,59], [67,83,48,28,73,80,46,39,78],
+ [71,50,81,23,36,76,45,49,78], [73,74,69,23,50,73,69,21,57],
+ [74,74,77,30,39,70,41,46,74], [56,50,77,23,66,24,60,48,73],
+ [84,71,85,24,41,73,64,25,39], [76,79,61,46,27,21,57,44,31],
+ [76,73,75,27,72,77,67,33,75], [73,82,53,24,73,84,50,30,80]
  ],[
- [49,50,62,14,54,50,43,14,54], [46,78,35,31,68,19,37,74,73],
- [44,78,71,21,70,78,68,21,70], [42,77,48,22,71,82,42,23,70],
- [50,50,62,22,72,49,28,71,77], [49,75,62,24,70,74,68,26,68],
- [51,80,72,21,70,77,63,22,63], [36,51,68,21,42,76,70,25,36],
- [49,50,65,17,43,51,39,17,43], [63,72,75,23,27,77,73,23,24],
- [56,50,27,20,60,50,24,20,61], [50,84,43,22,73,84,45,20,75],
- [53,77,74,23,73,77,69,23,68], [56,74,73,24,72,77,73,24,70],
- [44,79,63,25,65,23,62,60,25], [46,75,67,22,66,76,69,22,68]
+ [62,50,75,15,54,50,74,15,54], [75,73,65,31,77,26,42,54,79],
+ [73,75,79,23,76,76,76,23,76], [73,74,74,28,75,78,44,44,77],
+ [72,50,81,34,47,50,38,57,77], [70,76,75,50,83,72,68,50,80],
+ [76,78,72,21,71,76,68,26,65], [52,50,77,26,44,76,71,24,75],
+ [66,50,78,18,47,50,41,18,47], [76,73,79,24,44,74,71,26,34],
+ [74,50,43,24,68,50,37,22,69], [69,75,63,27,74,77,50,39,76],
+ [76,73,81,28,80,76,75,26,77], [76,74,81,27,80,76,76,26,76],
+ [78,76,78,30,75,25,69,68,79], [59,50,78,76,74,50,37,73,78]
  ],[
- [43,68,70,24,31,72,69,39,49],[42,50,75,26,29,67,71,39,49],
- [45,50,72,22,28,74,69,38,48],[43,50,66,23,32,76,62,39,52],
- [42,66,68,25,31,73,67,37,47],[44,78,37,26,30,20,38,44,53],
- [44,68,64,25,35,24,55,42,49],[44,22,50,24,30,77,48,39,52],
- [45,66,71,25,33,73,68,39,52],[43,50,68,28,29,66,68,40,51],
- [44,68,68,24,31,77,70,38,51],[46,66,66,26,30,74,70,39,52],
- [42,70,63,24,30,73,68,39,53],[41,74,62,22,28,22,62,39,51],
- [43,71,67,25,32,20,68,41,55],[43,77,47,23,68,77,45,39,51]
+ [73,67,83,50,36,71,66,48,70],[82,50,89,49,34,69,69,46,70],
+ [79,50,87,51,34,74,69,45,68],[78,50,86,47,34,78,68,45,68],
+ [79,68,83,48,34,69,69,45,70],[80,72,71,48,34,24,55,47,70],
+ [79,67,85,48,34,25,64,45,70],[79,25,71,48,34,76,58,47,70],
+ [78,66,85,48,34,71,70,48,70],[78,50,86,48,34,69,72,45,69],
+ [79,68,82,48,34,71,69,48,70],[79,67,83,48,34,67,69,48,70],
+ [77,70,83,31,83,73,70,48,70],[78,69,84,48,34,25,65,48,70],
+ [79,68,84,48,34,28,69,48,70],[74,74,76,49,26,76,56,45,67]
  ],[
- [51,65,70,34,24,74,58,35,23],[35,77,62,19,61,78,63,19,61],
- [30,50,64,18,64,23,57,73,67],[53,73,65,24,39,50,23,51,76],
- [38,50,69,22,51,71,66,29,64],[40,72,61,24,72,28,65,67,59],
- [47,52,75,16,43,50,25,16,43],[43,78,67,22,66,77,65,23,65],
- [46,73,68,22,61,75,74,25,71],[46,69,71,50,23,73,70,34,52],
- [37,70,75,22,57,70,66,49,70],[43,75,67,24,57,23,66,72,60],
- null,null,null,[38,76,65,22,62,75,60,23,63]
+ [81,67,84,35,36,69,62,50,78],[75,77,67,20,67,76,68,22,67],
+ [60,50,82,24,61,20,62,54,81],[84,50,54,26,66,50,30,50,75],
+ [76,50,88,24,54,70,69,27,71],[83,70,86,26,63,28,66,61,73],
+ [78,50,86,18,49,50,33,18,49],[75,76,76,24,76,75,65,24,64],
+ [87,73,80,23,73,73,74,25,73],[81,69,83,51,31,72,65,38,59],
+ [81,70,84,24,65,70,64,51,74],[73,76,81,24,66,27,66,67,64],
+ null,null,null,[68,72,76,22,70,74,65,26,76]
  ]];
 const profiles=new Map();
 bones.forEach((rows,group)=>rows.forEach((line,index)=>{
@@ -114,31 +114,16 @@ bones.forEach((rows,group)=>rows.forEach((line,index)=>{
  const pair=[false,true].map(back=>{
   const [tx,ty,ax,ay]=joints.slice(back?4:0);
   const src='lagoon/crew-'+books[group]+(back?'N':'S')+'.webp';
-  return {id,src,back,group,index,hx:50,hy:back?group===2?32:36:hy,tx,ty,split:50,ax,ay,gait,attack};
+  return {id,src,back,group,index,hx:50,hy:back?group===2?39:43:hy,tx,ty,split:50,ax,ay,gait,attack};
  });
  profiles.set(id,pair);
 }));
-// Each packed cell uses the same overhead projection and ground contact.
-const aligned=new Map();
-for(const [slot,id,back,hy,tx,ty,ax,ay] of [
- [0,'patch',false,68,73,76,50,30],[5,'patch',true,43,75,73,50,34],
- [1,'vesper',false,62,50,75,15,54],[6,'vesper',true,49,50,74,15,54],
- [2,'pip',false,73,67,83,50,36],[7,'pip',true,39,71,66,48,70],
- [3,'rimeguard',false,60,50,82,24,61],[8,'rimeguard',true,38,20,62,54,81],
- [4,'matriarch',false,59,50,78,76,74],[9,'mechanarch',true,39,84,50,30,80]
-]){
- const p=profiles.get(id)[+back];
- aligned.set(p,{...p,src:'lagoon/overhead.webp',slot,hy,tx,ty,ax,ay});
-}
-function profile(id,front,test){
- const p=profiles.get(id)?.[front?0:1];
- return (test||p?.index!==15)&&aligned.get(p)||p
-}
-export function overhead(id,front,test){return profile(id,front,test)?.slot!==undefined}
-function width(p){return p.slot!==undefined?84:p.index===15?103:p.id==='vesper'||p.id==='hail'?98:p.gait==='heavy'?92:87}
-export function figure(id,front,test=false){
- const p=profile(id,front,test),w=width(p),slot=p.slot??p.index;
- return '<svg class="board-skin" x="'+(-w/2)+'" y="'+((p.slot!==undefined?21:15)-w)+'" width="'+w+'" height="'+w+'" overflow="hidden" viewBox="'+slot%4*100+' '+Math.floor(slot/4)*100+' 100 100"><image href="'+p.src+'" width="400" height="400"/></svg>'
+// Both directions use the same projection, tile scale and contact point.
+const cellWidth=84,baseY=21;
+function profile(id,front){return profiles.get(id)?.[front?0:1]}
+export function figure(id,front){
+ const {src,index}=profile(id,front);
+ return '<svg class="board-skin" x="'+(-cellWidth/2)+'" y="'+(baseY-cellWidth)+'" width="'+cellWidth+'" height="'+cellWidth+'" overflow="hidden" viewBox="'+index%4*100+' '+Math.floor(index/4)*100+' 100 100"><image href="'+src+'" width="400" height="400"/></svg>'
 }
 const paints=[['#fffbe0','#5efefa','#0499ac'],['#fff4ff','#fc98ff','#a742da'],['#fff4ab','#ffc24b','#df551d'],['#f1ffff','#82eaff','#3272e0']];
 const {sin,cos,PI,min,max,abs,sqrt}=Math,tau=PI*2;
@@ -160,7 +145,7 @@ function texture(p){
  const c=document.createElement('canvas');c.width=c.height=side;
  const ctx=c.getContext('2d',{willReadFrequently:true});
  const w=img.naturalWidth/4,h=img.naturalHeight/4;
- const slot=p.slot??p.index;
+ const slot=p.index;
  ctx.drawImage(img,slot%4*w,Math.floor(slot/4)*h,w,h,0,0,side,side);
  const rgba=ctx.getImageData(0,0,side,side).data;
  p.ink=new Uint32Array(rgba.buffer);
@@ -535,7 +520,7 @@ function syncStage(){
   const v=g.getScreenCTM();
   if(v){
    const rise=heave((v.e-m.e)/m.a,(v.f-m.f)/m.d);
-   const scale=r.p.slot===undefined?Math.min(m.a,m.d):Math.min(m.a,m.d*1.18);
+   const scale=Math.min(m.a,m.d*1.18);
    list.push([r,matrix(v,scale/m.a,scale/m.d,rise),getComputedStyle(g).opacity])
   }
  }
@@ -620,15 +605,15 @@ document.addEventListener('visibilitychange',resume);reduce.addEventListener('ch
 new MutationObserver(resume).observe(document.querySelector('#modal-root'),{childList:true});
 new MutationObserver(resume).observe(document.body,{attributes:true,attributeFilter:['class']});
 }
-export function rig(g,id,front,test=false){
- const p=profile(id,front,test);if(!p)return;
+export function rig(g,id,front){
+ const p=profile(id,front);if(!p)return;
  const host=g.querySelector('.unit-art');
  let r=cast.get(g);
  if(!r||r.p!==p){
   release(r);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const local=buffer(canvas);
-  const {wrap,node,tags}=layer(width(p),canvas,p.slot!==undefined?21:15);
+  const {wrap,node,tags}=layer(cellWidth,canvas,baseY);
   wrap.dataset.view=front?"front":"back";wrap.dataset.unit=id;
   r={g,p,node,wrap,tags,canvas,...local,orders:[],seed:p.index*.83+p.group*.37+(front?1.18:.14),yaw:0,stamp:performance.now()};
   cast.set(g,r)
@@ -639,7 +624,7 @@ export function rig(g,id,front,test=false){
  r.tags.replaceChildren(...badges);
  r.wrap.style.zIndex=Array.prototype.indexOf.call(g.parentElement.children,g)+1;
  if(r.shown)host.classList.add('playing');
- if(!r.hit){r.hit=document.createElementNS(svgNS,'rect');r.hit.setAttribute('x',-30);r.hit.setAttribute('y',p.slot!==undefined?-38:-54);r.hit.setAttribute('width',60);r.hit.setAttribute('height',55);r.hit.setAttribute('fill','transparent')}
+ if(!r.hit){r.hit=document.createElementNS(svgNS,'rect');r.hit.setAttribute('x',-30);r.hit.setAttribute('y',-38);r.hit.setAttribute('width',60);r.hit.setAttribute('height',55);r.hit.setAttribute('fill','transparent')}
  host.before(r.hit);
  if(!frame)frame=requestAnimationFrame(tick)
 }
