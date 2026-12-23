@@ -361,33 +361,12 @@
  #modal-root .realm-inspector .crew-page .cs-stat{border-color:#b47223!important;box-shadow:0 2px #955415!important}
  /* Workshop: keep the name, faction buttons and save action in place. */
  #modal-root .wb-shell[data-realm]{container-type:inline-size;overflow:hidden!important}
- #modal-root .wb-top{padding:6px 3% 8px!important;gap:8px!important}
- #modal-root .wb-top #back-setup{background:transparent url(frames.webp) 6.884% 96.74%/602.88% 591.5% no-repeat!important;
-  box-shadow:none!important;border:0!important;color:transparent!important;text-shadow:none!important;width:46px!important;height:47px!important}
- #modal-root .wb-title small{background:none!important;color:#ffde96!important;text-shadow:0 1px 2px #230c01!important;font:700 13px/1.1 RelayDeckHand,Georgia,serif!important;letter-spacing:.04em!important}
- #modal-root .wb-title #deck-name{
-  background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;
-  font:700 clamp(16px,4.4cqw,20px)/1 RelayDeckHand,Georgia,serif!important;
-  display:block!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#49200a!important;
-  height:38px!important;padding:0 8% 3px!important;min-width:0!important;text-align:center;
- }
  #modal-root .wb-factions{padding:0 1.5% 2%!important;gap:1%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
  #modal-root .wb-factions button{padding:0 0 5px!important;min-height:54px!important;overflow:visible!important;
   display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
  #modal-root .wb-factions button span{font:700 clamp(9px,3cqw,16px)/1.15 RelayDeckHand,Georgia,serif!important;letter-spacing:-.025em!important}
  #modal-root .wb-factions button svg{height:34px!important;width:34px!important;margin:-3px 0 0!important}
  #modal-root .wb-view{padding:0 2% 16px!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
- #modal-root .wb-deck{padding:8px 3%!important;border:2px solid #e39b39!important;box-shadow:0 3px #572003,inset 0 0 0 2px #ffe9a6!important}
- #modal-root .wb-deck .wb-collapse{color:#552409!important;box-shadow:none!important;background:#ffcf764f!important;border:1px solid #ca852d!important;border-radius:10px!important;font:700 clamp(12px,3.5cqw,18px)/1.2 RelayDeckHand,Georgia,serif!important;padding:5px 8px!important}
- #modal-root .wb-faction-line{white-space:normal!important;line-height:1.2!important;max-height:none!important;font-size:clamp(12px,3.2cqw,16px)!important;color:#562409!important}
- #modal-root .wb-crew-row{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important;gap:1%!important}
- #modal-root .wb-crew-row .wb-crew-slot{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;min-width:0!important;padding:3px 0!important;height:19cqw!important;gap:0!important;position:relative!important;border-radius:10px!important}
- #modal-root .wb-crew-row .wb-crew-slot.empty{background:linear-gradient(#b17034,#d69b55)!important;box-shadow:inset 0 2px 5px #723407!important;border:1px solid #fbe5b2!important}
- #modal-root .wb-crew-row .empty :is(b,.plus){color:#fff5d4!important;text-shadow:0 1px 1px #552006!important;border:0!important}
- #modal-root .wb-crew-row .wb-crew-slot .figurine{height:11cqw!important;width:100%!important;margin:0!important}
- #modal-root .wb-crew-row .wb-crew-slot b{font:700 clamp(8px,2.5cqw,13px)/1.15 RelayDeckHand,Georgia,serif!important;padding:0!important;margin:0!important;max-width:100%!important;text-overflow:ellipsis!important}
- #modal-root .wb-crew-row .wb-crew-slot :is(.rarity-badge,.crown){display:none!important}
- #modal-root .wb-slot.empty{background:linear-gradient(145deg,#aa6532,#87451d)!important;border:2px solid #d79748!important;box-shadow:inset 0 2px 4px #51280d!important}
  #modal-root .wb-sub{display:grid!important;grid-template-columns:1fr 36%;gap:2px!important;align-items:center!important;margin:12px 0 8px!important}
  #modal-root .wb-sub :is(h3,h3 b,small){font:700 clamp(16px,4.5cqw,22px)/1.1 RelayDeckHand,Georgia,serif!important;color:#fff3cf!important;text-shadow:0 2px 1px #351200!important;text-align:left!important;letter-spacing:0!important}
  #modal-root .wb-shell .wb-sub small{font-size:clamp(11px,3.1cqw,16px)!important;grid-column:1!important}
@@ -1156,4 +1135,70 @@
  :is(#app,#modal-root) .deploy-card .realm-caption.medium{--caption:12cqw}
  :is(#app,#modal-root) .deploy-card .realm-caption.long{--caption:10.6cqw}
  :is(#app,#modal-root) .deploy-card .dc-lives{position:absolute!important;inset:63% auto auto 6%!important;z-index:4}
+}
+
+@layer garden {
+ /* A fixed painted sign with the real back control and deck name on its lower rail. */
+ #modal-root .wb-shell[data-realm] .workshop-banner{position:relative;display:block;flex:none;width:100%;height:clamp(92px,33.33cqw,22dvh);background:url(workshop.webp) center/100% 100% no-repeat}
+ #modal-root .workshop-banner #back-setup,#modal-root .workshop-banner #deck-name{
+  position:absolute!important;inset:63% auto auto 0!important;box-sizing:border-box!important;height:35%!important;min-height:0!important;width:11.5%!important;min-width:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;border-radius:25px!important}
+ #modal-root .workshop-banner #deck-name{left:11.5%!important;width:88%!important;padding:0 10% 0 5%!important;font:700 clamp(16px,4.5cqw,22px)/1.1 var(--book-hand)!important;color:#49200a!important;text-align:center!important;text-overflow:ellipsis}
+ #modal-root .workshop-banner #deck-name:focus{outline:2px solid #31edd2;outline-offset:-3px;text-overflow:clip}
+ #modal-root .wb-shell .wb-factions{padding:1.5% 1% 1%!important;gap:0!important}
+ #modal-root .wb-shell .wb-factions button{height:clamp(49px,15cqw,70px)!important}
+ #modal-root .wb-shell .wb-factions button span{font-size:clamp(10px,3.15cqw,16px)!important}
+ #modal-root .wb-shell[data-realm] .wb-deck{background:transparent url(deck-kit.webp) 50% 99%/103% 527% no-repeat!important;box-shadow:none!important;padding:0 3% 3%!important;border:none!important;border-radius:0!important;margin:0!important;display:block!important}
+ #modal-root .wb-shell .wb-deck .wb-collapse{display:flex!important;align-items:center!important;justify-content:space-evenly!important;width:104%!important;margin:0 -2% 1%!important;height:clamp(39px,11.7cqw,58px)!important;color:#fff6ce!important;text-shadow:0 1px 2px #003228!important;background:transparent url(folio.webp) center bottom/100% 200% no-repeat!important;box-shadow:none!important;border:none!important;font:700 clamp(12px,3.6cqw,18px)/1 var(--book-hand)!important;padding:0 10%!important}
+ #modal-root .wb-collapse :is(b,span){font:inherit!important;color:inherit!important;letter-spacing:0!important}
+ #modal-root .wb-shell .wb-collapse b{color:#ffe08a!important}
+ #modal-root .wb-shell .wb-crew-row{display:grid!important;grid-template-columns:repeat(var(--n),minmax(0,1fr))!important;gap:1.4%!important;justify-items:center;margin:0!important}
+ #modal-root .wb-shell .wb-crew-row .wb-crew-slot{display:grid!important;place-items:center!important;position:relative!important;min-width:0!important;min-height:0!important;max-width:20cqw!important;width:100%!important;height:auto!important;aspect-ratio:534/470!important;padding:0!important;margin:0!important;border:none!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+ #modal-root .wb-shell .wb-crew-row .wb-crew-slot.empty{background:linear-gradient(#673014,#985322)!important;background-clip:padding-box!important;border-radius:12px!important;border:2px solid #e69c3f!important;box-shadow:inset 0 2px 4px #3c1405,0 1px #502005!important}
+ #modal-root .wb-crew-row .general .realm-price,#modal-root .wb-crew-row .general .rarity-badge{display:none!important}
+ #modal-root .wb-crew-row .general .realm-card:after{content:"";position:absolute;inset:1% auto auto 1%;width:28%;aspect-ratio:1;background:url(../lagoon/icons.webp) 66.667% 0/400% 400% no-repeat}
+ #modal-root .wb-shell #wb-spells{margin-top:2%;padding:2%;border-radius:12px;background:#ffe7a8 url(page.webp) center/125% 135%;box-shadow:inset 0 0 0 2px #ffc25d,0 2px #6b320e;color:#512609}
+ #modal-root .wb-shell #wb-spells[hidden]{display:none!important}
+ #modal-root .wb-shell #wb-spells :is(.wb-faction-line,.wb-head,.wb-head span,.wb-legend span){font:700 clamp(11px,3.3cqw,16px)/1.24 var(--book-hand)!important;text-shadow:none!important;color:#522805!important;letter-spacing:0!important}
+ #modal-root #wb-spells .wb-head span{display:flex;align-items:center;gap:3px}
+ #modal-root .wb-shell #wb-spells .wb-head{margin:2% 0!important}
+ #modal-root .wb-shell #wb-spells .wb-legend{margin-top:2%!important}
+ #modal-root .wb-shell #wb-spells .wb-slot.empty{background:#994f20!important;border:2px solid #e5a342!important;box-shadow:inset 0 2px 4px #4b1f05!important}
+ #modal-root .wb-shell .wb-sub{margin:1.7% 0!important;padding-left:1%!important;grid-template-columns:1fr 38%!important}
+ #modal-root .wb-shell .wb-sub h3{font-size:clamp(16px,5cqw,24px)!important}
+ #modal-root .wb-shell .workshop-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:96%;padding-top:2px}
+ #modal-root .wb-shell .workshop-stats .book-stat{display:grid!important;place-items:center!important;padding:0 0 2% 35%!important;box-sizing:border-box;color:#4e240b!important;font:700 clamp(12px,3.6cqw,17px)/1 var(--book-hand)!important;text-shadow:0 1px #fff6cf!important}
+ #modal-root .wb-shell .wb-unit .personal-count{font:700 clamp(10px,2.87cqw,14px)/1.35 var(--book-hand)!important}
+ #modal-root .wb-shell[data-realm] .builder-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:1.5% 2% max(1.5%,env(safe-area-inset-bottom)) 4%!important;background:var(--boards)!important;border-top:3px ridge #ffce67!important;box-shadow:0 -2px 6px #36120288!important}
+ #modal-root .wb-shell .builder-footer :is(b,small){display:block!important;color:#fff3cb!important;text-shadow:0 2px 1px #3a1100!important;font:700 clamp(13px,4cqw,19px)/1.25 var(--book-hand)!important;letter-spacing:0!important}
+ #modal-root .wb-shell .builder-footer small{color:#ffe3a0!important;font-size:clamp(11px,3.15cqw,15px)!important}
+ #modal-root .wb-shell .builder-footer #save-crew{flex-basis:40%!important;font-size:clamp(15px,4.4cqw,21px)!important}
+ #modal-root .wb-shell #save-crew:disabled{opacity:1!important;filter:saturate(.44) brightness(.91)!important}
+ #modal-root .wb-shell .wb-crew-row .wb-crew-slot .realm-card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+ #modal-root .wb-shell .wb-crew-row .wb-crew-slot.empty:before{content:"";display:block;position:absolute;width:68%;aspect-ratio:1;background:url(../lagoon/icons.webp) 100% 33.333%/400% 400% no-repeat}
+ #modal-root .wb-shell .wb-unit .unit-select .workshop-stats{display:grid!important;width:95%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px!important}
+ #modal-root .wb-shell .wb-unit .unit-select .workshop-stats .book-stat{width:100%!important;font:700 3.65cqw/1 var(--book-hand)!important;grid-column:auto!important}
+ #modal-root .wb-shell #wb-spells .wb-slot.empty:before{content:"";position:absolute;width:77%;aspect-ratio:1;left:11%;top:21%;background:url(../lagoon/kit.webp) 66.667% 100%/400% 400% no-repeat;opacity:.65}
+ #modal-root .wb-shell #wb-spells .wb-slots{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
+ #modal-root .wb-shell #wb-spells .wb-slot{height:auto!important;aspect-ratio:380/564!important;min-height:0!important;border-radius:6px!important}
+ #modal-root .wb-shell #wb-spells .wb-slot:has(.roc-painted){border:none!important;box-shadow:0 1px 2px #532104!important;background:none!important;padding:0!important}
+ #modal-root .wb-shell #wb-spells .wb-slot:has(.roc-painted) :is(.wb-cost,.rarity-badge,.slot-name){display:none!important}
+ #modal-root .wb-shell #wb-spells .wb-slot.personal{outline:2px solid #fcb31d!important}
+ #modal-root .wb-shell #wb-spells .wb-slot.shared{outline:1px solid #169c9c!important}
+ #modal-root .wb-shell .wb-unit .unit-select .workshop-stats .book-stat{padding-top:6%!important;padding-bottom:0!important}
+ #modal-root .wb-shell .wb-crew-grid{row-gap:6px!important}
+ #modal-root .wb-shell .wb-unit .unit-select{padding-bottom:37px!important}
+ #modal-root .wb-shell .wb-unit .wb-info{height:37px!important}
+ #modal-root .wb-shell .wb-lib{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px 1.5%!important}
+ #modal-root .wb-shell .wb-lib .wb-card{padding:0!important;box-shadow:none!important;border:none!important;background:none!important;gap:0!important;overflow:visible!important}
+ #modal-root .wb-shell .wb-lib .wb-card .wb-face[data-painted-neutral]{display:block!important;position:relative!important;height:auto!important;aspect-ratio:380/564!important;min-height:0!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important}
+ #modal-root .wb-shell .wb-lib .wb-face[data-painted-neutral] :is(.wb-name,.wb-type,.wb-cost,.rarity-badge,.card-reach,.card-chips){display:none!important}
+ #modal-root .wb-shell :is(.wb-face[data-painted-neutral],.wb-slot:has(.roc-painted)) :is(.wb-art,.roc-painted,.painted-neutral-image){display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:contain!important;margin:0!important;border:0!important;padding:0!important;background:none!important}
+ #modal-root .wb-shell .wb-card .wb-count{height:auto!important;display:grid!important;grid-template-columns:38% 24% 38%!important;gap:0!important;padding:0!important;background:transparent!important;border:0!important}
+ #modal-root .wb-shell .wb-count button{height:42px!important;width:100%!important;min-width:0!important;min-height:0!important;background:transparent url(deck-kit.webp) 6.45% 51.6%/216% 1280% no-repeat!important;font:700 21px/1 var(--book-hand)!important;color:#58270c!important;border:none!important;box-shadow:none!important;padding:0 0 4px!important}
+ #modal-root .wb-shell .wb-count button[data-plus]{background-position:93.5% 51.6%!important;color:#fff6d6!important;text-shadow:0 2px #003937!important}
+ #modal-root .wb-shell .wb-count .pips{display:flex!important;justify-content:center;gap:2px!important;min-width:0!important}
+ #modal-root .wb-shell .wb-count .pips i{width:8px!important;height:8px!important;border:1px solid #ffcc72!important;background:#55290c!important}
+ #modal-root .wb-shell .wb-count .pips i.on{background:#3fffe0!important}
+ #modal-root .wb-shell #wb-shared{border:none!important;background:none!important;padding:0!important;box-shadow:none!important}
+ #modal-root .wb-shell .wb-count button[aria-disabled=true]{filter:saturate(.35)}
 }
