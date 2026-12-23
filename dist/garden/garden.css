@@ -1275,3 +1275,38 @@
  #modal-root .gallery .book-spell{grid-template-columns:23% minmax(0,1fr)}
  #modal-root .gallery button:focus-visible{outline:2px solid #fff7ac!important;outline-offset:-3px}
 }
+
+/* Keep the environment outside the scrollport. Only the dais, plaques
+   and their occupants belong to the scrolling illustration. */
+@layer garden {
+ #modal-root .realm-library.gallery[data-gallery]{isolation:isolate;overflow:hidden!important;--world:url(scene-robots.webp);--deck:72%;--rim:13.8%;--offset:19%;--depth:10.8%;--gap:6cqw}
+ #modal-root .gallery[data-gallery=aliens][aria-label]{--world:url(scene-aliens.webp);--deck:73%;--rim:13.7%;--depth:14%;--gap:7cqw}
+ #modal-root .gallery[data-gallery=squirrels][aria-label]{--world:url(scene-squirrels.webp);--deck:60%;--rim:13.65%;--offset:19.75%;--depth:13%;--gap:11.5cqw}
+ #modal-root .gallery[data-gallery=frost][aria-label]{--world:url(scene-frost.webp);--deck:63%;--rim:14%;--depth:13.2%;--gap:9.5cqw}
+ #modal-root .gallery .gallery-world{position:absolute!important;inset:23.8cqw 0 0;min-height:201.59cqw;pointer-events:none;overflow:hidden;background:var(--world) center top /100% 100% no-repeat;z-index:0}
+ #modal-root .gallery .gallery-list[role]{z-index:1;overscroll-behavior-y:none;background:transparent!important;isolation:isolate}
+ #modal-root .gallery .gallery-sign.gallery-slice{z-index:3;box-shadow:0 3px 8px #16070270}
+ #modal-root .gallery[data-gallery] :is(.gallery-shelf,.gallery-stage).gallery-slice{background:none!important}
+ #modal-root .gallery[data-gallery] .gallery-shelf.gallery-slice{height:calc(100cqw * var(--size) / 887);margin-top:var(--gap)!important}
+ #modal-root .gallery .gallery-shelf:before,#modal-root .gallery .gallery-stage:before{
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;
+  background:var(--art) center calc(100% * var(--start) / (1774 - var(--size))) / 100% calc(177400% / var(--size)) no-repeat;
+  --foot:calc(var(--feet) + 3.2%);
+  --crop:linear-gradient(transparent calc(var(--deck) - .4%),black var(--deck),black 98%,transparent 100%),
+   radial-gradient(ellipse var(--rim) var(--depth) at var(--offset) var(--foot),black 97%,transparent),
+   radial-gradient(ellipse var(--rim) var(--depth) at 50% var(--foot),black 97%,transparent),
+   radial-gradient(ellipse var(--rim) var(--depth) at calc(100% - var(--offset)) var(--foot),black 97%,transparent);
+  -webkit-mask-image:var(--crop);mask-image:var(--crop)}
+ #modal-root .gallery .gallery-stage:before{--crop:linear-gradient(transparent calc(var(--feet) - 14%),black calc(var(--feet) + 2%)),radial-gradient(ellipse 41% 10% at 50% var(--feet),black 96%,transparent)}
+ #modal-root .gallery .gallery-stage>.figurine,#modal-root .gallery .gallery-shelf .gallery-pick>.figurine{transform-origin:50% 94%}
+ .scene-air{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;user-select:none!important;pointer-events:none!important;display:block!important}
+ #modal-root .overlay>.scene-air{position:fixed!important;z-index:2147483000!important}
+ @media(prefers-reduced-motion:no-preference){
+  body:not(.reduced-motion) #modal-root .gallery :is(.gallery-stage,.gallery-pick,.gallery-general)>.figurine{animation:display-breathe 3.45s ease-in-out infinite;animation-delay:var(--delay,-1.56s)}
+  .gallery-pick:nth-child(2){--delay:-.3s}.gallery-pick:nth-child(3){--delay:-2.65s}
+  .gallery-shelf:nth-child(even) .gallery-pick>.figurine{animation-direction:reverse!important;animation-duration:3.84s!important}
+  body:not(.reduced-motion) #modal-root .gallery .gallery-pick:is([data-unit-info=loom],[data-unit-info=zip],[data-unit-info=vesper],[data-unit-info=wisp],[data-unit-info=prism],[data-unit-info=hail],[data-unit-info=icicle])>.figurine{animation-name:display-float;animation-duration:2.65s}
+ }
+ @keyframes display-breathe{0%,100%{scale:1 1;rotate:-.6deg}48%{scale:1.012 .965;rotate:.8deg}}
+ @keyframes display-float{0%,100%{translate:0 1%;rotate:1deg}50%{translate:0 -6%;rotate:-2deg}}
+}
