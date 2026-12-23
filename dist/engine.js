@@ -1,4 +1,23 @@
 // Pure, deterministic rules. The browser, bot and tests share this implementation.
+// WebView 95 and Chrome 95 do not expose structuredClone (added in 98).
+// All Relay snapshots, deck definitions and commands contain plain data.
+// Install this narrow fallback before app.js or the bot Worker calls the engine.
+if(typeof globalThis.structuredClone!=='function'){
+ globalThis.structuredClone=function cloneRelayData(value){
+  const seen=new Map();
+  const copy=v=>{
+   if(typeof v==='function'||typeof v==='symbol')throw new DOMException('Value cannot be cloned','DataCloneError');
+   if(v===null||typeof v!=='object')return v;
+   if(seen.has(v))return seen.get(v);
+   const array=Array.isArray(v),proto=Object.getPrototypeOf(v);
+   if(!array&&proto!==Object.prototype&&proto!==null)throw new DOMException('Value is not Relay plain data','DataCloneError');
+   const out=array?new Array(v.length):{};seen.set(v,out);
+   for(const k of Object.keys(v))Object.defineProperty(out,k,{value:copy(v[k]),writable:true,enumerable:true,configurable:true});
+   return out;
+  };
+  return copy(value);
+ };
+}
 export let C, CH, CA, CONTENT_HASH;
 export function configure(content){C=content;CH=Object.fromEntries([...C.characters,...(C.generals||[]),...(C.buildings||[])].map(c=>[c.id,c]));CA=Object.fromEntries(C.cards.map(c=>[c.id,c]));let h=2166136261;for(const c of JSON.stringify({rules:C.rules,characters:C.characters,cards:C.cards,maps:C.maps,generals:C.generals,assaultBoard:C.assaultBoard,buildings:C.buildings})){h=Math.imul(h^c.charCodeAt(0),16777619);}CONTENT_HASH=(h>>>0).toString(16);}
 export const dirs=[{q:1,r:0},{q:1,r:-1},{q:0,r:-1},{q:-1,r:0},{q:-1,r:1},{q:0,r:1}];
