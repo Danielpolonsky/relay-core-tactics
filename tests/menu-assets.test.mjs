@@ -37,8 +37,8 @@ test('all 143 Distant Worlds card faces embed unchanged original WebP; no title,
  const exactExamples={"cmd_dash":"298cf9bc6a4654069c5900ea994017c6ea5533edd6648ac19af36e76f7a09900","sig_patch_up":"758e82f4797ed12d5009219c1949c4236dbf0950dacce8731d5aa3ba926bc3dd","sig_willow_trail":"46c67a173d3389a37ee99f3c1db1783974151b4158bb676eaefcaf4cd26399e5","sig_rimeguard_shell":"99373ce3dd168efc6752f9d153aa01da7cec118a166e96b504a4068b8c10c5a0","sig_wisp_rift":"383ed95ce16df7bdad3c402c9d7047c2967265d9fa8bc6f83b026e69f4f67f86"};for(const [id,hash] of Object.entries(exactExamples)){assert(manifest[id].distantWorlds.approvedExample,id);assert.equal(createHash('sha256').update(readFileSync(at('foliage-atmosphere/'+id+'.svg'))).digest('hex'),hash,id);}
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-v12-24-mystery-1';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-v12-24-codex-pause-1'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-v12-24-codex-pause-1';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-v12-24-rival-council-1'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -51,7 +51,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
   assert(max<=4);assert(activated);return {fetched,copied};
  }
  const exact=await install(prior);
- const refreshed=["./","app.js","arena-ui.js","campaign/","campaign/campaign.js","campaign/codex-art/bookmark.webp","campaign/codex-art/closed-cover.webp","campaign/codex-art/confirm.webp","campaign/codex-art/dock.webp","campaign/codex-art/header.webp","campaign/codex-art/left-selected.webp","campaign/codex-art/left.webp","campaign/codex-art/right.webp","campaign/codex-art/table.webp","campaign/codex-art/warning.webp","campaign/starter-codex.css","campaign/starter-codex.js","index.html","pause-rope.css","pause-rope.js","pause-rope/concede.webp","pause-rope/knot.webp","pause-rope/menu-blank.webp","pause-rope/menu.webp","pause-rope/prefs-blank.webp","pause-rope/prefs.webp","pause-rope/resume-blank.webp","pause-rope/resume.webp","pause-rope/rope.webp","pause-rope/saved-blank.webp","pause-rope/saved.webp","pause-rope/title-blank.webp","pause-rope/title.webp"];
+ const refreshed=["campaign/campaign.css","campaign/campaign.js"];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}
