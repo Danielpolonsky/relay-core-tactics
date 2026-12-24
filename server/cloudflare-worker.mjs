@@ -37,7 +37,7 @@ export default {
   // room records keep the identical namespace, CAS semantics and storage.
   let authority=null;
   if(env.RELAY_PROGRESSION_ENABLED==='1'){
-   try{authority=createProgressionAuthority({store:cloudflareStore(env.RELAY_DB,'progression'),accountsHandler:accounts,catalog:releaseProgressionCatalog()});}
+   try{authority=createProgressionAuthority({store:cloudflareStore(env.RELAY_DB,'progression'),accountsHandler:accounts,catalog:releaseProgressionCatalog(),journalOptions:{replayChunkSize:12}});}
    catch(e){console.error('Progression release gate:',e.message);if(progression)return offline();}
   }
   if(progression)return authority?authority.handler(incoming):offline();

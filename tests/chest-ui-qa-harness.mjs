@@ -3,6 +3,7 @@ import {readFileSync,mkdtempSync,rmSync,writeFileSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import * as E from '../dist/engine.js';
+import {createBot} from '../dist/bot.js';
 import {compileStagingCatalog} from '../dist/progression/release.js';
 import {getRarity} from '../dist/rarity.js';
 import {newCollection,grantMissing} from '../dist/progression/collection.js';
@@ -42,7 +43,7 @@ async function harness({store=memory(),privatePolicy=policy}={}){
   await collections.provisionVerifiedCollection(user,owned);
  }
  const tickets=new Map();
- const journal=createRewardMatchJournal({store,engine:E,catalog,loadAccountCollection:collections.loadAccountCollection,authorizeStart:ticket=>tickets.has(ticket)?{...tickets.get(ticket),authorizationId:ticket}:null,now,seedFor:s=>s.qaSeed??(s.stageId?seed(s.stageId):431),firstFor:()=> 'S'});
+ const journal=createRewardMatchJournal({store,engine:E,catalog,loadAccountCollection:collections.loadAccountCollection,authorizeStart:ticket=>tickets.has(ticket)?{...tickets.get(ticket),authorizationId:ticket}:null,now,seedFor:s=>s.qaSeed??(s.stageId?seed(s.stageId):431),firstFor:()=> 'S',bot:createBot()});
  const service=createChestService({catalog,collections,journal,policy:privatePolicy,allowPrivateTest:true,now,rng:max=>0});
  const accountsHandler=createAccountsHandler(store,{now,signupLimit:100});
  const api=createChestHandler({service,accountsHandler});

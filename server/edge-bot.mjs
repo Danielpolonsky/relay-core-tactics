@@ -1,0 +1,126 @@
+// A server-side tactical policy, not the browser's exhaustive turn search.
+// Fixed candidate/probe budgets apply to *both* level-one and evolved states.
+// The policy considers only the acting hand and public board and never returns
+// anything except an order verified by the same reducer used for human orders.
+import * as E from '../dist/engine.js';
+import {botProfile} from '../dist/bot-opponents.js';
+export const EDGE_BOT_PROBES=Object.freeze({'very-easy':2,easy:3,standard:4,hard:5,nightmare:6});
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+const byId=(a,b)=>a.id.localeCompare(b.id);
+const at=(p,d)=>({q:p.q+d[0],r:p.r+d[1]});
+const key=p=>p.q+','+p.r;
+const max=(u)=>E.unitMaxHealth(u);
+const hasCold=u=>u.frozen||u.chill>0;
+const valueOf=(u)=>u.isGeneral?3:1;
+const amount=o=>Number.isFinite(o.amount)?o.amount:1;
+function scoreOps(e,a,t,allies,foes,goal){
+ let value=0;
+ for(const o of e.ops||[]){
+  const n=amount(o),w=t?.isGeneral?1.5:1;
+  switch(o.type){
+   case 'hit':case 'areaHit':case 'splash':case 'drain':case 'shatter':case 'detonate':
+    value+=t?Math.min(t.health+t.shield,n+(o.perConsumed||0)*(t.spores||0))*6*w:foes.some(x=>E.dist(a.position,x.position)<=3)?n*4:0;break;
+   case 'heal':value+=t?Math.min(n,max(t)-t.health)*5:0;break;
+   case 'teamHeal':value+=allies.filter(x=>E.dist(a.position,x.position)<=(o.radius||2)).reduce((s,x)=>s+Math.min(n,max(x)-x.health)*3,0);break;
+   case 'shield':case 'symbioticShield':value+=t&&t.shield<3&&(foes.some(x=>E.dist(x.position,t.position)<=3)||t.isGeneral)?n*4:0;break;
+   case 'teamShield':case 'infectedShield':value+=allies.filter(x=>x.shield<2&&E.dist(a.position,x.position)<=(o.radius||2)).length*2;break;
+   case 'cleanse':case 'thaw':case 'teamCleanse':value+=t&&(hasCold(t)||t.spores||t.root||t.mark)?8:0;break;
+   case 'spore':case 'spread':case 'proliferate':case 'adjacentSpores':case 'sporeBounce':value+=t&&t.spores<4?n*3:0;break;
+   case 'root':case 'chill':case 'areaChill':case 'spreadChill':case 'mark':case 'splashMark':value+=t&&!t.isGeneral?n*4:1;break;
+   case 'readyMove':value+=t?.basicMoveTurn!==undefined&&t.basicMoveTurn!==null?4:0;break;
+   case 'readyJab':value+=t?.basicJabTurn!==undefined&&t.basicJabTurn!==null?5:0;break;
+   case 'power':case 'teamPower':value+=t&&foes.some(f=>E.dist(t.position,f.position)<=2)?5:1;break;
+   case 'zone':value+=3;break;
+   case 'blink':case 'move':value+=goal?4:0;break;
+   case 'consume':value+=t?.spores?4:0;break;
+   case 'draw':value+=2;break;
+   default:value+=1;
+  }
+ }
+ return value;
+}
+function pathsToward(s,a,goal,maxSteps){
+ // One deterministic, unobstructed greedy route, plus its shorter prefixes.
+ // Never enumerate the exponential set of legal multi-step paths.
+ const out=[],seen=new Set([key(a.position)]);let pos=a.position;
+ for(let i=0;i<Math.min(3,maxSteps);i++){
+  const options=DIRS.map(d=>at(pos,d)).filter(p=>!seen.has(key(p))&&E.free(s,p)&&E.dist(p,goal)<E.dist(pos,goal)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||x.r-y.r||x.q-y.q);
+  if(!options.length)break;pos=options[0];seen.add(key(pos));out.push(pos);
+ }
+ return out;
+}
+function boardGain(s,n,team,goal){
+ if(n.phase==='ended')return n.winner===team?1e6:n.winner===null?0:-1e6;
+ let value=0;
+ for(const u of Object.values(s.units)){
+  const v=n.units[u.id],sign=u.team===team?1:-1,w=valueOf(u);
+  value+=sign*w*((v.health-u.health)*7+(v.shield-u.shield)*2.4);
+  value+=sign*((u.spores||0)-(v.spores||0))*2+sign*((u.chill||0)-(v.chill||0))*3;
+  if(u.position&&!v.position)value-=sign*14*w;
+  if(!u.position&&v.position)value+=sign*12;
+  if(u.team===team&&!u.isGeneral&&u.position&&v.position&&goal)value+=4.5*(E.dist(u.position,goal)-E.dist(v.position,goal));
+ }
+ value+=(Object.keys(n.buildings||{}).length-Object.keys(s.buildings||{}).length)*2;
+ return value;
+}
+export function edgeBotOrder(s,{diagnostics}={}){
+ const team=s.activeTeam,p=s.players[team],profile=botProfile(s.botOpponentId),w=profile?.weights||{},limit=EDGE_BOT_PROBES[s.difficulty]??EDGE_BOT_PROBES.standard;
+ const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return a;};
+ if(s.phase!=='actions')return result({type:'end'},0,0);
+ if(p.energy===0){if(!p.cyclesUsed&&p.hand.length){const choice=p.hand.slice().sort((a,b)=>(E.CA[s.cardInstances[b].definitionId]?.energy||0)-(E.CA[s.cardInstances[a].definitionId]?.energy||0)||a.localeCompare(b))[0];return result({type:'cycle',cardId:choice},0,0);}return result({type:'end'},0,0);}
+ const ours=E.alive(s,team).sort(byId),foes=E.combatants(s,E.other(team)).sort(byId),goal=E.general(s,E.other(team))?.position||{q:0,r:0},ar=[];
+ const add=(a,score)=>{if(Number.isFinite(score)&&score>0)ar.push({a,score});};
+ const mobile=ours.filter(u=>!E.frozen(s,u)),crew=mobile.filter(u=>!u.isGeneral);
+ // Each actor/target pair's public distance/LOS is computed once, not
+ // again for every card. Sort before filtering to retain deterministic ties.
+ const foeOrder=foes.slice().sort((x,y)=>Number(y.isGeneral)-Number(x.isGeneral)||(x.health+x.shield)-(y.health+y.shield)||byId(x,y));
+ const allyOrder=ours.slice().sort((x,y)=>(max(y)-y.health)-(max(x)-x.health)||x.shield-y.shield||byId(x,y)),vision=new Map();
+ const visible=(a,t,range)=>{const d=E.dist(a.position,t.position);if(d>range)return false;const k=a.id+'|'+t.id;if(!vision.has(k))vision.set(k,E.los(s,a.position,t.position));return vision.get(k);};
+ const rankedFoes=(a,range=3)=>foeOrder.filter(t=>visible(a,t,range));
+ const rankedAllies=(a,range=3)=>allyOrder.filter(t=>visible(a,t,range));
+ const aggressive=1+(w.offense||0)*.13,advance=1+(w.advance||0)*.12,guard=1+(w.guard||0)*.12,support=1+(w.support||0)*.14,build=1+(w.build||0)*.2;
+ for(const u of Object.values(s.units).filter(u=>u.team===team&&E.canDeploy(s,u)).sort(byId)){
+  const choices=E.deploymentHexes(s,u);if(choices.length){const nearest=choices.reduce((a,b)=>E.dist(a,goal)<E.dist(b,goal)?a:b,choices[0]);for(const hex of [choices[0],nearest].filter((v,i,a)=>i===0||key(v)!==key(a[0])))add({type:'deploy',unitId:u.id,hex},(crew.length<2?27:14)+(w.formation||0)*2-E.dist(hex,goal)*.15);}
+ }
+ for(const a of mobile){
+  if(a.basicJabTurn!==s.globalTurn)for(const t of rankedFoes(a,E.jabRange(a)).slice(0,2))add({type:'basic',action:'jab',actorId:a.id,targetId:t.id},(18+E.jabPower(a)*6+(t.isGeneral?11:0)+(t.health+t.shield<=E.jabPower(a)?45:0))*aggressive);
+  if(!a.isGeneral&&a.basicMoveTurn!==s.globalTurn&&!E.rooted(s,a)){const path=pathsToward(s,a,goal,E.moveRange(s,a));if(path.length){const n=path.length;add({type:'basic',action:'step',actorId:a.id,path},(5+6*n)*advance);if(n>1)add({type:'basic',action:'step',actorId:a.id,path:path.slice(0,1)},7*advance);}}
+  if(a.isGeneral&&a.generalAbilityTurn!==s.globalTurn){const e=E.CH[a.characterId].ability;if(e?.energy<=p.energy){const targets=e.target==='enemy'?rankedFoes(a,e.range):rankedAllies(a,e.range).filter(t=>t.id!==a.id);for(const t of targets.slice(0,2))add({type:'general',actorId:a.id,targetId:t.id},scoreOps(e,a,t,ours,foes,goal)*support);}}
+ }
+ for(const a of ours.filter(u=>hasCold(u)&&!u.isGeneral))add({type:'thaw',targetId:a.id},a.frozen?25:7);
+ for(const id of p.hand){
+  const d=E.matchCardDefinition(s,id);if(!d)continue;const e=d.effect,h=e.handler;
+  for(const a of crew.filter(u=>d.actor==='anyFriendly'||d.actor===u.characterId)){
+   if(E.cardCost(s,d,a)>p.energy)continue;const base={type:'play',mode:'printed',cardId:id,actorId:a.id},range=e.range??2;
+   const es=rankedFoes(a,range),as=rankedAllies(a,range);
+   if(h==='damage'||['pulse','primer','ricochet','consume_signal','grapple','repulsor','push','lunge','backstep','siphon','mark_many'].includes(h)){
+    for(const t of es.slice(0,2)){const n=e.damage||e.amount||1,extra=t.health+t.shield<=n?30:0,cmd=h==='mark_many'?{...base,targetIds:[t.id]}:h==='lunge'||h==='backstep'?{...base,targetId:t.id,path:[]}:h==='siphon'?{...base,targetId:t.id,recipientId:a.id}:{...base,targetId:t.id};add(cmd,(n*7+extra+(t.isGeneral?8:0)+4)*aggressive);}
+   }else if(h==='heal'||h==='cleanse'){for(const t of as.slice(0,2)){const n=h==='heal'?Math.min(e.amount||1,max(t)-t.health):hasCold(t)||t.root||t.mark||t.spores?3:0;add({...base,targetId:t.id},n*7*support);}}
+   else if(h==='shield_self')add(base,a.shield<3&&es.length?(e.amount||1)*6*guard:0);
+   else if(h==='move'){const path=pathsToward(s,a,goal,e.maxSteps||2);if(path.length)add({...base,path},(4+path.length*6)*advance);}
+   else if(h==='build'){
+    if((e.count||1)!==1)continue;const spots=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal));
+    if(spots.length)add({...base,hex:spots[0]},(crew.length>=2?9:4)*build);
+   }else if(h==='spell'){
+    if(e.target==='self')add(base,scoreOps(e,a,a,ours,foes,goal)*support);
+    else if(e.target==='enemy'){for(const t of es.slice(0,2))add({...base,targetId:t.id},(scoreOps(e,a,t,ours,foes,goal)+4)*aggressive);}
+    else if(e.target==='ally'||e.target==='allyOther'){for(const t of as.filter(t=>e.target==='ally'||t.id!==a.id).slice(0,2))add({...base,targetId:t.id},scoreOps(e,a,t,ours,foes,goal)*support);}
+    else if(e.target==='path'){const path=pathsToward(s,a,goal,e.maxSteps||e.range||2);if(path.length)add({...base,path},6*path.length*advance);}
+    else if(e.target==='hex'){for(const t of es.slice(0,2))add({...base,hex:t.position},(scoreOps(e,a,t,ours,foes,goal)+3)*aggressive);const path=pathsToward(s,a,goal,e.range||1);if(path.length)add({...base,hex:path.at(-1)},(5+path.length*3)*advance);}
+   }
+  }
+ }
+ ar.sort((x,y)=>y.score-x.score); // stable insertion order is deterministic
+ const seen=new Set();let probes=0,best=null,bestValue=-Infinity;
+ // Very Easy selects the first purposeful legal move. Higher difficulties
+ // compare more actual consequences, prioritizing lethal and sound moves.
+ for(const {a,score} of ar){
+  if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);probes++;
+  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45;if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
+   if(v>bestValue){best=a;bestValue=v;}if(s.difficulty==='very-easy'&&best)break;
+  }catch{}
+ }
+ if(best&&bestValue>0)return result(best,probes,ar.length);
+ if(!p.cyclesUsed&&p.hand.length)return result({type:'cycle',cardId:p.hand[0]},probes,ar.length);
+ return result({type:'end'},probes,ar.length);
+}

@@ -23,7 +23,7 @@ import winPaths from './progression-campaign-wins.json' with {type:'json'};
 E.configure(content);
 const c=stagingProgressionCatalog(),origin='https://relay.test',policy={...LIVE_REWARD_POLICY,status:'private-test'};
 const seed=id=>Array.from(id).reduce((a,x)=>(Math.imul(a,31)+x.charCodeAt(0))>>>0,431)||1;
-function fixture(t,{fallbackIndex=0,clockSeed=null}={}){
+function fixture(t,{fallbackIndex=0,clockSeed=null,historicalPlanner=false}={}){
  const dir=mkdtempSync(join(tmpdir(),'relay-authority-')),file=join(dir,'data.sqlite');
  let sqlite,lose=null,at=Date.parse('2026-12-23T16:00:00Z'),uid=0;
  function open(){
@@ -38,7 +38,7 @@ function fixture(t,{fallbackIndex=0,clockSeed=null}={}){
   }};}};}};
   const accounts=createAccountsHandler(cloudflareStore(db,'accounts'),{now:()=>at,signupLimit:100});
   const h=createProgressionAuthority({store:cloudflareStore(db,'progression'),accountsHandler:accounts,catalog:c,policy,allowPrivateTest:true,now:()=>at,
-   rng:max=>0,journalOptions:{seedFor:s=>s.kind==='ranked-ai'&&clockSeed!==null?clockSeed:s.stageId?seed(s.stageId):seed('squirrels-stash-keepers'),firstFor:()=> 'S'},
+   rng:max=>0,journalOptions:{seedFor:s=>s.kind==='ranked-ai'&&clockSeed!==null?clockSeed:s.stageId?seed(s.stageId):seed('squirrels-stash-keepers'),firstFor:()=> 'S',...(historicalPlanner?{bot:createBot()}:{})},
    matchmakerOptions:{idFor:()=>('fixture-'+String(++uid).padStart(10,'0')),coin:()=>0,selectFallback:args=>rankedBotSelection({...args,random:max=>Math.min(fallbackIndex,max-1)})}});
   const rooms=createRoomsHandler(cloudflareStore(db,'rooms'),{now:()=>at,collectionService:h.collectionRoomService});
   return {h,accounts,rooms};
@@ -136,7 +136,10 @@ test('Queue expiry and cancellation do not strand seats; ranked idle timeout is 
  assert.equal((await f.ranked(b,{op:'leave'})).status,'idle');
 });
 test('Real canonical campaign first and second rival unlock faction in same settlement CAS; replay/durable chest recovery exactly-once',async t=>{
- const f=fixture(t),a=await owned(f,'alice');
+ // Historical golden human command corpus predates the edge policy; retain
+ // its original opponent only for exact replay. Current policy has independent
+ // complete HTTP campaign and ranked tests in edge-bot-authority.test.mjs.
+ const f=fixture(t,{historicalPlanner:true}),a=await owned(f,'alice');
  const matches=[];
  for(const win of winPaths[0]){
   let r=await f.ranked(a,{op:'start',mode:'campaign',stageId:win.opponentId,deckId:'assault_robots_easy'});

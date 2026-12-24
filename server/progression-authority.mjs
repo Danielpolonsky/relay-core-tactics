@@ -103,8 +103,8 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
  async function settleAndNote(owner,id){
   const r=await service.settleMatch(owner,id);await queue.noteSettlement(owner,id);return r;
  }
- async function readRoom(owner,entry,ticket){
-  const full=await journal.serverSnapshot(entry.matchId);
+ async function readRoom(owner,entry,ticket,full=null){
+  full??=await journal.serverSnapshot(entry.matchId);
   const seat=Object.keys(full.participants).find(k=>full.participants[k]===owner);
   check(seat,403,'Match does not belong to this account');
   if(full.abandonedAt){await queue.mark(ticket,'abandoned');return {status:'abandoned',kind:full.kind,matchId:full.id};}
@@ -117,7 +117,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   room.kind=full.kind;room.stageId=full.stageId??null;room.arenaId=full.arenaId??null;room.timedOutSeat=full.timedOutSeat??null;
   room.progression.cap=['ranked','ranked-ai'].includes(full.kind)?RANKED_ARENA_CAPS[full.arenaId]:catalog.rules.maxLevel;
   room.botOpponentId=full.kind==='ranked-ai'?full.botOpponentId:null;room.botDifficulty=full.kind==='ranked-ai'?full.initial.difficulty:null;room.botLevel=full.kind==='ranked-ai'?full.botLevel:null;
-  room.players.S.isAI=false;room.players.N.isAI=full.kind!=='ranked';
+  room.players.S.isAI=false;room.players.N.isAI=full.kind!=='ranked';room.aiAdvance=full.kind!=='ranked';
   let reward=null,rewardPending=false;
   if(room.phase==='ended'){
    await queue.mark(ticket,'ended',full.endedAt);
@@ -137,16 +137,18 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   if(entry.status==='matched'){
    const expired=await queue.expire(ticket);
    if(expired?.phase==='abandoned')return {status:'abandoned',kind:entry.kind,matchId:entry.matchId};
-   if(!(await journal.exists(entry.matchId)))await journal.begin(ticket.id);
   }
   const locked=await queue.getEntry(owner);
   check(queue.activeFor(locked,ticket)&&locked.status!=='queued',409,'Match reservation changed; refresh');
   if(locked.status==='abandoned')return {status:'abandoned',kind:entry.kind,matchId:entry.matchId};
-  let full=await journal.serverSnapshot(entry.matchId);
+  let full=await journal.findSnapshot(entry.matchId);
+  if(!full&&entry.status==='matched'){await journal.begin(ticket.id);full=await journal.serverSnapshot(entry.matchId);}
+  check(full,404,'Authoritative match not found');
   if(advance&&full.kind!=='ranked'&&!full.abandonedAt&&full.state.phase==='actions'&&full.state.activeTeam==='N'){
-   try{await journal.advanceBot(full.id);}catch(e){if(e.status!==409)throw e;}
+   try{await journal.advanceBot(full.id,full.revision);}catch(e){if(e.status!==409)throw e;}
+   full=await journal.serverSnapshot(entry.matchId);
   }
-  return readRoom(owner,entry,ticket);
+  return readRoom(owner,entry,ticket,full);
  }
  async function leave(owner){
   const x=await queue.getEntry(owner);if(!x)return {status:'idle'};
@@ -204,8 +206,11 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
  }
  async function ranked(request,owner,account){
   if(request.method==='GET'){
-   await enroll(owner);await queue.reap(settleAndNote);
-   return assigned(owner,await queue.poll(owner),{advance:true});
+   await enroll(owner);
+   // A read-only snapshot must not execute a planner or unrelated players'
+   // settlement work. Old clients still progress via a bounded single order.
+   const entry=await queue.getEntry(owner),current=entry?.status==='queued'?await queue.poll(owner):entry;
+   return assigned(owner,current,{advance:new URL(request.url).searchParams.get('snapshot')!=='1'});
   }
   const a=await parse(request);
   if(a.op==='queue'&&strictKeys(a,['op'],['deckId'])&&(a.deckId===undefined||safeKey(a.deckId)))return beginQueue(owner,account,a);
@@ -214,6 +219,19 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   if(a.op==='cancel'&&strictKeys(a,['op'])){await queue.cancel(owner);return {status:'idle'};}
   if(a.op==='leave'&&strictKeys(a,['op']))return leave(owner);
   if(a.op==='command')return command(owner,a);
+  if(a.op==='advance'&&strictKeys(a,['op','matchId','revision'])&&matchToken(a.matchId)&&nat(a.revision)){
+   const x=await queue.getEntry(owner);check(x&&x.matchId===a.matchId&&['matched','ended'].includes(x.status),403,'No active match belongs to this account');
+   const ticket=await queue.ticketById(x.ticketId);check(ticket,409,'Match ticket unavailable');
+   const expired=await queue.expire(ticket);
+   if(expired?.phase==='abandoned')return {status:'abandoned',kind:x.kind,matchId:x.matchId};
+   const full=await journal.serverSnapshot(x.matchId);
+   check(full.kind!=='ranked'&&full.participants.S===owner,403,'Only your assigned AI may be advanced');
+   if(!full.abandonedAt&&full.state.phase==='actions'&&full.state.activeTeam==='N'&&full.revision===a.revision){
+    try{await journal.advanceBot(full.id,a.revision);}catch(e){if(e.status!==409)throw e;}
+    return readRoom(owner,x,ticket);
+   }
+   return readRoom(owner,x,ticket,full);
+  }
   if(a.op==='recover'&&strictKeys(a,['op','matchId'])&&matchToken(a.matchId)){await enroll(owner);return settleAndNote(owner,a.matchId);}
   fail(400,'Only authenticated queue, start, move, leave or recovery requests are allowed');
  }

@@ -175,16 +175,16 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   return r;
  }
  async function reap(settle=null){
-  // Opportunistic reclamation of silent disconnected matches. Max four
+  // Opportunistic reclamation of silent disconnected matches. At most two
   // tickets per request, and only tickets with no accepted recent activity.
   if(!journal)return;
   const {q}=await load(),at=now();
   // Recover old terminal receipts even if a browser disconnected after the
   // canonical terminal command, before one of the collection commits.
-  if(settle)for(const [owner,x] of Object.entries(q.entries).filter(([,e])=>e.status==='ended'&&!e.settled&&at-e.updatedAt>60_000).slice(0,2)){
+  if(settle)for(const [owner,x] of Object.entries(q.entries).filter(([,e])=>e.status==='ended'&&!e.settled&&at-e.updatedAt>60_000).slice(0,1)){
    try{await settle(owner,x.matchId);await noteSettlement(owner,x.matchId);}catch{/* retry safely on the next maintenance pass */}
   }
-  const aged=[...new Set(Object.values(q.entries).filter(x=>x.status==='matched'&&at-x.updatedAt>=(['ranked','ranked-ai'].includes(x.kind)?RANK_IDLE:SOLO_IDLE)).map(x=>x.ticketId))].slice(0,4);
+  const aged=[...new Set(Object.values(q.entries).filter(x=>x.status==='matched'&&at-x.updatedAt>=(['ranked','ranked-ai'].includes(x.kind)?RANK_IDLE:SOLO_IDLE)).map(x=>x.ticketId))].slice(0,1);
   for(const id of aged){
    const t=owned(q.tickets,id);if(!t)continue;
    try{const result=await expire(t);if(result?.phase==='actions'){const r=await journal.serverSnapshot(t.matchId);await mark(t,'matched',r.log.at(-1)?.at??r.createdAt);}}catch{/* Keep the lock on uncertain storage/network failure. */}

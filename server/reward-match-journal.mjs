@@ -7,7 +7,7 @@ import {composeMatch} from '../dist/progression/match.js';
 import {validateCollection} from '../dist/progression/collection.js';
 import {safeKey,requireRule as need,copy} from '../dist/progression/catalog.js';
 import {ARENA_CAPS} from '../dist/progression/release.js';
-import {createBot} from '../dist/bot.js';
+import {edgeBotOrder} from './edge-bot.mjs';
 import {botProfile} from '../dist/bot-opponents.js';
 import {rankedAITraining,verifyRankedBot} from './ranked-ai.mjs';
 import {validateBattleCommand,RECORD_BYTE_BUDGET,recordBytes} from './battle-command-schema.mjs';
@@ -54,8 +54,9 @@ function ownDeck(c,engine,p,d){
 // ranked queue result or server-authored solo opponent and locked decks. Never
 // wire it to an arbitrary request body. Returning no approval fails closed.
 export function createRewardMatchJournal({store,engine,catalog,loadAccountCollection,authorizeStart,now=()=>Date.now(),
- seedFor=()=>randomInt(1,0x100000000),firstFor=()=>randomInt(2)?'S':'N',bot=createBot(),arenaCaps=ARENA_CAPS,commandLimit=DEFAULT_COMMAND_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET}={}){
+ seedFor=()=>randomInt(1,0x100000000),firstFor=()=>randomInt(2)?'S':'N',bot=edgeBotOrder,replayChunkSize=0,arenaCaps=ARENA_CAPS,commandLimit=DEFAULT_COMMAND_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET}={}){
  need(store?.getWithMetadata&&store?.set&&engine?.createMatch&&engine?.apply&&catalog&&typeof loadAccountCollection==='function'&&typeof authorizeStart==='function','Authoritative reward services required');
+ need(Number.isSafeInteger(replayChunkSize)&&replayChunkSize>=0&&replayChunkSize<=64,'Invalid replay work cap');
  need(Number.isSafeInteger(commandLimit)&&commandLimit>1&&commandLimit<=MAX_COMMANDS&&Number.isSafeInteger(rowByteBudget)&&rowByteBudget>=1024&&rowByteBudget<=RECORD_BYTE_BUDGET,'Invalid journal resource cap');
  const get=async id=>{check(safeKey(id),'Invalid match id');const e=await store.getWithMetadata(key(id),{type:'json'});check(e?.data,'Authoritative match not found',404);return {record:validRecord(e.data,engine),etag:e.etag};};
  const receipt=(r)=>({matchId:r.id,revision:r.revision,phase:r.abandonedAt?'abandoned':r.state.phase,endedAt:r.endedAt??null}); // No hidden hand/RNG or reward outcomes leak through this seam.
@@ -112,10 +113,10 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   if(!wrote.modified)fail('Concurrent match command; refresh',409);
   return receipt(next);
  }
- async function append(id,seat,actor,command,expectedRevision,requestId,{serverBot=false}={}){
+ async function append(id,seat,actor,command,expectedRevision,requestId,{serverBot=false,loaded=null}={}){
   check(safeKey(requestId)&&requestId.length>=8&&command&&typeof command==='object'&&!Array.isArray(command)&&COMMAND_TYPES.has(command.type),'Invalid command receipt');
   command=validateBattleCommand(command);
-  const {record:r,etag}=await get(id),receiptId=seat+':'+requestId;
+  const {record:r,etag}=loaded??await get(id),receiptId=seat+':'+requestId;
   check(TEAMS.includes(seat),'Invalid seat',403);
   check(serverBot?r.kind!=='ranked'&&seat==='N'&&actor===null:r.participants[seat]===actor&&accountKey(actor),'Wrong authenticated match seat',403);
   const cmd=copy(command);if(cmd.type==='concede'){
@@ -140,17 +141,18 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
  }
  async function submit({matchId,account,command,expectedRevision,requestId}){
   check(typeof requestId==='string'&&!/^server-(?:timeout|bot):/.test(requestId),'Reserved server receipt ID');
-  const {record:r}=await get(matchId);
+  const loaded=await get(matchId),{record:r}=loaded;
   const seat=TEAMS.find(t=>r.participants[t]===account&&accountKey(account));
   check(seat,'Match does not belong to this account',403);
-  return append(matchId,seat,account,command,expectedRevision,requestId);
+  return append(matchId,seat,account,command,expectedRevision,requestId,{loaded});
  }
- async function advanceBot(matchId){
-  const {record:r}=await get(matchId);
+ async function advanceBot(matchId,expectedRevision=null){
+  const loaded=await get(matchId),{record:r}=loaded;
+  if(expectedRevision!==null&&expectedRevision!==r.revision)return receipt(r);
   check(!r.abandonedAt&&r.kind!=='ranked'&&r.participants.N===null&&r.state.activeTeam==='N'&&r.state.phase==='actions','No authoritative AI turn',409);
   // Bot is server-created, never supplied through a client request body.
   const command=await bot(copy(r.state));
-  return append(matchId,'N',null,command,r.revision,'server-bot:'+r.revision,{serverBot:true});
+  return append(matchId,'N',null,command,r.revision,'server-bot:'+r.revision,{serverBot:true,loaded});
  }
  // Replay each *server-recorded* accepted command, including its authenticated
  // side and server-AI provenance; derive winner, spent/hostile actions, time
@@ -160,9 +162,17 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   const seat=TEAMS.find(t=>r.participants[t]===account&&accountKey(account));
   check(seat,'Match does not belong to this account',403);
   check(!r.abandonedAt&&r.state.phase==='ended'&&nat(r.endedAt)&&r.endedAt>=r.createdAt&&r.log.length>0,'Match is not complete',409);
-  let s=copy(r.initial);engine.invariants(s);
-  const actions={S:0,N:0},hostile={S:false,N:false};let last=r.createdAt;
-  for(const log of r.log){
+  const cpKey='reward-verification/'+r.id,binding=replayChunkSize?createHash('sha256').update(JSON.stringify({id:r.id,authorizationHash:r.authorizationHash,kind:r.kind,stageId:r.stageId,arenaId:r.arenaId,botOpponentId:r.botOpponentId,botLevel:r.botLevel,participants:r.participants,initial:r.initial,log:r.log,state:r.state,endedAt:r.endedAt})).digest('hex'):null;
+  const prior=replayChunkSize?await store.getWithMetadata(cpKey,{type:'json'}):null;
+  let s,actions,hostile,last,nextIndex=0,proofHash=null;
+  if(prior?.data){
+   const cp=prior.data;
+   check(cp.version===1&&cp.binding===binding&&nat(cp.index)&&cp.index<=r.log.length&&nat(cp.last)&&cp.actions&&cp.hostile&&cp.state?.contentHash===r.contentHash,'Invalid replay checkpoint',409);
+   s=cp.state;actions=cp.actions;hostile=cp.hostile;last=cp.last;nextIndex=cp.index;proofHash=cp.proofHash||null;check(!proofHash||/^[a-f0-9]{64}$/.test(proofHash)&&nextIndex===r.log.length&&s.phase==='ended'&&last===r.endedAt,'Invalid completed replay checkpoint',409);
+  }else{s=copy(r.initial);engine.invariants(s);actions={S:0,N:0};hostile={S:false,N:false};last=r.createdAt;}
+  const endIndex=replayChunkSize?Math.min(r.log.length,nextIndex+replayChunkSize):r.log.length;
+  for(;nextIndex<endIndex;nextIndex++){
+   const log=r.log[nextIndex];
    check(TEAMS.includes(log.seat)&&nat(log.at)&&log.at>=last&&log.at<=r.endedAt,'Invalid accepted match log',409);
    const isBot=r.kind!=='ranked'&&log.seat==='N',timedOut=log.serverTimeout===true;
    if(timedOut)check(['ranked','ranked-ai'].includes(r.kind)&&log.serverBot===false&&log.actor===null&&log.command.type==='concede'&&log.command.team===log.seat&&
@@ -173,18 +183,31 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
    if(isParticipation(s,next,log.command,log.seat))actions[log.seat]++;
    hostile[log.seat]||=isHostile(next,log.seat);s=next;last=log.at;
   }
-  check(s.phase==='ended'&&digest(s)===digest(r.state)&&last===r.endedAt,'Canonical result mismatch',409);
+  if(nextIndex===r.log.length&&!proofHash){
+   check(s.phase==='ended'&&digest(s)===digest(r.state)&&last===r.endedAt,'Canonical result mismatch',409);
+   proofHash=digest({id:r.id,authorizationHash:r.authorizationHash,kind:r.kind,stageId:r.stageId,arenaId:r.arenaId,...(r.kind==='ranked-ai'?{botOpponentId:r.botOpponentId,botLevel:r.botLevel}:{}),participants:r.participants,initial:r.initial,log:r.log,result:r.state});
+  }
+  if(replayChunkSize&&(!prior?.data||prior.data.index!==nextIndex||prior.data.proofHash!==proofHash)){
+   const cp={version:1,binding,index:nextIndex,state:s,actions,hostile,last,proofHash};
+   const written=await store.set(cpKey,JSON.stringify(cp),prior?{onlyIfMatch:prior.etag}:{onlyIfNew:true});
+   if(!written.modified)fail('Battle saved; reward verification continues. Retry shortly.',503);
+  }
+  // Never award from a partial proof. A later poll/recover continues at the
+  // accepted prefix; retries are safe even if the checkpoint commit response was lost.
+  if(!proofHash)fail('Battle saved; reward verification continues. Retry shortly.',503);
+
   const g=Object.values(r.initial.units).find(u=>u.team===seat&&u.isGeneral);
   check(g&&catalog.byId[g.characterId]?.kind==='general','Missing actual played General',409);
   return {matchId:r.id,kind:r.kind,stageId:r.stageId,arenaId:r.arenaId,seat,account,opponentAccount:r.participants[opposite(seat)],opponentBotId:r.kind==='ranked-ai'?r.botOpponentId:null,botDifficulty:r.kind==='ranked-ai'?r.initial.difficulty:null,botLevel:r.kind==='ranked-ai'?r.botLevel:null,
    startedAt:r.createdAt,endedAt:r.endedAt,completedPlayerTurns:s.completedPlayerTurns,winner:s.winner,resultReason:s.resultReason,
    participationActions:actions[seat],opponentParticipationActions:actions[opposite(seat)],contested:hostile[seat],opponentContested:hostile[opposite(seat)],
    playedCardIds:[...new Set([...r.initial.players[seat].characterIds,...Object.values(r.initial.cardInstances).filter(v=>v.owner===seat).map(v=>v.definitionId)])],
-   generalId:g.characterId,faction:r.initial.players[seat].faction,opponentFaction:r.initial.players[opposite(seat)].faction,proofHash:digest({id:r.id,authorizationHash:r.authorizationHash,kind:r.kind,stageId:r.stageId,arenaId:r.arenaId,...(r.kind==='ranked-ai'?{botOpponentId:r.botOpponentId,botLevel:r.botLevel}:{}),participants:r.participants,initial:r.initial,log:r.log,result:r.state})};
+   generalId:g.characterId,faction:r.initial.players[seat].faction,opponentFaction:r.initial.players[opposite(seat)].faction,proofHash};
  }
  // Server-side caller may feed the existing privacy-preserving room projection.
  // Never pass this internal full state directly to an authenticated client.
  async function serverSnapshot(id){return copy((await get(id)).record);}
+ async function findSnapshot(id){try{return await serverSnapshot(id);}catch(e){if(e.status===404)return null;throw e;}}
  // Internal expiry only. A ranked player cannot avoid the cost of a real
  // loss by disconnecting: the actual inactive seat is timed out after the
  // fixed window. This has explicit server provenance and is replay-checked,
@@ -212,5 +235,5 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   return receipt(done.modified?next:(await get(id)).record);
  }
  const exists=async id=>safeKey(id)&&!!(await store.getWithMetadata(key(id),{type:'json'}))?.data;
- return {begin,submit,advanceBot,loadVerifiedMatch,serverSnapshot,retireIdle,exists};
+ return {begin,submit,advanceBot,loadVerifiedMatch,serverSnapshot,findSnapshot,retireIdle,exists};
 }
