@@ -1,0 +1,54 @@
+/* The approved illustrated welcome is the full scene; semantic controls
+   follow its original pixel geometry rather than drawing over its lettering. */
+html:not(#_):not(#__):not(#___) body #modal-root .overlay:has(.welcome-portal-sheet){
+ position:fixed!important;inset:0!important;padding:0!important;margin:0!important;background:#173b2a!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden!important;display:block!important;
+}
+html:not(#_):not(#__):not(#___) body #modal-root .modal.welcome-portal-sheet{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:hidden!important;outline:none!important;transform:none!important;
+}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet::before,html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet::after,
+html:not(#_):not(#__):not(#___) body #modal-root .overlay:has(.welcome-portal-sheet)>.sheet-scroll-hint{display:none!important}
+.welcome-portal-sheet .portal-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;clip:rect(0,0,0,0)!important;overflow:hidden!important;white-space:nowrap!important;border:0!important}
+.welcome-portal-sheet .portal-world{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#173b2a}
+.welcome-portal-sheet .portal-world::before{content:'';position:absolute;inset:-25px;background:url(first-chapter-assets/welcome-portals.webp) center center/cover no-repeat;filter:blur(23px) brightness(.49);z-index:-1}
+.welcome-portal-sheet .portal-camera{
+ position:absolute;left:50%;top:50%;width:auto;height:100%;aspect-ratio:557/881;translate:-50% -50%;
+ --left-center:.590;--right-center:.641;will-change:transform;
+}
+.welcome-portal-sheet .portal-camera picture,.welcome-portal-sheet .portal-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;user-select:none;pointer-events:none}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet button.portal-choice{
+ position:absolute!important;z-index:2;display:block!important;margin:0!important;padding:0!important;min-width:44px!important;min-height:44px!important;max-width:none!important;
+ border:0!important;border-radius:48% 48% 24% 24%!important;box-shadow:none!important;background:transparent!important;color:transparent!important;text-shadow:none!important;outline:0;transform:none!important;touch-action:manipulation;cursor:pointer;
+}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet button.portal-choice::before,html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet button.portal-choice::after{display:none!important}
+.welcome-portal-sheet button.portal-left{left:6.10%!important;top:41.43%!important;width:49.37%!important;height:32.92%!important}
+.welcome-portal-sheet button.portal-right{left:57.45%!important;top:50.62%!important;width:38.60%!important;height:24.86%!important}
+.welcome-portal-sheet button.portal-choice span{position:absolute!important;width:1px!important;height:1px!important;clip:rect(0,0,0,0)!important;overflow:hidden!important}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet button.portal-choice:focus-visible{outline:3px solid #fff2bb!important;outline-offset:3px!important;box-shadow:0 0 12px #e6f4af!important}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet button.portal-choice:disabled{cursor:default!important;opacity:1!important;pointer-events:none}
+.welcome-portal-sheet .portal-aura{position:absolute;z-index:1;pointer-events:none;opacity:0;translate:-50% -50%;width:34%;height:26%;border-radius:45%;background:radial-gradient(ellipse,#eafff4 0%,#71ffe5f2 34%,#21e7d3ba 52%,#1bddda45 68%,transparent 76%);mix-blend-mode:normal}
+.welcome-portal-sheet .portal-aura[data-path=skip]{width:30%;height:23%;background:radial-gradient(ellipse,#fffde7 0%,#ffe599f2 34%,#ffc04dba 52%,#ffd65d45 68%,transparent 76%)}
+.welcome-portal-sheet .portal-aura i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6c9;box-shadow:0 0 6px 2px #fff7c0;animation:none;opacity:0}
+.welcome-portal-sheet .portal-aura i:nth-child(1){left:15%;top:25%}.welcome-portal-sheet .portal-aura i:nth-child(2){left:74%;top:18%;animation-delay:70ms}.welcome-portal-sheet .portal-aura i:nth-child(3){left:12%;top:80%;animation-delay:150ms}.welcome-portal-sheet .portal-aura i:nth-child(4){left:57%;top:86%;animation-delay:30ms}.welcome-portal-sheet .portal-aura i:nth-child(5){left:81%;top:58%;animation-delay:120ms}.welcome-portal-sheet .portal-aura i:nth-child(6){left:52%;top:9%;animation-delay:50ms}
+[data-entering] .portal-aura i{animation:portal-mote 760ms ease-in-out both}
+@keyframes portal-mote{0%{opacity:0;transform:translateY(5px) scale(.7)}40%{opacity:.8}100%{opacity:0;transform:translateY(-30px) scale(1.4)}}
+.welcome-portal-veil{position:fixed;inset:0;z-index:2147483644;pointer-events:auto;background:#e3fff2;opacity:0}
+.welcome-portal-veil[data-path=skip]{background:#fff0bf}
+@media(max-aspect-ratio:3/4){
+ .welcome-portal-sheet .portal-camera{width:max(100vw,calc(100dvh * .46185738));height:auto;aspect-ratio:557/1206;--left-center:.510779;--right-center:.548093}
+ .welcome-portal-sheet button.portal-left{top:38.2255%!important;height:24.0464%!important}
+ .welcome-portal-sheet button.portal-right{top:44.94196%!important;height:18.1592%!important}
+}
+/* Offline/image failure still exposes two usable, clearly labeled choices. */
+.welcome-portal-sheet .portal-world.portal-art-failed::before{background:radial-gradient(ellipse at 50% 45%,#35846b,#12342a)}
+.welcome-portal-sheet .portal-art-failed .portal-camera{width:min(90%,400px);height:60%;aspect-ratio:auto;display:grid;align-content:center;gap:20px;transform:none}
+.welcome-portal-sheet .portal-art-failed picture{display:none!important}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet .portal-art-failed button.portal-choice{
+ position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:80px!important;padding:18px!important;border:3px solid #d9b14c!important;border-radius:18px!important;background:linear-gradient(#178e7d,#0c514b)!important;color:#fff8d9!important;box-shadow:0 4px 0 #173227!important;font-size:24px!important;
+}
+html:not(#_):not(#__):not(#___) body #modal-root .welcome-portal-sheet .portal-art-failed button.portal-right{background:linear-gradient(#edcc7c,#b68b3e)!important;color:#382616!important}
+.welcome-portal-sheet .portal-art-failed button.portal-choice span{position:static!important;display:block!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;color:inherit!important}
+.welcome-portal-sheet .portal-art-failed button.portal-choice small{display:block;font-size:14px;color:inherit}
+@media(prefers-reduced-motion:reduce){.welcome-portal-sheet .portal-aura i{animation:none!important}}

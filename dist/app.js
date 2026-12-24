@@ -1,3 +1,4 @@
+import {warmWelcomePortal,welcomePortalHTML,bindWelcomePortal} from './welcome-portal.js';
 import {guardedBotWorker,emergencyBotOrder,hasDecisionDeadline} from './progression/bot-worker-guard.js';
 import {announceTurn,clearTurnNote,warmTurnArt} from './turn-announcement.js';
 import {playEntry,entryActive,cancelEntry,newRoomEntry} from './battle-entry.js';
@@ -166,11 +167,15 @@ function openPlayEntry(){
  modal(closeButton()+`<header class="chapter-heading"><img class="chapter-crest" src="first-chapter-assets/crest.webp" alt=""><span class="chapter-kicker">First chapter</span><h2>Begin your journey</h2></header><div class="chapter-paths"><button class="chapter-choice chapter-campaign" id="play-create" type="button"><img src="first-chapter-assets/campaign.webp" alt=""><span class="chapter-label"><strong>Start Campaign</strong><small>Create an account<br>Unlock factions &amp; earn cards</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><div class="chapter-divider"><i></i><span>Other paths</span><i></i></div><button class="chapter-choice" id="play-signin" type="button"><img src="first-chapter-assets/signin.webp" alt=""><span class="chapter-label"><strong>Sign in</strong><small>Continue your collection</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button class="chapter-choice" id="play-practice" type="button"><img src="first-chapter-assets/practice.webp" alt=""><span class="chapter-label"><strong>Practice</strong><small>No account needed</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet');
  returnHome=true;wireClose();$('#play-create').onclick=()=>openSignIn(true);$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true});
 }
-function offerFirstTutorial(continueEntry,rememberRoute=false){
+async function offerFirstTutorial(continueEntry,rememberRoute=false){
  rememberFirstVisit('pending');
- modal(`<header class="chapter-heading"><img class="chapter-crest" src="first-chapter-assets/crest.webp" alt=""><span class="chapter-kicker">Welcome to Relay</span><h2>Your first battle</h2><p class="chapter-intro">Learn the basics in a guided battle, or jump straight in.</p></header><div class="chapter-paths"><button id="first-tutorial-start" class="chapter-choice chapter-campaign" type="button"><img src="first-chapter-assets/practice.webp" alt=""><span class="chapter-label"><strong>Play tutorial</strong><small>One move at a time</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button id="first-tutorial-skip" class="chapter-choice" data-close type="button"><img src="first-chapter-assets/campaign.webp" alt=""><span class="chapter-label"><strong>Skip for now</strong><small>Find it anytime in Learn</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet first-tutorial-sheet');
- $('#first-tutorial-start').onclick=()=>{rememberFirstVisit('tutorial');firstTutorialReturn=rememberRoute?continueEntry:null;startTutorial('core');};
- $('#first-tutorial-skip').onclick=()=>{rememberFirstVisit('skip');void continueEntry();};
+ const ready=await warmWelcomePortal();
+ modal(welcomePortalHTML(ready),'first-tutorial-sheet welcome-portal-sheet');
+ bindWelcomePortal($('.welcome-portal-sheet'),{reduced:()=>!settings.motion,choose:async choice=>{
+  if(choice==='tutorial'){firstTutorialReturn=rememberRoute?continueEntry:null;startTutorial('core');}
+  else await continueEntry();
+  rememberFirstVisit(choice);
+ }});
 }
 function returnFromFirstTutorial(){
  if(!firstTutorialReturn)return false;
@@ -2361,7 +2366,7 @@ else{
   else if(gameQuery.get('play')==='ranked'&&!standalonePractice){if(collectionUI?.ranked()?.status==='matched'||collectionUI?.ranked()?.status==='queued')await resumeAuthoritativeBattle();else openRanked();}
  };
  const needsFirstTutorial=(firstVisitChoice==='pending'||!firstVisitChoice&&!previousVisit)&&!account.signedIn&&!savedGame&&!settings.tutorialComplete&&!readTutorial()&&!custom&&!savedDecks.length;
- if(needsFirstTutorial)offerFirstTutorial(enterRequestedRoute,!!inviteCode||gameQuery.get('play')==='ranked'||gameQuery.get('entry')==='campaign');
+ if(needsFirstTutorial)await offerFirstTutorial(enterRequestedRoute,!!inviteCode||gameQuery.get('play')==='ranked'||gameQuery.get('entry')==='campaign');
  else await enterRequestedRoute();
 }
 $('#relay-boot')?.remove();
