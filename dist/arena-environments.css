@@ -94,3 +94,41 @@ html[data-relay-arena="old-oak"]{
   background:var(--arena-scene) center bottom/100% auto!important
  }
 }
+
+@layer garden {
+ /* Keep occupied units distinct on the purple mushroom floor; legal target
+    indications always override terrain grading. */
+ html[data-relay-arena="mushroom-grotto"] #board:not(.pond-live) .hex-wrap.piece-resting:not(.available,.chosen,.origin) .lily-paver{filter:brightness(.66) saturate(.73)!important}
+ html[data-relay-arena="mushroom-grotto"] #board .unit .unit-art{filter:drop-shadow(1px 0 0 #f9debdb8) drop-shadow(-1px 0 0 #f9debdb8) drop-shadow(0 -1px 0 #f9debdb8) drop-shadow(0 3px 3px #170c2b)!important}
+ html[data-relay-arena="mushroom-grotto"] #app .crew-plane .crew-body{filter:drop-shadow(1px 0 0 #f9debdb8) drop-shadow(-1px 0 0 #f9debdb8) drop-shadow(0 -1px 0 #f9debdb8) drop-shadow(0 3px 3px #170c2b)}
+ /* Frame the same functional pause sheet in the current material; the garden
+    frame is retained exactly in Lily Pool. Reuse the arena's approved scene. */
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper{
+  border:5px double #b98a48!important;border-radius:24px!important;border-image:none!important;box-shadow:0 6px 18px #140d1b85,inset 0 0 0 3px #e2be86!important;background:linear-gradient(#28182872,#2818288d),var(--arena-scene) center/cover no-repeat!important;padding:clamp(17px,4vw,30px)!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading h2{
+  background:linear-gradient(var(--arena-wood),var(--arena-surface))!important;border:2px solid #d6ab66!important;border-radius:16px!important;color:#fff0c8!important;text-shadow:0 2px #1f1023!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.inner-paper-scroll{background:linear-gradient(#fff0c9,#f6e3b8)!important;border:2px solid #b88a49!important;border-radius:14px!important;padding:11px 12px!important}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet .battle-pause-heading p{color:#fff0c8!important;text-shadow:0 1px 2px #1b1025!important}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet .pause-options summary{background:linear-gradient(#fae5b8,#e1b577)!important;border:2px solid #b88239!important;border-radius:14px!important}
+ @media(min-width:1200px) and (min-height:640px){
+  html[data-relay-arena]:not([data-relay-arena="lily-pool"]) body.illustrated:not(.board-focus){
+   background:linear-gradient(90deg,var(--arena-surface) 0%,var(--arena-surface) 27%,transparent 37%,transparent 63%,var(--arena-surface) 73%,var(--arena-surface) 100%) center/100% 100% no-repeat,var(--arena-board) center/max(48vw,480px) auto no-repeat fixed,var(--arena-surface)!important
+  }
+ }
+}
+
+@layer garden{
+ html[data-relay-arena="mushroom-grotto"]{--battle-arena-crest:url('arena-environments/mushroom-grotto-crest.webp')}
+ html[data-relay-arena="tool-shed"]{--battle-arena-crest:url('arena-environments/tool-shed-crest.webp')}
+ html[data-relay-arena="old-oak"]{--battle-arena-crest:url('arena-environments/old-oak-crest.webp')}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading h2{
+  position:relative!important;padding-left:52px!important;padding-right:12px!important;background:linear-gradient(#26181b3d,#26181b75),var(--arena-board) center/cover no-repeat!important;border:3px double #e3bc76!important;box-shadow:inset 0 1px 2px #f4db9c92,0 3px 2px #1a111b6b!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading h2::before{
+  content:""!important;display:block!important;position:absolute!important;left:5px!important;top:50%!important;width:42px!important;height:42px!important;flex:none!important;transform:translateY(-50%)!important;background:transparent var(--battle-arena-crest) center/contain no-repeat!important;filter:drop-shadow(0 2px 1px #342114)
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading h2::after{display:none!important}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.pause-sheet .pause-options summary{background:transparent var(--mp-deck-kit,url(garden/deck-kit.webp)) 6.45% 51.6%/216% 1280% no-repeat!important;border:0!important;border-radius:0!important}
+}

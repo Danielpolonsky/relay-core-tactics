@@ -137,3 +137,8 @@
   }
  }
 }
+
+@layer garden {
+ /* A03: reward pages are full-screen illustrations, not rounded dialog cards. */
+ #modal-root#modal-root .modal.progression-chest-page{border-radius:0!important;clip-path:none!important;mask-image:none!important}
+}

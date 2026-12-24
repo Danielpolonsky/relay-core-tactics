@@ -625,3 +625,58 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progressio
 .spell-progression-page .sp-rule-detail h3{font:900 16px/1.15 var(--sp-font);margin:0 0 5px}
 .spell-progression-page .sp-rule-detail p{line-height:1.25!important;text-align:left!important}
 .spell-progression-page .sp-rule-close{display:block;margin:5px auto 0}
+
+/* C02/C13: real scroll body and separate painted live meter/CTA. Do not
+   let an unusually wordy rule put the copy meter beneath the action. */
+.spell-progression-page .sp-panel-body{display:flex!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important;padding-bottom:5px!important}
+.spell-progression-page .sp-panel-body .sp-scroll{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;position:relative!important;padding:6px 5.4% 6px!important;gap:5px!important;scrollbar-width:thin!important;scrollbar-color:#ad7b37 transparent!important}
+.spell-progression-page .sp-panel-body .sp-scroll>*{flex-shrink:0!important}
+.spell-progression-page .sp-panel-body .sp-action-footer{position:relative!important;flex:0 0 auto!important;z-index:2;background:url('./progression-card-assets/parchment.webp') center/100% 100% no-repeat!important;gap:4px!important;padding:3px 5px 1px!important;margin:0 5.2%!important;border-top:1px solid #d2a45b}
+.spell-progression-page .sp-upgrade-footer .sp-copy-row{display:flex!important;flex:0 0 auto!important;width:100%!important;margin:0!important;min-height:39px!important;height:auto!important;padding:4px 3.4%!important;overflow:visible!important}
+.spell-progression-page .sp-upgrade-footer .sp-copy-row>img{width:13%!important;max-height:35px!important;height:auto!important;object-fit:contain!important}
+.spell-progression-page .sp-upgrade-footer .sp-copy-row>div{min-height:0!important;gap:3px!important}
+.spell-progression-page .sp-upgrade-footer .sp-meter{height:12px!important;min-height:12px!important;flex:none!important}
+.spell-progression-page .sp-upgrade-footer .sp-jade{min-height:38px!important;height:clamp(38px,10.8cqi,42px)!important}
+.spell-progression-page .sp-plateau{margin:0!important;padding:6px!important;font-size:clamp(10px,3.4cqi,14px)!important;line-height:1.16!important;gap:3px!important}
+.spell-progression-page .sp-plateau p{font-size:inherit!important;margin:3px 0!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-branches{align-items:stretch;gap:5px!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice{padding:4px!important;gap:3px!important;min-height:auto!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice strong{font-size:clamp(13px,4cqi,17px)!important;line-height:1.1!important;white-space:normal!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice .sp-summary{font-size:clamp(10px,3.2cqi,13px)!important;line-height:1.13!important;overflow:visible!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-branch-art{height:clamp(37px,13cqi,56px)!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-level-pill{min-height:27px!important}
+.spell-progression-page .sp-rule-detail{min-height:auto!important;max-height:none!important;overflow:visible!important;padding:10px!important;text-align:left!important}
+@media(max-height:680px){
+ .spell-progression-page .sp-hero{height:clamp(65px,23cqi,95px)!important}
+ .spell-progression-page .sp-face{height:112%!important;width:36%!important}
+ .spell-progression-page .sp-info{padding:2px 4% 4px!important;gap:2px!important}
+ .spell-progression-page .sp-panel-body .sp-scroll{padding:4px 4.5%!important;gap:3px!important}
+ .spell-progression-page .sp-panel-body .sp-action-footer{gap:2px!important;padding:2px 4px!important}
+ .spell-progression-page .sp-upgrade-footer .sp-copy-row{min-height:32px!important;padding:2px 3%!important}
+ .spell-progression-page .sp-upgrade-footer .sp-copy-row>img{max-height:27px!important}
+ .spell-progression-page .sp-upgrade-footer .sp-meter{height:9px!important;min-height:9px!important}
+ .spell-progression-page .sp-upgrade-footer .sp-jade{height:34px!important;min-height:34px!important;font-size:18px!important}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-branch-art{height:38px!important}
+}
+/* Art continues uninterrupted behind the real, separate footer. */
+.spell-progression-page .sp-panel-body .sp-action-footer{background:none!important;border-top:0!important}
+@media(max-height:680px){
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-branch-art{height:32px!important}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-read-hint{display:none!important}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-pair{font-size:9.5px!important;line-height:1.05!important}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice .sp-summary{font-size:10px!important;line-height:1.1!important}
+}
+
+/* Audit36 integrated touch polish: keep the approved painted plaque sizes,
+   but allocate genuine 44px button boxes in the reserved footer. */
+.spell-progression-page .sp-panel-body .sp-action-footer :is(.sp-jade,.sp-read-rule),
+.spell-progression-page .sp-rule-detail .sp-rule-close{
+ height:44px!important;min-height:44px!important;max-height:none!important;
+ background-size:100% 42px!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+.spell-progression-page .sp-panel-body .sp-action-footer .sp-read-rule,
+.spell-progression-page .sp-rule-detail .sp-rule-close{background-size:100% 36px!important}
+@media(max-height:680px){
+ .spell-progression-page .sp-panel-body .sp-upgrade-footer .sp-jade{background-size:100% 34px!important}
+ .spell-progression-page .sp-panel-body .sp-action-footer :is(.sp-choose,.sp-read-rule){background-size:100% 36px!important}
+}

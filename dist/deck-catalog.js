@@ -23,18 +23,19 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
   const defs=[...placed,...cardsArr.filter(d=>!priority.includes(d.id)).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id))];
   const activeIcon=crest[activeFaction]||crest.neutral;
   const tile=(d,copies=0)=>{
+    const duplicate=defs.filter(x=>x.name===d.name).length>1,kind=d.effect?.handler==='build'?'Building':d.kind==='signature'?'Personal spell':'Spell';
     const faction=F(d), r=rarityMeta(d.id), tier=r?.id||'common', label=r?.label||'Common';
     const painted=paintedCard(d);
     const aperture=painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
     const pv=progressionView?.(d.id)||null;
     const progress=pv?.status!=='reference'&&pv?renderCatalogProgress(pv):null;
-    const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],progress?.label].filter(Boolean).join(', '));
+    const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],duplicate?kind:null,progress?.label].filter(Boolean).join(', '));
     const base=painted&&firstPaint(painted);
     // Keep the SVG's real portrait aspect and the level plate separate.
     const full=progress&&painted?.endsWith('.svg')?painted+'#svgView(preserveAspectRatio(xMidYMid meet))':painted;
     const under=base&&base!==painted?' style="--dc-under:url('+escape(base)+')"':'';
     const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(base&&base!==painted?base:full)+'"'+(base&&base!==painted?' data-full-face="'+escape(full)+'"':'')+'>':null;
-    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(progress?.html||'')+'</button>';
+    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(duplicate?'<span class="dc-type-label" aria-hidden="true" data-card-type="'+(d.effect?.handler==='build'?'building':'spell')+'">'+(d.effect?.handler==='build'?'Building':'Spell')+'</span>':'')+(progress?.html||'')+'</button>';
   };
   const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');
@@ -52,18 +53,19 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   // Never compress the card into a viewport-proportional square.
   const sizeShelf=()=>{
     if(cat.hidden||!region.clientHeight||!region.clientWidth)return;
-    const w=region.clientWidth,h=region.clientHeight;
+    const w=region.clientWidth,h=cat.clientHeight-(host.querySelector('.dc-filter')?.offsetHeight||0);
     const pad=Math.max(4,Math.round(w*.012)), gap=pad+2;
     const plate=entries.some(el=>el.classList.contains('dc-progressed'))?Math.max(12,Math.round(w*.036)):0;
-    const columnGap=Math.max(9,Math.min(17,w*.034));
+    const columnGap=Math.max(6,Math.min(17,w*.03));
     const maxWidth=(w-2*pad-3*columnGap)/4;
-    const rows=h>=490&&h>=w*1.18?4:h>=270?3:2;
+    const rows=h>=490&&h>=w*1.18?4:h>=Math.max(270,3*(Math.min(maxWidth,60)*1.5+plate)+2*gap+2*pad)?3:2;
     const maxHeight=(h-2*pad-(rows-1)*gap)/rows;
     const cardWidth=Math.min(maxWidth,Math.max(30,(maxHeight-plate)/1.5));
     region.style.setProperty('--dc-shelf-width',cardWidth+'px');
     region.style.setProperty('--dc-shelf-face',cardWidth*1.5+'px');
     region.style.setProperty('--dc-shelf-plate',plate+'px');
-    const rowGap=Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1));
+    const rowGap=rows===2?Math.min(12,Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1))):Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1));
+    region.style.setProperty('--dc-shelf-window',Math.min(h,2*pad+rows*(cardWidth*1.5+plate)+(rows-1)*rowGap)+'px');
     region.style.setProperty('--dc-shelf-gap',rowGap+'px');
     region.style.setProperty('--dc-shelf-pad',pad+'px');
     region.dataset.visibleRows=rows;

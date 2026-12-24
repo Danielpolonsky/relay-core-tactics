@@ -76,3 +76,284 @@
 #modal-root .modal.home .account-privacy{text-align:center!important;margin:8px 0 4px!important;font-size:13px!important}
 #modal-root .modal.home .account-privacy a{display:inline-block;color:#155e54!important;text-decoration:underline!important;text-underline-offset:3px!important;padding:6px 10px!important}
 #modal-root .art-settings .home-privacy-link{display:block;text-align:center;color:#5c351a!important;text-decoration:underline!important;padding:10px 5px;font-size:13px;min-height:40px}
+
+/* Latest A-lane audit. These are scoped to menu-origin, Account and ranked
+   presentation only; in-battle sheets and authority remain unchanged. */
+@layer garden {
+ /* A01: paint the policy as a legible real button on the carved wood panel. */
+ #modal-root#modal-root .art-settings .home-ill-menu-panel .home-privacy-link{
+  display:grid!important;place-items:center;min-height:44px!important;width:100%!important;
+  box-sizing:border-box!important;padding:6px 14px!important;margin:3px auto!important;
+  color:#50280f!important;-webkit-text-fill-color:#50280f!important;text-decoration:underline!important;
+  text-underline-offset:3px;text-shadow:0 1px #fff2c1!important;font:700 14px/1.2 var(--book-hand)!important;
+  background:transparent url('garden/sign-brass.webp') center/100% 100% no-repeat!important
+ }
+ #modal-root .home-privacy-link:focus-visible{outline:3px solid #fff8d1!important;outline-offset:2px}
+ /* A02: the visible backdrop is the current arena's illustrated garden,
+    not the unrelated hidden tactical state. No global battle sheet changes. */
+ #modal-root#modal-root .overlay:has(.modal.home-origin-sheet){
+  background:linear-gradient(#112e2540,#11282077),var(--arena-scene,url('lagoon/home-garden.webp')) center 35%/cover no-repeat!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ /* A04: an independent action footer sits inside the painted frame and never
+    clips against the decorative lower edge. Its native form association is real. */
+ #modal-root#modal-root .home-shell .home-view.home-account{
+  padding:clamp(19px,3.4dvh,30px) clamp(20px,6vw,43px) clamp(20px,3.5dvh,32px)!important;
+  overflow:hidden!important;min-height:0!important;gap:3px!important
+ }
+ #modal-root#modal-root .home-account>.account-page-scroll{
+  min-height:0!important;flex:1 1 0!important;overflow:auto!important;scroll-padding:12px!important;
+  padding:3px 3px 14px!important;scrollbar-width:thin;scrollbar-color:#a97536 #f4dcb0;
+ }
+ #modal-root#modal-root .home-account .account-card,
+ #modal-root#modal-root .home-account .account-form{min-width:0!important}
+ #modal-root#modal-root .home-account .account-form input{
+  min-height:44px!important;height:auto!important;font-size:16px!important;
+  padding:7px 10px!important;border:1.5px solid #b27a36!important;scroll-margin-block:9px;
+ }
+ #modal-root#modal-root .home-account .account-form .pw-toggle{
+  min-height:44px!important;height:auto!important;min-width:64px!important;
+ }
+ #modal-root#modal-root .home-account .account-form .account-warn{
+  padding:7px 9px!important;background:#f5dfaf!important;border:1px solid #bd8b42!important;
+  border-radius:9px!important;color:#583317!important;-webkit-text-fill-color:#583317!important;
+  font:700 12px/1.28 var(--book-hand)!important;margin:2px 0 3px!important;
+ }
+ #modal-root#modal-root .home-account .account-scroll-cue{
+  flex:none;text-align:center;background:none!important;color:#6c471e!important;margin:0!important;
+  font:700 11px/1.2 var(--book-hand)!important;padding:2px 0 3px!important;
+ }
+ #modal-root#modal-root .home-account .account-scroll-cue[hidden]{display:none!important}
+ #modal-root#modal-root .home-account .account-action-footer{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column;align-items:center;gap:2px!important;
+  border-top:1px solid #bd8c3b!important;margin-top:2px!important;padding:3px 0 1px!important;
+  background:none!important;min-width:0!important;
+ }
+ #modal-root#modal-root .home-account .account-action-footer #account-submit{
+  display:grid!important;place-items:center;box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  min-height:44px!important;height:auto!important;margin:0!important;padding:6px 15px!important;
+  color:#fff5c8!important;-webkit-text-fill-color:#fff5c8!important;text-shadow:0 1px #16594e!important;
+  background:transparent url('garden/sign-lagoon.webp') center/100% 100% no-repeat!important;
+  border:0!important;box-shadow:none!important;font:700 17px/1.12 var(--book-hand)!important;
+ }
+ #modal-root#modal-root .home-account .account-action-footer #account-submit:disabled{opacity:.65!important}
+ #modal-root#modal-root .home-account .account-action-footer .account-privacy{
+  margin:0!important;text-align:center!important;font:700 12px/1.1 var(--book-hand)!important;
+ }
+ #modal-root#modal-root .home-account .account-action-footer .account-privacy a{
+  display:flex!important;align-items:center;justify-content:center;min-height:32px!important;
+  padding:3px 12px!important;color:#125c50!important;text-decoration:underline!important;
+ }
+ #modal-root#modal-root .home-account .account-recovery button[type=submit]{
+  min-height:44px!important;height:auto!important;padding-block:7px!important;white-space:normal!important;
+ }
+ #modal-root#modal-root .home-account :is(input,button,a,summary):focus-visible{
+  outline:3px solid #258575!important;outline-offset:1px!important
+ }
+ #modal-root#modal-root .modal.home:has(.home-account[data-soft-keyboard]){
+  height:var(--account-visible-height,100dvh)!important;max-height:var(--account-visible-height,100dvh)!important;
+ }
+ #modal-root#modal-root .home-shell:has(.home-account[data-soft-keyboard]){
+  height:100%!important;--dock-height:0px!important;padding-bottom:0!important;
+ }
+ #modal-root#modal-root .home-shell:has(.home-account[data-soft-keyboard])>.garden-dock{display:none!important}
+ #modal-root#modal-root .home-account[data-soft-keyboard]{
+  padding-block:14px!important;
+ }
+ #modal-root#modal-root .home-account[data-soft-keyboard] .account-action-footer .account-privacy{display:none!important}
+ /* A06/B06: use the original painted parchment and hardware, never web-style
+    flat navy, fake icon characters, or generic gradient buttons. */
+ #modal-root#modal-root .modal.ranked-audit-sheet{
+  box-sizing:border-box!important;width:min(94vw,430px)!important;max-width:none!important;
+  max-height:calc(100dvh - 24px)!important;overflow:auto!important;background:none!important;
+  border:0 solid transparent!important;border-image:url('garden/page.webp') 170 fill / 34px stretch!important;
+  border-radius:0!important;box-shadow:none!important;padding:20px 24px 24px!important;
+  color:#502a12!important;-webkit-text-fill-color:#502a12!important;filter:drop-shadow(0 10px 12px #142d26a0);
+  scrollbar-width:thin;scrollbar-color:#b6823a #f4dbac;
+ }
+ #modal-root#modal-root .modal.ranked-audit-sheet::before,
+ #modal-root#modal-root .modal.ranked-audit-sheet::after{display:none!important}
+ #modal-root#modal-root .ranked-audit-sheet .close-modal{
+  width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;
+  position:absolute!important;right:10px!important;top:10px!important;z-index:5!important;
+  padding:0!important;background:transparent url('first-chapter-assets/back.webp') center/contain no-repeat!important;
+  border:0!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-head{gap:3px!important;margin:0 0 9px!important;display:grid!important;justify-items:center;text-align:center}
+ #modal-root#modal-root .ranked-audit-sheet .rk-crest{width:70px!important;height:70px!important;object-fit:contain!important}
+ #modal-root#modal-root .ranked-audit-sheet .rk-kicker{
+  color:#865521!important;-webkit-text-fill-color:#865521!important;font:700 11px/1.1 var(--book-hand)!important;letter-spacing:.075em!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet h2{
+  margin:0!important;color:#4c260e!important;-webkit-text-fill-color:#4c260e!important;
+  font:700 clamp(22px,6.9vw,30px)/1.06 var(--book-hand)!important;text-shadow:0 1px #fff5ca!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet :is(.rk-info,.rk-search){
+  display:grid!important;justify-items:center;text-align:center;gap:8px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-arena{
+  background:url('garden/sign-brass.webp') center/100% 100% no-repeat!important;width:100%!important;
+  padding:8px 14px!important;min-height:54px!important;display:grid!important;gap:2px
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-arena strong{
+  font:700 18px/1.05 var(--book-hand)!important;color:#54290e!important;-webkit-text-fill-color:#54290e!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-arena small,
+ #modal-root#modal-root .ranked-audit-sheet .rk-clock span{
+  font:700 12px/1.15 var(--book-hand)!important;color:#664018!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet :is(.rk-info,.rk-search) p{
+  color:#58371a!important;-webkit-text-fill-color:#58371a!important;
+  font:700 13px/1.28 var(--book-hand)!important;margin:0!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-human{
+  width:100%!important;padding:8px 10px!important;display:grid!important;gap:3px!important;
+  background:#e9edca!important;border:2px solid #a58643!important;border-radius:14px!important;
+  box-shadow:inset 0 0 0 2px #fff1c2!important;color:#1c6556!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-human b{
+  font:700 16px/1 var(--book-hand)!important;color:#1c6556!important;-webkit-text-fill-color:#1c6556!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-human small{
+  font:700 12px/1.2 var(--book-hand)!important;color:#57371a!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-orbit{width:63px!important;height:63px!important;border:0!important;background:none!important;box-shadow:none!important}
+ #modal-root#modal-root .ranked-audit-sheet .rk-orbit img{display:block;width:100%;height:100%;object-fit:contain}
+ #modal-root#modal-root .ranked-audit-sheet .rk-meter{
+  width:100%!important;height:13px!important;background:#754921!important;border:1px solid #9b6427!important;box-shadow:inset 0 1px 3px #3a210e88!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .rk-meter i{background:url('progression-arena-assets/route-progress-fill.webp') center/100% 100% no-repeat!important}
+ #modal-root#modal-root .ranked-audit-sheet .rk-clock b{
+  color:#146a59!important;-webkit-text-fill-color:#146a59!important;font:700 27px/1 var(--book-hand)!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .modal-actions{display:grid!important;gap:5px!important;padding:0!important;margin:9px 0 0!important}
+ #modal-root#modal-root .ranked-audit-sheet .modal-actions button{
+  display:grid!important;place-items:center!important;min-height:44px!important;width:100%!important;margin:0!important;
+  border:0!important;box-shadow:none!important;background:transparent url('garden/sign-brass.webp') center/100% 100% no-repeat!important;
+  color:#52290e!important;-webkit-text-fill-color:#52290e!important;font:700 16px/1.1 var(--book-hand)!important;
+  text-shadow:0 1px #ffedbb!important;padding:5px 10px!important;
+ }
+ #modal-root#modal-root .ranked-audit-sheet .modal-actions .primary{
+  background-image:url('garden/sign-lagoon.webp')!important;color:#fff6d0!important;-webkit-text-fill-color:#fff6d0!important;text-shadow:0 1px #125b4b!important
+ }
+ #modal-root#modal-root .ranked-audit-sheet #online-error{color:#9b291e!important;margin:5px 0 0!important;padding:0!important;text-align:center!important;font-size:12px!important}
+ #modal-root#modal-root .ranked-audit-sheet #online-error:empty{display:none!important}
+ #modal-root#modal-root .ranked-audit-sheet button:focus-visible{outline:3px solid #2b8a78!important;outline-offset:1px!important}
+ /* Child sheets get a real inner scroll area. Their existing art remains. */
+ #modal-root#modal-root .home-preferences-sheet>.inner-paper-scroll>h2{
+  display:grid!important;place-items:center!important;min-height:48px!important;padding:4px 22px!important;
+  margin:1px 0 9px!important;background:transparent url('garden/sign-ribbon.webp') center/100% 100% no-repeat!important;
+  color:#fff3c8!important;-webkit-text-fill-color:#fff3c8!important;text-shadow:0 1px #164e45!important;
+  font:700 clamp(18px,5.8vw,24px)/1.06 var(--book-hand)!important;text-align:center;
+ }
+ @media(max-height:680px) {
+  #modal-root#modal-root .home-shell .home-view.home-account{padding:18px 20px 18px!important}
+  #modal-root#modal-root .home-account .account-action-footer{gap:0!important;padding:2px 0!important}
+  #modal-root#modal-root .home-account .account-action-footer .account-privacy a{min-height:27px!important}
+  #modal-root#modal-root .home-account .account-form{gap:5px!important}
+  #modal-root#modal-root .ranked-audit-sheet{padding:15px 20px 18px!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-crest{width:54px!important;height:54px!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-head{margin-bottom:5px!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-arena{min-height:47px!important;padding:6px 10px!important}
+  #modal-root#modal-root .ranked-audit-sheet :is(.rk-info,.rk-search){gap:5px!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-human{padding:5px 8px!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-orbit{width:47px!important;height:47px!important}
+  #modal-root#modal-root .ranked-audit-sheet .modal-actions{margin-top:6px!important}
+ }
+}
+
+/* A08: a real two-column wide Home, without stretching the painted menu
+   or shrinking its real hit zones into a tiny portrait slice. Portrait is untouched. */
+@media(min-width:600px) and (orientation:landscape) and (max-height:560px){
+ @layer garden{
+  #modal-root#modal-root .modal.exact-lobby .home-shell[data-exact-home]:has([data-cohesive-home]){
+   --dock-width:min(390px,58vw)!important;--dock-height:70px!important;
+   background:#243c1d url('lagoon/home-canopy.webp') center/cover no-repeat!important;
+   width:100%!important;height:100%!important;
+  }
+  html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.exact-lobby .home-shell[data-exact-home]:has([data-cohesive-home]){
+   background:var(--arena-surface) var(--arena-scene) center/cover no-repeat!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]{
+   --hc-w:min(48vw,calc((100dvh - var(--dock-height) - 10px) * 1448 / 1086))!important;
+   --hc-h:calc(var(--hc-w) * 1086 / 1448)!important;
+   --hc-bottom:5px!important;width:100%!important;height:calc(100% - var(--dock-height) - var(--chin))!important;
+   left:0!important;right:0!important;top:0!important;bottom:auto!important;transform:none!important;
+   margin:0!important;overflow:visible!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]::before{
+   display:none!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]::after{
+   inset:0 auto 0 0!important;width:49%!important;height:100%!important;transform:none!important;
+   clip-path:none!important;mask-image:none!important;
+   background:var(--arena-scene,url('lagoon/home-garden.webp')) center 32%/100% auto no-repeat!important;
+   box-shadow:inset -28px 0 26px #13331c88;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu{
+   left:auto!important;right:3%!important;bottom:5px!important;top:auto!important;transform:none!important;
+   width:var(--hc-w)!important;height:var(--hc-h)!important;max-width:none!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-menu-underlay,
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] canvas,
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .pond-leaves{
+   display:none!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] h1.sr-only{
+   display:block!important;position:absolute!important;left:2%!important;top:1%!important;
+   width:36%!important;height:min(25%,100px)!important;opacity:1!important;
+   clip:auto!important;clip-path:none!important;overflow:hidden!important;
+   background:url('arena-environments/relay-wordmark.webp') center/contain no-repeat!important;
+   pointer-events:none!important;font-size:0!important;color:transparent!important;z-index:2!important;
+  }
+  html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .arena-dry-hero{
+   display:grid!important;position:absolute!important;left:12%!important;top:29%!important;width:24%!important;height:62%!important;
+   pointer-events:none!important;place-items:center!important;z-index:2!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .art-settings summary{
+   --ax:42%!important;--ay:2%!important;--aw:44px!important;--ah:44px!important;
+   position:absolute!important;left:42%!important;top:2%!important;right:auto!important;
+   width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;
+   background:transparent url('garden/gear.webp') center/contain no-repeat!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .art-settings .home-ill-menu-panel{
+   position:fixed!important;top:7px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+   width:min(88vw,340px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;
+  }
+  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-menu-deck-name{
+   font-size:clamp(13px,2.8vh,18px)!important;
+  }
+  #modal-root#modal-root .modal.home:has(.home-account) .home-shell{
+   --dock-width:300px!important;--dock-height:65px!important;
+   width:min(94vw,710px)!important;margin:auto!important;
+  }
+  #modal-root#modal-root .home-shell .home-view.home-account{
+   padding:15px 23px 15px!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;
+  }
+  #modal-root#modal-root .home-account .account-page-scroll{overflow:auto!important}
+  #modal-root#modal-root .home-account .account-action-footer{
+   flex-direction:row!important;gap:10px!important;justify-content:center!important;
+  }
+  #modal-root#modal-root .home-account .account-action-footer #account-submit{max-width:350px!important;width:70%!important}
+  #modal-root#modal-root .home-account .account-action-footer .account-privacy a{min-height:33px!important}
+  #modal-root#modal-root .modal.ranked-audit-sheet{
+   width:min(92vw,650px)!important;display:grid!important;grid-template-columns:31% minmax(0,1fr)!important;
+   gap:8px!important;align-items:center!important;padding:15px 24px 17px!important;max-height:calc(100dvh - 12px)!important;
+  }
+  #modal-root#modal-root .ranked-audit-sheet .rk-head{grid-column:1!important;grid-row:1!important;align-self:center!important}
+  #modal-root#modal-root .ranked-audit-sheet :is(.rk-info,.rk-search){grid-column:2!important;grid-row:1!important}
+  #modal-root#modal-root .ranked-audit-sheet .modal-actions{grid-column:1/-1!important;display:flex!important;gap:8px!important;width:100%!important}
+  #modal-root#modal-root .ranked-audit-sheet .modal-actions button{flex:1!important}
+  #modal-root#modal-root .ranked-audit-sheet #online-error{grid-column:1/-1!important}
+  #modal-root#modal-root .ranked-audit-sheet .rk-head h2{font-size:clamp(18px,4.8vh,24px)!important}
+  #modal-root#modal-root .home-origin-sheet:is(.difficulty-sheet,.home-preferences-sheet){
+   width:min(88vw,640px)!important;max-height:calc(100dvh - 14px)!important;overflow:hidden!important;
+  }
+  #modal-root#modal-root .home-origin-sheet:is(.difficulty-sheet,.home-preferences-sheet) .inner-paper-scroll{
+   max-height:100%!important;overflow:auto!important;scrollbar-width:thin!important;
+  }
+  #modal-root#modal-root .home-origin-sheet .diff-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #modal-root#modal-root .home-origin-sheet .diff-option{min-height:64px!important;white-space:normal!important;line-height:1.15!important}
+ }
+}

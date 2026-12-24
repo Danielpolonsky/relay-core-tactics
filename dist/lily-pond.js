@@ -38,13 +38,18 @@ const arenaSkins=new Set(['mushroom-grotto','tool-shed','old-oak']),arenaTexture
 let arenaSkin='lily-pool',themeTexture=null;
 const dryArena=()=>arenaSkin==='tool-shed'||arenaSkin==='old-oak';
 const themeReady=()=>!!themeTexture?.naturalWidth&&themeTexture.complete;
-function skinSource(p){return !p.rock&&themeReady()?{img:themeTexture,x:p.index%4*144,y:0}:null;}
+function skinSource(p,ground=false){return (!p.rock||ground)&&themeReady()?{img:themeTexture,x:p.index%4*144,y:0}:null;}
+// Preserve the original crystal silhouettes while replacing their grassy pond foundation.
+// The two masks follow the painted crystal cluster; no terrain or hit geometry changes.
+const crystalOutline=p=>red.includes(p.index)?[[32,48],[43,43],[57,53],[55,30],[74,9],[91,29],[89,55],[111,48],[108,66],[94,86],[78,88],[65,89],[51,83],[37,77]]:[[31,42],[45,47],[54,56],[56,30],[78,9],[99,31],[98,55],[113,48],[111,66],[101,79],[91,86],[71,89],[53,83],[40,73]];
+const crystalClip=p=>crystalOutline(p).map(([x,y])=>x/144*100+'% '+y/124*100+'%').join(',');
 function refreshSkin(){
  if(!board)return;const active=themeReady();
  const defs=board.querySelector('defs');let im=defs?.querySelector('#arena-themed-pond-sheet');
  if(active&&defs){if(!im){im=board.ownerDocument.createElementNS('http://www.w3.org/2000/svg','image');im.id='arena-themed-pond-sheet';im.setAttribute('width','576');im.setAttribute('height','124');defs.append(im);}im.setAttribute('href',themeTexture.src);}
  sprites.clear();
- for(const p of pads){if(p.rock)continue;
+ if(active&&arenaSkin==='mushroom-grotto')for(const p of pads)if(!p.rock)grottoOccupiedSprite(p);
+ for(const p of pads){if(p.rock){const art=board.querySelector('[data-wrap="'+p.key+'"] .lily-paver');if(art)art.innerHTML=tileLayers(p);continue;}
   const svg=board.querySelector('[data-wrap="'+p.key+'"] .lily-paver svg');if(svg){svg.setAttribute('viewBox',active?[p.index%4*144,0,144,124].join(' '):[p.index%7*144,Math.floor(p.index/7)*124,144,124].join(' '));svg.querySelector('use')?.setAttribute('href',active?'#arena-themed-pond-sheet':'#pond-sheet');if(active||p.color)svg.removeAttribute('filter');else svg.setAttribute('filter','url(#pond-olive)');}
   p.image=p.color&&sheetReady()?sprite(p):null;
  }
@@ -117,6 +122,18 @@ function sprite(p){
  }
  c.putImageData(src,0,0);sprites.set(key,img);return img
 }
+// A cached occupied-pad grade for the purple arena only; silhouettes stand
+// out without recoloring the unit, changing any target highlight or adding
+// a false gameplay ring. No pixel edits run inside the animation frame.
+function grottoOccupiedSprite(p){
+ const base=skinSource(p);if(arenaSkin!=='mushroom-grotto'||!base)return null;
+ const key='grotto-occupied:'+base.x;if(sprites.has(key))return sprites.get(key);
+ const img=document.createElement('canvas');img.width=144;img.height=124;const c=img.getContext('2d',{willReadFrequently:true});
+ c.drawImage(base.img,base.x,base.y,144,124,0,0,144,124);
+ const frame=c.getImageData(0,0,144,124),d=frame.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]*2+d[i+1]*5+d[i+2])>>3;for(let j=0;j<3;j++)d[i+j]=Math.round(.68*(.72*d[i+j]+.28*l));}
+ c.putImageData(frame,0,0);sprites.set(key,img);return img;
+}
 let drag=null,over=null,focus=null;
 function applyColor(p){
  if(p.rock)return;
@@ -183,11 +200,15 @@ export function layout(svg,cells){
  for(const p of pads)p.neighbors=pads.filter(q=>p!==q&&!q.rock&&hypot(p.x-q.x,p.y-q.y)<85);
  selectArenaSkin(svg);
 }
+function tileLayers(p){
+ const themed=skinSource(p,true),x=themed?.x??p.index%7*144,y=themed?.y??Math.floor(p.index/7)*124;
+ const base='<g clip-path="url(#pond-atlas-tile-clip)"><svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock||themed?'':' filter="url(#pond-olive)"')+'><use href="'+(themed?'#arena-themed-pond-sheet':'#pond-sheet')+'"/></svg></g>';
+ const stone=p.rock&&themed?'<g class="arena-crystal-grounded"><ellipse cy="10" rx="25" ry="13" fill="#160e18" opacity=".52"/><svg x="-39" y="-34" width="78" height="68" viewBox="'+[p.index%7*144,Math.floor(p.index/7)*124,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none" style="clip-path:polygon('+crystalClip(p)+')"><use href="#pond-sheet"/></svg></g>':'';
+ return '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+base+stone;
+}
 export function tile(key){
- const p=byKey.get(key),themed=skinSource(p),x=themed?.x??p.index%7*144,y=themed?.y??Math.floor(p.index/7)*124;
- return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+
-  '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
-  '<g clip-path="url(#pond-atlas-tile-clip)"><svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock||themed?'':' filter="url(#pond-olive)"')+'><use href="'+(themed?'#arena-themed-pond-sheet':'#pond-sheet')+'"/></svg></g></g>'
+ const p=byKey.get(key);
+ return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+tileLayers(p)+'</g>';
 }
 export function occupy(units,others){
  const blocked=new Set(others);generalRoster=standingGenerals(units);
@@ -196,7 +217,8 @@ export function occupy(units,others){
  for(const [key,u] of units)if(ids.has(u.id)&&byKey.has(key))generalTargets.set(u.id,byKey.get(key));
  for(const id of generalPoses.keys())if(!ids.has(id))generalPoses.delete(id);
  for(const p of pads){
-  p.occupied=units.has(p.key);
+  const occupied=units.has(p.key);
+  if(p.occupied!==occupied||!p.occupancyPainted){p.occupied=occupied;const wrap=board?.querySelector('[data-wrap="'+p.key+'"]');if(wrap){wrap.classList.toggle('piece-resting',occupied);p.occupancyPainted=true;}}
   p.busy=p.rock||p.occupied||p.base||blocked.has(p.key);
   if(!previous)p.mass=+p.occupied;
  }
@@ -308,11 +330,14 @@ function bob(c,p,t){
  arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);}
  c.globalAlpha=1;
  if(p.image)c.drawImage(p.image,-39,-34,78,68);
- else {const themed=skinSource(p);c.drawImage(themed?.img||(!p.rock&&gradedSheet?gradedSheet:sheet),themed?.x??i%7*144,themed?.y??Math.floor(i/7)*124,144,124,-39,-34,78,68);}
+ else {const themed=skinSource(p,true);c.drawImage(themed?.img||(!p.rock&&gradedSheet?gradedSheet:sheet),themed?.x??i%7*144,themed?.y??Math.floor(i/7)*124,144,124,-39,-34,78,68);
+  if(p.rock&&themed){c.save();c.fillStyle='#160e1885';c.beginPath();c.ellipse(0,10,25,13,0,0,2*PI);c.fill();c.beginPath();crystalOutline(p).forEach(([x,y],n)=>{const xx=-39+x/144*78,yy=-34+y/124*68;n?c.lineTo(xx,yy):c.moveTo(xx,yy)});c.closePath();c.clip();c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);c.restore();}
+ }
+ if(!p.rock&&!p.color&&p.mass>.05&&arenaSkin==='mushroom-grotto'){const base=skinSource(p),dark=base&&sprites.get('grotto-occupied:'+base.x);if(dark){c.save();c.globalAlpha=clamp(p.mass);c.drawImage(dark,-39,-34,78,68);c.restore();}}
  // Quiet neutral contact shading only while a real crew rests on this leaf.
  // The existing heart/status/target art is above the pond and untouched.
  if(!p.rock&&!p.color&&p.mass>.05){
-  c.save();c.globalAlpha=.27*p.mass;c.fillStyle='#183f26';c.beginPath();c.ellipse(1,11,17,7,0,0,PI*2);c.fill();
+  c.save();c.globalAlpha=(arenaSkin==='mushroom-grotto'?.56:.27)*p.mass;c.fillStyle=arenaSkin==='mushroom-grotto'?'#20112f':'#183f26';c.beginPath();c.ellipse(1,arenaSkin==='mushroom-grotto'?4:11,arenaSkin==='mushroom-grotto'?28:17,arenaSkin==='mushroom-grotto'?20:7,0,0,PI*2);c.fill();
   c.globalAlpha=.13*p.mass;arc(c,0,9,23,13,.22,2.82,'#e8e5a2',1.05);c.restore()
  }
  c.restore()

@@ -1179,3 +1179,20 @@ body.illustrated:not(.board-focus) #app #hand .command-card.active{outline:3px s
 #app #board #tiles .hex-wrap.available:not(.origin,.chosen) .order-rim{stroke-width:3.05;stroke-dasharray:8 6}
 #app #board #tiles .hex-wrap.origin .order-rim{stroke-width:3.7}
 }
+
+/* Confirm and cancel must not be visually interchangeable on the battle HUD. */
+@layer garden{
+ @media(max-width:700px) and (orientation:portrait){
+ html body.illustrated.needs-answer:not(.board-focus) #app#app #confirm:not([hidden]):enabled{background:var(--jade)!important;background-size:100% 1200%!important;color:#fff4c9!important;font-size:clamp(16px,4.7vw,23px)!important}
+ html body.illustrated.needs-answer:not(.board-focus) #app#app #confirm>.enamel{display:none!important}
+ html body.illustrated.needs-answer:not(.board-focus) #app#app #confirm>.confirm-main{display:block!important;color:#fff4c9!important;-webkit-text-fill-color:#fff4c9!important;text-shadow:0 2px #005146!important;font:900 clamp(16px,4.7vw,23px)/1 var(--round)!important;white-space:nowrap!important}
+ html body.illustrated.needs-answer:not(.board-focus) #app#app #confirm>.confirm-main span{display:inline!important;color:#ffe696!important;-webkit-text-fill-color:#ffe696!important;font-size:.82em!important}
+ }
+}
+
+@layer garden{
+ @media(min-width:701px),(orientation:landscape){
+  html body.illustrated.needs-answer:not(.board-focus) #app#app .command-panel #confirm:not([hidden]):enabled{background:linear-gradient(180deg,#5cb6ad,#087a77 48%,#005a60)!important;border:2px solid #e5b455!important;border-radius:18px!important;box-shadow:inset 0 1px 2px #c7f5e08c,0 3px 1px #7e511d!important;color:#fff4cc!important}
+  html body.illustrated.needs-answer:not(.board-focus) #app#app .command-panel #confirm :is(.confirm-main,.confirm-what){color:#fff4cc!important;-webkit-text-fill-color:#fff4cc!important;text-shadow:0 1px #06464d!important}
+ }
+}

@@ -1543,3 +1543,66 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
   #modal-root .home-account .record-card .record-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
  }
 }
+
+/* Battle audit: actual selected piece art, legible choices, fixed pause heading.
+   These are confined to battle/tutorial routes and retain the painted theme. */
+@layer garden {
+ #tutorial-guide .spotlight-card{box-sizing:border-box!important;padding:26px 38px 33px!important;width:min(340px,calc(100vw - 28px))!important}
+ #tutorial-guide .spotlight-top{padding-inline:0!important}
+ #tutorial-guide .spotlight-aura{fill:#183945;fill-opacity:.52;stroke:#ffe29a;stroke-width:2.5;filter:drop-shadow(0 0 7px #ffd76a8c)}
+ #tutorial-guide .spotlight-isolated{pointer-events:none;filter:drop-shadow(0 2px 3px #081a21)}
+ #tutorial-guide .spotlight-card :is(h2,p){overflow-wrap:break-word}
+ @media(max-width:360px){#tutorial-guide .spotlight-card{padding:23px 30px 30px!important}#tutorial-guide #tutorial-pause{min-height:44px!important}}
+ #modal-root .match-setup .rules-choice{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;margin:5px 0 0!important}
+ #modal-root .match-setup .rules-choice button{min-height:48px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:2px!important;font-size:clamp(12px,3.6vw,17px)!important;padding:4px 12px 6px!important;white-space:normal!important}
+ #modal-root .match-setup .rules-choice small{font-size:clamp(10px,2.8vw,12px)!important;line-height:1.2!important;display:block!important;margin:0!important;white-space:normal!important}
+ #modal-root .match-setup .rules-choice button:disabled{opacity:.55!important;filter:grayscale(.3)!important;cursor:not-allowed}
+ #modal-root#modal-root .match-setup .setup-shell .seg.big button{padding:5px 7px 7px clamp(28px,8.5vw,35px)!important;line-height:1.05!important;white-space:normal!important;font-size:clamp(13px,3.5vw,16px)!important}
+ #modal-root#modal-root .match-setup .setup-shell .seg.big button::before{left:7px!important;width:20px!important;height:20px!important}
+ #modal-root#modal-root .match-setup .seg.big button small{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.15!important}
+ #modal-root .match-setup .setup-view{scroll-padding-bottom:18px;padding-bottom:24px!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper{overflow:hidden!important;gap:4px!important;padding:clamp(22px,7vw,34px) clamp(22px,7vw,36px) clamp(24px,7vw,34px)!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading{flex:none!important;position:relative!important;margin:0 0 5px!important;padding:0!important;max-width:100%!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading h2{width:calc(100% - 37px)!important;min-height:49px!important;margin:0 auto 4px 0!important;padding:8px 12%!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.battle-pause-heading p{margin:4px 0!important;padding-inline:3px!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.close-modal{top:clamp(24px,7.5vw,39px)!important;right:clamp(12px,4vw,23px)!important;width:44px!important;height:44px!important}
+ #modal-root#modal-root .modal.pause-sheet.has-inner-paper>.inner-paper-scroll{flex:0 1 auto!important;min-height:0!important;overflow:auto!important;clip-path:inset(0 round 7px)!important;padding:7px 3px 14px!important;scroll-padding-block:12px!important}
+}
+
+@layer garden {
+ /* Defeat is still its real accepted result. Use the winning faction's stage,
+   rather than dropping loose characters on empty paper. */
+ #modal-root#modal-root .result-sheet.outcome-loss .podium[data-podium-faction="robots"]{--victor-scene:url(scene-robots.webp)}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium[data-podium-faction="aliens"]{--victor-scene:url(scene-aliens.webp)}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium[data-podium-faction="squirrels"]{--victor-scene:url(scene-squirrels.webp)}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium[data-podium-faction="frost"]{--victor-scene:url(scene-frost.webp)}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium{padding:5px 0 8px!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium-row{position:relative!important;isolation:isolate!important;min-height:132px!important;margin:0 0 8px!important;padding:23px 6px 12px!important;border:3px solid #b98139!important;border-radius:22px!important;background:linear-gradient(#100b1c0b,#100b1c65),var(--victor-scene,url(scene-robots.webp)) center 63%/cover no-repeat!important;box-shadow:0 3px 0 #875526,inset 0 0 0 2px #fff1b2!important;overflow:hidden!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .podium-row::before{content:"";position:absolute;z-index:-1;bottom:10px;left:6%;right:6%;height:22%;border:2px solid #d9a34e;border-radius:50%;background:radial-gradient(ellipse,#c8a762,#78512d);box-shadow:0 4px #664021,inset 0 1px 2px #f6d892}
+ #modal-root#modal-root .result-sheet.outcome-loss .pod-unit{position:relative;flex:0 1 18%!important;min-width:0!important;max-width:18%!important;margin:0!important;filter:drop-shadow(1px 3px 2px #150e17b0)}
+ #modal-root#modal-root .result-sheet.outcome-loss .pod-unit svg{width:100%!important;height:auto!important;max-width:100%!important;overflow:visible!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .pod-unit.gen{z-index:1;flex-basis:26%!important;max-width:26%!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .rs-table{border:2px solid #b67c35!important;border-radius:14px!important;box-shadow:inset 0 0 0 2px #f8e1b2,0 2px 1px #a96e3b50!important;background:linear-gradient(#f6d99d,#fff2ce)!important;padding:4px 8px!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .rs-head{border-bottom:1px solid #cb9f5c!important}
+ #modal-root#modal-root .result-sheet.outcome-loss .rs-row.main b{background:linear-gradient(#fff8e1,#f2d299)!important;border-radius:11px!important;padding:4px 2px!important;box-shadow:0 1px 2px #72471550!important}
+}
+
+@layer garden{
+ @media(max-width:380px) and (max-height:680px) and (orientation:portrait){
+  #modal-root#modal-root .result-sheet.outcome-loss{padding:24px 24px 28px!important;gap:3px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss>h2{min-height:42px!important;height:42px!important;margin:2px 0!important;padding:4px 10%!important;font-size:20px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .result-reason{margin:3px 0!important;font-size:13px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .result-rounds{margin:2px auto!important;padding:2px 8px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .podium{padding:2px 0!important;margin:3px 0!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .podium-row{min-height:90px!important;padding:10px 4px 9px!important;margin:2px 0 4px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .pod-say{font-size:11px!important;padding:3px 5px!important;margin:3px auto!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-side{width:100%!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-table{margin:4px 0!important;padding:3px 5px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-row{gap:3px!important;padding-block:2px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-record{margin:3px auto!important;padding:2px!important;gap:3px 5px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-record>span{font-size:12px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .rs-medal{width:22px!important;height:22px!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .start-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:5px 0 0!important}
+  #modal-root#modal-root .result-sheet.outcome-loss .start-row button{grid-column:auto!important;min-height:44px!important;height:44px!important;font-size:14px!important;padding:4px 6px!important}
+ }
+}

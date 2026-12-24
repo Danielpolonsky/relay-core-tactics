@@ -485,3 +485,26 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
   filter:drop-shadow(0 2px 1px #38200e80)!important;
  }
 }
+
+/* C01/C12/C16: distinguish the two identical Phase Gate names, preserve
+   intrinsic painted faces, and center the desktop catalog/detail axis. */
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-card>.dc-type-label{position:absolute;z-index:3;left:8%;right:8%;top:18%;display:block!important;text-align:center;white-space:nowrap;padding:2px 0;border:1px solid #edcb7e;border-radius:999px;background:#4f2b13;color:#fff4c6;font:800 clamp(8px,2.6cqw,11px)/1.12 'Relay Body',Georgia,serif!important;box-shadow:0 1px 2px #3e250d88;pointer-events:none}
+ #modal-root .relay-deck-catalog .dc-card>.dc-type-label[data-card-type=spell]{background:#12675c}
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid,#modal-root .relay-deck-catalog .dc-scroll>.dc-grid:has(.dc-progressed){column-gap:clamp(6px,3cqi,17px)!important}
+ @media(max-width:360px){
+  #modal-root .relay-deck-catalog .dc-hero{height:calc(100cqi * .205)!important}
+  #modal-root .relay-deck-catalog .dc-deck-strip{height:calc(100cqi * .135)!important}
+  #modal-root .relay-deck-catalog .dc-tabs{height:calc(100cqi * .12)!important}
+  #modal-root .relay-deck-catalog .dc-scroll .dc-progression:not([data-dense-label]){font-size:clamp(9px,17cqi,13px)!important}
+ }
+ @media(min-width:740px){
+  #modal-root .overlay>.modal.home.deck-catalog-home{width:min(480px,43dvh)!important;max-width:min(480px,43dvh)!important;margin-inline:auto!important;box-shadow:none!important}
+  #modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog){width:100%!important;max-width:100%!important;margin-inline:auto!important}
+ }
+}
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-catalog-pane:has(.dc-scroll[data-visible-rows="2"]){background:#784421 url('./garden/boards.webp') center top/100% auto repeat-y!important}
+ #modal-root .relay-deck-catalog .dc-scroll[data-visible-rows="2"]{max-height:var(--dc-shelf-window,100%)!important;flex:0 1 auto!important;min-height:0!important}
+ #modal-root .relay-deck-catalog .dc-catalog-pane:has(.dc-scroll[data-visible-rows="2"])::after{content:"Scroll for more cards";flex:1 1 auto;display:grid;place-items:center;text-align:center;color:#fff1c5;font:700 11px/1.2 RelayDeckHand,Georgia,serif;text-shadow:0 1px 1px #4d2c12;min-height:0;overflow:hidden}
+}

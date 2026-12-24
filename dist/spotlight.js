@@ -3,7 +3,7 @@ export class TutorialSpotlight{
  constructor({onAction,onNext,onPause}){
   this.onAction=onAction;this.onNext=onNext;this.onPause=onPause;
   this.root=document.createElement('section');this.root.id='tutorial-guide';this.root.className='spotlight-tutorial';this.root.hidden=true;this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-labelledby','spotlight-title');
-  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial"><span aria-hidden="true">✕</span> Exit tutorial</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
+  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><circle class="spotlight-aura" opacity="0"/><g class="spotlight-isolated" aria-hidden="true"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial"><span aria-hidden="true">✕</span> Exit tutorial</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
   document.body.append(this.root);this.card=this.root.querySelector('.spotlight-card');this.action=this.root.querySelector('#spotlight-action');this.next=this.root.querySelector('#tutorial-next');
   this.action.onclick=()=>this.onAction();this.next.onclick=()=>this.onNext();this.root.querySelector('#tutorial-pause').onclick=()=>this.onPause();
   document.addEventListener('keydown',e=>{
@@ -26,6 +26,7 @@ export class TutorialSpotlight{
  tick(){if(this.root.hidden){this.frame=null;return;}this.layout();this.frame=requestAnimationFrame(()=>this.tick());}
  layout(){
   const data=this.current,target=data?.target;if(!target?.isConnected)return;
+  const isolated=target.closest?.('.unit,.building')||target.closest?.('[data-wrap]')?.querySelector('.lily-paver');
   const r=target.getBoundingClientRect(),w=innerWidth,h=innerHeight,small=Math.max(r.width,r.height)<40,pad=small?3:7,min=small?22:44;
   // The lit ring hugs the real target (small units stay distinct from their neighbours); the invisible tap area stays 44px.
   const box={x:Math.max(4,r.x-(Math.max(min,r.width)-r.width)/2-pad),y:Math.max(4,r.y-(Math.max(min,r.height)-r.height)/2-pad),w:Math.min(w-8,Math.max(min,r.width)+pad*2),h:Math.min(h-8,Math.max(min,r.height)+pad*2)};
@@ -35,8 +36,23 @@ export class TutorialSpotlight{
   const key=[...Object.values(box).map(Math.round),w,h,cw,ch,data.key].join(':');if(key===this.lastLayout)return;this.lastLayout=key;
   const svg=this.root.querySelector('svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);
   const x=box.x,y=box.y,bw=box.w,bh=box.h,k=12;
-  this.root.querySelector('.spotlight-shade').setAttribute('d',`M0 0H${w}V${h}H0Z M${x+k} ${y}H${x+bw-k}Q${x+bw} ${y} ${x+bw} ${y+k}V${y+bh-k}Q${x+bw} ${y+bh} ${x+bw-k} ${y+bh}H${x+k}Q${x} ${y+bh} ${x} ${y+bh-k}V${y+k}Q${x} ${y} ${x+k} ${y}Z`);
-  const ring=this.root.querySelector('.spotlight-ring');for(const [key,value]of Object.entries({x,y,width:bw,height:bh}))ring.setAttribute(key,value);
+  const painted=isolated?.getScreenCTM(),layer=this.root.querySelector('.spotlight-isolated'),aura=this.root.querySelector('.spotlight-aura'),ring=this.root.querySelector('.spotlight-ring');
+  layer.replaceChildren();
+  if(painted){
+   // Do not punch a square hole through the neighbouring sprites. Display the
+   // selected board art itself, at its exact current board projection.
+   this.root.querySelector('.spotlight-shade').setAttribute('d',`M0 0H${w}V${h}H0Z`);
+   let copy=isolated.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('role');copy.removeAttribute('tabindex');copy.removeAttribute('aria-label');copy.removeAttribute('transform');copy.style.transform='none';copy.style.animation='none';copy.style.pointerEvents='none';
+   copy.querySelectorAll('.unit-hit,.building-hit,.unit-name,[data-hex]').forEach(e=>e.remove());copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+   const projected=document.createElementNS('http://www.w3.org/2000/svg','g');
+   projected.setAttribute('transform',`matrix(${painted.a} ${painted.b} ${painted.c} ${painted.d} ${painted.e} ${painted.f})`);projected.append(copy);layer.append(projected);
+   for(const [key,value]of Object.entries({cx:x+bw/2,cy:y+bh/2,r:Math.max(19,Math.min(bw,bh)*.42),opacity:1}))aura.setAttribute(key,value);
+   ring.setAttribute('opacity','0');
+  }else{
+   aura.setAttribute('opacity','0');ring.setAttribute('opacity','1');
+   this.root.querySelector('.spotlight-shade').setAttribute('d',`M0 0H${w}V${h}H0Z M${x+k} ${y}H${x+bw-k}Q${x+bw} ${y} ${x+bw} ${y+k}V${y+bh-k}Q${x+bw} ${y+bh} ${x+bw-k} ${y+bh}H${x+k}Q${x} ${y+bh} ${x} ${y+bh-k}V${y+k}Q${x} ${y} ${x+k} ${y}Z`);
+  }
+  for(const [key,value]of Object.entries({x,y,width:bw,height:bh}))ring.setAttribute(key,value);
   Object.assign(this.action.style,{left:hit.x+'px',top:hit.y+'px',width:hit.w+'px',height:hit.h+'px'});
   {let tag=this.root.querySelector('.spotlight-tag');const name=small&&target.closest?.('.unit')?.getAttribute('aria-label')?.match(/^(?:Your|Rival) ([^.]+)\./)?.[1];if(name){if(!tag){tag=document.createElement('span');tag.className='spotlight-tag';tag.setAttribute('aria-hidden','true');this.root.append(tag);}tag.textContent=name;tag.hidden=false;Object.assign(tag.style,{left:(x+bw/2)+'px',top:Math.max(2,y-22)+'px'});}else if(tag)tag.hidden=true;}
   const margin=14,gap=38,cx=Math.max(margin,Math.min(x+bw/2-cw/2,w-cw-margin));

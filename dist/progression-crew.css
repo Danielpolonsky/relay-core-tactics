@@ -505,7 +505,7 @@
   width:calc(100 * 100cqw / 316);height:calc(18 * var(--crew-u));color:transparent!important;
   background:url(progression/crew-art/exact-quick-cover-title.webp) left center/100% 100% no-repeat!important;
  }
- #modal-root .gallery .crew-progression-host .cp-passive-meta small{
+ #modal-root .gallery .crew-progression-host [data-kind=crew] .cp-passive-meta small{
   width:calc(80 * 100cqw / 316);height:calc(14 * var(--crew-u));color:transparent!important;
   background:url(progression/crew-art/exact-always-active.webp) left center/100% 100% no-repeat!important;
  }
@@ -524,7 +524,7 @@
  /* Only the immutable label is painted. The DOM still provides its truthful
     text to assistive technology; never double-paint that text underneath. */
  #modal-root .gallery .crew-progression-host [data-crew-view=wisp] .cp-passive-copy>strong,
- #modal-root .gallery .crew-progression-host .cp-passive-meta small,
+ #modal-root .gallery .crew-progression-host [data-kind=crew] .cp-passive-meta small,
  #modal-root .gallery .crew-progression-host .cp-branch button[data-cp-choice="wisp.1.a"] b,
  #modal-root .gallery .crew-progression-host .cp-branch button[data-cp-choice="wisp.1.b"] b,
  #modal-root .gallery .crew-progression-host [data-crew-view=wisp] .cp-research-meter>b{
@@ -903,4 +903,128 @@
  #modal-root .gallery .crew-progression-host .evo-secondary{position:absolute;bottom:3px;right:3px;width:27%;aspect-ratio:1;border:1px solid #f5d688;border-radius:6px;overflow:hidden}
  #modal-root .gallery .crew-progression-host .evo-secondary img{width:100%;height:100%;object-fit:cover}
  #modal-root .gallery .crew-progression-host .evo-illustration[data-evo-side="1"] .evo-secondary{right:auto;left:3px;border-color:#8ed4cc}
+}
+
+/* C06–C11/C17: journal layout uses one portrait, one truthful summary and
+   an independently scrollable detail area above a real action footer.
+   Never place live copy/choice controls under the permanent dock. */
+@layer garden{
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]){--crew-fit-stage:clamp(132px,24dvh,220px)}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow])>.gallery-list:has(#realm-rules[hidden]){display:flex!important;flex-direction:column!important;overflow:hidden!important;clip-path:none!important;min-height:0!important;padding-bottom:0!important}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]) .gallery-stage{height:var(--crew-fit-stage)!important;min-height:var(--crew-fit-stage)!important;flex:none!important}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]) .gallery-stage>.figurine{width:min(35cqw,calc(var(--crew-fit-stage)*.55))!important;height:min(35cqw,calc(var(--crew-fit-stage)*.55))!important}
+ #modal-root .realm-library.gallery[data-gallery=aliens]:has(.cp-content[data-layout=flow]) .gallery-stage>.figurine{width:min(35cqw,calc(var(--crew-fit-stage)*.46))!important;height:min(35cqw,calc(var(--crew-fit-stage)*.46))!important}
+ #modal-root .realm-library.gallery[data-gallery=squirrels]:has(.cp-content[data-layout=flow]) .gallery-stage>.figurine{width:min(35cqw,calc(var(--crew-fit-stage)*.41))!important;height:min(35cqw,calc(var(--crew-fit-stage)*.41))!important}
+ #modal-root .realm-library.gallery[data-gallery=frost]:has(.cp-content[data-layout=flow]) .gallery-stage>.figurine{width:min(35cqw,calc(var(--crew-fit-stage)*.49))!important;height:min(35cqw,calc(var(--crew-fit-stage)*.49))!important}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]) .gallery-stage h2{font-size:clamp(19px,6cqw,28px)!important}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]) .gallery-role{font-size:clamp(11px,3.5cqw,15px)!important}
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]) .gallery-copy.crew-progression-host{display:flex!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow]{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;padding:0 3px 0!important;overflow:hidden!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-summary{flex:none!important;gap:4px!important;padding:6px 9px 4px!important;border-image:url(progression/crew-art/info-frame.webp) 9 8 2 8 / 8px 7px 1px 7px stretch!important;border-radius:15px 15px 0 0!important;background-image:url(progression/crew-art/paper.webp)!important;box-shadow:inset 0 0 0 1px #d2a45a50!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-passive{min-height:0!important;padding:2px 1px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-passive-copy strong{font-size:clamp(13px,3.7cqw,17px)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-passive-copy p{font-size:clamp(11px,3.33cqw,14px)!important;line-height:1.15!important;margin:2px 0 0!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-passive>.cp-art{width:29px!important;height:29px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-levelchip{justify-self:start!important;max-width:145px!important;width:100%!important;height:29px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-statline{gap:4px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] :is(.cp-rarity,.cp-stat){height:22px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-stat .cp-art{width:16px!important;height:16px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] :is(.cp-levelrow,.cp-general-xp){min-height:30px!important;gap:6px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-note{font-size:11px!important;line-height:1.13!important;margin:1px 0!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-tabs{flex:none!important;height:34px!important;margin:0 1% -1px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:auto!important;padding:4px 6px 0!important;overflow:hidden!important;isolation:isolate!important;background:url(progression/crew-art/paper.webp) center/cover!important;border:solid transparent 5px!important;border-image:url(progression/crew-art/panel-frame.webp) 12 9 12 9 / 9px 8px 9px 8px stretch!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel::before,#modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel::after{content:""!important;display:block!important;width:49px!important;height:39px!important;bottom:-1px!important;z-index:1!important;pointer-events:none!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-scroll{position:relative!important;display:block!important;min-height:0!important;flex:1 1 0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#b38b43 #f3d799!important;padding:4px 1px 7px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;min-height:0!important;position:relative!important;z-index:3!important;padding:4px 1px!important;gap:2px!important;border-top:1px solid #c99c53;background:transparent!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer :is(.cp-action-line,.cp-evoactions,.rp-receipt-actions){position:static!important;inset:auto!important;height:auto!important;min-height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-button{height:38px!important;min-height:38px!important;width:72%!important;max-width:260px!important;font-size:clamp(12px,4cqw,16px)!important;padding:0 7px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-notice{position:static!important;max-height:none!important;padding:1px!important;font-size:10px!important;text-align:center!important;color:#265a3f!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] :is(.cp-upgrade,.cp-evolution,.cp-general-training){gap:5px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-level-preview{min-height:31px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-level-preview .cp-art{width:25px!important;height:23px!important;object-fit:contain!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-milestones{height:28px!important;min-height:28px!important;padding:0 10%!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-milestones button{height:28px!important;min-height:28px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branches{gap:5px!important;min-height:auto!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch{padding:4px!important;gap:2px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch-art{height:clamp(39px,13cqw,58px)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch button[data-cp-choice] b{font-size:clamp(12px,3.65cqw,16px)!important;line-height:1.09!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch button.cp-branch-text{font-size:clamp(10px,3.1cqw,13px)!important;line-height:1.14!important;padding:2px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-detail-label{font-size:10px!important;margin-top:3px!important;text-decoration:underline}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-expanded{position:relative!important;inset:auto!important;min-height:0!important;padding:10px!important;line-height:1.25!important}
+ /* The General's real DOM was correct; the raster "Always active" label
+    was incorrectly applied to every summary. Show the actual royal order. */
+ #modal-root .gallery .crew-progression-host [data-kind=general] .cp-passive-meta small{width:auto!important;height:auto!important;text-indent:0!important;overflow:visible!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:#076b5b!important;white-space:normal!important;font:700 clamp(11px,3.4cqw,14px)/1.12 'Relay Body',var(--book-hand)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-tab=research] .cp-panel{height:auto!important;min-height:0!important;padding:4px 6px 0!important;background:url(progression/crew-art/paper.webp) center/cover!important;border:solid transparent 5px!important;border-image:url(progression/crew-art/panel-frame.webp) 12 9 12 9 / 9px 8px 9px 8px stretch!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research:not(.rp-receipt){position:relative!important;display:flex!important;flex-direction:column!important;inset:auto!important;height:auto!important;min-height:0!important;gap:6px!important;padding:2px 3px 1px!important;overflow:visible!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research:not(.rp-receipt) :is(.cp-research-top,.cp-reward,.cp-results){position:relative!important;inset:auto!important;height:auto!important;min-height:0!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-top{grid-template-columns:30% minmax(0,1fr)!important;min-height:83px!important;gap:6px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-portrait{height:84px!important;width:auto!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-meter{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-meter>b{position:static!important;inset:auto!important;font-size:12px!important;white-space:normal!important;overflow:visible!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-progress{position:relative!important;inset:auto!important;height:29px!important;display:grid!important;grid-template-columns:28px 1fr!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-progress .cp-progress{height:9px!important;min-height:9px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-stamps{position:static!important;inset:auto!important;height:21px!important;margin-left:24px!important;gap:5px!important;justify-content:flex-start!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-reward{min-height:20px!important;display:flex!important;justify-content:center!important;font-size:12px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-reward>.cp-art{height:19px!important;width:19px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-results{min-height:36px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-results>div{min-height:36px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-results>div>span{font-size:clamp(9px,2.75cqw,12px)!important;top:10%!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-receipt{position:relative!important;height:155px!important;min-height:155px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-receipt .rp-receipt-plate{bottom:3%!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .rp-receipt-actions .cp-button{flex:1!important;max-width:none!important;font-size:12px!important}
+ @media(max-height:680px){
+  #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow]){--crew-fit-stage:clamp(112px,22dvh,145px)}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-summary{gap:2px!important;padding:3px 7px 3px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-statline{gap:2px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] :is(.cp-rarity,.cp-stat){height:19px!important;font-size:10px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] :is(.cp-levelrow,.cp-general-xp){min-height:25px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-levelchip{height:25px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-passive-copy p{font-size:11px!important;line-height:1.12!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-tabs{height:30px!important;min-height:30px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-button{height:35px!important;min-height:35px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-scroll{padding:2px 1px 5px!important}
+ }
+ @media(min-width:740px){
+  #modal-root .modal.home .home-shell:has(.crew-progression-host){--dock-width:min(440px,52dvh)!important;--dock-height:calc(var(--dock-width) * 215 / 853)!important;width:var(--dock-width)!important;max-width:var(--dock-width)!important;margin-inline:auto!important}
+ }
+}
+@layer garden{
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch-art{height:clamp(34px,11.8cqw,50px)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch-gate{min-height:19px!important;font-size:10px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer{border-top:0!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel[data-more=true] .cp-panel-footer::after{content:"Scroll ↑↓";position:absolute;right:2px;top:1px;color:#83592d;font:700 8px/1 'Relay Body',Georgia,serif;pointer-events:none}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-portrait{height:80px!important;min-height:80px!important;overflow:visible!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-stamp-blank{width:min(100%,72px)!important;height:80px!important;aspect-ratio:auto!important;min-height:0!important;max-height:80px!important;border-width:6px!important;overflow:hidden!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-stamp-blank>svg{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-results>div>span{top:50%!important;left:31%!important;right:3%!important;bottom:auto!important;transform:translateY(-50%)!important;line-height:1.1!important;white-space:normal!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-top{min-height:80px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-stamps{height:24px!important}
+ @media(max-height:680px){
+  /* Compact options keep the artwork and ability door, not a repeated long
+     body description. Tap the ability door to read that actual text. */
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow]:is([data-tab=evolution],[data-tab=research]) .cp-passive-copy p{display:none!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow]:is([data-tab=evolution],[data-tab=research]) .cp-passive-copy{position:relative!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow]:is([data-tab=evolution],[data-tab=research]) .cp-passive-copy::after{content:"Ability facts ›";position:absolute;right:0;bottom:0;color:#136d5b;text-decoration:underline;font:700 9px/1 'Relay Body',Georgia,serif;pointer-events:none}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch-art{height:32px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-branch button.cp-branch-text{font-size:10px!important;line-height:1.08!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-top{min-height:65px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-research-portrait{height:67px!important;min-height:67px!important}
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .rp-research .cp-stamp-blank{width:min(100%,60px)!important;height:67px!important;max-height:67px!important}
+ }
+ @media(min-width:740px){
+  #modal-root .overlay:has(.crew-progression-host){background:#265947 url(lagoon/home-wide.webp) center/cover no-repeat!important}
+  #modal-root .modal.home .home-shell:has(.crew-progression-host){--dock-height:calc(var(--dock-width)*.19)!important}
+ }
+}
+
+/* Keep the illustrated crew CTA's visible size while securing an actual
+   44px touch area. The reserved flex footer grows; the paper scrolls. */
+@layer garden{
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-button{
+  height:44px!important;min-height:44px!important;max-height:none!important;
+  background-size:100% 38px!important;background-position:center!important;background-repeat:no-repeat!important;
+ }
+ @media(max-height:680px){
+  #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-button{background-size:100% 35px!important}
+ }
 }

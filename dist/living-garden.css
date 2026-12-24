@@ -824,3 +824,94 @@ body:has(#modal-root .home) #toast{top:auto!important;bottom:calc(env(safe-area-
  #modal-root .gallery[data-gallery=squirrels]{--gallery-sign-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20887%20214%22%20preserveAspectRatio=%22none%22%20fill=%22white%22%3E%3Cellipse%20cx=%2284%22%20cy=%22156%22%20rx=%2261%22%20ry=%2260%22/%3E%3Cellipse%20cx=%22803%22%20cy=%22156%22%20rx=%2261%22%20ry=%2260%22/%3E%0A%3Cpath%20d=%22M151%20157%20Q154%20119%20193%20109%20L239%2097%20Q259%2077%20277%2078%20L289%2068%20309%2073%20Q316%2061%20331%2062%20L323%2046%20335%2037%20321%2027%20Q333%2017%20354%2023%20L375%2047%20Q373%2023%20382%2015%20L396%2023%20Q411%204%20443%203%20Q479%203%20490%2029%20L498%2016%20Q512%2014%20514%2034%20L509%2045%20Q533%2022%20549%2021%20Q568%2025%20562%2040%20L571%2045%20561%2060%20566%2069%20Q590%2067%20608%2082%20Q630%2081%20651%2097%20Q684%2098%20711%20117%20Q734%20134%20734%20157%20Q727%20194%20704%20204%20L671%20214%20215%20214%20Q182%20208%20167%20188%20Q148%20175%20151%20157Z%22/%3E%3C/svg%3E")}
  #modal-root .gallery[data-gallery=frost]{--gallery-sign-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20887%20210%22%20preserveAspectRatio=%22none%22%20fill=%22white%22%3E%3Cellipse%20cx=%2292%22%20cy=%22156%22%20rx=%2261%22%20ry=%2256%22/%3E%3Cellipse%20cx=%22794%22%20cy=%22156%22%20rx=%2261%22%20ry=%2256%22/%3E%0A%3Cpath%20d=%22M153%20153%20Q154%20121%20190%20105%20L219%2092%20Q235%2079%20265%2080%20L260%2054%20278%2047%20292%2069%20284%2025%20313%2037%20334%2058%20336%206%20357%2019%20374%2058%20385%2055%20384%2037%20Q384%2021%20398%2016%20L439%200%20455%202%20494%2018%20Q505%2025%20506%2038%20L502%2055%20519%2016%20546%207%20552%2054%20574%2034%20602%2023%20602%2054%20624%2048%20620%2078%20Q648%2078%20669%2093%20Q706%20104%20723%20126%20Q737%20147%20732%20163%20Q725%20193%20699%20205%20L663%20210%20221%20210%20Q184%20206%20167%20188%20Q151%20174%20153%20153Z%22/%3E%3C/svg%3E")}
 }
+
+/* Battle audit layout: real replay control hit sizes, safe full-height board,
+   and wider readable roster on the desktop. Never affects illustrated Home. */
+@layer garden {
+ html body.replaying #replay-bar button:is(#rb-prev,#rb-next,#rb-leave){min-width:44px!important;min-height:44px!important;height:44px!important}
+ html body.replaying #replay-bar button:is(#rb-prev,#rb-next){width:44px!important;flex:none!important}
+ html body.replaying #replay-bar .rb-text small{line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important}
+ @media(max-width:700px) and (orientation:portrait){
+  html body.illustrated.replaying:not(.board-focus) #app .arena #board,html body.replaying:not(.board-focus) #app #board{height:min(151vw,calc(100dvh - var(--top-edge) - var(--slot) - 108px))!important}
+ }
+ @media(min-width:1200px) and (min-height:640px){
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .game-layout{grid-template-columns:minmax(205px,18vw) minmax(0,1fr) minmax(230px,23vw)!important;column-gap:14px!important;align-items:start!important}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .squad-panel{max-height:calc(100dvh - 82px)!important;overflow:auto!important;padding:5px 4px!important;scrollbar-width:thin}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #crew .crew-card{padding:8px 7px!important;gap:7px!important;min-height:103px!important}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #crew .crew-card .crew-name{font-size:15px!important;line-height:1.12!important;letter-spacing:0!important}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #crew .crew-card :is(.family-text,.unit-stats,.stat,.ready-tag){font-size:11px!important;line-height:1.2!important;letter-spacing:0!important}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #crew .crew-card .rarity-badge{font-size:10px!important}
+  html body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .arena #board{height:min(64dvh,calc(100dvh - 260px))!important;max-height:none!important;width:100%!important}
+ }
+}
+
+/* C05/C11/C15: workshop/galleries retain their own painted materials. Direct
+   atlas background avoids an intermediate low-res nested SVG for Bramble. */
+@layer garden{
+ #modal-root .gallery .gallery-atlas-figure{display:block!important;background-repeat:no-repeat!important;background-size:400% 400%!important;image-rendering:auto!important;aspect-ratio:1}
+ #modal-root .gallery[data-gallery=squirrels] :is(.gallery-pick,.gallery-stage)>.gallery-atlas-figure{filter:drop-shadow(0 2px 1px #351c13a3)!important}
+ #modal-root .gallery #realm-rules{background:url(progression/crew-art/paper.webp) center/cover!important;border:solid transparent 9px!important;border-image:url(progression/crew-art/panel-frame.webp) 12 9 12 9 / 12px 10px 12px 10px stretch!important;padding:8px 13px 14px!important;box-shadow:inset 0 0 0 1px #e5b963!important}
+ #modal-root .gallery #realm-rules .gallery-rule-title{min-height:36px!important;display:grid;place-items:center;background:url(garden/sign-brass.webp) center/100% 100% no-repeat!important;font:800 clamp(15px,4.5cqw,20px)/1.1 var(--book-hand)!important;color:#55280c!important;text-align:center!important;margin:0 0 8px!important;padding:3px 15px!important}
+ #modal-root .wb-shell .wb-unit.active .unit-select{outline:2px solid #edc574!important;outline-offset:-2px!important;background:linear-gradient(#fff3ce,#eac88a)!important;box-shadow:inset 0 0 0 2px #b7772f!important}
+ #modal-root .wb-shell .wb-unit.active .realm-card{outline:1px solid #a77a36!important;outline-offset:0!important}
+ #modal-root .wb-shell .wb-unit.active .pick-number{background:#13796c!important;border:1px solid #edc681!important;color:#fff4d2!important}
+ #modal-root .wb-shell .wb-unit.active .wb-status{color:#246c52!important;font-size:12px!important}
+}
+@layer garden{
+ #modal-root .gallery #realm-rules .gallery-rule-title{width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font:800 clamp(13px,4.1cqw,18px)/1 var(--book-hand)!important;color:#55280c!important;text-shadow:0 1px #fff4be!important;letter-spacing:0!important;overflow:hidden!important;padding:5px 13px!important}
+ #modal-root .gallery .gallery-atlas-figure{background:none!important;overflow:hidden!important}
+}
+
+/* Real short-touch landscape: the illustrated arena must be a positioned
+   box, not display:contents, or the board and the Undo rail are laid out
+   against the full viewport underneath the right command panel. */
+@layer garden{
+ @media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .arena{display:block!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .board-wrap{inset:44px 0 0!important;height:calc(100% - 44px)!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .board-tools{position:absolute!important;inset:-44px 0 auto!important;height:44px!important;width:100%!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:0 6px!important;box-sizing:border-box!important;z-index:10!important;pointer-events:none!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .board-tools :is(#undo,#board-zoom):not([hidden]){position:relative!important;inset:auto!important;min-height:38px!important;height:38px!important;max-height:38px!important;min-width:66px!important;width:auto!important;padding:0 10px!important;margin:0!important;font:800 13px/1 var(--round)!important;pointer-events:auto!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .topbar{gap:4px!important;padding:0 5px!important;box-sizing:border-box!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions{gap:4px!important;flex:1 1 0!important;min-width:0!important;justify-content:flex-end!important;margin:0!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle{width:95px!important;min-width:0!important;padding:0 7px!important;font-size:12px!important;white-space:nowrap!important}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (max-width:780px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle{width:44px!important;min-width:44px!important;height:40px!important;padding:0!important;justify-content:center!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle .tt-label{display:none!important}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (max-width:650px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{min-width:72px!important;max-width:80px!important;font-size:10px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions{gap:3px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions :is(#sound,#help,#menu,#threat-toggle){width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important}
+ }
+}
+@layer garden{
+ @media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 130px!important;width:130px!important;min-width:0!important;max-width:130px!important;gap:3px!important;padding:0 3px!important;box-sizing:border-box!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-who{font-size:11px!important;white-space:nowrap!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #round-label{font-size:10px!important;white-space:nowrap!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions :is(#sound,#help,#menu){flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:42px!important;min-height:42px!important;max-height:42px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle{flex:0 0 90px!important;width:90px!important;min-width:90px!important;max-width:90px!important;padding:0 4px!important;gap:2px!important;font-size:11px!important;overflow:hidden!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle svg{width:14px!important;height:14px!important;flex:none!important}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (max-width:780px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 100px!important;width:100px!important;max-width:100px!important;flex-direction:column!important;justify-content:center!important;gap:0!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-who{height:20px!important;min-height:20px!important;padding:0 3px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #round-label{line-height:11px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions #threat-toggle{flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (max-width:650px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 72px!important;width:72px!important;max-width:72px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app .top-actions :is(#sound,#help,#menu,#threat-toggle){flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important}
+ }
+}
+@layer garden{
+ @media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 108px!important;width:108px!important;max-width:108px!important;height:40px!important;min-height:40px!important;max-height:40px!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:0!important;padding:1px 3px!important;overflow:hidden!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-who{height:20px!important;min-height:20px!important;max-height:20px!important;padding:0 3px!important;line-height:20px!important}
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #round-label{display:block!important;font-size:10px!important;line-height:11px!important;letter-spacing:0!important;max-width:100%!important}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (max-width:650px) and (pointer:coarse){
+  html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 72px!important;width:72px!important;max-width:72px!important}
+ }
+}

@@ -116,3 +116,70 @@
 
 #app[data-view=starter] .starter-seal{position:absolute;left:4%;top:3%;width:21%;aspect-ratio:1;z-index:4;pointer-events:none;filter:drop-shadow(0 1px 1px #573618)}
 #app[data-view=starter] .starter-seal svg{display:block;width:100%;height:100%}
+
+/* A05: every faction's own header is a real independent reward preview.
+   Keep the existing authored road cards, portraits and progress truth. */
+#app[data-view=campaign] .road header{gap:5px;min-width:0}
+#app[data-view=campaign] .road header .faction-preview{
+ flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;
+ text-align:left;min-height:44px;padding:2px 0;
+ font:inherit;color:inherit;text-shadow:inherit;background:transparent;border:0
+}
+#app[data-view=campaign] .faction-preview>span:first-child{min-width:0;overflow-wrap:anywhere}
+#app[data-view=campaign] .faction-preview-tag{
+ display:flex;align-items:center;flex:none;gap:3px;line-height:1;
+ font:700 11px/1 G;color:#fff2c8;text-shadow:0 1px #5c361c;
+ background:#165b51d9;border:1px solid #e3b961;border-radius:10px;padding:5px 6px;
+}
+#app[data-view=campaign] .faction-preview-tag i{font:700 17px/.8 G;font-style:normal}
+#app[data-view=campaign] .faction-preview:focus-visible{outline:3px solid #fff2d1;outline-offset:1px;border-radius:7px}
+#app[data-view=campaign] .road header>b{flex:none}
+@media(max-height:675px){
+ #app[data-view=campaign] .road header .faction-preview{min-height:34px;font-size:14px}
+ #app[data-view=campaign] .faction-preview-tag{font-size:9px;padding:4px}
+ #app[data-view=campaign] .road header{gap:3px}
+}
+@media(max-width:350px){
+ #app[data-view=campaign] .road header .faction-preview{font-size:13px}
+ #app[data-view=campaign] .road header>b{padding:2px 4px}
+}
+/* A07: Campaign is the truthful destination for research delivery. This is
+   the original painted Battle-selected atlas row, not a misleading Decks header. */
+#app .campaign-dock{
+ background:url('../garden/dock.webp') center top/100% 400% no-repeat;
+}
+#app[data-view=rewards] .camNav a[aria-current=page]{cursor:pointer}
+/* A08: short landscape has a genuine wide content column. The painted
+   header and dock keep their proportions; the parchment itself scrolls. */
+@media(min-width:600px) and (orientation:landscape) and (max-height:560px){
+ #app{width:min(96vw,700px)!important;max-width:700px!important;height:100dvh!important;min-height:0!important}
+ #app .body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b68849 #53351d}
+ #app .paper{margin:2px 9px 5px!important;min-height:0!important;padding:8px 9px!important}
+ #app .camphead{height:61px!important;max-height:61px!important}
+ #app .camphead>.slice{width:390px!important;height:171%;margin:auto}
+ #app .campcrest{left:calc(50% - 30px)!important;top:3%!important;width:60px!important}
+ #app .campback{left:max(12px,calc(50% - 186px))!important;top:5px!important;width:48px!important;height:48px!important}
+ #app .campname{font-size:30px!important;top:23%!important;left:19%!important;right:19%!important}
+ #app .dock{width:300px!important;height:76px!important;max-height:76px!important;margin:0 auto}
+ #app .notice{padding:1px!important}
+ #app .camppaper .gtitle{font-size:25px!important}
+ #app .camppaper .bodycopy{font:13px/1.23 G!important}
+ #app[data-view=starter] .camppaper .four{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #app[data-view=starter] .camppaper .fcard{width:min(100%,120px);height:93px}
+ #app[data-view=campaign] .camppaper .roads{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:initial!important;grid-template-rows:none!important}
+ #app[data-view=campaign] .road .rivals{grid-template-columns:1fr;gap:4px}
+ #app[data-view=campaign] .road .connector{display:none}
+ #app[data-view=campaign] .road .rnode{width:100%;min-height:44px!important;justify-content:flex-start}
+ #app[data-view=campaign] .road header{flex-direction:column;align-items:stretch!important;gap:2px}
+ #app[data-view=campaign] .road header .faction-preview{min-height:40px;flex-direction:column;align-items:flex-start;justify-content:center;font-size:15px}
+ #app[data-view=campaign] .road header>b{align-self:flex-end}
+ #app[data-view=campaign] .rtext b{font:700 13px/1.1 G!important;overflow-wrap:anywhere}
+ #app[data-view=campaign] .rtext small{font:700 10px/1 G!important}
+ #app[data-view=unlock] .camppaper .celebrate{min-height:128px!important;height:128px!important;flex:none!important}
+ #app[data-view=unlock] .squad{grid-template-columns:repeat(4,minmax(0,105px));justify-content:center;gap:6px}
+ #app[data-view=unlock] .squad-member b{font-size:11px!important;white-space:normal}
+ #app[data-view=unlock] .wonrivals{grid-template-columns:1fr 1fr}
+ #app[data-view=unlock] .celebrationplate{height:34px!important;font-size:19px!important}
+ #app[data-view=rewards] .titlebar{margin:2px auto!important;width:min(100%,420px)!important}
+ #app[data-view=rewards] .research-delivery .research-empty{padding:5px!important}
+}

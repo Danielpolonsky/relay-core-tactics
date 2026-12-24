@@ -102,7 +102,7 @@ function illustration(c,e,i,peer){
  if(e.id==='wisp.1.a'||e.id==='wisp.1.b')return `<img src="${AS+(e.id.endsWith('.a')?'exact-rift-shadow':'exact-veil-walk')}.webp" alt="" aria-hidden="true">`;
  return evolutionArtHTML(e,c.faction,i,peer);
 }
-function brief(e){if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.';if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.';return e.summary;}
+function brief(e){if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.';if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.';const t=String(e.summary||'');if(t.length<=63)return t;const m=t.match(/^.{18,63}?[.!?](?=\s|$)/);return m?m[0]:t.slice(0,59).replace(/\s+\S*$/,'')+'…';}
 function gateLinks(e,busy){return (e.linkedRequirements||[]).map(g=>`<button type="button" class="cp-branch-gate ${g.met?'met':'unmet'}" data-cp-card="${esc(g.id)}" aria-label="View ${esc(g.itemName)}: need level ${g.level}, current level ${g.currentLevel}"${disabled(busy)}><i aria-hidden="true"></i>${esc(g.itemName)} Lv ${g.level}${g.met?'':'<span aria-label="not met"> · '+g.currentLevel+'</span>'}</button>`).join('');}
 function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false){
  let m=v.milestones.find(m=>m.id===selectedMilestone)||v.milestones[0];
@@ -110,6 +110,7 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false)
  const e=m.choices.find(e=>e.id===selected);
  const choose=e?.ready&&selected!==m.selectedId;
  const msg=v.level<m.level?'Unlocks at Lv '+m.level:e?.disabled?'Not implemented yet':e?.requirements?.length?'Linked level required':m.selectedId&&m.selectedId===selected?'Equipped':m.selectedId?'Change evolution':'Choose';
+ if(expanded&&e)return `<section class="cp-evolution cp-rule-open"><div class="cp-expanded" role="region" aria-label="${esc(e.name)} full ability text"><b>${esc(e.name)}</b><p>${esc(e.summary)}</p>${button('Back to choices','close-details',busy)}</div></section>`;
  return `<section class="cp-evolution">
   <nav class="cp-milestones" aria-label="Evolution milestones">${v.milestones.map(x=>`<button type="button" data-cp-milestone="${esc(x.id)}" class="${x.id===m.id?'active':''}" aria-pressed="${x.id===m.id}" aria-label="Level ${x.level} milestone${v.level<x.level?', locked':''}"${disabled(busy)}><span class="cp-ink-line">${ink('lv-word','Lv',12)}${gap(4)}${numerals(x.level,13)}</span></button>`).join('')}</nav>
   <p class="cp-evo-prompt cp-ink-line" aria-label="Choose an evolution at Lv ${m.level}:">${ink('prompt-prefix','Choose an evolution at Lv',11)}${gap(3)}${numerals(m.level,11)}${ink('colon',':',8)}</p>
@@ -117,10 +118,9 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false)
     <button type="button" data-cp-choice="${esc(ch.id)}" aria-pressed="${ch.id===selected}" aria-label="${esc(ch.name)}, ${esc(ch.summary)}"${disabled(busy)}>
       <span class="cp-branch-art">${illustration(c,ch,i,m.choices[0])}</span><b>${esc(ch.id==='wisp.1.a'?'Rift Shadow':ch.id==='wisp.1.b'?'Veil Walk':ch.name)}</b>
     </button>${gateLinks(ch,busy)}
-    <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(flow?ch.summary:brief(ch))}<span class="cp-detail-label">Read full rule</span></button>
+    <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(brief(ch))}<span class="cp-detail-label">Read full rule</span></button>
     ${ch.active?'<small class="cp-evo-state">Equipped</small>':ch.disabled?'<small class="cp-evo-state">Unavailable</small>':''}
   </article>`).join('')}</div>
-  ${expanded&&e?`<div class="cp-expanded" role="region" aria-label="${esc(e.name)} full ability text"><b>${esc(e.name)}</b><p>${esc(e.summary)}</p>${button('Close','close-details',busy)}</div>`:''}
   <div class="cp-evoactions">${button(choose?(m.selectedId?'Switch':'Choose'):msg,'evolve',busy||!choose)}</div>
  </section>`;
 }
@@ -128,7 +128,7 @@ export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMileston
  const c=[...(api.content.characters||[]),...(api.content.generals||[])].find(c=>c.id===crewId),r=api.catalog.byId[crewId];
  if(!c||!['crew','general'].includes(r?.kind))throw Error('Progression crew or General only');
  const general=r.kind==='general',v=api.view(crewId),p=api.snapshot();if(!TABS.includes(tab)||general&&tab==='research')tab='upgrade';
- const flow=general||c.id!=='wisp'||typeof matchMedia==='function'&&matchMedia('(max-height:650px)').matches;
+ const flow=general||expanded||passiveOpen||c.id!=='wisp'||typeof matchMedia==='function'&&matchMedia('(max-height:650px)').matches;
  return `<div class="cp-content" data-crew-view="${esc(c.id)}" data-tab="${tab}" data-layout="${flow?'flow':'exact'}" data-kind="${general?'general':'crew'}">
   ${general?generalHeader(c,v,api,busy):header(c,v,api,busy)}${tabs(tab,busy,general)}
   <div class="cp-panel" id="crew-panel-${tab}" role="tabpanel" aria-label="${cap(tab)}">
@@ -141,7 +141,23 @@ export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',i
  host.classList.add('crew-progression-host');
  const catalog=api.catalog.byId[crewId],get=()=>api.view(crewId);let tab=TABS.includes(initialTab)?initialTab:'upgrade',m=get().milestones.find(x=>x.id===initialMilestone)||get().milestones.find(x=>!x.selectedId)||get().milestones[0],
  milestone=m?.id,selected=m?.selectedId||m?.choices.find(x=>x.ready)?.id||null,expanded=false,passiveOpen=false,busy=false,notice='',disposed=false;
- const render=(focusSel=null)=>{if(disposed||!host.isConnected)return;host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});if(focusSel){const target=host.querySelector(focusSel);target?.focus({preventScroll:true});if(/close-details|close-passive/.test(focusSel))target?.scrollIntoView({block:'nearest'});}};
+ const render=(focusSel=null)=>{
+ if(disposed||!host.isConnected)return;
+ const old=host.querySelector('.cp-panel-scroll'),scroll=old?.scrollTop||0;
+ host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});
+ const content=host.querySelector('.cp-content'),panel=content.querySelector('.cp-panel');
+ if(content.dataset.layout==='flow'){
+  // The actual panel scrolls between its fixed tabs and painted footer. Move
+  // only the existing real action node, preserving event bubbling to host.
+  const action=panel.querySelector('.cp-evoactions,.cp-action-line,.rp-receipt-actions');
+  const body=document.createElement('div');body.className='cp-panel-scroll';body.tabIndex=0;body.setAttribute('aria-label',cap(tab)+' details');
+  if(action)action.remove();while(panel.firstChild)body.append(panel.firstChild);panel.append(body);
+  if(action){const footer=document.createElement('div');footer.className='cp-panel-footer';footer.append(action);panel.append(footer);}
+  const status=content.querySelector('.cp-notice');if(status&&panel.querySelector('.cp-panel-footer'))panel.querySelector('.cp-panel-footer').append(status);
+  body.scrollTop=expanded||passiveOpen||focusSel?.includes('cp-tab')?0:scroll;const syncOverflow=()=>{if(body.isConnected)panel.dataset.more=String(body.scrollHeight>body.clientHeight+2&&body.scrollTop+body.clientHeight<body.scrollHeight-2)};body.addEventListener('scroll',syncOverflow,{passive:true});requestAnimationFrame(syncOverflow);
+ }
+ if(focusSel){const target=host.querySelector(focusSel);target?.focus({preventScroll:true});}
+ };
  const run=async(fn)=>{if(busy)return;busy=true;notice='';render();try{await fn();await api.refresh();notice=tab==='upgrade'?'Upgraded.':tab==='evolution'?'Evolution updated.':'Research updated.';}catch(err){notice=String(err?.message||'Could not save. Try again.');}finally{busy=false;render();}};
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
  // Keep app's gallery navigation keyboard from treating this as a unit arrow.
@@ -165,6 +181,6 @@ export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',i
   e.stopPropagation();const group=e.target.closest('[role=tablist],.cp-milestones,.cp-branches');if(!group)return;
   const items=[...group.querySelectorAll('button:not(:disabled)')],i=items.indexOf(e.target);if(i<0)return;e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowLeft'?-1:1)+items.length)%items.length]?.click();
  };
- host.addEventListener('click',listener);host.addEventListener('keydown',keys);render();
- return ()=>{disposed=true;host.removeEventListener('click',listener);host.removeEventListener('keydown',keys);};
+ const compact=typeof matchMedia==='function'?matchMedia('(max-height:650px)'):null;const resize=()=>render();compact?.addEventListener?.('change',resize);host.addEventListener('click',listener);host.addEventListener('keydown',keys);render();
+ return ()=>{disposed=true;compact?.removeEventListener?.('change',resize);host.removeEventListener('click',listener);host.removeEventListener('keydown',keys);};
 }
