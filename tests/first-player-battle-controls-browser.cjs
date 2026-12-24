@@ -28,7 +28,3 @@ const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs
    console.log('PASS '+width+' empty reserves → action hand, Thaw legal confirmation');await ctx.close();
  }}finally{await browser.close()}A.deepEqual(errs,[]);
 })().catch(e=>{console.error(e);process.exitCode=1});
-
-
-
-
