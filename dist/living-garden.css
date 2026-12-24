@@ -977,3 +977,13 @@ body:has(#modal-root .home) #toast{top:auto!important;bottom:calc(env(safe-area-
   html.landscape-ok body.illustrated.confirm-ready #app#app .command-panel button#confirm#confirm:not([hidden]) .confirm-what{display:none!important}
  }
 }
+
+
+/* M23/M25/M39: keep locked silhouettes intact and avoid exposing art. */
+@layer garden{
+ #modal-root [data-approved-secondary="factions"] .secondary-hit:focus-visible{outline:3px solid #fff1bd!important;outline-offset:-3px!important;border-radius:17px!important}
+ #modal-root .realm-library.gallery .gallery-back:focus-visible{outline:3px solid #fff1bd!important;outline-offset:-2px!important;border-radius:50%!important}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host))>.gallery-list{scrollbar-width:thin!important;scrollbar-color:#d7af64 #624315!important;scroll-padding-bottom:14px!important}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-pick[data-collection-state=locked]>.figurine{filter:brightness(0) saturate(100%) invert(10%) sepia(22%) saturate(1519%) hue-rotate(172deg) brightness(91%) contrast(94%) drop-shadow(0 2px 2px #151c1a)!important}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-mystery-lock{scale:.86;transform-origin:center bottom}
+}

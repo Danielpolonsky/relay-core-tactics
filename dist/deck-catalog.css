@@ -629,3 +629,35 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
   filter:none!important;
  }
 }
+
+
+/* D04 and M19/M22: desktop catalogue gets a practical width while its
+   mobile shelves keep the current actual art and an obvious scroll edge. */
+@media(min-width:900px) and (min-height:620px){@layer garden{
+ #modal-root#modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog){--dock-width:min(510px,calc(100dvh * .56))!important;width:var(--dock-width)!important;max-width:var(--dock-width)!important}
+}}
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-scroll{scrollbar-width:thin!important;scrollbar-color:#cf9c48 #76461e!important;scroll-padding-bottom:12px}
+ #modal-root .relay-deck-catalog .dc-scroll::-webkit-scrollbar{display:block!important;width:5px}
+ #modal-root .relay-deck-catalog .dc-scroll::-webkit-scrollbar-thumb{background:#d7aa5b;border-radius:8px}
+ #modal-root .relay-deck-catalog .dc-scroll .dc-progression[data-progress-status=locked]{color:#493e32!important;background-color:#e4d4aa!important}
+}
+
+
+
+@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-lineup{width:96%!important;gap:3px!important;padding-inline:3px!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-lineup .sb-lu{flex:1 1 0!important;min-width:0!important;max-width:none!important;align-items:center!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-lineup .sb-lu.gen{flex:1.13 1 0!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-lineup .sb-lu>.figurine{max-width:96%!important;max-height:83px!important;overflow:visible!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-lu b{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.1!important;font-size:clamp(9px,2.65cqw,13px)!important;text-align:center}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .dc-card.dc-progressed>.dc-copies{right:5%!important;bottom:34%!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy{scrollbar-width:thin!important;scrollbar-color:#d0a359 #674521!important;scroll-padding-bottom:12px}
+}
+@media (orientation:portrait) and (max-height:660px){@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll[data-visible-rows="2"]{max-height:var(--dc-shelf-window,100%)!important;flex:0 0 auto!important}
+}}
+
+@media(orientation:portrait) and (max-height:660px){@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-catalog-pane:has(.dc-scroll[data-visible-rows="2"])::after{content:"Scroll for more cards";display:block;align-self:center;flex:none;margin:6px auto;padding:3px 18px;color:#ffefbe;background:url('garden/sign-lagoon.webp') center/100% 100% no-repeat;font:700 11px/1.4 var(--hand);text-shadow:0 1px 2px #18402e}
+}}

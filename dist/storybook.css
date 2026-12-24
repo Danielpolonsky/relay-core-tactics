@@ -1709,3 +1709,11 @@ html.sb:not(#_):not(#__):not(#___) .overlay .modal.card-inspection .sb-foot{marg
  html.sb:not(#_):not(#__):not(#___) .overlay .modal.card-inspection :is(.ci-hero,.ci-card,.ci-fact,.ci-fact>i,.ci-note,.ci-ribbon,.ci-type,.ci-hp,.ci-b-art){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important}
  html.sb:not(#_):not(#__):not(#___) .overlay .modal.card-inspection .ci-cost{forced-color-adjust:none}
 }
+
+
+/* Only Learn's real read-more disclosure, not in-battle inspection. */
+@layer garden{
+ #modal-root .guide-board.home-origin-sheet .how-step .sb-more>summary{min-height:32px!important;padding:6px 8px 6px 0!important;font-size:12px!important;gap:4px!important}
+ #modal-root .guide-board.home-origin-sheet .help-body{scrollbar-width:thin!important;scrollbar-color:#d1a65c #7b4825!important;scroll-padding-bottom:16px!important;padding-bottom:16px!important}
+ #modal-root .guide-board.home-origin-sheet .help-more{position:relative!important;flex:0 0 auto!important}
+}

@@ -116,3 +116,11 @@
  .ai-profile-tip{padding:6px 8px;margin:0 0 8px}
  .ai-profile-deck>ul{margin:6px 0 8px}
 }
+
+
+/* M45: make the catalogue's scroll edge intentional without moving controls. */
+.ai-opponents-scroll{position:relative;scrollbar-width:thin;scrollbar-color:#d6ab61 #674321;scroll-padding-bottom:10px}
+.ai-rival-chip{top:8px;left:8px;right:8px}
+.ai-rival-chip strong,.ai-rival-chip>span{font-size:11px}
+#modal-root#modal-root .ai-opponents-page .ai-rival-filters button{min-height:44px!important}
+.ai-roster-foot{border-top:3px solid #e7b855}

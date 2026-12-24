@@ -184,3 +184,18 @@
 
 /* Keep compact lesson numbering as a single intentionally scaled header. */
 @layer garden{@media(max-width:370px){html #tutorial-guide#tutorial-guide .spotlight-top #spotlight-progress{white-space:nowrap!important;font-size:clamp(8px,2.55vw,10px)!important;letter-spacing:0!important}}}
+
+/* Menu audit M02/M03/M13. Existing approved menu bitmap remains untouched. */
+@layer garden{
+ #modal-root#modal-root .home-art-plane[data-cohesive-home] .home-identity{position:absolute!important;left:2.6%!important;top:1%!important;max-width:28%!important;min-height:44px!important;padding:5px 11px!important;z-index:5!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent url('garden/sign-brass.webp') center/100% 28px no-repeat!important;color:#4e2a10!important;font:700 clamp(10px,3.1cqw,13px)/1.1 var(--hand)!important;border:0!important;text-shadow:0 1px #fff0bd!important}
+ #modal-root#modal-root .home-art-plane[data-cohesive-home] .home-identity:focus-visible{outline:2px solid #bd8b47!important;border-radius:14px;outline-offset:-2px}
+ #modal-root#modal-root .first-chapter-sheet .chapter-label{padding-right:4px!important;min-width:0!important}
+ #modal-root#modal-root .first-chapter-sheet .chapter-label small{line-height:1.15!important;letter-spacing:0!important}
+ #modal-root#modal-root .first-chapter-sheet .chapter-label strong{line-height:1.1!important}
+ #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel #home-ai-opponents small{font-size:clamp(10px,3.2cqw,13px)!important;line-height:1.2!important}
+ #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel .home-privacy-link{font-size:12px!important;text-decoration:none!important;min-height:34px!important;opacity:.91}
+ @media(min-width:700px){
+ #modal-root#modal-root .home-art-plane[data-cohesive-home] .home-identity{position:fixed!important;left:calc(50% - min(290px,40dvh) + 12px)!important;top:12px!important;max-width:120px!important;font-size:14px!important}
+ #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .art-settings summary{position:fixed!important;left:calc(50% + min(290px,40dvh) - 50px)!important;right:auto!important;top:12px!important;width:44px!important;height:44px!important}
+ }
+}

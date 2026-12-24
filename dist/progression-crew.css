@@ -1028,3 +1028,29 @@
   #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow] .cp-panel-footer .cp-button{background-size:100% 35px!important}
  }
 }
+
+
+/* Shared portrait and direct training/upgrade polish only; approved Wisp exact
+   layout and crew evolution/research redesign layouts are deliberately excluded. */
+@layer garden{
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow][data-tab=upgrade]) .gallery-stage>.figurine{width:min(40cqw,calc(var(--crew-fit-stage)*.67))!important;height:min(40cqw,calc(var(--crew-fit-stage)*.67))!important}
+ #modal-root .realm-library.gallery[data-gallery=aliens]:has(.cp-content[data-layout=flow][data-tab=upgrade]) .gallery-stage>.figurine{width:min(40cqw,calc(var(--crew-fit-stage)*.58))!important;height:min(40cqw,calc(var(--crew-fit-stage)*.58))!important}
+ #modal-root .realm-library.gallery[data-gallery=squirrels]:has(.cp-content[data-layout=flow][data-tab=upgrade]) .gallery-stage>.figurine{width:min(40cqw,calc(var(--crew-fit-stage)*.51))!important;height:min(40cqw,calc(var(--crew-fit-stage)*.51))!important}
+ #modal-root .realm-library.gallery[data-gallery=frost]:has(.cp-content[data-layout=flow][data-tab=upgrade]) .gallery-stage>.figurine{width:min(40cqw,calc(var(--crew-fit-stage)*.60))!important;height:min(40cqw,calc(var(--crew-fit-stage)*.60))!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-tab=upgrade] .cp-panel-scroll{scroll-padding-bottom:10px!important;padding-bottom:10px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-tab=upgrade] .cp-panel-footer .cp-button:disabled{filter:none!important;opacity:1!important;color:#6a5634!important;background-image:url(garden/sign-brass.webp)!important;text-shadow:none!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=upgrade] .cp-general-training{gap:4px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=upgrade] .cp-general-training :is(.cp-general-level,.cp-general-stat){min-height:34px!important;padding:4px 6px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-summary .cp-passive-copy p{display:none!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-passive-copy::after{content:"Read royal ability ›";display:block!important;font-size:11px!important;color:#166a5a!important;text-decoration:underline;line-height:1.1}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-branch-art{height:clamp(35px,12cqw,48px)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-panel-scroll{padding-bottom:12px!important}
+}
+
+@media(max-height:680px){@layer garden{
+ #modal-root .realm-library.gallery:has(.cp-content[data-layout=flow][data-kind=general][data-tab=evolution]){--crew-fit-stage:clamp(90px,17dvh,120px)!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-summary{min-height:0!important;flex:0 0 auto!important;gap:1px!important;padding:2px 7px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-passive{min-height:33px!important;height:auto!important;padding:2px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-branch-art{height:30px!important}
+ #modal-root .gallery .crew-progression-host .cp-content[data-layout=flow][data-kind=general][data-tab=evolution] .cp-panel-scroll{padding-bottom:8px!important}
+}}

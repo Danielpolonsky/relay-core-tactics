@@ -65,7 +65,7 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   // or artificial empty shelf are needed on shorter phones.
   const sizeShelf=()=>{
     if(cat.hidden||!region.clientHeight||!region.clientWidth)return;
-    const w=region.clientWidth,h=region.clientHeight;
+    const w=region.clientWidth,h=region.parentElement.getBoundingClientRect().bottom-region.getBoundingClientRect().top;
     const pad=Math.max(5,Math.round(w*.025));
     const columnGap=Math.max(6,Math.min(13,Math.round(w*.024)));
     const gap=Math.max(7,Math.min(13,Math.round(w*.023)));
@@ -81,6 +81,8 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
     region.style.setProperty('--dc-shelf-column-gap',columnGap+'px');
     region.style.setProperty('--dc-shelf-pad',pad+'px');
     region.dataset.visibleRows=rows;
+    // Reserve complete rows on compact initial shelves; the remaining strip is an explicit scroll hint.
+    region.style.setProperty('--dc-shelf-window',Math.max(face+plate-join+2*pad,2*pad+rows*(face+plate-join)+(rows-1)*gap)+'px');
   };
   const observer=new ResizeObserver(()=>sizeShelf());
   observer.observe(region);

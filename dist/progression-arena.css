@@ -205,3 +205,9 @@
  background:#f2d79d url('regal-detail-assets/paper.webp') center/100% 100% no-repeat!important
  }
 }
+
+
+/* Actual milestones retain their original hit target and art. */
+.ar-shell .ar-node-caption{z-index:3;pointer-events:none;color:#4a250b;background:#f8dc9c;border:1px solid #b8843b;border-radius:7px;display:grid;place-items:center;font:900 clamp(8px,2.8cqw,12px)/1 RelayArenaHand,Georgia,serif;white-space:nowrap;text-align:center}
+.ar-shell .ar-node-threshold{font-size:clamp(10px,3.2cqw,14px)!important}
+.ar-shell .ar-progress-track{background:linear-gradient(#734517,#9a692c)!important;border:1px solid #ad7c38}

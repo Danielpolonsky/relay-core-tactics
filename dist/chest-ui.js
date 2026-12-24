@@ -130,7 +130,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   const p=pick(),c=p.chest,fac=chestFaction(c),type=chestType(c);
   const normalCircuit=c&&c.status==='unopened'&&type==='circuit'&&!history;
   root.dataset.art=normalCircuit?'gallery-circuit':'gallery-empty';
-  const label=history?'Recent rewards':c?'Ready to open':'No chests ready';
+  const label=history?'Recent rewards':c?'Ready to open':'Your chest cache';
   root.dataset.galleryState=history?(c?'history':'history-empty'):(c?'ready':'empty');
   const heading=history||!c?paintedHeading(label,'ch-gallery-heading'):'';
   let ready='';
@@ -149,7 +149,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
    }
    if(history){const date=chestDate(c),source=chestSource(c);ready+='<span class="ch-already-opened" aria-label="Opened">Opened</span>'+(date||source?'<div class="ch-history-meta">'+(date?'<time datetime="'+new Date(c.openedAt).toISOString()+'">'+html(date)+'</time>':'')+(source?'<span>'+html(source)+'</span>':'')+'</div>':'');}
   }else{
-   ready+='<div class="ch-empty-message"><div class="ch-empty-emblem" aria-hidden="true">'+image('closed-circuit')+'</div><div><strong>'+html(history?'No rewards yet':'No unopened chests')+'</strong><span>'+html(history?'Opened chests appear here.':'Earn chests in qualifying battles.')+'</span></div></div>';
+   ready+='<div class="ch-empty-message"><div class="ch-empty-emblem" aria-hidden="true">'+image('closed-circuit')+'</div><div><strong>'+html(history?'No rewards yet':'No chests to open')+'</strong><span>'+html(history?'Opened chests appear here.':'Win qualifying Campaign or ranked battles to earn chests.')+'</span></div></div>';
   }
   if(history)ready+=action('ready','Ready chests','ch-history-link ch-visible-label');
   else if(!history&&opened().length)ready+=action('history','Recent rewards','ch-history-link ch-visible-label');

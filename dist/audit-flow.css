@@ -357,3 +357,26 @@
   #modal-root#modal-root .home-origin-sheet .diff-option{min-height:64px!important;white-space:normal!important;line-height:1.15!important}
  }
 }
+
+
+/* Distinguish unchecked preferences even if native checkbox paint is disabled. */
+@layer garden {
+ #modal-root#modal-root .home-preferences-sheet .toggle-line{gap:9px!important;align-items:center!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]{appearance:none!important;position:relative!important;display:grid!important;place-items:center!important;flex:0 0 59px!important;width:59px!important;height:34px!important;min-height:34px!important;border:2px solid #b68b46!important;border-radius:17px!important;box-shadow:inset 0 2px 3px #573b2233!important;background:linear-gradient(#edcb91,#f7dfa8)!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]::after{content:"OFF";display:block!important;color:#6a4b25!important;font:700 11px/1 var(--hand,Georgia)!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]:checked{background:linear-gradient(#269787,#166d60)!important;border-color:#e0b85e!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]:checked::after{content:"ON";color:#fff3c6!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]:focus-visible{outline:3px solid #167b6d!important;outline-offset:2px}
+ #modal-root#modal-root .ranked-audit-sheet:has(#ranked-start) .rk-info{gap:8px!important;padding:10px!important}
+ #modal-root#modal-root .ranked-audit-sheet:has(#ranked-start) .rk-human{border-color:#af8b4c!important;background:#f5deb0!important;box-shadow:inset 0 0 0 1px #fff4ce!important}
+}
+
+@layer garden{
+ #modal-root#modal-root .home-preferences-sheet .toggle-line{position:relative!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line::after{content:"OFF";position:absolute!important;right:0;top:50%;transform:translateY(-50%);width:59px;display:grid!important;place-items:center;font:700 11px/1 Grandstander,Georgia;color:#6a4b25;pointer-events:none}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line:has(input:checked)::after{content:"ON";color:#fff3c6}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]:checked{background-image:none!important;background-color:#168879!important}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line input[type=checkbox]::after{display:none!important}
+ #modal-root#modal-root .difficulty-sheet .diff-option{min-height:64px!important;gap:3px!important;padding-inline:15px 55px!important}
+ #modal-root#modal-root .difficulty-sheet .diff-option small{font-size:clamp(11px,3cqw,13px)!important;line-height:1.15!important;white-space:normal!important;text-wrap:pretty}
+}

@@ -694,3 +694,23 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progressio
 .spell-progression-page[data-mystery=true] .sp-action-footer>button{
  min-height:44px!important;flex:none!important
 }
+
+
+/* M20/M37: only the owned Upgrade tab. Do not change the future redesign. */
+@media(min-width:900px) and (min-height:620px){@layer enamel{
+ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal:has(.spell-progression-page:not([data-mystery=true]) .sp-panel-body[data-pane=upgrade]){width:min(510px,calc(100dvh * .56))!important;max-width:min(510px,calc(100dvh * .56))!important}
+}}
+.spell-progression-page:not([data-mystery=true]):has(.sp-panel-body[data-pane=upgrade]) .sp-face{top:4%!important;height:98%!important;width:42%!important}
+.spell-progression-page:not([data-mystery=true]):has(.sp-panel-body[data-pane=upgrade]) .sp-hero{height:clamp(105px,31cqi,150px)!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-scroll{scroll-padding-bottom:12px!important;overflow-y:auto!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-stat-row{min-height:40px!important;gap:5px!important;padding:4px 9px!important;align-items:center!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-stat-row strong{line-height:1.15!important;font-size:clamp(11px,3.4cqi,16px)!important}
+ .spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-stat-dot[data-stat*="drain"]{background:url('progression-card-assets/exact-sp-heal.webp') center/contain no-repeat!important;border:0!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-plateau{padding:5px 7px!important;gap:2px!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-plateau p{margin:1px 0!important;font-size:clamp(11px,3.25cqi,14px)!important}
+.spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-action-footer{padding-top:4px!important;border-top:1px solid #b68b4d!important}
+@media(max-height:680px){
+ .spell-progression-page:not([data-mystery=true]):has(.sp-panel-body[data-pane=upgrade]) .sp-hero{height:clamp(77px,25cqi,95px)!important}
+ .spell-progression-page:not([data-mystery=true]):has(.sp-panel-body[data-pane=upgrade]) .sp-face{top:3%!important;height:104%!important;width:40%!important}
+ .spell-progression-page .sp-panel-body[data-pane=upgrade] .sp-stat-row{min-height:34px!important;padding:3px 6px!important}
+}
