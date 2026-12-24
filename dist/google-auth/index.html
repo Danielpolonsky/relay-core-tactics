@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#143b40">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<title>Relay • Sign in</title>
+<link rel="stylesheet" href="../google-account.css">
+</head>
+<body class="google-finish-body">
+<main data-google-finish class="google-finish-panel">
+<img src="../first-chapter-assets/crest.webp" alt="">
+<h1>Welcome to Relay</h1>
+<p data-google-intro aria-live="polite">Checking your Google sign-in…</p>
+<form data-google-form hidden novalidate>
+<label for="google-username">Username <small id="google-username-hint">Letters, numbers, - or _</small></label>
+<input id="google-username" data-google-username name="username" minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="google-username-hint" placeholder="3–20 characters">
+<button data-google-submit type="submit">Continue</button>
+</form>
+<p data-google-error class="google-error" role="alert" hidden></p>
+<a href="/?tab=account" data-google-back hidden>Back to sign in</a>
+<p class="google-privacy"><a href="../privacy/">Privacy Policy</a></p>
+</main>
+<script type="module" src="../google-account.js"></script>
+</body>
+</html>

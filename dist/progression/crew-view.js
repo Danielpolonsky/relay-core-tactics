@@ -2,6 +2,7 @@
 // from the actual collection controller and immutable authored catalog.
 import {robot} from '../art.js';
 import {RARITY_META} from '../rarity.js';
+import {evolutionArtHTML} from './evolution-art.js';
 import {renderResearchPanel,dismissResearchReceipt} from './research-view.js';
 const AS='progression/crew-art/',TABS=['upgrade','evolution','research'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -43,15 +44,36 @@ export function crewPassiveText(c,v){
 function readStat(c,v,key){return v.currentStats?.find(s=>s.path===key)?.value??c[key]??0;}
 function rarity(v){const m=RARITY_META[v.rarity]||RARITY_META.common;return `<span class="cp-rarity" data-crew-tier="${m.id}" style="--tier:${m.color};--seal:${m.light}"><i aria-hidden="true"></i>${esc(m.label)}</span>`;}
 function stats(c,v){return rarity(v)+[['heart','Health','maxHealth'],['move','Movement','moveSpeed'],['attack','Basic attack','basicAttack'],['range','Attack range','jabRange']].map(([k,label,path])=>`<span class="cp-stat" aria-label="${label}: ${readStat(c,v,path)}">${img(k)}<b class="cp-ink-line" aria-label="${readStat(c,v,path)}">${numerals(readStat(c,v,path),11,'stat')}</b></span>`).join('');}
+function generalRule(c,v){
+ const b=c.ability;if(!b)return '';
+ const x=i=>v.currentStats?.find(s=>s.path==='ability.ops.'+i+'.amount')?.value??b.ops?.[i]?.amount;
+ if(c.id==='mechanarch')return 'Give the target '+x(0)+' shield and +'+x(1)+' damage on its next hit this turn. Once per turn.';
+ if(c.id==='matriarch')return 'Add '+x(0)+' Spores. Once per turn.';
+ if(c.id==='kingbriar')return 'Ready the target’s spent basic Move. Give the target '+x(1)+' shield. Once per turn.';
+ if(c.id==='wintermere')return 'Add '+x(0)+' Chill. Once per turn.';
+ return b.text;
+}
+function generalHeader(c,v,api,busy){
+ const thresholds=api.catalog.rules.generalXPThresholds,prev=thresholds[v.level-1]??0,next=thresholds[v.level]??prev,max=v.status==='max';
+ const earned=v.xp??0,need=max?0:next-earned,track=api.campaign()?.tracks?.find(t=>t.faction===c.faction);
+ return `<section class="cp-summary cp-general-summary" aria-label="${esc(c.name)} General details">
+ <div class="cp-statline">${stats(c,v)}</div><div class="cp-general-xp"><span class="cp-levelchip">${img('star')}<b>Level ${v.level}</b></span><div class="cp-general-meter"><b>${max?'Mastered':esc(earned-prev)+' / '+esc(next-prev)+' XP'}</b>${bar(max?1:earned-prev,max?1:next-prev)}<small>${max?'Maximum level':need+' XP to Lv '+(v.level+1)}</small></div></div>
+ <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.ability?.name)} royal ability" ${disabled(busy)}>${img('star')}<div class="cp-passive-copy"><strong>${esc(c.ability?.name)}</strong><div class="cp-passive-meta"><small>Royal order · ${c.ability?.energy} energy</small></div><p>${esc(generalRule(c,v))}</p></div></button>
+ ${track&&!track.owned?'<p class="cp-note">Unlock this faction in Campaign to train its General.</p>':''}</section>`;
+}
+function generalTraining(c,row,v){
+ const m=v.milestones.find(x=>!x.selectedId),levels=v.level>=v.maxLevel?'Mastered':'Level '+v.level;
+ return `<section class="cp-general-training"><h3>General training</h3><p>Earn individual General XP in qualifying battles. Levels increase automatically; no card copies are spent.</p><div class="cp-general-level">${img('star')}<b>${levels}</b><span>${v.xp} total XP</span></div>${v.growth.map(g=>`<div class="cp-general-stat">${img(growthIcon(g))}<span>${esc(g.label)}</span><b>${g.current}</b>${g.next!=null&&g.next!==g.current?img('exact-arrow')+'<b>'+g.next+'</b>':''}</div>`).join('')}${m?`<p class="cp-note">${v.level>=m.level?'Evolution available':'Next evolution at Lv '+m.level} · Choose in Evolution.</p>`:'<p class="cp-note">All evolution milestones selected.</p>'}</section>`;
+}
 function header(c,v,api,busy){
  const owned=v.status!=='locked',copies=v.copiesRequired==null?(owned?'Max level':'Not owned'):'Copies: '+v.copiesOwned+'/'+v.copiesRequired;
  return `<section class="cp-summary" aria-label="${esc(c.name)} crew details">
  <div class="cp-statline">${stats(c,v)}</div>
  <div class="cp-levelrow"><span class="cp-levelchip">${img('star')}<b class="cp-ink-line" aria-label="${owned?'Level '+v.level:'Locked'}">${owned?levelInk(v.level):'Locked'}</b></span><div class="cp-balance">${img('copies')}<div><b class="cp-ink-line" aria-label="${esc(copies)}">${v.copiesRequired==null?esc(copies):ink('copies-word','Copies:',11.5)+gap(3)+numerals(v.copiesOwned,12,'copy')+numerals('/',12)+numerals(v.copiesRequired,12,'copy')}</b>${bar(v.status==='max'?1:v.copiesOwned,v.status==='max'?1:v.copiesRequired||1)}</div></div></div>
- <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.passive?.name||c.role)} details and associated crew spells"${disabled(busy)}><div class="cp-passive-copy"><strong>${esc(c.passive?.name||c.role)}</strong><div class="cp-passive-meta"><small>Always active</small></div><p class="cp-body-ink">${passiveInk(c,v)}</p></div></button>
+ <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.passive?.name||c.role)} details and associated crew spells"${disabled(busy)}>${img('passive')}<div class="cp-passive-copy"><strong>${esc(c.passive?.name||c.role)}</strong><div class="cp-passive-meta"><small>Always active</small></div><p class="cp-body-ink">${passiveInk(c,v)}</p></div></button>
  </section>`;
 }
-function tabs(tab,busy){return `<div class="cp-tabs" role="tablist" aria-label="Crew progression" data-current="${tab}">${TABS.map(k=>`<button class="cp-tab" role="tab" type="button" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" tabindex="${k===tab?0:-1}"${disabled(busy)}><span class="cp-sr">${cap(k)}</span></button>`).join('')}</div>`;}
+function tabs(tab,busy,general=false){if(general)return `<div class="cp-tabs cp-general-tabs" role="tablist" aria-label="General progression">${['upgrade','evolution'].map(k=>`<button type="button" class="cp-tab" role="tab" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" ${disabled(busy)}>${k==='upgrade'?'Training':'Evolution'}</button>`).join('')}</div>`;return `<div class="cp-tabs" role="tablist" aria-label="Crew progression" data-current="${tab}">${TABS.map(k=>`<button class="cp-tab" role="tab" type="button" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" tabindex="${k===tab?0:-1}"${disabled(busy)}><span class="cp-sr">${cap(k)}</span></button>`).join('')}</div>`;}
 function nextChange(row,g,level){const base=row.grows?.find(x=>x.path===g.path);return base?.values?.findIndex((x,i)=>i>=level&&x!==g.current)+1||null;}
 function growthIcon(g){if(g.path==='maxHealth')return 'heart';if(g.path.includes('shield')||g.path.includes('reduction'))return 'exact-shield';if(g.path==='basicAttack'||g.path.includes('Damage'))return 'attack';return 'star';}
 function growthLabel(g){return g.path==='passive.shield'?'Shield':g.label||g.path;}
@@ -76,15 +98,13 @@ function upgradePanel(c,row,v,api,busy){
 }
 const artSig=new Set('build_acorn_cache build_arc_turret build_charge_generator build_mycel_root build_phase_gate build_relay_pylon build_spore_organ build_tunnel_entrance cmd_bolt cmd_cleanse cmd_dash cmd_guard cmd_jam cmd_mark cmd_repair cmd_shove cmd_strike cmd_swap fac_barrage fac_bloom fac_cache fac_discharge fac_exchange fac_forage fac_grid fac_miasma fac_overcharge fac_picnic fac_pincer fac_rail fac_rally fac_reboot fac_rime_flashfreeze fac_rime_frostbite fac_rime_icebolt fac_rime_shatter fac_rime_shelter fac_rime_slide fac_rime_snowdrift fac_rime_whiteout fac_rupture fac_seed fac_tendrils fac_vent sig_architect_siege sig_backstep sig_bastion_battery sig_bastion_siege sig_brace sig_bramble_stampede sig_bramble_wall sig_brood_chorus sig_brood_pool sig_burrow_trap sig_burrow_tunnel sig_consume_signal sig_drift_froststep sig_drift_skate sig_eclipse_dark sig_eclipse_nova sig_flint_bomb sig_flint_slingshot sig_flurry_pounce sig_flurry_snowball sig_glaze_compress sig_glaze_polish sig_grafter_husk sig_grapple sig_hail_hailstone sig_hail_storm sig_hazel_feast sig_hazel_harvest sig_hoarfang_fang sig_hoarfang_howl sig_icicle_cut sig_icicle_pierce sig_intercept sig_kingnut_crown sig_kingnut_decree sig_leech_drain sig_leech_harvest sig_link_line sig_lunge sig_maple_pantry sig_maple_trade sig_maw_bite sig_maw_tug sig_meltwick_glow sig_meltwick_trail sig_molt_adapt sig_molt_shed sig_mycel_grow sig_mycel_web sig_nexus_awakening sig_nexus_fold sig_nib_cache sig_nib_volley sig_oak_ram sig_oak_shelter sig_oracle_doom sig_oracle_vision sig_patch_up sig_permafrost_avalanche sig_permafrost_fist sig_pip_pocket sig_pip_scamper sig_primer sig_prism_ray sig_prism_shell sig_pulse sig_reel_in sig_relay_gate sig_relay_orders sig_repulsor sig_ricochet sig_rimeguard_shell sig_rimeguard_shelter sig_scatterburst sig_scout_ambush sig_scout_signal sig_siphon sig_sleet_feather sig_sleet_read sig_slipstream sig_snatch sig_snowcap_blanket sig_snowcap_cocoa sig_tag sig_thorn_barb sig_thorn_snare sig_tuck_ransom sig_tuck_rob sig_vesper_bloom sig_vesper_seed sig_volt_arc sig_volt_capacitor sig_waykeeper_decoy sig_whiteout_deepfreeze sig_whiteout_veil sig_willow_rally sig_willow_trail sig_wisp_rift sig_wisp_veil tricks war'.split(' '));
 const paintedSig=new Set('sig_brace sig_burrow_tunnel sig_drift_skate sig_eclipse_nova sig_flurry_pounce sig_grapple sig_maple_trade sig_oracle_vision sig_patch_up sig_rimeguard_shell sig_slipstream sig_snowcap_cocoa sig_thorn_snare sig_tuck_rob sig_willow_trail sig_wisp_rift'.split(' '));
-function illustration(c,e,i){
+function illustration(c,e,i,peer){
  if(e.id==='wisp.1.a'||e.id==='wisp.1.b')return `<img src="${AS+(e.id.endsWith('.a')?'exact-rift-shadow':'exact-veil-walk')}.webp" alt="" aria-hidden="true">`;
- const sig=c.signatureCardIds?.[0];
- if(i===0&&sig&&artSig.has(sig))return `<img src="${paintedSig.has(sig)?'painted-spells':'foliage'}/${esc(sig)}.webp" alt="" aria-hidden="true">`;
- return `<div class="cp-branch-model" data-faction="${esc(c.faction)}">${robot(c.id,'S',100)}</div>`;
+ return evolutionArtHTML(e,c.faction,i,peer);
 }
 function brief(e){if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.';if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.';return e.summary;}
 function gateLinks(e,busy){return (e.linkedRequirements||[]).map(g=>`<button type="button" class="cp-branch-gate ${g.met?'met':'unmet'}" data-cp-card="${esc(g.id)}" aria-label="View ${esc(g.itemName)}: need level ${g.level}, current level ${g.currentLevel}"${disabled(busy)}><i aria-hidden="true"></i>${esc(g.itemName)} Lv ${g.level}${g.met?'':'<span aria-label="not met"> · '+g.currentLevel+'</span>'}</button>`).join('');}
-function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false){
+function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false){
  let m=v.milestones.find(m=>m.id===selectedMilestone)||v.milestones[0];
  if(!m)return '<p class="cp-note">No evolution milestones available.</p>';
  const e=m.choices.find(e=>e.id===selected);
@@ -95,9 +115,9 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false){
   <p class="cp-evo-prompt cp-ink-line" aria-label="Choose an evolution at Lv ${m.level}:">${ink('prompt-prefix','Choose an evolution at Lv',11)}${gap(3)}${numerals(m.level,11)}${ink('colon',':',8)}</p>
   <div class="cp-branches" aria-label="Evolution choices">${m.choices.map((ch,i)=>`<article class="cp-branch ${ch.id===selected?'selected':''} ${ch.active?'equipped':''}">
     <button type="button" data-cp-choice="${esc(ch.id)}" aria-pressed="${ch.id===selected}" aria-label="${esc(ch.name)}, ${esc(ch.summary)}"${disabled(busy)}>
-      <span class="cp-branch-art">${illustration(c,ch,i)}</span><b>${esc(ch.id==='wisp.1.a'?'Rift Shadow':ch.id==='wisp.1.b'?'Veil Walk':ch.name)}</b>
+      <span class="cp-branch-art">${illustration(c,ch,i,m.choices[0])}</span><b>${esc(ch.id==='wisp.1.a'?'Rift Shadow':ch.id==='wisp.1.b'?'Veil Walk':ch.name)}</b>
     </button>${gateLinks(ch,busy)}
-    <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(brief(ch))}</button>
+    <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(flow?ch.summary:brief(ch))}<span class="cp-detail-label">Read full rule</span></button>
     ${ch.active?'<small class="cp-evo-state">Equipped</small>':ch.disabled?'<small class="cp-evo-state">Unavailable</small>':''}
   </article>`).join('')}</div>
   ${expanded&&e?`<div class="cp-expanded" role="region" aria-label="${esc(e.name)} full ability text"><b>${esc(e.name)}</b><p>${esc(e.summary)}</p>${button('Close','close-details',busy)}</div>`:''}
@@ -105,22 +125,23 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false){
  </section>`;
 }
 export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMilestone,selected,busy=false,expanded=false,passiveOpen=false,notice=''}={}){
- const c=api.content.characters.find(c=>c.id===crewId),r=api.catalog.byId[crewId];
- if(!c||r?.kind!=='crew')throw Error('Progression crew only');
- const v=api.view(crewId),p=api.snapshot();if(!TABS.includes(tab))tab='upgrade';
- return `<div class="cp-content" data-crew-view="${esc(c.id)}" data-tab="${tab}">
-  ${header(c,v,api,busy)}${tabs(tab,busy)}
+ const c=[...(api.content.characters||[]),...(api.content.generals||[])].find(c=>c.id===crewId),r=api.catalog.byId[crewId];
+ if(!c||!['crew','general'].includes(r?.kind))throw Error('Progression crew or General only');
+ const general=r.kind==='general',v=api.view(crewId),p=api.snapshot();if(!TABS.includes(tab)||general&&tab==='research')tab='upgrade';
+ const flow=general||c.id!=='wisp'||typeof matchMedia==='function'&&matchMedia('(max-height:650px)').matches;
+ return `<div class="cp-content" data-crew-view="${esc(c.id)}" data-tab="${tab}" data-layout="${flow?'flow':'exact'}" data-kind="${general?'general':'crew'}">
+  ${general?generalHeader(c,v,api,busy):header(c,v,api,busy)}${tabs(tab,busy,general)}
   <div class="cp-panel" id="crew-panel-${tab}" role="tabpanel" aria-label="${cap(tab)}">
-  ${tab==='upgrade'?upgradePanel(c,r,v,api,busy):tab==='evolution'?evoPanel(c,v,selectedMilestone,selected,busy,expanded):renderResearchPanel(c,v,p,api,busy)}
-  ${passiveOpen?`<div class="cp-expanded" role="region" aria-label="Crew ability details"><b>${esc(c.passive?.name||c.role)}</b><p>${esc(crewPassiveText(c,v))}</p>${(c.signatureCardIds||[]).map(id=>{const d=api.content.cards.find(x=>x.id===id);return d?`<button class="cp-signature" type="button" data-cp-card="${esc(id)}">View ${esc(d.name)}</button>`:''}).join('')}${button('Close','close-passive',busy)}</div>`:''}</div>${notice?`<div class="cp-notice" role="status">${esc(notice)}</div>`:''}
+  ${tab==='upgrade'?(general?generalTraining(c,r,v):upgradePanel(c,r,v,api,busy)):tab==='evolution'?evoPanel(c,v,selectedMilestone,selected,busy,expanded,flow):renderResearchPanel(c,v,p,api,busy)}
+  ${passiveOpen?`<div class="cp-expanded" role="region" aria-label="Crew ability details"><b>${esc(general?c.ability?.name:c.passive?.name||c.role)}</b><p>${esc(general?generalRule(c,v):crewPassiveText(c,v))}</p>${(c.signatureCardIds||[]).map(id=>{const d=api.content.cards.find(x=>x.id===id);return d?`<button class="cp-signature" type="button" data-cp-card="${esc(id)}">View ${esc(d.name)}</button>`:''}).join('')}${button('Close','close-passive',busy)}</div>`:''}</div>${notice?`<div class="cp-notice" role="status">${esc(notice)}</div>`:''}
  </div>`;
 }
 export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',initialMilestone}={}){
- if(!host||!api.catalog?.byId[crewId]||api.catalog.byId[crewId].kind!=='crew')return;
+ if(!host||!api.catalog?.byId[crewId]||!['crew','general'].includes(api.catalog.byId[crewId].kind))return;
  host.classList.add('crew-progression-host');
  const catalog=api.catalog.byId[crewId],get=()=>api.view(crewId);let tab=TABS.includes(initialTab)?initialTab:'upgrade',m=get().milestones.find(x=>x.id===initialMilestone)||get().milestones.find(x=>!x.selectedId)||get().milestones[0],
  milestone=m?.id,selected=m?.selectedId||m?.choices.find(x=>x.ready)?.id||null,expanded=false,passiveOpen=false,busy=false,notice='',disposed=false;
- const render=(focusSel=null)=>{if(disposed||!host.isConnected)return;host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});if(focusSel)host.querySelector(focusSel)?.focus({preventScroll:true});};
+ const render=(focusSel=null)=>{if(disposed||!host.isConnected)return;host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});if(focusSel){const target=host.querySelector(focusSel);target?.focus({preventScroll:true});if(/close-details|close-passive/.test(focusSel))target?.scrollIntoView({block:'nearest'});}};
  const run=async(fn)=>{if(busy)return;busy=true;notice='';render();try{await fn();await api.refresh();notice=tab==='upgrade'?'Upgraded.':tab==='evolution'?'Evolution updated.':'Research updated.';}catch(err){notice=String(err?.message||'Could not save. Try again.');}finally{busy=false;render();}};
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
  // Keep app's gallery navigation keyboard from treating this as a unit arrow.
@@ -133,7 +154,7 @@ export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',i
  if(a==='passive-details'||a==='close-passive'){passiveOpen=a==='passive-details';render(passiveOpen?'[data-cp-action="close-passive"]':'[data-cp-action="passive-details"]');return;}
  if(a==='details'||a==='close-details'){expanded=a==='details';render(expanded?'[data-cp-action="close-details"]':'[data-cp-detail="'+selected+'"]');return;}
  if(a==='campaign'){api.toCampaign();return;}
- if(a==='upgrade'){const u=upgradeState(v);if(u.ready)run(()=>api.upgrade(crewId,u.wild));return;}
+ if(a==='upgrade'&&v.itemKind!=='general'){const u=upgradeState(v);if(u.ready)run(()=>api.upgrade(crewId,u.wild));return;}
  if(a==='evolve'){if(v.evolutions.find(x=>x.id===selected)?.ready)run(()=>api.evolve(crewId,selected));return;}
  if(a==='research-continue'){dismissResearchReceipt(api,api.content.characters.find(c=>c.id===crewId));render('[data-cp-action=track]');return;}
  if(a==='track'){run(()=>api.track(api.snapshot().tracked===crewId?null:crewId));return;}

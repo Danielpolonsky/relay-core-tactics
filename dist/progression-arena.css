@@ -79,3 +79,129 @@
  #modal-root .home-shell:has(.home-art-plane[data-arena-theme="mushroom-grotto"])>.garden-dock::after{background:url('progression-arena-assets/home-grotto-static.webp') bottom / 100% auto!important}
  @media(min-width:740px){#modal-root .ar-home-entry{font-size:15px!important}}
 }
+
+/* R05/R09/R12/R13/R28/R32/R33: same physical illustrated language, truthful
+   live values, distinct current/next arena paintings, no fake unlock cards. */
+@layer garden{
+ .ar-shell .ar-node-threshold{
+  z-index:5;border-radius:999px;display:grid;place-items:center;
+  color:#522b0d;background:#ffe6a5;border:1px solid #af6b24;
+  box-shadow:0 1px 2px #341c0e80;pointer-events:none;
+  font:900 clamp(9px,3.05cqw,15px)/1 RelayArenaHand;text-shadow:0 1px #fff4cc;
+ }
+ .ar-shell .ar-unlock-card{
+  display:flex;flex-direction:column;align-items:stretch;padding:0!important;
+  background:radial-gradient(ellipse at 50% 40%,#46587a,#1b2644 78%)!important;
+  color:#fff0c0;overflow:hidden;isolation:isolate;
+ }
+ .ar-shell .ar-preview-picture{position:relative;width:100%;height:77%;display:grid;place-items:center;overflow:hidden;padding:0!important}
+ .ar-shell .ar-preview-picture img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none!important;object-fit:cover;object-position:center 39%;background:none!important}
+ .ar-shell .ar-crew-thumb{display:block;max-width:100%;width:100%;height:100%;overflow:hidden!important;filter:drop-shadow(0 2px 2px #080b1e70)}
+ .ar-shell .ar-card-name{height:23%;width:100%;padding:0 1px!important;display:flex;align-items:center;justify-content:center;color:#4c210e;background:linear-gradient(#fff2c4,#e6bd72);border-top:1px solid #d89630;overflow:hidden;text-align:center;font:900 clamp(7px,2.7cqw,12px)/1 RelayArenaHand}
+ .ar-shell .ar-preview-unavailable{font:700 clamp(8px,2.6cqw,12px)/1 RelayArenaHand}
+ .ar-shell .ar-new-heading{font-size:clamp(10px,4.5cqw,20px);line-height:1.02;color:#4d220a;text-shadow:0 1px #fff6d1}
+ .ar-shell .ar-card-pagecount{color:#6c3e15;display:grid;place-items:center;font:900 clamp(8px,2.6cqw,12px)/1 RelayArenaHand;pointer-events:none}
+ .ar-shell .ar-card-prev,.ar-shell .ar-card-next{min-width:min(42px,10cqw)!important;min-height:min(38px,7cqh)!important;font-size:clamp(15px,5cqw,28px)!important;transform:none!important}
+ .ar-shell .ar-world-shell,.ar-shell.ar-world-shell{background:#1d293c}
+ .ar-world-plate{background-color:#2c201c;background-image:var(--ar-world);background-size:100% 100%;background-position:center}
+ .ar-world-plate:before{content:"";position:absolute;inset:0;background:linear-gradient(#170d1a35 0%,transparent 29%,#1d101a24 55%,#160b0b44);pointer-events:none}
+ .ar-world-header,.ar-world-unlock-header,.ar-world-unlock-title,.ar-world-current{
+  display:grid;place-items:center;background:url('progression-arena-assets/arena-entry-plaque.webp') center/100% 100% no-repeat;
+  font:900 clamp(18px,7cqw,35px)/1 RelayArenaHand;color:#48210a;text-shadow:0 1px #fff4c8;
+  filter:drop-shadow(0 3px 3px #21140780);
+ }
+ .ar-world-header h1,.ar-world-unlock-header h1{position:static!important;width:auto!important;height:auto!important;opacity:1!important;clip-path:none!important;font:inherit!important;color:inherit!important;text-transform:uppercase;white-space:normal}
+ .ar-world-header h1{padding-left:10%;font-size:clamp(17px,7.2cqw,34px)!important}
+ .ar-world-unlock-header h1{font-size:clamp(17px,5.9cqw,29px)!important}
+ .ar-shell .ar-world-back{
+  position:absolute;left:2%;top:9%;width:15%;height:82%;min-width:40px!important;
+  display:grid;place-items:center;text-align:center;font:900 clamp(30px,10cqw,48px)/.8 RelayArenaHand!important;
+  color:#fff2bb!important;background:radial-gradient(#2fb6ac,#086660)!important;border:3px solid #e8b34e!important;border-radius:50%!important;box-shadow:0 3px #774014!important
+ }
+ .ar-world-next{
+  display:flex;align-items:center;gap:3%;padding:3% 4%;background:linear-gradient(135deg,#ffeaba,#e9c37d);
+  box-shadow:inset 0 0 0 2px #fff0b8,inset 0 0 0 5px #b57328,0 3px 6px #2d180b9c;
+  border:3px solid #f3cc70;border-radius:18px;color:#482409;
+ }
+ .ar-world-next img{height:100%;width:35%;object-fit:contain;flex:none;filter:drop-shadow(0 3px 2px #88551455)}
+ .ar-world-next>div{min-width:0;display:grid;gap:4px;align-content:center}
+ .ar-world-next small{font:900 clamp(9px,3.55cqw,17px)/1 RelayArenaHand;text-transform:uppercase;color:#795025}
+ .ar-world-next h2{font:900 clamp(13px,5.1cqw,25px)/1.02 RelayArenaHand!important;color:#45210a!important;margin:0!important;text-shadow:0 1px #fff6cb!important;letter-spacing:-.025em;overflow-wrap:normal}
+ .ar-world-next strong{font:900 clamp(10px,4.1cqw,21px)/1 RelayArenaHand;color:#12685a}
+ .ar-world-path{
+  display:grid;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;gap:4%;
+  padding:1%;isolation:isolate;
+ }
+ .ar-world-path:before{content:"";position:absolute;z-index:-1;left:11%;top:-8%;bottom:-8%;width:7%;border-radius:999px;background:linear-gradient(90deg,#885221,#ffd87b,#c68d37);box-shadow:0 2px 3px #27110da0}
+ .ar-shell .ar-world-node{
+  position:relative;display:flex!important;align-items:center;min-height:0!important;gap:3%;padding:1.5% 3%!important;
+  background:linear-gradient(110deg,#fff2c5,#ddb374)!important;color:#4b240e!important;
+  border:3px solid #e1aa4e!important;border-radius:13px!important;
+  box-shadow:0 3px 5px #22120c9c,inset 0 0 0 1px #fff6d1!important;
+  text-align:left;line-height:1.04!important;overflow:visible;z-index:1;
+ }
+ .ar-world-node img{width:22%;height:93%;object-fit:contain;flex:none;background:radial-gradient(#7f5b37,#4b2717);border-radius:8px;border:1px solid #bb8a3e}
+ .ar-world-node-copy{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+ .ar-world-node-copy strong{font:900 clamp(10px,3.65cqw,18px)/1 RelayArenaHand;color:#4b250e;white-space:normal}
+ .ar-world-node-copy small{font:700 clamp(9px,3.25cqw,15px)/1 RelayArenaHand;color:#815322}
+ .ar-world-node-state{font:900 clamp(9px,2.85cqw,14px)/1.1 RelayArenaHand;color:#76532b;max-width:26%;text-align:center}
+ .ar-world-node-claimable{outline:2px solid #f5e08c;outline-offset:-4px}
+ .ar-world-node-claimable .ar-world-node-state{color:#116659}
+ .ar-world-node-claimed .ar-world-node-state{color:#285c48}
+ .ar-world-current {font-size:clamp(15px,6.1cqw,27px)}
+ .ar-world-progress{display:grid;grid-template-rows:1fr 25%;gap:4px;padding:2% 6%;
+  color:#522810;background:linear-gradient(#fff2bb,#e2ae5a);
+  border:3px solid #e1aa4e;border-radius:16px;box-shadow:0 3px 6px #21100db5,inset 0 0 0 1px #fff1b4;
+ }
+ .ar-world-progress>div:first-child{display:flex;gap:6%;align-items:center;justify-content:center;font:900 clamp(12px,5cqw,23px)/1 RelayArenaHand}
+ .ar-world-progress img{height:90%;width:12%;object-fit:contain}
+ .ar-world-progress-track{position:relative;border-radius:999px;background:#744117;border:1px solid #9c5f25;overflow:hidden}
+ .ar-world-progress-track span{display:block;height:100%;background:url('progression-arena-assets/route-progress-fill.webp') center/100% 100%;border-radius:999px}
+ .ar-world-unlock-crest{object-fit:contain;filter:drop-shadow(0 5px 8px #f6c04a70)}
+ .ar-world-unlock-title{font-size:clamp(16px,7cqw,34px)}
+ .ar-world-unlock-paper{pointer-events:none;background:linear-gradient(135deg,#fff0c1,#efd09b 60%,#ffe6aa);border:4px solid #c58a35;border-radius:18px;box-shadow:0 4px 7px #35190a91,inset 0 0 0 2px #ffecad}
+ .ar-world-cap{display:grid;place-items:center;white-space:nowrap;background:url('progression-arena-assets/arena-entry-plaque.webp') center/100% 100%;color:#542c0c;font:900 clamp(12px,5cqw,23px)/1 RelayArenaHand}
+ .ar-shell .ar-world-enter{min-height:40px!important;display:grid;place-items:center;background:linear-gradient(#14a49a,#07685e)!important;border:3px solid #e6b351!important;box-shadow:0 3px #74441a,inset 0 0 0 1px #84e6d1!important;color:#fff5c9!important;font:900 clamp(15px,6.8cqw,30px)/1 RelayArenaHand!important}
+ .ar-world-no-new-cards{display:flex;align-items:center;justify-content:center;gap:4%;padding:4%;border-radius:12px;background:#f8dfaa;color:#5a3417;border:2px solid #bc8535;font:900 clamp(10px,3.65cqw,17px)/1.16 RelayArenaHand;text-align:left}
+ .ar-world-no-new-cards img{height:100%;width:29%;object-fit:contain;flex:none}
+ .ar-shell .ar-milestone-sheet{position:absolute;z-index:11;left:7%;right:7%;top:26%;padding:5% 5% 4%;display:grid;justify-items:center;gap:6px;text-align:center;background:linear-gradient(135deg,#fff4d0,#eac58a);border:4px solid #c8892c;border-radius:22px;box-shadow:0 0 0 2px #f7d777,0 10px 42px #170e0ac5;color:#4b240b}
+ .ar-milestone-sheet img{height:min(69px,13cqh);max-width:30%;object-fit:contain}
+ .ar-milestone-sheet h2{font:900 clamp(16px,5.7cqw,28px)/1 RelayArenaHand!important;color:#4c230c!important;margin:0!important}
+ .ar-milestone-sheet p{font:700 clamp(11px,3.7cqw,17px)/1.2 RelayArenaHand!important;color:#60391b!important;margin:0!important}
+ .ar-milestone-sheet strong{font:900 clamp(13px,4.7cqw,22px)/1 RelayArenaHand;color:#0d6859}
+ .ar-milestone-sheet .ar-milestone-detail-state{font-weight:900!important}
+ .ar-shell .ar-milestone-close{position:absolute;right:3%;top:3%;width:40px!important;height:40px!important;display:grid;place-items:center;background:linear-gradient(#ffedbb,#e3ab55)!important;border:2px solid #b97d32!important;border-radius:50%!important;color:#6b2d10!important;font:900 28px/1 RelayArenaHand!important}
+ .ar-shell .ar-milestone-claim{padding:.7em 1.15em!important;min-height:40px!important;background:linear-gradient(#15aa98,#056b5f)!important;border:2px solid #e3b05b!important;color:#fff5c6!important;font:900 clamp(12px,4.2cqw,21px)/1 RelayArenaHand!important;box-shadow:0 3px #7d4c1a!important}
+ .ar-shell [data-arena-detail-status]{font:700 clamp(10px,3.5cqw,16px)/1.15 RelayArenaHand;color:#973719}
+ .ar-shell [data-arena-detail-status]:empty{display:none}
+ .ar-status:not(:empty){padding:6px;color:#562709;background:#ffe6ab;border:2px solid #c0842f;border-radius:12px;text-shadow:none}
+ @media(max-height:600px){
+  .ar-world-node-copy{gap:2px}.ar-world-node-state{font-size:clamp(8px,2.8cqw,12px)}
+  .ar-world-next,.ar-world-progress{padding:1.5% 4%}.ar-world-next>div{gap:2px}
+  .ar-shell .ar-milestone-sheet{top:18%;gap:4px;padding:3%}
+ }
+}
+
+@layer garden{
+ .ar-shell .ar-earned-note{margin:0;display:grid;place-items:center;padding:2px 5%;text-align:center;color:#50280e;background:linear-gradient(#fff3c1,#ebc27b);border:2px solid #c58a2c;border-radius:11px;font:900 clamp(9px,3.7cqw,16px)/1.06 RelayArenaHand;z-index:5;pointer-events:none;box-shadow:0 2px 4px #351a0b90}
+}
+/* The shared progression modal rule previously applied 999px radius to
+   full-screen pages, permanently clipping the Back button and all four edges. */
+@layer garden {
+ #modal-root .modal.progression-arena-page.arena-route-page{border-radius:0!important;clip-path:none!important;mask-image:none!important}
+}
+
+@layer garden{
+ #modal-root .arena-route-page .ar-world-shell :is(.ar-world-header,.ar-world-unlock-header)>h1 {
+ display:block!important;visibility:visible!important;opacity:1!important;color:#48210a!important;
+ -webkit-text-fill-color:#48210a!important;font-family:RelayArenaHand!important;
+ text-shadow:0 1px #fff4c8!important;line-height:1!important;margin:0!important;
+ clip:auto!important;clip-path:none!important;height:auto!important;width:auto!important;position:static!important
+ }
+ #modal-root .arena-route-page .ar-world-shell :is(.ar-world-header,.ar-world-unlock-header,.ar-world-unlock-title,.ar-world-current){
+ background-image:url('regal-detail-assets/gold-plaque.webp')!important
+ }
+ #modal-root .arena-route-page .ar-world-shell :is(.ar-world-next,.ar-world-node,.ar-world-unlock-paper,.ar-milestone-sheet){
+ background:#f2d79d url('regal-detail-assets/paper.webp') center/100% 100% no-repeat!important
+ }
+}

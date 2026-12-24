@@ -207,6 +207,8 @@ const sheets = ['circuit','bloom','bramble','frost'];
   "wintermere"
  ]
 ].forEach((ids,group)=>ids.forEach((id,i)=>figures.set(id,[sheets[group],i])));
+// Read-only atlas coordinates for the arena collection preview. Same painted figurines as every crew screen.
+export function crewPortraitArt(id){const found=figures.get(id);if(!found)return null;const [sheet,i]=found;return {src:'lagoon/'+sheet+'.webp',x:i%4*100,y:Math.floor(i/4)*100};}
 export function robot(id,team='S',size=64){
   if(figures.has(id)){
     const [sheet,i]=figures.get(id);

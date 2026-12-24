@@ -44,6 +44,9 @@ const activeView=x=>({status:x.status==='abandoned'?'abandoned':'matched',kind:x
 function safeProfile(p){
  const out=Object.fromEntries(profileFields.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
  if(p.ranked)out.ranked={trophies:p.ranked.trophies,enteredArenaId:p.ranked.enteredArenaId};
+ // Only aggregate server-settled canonical games; no opponent private receipts or local practice claims.
+ const ranked=Object.values(p.chestLedger?.settled||{}).filter(r=>r&&['ranked','ranked-ai'].includes(r.kind));
+ out.rankedRecord={wins:ranked.filter(r=>r.result==='win').length,losses:ranked.filter(r=>r.result==='loss').length,draws:ranked.filter(r=>r.result==='draw').length};
  return copy(out);
 }
 export function createProgressionAuthority({store,accountsHandler,catalog,policy=LIVE_REWARD_POLICY,allowPrivateTest=false,
@@ -164,7 +167,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   const old=await queue.getEntry(owner);
   if(old&&old.status!=='queued'){check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return assigned(owner,old);}
   const deck=lockedDeck(d,p,account,data.deckId);
-  await queue.reap(settleAndNote);return assigned(owner,await queue.queue(owner,{deck,name:account.displayName||account.username,arenaId:a.id}));
+  await queue.reap(settleAndNote);return assigned(owner,await queue.queue(owner,{deck,name:account.username,arenaId:a.id}));
  }
  async function beginSolo(owner,account,data){
   await clearFinished(owner);
@@ -182,7 +185,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    const chosen=opponents[randomInt(opponents.length)];
    o={deck:authoredDeck(d,chosen.id),mapId:'atrium',difficulty:'standard'};
   }
-  const spec={kind,stageId:o.stageId??null,accounts:{S:owner,N:null},decks:{S:south,N:o.deck},names:{S:account.displayName||account.username,N:o.deck.name||'Relay AI'},mapId:o.mapId,difficulty:o.difficulty};
+  const spec={kind,stageId:o.stageId??null,accounts:{S:owner,N:null},decks:{S:south,N:o.deck},names:{S:account.username,N:o.deck.name||'Relay AI'},mapId:o.mapId,difficulty:o.difficulty};
   await queue.reap(settleAndNote);
   return assigned(owner,await queue.startSolo(owner,spec));
  }

@@ -13,7 +13,7 @@ const deck=(i=11)=>({...structuredClone(content.assaultPresets[i]),id:'deck-'+i,
 test('sign up, read profile, sign in again and sign out',async()=>{
  const {call,store}=setup();
  const up=await call({op:'signup',username:'Daniel_9',password:'correct horse',displayName:'Dan',decks:[deck()],activeDeck:{assault:'deck-11'}});
- assert.equal(up.status,201);assert.match(up.data.token,/^daniel_9\.[a-f0-9]{64}$/);assert.equal(up.data.profile.displayName,'Dan');assert.equal(up.data.profile.decks.length,1);
+ assert.equal(up.status,201);assert.match(up.data.token,/^daniel_9\.[a-f0-9]{64}$/);assert.equal(up.data.profile.displayName,'Daniel_9');assert.equal(up.data.profile.decks.length,1);
  const stored=store.entries.get('users/daniel_9').data;assert.ok(!JSON.stringify(stored).includes('correct horse'),'password is never stored');assert.equal(stored.hash.length,128);
  const me=await call(null,up.data.token);assert.equal(me.status,200);assert.equal(me.data.username,'Daniel_9');assert.equal(me.data.activeDeck.assault,'deck-11');
  const login=await call({op:'login',username:'daniel_9',password:'correct horse'});assert.equal(login.status,200);assert.notEqual(login.data.token,up.data.token);
@@ -48,7 +48,7 @@ test('limits new accounts per network per hour',async()=>{
 test('saves decks with revisions and reports conflicts',async()=>{
  const {call}=setup();const {data:{token,profile}}=await call({op:'signup',username:'decker',password:'longenough'});
  const saved=await call({op:'save',revision:profile.revision,decks:[deck(11),deck(12)],activeDeck:{assault:'deck-12'},displayName:'<b>Deck</b> Master'},token);
- assert.equal(saved.status,200);assert.equal(saved.data.profile.decks.length,2);assert.equal(saved.data.profile.displayName,'bDeck/b Master');
+ assert.equal(saved.status,200);assert.equal(saved.data.profile.decks.length,2);assert.equal(saved.data.profile.displayName,'decker');
  const stale=await call({op:'save',revision:profile.revision,decks:[]},token);assert.equal(stale.status,409);assert.equal(stale.data.profile.decks.length,2,'conflict returns the newer profile');
  const forced=await call({op:'save',revision:profile.revision,force:true,decks:[deck(13)]},token);assert.equal(forced.status,200);assert.deepEqual(forced.data.profile.decks.map(d=>d.id),['deck-13']);
 });
@@ -58,4 +58,58 @@ test('only legal decks are stored and foreign origins are refused',async()=>{
  assert.equal(cleanDecks([{...content.presets[0],id:'heist-1'}]).length,1,'three-unit Heist decks are kept');
  const {call}=setup();assert.equal((await call({op:'signup',username:'origin',password:'longenough'},null,{origin:'https://evil.example'})).status,403);
  assert.equal((await call({op:'signup',username:'x'.repeat(5),password:'y'.repeat(9),decks:Array.from({length:41},(_,i)=>({...deck(),id:'d'+i}))})).status,400);
+});
+test('recovery key requires signed-in owner and current password, hashed and returned only once',async()=>{
+ const {call,store}=setup(),up=await call({op:'signup',username:'keeper',password:'keeper password',decks:[deck()]});
+ assert.equal(up.data.profile.recoveryEnabled,false);
+ assert.equal((await call({op:'generateRecovery',password:'keeper password'})).status,401);
+ assert.equal((await call({op:'generateRecovery',password:'wrong password'},up.data.token)).status,403);
+ const r=await call({op:'generateRecovery',password:'keeper password'},up.data.token);
+ assert.equal(r.status,200);assert.match(r.data.recoveryKey,/^[0-9a-f]{8}(?:-[0-9a-f]{8}){7}$/);
+ const stored=store.entries.get('users/keeper').data;
+ assert.ok(!JSON.stringify(stored).includes(r.data.recoveryKey.replaceAll('-','')));
+ assert.equal(stored.recovery.hash.length,64);assert.equal(r.data.profile.recoveryEnabled,true);
+ const me=await call(null,up.data.token);assert.equal(me.data.recoveryEnabled,true);assert.ok(!('recoveryKey' in me.data));assert.ok(!('recovery' in me.data));
+});
+test('reset consumes current key atomically, revokes old sessions, preserves account and rejects replay/wrong owner',async()=>{
+ const {call,store}=setup(),p=await call({op:'signup',username:'keeper',password:'keeper password',decks:[deck()],displayName:'Keeper'});
+ const other=await call({op:'signup',username:'other',password:'other password'});
+ const second=await call({op:'login',username:'keeper',password:'keeper password'});
+ const k1=await call({op:'generateRecovery',password:'keeper password'},p.data.token),k2=await call({op:'generateRecovery',password:'keeper password'},p.data.token);
+ assert.notEqual(k1.data.recoveryKey,k2.data.recoveryKey);
+ const reset=(username,recoveryKey,password='new keeper password')=>call({op:'recoverPassword',username,recoveryKey,password});
+ assert.equal((await reset('keeper',k1.data.recoveryKey)).status,401);
+ assert.equal((await reset('other',k2.data.recoveryKey)).status,401);
+ const attempts=await Promise.all([reset('keeper',k2.data.recoveryKey),reset('keeper',k2.data.recoveryKey)]);
+ assert.equal(attempts.filter(x=>x.status===200).length,1);const result=attempts.find(x=>x.status===200);
+ assert.equal(result.data.profile.displayName,'keeper');assert.equal(result.data.profile.decks.length,1);
+ assert.equal(result.data.profile.recoveryEnabled,false);assert.ok(!store.entries.get('users/keeper').data.recovery);
+ assert.equal((await call(null,p.data.token)).status,401);assert.equal((await call(null,second.data.token)).status,401);
+ assert.equal((await call(null,other.data.token)).status,200);
+ assert.equal((await call(null,result.data.token)).status,200);
+ assert.equal((await reset('keeper',k2.data.recoveryKey)).status,401);
+ assert.equal((await call({op:'login',username:'keeper',password:'keeper password'})).status,401);
+ assert.equal((await call({op:'login',username:'keeper',password:'new keeper password'})).status,200);
+});
+test('recovery reset attempts are network-rate-limited with identical missing and wrong-key messages',async()=>{
+ const {call}=setup(),headers={'x-nf-client-connection-ip':'192.0.2.44'};
+ await call({op:'signup',username:'known',password:'known password'});
+ const reset=(username)=>call({op:'recoverPassword',username,recoveryKey:'0'.repeat(64),password:'replacement password'},null,headers);
+ const a=await reset('known'),b=await reset('missing');assert.equal(a.status,401);assert.equal(b.status,401);assert.equal(a.data.error,b.data.error);
+ for(let i=0;i<6;i++)assert.equal((await reset('known')).status,401);
+ assert.equal((await reset('known')).status,429);
+});
+test('legacy account aliases never change the canonical stored public username',async()=>{
+ const {call,store}=setup(),up=await call({op:'signup',username:'MyLegacy',password:'legacy password',decks:[deck()]});
+ const old=store.entries.get('users/mylegacy');old.data.displayName='Old Alias';store.entries.set('users/mylegacy',old);
+ const existing=await call(null,up.data.token);assert.equal(existing.data.username,'MyLegacy');assert.equal(existing.data.displayName,'MyLegacy');assert.equal(existing.data.decks.length,1);
+ const login=await call({op:'login',username:'MYLEGACY',password:'legacy password'});assert.equal(login.status,200);assert.equal(login.data.profile.displayName,'MyLegacy');assert.equal(login.data.profile.decks.length,1);
+});
+test('Google-only account does not permit password auth or recovery configuration',async()=>{
+ const {call,store}=setup(),up=await call({op:'signup',username:'GoogleGuy',password:'placeholder fixture'});
+ const e=store.entries.get('users/googleguy');delete e.data.hash;delete e.data.salt;e.data.googleSubjectHash='ab'.repeat(32);store.entries.set('users/googleguy',e);
+ const existing=await call(null,up.data.token);assert.equal(existing.data.googleOnly,true);assert(!JSON.stringify(existing.data).includes('ab'.repeat(32)));
+ assert.equal((await call({op:'login',username:'GoogleGuy',password:'placeholder fixture'})).status,401);
+ assert.equal((await call({op:'generateRecovery',password:'placeholder fixture'},up.data.token)).status,403);
+ assert.equal((await call({op:'recoverPassword',username:'GoogleGuy',password:'replacement',recoveryKey:'00'.repeat(32)})).status,401);
 });

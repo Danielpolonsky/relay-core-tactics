@@ -455,3 +455,33 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
   bottom:calc(var(--dc-progress-foot,14%) + 22%)!important;
  }
 }
+
+/* R34/R38/R39: make the roster more compact on the shortest phones,
+   without changing card art or hiding the genuine deck counts. The same
+   carved horizontal boards continue under the full deck grid. */
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-legacy{
+  background:#784421 url('./garden/boards.webp') center top/100% auto repeat-y!important;
+ }
+ #modal-root .relay-deck-catalog .dc-legacy .my-card-grid{
+  background:transparent!important;background-image:none!important;
+ }
+ #modal-root .relay-deck-catalog .dc-scroll .dc-progression:not([data-dense-label]){
+  font-size:clamp(9px,16cqi,14px)!important;
+ }
+ @media(max-height:650px) and (max-width:380px){
+  #modal-root .relay-deck-catalog .dc-legacy .sb-lineup{
+   width:86%!important;margin:0 auto!important;padding-bottom:5%!important;
+  }
+  #modal-root .relay-deck-catalog .dc-legacy .sb-cards-head{margin-top:0!important}
+  #modal-root .relay-deck-catalog .dc-legacy .my-card-grid{padding-top:1%!important}
+ }
+}
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-legacy .my-card-grid .dc-card.dc-entire-paint{
+  box-shadow:none!important;background:transparent!important;background-image:none!important;
+ }
+ #modal-root .relay-deck-catalog .dc-legacy .my-card-grid .dc-painted-card{
+  filter:drop-shadow(0 2px 1px #38200e80)!important;
+ }
+}

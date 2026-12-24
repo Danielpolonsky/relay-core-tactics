@@ -75,3 +75,29 @@
  #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"]::after{mask-image:none}
  #modal-root .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-menu-underlay{display:none}
 }
+
+/* R35: extend the real compact thumb targets through the painted row's
+   surrounding wood margin; no invisible overlap into the cards above. */
+@media(max-height:650px){
+ @layer garden{
+  #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home] .home-command-menu :is(.menu-friend,.menu-custom,.menu-tutorial){
+   --ay:73.5%!important;--ah:max(20.5%,44px)!important;
+  }
+ }
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home] .home-command-menu :is(.menu-friend,.menu-custom,.menu-tutorial){
+  --ay:73.5%!important;--ah:max(20.5%,44px)!important;
+ }
+}
+/* R37: titles and explanatory copy occupy separate, readable rows on the
+   existing carved setting plaques. */
+@layer garden{
+ #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel #home-ai-opponents{
+  flex-direction:column!important;gap:2px!important;padding:5px 6% 7px!important;
+ }
+ #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel #home-ai-opponents small{
+  display:block;font:700 clamp(10px,3.7cqw,14px)/1.15 var(--hand)!important;color:#63401c!important;
+ }
+ #modal-root .modal.exact-lobby details[open] .home-ill-menu-panel .arena-row-text small{
+  white-space:normal!important;text-overflow:clip!important;line-height:1.12!important;
+ }
+}

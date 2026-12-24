@@ -1,0 +1,96 @@
+/* Visual-only environment registry. A server-projected entered arena ID is the
+   sole theme selector. Movement/target coordinates, cards and faction identities
+   are untouched. Lily Pool keeps its exact existing render. */
+html[data-relay-arena="mushroom-grotto"]{
+ --arena-scene:url('arena-environments/mushroom-grotto.webp');
+ --arena-board:url('arena-environments/mushroom-grotto-board.webp');
+ --arena-menu:url('arena-environments/mushroom-grotto-menu.webp');
+ --arena-decks:url('arena-environments/mushroom-grotto-decks.webp');
+ --arena-surface:#2d1b46;--arena-wood:#482347;--arena-ink:#fde7c7
+}
+html[data-relay-arena="tool-shed"]{
+ --arena-scene:url('arena-environments/tool-shed.webp');
+ --arena-board:url('arena-environments/tool-shed-board.webp');
+ --arena-menu:url('arena-environments/tool-shed-menu.webp');
+ --arena-decks:url('arena-environments/tool-shed-decks.webp');
+ --arena-surface:#513019;--arena-wood:#71431e;--arena-ink:#ffebbc
+}
+html[data-relay-arena="old-oak"]{
+ --arena-scene:url('arena-environments/old-oak.webp');
+ --arena-board:url('arena-environments/old-oak-board.webp');
+ --arena-menu:url('arena-environments/old-oak-menu.webp');
+ --arena-decks:url('arena-environments/old-oak-decks.webp');
+ --arena-surface:#50351f;--arena-wood:#76451f;--arena-ink:#ffedbb
+}
+.arena-dry-hero{display:none}
+@layer garden{
+ /* The real battle keeps all status and general effect art above themed pads. */
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]),
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) body,
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) body:is(.illustrated,.board-focus,.puzzle-play,.replaying){
+  background:var(--arena-surface) var(--arena-board) center center/cover no-repeat fixed!important;
+ }
+ html.standalone[data-relay-arena]:not([data-relay-arena="lily-pool"]) body.illustrated:not(.board-focus){background:transparent!important}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #app .board-wrap{background:transparent!important}
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .overlay:has(.arena-route-page),
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .overlay:has(.home-shell){
+  background:var(--arena-surface) var(--arena-scene) center/cover no-repeat!important;
+ }
+ /* Dedicated later-arena Home art: full scene, own menu, preserved logo,
+    actual Mechanarch figurine on the painted raised dry platform. */
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]){
+  height:calc(100cqh - var(--exact-top) - var(--chin) - var(--dock-height))!important;
+  width:var(--dock-width)!important;inset-block-start:var(--exact-top)!important;
+  bottom:auto!important;container-type:size!important;isolation:isolate!important;
+  --hc-bottom:0px!important;
+ }
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"])::after{
+  inset:0!important;width:100%!important;height:100%!important;transform:none!important;clip-path:none!important;mask-image:none!important;
+  background:var(--arena-surface) var(--arena-scene) center/100% 100% no-repeat!important;z-index:-1!important;opacity:1!important
+ }
+ #modal-root .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]) h1.sr-only{
+  clip-path:none!important;clip:auto!important;opacity:1!important;width:83%!important;height:22%!important;
+  display:block!important;position:absolute!important;left:8.5%!important;top:2.3%!important;
+  color:transparent!important;font-size:0!important;pointer-events:none;z-index:2;
+  background:url('arena-environments/relay-wordmark.webp') center/contain no-repeat;
+ }
+ #modal-root .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"])>.arena-dry-hero{
+  display:grid!important;position:absolute;left:30%;top:26%;width:40%;height:31%;
+  pointer-events:none;place-items:center;z-index:1;animation:arena-relay-idle 4.2s ease-in-out infinite alternate;
+ }
+ #modal-root .arena-dry-hero svg.figurine{width:100%!important;height:100%!important;overflow:hidden!important}
+ @keyframes arena-relay-idle{to{transform:translateY(-3px) rotate(.75deg)}}
+ @media(prefers-reduced-motion:reduce){#modal-root .arena-dry-hero{animation:none!important}}
+ #modal-root .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"])>canvas,
+ #modal-root .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]) .home-menu-underlay,
+ #modal-root .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]) .pond-leaves{display:none!important}
+ #modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home]:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]) .art-settings summary{
+  --ax:85.5%!important;--ay:.8%!important;--aw:13%!important;--ah:7.2%!important;
+  background:url('garden/gear.webp') center/contain no-repeat!important;min-width:44px!important;min-height:44px!important
+ }
+ #modal-root .home-shell:has(.home-art-plane:is([data-arena-theme="tool-shed"],[data-arena-theme="old-oak"]))>.garden-dock::after{
+  background:var(--arena-scene) center bottom/100% auto!important
+ }
+ /* Keep the real individually painted titles, real deck-card faces and faction
+    scenes intact; the surrounding stage and lower shelves change materials. */
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .home-shell:has(.relay-deck-catalog),
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .relay-deck-catalog,
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .relay-deck-catalog .dc-scroll,
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .relay-deck-catalog .dc-legacy{
+  background:linear-gradient(#110b174d,#110b1790),var(--arena-scene) center/cover no-repeat!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .relay-deck-catalog .dc-hero{
+  background:var(--arena-decks) center/100% 100% no-repeat!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .home-shell[data-exact-home]:has(.secondary-portrait){
+  background:var(--arena-surface) var(--arena-scene) center/cover no-repeat!important
+ }
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .home-shell:has(.realm-library){
+  background:var(--arena-surface) var(--arena-scene) center/cover no-repeat!important
+ }
+ /* Theme-colored custom dock surround without changing the four real labels,
+    click areas or selected tab. Outer background is the actual arena art. */
+ html[data-relay-arena]:not([data-relay-arena="lily-pool"]) #modal-root .home-shell>.garden-dock::after{
+  background:var(--arena-scene) center bottom/100% auto!important
+ }
+}

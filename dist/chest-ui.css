@@ -133,3 +133,127 @@
 /* Preserve word boundaries in painted dynamic labels at phone scale. */
 .relay-chest-ui .ch-victory-label,
 .relay-chest-ui .ch-xp-data .ch-reward-pill{word-spacing:.10em;font-variant-ligatures:none}
+
+/* Mockup lock R16/R17/R18/R26. Use the same illustrated plaques, with
+   independently laid-out live words so old baked text cannot show through. */
+.relay-chest-ui .ch-live-heading,
+.relay-chest-ui .ch-victory-label,
+.relay-chest-ui .ch-reveal-title,
+.relay-chest-ui .ch-ready-name,
+.relay-chest-ui .ch-xp-data .ch-xp-pill {
+  display:flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap;
+  word-spacing:0;font-variant-ligatures:none;
+}
+.relay-chest-ui .ch-live-heading>span,
+.relay-chest-ui .ch-victory-label>span,
+.relay-chest-ui .ch-reveal-title>span,
+.relay-chest-ui .ch-ready-name>span,
+.relay-chest-ui .ch-xp-pill>span{flex:0 0 auto;white-space:nowrap}
+.relay-chest-ui .ch-gallery-heading{
+  left:20.1%;top:17.0%;width:59.9%;height:5.6%;padding:0 2%;
+  font-size:calc(var(--ch-u)*24px);background-color:#ffe7af;border-radius:16% 16% 19% 19% / 45% 45% 45% 45%;
+  box-shadow:0 1px 2px #5c2b18;
+}
+/* The art underneath has a baked Ready to open caption. This opaque cream
+   interior plus existing transparent gilt rim covers every old letter. */
+.relay-chest-ui .ch-gallery-heading::before{
+ content:'';position:absolute;inset:14% 4% 13%;z-index:-1;
+ background:linear-gradient(#fff0c7,#f6d791);border-radius:999px;
+}
+.relay-chest-ui .ch-empty-message{
+  left:8%;right:8%;top:24.6%;height:14%;display:grid;
+  grid-template-columns:31% minmax(0,1fr);gap:4%;align-items:center;justify-content:initial;text-align:left;
+}
+.relay-chest-ui:has(.ch-history-link) .ch-empty-message{top:23.6%;height:12.2%}
+.relay-chest-ui .ch-empty-emblem{height:90%;position:relative;display:grid;place-items:center;filter:drop-shadow(0 3px 4px #361c14aa)}
+.relay-chest-ui .ch-empty-emblem img{width:100%;height:100%;opacity:.88;filter:saturate(.62) brightness(.93)}
+.relay-chest-ui .ch-empty-message strong{font-size:calc(var(--ch-u)*22px);word-spacing:.13em;line-height:1.12}
+.relay-chest-ui .ch-empty-message span{font-size:calc(var(--ch-u)*17px);word-spacing:.13em;line-height:1.2;margin-top:4%}
+.relay-chest-ui .ch-faction-seal{
+  background:radial-gradient(circle at 36% 24%,color-mix(in srgb,var(--seal-color),#ffe9c5 28%),var(--seal-color) 46%,#243439 100%);
+  border:calc(var(--ch-u)*4px) solid #eabf64;
+  box-shadow:0 2px 3px #38230ed9,0 0 0 1px #6c451b,inset 0 0 0 1.5px #ffe3a4,inset 0 -3px 5px #13262aae;
+}
+.relay-chest-ui .ch-seal-symbol{width:78%;height:78%;filter:drop-shadow(0 1px 1px #281b1288)}
+.relay-chest-ui .ch-design-seal{width:12.9%;height:6.4%}
+.relay-chest-ui .ch-design-0,.relay-chest-ui .ch-design-2{left:5%}
+.relay-chest-ui .ch-design-1,.relay-chest-ui .ch-design-3{left:50.7%}
+.relay-chest-ui .ch-victory-label{font-size:calc(var(--ch-u)*30px);letter-spacing:-.013em}
+.relay-chest-ui .ch-victory-label[data-long-title=true]{font-size:calc(var(--ch-u)*23px)}
+.relay-chest-ui .ch-reveal-title{font-size:calc(var(--ch-u)*31px)}
+.relay-chest-ui .ch-reveal-title[data-long-title=true]{font-size:calc(var(--ch-u)*24px)}
+.relay-chest-ui .ch-xp-data .ch-xp-pill{font-size:calc(var(--ch-u)*21px);gap:.26em;letter-spacing:0}
+.relay-chest-ui .ch-ready-name{
+  left:7.5%;width:47.5%;height:3%;top:36.6%;padding:0 2%;
+  background:url('./garden/chests/recap-pill.webp') center/100% 100% no-repeat;
+  color:#512a14;text-shadow:0 1px 1px #fff0c0;overflow:visible;font-size:calc(var(--ch-u)*16px);gap:.23em;
+}
+.relay-chest-ui[data-gallery-state=history] .ch-gallery-chest{top:24.1%;height:12.3%;width:37%;left:12.7%}
+.relay-chest-ui[data-gallery-state=history] .ch-ready-name{top:36.8%;height:3.0%}
+.relay-chest-ui[data-gallery-state=history] .ch-queue-index{
+ left:16%;width:29%;top:23.8%;font-size:calc(var(--ch-u)*15px);z-index:7
+}
+.relay-chest-ui .ch-already-opened{
+ position:absolute;left:58%;right:7%;top:23.5%;height:3.1%;
+ display:grid;place-items:center;color:#502a13;text-shadow:0 1px 0 #ffefca;
+ background:url('./garden/chests/recap-pill.webp') center/100% 100% no-repeat;font-size:calc(var(--ch-u)*17px)
+}
+.relay-chest-ui .ch-history-meta{
+ position:absolute;left:57.5%;right:5%;top:26.9%;height:4.5%;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;
+ color:#fff1c7;text-shadow:0 1px 2px #3d2011;font-size:calc(var(--ch-u)*14px);line-height:1.1;white-space:nowrap;word-spacing:.12em;
+}
+.relay-chest-ui[data-gallery-state=history] .ch-gallery-open{
+ left:57.5%;width:36%;top:31.3%;height:6.2%;font-size:calc(var(--ch-u)*24px);
+}
+.relay-chest-ui[data-gallery-state=history] .ch-history-link{
+ left:57.7%;width:36%;top:37.4%;height:3.1%;font-size:calc(var(--ch-u)*13.7px)!important;
+}
+.relay-chest-ui[data-gallery-state=history-empty] .ch-history-link{top:36.4%;height:4%}
+/* An earned victory is a commemorative scene, not a fake reconstruction of
+   the board. The actual rival General, passed from the canonical match, is
+   a small distant figure on the painted pond. No arbitrary rival fallback. */
+.relay-chest-ui .ch-battle-tribute{position:absolute;left:0;right:0;top:18.6%;height:15.7%;z-index:1;pointer-events:none}
+.relay-chest-ui .ch-tribute-rival{
+ position:absolute;left:42%;width:21%;top:2%;height:88%;display:grid;place-items:center;
+ opacity:.83;filter:saturate(.84) brightness(.87) drop-shadow(0 3px 3px #153737b0);
+}
+.relay-chest-ui[data-art=victory-alternate] .ch-tribute-rival{left:59%;top:0;width:24%;height:106%}
+.relay-chest-ui .ch-tribute-rival svg{width:100%;height:100%;max-height:100%;overflow:hidden}
+@media(max-height:650px){
+ .relay-chest-ui .ch-empty-message strong{font-size:calc(var(--ch-u)*21px)}
+ .relay-chest-ui .ch-history-meta{font-size:calc(var(--ch-u)*14.2px)}
+ .relay-chest-ui .ch-ready-name{font-size:calc(var(--ch-u)*15.5px)}
+}
+
+/* One inline text run preserves a literal accessible phrase and its visual gaps. */
+.relay-chest-ui .ch-wordline{display:inline-block;white-space:nowrap;line-height:1}
+.relay-chest-ui .ch-wordline>span{display:inline-block;white-space:nowrap}
+.relay-chest-ui .ch-wordline>span+span{margin-left:.23em}
+/* Alternate faction scenes use the same painted pond leaves as the Circuit
+   victory plate. This is a decorative backdrop, never a reconstructed match. */
+.relay-chest-ui .ch-victory-lilies{
+ position:absolute;left:4%;right:4%;top:19.7%;height:23%;z-index:1;pointer-events:none;
+ opacity:.68;filter:saturate(.8) brightness(.78);
+}
+.relay-chest-ui .ch-victory-lilies i{
+ position:absolute;width:16.1%;height:24%;top:0;left:0;background:url('./lagoon/pond-leaves.webp') 0% 0%/700% 700% no-repeat;
+ filter:drop-shadow(0 2px 1px #0d494780);
+}
+.relay-chest-ui .ch-victory-lilies i:nth-child(2n){background-position:16.6667% 0%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(3n){background-position:50% 0%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(1){left:8%;top:0}
+.relay-chest-ui .ch-victory-lilies i:nth-child(2){left:25%;top:0}
+.relay-chest-ui .ch-victory-lilies i:nth-child(3){left:42%;top:0}
+.relay-chest-ui .ch-victory-lilies i:nth-child(4){left:59%;top:0}
+.relay-chest-ui .ch-victory-lilies i:nth-child(5){left:76%;top:0}
+.relay-chest-ui .ch-victory-lilies i:nth-child(6){left:0;top:29%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(7){left:17%;top:29%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(8){left:34%;top:29%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(9){left:51%;top:29%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(10){left:68%;top:29%}
+.relay-chest-ui .ch-victory-lilies i:nth-child(11){left:85%;top:29%}
+.relay-chest-ui[data-art=victory-alternate] .ch-battle-tribute{z-index:2}
+.relay-chest-ui[data-art=victory-alternate] .ch-tribute-rival{top:-8%;height:93%}
+.relay-chest-ui[data-art=victory-alternate] .ch-victory-general{z-index:3}
+.relay-chest-ui[data-art=victory-alternate] .ch-victory-chest{z-index:4}

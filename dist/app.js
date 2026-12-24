@@ -17,7 +17,7 @@ import * as Crew from './crew-motion.js';
 import * as Paint from './battle-art.js';
 import * as E from './engine.js';
 import * as BE from './progression/battle-ui.js';
-import {robot,icon,buildingArt,icons,inkIcons,inkIcon} from './art.js';
+import {robot,icon,buildingArt,icons,inkIcons,inkIcon,crewPortraitArt} from './art.js';
 import {cardIllustration,hasCardArt,quietOrderIllustration,quietOrderPalette} from './card-art.js';
 import {getRarityMeta} from './rarity.js';
 import {makeLesson,lessonCommand,lessonComplete} from './lessons.js';
@@ -31,8 +31,8 @@ import {createArena} from './arena-ui.js';
 import {FriendRoom} from './online.js';
 import {RankedRoom} from './ranked-online.js';
 import {mountChestUI} from './chest-ui.js';
-import {presentResearchCompletion} from './progression/research-view.js';
-import {applyArenaHomeTheme,mountArenaRoute,preloadArenaUI} from './progression/arena-route-view.js';
+import {presentResearchCompletion,validResearchCompletion} from './progression/research-view.js';
+import {applyArenaHomeTheme,applyArenaAmbientTheme,mountArenaRoute,preloadArenaUI} from './progression/arena-route-view.js';
 import {Account} from './account.js';
 import * as SB from './storybook.js';
 import {createGarden} from './garden.js';
@@ -149,8 +149,8 @@ function renderOnline(){
  let bar=$('#online-bar');if(!bar){bar=document.createElement('div');bar.id='online-bar';bar.className='online-bar';$('#faction-status').before(bar);}
  bar.hidden=!onlineEnabled||!onlineView?.state;document.body.classList.toggle('relay-friend-battle',!bar.hidden);if(bar.hidden){document.body.classList.remove('online-trouble');return;}
  const room=onlineView,pending=!!transport()?.session?.pending;
- const rival=room.players[E.other(room.you)],foe=(rival?.name||'rival')+(rival?.isAI?' · AI':''),st={connected:'Connected',sending:'Sending move…',reconnecting:'Reconnecting…',expired:'Room expired'}[onlineStatus]||onlineStatus,trouble=onlineStatus==='reconnecting'||onlineStatus==='expired';
- bar.classList.toggle('trouble',trouble);bar.setAttribute('role','status');bar.innerHTML='<span class="ob-who">vs <b data-user-text>'+esc(foe)+'</b></span><span class="ob-side">'+(room.you==='S'?'South':'North')+'</span><span class="ob-state">'+(room.kind==='ranked-ai'&&rival?.isAI?'AI rival · ':'')+st+'</span>';bar.setAttribute('aria-atomic','true');bar.title=onlineStatus==='reconnecting'?'Connection lost. Moves can be sent after reconnecting.':onlineStatus==='expired'?'Room closed. Leave from the match menu.':'';document.body.classList.toggle('online-trouble',trouble);
+ const rival=room.players[E.other(room.you)],foe=presentPlayerName(rival)+(rival?.isAI?' · AI':''),st={connected:'Connected',sending:'Sending move…',reconnecting:'Reconnecting…',expired:'Room expired'}[onlineStatus]||onlineStatus,trouble=onlineStatus==='reconnecting'||onlineStatus==='expired';
+ bar.classList.toggle('trouble',trouble);bar.setAttribute('role','status');bar.innerHTML='<span class="ob-who">vs <b data-user-text>'+esc(foe)+'</b></span><span class="ob-side">'+(room.you==='S'?'South':'North')+'</span><span class="ob-state">'+(room.kind==='ranked-ai'&&rival?.isAI?'AI rival'+(st==='Connected'?'':' · '+st):st)+'</span>';bar.setAttribute('aria-atomic','true');bar.title=onlineStatus==='reconnecting'?'Connection lost. Moves can be sent after reconnecting.':onlineStatus==='expired'?'Room closed. Leave from the match menu.':'';document.body.classList.toggle('online-trouble',trouble);
  $('#phase-title').textContent=state.phase==='ended'?'Match over':pending?'Syncing…':state.activeTeam===room.you?'Your turn':canonicalActive?'Rival’s turn':'Friend’s turn';renderTurnPill();
  $('#save-status').textContent=pending?'● SYNCING':onlineStatus==='connected'?'● ONLINE SAVED':'● RECONNECTING';
  $('#south-name').textContent=(room.you==='S'?'YOU · ':'')+room.players.S.name;$('#north-name').textContent=(room.you==='N'?'YOU · ':'')+room.players.N.name;
@@ -190,7 +190,8 @@ function canonicalLabel(room=onlineView){return room?.kind==='campaign'?'Campaig
 function receiveCanonical(v){
  canonicalView=v;
  if(!canonicalActive)return;
- if(v.status==='queued'){if(!$('#ranked-queue'))showRankedQueue();return;}
+ if(v.status==='queued'){if(!$('#ranked-queue'))showRankedQueue();updateRankedQueue(v);return;}
+ stopRankedClock();
  if(v.status==='idle'){if($('#ranked-queue')){canonicalActive=false;welcome('battle');}return;}
  if(v.status==='abandoned'){modal('<h2>Battle expired</h2><p>This battle closed without awarding rewards.</p><button class="primary" id="online-home">Back to Relay</button>','match-sheet standard-sheet');$('#online-home').onclick=()=>closeCanonicalView({leave:true});return;}
  if(v.status==='matched'&&v.room?.state){
@@ -199,15 +200,28 @@ function receiveCanonical(v){
   if(v.room.phase==='ended'&&prev===v.room.revision&&priorReward&&v.reward&&!$('#modal-root .relay-chest-ui'))void canonicalResult();
  }
 }
+let rankedClock=null,rankedQueueKey=null,rankedQueueDeadline=0;
+function stopRankedClock(){if(rankedClock)clearInterval(rankedClock);rankedClock=null;rankedQueueKey=null;}
+function updateRankedQueue(v){
+ const root=$('#ranked-queue');if(!root||!Number.isFinite(v?.queuedAt)||!Number.isFinite(v?.fallbackAt))return;
+ const key=v.queuedAt+'|'+v.fallbackAt,span=Math.max(1,v.fallbackAt-v.queuedAt);
+ if(rankedQueueKey!==key){rankedQueueKey=key;const now=Date.now(),remaining=Math.abs(now-v.queuedAt)<3600000?Math.min(span,Math.max(0,v.fallbackAt-now)):span;rankedQueueDeadline=performance.now()+remaining;}
+ const tick=()=>{if(!root.isConnected){stopRankedClock();return;}const remain=Math.max(0,rankedQueueDeadline-performance.now()),pct=Math.min(100,Math.max(0,100*(1-remain/span)));
+  const n=root.querySelector('[data-rank-seconds]'),g=root.querySelector('[data-rank-fill]'),label=root.querySelector('[data-rank-caption]');if(!n||!g||!label)return;
+  n.textContent=Math.ceil(remain/1000)+'s';g.style.width=pct+'%';label.textContent=remain>0?'Searching for human players':'Waiting for the server to assign a rival';};
+ tick();if(!rankedClock)rankedClock=setInterval(tick,200);
+}
+const rankedCrest=()=>'<img class="rk-crest" src="first-chapter-assets/crest.webp" alt="">';
 function showRankedQueue(){
- modal(closeButton()+`<div class="sheet-heading"><div class="eyebrow">RANKED BATTLE</div><h2>Looking for a rival</h2></div><p id="ranked-queue" role="status">Searching for a player in your arena. If nobody matches within 25 seconds, you’ll face a named AI rival instead.</p><div class="modal-actions"><button class="secondary" id="ranked-cancel">Cancel matchmaking</button></div><p id="online-error" role="alert"></p>`,'match-sheet standard-sheet');
- const cancel=async()=>{if(canonicalBusy){toast('Connecting to matchmaking. Retry in a moment.');return;}const b=$('#ranked-cancel');if(b)b.disabled=true;try{const v=await canonicalTransport().cancel();if(v.status==='idle'){canonicalActive=false;welcome('battle');}else if(v.status==='queued'){if(b?.isConnected)b.disabled=false;} }catch(e){if(b?.isConnected)b.disabled=false;onlineError(e);}};$('#ranked-cancel').onclick=cancel;$('[data-close]').onclick=cancel;
+ stopRankedClock();
+ modal(closeButton()+`<div class="rk-head">${rankedCrest()}<span class="rk-kicker">RANKED BATTLE</span><h2>Looking for a rival</h2></div><section id="ranked-queue" class="rk-search" role="status"><div class="rk-orbit" aria-hidden="true">✶</div><strong data-rank-caption>Connecting to matchmaking</strong><div class="rk-clock"><b data-rank-seconds>25s</b><span>Human-first window</span></div><div class="rk-meter" aria-hidden="true"><i data-rank-fill></i></div><p>Human players are matched first. If none are available, the server assigns a named AI rival.</p></section><div class="modal-actions"><button class="secondary" id="ranked-cancel">Cancel matchmaking</button></div><p id="online-error" role="alert"></p>`,'match-sheet ranked-audit-sheet');
+ const cancel=async()=>{if(canonicalBusy){toast('Connecting to matchmaking. Retry in a moment.');return;}const b=$('#ranked-cancel');if(b)b.disabled=true;try{const v=await canonicalTransport().cancel();if(v.status==='idle'){stopRankedClock();canonicalActive=false;welcome('battle');}else if(v.status==='queued'){if(b?.isConnected)b.disabled=false;} }catch(e){if(b?.isConnected)b.disabled=false;onlineError(e);}};$('#ranked-cancel').onclick=cancel;$('[data-close]').onclick=cancel;
 }
 function openRanked(){
  if(!account.signedIn){openPlayEntry();return;}
  if(collectionUI?.campaign().needsStarter&&new URLSearchParams(location.search).get('play')==='ranked'){location.assign('./campaign/?play=ranked');return;}
  if(!requireCollection())return;
- modal(closeButton()+`<div class="sheet-heading"><div class="eyebrow">RANKED BATTLE</div><h2>Find a ranked opponent</h2></div><p>Ranked battles use your earned cards, trained levels, and your arena's level cap. You’ll face a human first, or a named AI rival if nobody matches within 25 seconds. Eligible battles award cards and trophies.</p><p><b>${esc(collectionUI.getArenaView()?.current?.name||'Your arena')}</b> · Level cap ${collectionUI.getArenaView()?.current?.cap??'—'}</p><p>Deck: <b>${esc(shortDeckName(activeDeck()))}</b></p><div class="modal-actions"><button class="primary" id="ranked-start">Find opponent</button><button class="secondary" id="ranked-back">Back</button></div><p id="online-error" role="alert"></p>`,'match-sheet standard-sheet');
+ modal(closeButton()+`<div class="rk-head">${rankedCrest()}<span class="rk-kicker">RANKED BATTLE</span><h2>Find a ranked opponent</h2></div><section class="rk-info"><div class="rk-arena"><strong>${esc(collectionUI.getArenaView()?.current?.name||'Your arena')}</strong><small>Level cap ${collectionUI.getArenaView()?.current?.cap??'—'}</small></div><p>Use your earned cards and trained levels. Eligible battles award cards and trophies.</p><div class="rk-human"><b>Human first</b><small>After 25 seconds, a named AI rival may be assigned.</small></div><p class="rk-deck">Deck: <b>${esc(shortDeckName(activeDeck()))}</b></p></section><div class="modal-actions"><button class="primary" id="ranked-start">Find opponent</button><button class="secondary" id="ranked-back">Back</button></div><p id="online-error" role="alert"></p>`,'match-sheet ranked-audit-sheet');
  returnHome=true;wireClose();$('#ranked-back').onclick=()=>welcome('battle');$('#ranked-start').onclick=async()=>{if(canonicalBusy)return;canonicalBusy=true;try{setupObjective='assault';canonicalActive=true;onlineEnabled=false;onlineView=null;presentedReceipt=null;showRankedQueue();await canonicalTransport().queue(activeDeck().id);}catch(e){onlineError(e);}finally{canonicalBusy=false;}};
 }
 async function startAuthoritativeBattle(mode,deckId,stageId){
@@ -237,7 +251,7 @@ async function closeCanonicalView({navigate=true,leave=state.phase==='ended'}={}
 async function canonicalResult(){
  if(!canonicalActive||!canonicalView?.room||canonicalView.room.phase!=='ended')return;
  const room=canonicalView.room,won=state.winner===room.you,receipt=canonicalView.reward?.receipt,id=receipt?.chestId,label=canonicalLabel(room);
- if(receipt&&id&&won){presentedReceipt=receipt;showChests('victory',id,{receipt,onFinish:()=>finishCanonicalResult(room,receipt)});return;}
+ if(receipt&&id&&won){presentedReceipt=receipt;showChests('victory',id,{receipt,battleContext:{rivalGeneralId:E.general(state,E.other(room.you))?.characterId||null,ownGeneralId:E.general(state,room.you)?.characterId||null},onFinish:()=>finishCanonicalResult(room,receipt)});return;}
  const pending=canonicalView.rewardPending===true;
  modal(`<div class="eyebrow">${esc(label.toUpperCase())} · COMPLETE</div><h2 class="reward-title">${state.winner===null?'A draw.':won?'You win!':'Your rival wins.'}</h2><p>${pending?'Result recorded. Your rewards are still syncing.':receipt?'Match record saved to your account.':'Final match position saved.'}</p>${pending?'<button class="primary" id="recover-rewards">Recover rewards</button>':''}<div class="modal-actions"><button class="primary" id="online-view-final">View final board</button><button class="secondary" id="online-home">${room.kind==='campaign'?'Back to Campaign':'Back to menu'}</button></div>`,'result match-sheet result-sheet standard-sheet reward-page outcome-'+(won?'win':state.winner===null?'draw':'loss'));
  $('#online-view-final').onclick=closeModal;$('#online-home').onclick=()=>finishCanonicalResult(room,receipt);
@@ -248,22 +262,24 @@ async function finishCanonicalResult(room,receipt){
  if(!await closeCanonicalView({navigate:false,leave:true}))return;
  try{await refreshCollection();}catch(e){toast(e.message);}
  const go=()=>room?.kind==='campaign'?campaignLink(receipt?.campaign?.unlockedFaction?'unlock:'+receipt.campaign.unlockedFaction:'campaign'):welcome('battle');
- if(room?.kind==='campaign'&&receipt?.campaign?.unlockedFaction){go();return;}
- welcome('battle');
- if(receipt?.research&&presentResearchCompletion(collectionUI,receipt.research,{matchId:receipt.matchId,onContinue:id=>unitInfo(CH[id],'factions')}))return;go();
+ const target=receipt?.research?.tracked;
+ const openReceipt=id=>{if(!CH[id]){go();return;}crewResume={crewId:id,initialTab:'research'};unitInfo(CH[id],'factions');
+  if(room?.kind==='campaign'){const actions=$('.rp-receipt-actions'),bar=document.createElement('button');bar.className='cp-button research-return-button';bar.type='button';bar.textContent=receipt?.campaign?.unlockedFaction?'View faction unlock':'Return to Campaign';bar.onclick=go;const proceed=actions?.querySelector('[data-cp-action="research-continue"]');if(proceed){proceed.textContent=bar.textContent;proceed.addEventListener('click',e=>{e.stopImmediatePropagation();go();},{once:true,capture:true});}else if(actions)actions.append(bar);const back=$('.gallery-back');if(back)back.onclick=go;}const panel=$('.rp-receipt');if(panel)requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});});};
+ if(validResearchCompletion(receipt?.research)&&CH[target]){crewResume={crewId:target,initialTab:'research'};unitInfo(CH[target],'factions');if(presentResearchCompletion(collectionUI,receipt.research,{matchId:receipt.matchId,onContinue:openReceipt}))return;}
+ welcome('battle');if(receipt?.research&&presentResearchCompletion(collectionUI,receipt.research,{matchId:receipt.matchId,onContinue:openReceipt}))return;go();
 }
-function showChests(initialView='gallery',chestId=null,{receipt=null,onFinish=null}={}){
+function showChests(initialView='gallery',chestId=null,{receipt=null,battleContext=null,onFinish=null}={}){
  if(!collectionUI?.authoritative){if(!account.signedIn)openPlayEntry();else toast(collectionError||'Connect to your account to view chests.');return;}
  const finish=onFinish??(()=>welcome('battle'));
  modal('<div class="relay-chest-page-host"></div>','welcome home progression-chest-page');
- const mounted=mountChestUI($('.relay-chest-page-host'),collectionUI,{initialView,chestId,onBack:finish,onLater:finish,onDone:finish,onNavigate:tab=>{if(canonicalActive){void closeCanonicalView({navigate:false,leave:true}).then(ok=>{if(ok)welcome(tab);});}else welcome(tab);},onChanged:()=>refreshCollection(),motion:settings.motion});
+ const mounted=mountChestUI($('.relay-chest-page-host'),collectionUI,{initialView,chestId,battleContext,onBack:finish,onLater:finish,onDone:finish,onNavigate:tab=>{if(canonicalActive){void closeCanonicalView({navigate:false,leave:true}).then(ok=>{if(ok)welcome(tab);});}else welcome(tab);},onChanged:()=>refreshCollection(),motion:settings.motion});
  screenRelease=typeof mounted==='function'?mounted:()=>mounted.destroy?.();
 }
 async function openArenaProgression(){
  if(!account.signedIn){openPlayEntry();return;}if(!requireCollection({starter:false})||!collectionUI?.authoritative)return;
  try{await collectionUI.refresh();await preloadArenaUI({route:true,unlock:true});}catch(e){toast(e.message);return;}
  modal('<div class="relay-arena-page-host"></div>','welcome home progression-arena-page arena-route-page');
- const x=mountArenaRoute($('.relay-arena-page-host'),{getArenaView:collectionUI.getArenaView,onBack:()=>welcome('battle'),onNavigate:tab=>welcome(tab),onMilestone:async id=>{const m=collectionUI.getArenaView().milestones.find(v=>v.id===id);if(m?.status!=='claimable')throw Error(m?.status==='claimed'?'Already claimed.':'Earn more trophies to unlock this reward.');await collectionUI.claimMilestone(id);},onEnterArena:async id=>{await collectionUI.enterArena(id);return true;},onPractice:()=>{arenaFromHome=true;window.RELAY_ARENA?.open?.();},resolveCard:id=>CA[id]?{id,name:CA[id].name,face:new URL(paintedURL(CA[id]),document.baseURI).href}:{id,name:CH[id]?.name,kind:'crew'}});
+ const x=mountArenaRoute($('.relay-arena-page-host'),{getArenaView:collectionUI.getArenaView,onBack:()=>welcome('battle'),onNavigate:tab=>welcome(tab),onMilestone:async id=>{const m=collectionUI.getArenaView().milestones.find(v=>v.id===id);if(m?.status!=='claimable')throw Error(m?.status==='claimed'?'Already claimed.':'Earn more trophies to unlock this reward.');await collectionUI.claimMilestone(id);},onEnterArena:async id=>{await collectionUI.enterArena(id);return true;},onPractice:()=>{arenaFromHome=true;window.RELAY_ARENA?.open?.();},resolveCard:id=>CA[id]?{id,name:CA[id].name,face:new URL(paintedURL(CA[id]),document.baseURI).href}:{id,name:CH[id]?.name,kind:'crew',portrait:crewPortraitArt(id)}});
  screenRelease=()=>x.destroy();
 }
 
@@ -903,7 +919,7 @@ function handEnergyCost(d,t,id){
 let lastHand=[];
 function renderHand(){const t=onlineEnabled&&onlineView?.state?onlineView.you:state.mode==='solo'&&!scene&&!tutorial&&!replay?'S':state.activeTeam,p=state.players[t],hidden=!onlineEnabled&&((state.mode==='solo'&&t==='N')||modalOpen&&state.mode==='local');
  {const fc=document.activeElement?.closest?.('#hand [data-card]')?.dataset.card;if(fc)requestAnimationFrame(()=>{if(document.activeElement===document.body||!document.activeElement)$('#hand [data-card="'+fc+'"]')?.focus({preventScroll:true});});}$('#hand').innerHTML=hidden?'<div class="empty-hand">Opponent’s cards are private.<br>They are planning their next move…</div>':p.hand.length?p.hand.map((id,i)=>{const d=cardDef(id),owner=d.actor==='anyFriendly'?null:state.units[t+':'+d.actor],cost=handEnergyCost(d,t,id),fac=factionOfDef(d)||'neutral',build=d.effect.handler==='build'?CH[d.effect.buildingId]:null,sig=d.kind==='signature',illo=hasCardArt(d.id),art=cardArt(d,t,64),family=sig?CH[d.actor].name+' only':build?(fac==='neutral'?'Neutral':faction(fac).species)+' building':d.faction?faction(d.faction).species+' spell':'Neutral spell',reach=cardReach(d),bottom=sig&&!owner?.position?CH[d.actor].name.toUpperCase()+' IS OUT':reach?.long||(build?'Builds · '+build.maxHealth+' HP':sig?'Personal card':'Any crew member'),isNew=settings.motion&&!lastHand.includes(id);
-  return `<button class="command-card ${fac} ${selectedCard===id?'active':''} ${p.energy<cost?'unaffordable':''} ${owner&&!owner.position?'owner-out':''} ${isNew&&renderHand.ready?'dealt':''}" style="--i:${i};${cardFaceStyle(d)}" data-design="${d.id}" data-card="${id}"${paintedMark(d)}${rarityAttrs('card',d.id)} aria-pressed="${selectedCard===id}" aria-label="${esc(d.name)}${d.id==='cmd_swap'?' (exchange allied crew positions)':''}, ${cost} energy${reach?'. Target: '+esc(reach.long):''}. ${esc(summary(d))}. ${rarityLabel('card',d.id)} rarity. Hold for full card info." ${replay||state.phase==='ended'?'disabled':''}>${paintedFace(d)?`<span class="card-face painted-neutral-hand">${paintedImage(d)}${paintedCost(d,cost)}</span>`:`<span class="card-face roc-hand-face"><span class="roc-hand-art">${art}</span><span class="roc-cost" title="${cost} energy"><b aria-hidden="true">ϟ</b>${cost}</span><span class="roc-hand-rarity">${rarityBadge('card',d.id,true)}</span>${sig&&!owner?.position?'<span class="roc-out">In reserve</span>':''}<span class="roc-title">${esc(d.name)}</span></span>`}${state.collectionRules?'<span class="battle-card-level" aria-label="Card level '+BE.trainedLevel(state.cardInstances[id])+'">Lv '+BE.trainedLevel(state.cardInstances[id])+'</span>':''}</button>`;}).join(''):'<div class="empty-hand">Hand empty. End your turn to draw back to five.</div>';
+  return `<button class="command-card ${fac} ${selectedCard===id?'active':''} ${p.energy<cost?'unaffordable':''} ${owner&&!owner.position?'owner-out':''} ${isNew&&renderHand.ready?'dealt':''}" style="--i:${i};${cardFaceStyle(d)}" data-design="${d.id}" data-card="${id}"${paintedMark(d)}${rarityAttrs('card',d.id)} aria-pressed="${selectedCard===id}" aria-label="${esc(d.name)}${d.id==='cmd_swap'?' (exchange allied crew positions)':''}, ${cost} energy${reach?'. Target: '+esc(reach.long):''}. ${esc(summary(d))}. ${rarityLabel('card',d.id)} rarity. Hold for full card info." ${replay||state.phase==='ended'?'disabled':''}>${paintedFace(d)?`<span class="card-face painted-neutral-hand">${paintedImage(d)}${paintedCost(d,cost)}${state.collectionRules?'<span class="audit-card-cost" aria-hidden="true">'+inkIcon('energy',13)+cost+'</span><span class="audit-card-rarity" aria-hidden="true">'+rarityBadge('card',d.id,true)+'</span><span class="audit-card-title" aria-hidden="true">'+esc(d.name)+'</span>':''}</span>`:`<span class="card-face roc-hand-face"><span class="roc-hand-art">${art}</span><span class="roc-cost" title="${cost} energy"><b aria-hidden="true">ϟ</b>${cost}</span><span class="roc-hand-rarity">${rarityBadge('card',d.id,true)}</span>${sig&&!owner?.position?'<span class="roc-out">In reserve</span>':''}<span class="roc-title">${esc(d.name)}</span></span>`}${state.collectionRules?'<span class="battle-card-level" aria-label="Card level '+BE.trainedLevel(state.cardInstances[id])+'">Lv '+BE.trainedLevel(state.cardInstances[id])+'</span>':''}</button>`;}).join(''):'<div class="empty-hand">Hand empty. End your turn to draw back to five.</div>';
  if(!hidden){lastHand=[...p.hand];renderHand.ready=true;}requestAnimationFrame(fitCardNames);
  $('#deck-count').textContent=`${p.drawPile.length} in deck · ${p.discardPile.length} discarded · ${E.structures(state,t).length} built`;$$('[data-card]').forEach(el=>el.onclick=e=>{if(!humanTurn()&&!replay&&state.phase==='actions'){inspectCard(el.dataset.card);return;}const kb=e.detail===0;selectCard(el.dataset.card);if(kb)requestAnimationFrame(()=>($('[data-hex].available')||$('#tokens .unit.targetable')||$('#cancel:not([hidden])'))?.focus({preventScroll:true}));});
  // Stormbound-style cycle tab beside the hand: there while this turn's free cycle is unused, gone once it is.
@@ -1238,8 +1254,9 @@ function closeModal(){if(screenRelease){const release=screenRelease;screenReleas
 const closeButton=()=>'<button class="icon-btn close-modal" data-close aria-label="Close">×</button>';
 function wireClose(){const b=$('[data-close]');if(b)b.onclick=()=>returnHome?navigateWelcome(homeTab,{realm:openFaction}):closeModal();}
 let armingEntry=false;
+function presentPlayerName(p){const n=p?.name||'rival';return p?.isAI?n.replace(/([a-z])([A-Z])/g,'$1 $2'):n;}
 function matchAlias(t){
- if(onlineEnabled&&onlineView?.state){const player=onlineView.players?.[t];return (player?.name||'')+(player?.isAI&&onlineView.kind==='ranked-ai'?' · AI':'');}
+ if(onlineEnabled&&onlineView?.state){const player=onlineView.players?.[t];return player?presentPlayerName(player)+(player.isAI&&onlineView.kind==='ranked-ai'?' · AI':''):'';}
  if(t==='N'&&state.arenaRun)return arenaOpponent(state.arenaRun.stageId)?.name||'';
  if(t==='N'&&botAlias(state))return botAlias(state);
  if(t==='S'&&state.mode==='solo')return account.name||'';
@@ -1300,7 +1317,7 @@ function installHint(){if(!isiOS||isStandalone()||settings.installHint===false)r
 // ---- home screen: Battle · Decks · Factions · Learn, plus the account sheet ---------------------
 // Rendered as a full-screen .modal.welcome.home so keyword help, focus handling and tests keep working.
 let setupKeep=null,homeOpener=null,homeTab='battle',returnHome=false,arenaFromHome=false,builderFrom='setup',openFaction=null,syncState='synced',accountMode='signin',deleteArmed=null,lastDeletedDeck=null;
-const account=new Account({changed:why=>{if(why==='expired'){canonicalRoom?.stop();canonicalRoom=null;canonicalActive=false;collectionUI?.close?.();collectionUI=null;savedDecks=[];custom=null;savedGame=null;collectionError='Your account expired. Reopen the game and sign in to use its collection.';landingPages.clear();toast(collectionError);}renderProfileChip();}});authAccount=account;
+const account=new Account({changed:why=>{if(why==='expired'){canonicalRoom?.stop();canonicalRoom=null;canonicalActive=false;collectionUI?.close?.();collectionUI=null;applyArenaAmbientTheme(document,null);savedDecks=[];custom=null;savedGame=null;collectionError='Your account expired. Reopen the game and sign in to use its collection.';landingPages.clear();toast(collectionError);}renderProfileChip();}});authAccount=account;
 const HOME_TABS=[['battle','Battle','jab'],['decks','Decks','card'],['factions','Factions','crown'],['learn','Learn','info']];
 // Retain complete live pages (event handlers, accessibility and catalog scroll included).
 // Only clean top-level landings are reusable. Any settings/deck/account/game action that
@@ -1339,7 +1356,7 @@ function navigateWelcome(tab,{unit=null,restore=null,realm=null,keyboard=false,f
 }
 function paintLandingUpgrade(host){
  const img=host.querySelector('.secondary-approved-bitmap'),id=host.querySelector('[data-approved-secondary]')?.dataset.approvedSecondary;
- if(!img||!id)return;
+ if(!img||!id||img.getAttribute('src')?.startsWith('arena-environments/'))return;
  const src='garden/'+id+'.webp';sharper(src).then(item=>{if(!item||!img.isConnected||img===item.image)return;
  for(const a of img.attributes)if(a.name!=='src')item.image.setAttribute(a.name,a.value);img.replaceWith(item.image)});
 }
@@ -1347,7 +1364,7 @@ const factionIcon=fid=>({robots:'charge',aliens:'spore',squirrels:'acorn',frost:
 // Starter names repeat the faction ("Circuit · Forward Foundry"); the label above already says it.
 const shortDeckName=d=>savedDecks.some(v=>v.id===d.id)?d.name:d.name.replace(/^[^·]{2,20}·\s*/,'');
 // Moonlit Garden arena (arena-ui.js) opens itself from any [data-open-arena]; this row shows its progress.
-function arenaRow(){const s=window.RELAY_ARENA?.summary?.();if(!s)return '';return `<button class="arena-row sb-arena" data-open-arena aria-label="Arena ${s.arenaIndex+1}, ${esc(s.name)}: ${s.complete?'every arena cleared':s.cleared+' of '+s.total+' cleared'}${s.hasSavedMatch?'. Resume match':''}">${SB.signpost(esc(s.name),s.cleared,s.total,s.arenaIndex+1)}<span class="arena-row-text"><b>${esc(s.name)}</b><small>${s.complete?'All rivals beaten':s.cleared+' of '+s.total+' rivals beaten'}</small></span>${s.complete?'<i class="sb-arena-tag">Champion</i>':s.hasSavedMatch?'<i class="sb-arena-tag">Resume</i>':''}</button>`;}
+function arenaRow(){const s=window.RELAY_ARENA?.summary?.();if(!s)return '';return `<button class="arena-row sb-arena" data-open-arena aria-label="Fixed-stat practice challenge ${s.arenaIndex+1}, ${esc(s.name)}: ${s.complete?'all practice rivals cleared':s.cleared+' of '+s.total+' cleared'}${s.hasSavedMatch?'. Resume match':''}">${SB.signpost(esc(s.name),s.cleared,s.total,s.arenaIndex+1)}<span class="arena-row-text"><b>Practice challenge</b><small>${esc(s.name)} · ${s.complete?'All cleared':s.cleared+'/'+s.total+' rivals'}</small></span>${s.complete?'<i class="sb-arena-tag">Champion</i>':s.hasSavedMatch?'<i class="sb-arena-tag">Resume</i>':''}</button>`;}
 // The arena's × returns to the home screen when the arena was opened from it.
 document.addEventListener('click',e=>{if(arenaFromHome&&e.target.closest?.('[data-arena-close]')){e.preventDefault();e.stopImmediatePropagation();arenaFromHome=false;welcome('battle');}},true);
 const deckSize=()=>setupObjective==='assault'?4:3;
@@ -1414,10 +1431,10 @@ const homeViews={
  ${open?`<button id="resume"><span>Resume match</span><small>Round ${Math.ceil((open.globalTurn||1)/2)}</small></button>`:''}
  ${modeSwitch()}
  <button id="home-difficulty"><span>Bot difficulty</span><b>${diff}</b></button>
- <button id="home-ai-opponents"><span>AI opponents</span><small>20 rivals · practice</small></button>
+ <button id="home-ai-opponents"><span>AI opponents</span><small>20 rivals · fixed-stat practice</small></button>
  ${arenaRow()}
- <button id="customize">Build a deck</button></div></details>
- <div class="home-menu-underlay" aria-hidden="true"></div>
+ <button id="customize">Build a deck</button><a class="home-privacy-link" href="./privacy/">Privacy Policy</a></div></details>
+ <div class="home-menu-underlay" aria-hidden="true"></div><div class="arena-dry-hero" aria-hidden="true">${robot('mechanarch','S',178)}</div>
  <section class="home-command-menu" aria-label="Battle menu">
  <img class="home-menu-paint" src="home-menu-assets/panel.webp" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
  <button type="button" id="change-deck" class="art-hit art-deck menu-deck" aria-label="Change deck. Current deck: ${esc(name)}, ${esc(f.name)}"><span class="home-menu-deck-name" aria-hidden="true">${esc(name)}</span></button>
@@ -1449,20 +1466,20 @@ const homeViews={
   return renderDecksCatalog({cards:C.cards,counts,activeName:unlocked?shortDeckName(act):'Choose a starter',activeId:unlocked?act.id:'choose-starter',progressionView:id=>collectionUI?.view(id),activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,firstPaint:menuPaintURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
  },
  account(){
+  const signedProfile=collectionUI?.authoritative?collectionUI.snapshot():null,arenaView=collectionUI?.getArenaView?.()?.current,ownedFactions=collectionUI?.campaign?.()?.tracks?.filter(t=>t.owned).length??0;
+  const profileStats=signedProfile?`<section class="account-progression"><h3>Account progression</h3><div class="account-stat-grid"><span><b>${signedProfile.ranked?.trophies??0}</b>Trophies</span><span><b>${signedProfile.rankedRecord?.wins??0}</b>Ranked wins</span><span><b>${ownedFactions}/4</b>Factions</span></div><p>${esc(arenaView?.name||'Lily Pool')} · Level cap ${arenaView?.cap??'—'}</p><p>Ranked record: ${signedProfile.rankedRecord?.wins??0} W · ${signedProfile.rankedRecord?.losses??0} L · ${signedProfile.rankedRecord?.draws??0} D · ${signedProfile.verifiedWins??0} verified wins across all account modes.</p><p><b>General XP</b> is earned by individual generals. See Factions for each general.</p></section>`:'<p>Collection progress is connecting. Try Sync now if unavailable.</p>';
   if(!account.online())return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card"><p>Accounts: website or installed app. Offline decks stay on this device.</p></div>`;
-  if(account.signedIn)return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card signed"><div class="account-who">${robot(C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,'S',64)}<div><b data-user-text>${esc(account.name)}</b><small data-user-text>@${esc(account.session.username)}</small></div></div>
-   <form id="name-form" class="account-form"><label>DISPLAY NAME<input id="display-name" maxlength="24" value="${esc(account.name)}" autocomplete="nickname"></label><button class="secondary" type="submit">Save name</button></form>
-   <div class="sync-line"><span class="sync-dot ${syncState}"></span>${syncState==='saving'?'Saving your decks…':syncState==='offline'?'Server unreachable. Decks saved here; sync later.':`${savedDecks.length} deck${savedDecks.length===1?'':'s'} synced.`}</div>
-   <div class="modal-actions"><button id="sync-now" class="secondary">Sync now</button><button id="sign-out" class="secondary">Sign out</button></div></div>`;
-  const create=accountMode==='create';
-  return `<div class="home-head"><h2 data-user-text>${create?'Create account':'Sign in'}</h2></div><div class="account-card">
-   <div class="mode-switch" role="radiogroup" aria-label="Account"><button role="radio" data-account-mode="signin" aria-checked="${!create}">Sign in</button><button role="radio" data-account-mode="create" aria-checked="${create}">Create account</button></div>
-   <form id="account-form" class="account-form" novalidate><label>USERNAME <small>3–20 characters</small><input id="acct-user" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Letters, numbers, - or _" aria-describedby="acct-user-err"><span id="acct-user-err" class="field-error" hidden></span></label>
-   ${create?'<label>DISPLAY NAME <small>(optional)</small><input id="acct-display" maxlength="24" autocomplete="nickname" placeholder="What rivals see"></label>':''}
-   <label for="acct-pass">PASSWORD</label><span class="pw-wrap"><input id="acct-pass" name="password" type="password" maxlength="128" autocomplete="${create?'new-password':'current-password'}" required placeholder="${create?'At least 8 characters':''}" aria-describedby="acct-pass-err"><button type="button" id="pw-toggle" class="pw-toggle" aria-controls="acct-pass" aria-pressed="false" aria-label="Show password">Show</button></span><span id="acct-pass-err" class="field-error" hidden></span>${create?'':'<details class="pw-forgot"><summary>Forgot your password?</summary><div class="keeper-slip"><div class="keeper-copy"><strong>Keep your decks</strong><p>Relay has no email reset. Check your saved passwords. A new account won’t recover this one.</p><p>Your saved decks still work on this device.</p></div><div class="keeper-doors"><button type="button" data-keep-local>Open my local decks</button><button type="button" data-start-new>Use a new account instead</button></div></div></details>'}${create?'<p class="account-warn" data-user-text><b>Keep your password safe.</b> No email or password reset yet.</p>':''}
+  if(account.signedIn)return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card signed"><div class="account-who">${robot(C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,'S',64)}<div><b data-user-text>${esc(account.name)}</b><small data-user-text>Username · public player name</small></div></div>
+   <div class="sync-line"><span class="sync-dot ${syncState}"></span><span class="audit-sync-copy">${syncState==='saving'?'Saving your decks…':syncState==='offline'?'Server unreachable. Decks saved here; sync later.':`${savedDecks.length} saved deck recipe${savedDecks.length===1?'':'s'} synced · ${ownedFactions} starter faction${ownedFactions===1?'':'s'} unlocked.`}</span></div>
+   <div class="modal-actions"><button id="sync-now" class="secondary">Sync now</button><button id="sign-out" class="secondary">Sign out</button></div>${profileStats}${account.session.googleOnly?'<section class="account-recovery"><p>This account uses Google sign-in. Manage account recovery through Google.</p></section>':`<details class="account-recovery"><summary>Recovery key · ${account.session.recoveryEnabled?'enabled':'not set'}</summary><p>Create a single-use recovery key to reset your password if lost. No email needed. Generating a new key replaces the old one.</p><form id="recovery-generate" class="account-form"><label>Current password<input id="recovery-current" type="password" autocomplete="current-password" maxlength="128" required></label><button class="primary" type="submit">Generate recovery key</button><p id="recovery-status" role="status" hidden></p></form><div id="recovery-reveal" hidden><p>Save this key privately now. It will never be shown again.</p><output id="recovery-key"></output><button id="recovery-hide" class="secondary" type="button">I saved it</button></div></details>`}<p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;
+  const create=accountMode==='create',recover=accountMode==='recover';
+  return `<div class="home-head"><h2 data-user-text>${recover?'Recover account':create?'Create account':'Sign in'}</h2></div><div class="account-card">
+   <div class="mode-switch" role="radiogroup" aria-label="Account"><button role="radio" data-account-mode="signin" aria-checked="${!create&&!recover}">Sign in</button><button role="radio" data-account-mode="create" aria-checked="${create}">Create account</button></div>
+   ${recover?'':'<button type="button" id="acct-google" hidden>Continue with Google</button>'}<form id="account-form" class="account-form" novalidate><label>Username <small>3–20 characters</small><input id="acct-user" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" aria-describedby="acct-user-err"><span id="acct-user-err" class="field-error" hidden></span></label>
+   ${recover?'<label>Recovery key<input id="acct-recovery" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="96" placeholder="Saved recovery key" required></label>':''}<label for="acct-pass">${recover?'New password':'Password'}</label><span class="pw-wrap"><input id="acct-pass" name="password" type="password" maxlength="128" autocomplete="${create||recover?'new-password':'current-password'}" required placeholder="${create||recover?'8+ characters':''}" aria-describedby="acct-pass-err"><button type="button" id="pw-toggle" class="pw-toggle" aria-controls="acct-pass" aria-pressed="false" aria-label="Show password">Show</button></span><span id="acct-pass-err" class="field-error" hidden></span>${!create&&!recover?'<button type="button" class="account-forgot secondary" data-account-mode="recover">Forgot password?</button>':''}
    <p id="account-error" class="account-error" role="alert" hidden></p>
-   <button id="account-submit" class="primary" type="submit">${create?'Create account':'Sign in'}</button></form>
-   <p class="account-fine" data-user-text>${create?'No email needed. Start an account-backed collection.':'Sign in to access your collection and progression on this device.'}</p></div>`;}
+   <button id="account-submit" class="primary" type="submit">${recover?'Reset password':create?'Create account':'Sign in'}</button>${create?'<p class="account-warn" data-user-text>After creating your account, set up a recovery key in Account settings.</p>':recover?'<p class="account-warn">Enter the one-time key you saved earlier. Resetting signs out every other device. If you never created a key, Relay cannot recover your account.</p>':''}</form>
+   <p class="account-fine" data-user-text>${create?'No email needed. Start an account-backed collection.':'Sign in to access your collection and progression on this device.'}</p><p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;}
 };
 
 let starterFilter='all',homeReturn=null;
@@ -1572,7 +1589,7 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
     <h2 style="--name:${Math.min(8.3,80/c.name.length)}cqw">${esc(c.name)}</h2>
     <div class="gallery-role" style="--role:${Math.min(4.1,64/role.length)}cqw">${esc(role)}${c.isGeneral?'':`<span class="gallery-price" aria-label="${c.deploymentCost} energy"><i class="gold-bolt"></i>${c.deploymentCost}</span>`}</div>
    </div>
-   <div class="gallery-copy ${collectionUI&&crewMount&&!c.isGeneral?'crew-progression-host':''}" ${collectionUI&&crewMount&&!c.isGeneral?'data-crew-progression':''}>${collectionUI&&crewMount&&!c.isGeneral?'':crewInfoSections(c,null,x=>deckSize()===4&&x.assaultText?x.assaultText:x.text,true)}</div>`;
+   <div class="gallery-copy ${collectionUI&&crewMount&&collectionUI.catalog.byId[c.id]?'crew-progression-host':''}" ${collectionUI&&crewMount&&collectionUI.catalog.byId[c.id]?'data-crew-progression':''}>${collectionUI&&crewMount&&collectionUI.catalog.byId[c.id]?'':crewInfoSections(c,null,x=>deckSize()===4&&x.assaultText?x.assaultText:x.text,true)}</div>`;
  }
  function wireGallery(unit,restore){
   const list=$('.gallery-list');
@@ -1618,15 +1635,15 @@ function rosterInspector(c,u=null){
 function gardenDock(tab){
  return `<nav class="garden-dock" aria-label="Main menu" data-current="${tab}">${HOME_TABS.map(([id,label])=>`<button type="button" data-home-tab="${id}" aria-label="${label}" ${id===tab?'aria-current="page"':''}><span class="sr-only">${label}</span></button>`).join('')}</nav>`;
 }
-function welcome(tab=homeTab,unit=null,restore=null){if(tab!==homeTab){clearTimeout(toast.timer);$('#toast').classList.remove('show');}homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
+function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());if(tab!==homeTab){clearTimeout(toast.timer);$('#toast').classList.remove('show');}homeTab=tab;returnHome=false;arenaFromHome=false;if(tab!=='decks')deleteArmed=null;
  const illustrated=tab==='battle'||tab==='learn'||tab==='factions';
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
- const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):paintedFactionLanding({src:menuPaintURL('garden/factions.webp')}):()=>paintedLearnLanding({src:menuPaintURL('garden/learn.webp'),settingsHTML:gardenSettings()});
+ const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):paintedFactionLanding({src:arenaTheme==='lily-pool'?menuPaintURL('garden/factions.webp'):'arena-environments/'+arenaTheme+'-factions.webp'}):()=>paintedLearnLanding({src:menuPaintURL('garden/learn.webp'),settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
- <div class="home-view home-${tab}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+recordCardHTML()+'</div>':homeViews[tab]()}</div>
+ <div class="home-view home-${tab}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+'</div>':homeViews[tab]()}</div>
  ${tab==="decks"||tab==="account"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
- paintLanding($('#modal-root .secondary-approved-bitmap'),!preparingLanding);
+ const landingBitmap=$('#modal-root .secondary-approved-bitmap');if(!landingBitmap?.getAttribute('src')?.startsWith('arena-environments/'))paintLanding(landingBitmap,!preparingLanding);
  for(const im of $$('#modal-root .figurine image[href]')){
   const src=im.getAttribute('href'),onlyGeneral=!!im.closest('.foundry-landing')&&src==='lagoon/circuit.webp'&&menuPaintURL('garden/first-mechanarch.webp').startsWith('blob:'),instant=menuPaintURL(onlyGeneral?'garden/first-mechanarch.webp':src);if(instant!==src){im.setAttribute('href',instant);
    // Prefer full-size figures when ready; never wait on them to populate a gallery.
@@ -1742,7 +1759,7 @@ function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=
 function baseRegalCrew(c){return {id:c.id,title:c.name,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),priceLabel:c.isGeneral?c.maxHealth+' / '+c.maxHealth+' HP':c.deploymentCost+' energy to deploy',owner:factionName(c.faction),factsLabel:'Crew facts',detailStats:[['Move',c.moveSpeed],['Jab',c.basicAttack],['Range',c.jabRange],['Health',c.maxHealth]],extra:'<p>'+esc(c.isGeneral?'General':unitIdentity(c))+'</p>'};}
 function unitInfo(c,from='factions',full=false){
  if(!c)return;
- if(!full&&!c.isGeneral&&collectionUI&&crewMount&&collectionUI.catalog.byId[c.id])return navigateWelcome('factions',{realm:c.faction,unit:c,focus:'.gallery-back'});
+ if(!full&&collectionUI&&crewMount&&collectionUI.catalog.byId[c.id])return navigateWelcome('factions',{realm:c.faction,unit:c,focus:'.gallery-back'});
  const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
  if(!full&&regalDetailAsset(c.id)){const a=baseRegalCrew(c),scenic=renderRegalDetail({...a,actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'});if(scenic){modal(scenic,'painted-inspector field-inspector');wireClose();$('[data-roster-codex]').onclick=()=>unitInfo(c,from,true);return;}}
  modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">${full&&regalDetailAsset(c.id)?'Back to '+esc(c.name):'Back to '+(from==='battle'?'menu':from==='decks'?'your deck':'factions')}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();const goBack=()=>full&&regalDetailAsset(c.id)?unitInfo(c,from):navigateWelcome(from,{realm:openFaction});$('#back-factions').onclick=goBack;if(full&&regalDetailAsset(c.id))$('[data-close]').onclick=goBack;$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
@@ -1766,19 +1783,21 @@ function confirmBattle(){
  $('.garden-confirm').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('#keep-saved').click();}};
 }
 function wireAccount(){
+ if($('#acct-google'))void import('./google-account.js').then(({wireGoogleAccount})=>wireGoogleAccount($('#acct-google'),{entry:new URLSearchParams(location.search).get('play')==='ranked'?'ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'campaign':'default',onError:m=>{const e=$('#account-error');if(e){e.textContent=m;e.hidden=false;}}})).catch(()=>{const b=$('#acct-google');if(b){b.hidden=false;b.disabled=true;b.textContent='Google sign-in unavailable';}});
  if($('[data-keep-local]'))$('[data-keep-local]').onclick=()=>{welcome('decks');$('[data-catalog-tab="my"]')?.click();};
  if($('[data-start-new]'))$('[data-start-new]').onclick=()=>{accountMode='create';welcome('account');$('#acct-user')?.focus();};
  $$('[data-account-mode]').forEach(el=>el.onclick=()=>{accountMode=el.dataset.accountMode;welcome('account');});
  if($('#pw-toggle'))$('#pw-toggle').onclick=()=>{const i=$('#acct-pass'),on=i.type==='password';i.type=on?'text':'password';const b=$('#pw-toggle');b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password');i.focus();};
- if($('#account-form'))$('#account-form').onsubmit=async e=>{e.preventDefault();const err=$('#account-error'),btn=$('#account-submit'),username=$('#acct-user').value.trim(),password=$('#acct-pass').value,create=accountMode==='create';
+ if($('#account-form'))$('#account-form').onsubmit=async e=>{e.preventDefault();const err=$('#account-error'),btn=$('#account-submit'),username=$('#acct-user').value.trim(),password=$('#acct-pass').value,create=accountMode==='create',recover=accountMode==='recover';
   const show=m=>{err.textContent=m;err.hidden=false;};err.hidden=true;
   const field=(id,m)=>{for(const k of ['acct-user','acct-pass']){const i=$('#'+k),f=$('#'+k+'-err');i.removeAttribute('aria-invalid');f.hidden=true;}if(!id)return false;const i=$('#'+id),f=$('#'+id+'-err');i.setAttribute('aria-invalid','true');f.textContent=m;f.hidden=false;i.focus();return true;};field();
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(username))return field('acct-user','Usernames are 3–20 letters, numbers, - or _.');
-  if(create&&password.length<8)return field('acct-pass','Passwords need at least 8 characters.');if(!password)return field('acct-pass','Enter your password.');
-  btn.disabled=true;btn.textContent=create?'Creating…':'Signing in…';
-  try{const local={decks:[],activeDeck:{}},p=create?await account.signUp({username,password,displayName:$('#acct-display')?.value.trim()},local):await account.signIn({username,password},local);location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'&entry=campaign':''));}
-  catch(x){btn.disabled=false;btn.textContent=create?'Create account':'Sign in';show(x.message);}};
- if($('#name-form'))$('#name-form').onsubmit=async e=>{e.preventDefault();const v=$('#display-name').value.trim();if(!v)return;try{await account.push({displayName:v});toast('Name saved.');welcome('account');}catch(x){toast(x.message);}};
+  if((create||recover)&&password.length<8)return field('acct-pass','Passwords need at least 8 characters.');if(!password)return field('acct-pass','Enter your password.');
+  btn.disabled=true;btn.textContent=recover?'Recovering…':create?'Creating…':'Signing in…';
+  try{const local={decks:[],activeDeck:{}},p=recover?await account.recoverPassword({username,recoveryKey:$('#acct-recovery')?.value,password}):create?await account.signUp({username,password},local):await account.signIn({username,password},local);location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'&entry=campaign':''));}
+  catch(x){btn.disabled=false;btn.textContent=recover?'Reset password':create?'Create account':'Sign in';show(x.message);}};
+ if($('#recovery-generate'))$('#recovery-generate').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),status=$('#recovery-status'),reveal=$('#recovery-reveal'),out=$('#recovery-key');b.disabled=true;status.hidden=true;out.textContent='';reveal.hidden=true;try{const key=await account.generateRecovery($('#recovery-current').value);if(!f.isConnected)return;out.textContent=key;reveal.hidden=false;reveal.scrollIntoView({block:'nearest'});}catch(x){if(f.isConnected){status.textContent=x.message;status.hidden=false;}}finally{if(f.isConnected){$('#recovery-current').value='';b.disabled=false;}}};
+ if($('#recovery-hide'))$('#recovery-hide').onclick=()=>{$('#recovery-key').textContent='';$('#recovery-reveal').hidden=true;welcome('account');};
  if($('#sync-now'))$('#sync-now').onclick=()=>{syncAccount();setTimeout(()=>homeTab==='account'&&$('.modal.home')&&welcome('account'),900);};
  if($('#sign-out'))$('#sign-out').onclick=async()=>{await account.signOut();accountMode='signin';location.assign(location.pathname+'?tab=account');};
 }
@@ -2312,7 +2331,7 @@ const gameQuery=new URLSearchParams(location.search);
  try{if(!standalonePractice&&account.signedIn){const [session,crew,spell]=await Promise.all([import('./progression/account-ui-session.js'),import('./progression/crew-view.js'),import('./progression/catalog-view.js')]);
  const {data:verified}=await account.request();
  const api=await session.openAccountCollectionUI({account});
- collectionUI=Object.freeze({...api,verifiedDeckSnapshot:{owner:api.scope,decks:verified.decks,activeDeck:verified.activeDeck||{}}});collectionUI.subscribe(()=>{policyMemo=null;landingPages.clear();});crewMount=crew.mountCrew;spellMount=spell.mountSpellDetail;scopeCollectionLocal();$('#footer-status').textContent='COLLECTION · SYNCED TO ACCOUNT';
+ collectionUI=Object.freeze({...api,verifiedDeckSnapshot:{owner:api.scope,decks:verified.decks,activeDeck:verified.activeDeck||{}}});collectionUI.subscribe(()=>{policyMemo=null;landingPages.clear();applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());});applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());crewMount=crew.mountCrew;spellMount=spell.mountSpellDetail;scopeCollectionLocal();$('#footer-status').textContent='COLLECTION · SYNCED TO ACCOUNT';
  }else $('#footer-status').textContent='FIXED-STAT PRACTICE · SIGN IN TO EARN REWARDS';
  }catch(err){collectionUI=null;if(account.signedIn){savedDecks=[];custom=null;savedGame=null;}collectionError=err.message;$('#footer-status').textContent='COLLECTION UNAVAILABLE · FIXED-STAT PRACTICE';}
  if(collectionUI){const reconcile=()=>{const rev=collectionUI?.snapshot().revision;if($('.modal.home')&&landingKey())refreshCollection()?.then(after=>{if(after.revision!==rev&&landingKey())welcome(homeTab);}).catch(e=>toast(e.message));};addEventListener('pageshow',reconcile);addEventListener('focus',reconcile);}

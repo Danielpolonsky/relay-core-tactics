@@ -473,7 +473,8 @@ function beetle(t,x,y,heading,s){
  oval(-2,-5,3.6,1.6,'#fff9cda9',null,1,.24);end();end()
 }
 function arena(t,now){
- if(budget<=1.25){
+ const dry=['tool-shed','old-oak'].includes(document.body.dataset.relayArena);
+ if(!dry&&budget<=1.25){
   // Keep moving wakes and touch rings on slower devices without compositing
   // the extra full-screen layer for reflected light.
   for(const [x,y,stamp] of splashes){
@@ -484,7 +485,7 @@ function arena(t,now){
    const u=mod(.39*t+i*.31);
    ripple(i%2?509:37,250+i*143,u,52,.47,.54)
   }
- }else if(glow&&now-lastGlint>=65){
+ }else if(!dry&&glow&&now-lastGlint>=65){
   const front=c;c=glow;
   c.clearRect(0,0,540,1167);sun(t,false);pool(t,'battle');
   c=front;lastGlint=now
@@ -687,7 +688,7 @@ function sync(){
  const banner=root.querySelector('.realm-header');
  const target=plane||decks||banner||(battle?document.body:null);
  const kind=plane?(plane.dataset.approvedSecondary||'home'):decks?'decks':banner?'realm':'battle';
- const stop=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion');
+ const stop=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion')||(kind==='home'&&['tool-shed','old-oak'].includes(plane?.dataset.arenaTheme));
  if(host!==target||stop||!target||scene!==kind){
   if(scene==='home'){
    meter?.(null);player.pause();player.surface.remove();actor.remove();clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>player.close(),15000);foreground.clearRect(316,230,360,328);
@@ -728,7 +729,7 @@ function react(e){
  splashes.push([x,y,time]);if(splashes.length>4)splashes.shift()
 }
 if(c){
- new MutationObserver(sync).observe(root,{childList:true,subtree:true});
+ new MutationObserver(sync).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-arena-theme']});
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
  document.addEventListener('pointerdown',react,{passive:true});sync()

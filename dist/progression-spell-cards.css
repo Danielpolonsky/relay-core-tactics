@@ -586,3 +586,42 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progressio
 .spell-progression-page .sp-decks-header .sp-back{
  left:0!important;top:2%!important;width:19%!important;height:96%!important;z-index:5!important;cursor:pointer;
 }
+
+/* R03/R14/R15/R40 — authentic plateau, full branch rules and seamless hero. */
+.spell-progression-page .sp-decks-header{position:relative;z-index:4;isolation:isolate}
+.spell-progression-page .sp-header-art{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;position:absolute;inset:0;pointer-events:none}
+.spell-progression-page .sp-decks-header .sp-back{z-index:5!important}
+.spell-progression-page .sp-hero{background-image:url('./progression-card-assets/hero-seamless.webp')!important}
+.spell-progression-page .sp-face>img.painted-neutral-image{object-fit:contain!important}
+.spell-progression-page .sp-info{height:auto!important;min-height:0!important;padding:4px 4% 7px!important;gap:4px!important}
+.spell-progression-page .sp-rule{max-height:65px!important;overflow:auto!important;transform:none!important;scrollbar-width:thin}
+.spell-progression-page .sp-plateau{
+ display:flex;flex-direction:column;gap:4px!important;border:1px solid #c3974f;border-radius:10px;padding:8px;background:#fff1ce;
+ font:700 clamp(12px,3.6cqi,15px)/1.22 var(--sp-font)!important;
+}
+.spell-progression-page .sp-plateau b{color:#70471e;font-size:14px!important}
+.spell-progression-page .sp-owner{display:flex;align-items:center;justify-content:center;gap:5px!important;font-size:12px!important}
+.spell-progression-page .sp-owner button{
+ background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;min-height:29px!important;padding:5px 12px!important;
+ text-decoration:none!important;display:flex!important;align-items:center!important;gap:4px!important;color:#155c50!important;font-size:12px!important
+}
+.spell-progression-page .sp-action-footer .sp-jade:disabled{
+ background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;filter:none!important;opacity:1!important;
+ color:#785b31!important;-webkit-text-fill-color:#785b31!important;text-shadow:none!important;font-size:clamp(14px,4.1cqi,19px)!important;
+ min-height:38px!important;max-height:44px!important
+}
+.spell-progression-page .sp-choice .evo-illustration{display:block;width:100%;height:100%;position:relative;overflow:hidden}
+.spell-progression-page .sp-choice .evo-illustration>img{display:block;width:100%;height:100%;object-fit:cover}
+.spell-progression-page .sp-choice .evo-secondary{position:absolute;bottom:3px;right:4px;width:27%;aspect-ratio:1;border:1px solid #f5d688;border-radius:6px;overflow:hidden}
+.spell-progression-page .sp-choice .evo-secondary img{width:100%;height:100%;object-fit:cover}
+.spell-progression-page .sp-choice .evo-illustration[data-evo-side="1"] .evo-secondary{right:auto;left:4px;border-color:#8ed4cc}
+.spell-progression-page .sp-branches .sp-choice{white-space:normal!important;min-height:min-content!important;overflow:visible!important}
+.spell-progression-page .sp-branches .sp-summary{display:block!important;white-space:normal!important;overflow:visible!important;max-height:none!important;text-overflow:clip!important;line-height:1.2!important;font-size:clamp(11px,3.3cqi,15px)!important}
+.spell-progression-page .sp-read-hint{font:700 10px/1.12 var(--sp-font);color:#257262;margin-top:auto}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-action-footer{display:flex!important;flex-direction:row!important;gap:4px!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choose{width:53%!important}
+.spell-progression-page :is(.sp-read-rule,.sp-rule-close){background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;min-height:36px!important;padding:5px 11px!important;font:700 11px/1.1 var(--sp-font)!important;color:#4f2c12!important;border:0!important;box-shadow:none!important}
+.spell-progression-page .sp-rule-detail{background:#fff3d0;border:1px solid #b58539;border-radius:10px;padding:9px;flex:none;text-align:left;font:700 13px/1.26 var(--sp-font)}
+.spell-progression-page .sp-rule-detail h3{font:900 16px/1.15 var(--sp-font);margin:0 0 5px}
+.spell-progression-page .sp-rule-detail p{line-height:1.25!important;text-align:left!important}
+.spell-progression-page .sp-rule-close{display:block;margin:5px auto 0}

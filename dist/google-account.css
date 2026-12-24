@@ -1,0 +1,29 @@
+/* Google's branded control remains a neutral, recognizable authentication button. */
+.relay-google-button:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;box-sizing:border-box!important;
+ min-height:44px!important;width:100%!important;max-width:320px!important;margin:10px auto!important;padding:0 12px!important;border:1px solid #747775!important;border-radius:22px!important;background:#fff!important;color:#1f1f1f!important;
+ box-shadow:0 2px 5px #503a1940!important;font:500 14px/1.15 Arial,Roboto,sans-serif!important;letter-spacing:.1px!important;text-shadow:none!important;cursor:pointer!important;text-align:center}
+.relay-google-button svg{flex:none;width:20px;height:20px;display:block}
+.relay-google-button:disabled{opacity:.68;cursor:default!important}
+.relay-google-button:focus-visible{outline:3px solid #087b79!important;outline-offset:3px}
+@font-face{font-family:RelayGoogleInk;src:url('./deck-catalog-assets/grandstander-bold.ttf') format('truetype');font-display:swap;font-weight:700}
+.google-finish-body{margin:0;min-height:100vh;min-height:100dvh;background:#143b40 url('./lagoon/pond-water.webp') center/cover fixed;color:#48280e;font:700 16px/1.35 RelayGoogleInk,Georgia,serif;display:grid;place-items:center}
+.google-finish-panel{box-sizing:border-box;align-self:center;max-width:min(100%,460px);min-width:0;width:calc(100% - 14px);max-height:calc(100dvh - 14px);overflow:auto;padding:clamp(40px,10vw,60px) clamp(26px,8vw,42px);background:url('./garden/page.webp') center/100% 100% no-repeat;filter:drop-shadow(0 8px 18px #051b21aa);text-align:center}
+.google-finish-panel img{display:block;margin:0 auto 8px;max-width:110px;width:30%;max-height:78px;object-fit:contain}
+.google-finish-panel h1{font-size:clamp(25px,7vw,36px);line-height:1.12;margin:8px auto 13px}
+.google-finish-panel p{margin:13px 0;line-height:1.4}
+.google-finish-panel form{display:grid;gap:12px;text-align:left}
+.google-finish-panel [hidden]{display:none!important}
+.google-finish-panel label{display:block;text-align:left}
+.google-finish-panel input{box-sizing:border-box;font:700 17px/1.2 RelayGoogleInk,Georgia,serif;width:100%;min-width:0;min-height:44px;border:2px solid #bd893b;border-radius:14px;padding:8px 13px;background:#fff3d1;color:#48280e}
+.google-finish-panel input:focus-visible,.google-finish-panel a:focus-visible,.google-finish-panel button:focus-visible{outline:3px solid #078f90;outline-offset:3px}
+.google-finish-panel button{min-height:54px;border:0;background:url('./progression/crew-art/exact-button-blank.webp') center/100% 100% no-repeat;color:#fff4cb;font:700 20px/1 RelayGoogleInk,Georgia,serif;cursor:pointer;text-shadow:0 2px 2px #0c5352;padding:8px 16px}
+.google-finish-panel button:disabled{opacity:.65}
+.google-finish-panel .google-error{color:#9a2d20;text-align:center;overflow-wrap:anywhere;font:700 14px/1.35 Arial,sans-serif}
+.google-finish-panel a{display:block;margin:18px auto 2px;color:#185a54;text-decoration:underline;padding:8px;min-height:28px}
+/* The game stylesheet otherwise paints every button child with its display
+   face. Keep Google's control text in the documented neutral brand style. */
+.relay-google-button>span{font:500 14px/1.15 Arial,Roboto,sans-serif!important;color:#1f1f1f!important;letter-spacing:.1px!important;text-shadow:none!important}
+
+.google-finish-panel label small{display:block;font-size:13px;line-height:1.15;margin-top:3px;color:#68441f;font-weight:700}
+
+.google-privacy{margin:10px 0 0;font-size:13px}.google-privacy a{color:#17645a;text-decoration:underline}

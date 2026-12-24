@@ -31,6 +31,33 @@ function wildlifeSpark(c,x,y,size,reaction){
  if(!reaction||!ambienceActive||ambienceError)return;
  try{GeneralFX.paintWildlifeSpark?.(c,x,y,size,reaction)}catch(err){disableAmbience(err)}
 }
+// Separate illustrated skins use exactly the original pad placement and index
+// variation. The engine, hit shapes, colors, terrain and crystal blockers stay
+// untouched. Asset readiness never removes the existing first-paint fallback.
+const arenaSkins=new Set(['mushroom-grotto','tool-shed','old-oak']),arenaTextures=new Map();
+let arenaSkin='lily-pool',themeTexture=null;
+const dryArena=()=>arenaSkin==='tool-shed'||arenaSkin==='old-oak';
+const themeReady=()=>!!themeTexture?.naturalWidth&&themeTexture.complete;
+function skinSource(p){return !p.rock&&themeReady()?{img:themeTexture,x:p.index%4*144,y:0}:null;}
+function refreshSkin(){
+ if(!board)return;const active=themeReady();
+ const defs=board.querySelector('defs');let im=defs?.querySelector('#arena-themed-pond-sheet');
+ if(active&&defs){if(!im){im=board.ownerDocument.createElementNS('http://www.w3.org/2000/svg','image');im.id='arena-themed-pond-sheet';im.setAttribute('width','576');im.setAttribute('height','124');defs.append(im);}im.setAttribute('href',themeTexture.src);}
+ sprites.clear();
+ for(const p of pads){if(p.rock)continue;
+  const svg=board.querySelector('[data-wrap="'+p.key+'"] .lily-paver svg');if(svg){svg.setAttribute('viewBox',active?[p.index%4*144,0,144,124].join(' '):[p.index%7*144,Math.floor(p.index/7)*124,144,124].join(' '));svg.querySelector('use')?.setAttribute('href',active?'#arena-themed-pond-sheet':'#pond-sheet');if(active||p.color)svg.removeAttribute('filter');else svg.setAttribute('filter','url(#pond-olive)');}
+  p.image=p.color&&sheetReady()?sprite(p):null;
+ }
+}
+function selectArenaSkin(svg){
+ const theme=svg.ownerDocument.body?.dataset.relayArena||'lily-pool';
+ arenaSkin=arenaSkins.has(theme)?theme:'lily-pool';
+ if(!arenaSkins.has(arenaSkin)){themeTexture=null;return;}
+ const chosen=arenaSkin;let texture=arenaTextures.get(chosen);
+ if(!texture){texture=new Image();arenaTextures.set(chosen,texture);texture.onload=()=>{if(arenaSkin===chosen){themeTexture=texture;refreshSkin();}};texture.src='arena-environments/'+chosen+'-tiles.webp';}
+ themeTexture=texture;
+ if(themeReady())refreshSkin();
+}
 const byKey=new Map(),drops=[],footfalls=[];
 const fishSparks=[];
 let flight=null,nextFlight=0,nextSpray=0;
@@ -77,11 +104,11 @@ export function filters(){
  }).join('')
 }
 function sprite(p){
- const key=p.index+':'+p.color;
+ const key=arenaSkin+':'+(themeReady()?'themed':'pool')+':'+p.index+':'+p.color;
  if(sprites.has(key))return sprites.get(key);
  const img=document.createElement('canvas');img.width=144;img.height=124;
  const c=img.getContext('2d',{willReadFrequently:true}),i=p.index;
- c.drawImage(sheet,i%7*144,Math.floor(i/7)*124,144,124,0,0,144,124);
+ const themed=skinSource(p);c.drawImage(themed?.img||sheet,themed?.x??i%7*144,themed?.y??Math.floor(i/7)*124,144,124,0,0,144,124);
  const src=c.getImageData(0,0,144,124),data=src.data,ramp=colors[p.color];
  for(let j=0;j<data.length;j+=4){
   if(!data[j+3])continue;
@@ -98,7 +125,7 @@ function applyColor(p){
  if((p.color||'')===color)return;
  p.color=color;
  p.art??=board.querySelector('[data-wrap="'+key+'"] .lily-paver');
- if(!color){p.image=null;p.art.removeAttribute('filter');p.art.querySelector('svg')?.setAttribute('filter','url(#pond-olive)');return}
+ if(!color){p.image=null;p.art.removeAttribute('filter');if(themeReady())p.art.querySelector('svg')?.removeAttribute('filter');else p.art.querySelector('svg')?.setAttribute('filter','url(#pond-olive)');return}
  p.image=sheetReady()?sprite(p):null;
  p.art.querySelector('svg')?.removeAttribute('filter');
  p.art.setAttribute('filter','url(#pond-'+color+')')
@@ -154,12 +181,13 @@ export function layout(svg,cells){
   })
  }
  for(const p of pads)p.neighbors=pads.filter(q=>p!==q&&!q.rock&&hypot(p.x-q.x,p.y-q.y)<85);
+ selectArenaSkin(svg);
 }
 export function tile(key){
- const p=byKey.get(key),x=p.index%7*144,y=Math.floor(p.index/7)*124;
+ const p=byKey.get(key),themed=skinSource(p),x=themed?.x??p.index%7*144,y=themed?.y??Math.floor(p.index/7)*124;
  return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+
   '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
-  '<g clip-path="url(#pond-atlas-tile-clip)"><svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock?'':' filter="url(#pond-olive)"')+'><use href="#pond-sheet"/></svg></g></g>'
+  '<g clip-path="url(#pond-atlas-tile-clip)"><svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock||themed?'':' filter="url(#pond-olive)"')+'><use href="'+(themed?'#arena-themed-pond-sheet':'#pond-sheet')+'"/></svg></g></g>'
 }
 export function occupy(units,others){
  const blocked=new Set(others);generalRoster=standingGenerals(units);
@@ -258,9 +286,10 @@ function animatePads(t,now,dt){
    dy+=q;tilt+=h.dir*q*.013
   }
   const fx=padAmbience(p,t);
-  p.dy=max(-4.8,min(7.8,dy+1.38*p.mass+fx.dy));
-  p.dx=.58*sin(.68*a)+.49*cos(p.y*.023+t*.97)+fx.dx;
-  p.tilt=tilt*(1-.35*p.mass)+fx.tilt
+  const settle=dryArena()?.16:1;
+  p.dy=max(-4.8,min(7.8,dy+1.38*p.mass+fx.dy))*settle;
+  p.dx=(.58*sin(.68*a)+.49*cos(p.y*.023+t*.97)+fx.dx)*settle;
+  p.tilt=(tilt*(1-.35*p.mass)+fx.tilt)*settle
  }
 }
 function arc(c,x,y,w,h,a,b,color,width){
@@ -275,11 +304,11 @@ function bob(c,p,t){
  c.beginPath();c.ellipse(0,6,33,26,0,0,2*PI);c.fillStyle='#002c4590';c.fill();
  const a=t*1.86+p.phase,u=.5+.5*sin(a),v=.5+.5*cos(a*.71);
  c.globalAlpha=.20+.41*u;
- arc(c,0,4,36+u*3,28+u*3,.32+v,1.96+v,'#8cf9ed',1.12);
- arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);
+ if(!dryArena()){arc(c,0,4,36+u*3,28+u*3,.32+v,1.96+v,'#8cf9ed',1.12);
+ arc(c,0,4,37+v*2,28+v*2,2.46+u,3.41+u,'#b4ffff',.98);}
  c.globalAlpha=1;
  if(p.image)c.drawImage(p.image,-39,-34,78,68);
- else c.drawImage(!p.rock&&gradedSheet?gradedSheet:sheet,i%7*144,Math.floor(i/7)*124,144,124,-39,-34,78,68);
+ else {const themed=skinSource(p);c.drawImage(themed?.img||(!p.rock&&gradedSheet?gradedSheet:sheet),themed?.x??i%7*144,themed?.y??Math.floor(i/7)*124,144,124,-39,-34,78,68);}
  // Quiet neutral contact shading only while a real crew rests on this leaf.
  // The existing heart/status/target art is above the pond and untouched.
  if(!p.rock&&!p.color&&p.mass>.05){
@@ -407,15 +436,15 @@ export function paint(c,canvas,now,drawFish,drawButterfly){
  c.save();
  c.setTransform(sx*m.a,sy*m.b,sx*m.c,sy*m.d,sx*(m.e-box.left),sy*(m.f-box.top));
  c.lineCap='round';
- fishSparks.length=0;for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
+ fishSparks.length=0;if(!dryArena())for(let j=0;j<3;j++)swimmer(c,t,j,drawFish);
  animatePads(t,now,dt);
  // Both paint passes share the existing decorative canvas and its RAF.
  // Every SVG hit path, actor, health pill, status badge and marker is above it.
- paintAmbience(c,t,'water');
+ if(!dryArena())paintAmbience(c,t,'water');
  for(const p of pads)bob(c,p,t);
  paintAmbience(c,t,'surface');
  for(const s of fishSparks)wildlifeSpark(c,s.x,s.y,s.size,s.reaction);
- droplets(c,t);visit(c,t,drawButterfly);
+ if(!dryArena())droplets(c,t);if(arenaSkin!=='tool-shed')visit(c,t,drawButterfly);
  c.restore();
  if(!board.classList.contains('pond-live'))board.classList.add('pond-live')
 }
