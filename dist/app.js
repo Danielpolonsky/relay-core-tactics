@@ -425,6 +425,9 @@ function dressBattle(){
  }
  $('#energy').setAttribute('aria-label',$('#energy').title);
  $('#energy').insertAdjacentHTML('beforeend',Paint.energy(state.players[battleHudTeam()].energy,turnBudget(battleHudTeam())));
+ // Keep emergency Thaw in the clear header gutter in narrow portrait battles.
+ const thaw=$('#thaw-command'),rivalCounter=$('#rival-chip'),thawGutter=illustrated&&rowToolsMQ.matches&&!thaw.hidden;
+ for(const [el,props] of [[thaw,{'--x':'2.5%','--y':'8.8%','--w':'21.5%','--paint-height':'4%'}],[rivalCounter,{left:matchMedia('(max-width:340px)').matches?'-3%':'.6%',top:'13.65%','max-width':'13%'}]])if(el)for(const [key,val] of Object.entries(props)){if(thawGutter)el.style.setProperty(key,val,'important');else el.style.removeProperty(key);}
  const cycle=$('#cycle-selected');
  if(!cycle.querySelector('.enamel'))cycle.insertAdjacentHTML('beforeend',Paint.cycle());
  for(const id of ['cancel','confirm']){

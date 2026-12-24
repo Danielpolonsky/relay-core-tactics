@@ -1246,3 +1246,17 @@ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app>#
  background:linear-gradient(#fff6cb,#e6bf64)!important;border:1.5px solid #b9832f!important;border-radius:20px!important;box-shadow:0 2px 4px #31200980!important;color:#533319!important;font:900 clamp(10px,3cqw,16px)/1 Lagoon,Georgia,serif!important;pointer-events:none!important
 }
 @media(max-height:520px) and (orientation:landscape){#app #battle-network-note:not([hidden]){left:calc(100% - var(--rail,35%)/2)!important;top:17%!important;max-width:27%;font-size:11px!important}}
+
+/* Park Thaw in the empty upper-left water gutter rather than on a home lily.
+   A live rival counter gets the outer gutter beneath it, not the board. */
+@media (orientation:portrait) and (max-width:700px){
+ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app#app #thaw-command:not([hidden]){
+  position:absolute!important;inset:auto!important;left:2.5%!important;top:8.8%!important;width:21.5%!important;height:4%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;transform:none!important;margin:0!important;z-index:9!important;white-space:nowrap!important;
+ }
+ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus):has(#thaw-command:not([hidden])) #app#app#app #rival-chip{
+  left:.6%!important;top:13.65%!important;max-width:13%!important;z-index:8!important;
+ }
+ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus):has(#thaw-command:not([hidden])) #app #rival-chip .side-chip{
+  min-width:0!important;max-width:100%!important;padding-inline:2px!important;gap:1px!important;
+ }
+}
