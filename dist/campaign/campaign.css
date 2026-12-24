@@ -275,3 +275,121 @@
  #app[data-view=starter] .starter-option{gap:2px}
  #app[data-view=starter] .camppaper .four{margin:3px 0 2px!important;gap:3px 6px!important}
 }
+
+/* Rival Council (#6): reused Relay painted scenic gallery, actual official full-body
+   generals, individual rival frames and a real selected deck preview. Trail only. */
+#app[data-view=campaign] .council-body{min-height:0;overflow-y:auto;overflow-x:hidden;background:#643719 url('codex-art/table.webp') center/cover}
+#app[data-view=campaign] .council-trail{
+ display:grid;grid-template-rows:minmax(118px,1fr) 42px minmax(148px,1.26fr) minmax(74px,.43fr) auto;
+ gap:4px;padding:0 6px 6px;min-height:100%;height:100%;box-sizing:border-box;position:relative;align-content:start;
+ background:linear-gradient(180deg,#3a1d0c00 32%,#3d210e90 63%,#3b1e0e50),url('codex-art/table.webp') center/cover;
+}
+#app[data-view=campaign] .council-generals{position:relative;min-height:0;overflow:hidden;margin-inline:-6px;background:#6e481c;isolation:isolate}
+#app[data-view=campaign] .council-generals>.slice{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:fill}
+#app[data-view=campaign] .council-choices{position:absolute;inset:0 3.1%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+#app[data-view=campaign] .council-general{position:relative;min-width:0;background:none;border:0;padding:0;isolation:isolate;overflow:visible;touch-action:manipulation}
+#app[data-view=campaign] .council-figurine{position:absolute;display:grid;place-items:end center;inset:-1% 2% 33%;z-index:2;pointer-events:none;filter:drop-shadow(1px 3px 2px #30200c80)}
+#app[data-view=campaign] .council-figurine>.figurine{width:100%;height:100%;max-width:100%;display:block;overflow:visible!important}
+#app[data-view=campaign] .council-platform{position:absolute;left:8%;right:8%;top:57%;height:15%;border-radius:50%;pointer-events:none;z-index:1}
+#app[data-view=campaign] .council-general.selected .council-platform{
+ border:2px solid #cfffe5;box-shadow:0 0 3px 2px #1adbc1,inset 0 0 6px #40eacf,0 0 12px 2px #33c8af;background:radial-gradient(ellipse,#79ffe922,transparent 70%)
+}
+#app[data-view=campaign] .council-general-name{position:absolute;display:grid;place-items:center;top:74.8%;left:6%;right:6%;height:9.5%;line-height:1;font:clamp(11px,3.1vw,16px)/1 B;color:#4d2710;text-shadow:0 1px #fff2ba;letter-spacing:-.035em;text-align:center;pointer-events:none}
+#app[data-view=campaign] .council-score{position:absolute;display:grid;place-items:center;left:31%;right:31%;top:85%;bottom:4%;border-radius:20px;background:linear-gradient(#9b622d,#5e3515);border:1px solid #d6a150;box-shadow:inset 0 1px #dab16c,0 1px 1px #40230c60;color:#fff4c8;font:clamp(9px,2.65vw,13px)/1 B;white-space:nowrap;pointer-events:none}
+#app[data-view=campaign] .council-general.selected .council-score{background:linear-gradient(#39b3a2,#08716b);border-color:#f2d580;box-shadow:0 0 5px #43e1c8}
+#app[data-view=campaign] .council-title{
+ position:relative;display:grid;place-items:center;isolation:isolate;margin:0 3%;min-width:0;font:clamp(22px,6vw,31px)/1 B;color:#54250b;text-shadow:0 1px #fff3ce;letter-spacing:-.035em;white-space:nowrap
+}
+#app[data-view=campaign] .council-title .skin{inset:-2% -5% 0}
+#app[data-view=campaign] .council-rivals{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;align-items:stretch;position:relative;isolation:isolate}
+#app[data-view=campaign] .council-rivals::before{content:'';position:absolute;inset:-5% -6px -3%;background:var(--realm) center 52%/cover;border-radius:18px;z-index:-1;opacity:.75}
+#app[data-view=campaign] .council-rival{
+ display:block;position:relative;min-width:0;min-height:0;border:0;background:none;padding:0;isolation:isolate;overflow:visible;touch-action:manipulation;color:#4c2812;
+ filter:drop-shadow(0 2px 2px #2616078c)
+}
+#app[data-view=campaign] .council-rival>.slice{position:absolute;inset:0 0 13%;width:100%;height:87%;z-index:-1}
+#app[data-view=campaign] .council-rival-seal{position:absolute;display:grid;place-items:center;top:3.5%;left:2%;width:22%;height:22%;font:clamp(14px,4.5vw,22px)/1 B;color:#7b4920;text-shadow:0 1px #fff3bf;pointer-events:none}
+#app[data-view=campaign] .council-rival-figure{position:absolute;display:grid;place-items:center;inset:7% 6% 30%;pointer-events:none;filter:drop-shadow(1px 3px 3px #211707aa)}
+#app[data-view=campaign] .council-rival-figure>.figurine{width:100%;height:100%;display:block}
+#app[data-view=campaign] .council-rival-name{position:absolute;display:grid;place-items:center;top:71%;left:10%;right:10%;height:12%;font:clamp(15px,4.3vw,22px)/1 B;letter-spacing:-.035em;text-align:center;text-shadow:0 1px #fff3c6;pointer-events:none}
+#app[data-view=campaign] .council-rival-action{position:absolute;bottom:0%;left:7%;right:7%;height:20%;min-height:29px;display:flex;align-items:center;justify-content:center;gap:4px;font:clamp(17px,4.8vw,23px)/1 B;color:#fff5cf;text-shadow:0 1px 1px #174533;isolation:isolate;white-space:nowrap}
+#app[data-view=campaign] .council-rival-action>.skin{inset:-4% -2%}
+#app[data-view=campaign] .council-rival-action>.nodeseal{position:relative;inset:auto;width:clamp(16px,5.5vw,26px);height:clamp(16px,5.5vw,26px);flex:none}
+#app[data-view=campaign] .council-rival:is(.locked,.owned) .council-rival-action{color:#5b4b37;font-size:clamp(13px,4.1vw,20px);text-shadow:0 1px #fff0cd}
+#app[data-view=campaign] .council-rival.locked .council-rival-action .skin{filter:saturate(.45) brightness(.93)}
+#app[data-view=campaign] .council-rival.locked .council-rival-figure{filter:saturate(.55) drop-shadow(1px 3px 3px #211707aa)}
+#app[data-view=campaign] .council-cleared-mark{position:absolute;right:5%;top:5%;background:#145b48;border:1px solid #edca6c;border-radius:8px;padding:3px 5px;color:#fff5d1;font:11px G}
+#app[data-view=campaign] .council-bottom{display:grid;grid-template-columns:1.03fr 1fr;gap:7px;min-width:0;min-height:0;align-items:stretch;padding:1px 3px}
+#app[data-view=campaign] .council-preview,#app[data-view=campaign] .council-unlock{position:relative;border:0;background:none;padding:0;min-width:0;min-height:0;display:grid;place-items:center;isolation:isolate;color:#51260d;touch-action:manipulation}
+#app[data-view=campaign] .council-card-tray{position:absolute;inset:1% 4% 10%;border:3px solid #c88629;border-radius:13px;background:linear-gradient(180deg,#4f2b12,#8d4c20 50%,#b7772f);box-shadow:inset 0 2px 5px #30150b,0 2px 1px #732f0f;overflow:hidden;pointer-events:none}
+#app[data-view=campaign] .council-card-tray::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18%;border:1px solid #e8bb6f;background:linear-gradient(#ca8837,#78421a);border-radius:4px;box-shadow:0 -1px #eec485}
+#app[data-view=campaign] .council-preview-face{position:absolute;top:-1%;height:79%;max-width:60%;object-fit:contain;left:29%;filter:drop-shadow(0 2px 1px #201004);transform:rotate(-12deg)}
+#app[data-view=campaign] .council-preview-face.card-1{left:46%;transform:rotate(10deg)}
+#app[data-view=campaign] .council-preview-label{display:grid;place-items:center;position:absolute;isolation:isolate;bottom:0;left:0;right:0;height:48%;font:clamp(15px,4.5vw,20px)/1 B;letter-spacing:-.035em;white-space:nowrap;text-shadow:0 1px #fff3ce}
+#app[data-view=campaign] .council-unlock{align-content:center;gap:3px;padding:9% 8% 7%;text-shadow:0 1px #fff1c2}
+#app[data-view=campaign] .council-unlock .skin{inset:2% -2% 0}
+#app[data-view=campaign] .council-unlock span:not(.skin){font:clamp(10px,2.9vw,14px)/1.1 G;text-align:center}
+#app[data-view=campaign] .council-unlock strong{font:clamp(13px,3.7vw,18px)/1.05 B;letter-spacing:-.035em;text-align:center;max-width:100%}
+#app[data-view=campaign] .council-unlock.reward{color:#fff5c7;text-shadow:0 1px #165044}
+#app[data-view=campaign] .council-rule{margin:0;text-align:center;font:clamp(9px,2.7vw,12px)/1.15 G;color:#fff0cc;text-shadow:0 1px #572708;min-height:0;padding:0 3px}
+#app[data-view=campaign] .council-trail .nextbrief:not(:empty){background:#fff0bd;border:2px solid #b98333;border-radius:10px;color:#522811;text-align:center;font:12px G;padding:5px 8px}
+#app[data-view=campaign] .council-trail .nextbrief:empty{display:none!important}
+#app[data-view=campaign] .council-active{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#app[data-view=campaign] .council-active .woodbtn{font-size:13px;min-height:35px}
+#app[data-view=campaign] .council-generals.four-council>.slice{display:none}
+#app[data-view=campaign] .council-generals.four-council{background:url('../garden/scene-squirrels.webp') center 44%/cover}
+#app[data-view=campaign] .four-council .council-choices{grid-template-columns:repeat(4,minmax(0,1fr));inset:0 1%}
+#app[data-view=campaign] .four-council .council-general-name{top:69%;height:16%;background:url('../garden/sign-brass.webp') center/100% 100%;padding:3px;font-size:clamp(8px,2.5vw,12px)}
+#app[data-view=campaign] :is(.council-general,.council-rival,.council-preview,.council-unlock):focus-visible{outline:3px solid #aafde5;outline-offset:-4px}
+@media(max-width:350px),(orientation:portrait) and (max-height:650px){
+ #app[data-view=campaign] .council-trail{grid-template-rows:minmax(111px,1fr) 32px minmax(132px,1.23fr) minmax(63px,.43fr) auto;gap:3px;padding-bottom:3px}
+ #app[data-view=campaign] .council-general-name{font-size:clamp(9px,3vw,13px);top:72.8%;height:12%}
+ #app[data-view=campaign] .council-score{font-size:9px;top:85%;bottom:4%}
+ #app[data-view=campaign] .council-title{font-size:21px}
+ #app[data-view=campaign] .council-rival-name{font-size:14px}
+ #app[data-view=campaign] .council-rival-action{font-size:15px;min-height:26px}
+ #app[data-view=campaign] .council-rival:is(.locked,.owned) .council-rival-action{font-size:13px}
+ #app[data-view=campaign] .council-rule{font-size:9px}
+}
+@media(min-width:700px) and (orientation:landscape) and (max-height:600px){
+ #app[data-view=campaign] .council-trail{min-height:385px;height:auto;grid-template-rows:135px 35px 170px 74px auto}
+}
+@media(prefers-reduced-motion:no-preference){#app[data-view=campaign] .council-general.selected .council-figurine{animation:council-enter .24s ease-out}@keyframes council-enter{from{transform:translateY(3px);opacity:.85}to{transform:translateY(0);opacity:1}}}
+
+/* Final reference-lock refinements: two-line engraved podium names and raised
+   angled card stack on the real painted wooden tray; no borrowed mockup figures. */
+#app[data-view=campaign] .camphead{background:#7f4a20 url('codex-art/table.webp') center/cover}
+#app[data-view=campaign] .camphead>.slice{width:102%;margin-left:-1%}
+#app[data-view=campaign] .camphead::after{height:3px;background:linear-gradient(#d89d47,#784018);box-shadow:0 1px 2px #3a200e80}
+#app[data-view=campaign] .council-trail{grid-template-rows:minmax(116px,1fr) 42px minmax(140px,1.20fr) minmax(82px,.53fr) auto}
+#app[data-view=campaign] .council-general-name{
+ top:67%;height:24%;left:4%;right:4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ background:url('../garden/sign-brass.webp') center/100% 100% no-repeat;font:clamp(12px,3.55vw,18px)/.97 B;letter-spacing:-.035em;padding:2px 5px 3px;text-shadow:0 1px #fff3ca;filter:drop-shadow(0 1px 1px #43260e)
+}
+#app[data-view=campaign] .council-general-name span,#app[data-view=campaign] .council-general-name b{font:inherit;white-space:nowrap}
+#app[data-view=campaign] .council-general[data-trail-faction=squirrels] .council-general-name b{font-size:.91em}
+#app[data-view=campaign] .council-score{top:88%;bottom:2%;z-index:4}
+#app[data-view=campaign] .council-card-tray{inset:0% 1% 7%;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:isolate}
+#app[data-view=campaign] .council-card-tray>.slice{position:absolute;inset:6% 0 0;width:100%;height:94%;transform:perspective(300px) rotateX(14deg);transform-origin:center bottom;filter:drop-shadow(0 3px 1px #3c210c)}
+#app[data-view=campaign] .council-card-tray::after{left:4%;right:4%;bottom:4%;height:19%;border:2px solid #d89a3c;background:linear-gradient(#deb06b,#965321 55%,#6e3611);border-radius:5px 5px 13px 13px;box-shadow:inset 0 1px #ffe2a2,0 2px 0 #3f210c;z-index:3}
+#app[data-view=campaign] .council-card-stack{display:block;position:absolute;left:23%;right:20%;top:-18%;height:99%;transform:perspective(240px) rotateX(44deg) rotateZ(-11deg);transform-origin:center 72%;filter:drop-shadow(0 5px 1px #321d0e9c);z-index:2}
+#app[data-view=campaign] .council-preview-face{position:absolute;top:10%;height:100%;max-width:none;width:auto;object-fit:contain;left:10%;transform:translateX(0);box-shadow:0 1px #e9d2a1,0 3px #9b7138,0 5px #f0cd89,0 7px #754b25;border-radius:5px;background:#d8b77a}
+#app[data-view=campaign] .council-preview-face.card-1{left:15%;top:6%;transform:rotate(1deg)}
+#app[data-view=campaign] .council-preview-face.card-2{left:21%;top:1%;transform:rotate(2deg)}
+#app[data-view=campaign] .council-preview-label{height:39%;z-index:4;font-size:clamp(14px,4.3vw,20px)}
+@media(max-width:350px),(orientation:portrait) and (max-height:650px){
+ #app[data-view=campaign] .council-trail{grid-template-rows:minmax(106px,1fr) 32px minmax(122px,1.18fr) minmax(70px,.54fr) auto}
+ #app[data-view=campaign] .council-general-name{font-size:11.5px;top:66%;height:25%}
+ #app[data-view=campaign] .council-score{top:88%;bottom:1.5%;font-size:9px}
+}
+
+/* Keep the painted pedestal halo behind the engraved name; substantial deck-stack
+   art fits in the raised tray instead of reading as two tiny flat icons. */
+#app[data-view=campaign] .council-general-name{z-index:3}
+#app[data-view=campaign] .council-card-stack{left:15%;right:11%;top:-24%;height:124%;transform:perspective(260px) rotateX(44deg) rotateZ(-10deg)}
+#app[data-view=campaign] .council-preview-face{height:105%;left:8%}
+#app[data-view=campaign] .council-preview-face.card-1{left:14%}
+#app[data-view=campaign] .council-preview-face.card-2{left:20%}
+
+/* Clip the raised stack at its own control, never beneath the footer rule. */
+#app[data-view=campaign] .council-preview{overflow:hidden}
