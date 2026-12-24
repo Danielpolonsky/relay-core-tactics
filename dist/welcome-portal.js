@@ -1,3 +1,4 @@
+import {mountPortalAmbient} from './welcome-portal-ambient.js';
 // Illustrated first-visit scene, camera and input lock. The existing app owns
 // the tutorial/skip actions; this module never creates a player or match.
 const baseArt='first-chapter-assets/welcome-portals.webp';
@@ -24,8 +25,9 @@ export function bindWelcomePortal(dialog,{choose,reduced=false}={}){
  dialog.tabIndex=-1;dialog.focus({preventScroll:true});
  art.addEventListener('error',()=>world.classList.add('portal-art-failed'));
  art.addEventListener('load',()=>world.classList.remove('portal-art-failed'));
+ const ambient=mountPortalAmbient({dialog,world,camera,art,reduced});
  async function enter(choice){
-  if(locked||!dialog.isConnected)return;locked=true;
+  if(locked||!dialog.isConnected)return;locked=true;ambient.pause();
   dialog.dataset.entering=choice;dialog.setAttribute('aria-busy','true');choices.forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true');});
   const reduce=typeof reduced==='function'?reduced():reduced;
   const fade=document.createElement('div');fade.className='welcome-portal-veil';fade.dataset.path=choice;fade.setAttribute('aria-hidden','true');document.body.append(fade);
@@ -50,12 +52,12 @@ export function bindWelcomePortal(dialog,{choose,reduced=false}={}){
    // The persistent cover is outside modal-root so a synchronous modal or
    // async ranked-entry replacement cannot expose an intermediate screen.
    fade.getAnimations?.().forEach(a=>a.cancel());
-   await choose(choice);
+   await choose(choice);ambient.dispose();
    await nextPaint();
   } catch(error){
    if(dialog.isConnected){
     camera.getAnimations?.().forEach(a=>a.cancel());aura.getAnimations?.().forEach(a=>a.cancel());delete dialog.dataset.entering;dialog.removeAttribute('aria-busy');locked=false;
-    choices.forEach(b=>{b.disabled=false;b.removeAttribute('aria-disabled');});
+    choices.forEach(b=>{b.disabled=false;b.removeAttribute('aria-disabled');});ambient.resume();
     choices[choice==='tutorial'?0:1].focus({preventScroll:true});
    }
    console.error('Welcome portal destination unavailable',error);
