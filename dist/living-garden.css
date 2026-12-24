@@ -987,3 +987,10 @@ body:has(#modal-root .home) #toast{top:auto!important;bottom:calc(env(safe-area-
  #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-pick[data-collection-state=locked]>.figurine{filter:brightness(0) saturate(100%) invert(10%) sepia(22%) saturate(1519%) hue-rotate(172deg) brightness(91%) contrast(94%) drop-shadow(0 2px 2px #151c1a)!important}
  #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-mystery-lock{scale:.86;transform-origin:center bottom}
 }
+
+@media(max-width:360px) and (orientation:portrait){@layer garden{
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-tag{grid-template-columns:23% minmax(0,1fr) 17%!important;gap:0!important;padding-inline:1%!important}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-tag b{min-width:0!important;max-width:100%!important;white-space:normal!important;line-height:.93!important;letter-spacing:-.04em!important;transform:none!important;text-overflow:clip!important;font-size:clamp(8px,var(--label),11px)!important;text-align:center}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-price{padding-inline:0 .3cqw!important;font-size:3.4cqw!important;height:5cqw!important}
+ #modal-root .realm-library.gallery:not(:has(.crew-progression-host)) .gallery-tag .rarity-compact{width:4.4cqw!important;height:4.4cqw!important}
+}}

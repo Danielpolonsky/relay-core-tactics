@@ -9,7 +9,7 @@ const plates={
 const label=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function zone(x,y,w,h){const pct=(n,m)=>(100*n/m).toFixed(5)+'%';return `--sx:${pct(x,WIDTH)};--sy:${pct(y,HEIGHT)};--sw:${pct(w,WIDTH)};--sh:${pct(h,HEIGHT)}`;}
 const sr=s=>`<span class="secondary-sr-only">${label(s)}</span>`;
-const hit=(name,coords,attr)=>`<button type="button" class="secondary-hit" style="${zone(...coords)}" ${attr} aria-label="${label(name)}">${sr(name)}</button>`;
+const hit=(name,coords,attr)=>`<button type="button" class="secondary-hit" style="${zone(...coords)}" ${attr} aria-label="${label(name)}">${sr(name)}${attr.startsWith('data-learn=')?`<span aria-hidden="true" class="secondary-compact-label">${label(name)}</span>`:''}</button>`;
 function plane(tab,display,contents,src){return `<div class="home-art-plane secondary-portrait" data-approved-secondary="${tab}">
  <h1 class="secondary-sr-only">${display}</h1>
  <img class="secondary-approved-bitmap" alt="" aria-hidden="true" draggable="false" src="${label(src)}" width="853" height="1844">

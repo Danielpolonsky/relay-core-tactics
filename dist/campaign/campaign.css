@@ -409,3 +409,6 @@
  #app[data-view=unlock] .wonrival :is(b,small){font-size:10px}
  #app[data-view=unlock] .celebrationplate{height:26px;font-size:16px}
 }
+
+/* Unlock preview only: convert the inherited decorative radio-like circles into useful deployment-cost seals. */
+#app[data-view=unlock] .squad-energy{position:absolute;left:2%;top:1.4%;z-index:2;display:grid;place-items:center;aspect-ratio:1;width:21%;height:auto;color:#5c2c0e;text-shadow:0 1px #fff6b9;font:900 clamp(9px,2.5vw,13px)/1 G;pointer-events:none}

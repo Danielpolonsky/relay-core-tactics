@@ -1501,7 +1501,7 @@ const homeViews={
  <button id="home-ai-opponents"><span>AI opponents</span><small>20 rivals · fixed-stat practice</small></button>
  ${arenaRow()}
  <button id="customize">Build a deck</button><a class="home-privacy-link" href="./privacy/">Privacy Policy</a></div></details>
- <button type="button" id="home-account-entry" class="home-identity" aria-label="${account.signedIn?'Open your account':'Sign in or create your account'}">${account.signedIn?'Account':'Sign in'}</button>
+ <button type="button" id="home-account-entry" class="home-identity" data-signed="${account.signedIn?'yes':'no'}" aria-label="${account.signedIn?'Open your account':'Sign in or create your account'}">${account.signedIn?'Account':'Sign in'}</button>
  <div class="home-menu-underlay" aria-hidden="true"></div><div class="arena-dry-hero" aria-hidden="true">${robot('mechanarch','S',178)}</div>
  <section class="home-command-menu" aria-label="Battle menu" ${menuPainted?'data-menu-painted':''}>
  <img class="home-menu-paint" src="${menuPaintURL('home-menu-assets/panel.webp')}" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
@@ -1728,7 +1728,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   }
  }
  wirePaintedSecondary($('#modal-root'));
- const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet home-origin-sheet home-preferences-sheet');bindPrefs();$('[data-close]').onclick=back;};
+ const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet home-origin-sheet home-preferences-sheet');bindPrefs();$$('.home-preferences-sheet .toggle-line').forEach(row=>{const input=row.querySelector('input');if(!input)return;const state=document.createElement('span');state.className='preference-state';state.setAttribute('aria-hidden','true');const sync=()=>state.textContent=input.checked?'ON':'OFF';sync();input.addEventListener('change',sync);row.append(state);});$('[data-close]').onclick=back;};
 
  if(!preparingLanding&&$('.sb-dc-name,.sb-porch')){fitDeckNames();fitHomePorch();document.fonts?.ready.then(()=>{fitDeckNames();fitHomePorch();});}
  const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
@@ -1825,7 +1825,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   $$('[data-open-faction]').forEach(el=>el.onclick=()=>navigateWelcome('factions',{realm:el.dataset.openFaction}));
   if(!$('.gallery'))$$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
  }
- if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){navigateWelcome('factions');return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
+ if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){navigateWelcome('factions');requestAnimationFrame(()=>{const plane=$('[data-approved-secondary="factions"]');if(!plane||plane.querySelector('.learn-origin-link'))return;const back=document.createElement('button');back.type='button';back.className='learn-origin-link';back.textContent='Back to Learn';back.setAttribute('aria-label','Back to Learn');back.onclick=()=>navigateWelcome('learn');plane.append(back);});return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
  if(tab==='account')wireAccount();
 }
 function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=>unitInfo(CH[cid],'decks')}={}){

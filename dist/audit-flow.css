@@ -380,3 +380,8 @@
  #modal-root#modal-root .difficulty-sheet .diff-option{min-height:64px!important;gap:3px!important;padding-inline:15px 55px!important}
  #modal-root#modal-root .difficulty-sheet .diff-option small{font-size:clamp(11px,3cqw,13px)!important;line-height:1.15!important;white-space:normal!important;text-wrap:pretty}
 }
+
+@layer garden{
+ #modal-root#modal-root .home-preferences-sheet .toggle-line>.preference-state{display:grid!important;place-items:center!important;position:absolute!important;right:0!important;top:50%!important;width:59px!important;transform:translateY(-50%);font:800 12px/1 Grandstander,Georgia!important;color:#67451e!important;pointer-events:none;z-index:2;text-align:center}
+ #modal-root#modal-root .home-preferences-sheet .toggle-line:has(input:checked)>.preference-state{color:#fff5c6!important}
+}

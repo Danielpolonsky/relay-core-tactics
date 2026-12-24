@@ -199,3 +199,7 @@
  #modal-root#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .art-settings summary{position:fixed!important;left:calc(50% + min(290px,40dvh) - 50px)!important;right:auto!important;top:12px!important;width:44px!important;height:44px!important}
  }
 }
+
+@layer garden{
+ #modal-root#modal-root .home-art-plane[data-cohesive-home] .home-identity[data-signed=yes]{background-image:url('garden/sign-lagoon.webp')!important;color:#fff3ca!important;text-shadow:0 1px #18453c!important}
+}
