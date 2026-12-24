@@ -158,8 +158,8 @@ function renderOnline(){
  bar.hidden=!onlineEnabled||!onlineView?.state;document.body.classList.toggle('relay-friend-battle',!bar.hidden);if(bar.hidden){document.body.classList.remove('online-trouble');return;}
  const room=onlineView,pending=!!transport()?.session?.pending;
  const rival=room.players[E.other(room.you)],foe=presentPlayerName(rival)+(rival?.isAI?' · AI':''),st={connected:'Connected',sending:'Sending move…',reconnecting:'Reconnecting…',expired:'Room expired'}[onlineStatus]||onlineStatus,trouble=onlineStatus==='reconnecting'||onlineStatus==='expired';
- bar.classList.toggle('trouble',trouble);bar.setAttribute('role','status');bar.innerHTML='<span class="ob-who">vs <b data-user-text>'+esc(foe)+'</b></span><span class="ob-side">'+(room.you==='S'?'South':'North')+'</span><span class="ob-state">'+(room.kind==='ranked-ai'&&rival?.isAI?'AI rival'+(st==='Connected'?'':' · '+st):st)+'</span>';bar.setAttribute('aria-atomic','true');bar.title=onlineStatus==='reconnecting'?'Connection lost. Moves can be sent after reconnecting.':onlineStatus==='expired'?'Room closed. Leave from the match menu.':'';document.body.classList.toggle('online-trouble',trouble);
- $('#phase-title').textContent=state.phase==='ended'?'Match over':pending?'Syncing…':state.activeTeam===room.you?'Your turn':canonicalActive?'Rival’s turn':'Friend’s turn';renderTurnPill();
+ bar.classList.toggle('trouble',trouble);bar.classList.toggle('quiet-connection',!pending&&onlineStatus==='connected');bar.classList.toggle('pending-connection',pending||onlineStatus==='sending');bar.setAttribute('role','status');bar.innerHTML='<span class="ob-who">vs <b data-user-text>'+esc(foe)+'</b></span><span class="ob-side">'+(room.you==='S'?'South':'North')+'</span><span class="ob-state">'+(room.kind==='ranked-ai'&&rival?.isAI?'AI rival'+(st==='Connected'?'':' · '+st):st)+'</span>';bar.setAttribute('aria-atomic','true');bar.title=onlineStatus==='reconnecting'?'Connection lost. Moves can be sent after reconnecting.':onlineStatus==='expired'?'Room closed. Leave from the match menu.':'';document.body.classList.toggle('online-trouble',trouble);
+ $('#phase-title').textContent=state.phase==='ended'?'Match over':state.activeTeam===room.you?'Your turn':canonicalActive?'Rival’s turn':'Friend’s turn';renderTurnPill();
  $('#save-status').textContent=pending?'● SYNCING':onlineStatus==='connected'?'● ONLINE SAVED':'● RECONNECTING';
  $('#south-name').textContent=(room.you==='S'?'YOU · ':'')+room.players.S.name;$('#north-name').textContent=(room.you==='N'?'YOU · ':'')+room.players.N.name;
  $('#undo').hidden=true;
@@ -345,6 +345,15 @@ function dressBattle(){
  document.body.classList.toggle('puzzle-play',!!scene);
  document.body.classList.toggle('illustrated',illustrated);
  arrangeBattle();
+ const connection=$('#online-bar');let networkNote=$('#battle-network-note');
+ if(!networkNote){networkNote=document.createElement('div');networkNote.id='battle-network-note';networkNote.setAttribute('role','status');networkNote.hidden=true;$('#app').append(networkNote);}
+ const paintConnection=illustrated&&!document.body.classList.contains('board-focus');
+ if(connection){if(paintConnection)connection.style.setProperty('display','none','important');else connection.style.removeProperty('display');}
+ const networkText=onlineStatus==='expired'?'Room closed':onlineStatus==='reconnecting'?'Reconnecting…':transport()?.session?.pending||onlineStatus==='sending'?'Sending move…':'';
+ networkNote.hidden=!paintConnection||!onlineEnabled||!onlineView?.state||!networkText;
+ if(networkNote.textContent!==networkText)networkNote.textContent=networkText;
+ const cf=$('#cycle-side');if(cf&&illustrated){if(cf.parentElement!==$('#app'))$('#app').append(cf);cf.style.setProperty('display',cf.hidden||hasSelection()?'none':'flex','important');}else if(cf){cf.style.removeProperty('display');if(cf.parentElement===$('#app')){const destination=rowToolsMQ.matches?$('.action-row'):$('.hand-section');destination.append(cf);}}
+ if(!illustrated){for(const side of ['north','south']){const note=$('#battle-seat-'+side);if(note)note.hidden=true;}}
  if(!illustrated&&!scene)return;
  if(illustrated){
  if(!$('#art-north')){
@@ -356,8 +365,11 @@ function dressBattle(){
  for(const [side,t] of [['north',E.other(view)],['south',view]]){
    const g=E.general(state,t),el=$('#art-'+side),hp=Math.max(0,g.health),max=E.unitMaxHealth(g);
    el.dataset.entryTeam=t;
-   el.innerHTML=Paint.plaque(g.characterId,hp,max,t===view,matchAlias(t));
-   el.setAttribute('aria-label',CH[g.characterId].name+', '+hp+' of '+max+' health. Faction details');
+   const alias=matchAlias(t),active=state.phase==='actions'&&state.activeTeam===t;
+   el.innerHTML=Paint.plaque(g.characterId,hp,max,t===view);
+   let note=$('#battle-seat-'+side);if(!note){note=document.createElement('span');note.id='battle-seat-'+side;note.className='battle-seat-note';$('#app').append(note);}
+   note.hidden=!alias&&!active;note.innerHTML=(alias?'<span class="battle-seat-alias" data-user-text>'+esc(alias)+'</span>':'')+(active?'<strong class="battle-seat-turn">'+(t===view?'Your turn':'Rival turn')+'</strong>':'');
+   el.setAttribute('aria-label',CH[g.characterId].name+(alias?', '+alias:'')+', '+hp+' of '+max+' health'+(active?', active turn':'')+'. Faction details');
    el.classList.toggle('their-turn',t!==view&&state.activeTeam===t);
  }
  }
@@ -435,8 +447,8 @@ function renderDeployTray(host,crew,view){
  const t=state.activeTeam,mine=crew.filter(u=>u.team===view),rivals=crew.filter(u=>u.team!==view),canAct=humanTurn()&&t===view;
  const card=u=>{const c=CH[u.characterId],out=u.deployments>=2,waiting=E.returnTurns(state,u)>0,ready=canAct&&E.canDeploy(state,u),poor=!out&&!waiting&&state.players[view].energy<E.deployCost(state,u),picked=mode==='deploy'&&actorId===u.id,label=c.name+' · '+returnLabel(u);
   return `<button class="deploy-card ${c.faction} ${out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle'} ${picked?'picked':''}" data-deploy-pick="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${rarityLabel('unit',c.id)} rarity. Tap to deploy. Hold for unit info.">${realmCard(CH[u.characterId],out?null:E.deployCost(state,u),u.team)}${out?'<span class="dc-flag">OUT</span>':waiting?'<span class="dc-flag">NEXT TURN</span>':u.deployments?'<span class="dc-flag last">LAST LIFE</span>':''}${livesPips(u)}</button>`;};
- host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap or drag':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<div class="deploy-complete"><span class="deploy-complete-icon" aria-hidden="true">✓</span><span><strong>Crew deployed</strong><small>Every crew member is in play.</small></span></div>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL</span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
- host.querySelector('.return-summary').onclick=()=>showReturns('rival');
+ host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap or drag':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<button type="button" class="deploy-complete deploy-back-actions"><span><strong>All crew in play</strong><small>Return to action cards</small></span></button>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL</span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
+ host.querySelector('.return-summary').onclick=()=>showReturns('rival');host.querySelector('.deploy-back-actions')?.addEventListener('click',()=>{handView='actions';clearSelection();render();$('#hand-view-toggle').focus({preventScroll:true});});
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});
 }
 // Tap a reserve card: home hexes glow; tap one, check the preview, Confirm.
@@ -455,11 +467,17 @@ function renderReturns(){
  document.body.classList.toggle('paid-deployment',paid);
  if(paid){
   if(!handView)handViewByTeam={};
-  if(!handView||handViewTeam!==view){handView=handViewByTeam[view]||(pocket.matches&&E.isAssault(state)?'actions':crew.some(u=>u.team===view&&u.deployments<2&&E.returnTurns(state,u)===0)?'crew':'actions');handViewTeam=view;}
+  if(!handView||handViewTeam!==view){handView=handViewByTeam[view]||(crew.some(u=>u.team===view&&u.deployments<2&&E.returnTurns(state,u)===0)&&(!pocket.matches||!E.isAssault(state)||!E.alive(state,view).some(u=>!u.isGeneral))?'crew':'actions');handViewTeam=view;}
+  const count=crew.filter(u=>u.team===view&&u.deployments<2).length,prior=renderReturns.reserveCount;
+  if(!tutorial&&prior?.map===state.mapId&&prior.team===view&&state.globalTurn>=prior.turn&&prior.count>0&&!count&&handView==='crew')handView='actions';
+  renderReturns.reserveCount={map:state.mapId,turn:state.globalTurn,team:view,count};
   handViewByTeam[view]=handView;
   if(host.parentElement!==$('.hand-section'))hand.before(host);
  }else if(host.parentElement!==$('.arena'))$('.board-wrap').before(host);
  const showingCrew=paid&&(tutorial?T.tutorialSteps[tutorialOrder()].order?.type==='deploy':handView==='crew');
+ const firstDeploy=paid&&!tutorial&&!scene&&!replay&&humanTurn()&&!hasSelection()&&E.alive(state,view).every(u=>u.isGeneral)&&crew.some(u=>u.team===view&&u.deployments===0&&E.canDeploy(state,u));
+ let nudge=$('#battle-deploy-hint');if(!nudge){nudge=document.createElement('div');nudge.id='battle-deploy-hint';nudge.setAttribute('role','status');$('#app').append(nudge);}nudge.hidden=!firstDeploy;nudge.textContent=showingCrew?'Deploy a crew member · tap a card':'Start by deploying · tap the crew icon';
+ document.body.classList.toggle('first-deploy-nudge',firstDeploy);
  document.body.classList.toggle('deploy-hand',showingCrew);toggle.hidden=!paid;
  toggle.innerHTML=showingCrew?'<span class="hv-long">Action </span>cards':'<span class="hv-long">Deploy </span>crew';toggle.setAttribute('aria-label',showingCrew?'Show action cards':'Show deployment crew');toggle.setAttribute('aria-pressed',String(showingCrew));toggle.classList.toggle('has-ready',!showingCrew&&humanTurn()&&crew.some(u=>u.team===view&&E.canDeploy(state,u)));
  $('.hand-section').setAttribute('aria-label',showingCrew?'Your deployment crew':'Your command cards');
@@ -867,10 +885,10 @@ function renderPlaques(){
  // The two scoreplates follow the viewing side in pass-and-play.
  host.innerHTML=[E.other(view),view].map((t,i)=>{
    const g=A&&E.general(state,t), p=state.players[t], team=i?'mintBase':'redBase';
-   const label=matchAlias(t)||(A?CH[g.characterId].name:faction(p.faction).name);
+   const label=A?CH[g.characterId].name:matchAlias(t)||faction(p.faction).name;
    const score=A?g.health+'/'+E.unitMaxHealth(g):p.score+'/2';
    const y=i?Number(board.maxY)+86:Number(board.minY)-110;
-   if(A)return '<g transform="translate('+board.cx+' '+y+')"><g class="flank"><g class="scoreplate" pointer-events="none" transform="translate(-166 -34) scale(.573)"><rect data-entry-team="'+t+'" width="580" height="118" fill="none"/>'+Paint.plaqueArt(g.characterId,Math.max(0,g.health),E.unitMaxHealth(g),i,matchAlias(t))+'</g></g></g>';
+   if(A)return '<g transform="translate('+board.cx+' '+y+')"><g class="flank"><g class="scoreplate" pointer-events="none" transform="translate(-166 -34) scale(.573)"><rect data-entry-team="'+t+'" width="580" height="118" fill="none"/>'+Paint.plaqueArt(g.characterId,Math.max(0,g.health),E.unitMaxHealth(g),i)+'</g></g></g>';
    return `<g class="scoreplate" transform="translate(${board.cx} ${y})" pointer-events="none">
     <rect data-entry-team="${t}" x="-195" y="-36" width="390" height="74" fill="none"/>${band(0,0,1,380,63)}
     ${band(0,-150,1,90,73)}${relief(i?5:4,-150,-2,78)}
@@ -938,7 +956,7 @@ function renderHand(){const t=onlineEnabled&&onlineView?.state?onlineView.you:st
  if(!hidden){lastHand=[...p.hand];renderHand.ready=true;}requestAnimationFrame(fitCardNames);
  $('#deck-count').textContent=`${p.drawPile.length} in deck · ${p.discardPile.length} discarded · ${E.structures(state,t).length} built`;$$('[data-card]').forEach(el=>el.onclick=e=>{if(!humanTurn()&&!replay&&state.phase==='actions'){inspectCard(el.dataset.card);return;}const kb=e.detail===0;selectCard(el.dataset.card);if(kb)requestAnimationFrame(()=>($('[data-hex].available')||$('#tokens .unit.targetable')||$('#cancel:not([hidden])'))?.focus({preventScroll:true}));});
  // Stormbound-style cycle tab beside the hand: there while this turn's free cycle is unused, gone once it is.
- const cyc=$('#cycle-side');if(cyc){const can=!hidden&&!$('#hand').hidden&&canCycle(p);if(!can)cycleMode=false;cyc.hidden=!can;cyc.classList.toggle('armed',cycleMode);cyc.setAttribute('aria-pressed',String(cycleMode));document.body.classList.toggle('cycle-mode',cycleMode);}
+ const cyc=$('#cycle-side');if(cyc){const can=!hidden&&!$('#hand').hidden&&canCycle(p);if(!can)cycleMode=false;cyc.hidden=!can;cyc.querySelector('span').textContent=cycleMode?'Pick card':'Free cycle';cyc.classList.toggle('armed',cycleMode);cyc.setAttribute('aria-pressed',String(cycleMode));document.body.classList.toggle('cycle-mode',cycleMode);}
 }
 // Phones: a long one-word card name shrinks until it fits its card (two-word names wrap first).
 // Home Battle tab never scrolls: if the porch's controls would overflow (short landscape, a Resume card), scale them down to fit.
@@ -1068,7 +1086,7 @@ function turnBudget(t){return state.boardTest&&t==='S'?C.rules.assault.maxEnergy
 function renderCommand(){const t=state.activeTeam,p=state.players[t],human=humanTurn(),hudTeam=battleHudTeam(),hud=state.players[hudTeam],budget=turnBudget(hudTeam);{const ins=$('#instruction'),v=voiceFor(viewTeam());ins.classList.toggle('has-voice',!!v&&!replay);if(v)ins.style.setProperty('--voice',v);}$('#phase-title').textContent=scene?'Lesson '+(sceneIndex+1):replay?'Replay':state.phase==='ended'?'Match over':t==='S'?(state.mode==='local'?'South’s turn':'Your turn'):state.mode==='local'?'North’s turn':'Opponent’s turn';renderTurnPill();$('#energy').innerHTML='<b class="energy-count"><span class="ec-now">'+hud.energy+'</span><span class="ec-max"> / '+budget+'</span></b>'+Array.from({length:C.rules.maxEnergy},(_,i)=>'<span class="'+(i>=hud.energy?'spent':'')+' '+(i>=budget?'locked':'')+'">'+icon('bolt')+'</span>').join('');$('#energy').title=hud.energy+' energy left of '+budget+(hudTeam===t?' this turn.':' from your turn; refills when you act.')+' Next allowance: '+Math.min(C.rules.maxEnergy,budget+1)+'. Maximum 6.';$('#end-turn').disabled=state.phase!=='actions'||replay||!human;$('#end-turn').classList.toggle('nudge',human&&!hasSelection()&&p.energy===0);$('#cycle').disabled=!selectedCard||p.cyclesUsed>0||!human;$('#cycle-hint').textContent=p.cyclesUsed?'used this turn':'1 free / turn';$('#confirm').hidden=!selectedAction||!human||!needsConfirmation();if(selectedAction){let lbl='';try{lbl=describe(selectedAction);}catch{}$('#confirm').innerHTML='<b class="confirm-main">Confirm <svg class="confirm-check" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m3.5 10 4.2 4.2 8.8-9" stroke="#54320e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m3.5 10 4.2 4.2 8.8-9" stroke="#ffe6a0" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></b>'+(lbl?'<small class="confirm-what">'+esc(lbl)+'</small>':'');}$('#cancel').hidden=!hasSelection();{const cs=$('#cycle-selected');if(cs)cs.hidden=!(mode==='printed'&&selectedCard&&human&&!p.cyclesUsed&&!replay);}$('#selected-details').innerHTML='';$('#action-options').innerHTML='';$('#preview').innerHTML='';$('#instruction').classList.remove('warn');
  const st=stepState();$('#steps').hidden=!human;$$('#steps li').forEach(li=>{const n=+li.dataset.step;li.classList.toggle('done',st>n);li.classList.toggle('now',st===n);});renderCoach();
  document.body.classList.toggle('confirm-ready',!!selectedAction&&human&&needsConfirmation());document.body.classList.toggle('selecting',(hasSelection()||!!selectedBuilding)&&human);document.body.classList.toggle('card-mode',mode==='printed'&&!!selectedCard);document.body.classList.toggle('deploy-mode',mode==='deploy');document.body.classList.toggle('building-mode',!!selectedBuilding&&human);document.body.classList.toggle('basic-mode',['step','jab','handoff','thaw'].includes(mode)&&!selectedBuilding);{const key=[selectedCard,mode,actorId,selectedBuilding].join('|');if(key!==renderCommand.key){renderCommand.key=key;textOpen=false;$('.command-panel').scrollTop=0;}}
- const activeRobot=state.units[actorId];const tb=$('#thaw-command');tb.hidden=!E.alive(state,hudTeam).some(u=>E.cold(state,u));tb.disabled=!human||p.energy<1;tb.classList.toggle('active',mode==='thaw');const gb=$('#general-command'),g=E.general(state,hudTeam),ability=battleHudAbility(g);if(gb){gb.hidden=!E.isAssault(state);gb.disabled=!human||!g?.position;gb.innerHTML=ability?robot(g.characterId,hudTeam,30)+'<span>'+ability.name+'<small>General command · once per turn</small></span>'+(g.generalAbilityTurn===state.globalTurn?' <span class="used-badge">Used</span>':' <b>'+ability.energy+svgIcon('bolt')+'</b>'):'General ability';gb.setAttribute('aria-label',ability?ability.name+' · general command · '+ability.energy+' energy'+(g.generalAbilityTurn===state.globalTurn?' · used this turn':''):'General ability');gb.classList.toggle('active',mode==='general');}
+ const activeRobot=state.units[actorId];const tb=$('#thaw-command');tb.hidden=!E.alive(state,hudTeam).some(u=>E.cold(state,u));tb.disabled=!human||p.energy<1;tb.classList.toggle('active',mode==='thaw');tb.setAttribute('aria-label','Thaw · 1 energy');tb.setAttribute('aria-pressed',String(mode==='thaw'));const gb=$('#general-command'),g=E.general(state,hudTeam),ability=battleHudAbility(g);if(gb){gb.hidden=!E.isAssault(state);gb.disabled=!human||!g?.position;gb.innerHTML=ability?robot(g.characterId,hudTeam,30)+'<span>'+ability.name+'<small>General command · once per turn</small></span>'+(g.generalAbilityTurn===state.globalTurn?' <span class="used-badge">Used</span>':' <b>'+ability.energy+svgIcon('bolt')+'</b>'):'General ability';gb.setAttribute('aria-label',ability?ability.name+' · general command · '+ability.energy+' energy'+(g.generalAbilityTurn===state.globalTurn?' · used this turn':''):'General ability');gb.classList.toggle('active',mode==='general');}
  $$('[data-basic="handoff"]').forEach(el=>el.hidden=E.isAssault(state));
  {const fz=!!activeRobot&&E.frozen(state,activeRobot);document.body.classList.toggle('frozen-pick',fz);$$('[data-basic="step"],[data-basic="jab"]').forEach(el=>el.classList.toggle('frozen-off',fz));tb.classList.toggle('lead',fz);}
  $$('[data-basic]').forEach(el=>{const action=el.dataset.basic,label={step:'Move',jab:'Jab',handoff:'Pass'}[action],used=basicUsed(activeRobot,action);el.classList.toggle('active',mode===action);el.classList.toggle('used',used);el.innerHTML=svgIcon(action==='step'?'move':action==='jab'?'jab':'core','b-ico')+'<span class="b-label">'+label+'</span><small class="basic-value">'+(action==='step'?(activeRobot?'up to '+E.moveRange(state,activeRobot)+' hex'+(E.moveRange(state,activeRobot)>1?'es':''):'pick a unit'):action==='jab'?(activeRobot?E.jabPower(activeRobot)+' dmg · range '+E.jabRange(activeRobot):'basic attack'):'core')+'</small>'+(used?' <span class="used-badge">Used</span>':' <b>1'+svgIcon('bolt')+'</b>');el.title=used?CH[activeRobot.characterId].name+' already used its basic '+label+' this turn. Cards can grant extra actions.':action==='handoff'?'Pass the core to an adjacent ally for 1 energy.':label+' for 1 energy, once per unit per turn.';el.disabled=!human||p.energy<1;el.setAttribute('aria-pressed',String(mode===action));el.setAttribute('aria-label',used?el.title:'Basic '+label+' · 1 energy');});
@@ -1282,9 +1300,9 @@ function presentEntry(onDone){
  clearTurnNote();warmTurnArt();
  const v=viewTeam(),assault=E.isAssault(state);
  const sides=[E.other(v),v].map((t,i)=>{
-  const p=state.players[t],id=assault?E.general(state,t).characterId:p.characterIds[0],name=matchAlias(t)||(assault?CH[id].name:faction(p.faction).name);
+  const p=state.players[t],id=assault?E.general(state,t).characterId:p.characterIds[0],name=assault?CH[id].name:matchAlias(t)||faction(p.faction).name;
   const side=onlineEnabled?(i?'Your crew':canonicalActive?'Rival':'Friend'):state.mode==='local'?(t==='S'?'South':'North'):i?'Your crew':'Rival';
-  return {team:t,name,caption:side+' · '+faction(p.faction).name,portrait:robot(id,t,90)};
+  return {team:t,name,caption:(assault&&matchAlias(t)?matchAlias(t):side)+' · '+faction(p.faction).name,portrait:robot(id,t,90)};
  });
  playEntry({sides,title:assault?'General Assault':'Core Heist',place:C.maps.find(m=>m.id===state.mapId)?.name||'Relay',reduce:!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches,onDone});
 }

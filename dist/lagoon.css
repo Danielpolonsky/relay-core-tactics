@@ -1196,3 +1196,53 @@ body.illustrated:not(.board-focus) #app #hand .command-card.active{outline:3px s
   html body.illustrated.needs-answer:not(.board-focus) #app#app .command-panel #confirm :is(.confirm-main,.confirm-what){color:#fff4cc!important;-webkit-text-fill-color:#fff4cc!important;text-shadow:0 1px #06464d!important}
  }
 }
+
+/* First-player audit: keep painted general names, a small persistent turn tag,
+   and truthful delivery status without a permanent board-covering banner. */
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app .battle-seat-note:not([hidden]){
+ display:flex!important;position:absolute!important;left:50%!important;top:var(--seat-note-y)!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:8!important;align-items:center;gap:5px;max-width:90%;padding:2px 7px 3px!important;box-sizing:border-box;
+ border:1.5px solid #ba8b36;border-radius:20px;background:linear-gradient(#fff1c8,#edce83);box-shadow:0 2px 3px #39240f83;color:#543212!important;font:900 clamp(9px,2.65cqw,14px)/1 Lagoon,Georgia,serif!important;pointer-events:none;white-space:nowrap;
+}
+#app .battle-seat-alias{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:25ch;color:#5b361d;font:inherit}
+#app .battle-seat-turn{color:#075b52;font:inherit;white-space:nowrap}
+#app #battle-seat-north .battle-seat-turn{color:#8c3928}
+#app #battle-deploy-hint[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #battle-deploy-hint:not([hidden]){
+ position:absolute!important;left:50%;top:68.0%;transform:translateX(-50%);width:max-content;max-width:78%;padding:2px 10px 3px;z-index:9;pointer-events:none;background:linear-gradient(#fff7d4,#ebcc80);color:#4a300e;border:2px solid #bf8c2c;border-radius:22px;box-shadow:0 2px 4px #1225249c;font:900 clamp(10px,3cqw,17px)/1.1 Lagoon,Georgia,serif;text-align:center
+}
+html.sb:not(#_):not(#__):not(#___) body.illustrated .deploy-back-actions{
+ display:flex!important;align-items:center;justify-content:center;padding:5px 10px!important;border:2px solid #e5b953!important;border-radius:14px!important;background:linear-gradient(#f9e5aa,#dfb66b)!important;color:#4f2e14!important;box-shadow:inset 0 1px 2px #fff3d3,0 2px 4px #58390e88!important;font:900 13px/1.2 Lagoon,Georgia,serif!important;min-height:44px;cursor:pointer
+}
+#app .deploy-back-actions small{display:block;color:#105b50;font:900 12px/1.2 Lagoon,Georgia,serif}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus):not(.deploy-hand):not(.order-panel):not(.learning-match) #app #cycle-side:not([hidden]){
+ display:flex!important;position:absolute!important;inset:auto!important;left:78.4%!important;top:8.8%!important;width:18.2%!important;height:4.65%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:2px 3px!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:2px!important;z-index:8!important;border:2px solid #b87c25!important;border-radius:22px!important;background:linear-gradient(#fff3ca,#e5b769)!important;box-shadow:inset 0 1.5px 0 #fff8d5,0 2px 3px #4b301d99!important;color:#533319!important;text-shadow:none!important
+}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #cycle-side:not([hidden]) span{font:900 clamp(10px,2.7cqw,15px)/1 Lagoon,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#533319!important;writing-mode:horizontal-tb!important;transform:none!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #cycle-side:not([hidden]) svg{width:13px!important;height:13px!important;color:#58341a!important;filter:none!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #cycle-side.armed{background:linear-gradient(#72ddcb,#087a75)!important;border-color:#ffe09a!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app :is(#cancel,#cycle-selected,#thaw-command):not([hidden]){
+ background:linear-gradient(#fff3ca,#e6bc74)!important;border:2px solid #b9832f!important;box-shadow:inset 0 1.5px 0 #fff9d9,0 2px 4px #41271180!important;border-radius:100px!important
+}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #thaw-command:not([hidden]){font:900 clamp(10px,3.0cqw,17px)/1 Lagoon,Georgia,serif!important;color:#4f3017!important;text-shadow:0 1px #fff4c7!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #thaw-command.active{background:linear-gradient(#8cdbef,#3b93b2)!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app :is(#cancel,#cycle-selected):not([hidden])>.enamel{width:90%!important;height:62%!important;left:5%!important;top:19%!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app :is(#cancel,#cycle-selected):not([hidden]){font-size:0!important;color:transparent!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app :is(#cancel,#cycle-selected):not([hidden])::after{display:none!important;content:none!important}
+@media(max-height:520px) and (orientation:landscape){
+ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #battle-deploy-hint:not([hidden]){top:64%;max-width:42%;font-size:11px}
+ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus):not(.deploy-hand):not(.order-panel):not(.learning-match) #app #cycle-side:not([hidden]){top:62%;left:78%;width:18%;height:6%}
+}
+
+#app #battle-seat-north{--seat-note-y:7.8%}
+#app #battle-seat-south{--seat-note-y:75.0%}
+body:not(.illustrated) #app .battle-seat-note,body.board-focus #app .battle-seat-note,#app .battle-seat-note[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app#app>#cycle-side:not([hidden]){display:flex!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app:has(#undo:not([hidden]))>#cycle-side:not([hidden]){top:13%!important}
+
+/* On illustrated battles the status lives in the water's header gap; never mask the board or a name. */
+#app #battle-network-note[hidden]{display:none!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app>#battle-network-note:not([hidden]){
+ display:block!important;position:absolute!important;top:10.1%!important;left:50%!important;transform:translateX(-50%)!important;padding:3px 11px 4px!important;z-index:12!important;max-width:52%;width:max-content;white-space:nowrap;text-align:center;
+ background:linear-gradient(#fff6cb,#e6bf64)!important;border:1.5px solid #b9832f!important;border-radius:20px!important;box-shadow:0 2px 4px #31200980!important;color:#533319!important;font:900 clamp(10px,3cqw,16px)/1 Lagoon,Georgia,serif!important;pointer-events:none!important
+}
+@media(max-height:520px) and (orientation:landscape){#app #battle-network-note:not([hidden]){left:calc(100% - var(--rail,35%)/2)!important;top:17%!important;max-width:27%;font-size:11px!important}}
