@@ -13,7 +13,7 @@ export function collectionPresentation(view,{practice=false,canUseFaction=null}=
   if(practice)return 'practice';
   if(!view)return 'unavailable';
   if(view.status==='reference')return 'reference';
-  if(view.status==='locked'||view.level===0)return 'locked';
+  if(view.status==='locked'||view.level===0||view.itemKind==='general'&&canUseFaction===false)return 'locked';
   if(view.level>0&&view.faction!=='neutral'&&canUseFaction===false)return 'faction-locked';
   return view.level>0?'owned':'unavailable';
 }

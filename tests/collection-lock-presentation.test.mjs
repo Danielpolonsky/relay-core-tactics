@@ -20,6 +20,7 @@ test('collection presentation never converts ownership denial/unknown into a gra
  assert.equal(state('wisp'),'faction-locked');assert.equal(policy.owns('wisp'),true);assert.equal(policy.canBuild('wisp'),false);
  assert.equal(state('eclipse'),'locked');assert.equal(policy.owns('eclipse'),false);assert.equal(policy.canResearch('eclipse'),true);
  assert.equal(state('sig_patch_up'),'owned');assert.equal(state('sig_wisp_rift'),'faction-locked');
+ assert.equal(collectionPresentation({itemKind:'general',level:1,status:'training',faction:'aliens'},{canUseFaction:false}),'locked');
  assert.equal(collectionPresentation(null),'unavailable');assert.equal(collectionPresentation(null,{practice:true}),'practice');assert.equal(collectionPresentation(viewItem(catalog,p,'eclipse'),{practice:true}),'practice');
  assert.match(collectionStateLabel('unavailable'),/unavailable/);
 });
