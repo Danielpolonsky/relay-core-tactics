@@ -3,7 +3,7 @@ export class TutorialSpotlight{
  constructor({onAction,onNext,onPause}){
   this.onAction=onAction;this.onNext=onNext;this.onPause=onPause;
   this.root=document.createElement('section');this.root.id='tutorial-guide';this.root.className='spotlight-tutorial';this.root.hidden=true;this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-labelledby','spotlight-title');
-  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><circle class="spotlight-aura" opacity="0"/><g class="spotlight-isolated" aria-hidden="true"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial"><span aria-hidden="true">✕</span> Exit tutorial</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
+  this.root.innerHTML='<svg class="spotlight-veil" aria-hidden="true"><defs><marker id="spotlight-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#ffd76a" stroke-width="2"/></marker></defs><path class="spotlight-shade" fill-rule="evenodd"/><circle class="spotlight-aura" opacity="0"/><g class="spotlight-isolated" aria-hidden="true"/><rect class="spotlight-ring" rx="13"/><path class="spotlight-arrow" marker-end="url(#spotlight-arrowhead)"/></svg><button type="button" id="spotlight-action" class="spotlight-action"></button><div class="spotlight-card"><div class="spotlight-top"><span id="spotlight-progress"></span><button type="button" id="tutorial-pause" aria-label="Pause or exit tutorial"><svg class="tutorial-exit-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="#794415" stroke-width="3" stroke-linecap="round" fill="none"/></svg> Exit tutorial</button></div><h2 id="spotlight-title"></h2><p id="spotlight-prompt" aria-live="polite"></p><button type="button" id="tutorial-next" class="primary"></button></div>';
   document.body.append(this.root);this.card=this.root.querySelector('.spotlight-card');this.action=this.root.querySelector('#spotlight-action');this.next=this.root.querySelector('#tutorial-next');
   this.action.onclick=()=>this.onAction();this.next.onclick=()=>this.onNext();this.root.querySelector('#tutorial-pause').onclick=()=>this.onPause();
   document.addEventListener('keydown',e=>{
@@ -62,6 +62,10 @@ export class TutorialSpotlight{
   candidates.sort((a,b)=>overlap(a)-overlap(b)||a.rank-b.rank);const place=candidates[0];Object.assign(this.card.style,{left:place.x+'px',top:place.y+'px'});
   const center={x:x+bw/2,y:y+bh/2},cardCenter={x:place.x+cw/2,y:place.y+ch/2};
   const below=cardCenter.y>center.y,sx=Math.max(place.x+18,Math.min(center.x,place.x+cw-18)),sy=below?place.y-9:place.y+ch+9,ex=center.x,ey=below?y+bh+8:y-8;
-  this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${sx} ${sy} Q${sx} ${(sy+ey)/2} ${ex} ${ey}`);
+  // In a side-by-side landscape layout, point at the nearest edge of
+  // the actual target rather than below a button on the opposite rail.
+  const horizontal=place.x+cw+14<x||x+bw+14<place.x;
+  if(horizontal){const right=cardCenter.x<center.x,start=right?place.x+cw+8:place.x-8,end=right?x-8:x+bw+8,ay=Math.max(place.y+18,Math.min(center.y,place.y+ch-18));this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${start} ${ay} Q${(start+end)/2} ${ay} ${end} ${center.y}`);}
+  else this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${sx} ${sy} Q${sx} ${(sy+ey)/2} ${ex} ${ey}`);
  }
 }

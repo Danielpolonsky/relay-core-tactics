@@ -915,3 +915,65 @@ body:has(#modal-root .home) #toast{top:auto!important;bottom:calc(env(safe-area-
   html.landscape-ok body.illustrated:not(.board-focus,.puzzle-play,.replaying) #app #turn-pill{flex:0 0 72px!important;width:72px!important;max-width:72px!important}
  }
 }
+
+/* Keep the same current painted battle HUD during the guided lesson.
+   All action targets live in the existing controls; the spotlight recalculates
+   the real button geometry instead of drawing a second fake Confirm. */
+@layer garden {
+ html body.illustrated.confirm-ready #app#app .command-panel button#confirm:not([hidden]):enabled{
+  background:transparent url(progression/crew-art/button-teal.webp) center/100% 100% no-repeat!important;
+  background-color:transparent!important;border:0!important;border-image:none!important;border-radius:0!important;
+  box-shadow:none!important;filter:none!important;color:#fff5d6!important;-webkit-text-fill-color:#fff5d6!important;
+  text-shadow:0 1px 1px #003b3c!important;
+  padding:3px 10px 5px!important;gap:1px!important;align-items:center!important;justify-content:center!important;
+  flex-direction:column!important;
+ }
+ html body.illustrated #app#app .command-panel button#confirm:not([hidden]) .confirm-main{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  color:#fff5d6!important;-webkit-text-fill-color:#fff5d6!important;text-shadow:0 1px 1px #003b3c!important;
+  font:900 clamp(13px,4.1vw,17px)/1.06 RelayDeckHand,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
+ }
+ html body.illustrated #app#app .command-panel button#confirm:not([hidden]) .confirm-check{
+  display:inline-block!important;width:15px!important;height:15px!important;flex:none!important;
+ }
+ html body.illustrated #app#app .command-panel button#confirm:not([hidden]) .confirm-what{
+  display:block!important;max-width:100%!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;
+  color:#fff2b9!important;-webkit-text-fill-color:#fff2b9!important;text-shadow:0 1px #00454a!important;
+  font:700 10px/1.1 RelayDeckHand,sans-serif!important;letter-spacing:0!important;margin:0!important;padding:0!important;
+ }
+ html body.illustrated #app#app .command-panel button#confirm>.enamel,html body.illustrated #app#app .command-panel button#confirm::before,html body.illustrated #app#app .command-panel button#confirm::after{display:none!important;content:none!important}
+ html body.replaying #replay-bar#replay-bar button#rb-leave,
+ html #tutorial-guide#tutorial-guide .spotlight-top button#tutorial-pause{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  background:transparent url(progression/crew-art/button-cream.webp) center/100% 100% no-repeat!important;
+  border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;
+  color:#552b13!important;-webkit-text-fill-color:#552b13!important;text-shadow:0 1px #fff8d7!important;
+  padding:0 11px 2px!important;font:700 12px/1.06 RelayDeckHand,sans-serif!important;
+  text-decoration:none!important;min-height:44px!important;height:44px!important;white-space:nowrap!important;
+ }
+ html body.replaying #replay-bar#replay-bar button#rb-leave{width:90px!important;min-width:90px!important;flex:none!important}
+ html #tutorial-guide#tutorial-guide .spotlight-top button#tutorial-pause{min-width:108px!important;flex:none!important}
+ html #tutorial-guide#tutorial-guide #tutorial-pause .tutorial-exit-mark{width:14px!important;height:14px!important;flex:none!important}
+ @media(max-width:700px) and (orientation:portrait){
+  html body.illustrated.confirm-ready #app#app .command-panel button#confirm:not([hidden]):enabled{display:flex!important}
+  html body.illustrated #app#app .command-panel button#confirm:not([hidden]) .confirm-what{display:none!important}
+  html body.replaying #replay-bar#replay-bar button#rb-leave{width:84px!important;min-width:84px!important;padding-inline:7px!important}
+ }
+ @media(max-height:500px) and (orientation:landscape){
+  html body.illustrated #app#app .command-panel button#confirm:not([hidden]) .confirm-main{font-size:14px!important}
+ }
+}
+
+/* In the actual short landscape rail, the tutorial explanatory paper replaces
+   the normal expanded order preview. Keep the real button and hand inside
+   the rail instead of allowing the scrollport to slip behind the plaques. */
+@layer garden {
+ @media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  html.landscape-ok body.illustrated.tutorial-active #app#app .bottom-dock{justify-content:flex-start!important;overflow:hidden!important;padding:39px 7px 35px!important;gap:5px!important}
+  html.landscape-ok body.illustrated.tutorial-active #app#app .command-panel :is(#selected-details,#action-options,#preview,#own-chip,#faction-status,#basic-status,#coach){display:none!important}
+  html.landscape-ok body.illustrated.tutorial-active #app#app .command-panel{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+  html.landscape-ok body.illustrated.tutorial-active #app#app .hand-section{height:clamp(78px,25vh,104px)!important;min-height:0!important;max-height:104px!important}
+  html.landscape-ok body.illustrated.confirm-ready #app#app .command-panel button#confirm#confirm:not([hidden]):enabled{display:flex!important;padding:2px 12px 3px!important;background:transparent url(progression/crew-art/button-teal.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  html.landscape-ok body.illustrated.confirm-ready #app#app .command-panel button#confirm#confirm:not([hidden]) .confirm-what{display:none!important}
+ }
+}
