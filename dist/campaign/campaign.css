@@ -271,7 +271,7 @@
 }
 /* Preserve the original, full-height dock on the shortest phone without hiding confirm. */
 @media (orientation:portrait) and (max-width:350px) and (max-height:640px){
- #app[data-view=starter] .starter-option .fcard{width:79%}
+ #app[data-view=starter] .camppaper .starter-option .fcard{width:min(90%,96px);height:83px;aspect-ratio:533/469}
  #app[data-view=starter] .starter-option{gap:2px}
  #app[data-view=starter] .camppaper .four{margin:3px 0 2px!important;gap:3px 6px!important}
 }
