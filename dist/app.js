@@ -1825,7 +1825,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   $$('[data-open-faction]').forEach(el=>el.onclick=()=>navigateWelcome('factions',{realm:el.dataset.openFaction}));
   if(!$('.gallery'))$$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
  }
- if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){navigateWelcome('factions');requestAnimationFrame(()=>{const plane=$('[data-approved-secondary="factions"]');if(!plane||plane.querySelector('.learn-origin-link'))return;const back=document.createElement('button');back.type='button';back.className='learn-origin-link';back.textContent='Back to Learn';back.setAttribute('aria-label','Back to Learn');back.onclick=()=>navigateWelcome('learn');plane.append(back);});return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
+ if(tab==='learn')$$('[data-learn]').forEach(el=>el.onclick=()=>{const k=el.dataset.learn;if(k==='tutorial'){tutorialIntro();return;}if(k==='factions'){navigateWelcome('factions');requestAnimationFrame(()=>{const plane=$('[data-approved-secondary="factions"]');if(!plane||plane.querySelector('.learn-origin-link'))return;const back=document.createElement('button');back.type='button';back.className='learn-origin-link';back.textContent='‹ Learn';back.setAttribute('aria-label','Back to Learn');back.onclick=()=>navigateWelcome('learn');plane.append(back);});return;}returnHome=true;if(k==='puzzles')lessonsMenu();else help(k==='rules'?'basics':k);});
  if(tab==='account')wireAccount();
 }
 function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=>unitInfo(CH[cid],'decks')}={}){
