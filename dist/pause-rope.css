@@ -1,0 +1,149 @@
+/* Authored pause artwork cut into physical signs and rope sections; never a whole
+   screenshot. The board behind is always the real, stationary battle. */
+@layer garden {
+ #modal-root#modal-root .overlay:has(.rope-pause){
+  background:rgba(4,27,35,.57)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:0!important;overflow:hidden!important;align-items:flex-start!important;justify-content:center!important
+ }
+ #modal-root#modal-root .overlay>.modal.rope-pause{
+  --rp-w:min(100vw,58dvh,470px);position:relative!important;inset:auto!important;
+  flex:none!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;
+  min-height:0!important;min-width:0!important;overflow:hidden!important;padding:0!important;margin:0!important;
+  background:none!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;
+  color:#572b16!important;display:flex!important;justify-content:center!important;align-items:flex-start!important
+ }
+ #modal-root .rope-pause::before,#modal-root .rope-pause::after{display:none!important;content:none!important}
+ #modal-root .rp-swing{
+  width:var(--rp-w);flex:none;max-width:100%;transform-origin:50% 0;perspective:950px;pointer-events:none;
+  animation:rp-idle-sway 6.8s 1.65s ease-in-out infinite;will-change:transform
+ }
+ #modal-root .rp-drop{width:100%;display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d;
+  animation:rp-descent 1.45s cubic-bezier(.22,.75,.25,1) both;will-change:transform}
+ #modal-root .rp-hinge{width:100%;display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d;transform-origin:50% 0;will-change:transform;
+  animation:rp-unfold 1.05s cubic-bezier(.18,.72,.23,1) both}
+ #modal-root .rp-hinge-a{animation-delay:.13s;--rp-angle:-80deg}
+ #modal-root .rp-hinge-b{animation-delay:.24s;--rp-angle:75deg}
+ #modal-root .rp-hinge-c{animation-delay:.35s;--rp-angle:-72deg}
+ #modal-root .rp-hinge-d{animation-delay:.44s;--rp-angle:65deg}
+ #modal-root .rp-line{
+  position:relative;width:100%;height:calc(var(--rp-w)*.048);flex:none;z-index:0;
+  margin-block:-3px;pointer-events:none
+ }
+ #modal-root .rp-line::before,#modal-root .rp-line::after{
+  content:"";position:absolute;left:28.3%;top:0;bottom:0;width:calc(var(--rp-w)*.036);
+  background:url('pause-rope/rope.webp') center top / 100% auto repeat-y;filter:drop-shadow(0 2px 2px #13130499)
+ }
+ #modal-root .rp-line::after{left:auto;right:28.3%}
+ #modal-root .rp-top-rope{height:clamp(64px,calc(var(--rp-w)*.295 + max(0px,(100dvh - var(--rp-w)*1.75)*.10)),164px);margin:0 0 -8px}
+ #modal-root .rp-top-rope::before{left:20%;bottom:6px}
+ #modal-root .rp-top-rope::after{right:20%;bottom:6px}
+ #modal-root .rp-knot{position:absolute;bottom:-1px;width:calc(var(--rp-w)*.06);height:calc(var(--rp-w)*.13);object-fit:fill;pointer-events:none}
+ #modal-root .rp-knot.one{left:18.9%}#modal-root .rp-knot.two{right:18.9%;transform:scaleX(-1)}
+ #modal-root .rp-save-link{height:calc(var(--rp-w)*.13);margin-top:-7px;margin-bottom:-4px;display:grid;place-items:center}
+ #modal-root .rp-save-link::before{left:24.1%}#modal-root .rp-save-link::after{right:24.1%}
+ #modal-root .rp-save-link .rp-knot{height:calc(var(--rp-w)*.055);bottom:-3px;width:calc(var(--rp-w)*.045)}
+ #modal-root .rp-save-link .rp-knot.one{left:23%}#modal-root .rp-save-link .rp-knot.two{right:23%}
+ #modal-root .rp-join{height:calc(var(--rp-w)*.059);margin-top:-5px;margin-bottom:-5px}
+ #modal-root .rp-join::before{left:29.2%}#modal-root .rp-join::after{right:28.2%}
+ #modal-root .rp-join .rp-knot{height:calc(var(--rp-w)*.051);bottom:-3px;width:calc(var(--rp-w)*.042)}
+ #modal-root .rp-join .rp-knot.one{left:28.3%}#modal-root .rp-join .rp-knot.two{right:27.3%}
+ #modal-root .rp-sign,#modal-root .rp-title,#modal-root .rp-status{
+  display:block!important;position:relative!important;flex:none!important;isolation:isolate;
+  margin:0 auto!important;padding:0!important;border:none!important;border-image:none!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;overflow:visible!important;line-height:1!important;min-width:0!important;height:auto!important;
+  filter:drop-shadow(0 3px 3px #0005);transform-origin:50% 4%;z-index:1
+ }
+ #modal-root .rp-title{width:84.2%;aspect-ratio:494/173;min-height:0!important}
+ #modal-root .rp-status{width:45.5%;aspect-ratio:267/47;z-index:2;filter:drop-shadow(0 2px 2px #0005)}
+ #modal-root .rp-status.rp-dynamic-status{width:57%;min-height:28px!important}
+ #modal-root .rp-sign{pointer-events:auto!important;cursor:pointer!important;min-height:44px!important;touch-action:manipulation}
+ #modal-root .rp-resume{width:88.3%;aspect-ratio:518/127}
+ #modal-root .rp-main{width:63.4%;aspect-ratio:372/89}
+ #modal-root .rp-preferences{width:69.2%;aspect-ratio:406/87}
+ #modal-root .rp-concede{width:62.4%;aspect-ratio:366/79}
+ #modal-root .rp-title>img,#modal-root .rp-status>img,#modal-root .rp-sign>img{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:fill!important;pointer-events:none!important;user-select:none!important
+ }
+ #modal-root .rp-title .rp-kind,#modal-root .rp-status .rp-status-copy,#modal-root .rp-sign .rp-dynamic-label{
+  position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2;
+  margin:0!important;padding:0!important;font-family:Grandstander,Lagoon,var(--book-hand),serif!important;
+  white-space:normal;line-height:1.05!important;color:#642f13!important;pointer-events:none;
+  text-shadow:0 1px #fff0b6;font-weight:900!important
+ }
+ #modal-root .rp-title .rp-kind{inset:25% 20% 54%;font-size:clamp(11px,3.6vw,17px)!important;text-transform:uppercase}
+ #modal-root .rp-status .rp-status-copy{inset:4% 11% 5%;font-size:clamp(10px,2.8vw,14px)!important}
+ #modal-root .rp-resume .rp-dynamic-label{inset:10% 9% 17% 29%;font-size:clamp(14px,4.2vw,21px)!important;color:#fff0bb!important;text-shadow:0 2px 2px #133a2c}
+ #modal-root .rp-main .rp-dynamic-label{inset:12% 8% 15% 32%;font-size:clamp(13px,3.7vw,18px)!important}
+ #modal-root .rp-sign:focus-visible{outline:3px solid #fff4b2!important;outline-offset:1px!important;border-radius:24px!important}
+ #modal-root .rp-sign:disabled{opacity:.62!important}
+ #modal-root .rp-sign:not(:disabled):active{transform:translateY(2px) scale(.985)}
+ #modal-root .rp-sign::before,#modal-root .rp-sign::after{display:none!important;content:none!important}
+ #modal-root .rp-options{width:100%;display:grid;justify-items:center;border:0!important;background:none!important;padding:0!important;margin:0!important;min-height:0!important}
+ #modal-root .rp-options>summary{list-style:none!important}
+ #modal-root .rp-options>summary::-webkit-details-marker{display:none!important}
+ #modal-root .rp-drawer[hidden]{display:none!important}
+ #modal-root .rp-drawer{
+  position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:auto;
+  background:#0b2c35c9!important;padding:12px;overflow:auto;overscroll-behavior:contain
+ }
+ #modal-root .rp-drawer-panel{
+  width:min(94vw,440px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;
+  padding:26px 24px 24px;background:#f8e4b5;
+  color:#533013!important;border:12px solid transparent;border-image:url('garden/page.webp') 170 fill / 36px;
+  box-shadow:0 9px 28px #071b1dc4;font-family:Grandstander,Lagoon,var(--book-hand),serif!important
+ }
+ #modal-root .rp-drawer-panel h2{font:900 25px/1.05 Grandstander,Lagoon,serif!important;text-align:center;margin:0 0 10px!important;color:#583313}
+ #modal-root .rp-drawer-panel p{font:700 14px/1.25 Grandstander,Lagoon,serif!important;text-align:center;margin:0 0 11px!important;color:#644726}
+ #modal-root .rp-drawer-panel .toggle-line{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #bb935d60;color:#533013!important;font:750 15px/1.2 Grandstander,Lagoon,serif!important}
+ #modal-root .rp-drawer-panel .toggle-line label{min-width:0;flex:1}#modal-root .rp-drawer-panel .toggle-line small{display:block;font-size:12px;line-height:1.15;color:#654a30;margin-top:3px}
+ #modal-root .rp-drawer-panel input[type=checkbox]{width:24px;height:24px;accent-color:#16756a;flex:none}
+ #modal-root .rp-drawer-panel .rp-more{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+ #modal-root .rp-drawer-panel .rp-more button,#modal-root .rp-drawer-panel .rp-close{
+  background:url('garden/sign-brass.webp') center/100% 100% no-repeat!important;border:0!important;
+  min-height:44px;padding:7px 12px!important;color:#562d13!important;font:850 14px/1.1 Grandstander,Lagoon,serif!important
+ }
+ #modal-root .rp-drawer-panel .rp-close{display:block;width:100%;background-image:url('garden/sign-lagoon.webp')!important;color:#fff1c2!important;margin:12px 0 0}
+ @keyframes rp-descent{0%{transform:translate3d(0,-112%,0)}58%{transform:translate3d(0,10px,0)}74%{transform:translate3d(0,-5px,0)}88%{transform:translate3d(0,2px,0)}100%{transform:translate3d(0,0,0)}}
+ @keyframes rp-unfold{0%{transform:rotateX(var(--rp-angle,70deg))}58%{transform:rotateX(-8deg)}78%{transform:rotateX(4deg)}100%{transform:rotateX(0)}}
+ @keyframes rp-idle-sway{0%,100%{transform:rotate(0deg)}25%{transform:rotate(.58deg)}75%{transform:rotate(-.58deg)}}
+ body.reduced-motion #modal-root :is(.rp-swing,.rp-drop,.rp-hinge){animation:none!important;transform:none!important;will-change:auto!important}
+ @media(prefers-reduced-motion:reduce){#modal-root :is(.rp-swing,.rp-drop,.rp-hinge){animation:none!important;transform:none!important;will-change:auto!important}}
+ @media(max-height:490px){#modal-root .rp-top-rope{height:28px}#modal-root .rp-drawer-panel{padding:20px 18px}}
+}
+
+@layer garden{
+ #modal-root .rp-art-missing{background:linear-gradient(#fae6b0,#c59144)!important;border:2px solid #bc8c38!important;border-radius:12px!important}
+ #modal-root .rp-art-missing.rp-resume{background:linear-gradient(#208b81,#0a574f)!important;color:#fff1c2!important}
+ #modal-root .rp-art-missing .sr-only{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;display:grid!important;place-items:center;font:800 16px Grandstander,Lagoon,serif!important;padding:12px!important;color:inherit!important}
+}
+
+@layer garden{
+ /* Rope ends extend into the authored attachment loops, never float loose. */
+ #modal-root .rp-top-rope::before,#modal-root .rp-top-rope::after{bottom:-14px!important}
+ #modal-root .rp-top-rope .rp-knot{bottom:-16px!important}
+ #modal-root .rp-join::before,#modal-root .rp-join::after{top:-13px!important;bottom:-9px!important}
+ #modal-root .rp-join .rp-knot{bottom:-8px!important}
+ #modal-root .rp-save-link::before,#modal-root .rp-save-link::after{top:-9px!important;bottom:-8px!important}
+ #modal-root .rp-save-link .rp-knot{bottom:-6px!important}
+ #modal-root .rp-drawer-panel h2{color:#583313!important;-webkit-text-fill-color:#583313!important;text-shadow:none!important}
+ #modal-root .rp-drawer-panel p,#modal-root .rp-drawer-panel h3{color:#644726!important;-webkit-text-fill-color:#644726!important;text-shadow:none!important}
+ #modal-root .rp-drawer-panel .toggle-line label{color:#533013!important;-webkit-text-fill-color:#533013!important;text-shadow:none!important}
+ #modal-root .rp-drawer-panel .toggle-line small{color:#654a30!important;-webkit-text-fill-color:#654a30!important;text-shadow:none!important}
+ #modal-root .rp-drawer-panel .rp-more button{color:#562d13!important;-webkit-text-fill-color:#562d13!important;text-shadow:none!important}
+ #modal-root .rp-drawer-panel .rp-close{color:#fff1c2!important;-webkit-text-fill-color:#fff1c2!important}
+ @media(hover:hover){#modal-root .rp-swing:has(.rp-sign:hover){animation-play-state:paused}}
+}
+@layer garden{
+ #modal-root .rp-preferences .rp-dynamic-label{inset:12% 11% 14% 29%;font-size:clamp(11px,3.1vw,16px)!important;color:#642f13!important;-webkit-text-fill-color:#642f13!important}
+}
+@layer garden{
+ #modal-root .rp-drawer-panel{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #modal-root .rp-drawer-content{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+ #modal-root .rp-drawer-panel .rp-close{flex:none}
+ #modal-root .rp-more:empty{display:none!important}
+ #modal-root .rp-preferences .rp-dynamic-label{font-size:clamp(12px,3.6vw,17px)!important}
+}
+@layer garden{
+ #modal-root .rp-title .rp-kind-long{font-size:clamp(9px,2.7vw,14px)!important;line-height:1!important}
+}
