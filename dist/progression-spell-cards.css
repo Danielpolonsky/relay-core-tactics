@@ -680,3 +680,17 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progressio
  .spell-progression-page .sp-panel-body .sp-upgrade-footer .sp-jade{background-size:100% 34px!important}
  .spell-progression-page .sp-panel-body .sp-action-footer :is(.sp-choose,.sp-read-rule){background-size:100% 36px!important}
 }
+
+/* Mystery detail deliberately reveals only acquisition information. */
+.spell-progression-page[data-mystery=true] .sp-panel-body[data-pane=mystery]{
+ flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important
+}
+.spell-progression-page[data-mystery=true] .sp-locked-note{
+ margin:auto 0;text-align:center
+}
+.spell-progression-page[data-mystery=true] .sp-locked-note h3{
+ margin:0 0 .5em;font-size:clamp(17px,5.2cqi,24px);color:#4d250b
+}
+.spell-progression-page[data-mystery=true] .sp-action-footer>button{
+ min-height:44px!important;flex:none!important
+}

@@ -626,6 +626,6 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
   max-inline-size:100%!important;max-block-size:var(--dc-shelf-face)!important;
  }
  #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-entire-paint[data-collection-state=locked]>.dc-painted-card{
-  filter:grayscale(.92) brightness(.66)!important;
+  filter:none!important;
  }
 }

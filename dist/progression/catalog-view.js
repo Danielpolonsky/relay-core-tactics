@@ -102,6 +102,14 @@ export function mountSpellDetail(host,api,{id,onBack=()=>{},onCrew=()=>{},onNavi
  function render(){
   if(disposed)return;
   const v=api.view(id);if(!v){root.textContent='Card unavailable';return;}
+  // Uncollected catalog entries are mystery silhouettes. Never render their
+  // actual card name, rules, evolution names or named owner as a spoiler.
+  if(v.status==='locked'){
+   root.dataset.mystery='true';
+   root.innerHTML='<header class="sp-decks-header"><img class="sp-header-art" src="'+esc(asset('decks-header.webp'))+'" alt="" fetchpriority="high"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2 data-short-title>Locked card</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'">'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+esc(def?.energy??'')+' energy · Not collected</p></div><div class="sp-panel-body" data-pane="mystery"><div class="sp-scroll" role="region" aria-label="How to collect this card"><div class="sp-locked-note"><h3>Discover this card</h3><p>'+(v.crewId?'Recruit its associated crew member through Campaign rewards or targeted research.':'Earn card rewards or unlock faction starter decks through Campaign.')+'</p></div></div><div class="sp-action-footer sp-upgrade-footer"><button type="button" data-sp-go-campaign class="sp-jade">Campaign</button>'+(v.crewId?'<button type="button" data-sp-owner class="sp-rule-close">Find related crew</button>':'')+'</div></div></div><div class="sp-dock">'+dockHTML+'</div>';
+   return;
+  }
+  delete root.dataset.mystery;
   const m=v.milestones.find(x=>x.id===milestone)||v.milestones.find(x=>!x.selectedId)||v.milestones.at(-1);
   milestone=m?.id||null;
   const c=m?.choices.find(x=>x.id===choice)||m?.choices.find(x=>x.active)||m?.choices.find(x=>x.ready)||m?.choices[0];choice=c?.id||null;

@@ -32,7 +32,10 @@ test('every catalog face uses its original viewport URL without a competing back
  assert.doesNotMatch(html,/#svgView|--dc-under/);
  assert.match(html,/data-collection-state="locked" data-def-info="sig_wisp_rift"/);
  assert.match(html,/data-collection-state="owned" data-def-info="sig_patch_up"/);
- assert.match(html,/data-full-face="foliage-atmosphere\/sig_wisp_rift.svg"/);
+ assert.match(html,/data-full-face="foliage\/locked\/sig_wisp_rift.webp"/);
+ const locked=html.match(/<button[^>]*data-def-info="sig_wisp_rift"[^>]*>[\s\S]*?<\/button>/)[0];
+ assert.match(locked,/aria-label="Locked card,/);assert.doesNotMatch(locked,/Rift Step|RIFT STEP|title=/);
+ const owned=html.match(/<button[^>]*data-def-info="sig_patch_up"[^>]*>[\s\S]*?<\/button>/)[0];assert.match(owned,/aria-label="Patch Up,/);assert.match(owned,/foliage-atmosphere\/sig_patch_up.svg/);
  const guest=renderDecksCatalog({cards:content.cards.slice(0,2),activeName:'Practice',activeId:'a'});
  assert.doesNotMatch(guest,/data-collection-state="locked"|data-progress-status="locked"/);
  assert.match(guest,/data-collection-state="practice"/);

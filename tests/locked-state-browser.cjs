@@ -39,12 +39,21 @@ try {
  const direct=async(path,body)=>{at+=1600;const q=await handlers[path](new Request(origin+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+auth,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));return{code:q.status,...await q.json()};};
  const init=await direct('/api/progression');assert.equal((await direct('/api/progression',{op:'mutate',command:{type:'starter',faction:'robots'},expectedRevision:init.profile.revision,requestId:'locked-state-starter'})).code,200);
  const actual=await direct('/api/progression');
- for(const [w,height] of [[390,844],[320,568],[430,932],[1280,800]]){
+ for(const [w,height] of [[390,759],[320,568],[430,932],[1280,800]]){
   browser=await launch();
   const {p,ctx}=await open(w,height);await ctx.addInitScript(s=>localStorage.setItem('relay.account.v1',JSON.stringify(s)),{token:auth,username:account.profile.username,displayName:account.profile.displayName,revision:account.profile.revision,dirty:false});
   await go(p);await click(p,'[data-home-tab="decks"]');await p.waitForSelector('.dc-scroll .dc-progression[data-progress-status="locked"]');
   await p.waitForTimeout(500);await shot(p,'catalog-'+w);
   const locks=await p.locator('.dc-scroll .dc-card').evaluateAll(es=>es.slice(0,16).map(e=>{const im=e.querySelector('img.dc-painted-card'),r=im?.getBoundingClientRect(),c=e.getBoundingClientRect();return {id:e.dataset.defInfo,state:e.querySelector('.dc-progression')?.dataset.progressStatus,img:im?.src.slice(-100),natural:[im?.naturalWidth,im?.naturalHeight],display:[r?.width,r?.height],card:[c.width,c.height],fit:im&&getComputedStyle(im).objectFit}}));record('faces-'+w,locks);assert(locks.every(x=>!x.img?.includes('#svgView')&&x.fit==='contain'));assert(locks.filter(x=>x.state==='locked').every(x=>x.display[1]/x.display[0]>1.4&&x.display[1]/x.display[0]<1.65));
+  const vis=await p.locator('.dc-scroll .dc-card').evaluateAll(es=>es.map(e=>({id:e.dataset.defInfo,state:e.dataset.collectionState,label:e.getAttribute('aria-label'),text:e.innerText,title:e.getAttribute('title'),src:e.querySelector('.dc-painted-card')?.getAttribute('src'),full:e.querySelector('.dc-painted-card')?.dataset.fullFace})));
+  for(const e of vis){const def=c.content.cards.find(d=>d.id===e.id);assert(def);if(e.state==='locked'){assert(e.label.startsWith('Locked card,'));assert(!e.text.includes(def.name));assert(!e.title);assert(!e.label.includes(def.name));assert(!e.full||e.full.includes('foliage/locked/'));}else{assert(e.label.includes(def.name));}}
+  const lockedId='sig_willow_trail';assert(!actual.profile.items[lockedId]);
+  await click(p,'.dc-scroll [data-def-info="'+lockedId+'"]');await p.waitForSelector('.spell-progression-page[data-mystery=true]');
+  const dialog=p.locator('.spell-progression-page');assert((await dialog.innerText()).includes('Locked card'));assert(!(await dialog.innerText()).includes('Safe Trail'));assert.equal(await dialog.locator('[data-sp-upgrade],[data-sp-evolve]').count(),0);
+  assert(await dialog.locator('[data-sp-go-campaign]').isVisible());assert(await dialog.locator('[data-sp-owner]').isVisible());await shot(p,'mystery-detail-'+w);
+  if(w===390){await click(p,'[data-sp-owner]');await p.waitForSelector('[data-crew-view="willow"]');assert.equal(await p.locator('.gallery-stage').getAttribute('data-collection-state'),'locked');await click(p,'[data-cp-tab=research]');assert(await p.locator('[data-cp-action=track]').isVisible());await shot(p,'mystery-owner-research-'+w);await click(p,'[data-home-tab="decks"]');}
+  else await click(p,'[data-sp-back]');await p.waitForSelector('.dc-scroll .dc-card');
+  if(w===390){await click(p,'.dc-scroll [data-def-info="sig_patch_up"]');await p.waitForSelector('.spell-progression-page');assert(!(await p.locator('.spell-progression-page').getAttribute('data-mystery')));assert((await p.locator('.sp-info h2').innerText()).includes('Patch Up'));await shot(p,'owned-detail-'+w);await click(p,'[data-sp-back]');}
   await click(p,'[data-home-tab="factions"]');await click(p,'[data-open-faction="robots"]');await shot(p,'roster-'+w);record('roster-'+w,await p.locator('.gallery-pick').evaluateAll(es=>es.map(e=>({id:e.dataset.unitInfo,state:e.dataset.collectionState,label:e.getAttribute('aria-label')}))));
   const roster=await p.locator('.gallery-pick').evaluateAll(es=>es.map(e=>({id:e.dataset.unitInfo,state:e.dataset.collectionState})));assert(roster.every(e=>e.state===(actual.profile.items[e.id]?'owned':'locked')));
   const missing=c.content.characters.filter(x=>x.faction==='robots').find(x=>!actual.profile.items[x.id]).id;
@@ -56,7 +65,7 @@ try {
    for(const fac of ['aliens','squirrels','frost']){
     await click(p,'[data-faction-index]');await click(p,'[data-faction-index]');await click(p,'[data-open-faction="'+fac+'"]');
     const all=await p.locator('.gallery-pick').evaluateAll(es=>es.map(e=>({id:e.dataset.unitInfo,state:e.dataset.collectionState,filter:getComputedStyle(e.querySelector('.figurine')).filter})));
-    assert(all.every(e=>e.state===(actual.profile.items[e.id]?'faction-locked':'locked')&&e.filter.includes('grayscale')));
+    assert(all.every(e=>e.state===(actual.profile.items[e.id]?'faction-locked':'locked')&&e.filter.includes('brightness(0)')));
     await shot(p,'locked-'+fac+'-390');
     const g=c.content.generals.find(x=>x.faction===fac).id;await click(p,'.gallery-end [data-unit-info="'+g+'"]');await p.waitForSelector('[data-crew-view="'+g+'"]');
     assert.equal(await p.locator('.gallery-stage').getAttribute('data-collection-state'),'locked');assert.equal(await p.locator('.cp-levelchip').innerText(),'Locked');assert(!((await p.locator('.cp-content').innerText()).includes('Level 0')));

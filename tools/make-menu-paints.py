@@ -24,6 +24,9 @@ cards=json.loads((dist/'content.json').read_text())['cards']
 first=priority+[c['id'] for c in sorted(cards,key=lambda c:c['name'].lower()) if c['id'] not in priority][:8]
 exact={k for k in assets if not k.startswith('foliage-atmosphere/') and '/gallery-' not in k and '/scene-' not in k and k not in ('lagoon/circuit.webp','lagoon/bloom.webp','lagoon/bramble.webp','lagoon/frost.webp')}
 exact.update('foliage-atmosphere/'+id+'.svg' for id in first);exact.add('garden/first-mechanarch.webp')
+for id in first:
+    k='foliage/locked/'+id+'.webp'
+    if (dist/k).exists(): assets[k]=330;exact.add(k)
 assets['garden/first-mechanarch.webp']=0
 files={};parts=[];offset=0
 for src,w in assets.items():

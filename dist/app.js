@@ -9,7 +9,7 @@ import * as Action from './action-motion.js';
 import {dragOrders} from './drag-orders.js';
 import {waveCardIds} from './painted-wave.js';
 import {paintedFactionLanding,paintedLearnLanding,wirePaintedSecondary} from './secondary/painted-secondary.js';
-import {renderDecksCatalog,bindDecksCatalog,collectionPresentation,collectionStateLabel} from './deck-catalog.js';
+import {renderDecksCatalog,bindDecksCatalog,collectionPresentation,collectionStateLabel,mysteryCardURL} from './deck-catalog.js';
 import {paintedPopup} from './painted-popup.js';
 import {regalDetailAsset,renderRegalDetail,warmRegalDetail} from './regal-detail.js';
 import * as Pond from './lily-pond.js';
@@ -69,7 +69,7 @@ function collectionState(id,view=undefined){
  const v=view===undefined?collectionUI?.view(id):view;
  return collectionPresentation(v,{canUseFaction:v?collectionPolicy()?.canUseFaction(v.faction):null});
 }
-const lockChip=s=>s==='locked'||s==='faction-locked'?'<span class="gallery-lock-chip">'+(s==='locked'?'Locked':'Faction locked')+'</span>':'';
+const lockChip=s=>s==='locked'?'<span class="gallery-lock-chip gallery-mystery-lock" aria-hidden="true"><svg viewBox="0 0 58 62"><path d="M12 21V14a17 17 0 0 1 34 0v7" fill="none" stroke="#231c10" stroke-width="12"/><path d="M12 21V14a17 17 0 0 1 34 0v7" fill="none" stroke="#ffdb81" stroke-width="6"/><rect x="2" y="21" width="54" height="39" rx="11" fill="#edaa36" stroke="#3c2913" stroke-width="3"/><rect x="6" y="25" width="46" height="31" rx="8" fill="none" stroke="#ffeb9f" stroke-width="2"/><path d="M29 30a6 6 0 0 0-3 11l-2 8h10l-2-8a6 6 0 0 0-3-11z" fill="#452610"/></svg></span>':s==='faction-locked'?'<span class="gallery-lock-chip">Faction locked</span>':'';
 
 const collectionDecks=()=>{const p=collectionPolicy();if(!p)return [];const base=p.filter(allDecks()),starter=p.defaultDeck(setupObjective);return starter&&!base.some(d=>d.id===starter.id)?[starter,...base]:base;};
 const canEarn=d=>!!collectionUI?.authoritative&&!!d&&!!collectionPolicy()?.canPlay(d)&&[...d.characters,...d.commonCards].every(id=>collectionUI.snapshot().items[id]);
@@ -1816,7 +1816,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
 function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=>unitInfo(CH[cid],'decks')}={}){
  const c=CA[id];if(!c||!collectionUI||!spellMount)return;
  landingPages.clear();modal('<div class="progression-spell-host"></div>','welcome home progression-spell-page');
- spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>inspectorFace(c,'S',c.energy),dockHTML:gardenDock('decks'),onChanged:()=>{landingPages.clear();policyMemo=null;}});
+ spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>collectionState(id)==='locked'?'<img class="painted-neutral-image" src="'+esc(menuPaintURL(mysteryCardURL(id)))+'" width="330" height="490" alt="">':inspectorFace(c,'S',c.energy),dockHTML:gardenDock('decks'),onChanged:()=>{landingPages.clear();policyMemo=null;}});
 }
 function baseRegalCrew(c){return {id:c.id,title:c.name,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),priceLabel:c.isGeneral?c.maxHealth+' / '+c.maxHealth+' HP':c.deploymentCost+' energy to deploy',owner:factionName(c.faction),factsLabel:'Crew facts',detailStats:[['Move',c.moveSpeed],['Jab',c.basicAttack],['Range',c.jabRange],['Health',c.maxHealth]],extra:'<p>'+esc(c.isGeneral?'General':unitIdentity(c))+'</p>'};}
 function unitInfo(c,from='factions',full=false){

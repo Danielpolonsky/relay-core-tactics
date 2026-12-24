@@ -17,6 +17,7 @@ export function collectionPresentation(view,{practice=false,canUseFaction=null}=
   if(view.level>0&&view.faction!=='neutral'&&canUseFaction===false)return 'faction-locked';
   return view.level>0?'owned':'unavailable';
 }
+export const mysteryCardURL=id=>'foliage/locked/'+encodeURIComponent(id)+'.webp';
 export const collectionStateLabel=state=>({locked:'Locked – not collected','faction-locked':'Collected – faction locked',owned:'Collected',unavailable:'Collection status unavailable',practice:'Fixed-stat practice reference',reference:'Reference only'})[state]||'';
 // Progress belongs to the actual catalog card. Deck quantity and collectible copies are independent.
 export function renderCatalogProgress(v){
@@ -36,17 +37,17 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
   const tile=(d,copies=0)=>{
     const duplicate=defs.filter(x=>x.name===d.name).length>1,kind=d.effect?.handler==='build'?'Building':d.kind==='signature'?'Personal spell':'Spell';
     const faction=F(d), r=rarityMeta(d.id), tier=r?.id||'common', label=r?.label||'Common';
-    const painted=paintedCard(d);
-    const aperture=painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
     const pv=progressionView?.(d.id)||null;
     const progress=pv?.status!=='reference'&&pv?renderCatalogProgress(pv):null;
     const state=collectionState?.(d.id,pv)||collectionPresentation(pv,{practice:!progressionView});
-    const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],duplicate?kind:null,progress?.label,collectionStateLabel(state)].filter(Boolean).join(', '));
+    const mystery=state==='locked',painted=mystery?mysteryCardURL(d.id):paintedCard(d);
+    const aperture=painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
+    const aria=escape([mystery?'Locked card':d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],duplicate&&!mystery?kind:null,progress?.label,collectionStateLabel(state)].filter(Boolean).join(', '));
     const base=painted&&firstPaint(painted);
     // Keep the SVG's real portrait aspect and the level plate separate.
     const full=painted;
     const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="330" height="490" src="'+escape(base&&base!==painted?base:full)+'"'+(base&&base!==painted?' data-full-face="'+escape(full)+'"':'')+'>':null;
-    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'" data-collection-state="'+escape(state)+'" data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(duplicate?'<span class="dc-type-label" aria-hidden="true" data-card-type="'+(d.effect?.handler==='build'?'building':'spell')+'">'+(d.effect?.handler==='build'?'Building':'Spell')+'</span>':'')+(progress?.html||'')+'</button>';
+    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'" data-collection-state="'+escape(state)+'" data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(duplicate&&!mystery?'<span class="dc-type-label" aria-hidden="true" data-card-type="'+(d.effect?.handler==='build'?'building':'spell')+'">'+(d.effect?.handler==='build'?'Building':'Spell')+'</span>':'')+(progress?.html||'')+'</button>';
   };
   const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');

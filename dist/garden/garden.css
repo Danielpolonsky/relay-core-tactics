@@ -1611,7 +1611,7 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
    dim guest practice or the entire illustrated scene. */
 @layer garden{
  #modal-root#modal-root .gallery :is(.gallery-pick,.gallery-stage,.gallery-general)[data-collection-state=locked]>.figurine{
-  filter:grayscale(.92) brightness(.58) drop-shadow(0 1cqw .6cqw #240e0499)!important;
+  filter:brightness(0) saturate(0) drop-shadow(0 1cqw .6cqw #240e0499)!important;
  }
  #modal-root#modal-root .gallery :is(.gallery-pick,.gallery-stage,.gallery-general)[data-collection-state=faction-locked]>.figurine{
   filter:saturate(.45) brightness(.8) drop-shadow(0 1cqw .6cqw #240e0499)!important;
@@ -1630,4 +1630,10 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
   position:absolute;top:calc(var(--feet) - 5%);left:50%;transform:translate(-50%,-50%);font-size:clamp(12px,4cqw,18px)
  }
  #modal-root .gallery .gallery-general>.gallery-lock-chip{max-width:35%;white-space:normal}
+}
+
+@layer garden{
+ #modal-root#modal-root .gallery .gallery-mystery-lock{width:clamp(24px,8cqw,38px);height:auto;aspect-ratio:58/62;padding:0;border:none;border-radius:0;background:transparent;box-shadow:none}
+ #modal-root#modal-root .gallery .gallery-mystery-lock svg{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px #241a0b)}
+ #modal-root#modal-root .gallery .gallery-stage>.gallery-mystery-lock{width:clamp(29px,10cqw,45px)}
 }
