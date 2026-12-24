@@ -229,3 +229,28 @@
  #app[data-view=starter] .camppaper .gtitle{font-size:21px!important;line-height:1!important;margin:2px 0!important}
  #app[data-view=starter] .camppaper .action{margin-top:3px!important;min-height:36px!important}
 }
+#app .camphead{background:#392316 url('../garden/walnut.webp') center/cover}
+#app .camphead::after{content:'';position:absolute;inset:auto 0 0;height:7px;background:linear-gradient(#e7b466,#956226 35%,#432a14 90%);box-shadow:0 2px 4px #39231399;pointer-events:none}
+#app .campaign-loading-head{height:clamp(75px,22vw,110px);flex:none;text-align:center;display:grid;place-items:center;background:url('../garden/walnut.webp') center/cover;color:#fff0bf;text-shadow:0 2px #4b2915;font:34px B}
+#app .campaign-loading{display:grid;place-items:center;min-height:130px;color:#563719;font:18px B;text-align:center}
+#app[data-view=campaign] .nextbrief:empty{display:none}
+#app[data-view=campaign] .nextbrief:not(:empty){padding:5px 3px;min-height:0}
+@media(orientation:portrait){
+ #app .campaign-dock{width:100%!important;aspect-ratio:898/220!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;margin:0!important}
+ #app[data-view=campaign] .body{overflow-y:auto;min-height:0}
+ #app[data-view=campaign] .camppaper{height:auto!important;min-height:calc(100% - 6px)!important;overflow:visible!important}
+ #app[data-view=campaign] .roads{flex:0 0 auto!important}
+}
+
+@media (orientation:portrait) and (max-height:800px){
+ #app[data-view=campaign] .camppaper .roads{gap:5px;margin:5px 0 3px}
+ #app[data-view=campaign] .road{padding:4px 5px}
+ #app[data-view=campaign] .road header .faction-preview{min-height:34px}
+ #app[data-view=campaign] .camppaper .bodycopy{margin:4px 0 5px}
+}
+@media (orientation:portrait) and (max-height:675px){
+ #app[data-view=campaign] .camppaper .roads{gap:3px;margin:3px 0 2px}
+ #app[data-view=campaign] .road{padding:2px 5px}
+ #app[data-view=campaign] .road header .faction-preview{min-height:29px}
+ #app[data-view=campaign] .camppaper>.action{margin-top:2px}
+}

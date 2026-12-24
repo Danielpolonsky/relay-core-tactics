@@ -31,7 +31,7 @@ test('reveal uses immutable receipt and valid real counts; unopened has no synth
 test('gross copies, unlock and surplus are separately described, no implied extra XP',()=>{
  assert.equal(rewardCopyText({count:1}),'+1 copy');assert.equal(rewardCopyText({count:3}),'+3 copies');
  assert.equal(rewardDetails({count:3,copiesAdded:3,wildcardsAdded:0}),'');
- assert.equal(rewardDetails({count:6,recruited:true,copiesAdded:5,wildcardsAdded:0}),'Unlocked · 5 upgrade copies');
+ assert.equal(rewardDetails({count:6,recruited:true,copiesAdded:5,wildcardsAdded:0}),'New card unlocked · 5 extra upgrade copies');
  assert.equal(rewardDetails({count:3,copiesAdded:1,wildcardsAdded:2}),'1 upgrade copy · +2 faction wildcards');
 });
 test('all required original-sourced and alternate chest assets exist with valid WebP',()=>{

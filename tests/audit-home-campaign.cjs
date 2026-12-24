@@ -33,7 +33,7 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  const go=async(p,url='/')=>{await p.goto(origin+url);await p.waitForSelector('#battle',{timeout:60000});};
  const create=async(p,name,starter,direct=false)=>{if(direct){await p.goto(origin+'/?play=ranked');await p.waitForSelector('#play-create');}else{await go(p);await p.click('#battle');}await p.click('#play-create');await p.fill('#acct-user',name);await p.fill('#acct-pass','origin-fixture-password');await p.locator('#account-submit').focus();await p.keyboard.press('Enter');await p.waitForURL(u=>u.pathname.endsWith('/campaign/')&&(!direct||u.searchParams.get('play')==='ranked'),{timeout:90000});await p.waitForSelector('[data-pick="'+starter+'"]',{timeout:60000});assert((await profile(p)).campaign.needsStarter);await SS(p,name+'-starter');await p.click('[data-pick="'+starter+'"]');await p.click('[data-confirm]');if(direct){await p.waitForURL(u=>u.pathname==='/'&&u.searchParams.get('play')==='ranked');await p.waitForSelector('#ranked-start');await SS(p,name+'-direct-ranked');}else{await p.waitForSelector('[data-rival]');await SS(p,name+'-trail');}assert.equal((await profile(p)).campaign.needsStarter,false);};
 
- const dims=[[390,844],[320,568]],captures=[];
+ const dims=[[390,844],[390,759],[320,568]],captures=[];
  const shot=async(p,name)=>{await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);await SS(p,name);captures.push(name);};
  const each=async(p,name,fn)=>{for(const [w,hh] of dims){await p.setViewportSize({width:w,height:hh});await p.waitForTimeout(120);if(fn)await fn(p,w,hh);await shot(p,name+'-'+w+'x'+hh);}};
  const view=async(p,url='/')=>{await p.goto(origin+url,{waitUntil:'domcontentloaded',timeout:90000});};
@@ -62,6 +62,7 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  assert.equal(r.room.state.winner,'S');assert.equal(r.room.phase,'ended');assert(r.reward.receipt.campaign.firstClear);await direct('/api/ranked',{op:'leave'});console.log('canonical win',win.opponentId);
  }
  await view(p,'/campaign/#unlock:squirrels');await p.waitForSelector('.celebrationhero');await each(p,'earned-unlock',async(p,w,h)=>{assert.match(await p.locator('.gtitle').innerText(),/is yours/);assert.equal(await p.locator('.wonrival.cleared').count(),2);const q=await fits(p,'.camppaper>.action','.body');assert(q.ok,JSON.stringify(q));});
+ const active=await direct('/api/ranked',{op:'start',mode:'campaign',stageId:'aliens-spore-nursery'});assert.equal(active.code,200);assert.equal(active.room.kind,'campaign');await view(p,'/?play=ranked');await p.waitForSelector('#resume-existing');assert.match(await p.locator('#resume-existing').innerText(),/Campaign/);assert.equal((await direct('/api/ranked')).room.id,active.room.id);await shot(p,'ranked-saved-campaign-prompt');await p.click('#back-existing');await p.waitForSelector('#battle');assert.equal((await direct('/api/ranked')).room.id,active.room.id);
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);console.log({captures,errors,failed});await browser.close();
  }catch(e){console.error(e);await browser.close();process.exitCode=1;}
 })();

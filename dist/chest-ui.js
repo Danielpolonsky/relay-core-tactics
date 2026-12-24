@@ -61,8 +61,8 @@ export function receiptFor(chest,result){
 }
 export function rewardDetails(c){
  const parts=[];
- if(c.recruited===true||c.newCard===true)parts.push('Unlocked');
- if(nat(c.copiesAdded)&&c.copiesAdded!==c.count)parts.push(c.copiesAdded+' upgrade '+(c.copiesAdded===1?'copy':'copies'));
+ if(c.recruited===true||c.newCard===true)parts.push('New card unlocked');
+ if(nat(c.copiesAdded)&&c.copiesAdded!==c.count)parts.push(c.copiesAdded+(c.recruited===true||c.newCard===true?' extra upgrade ':' upgrade ')+(c.copiesAdded===1?'copy':'copies'));
  if(nat(c.wildcardsAdded)&&c.wildcardsAdded>0)parts.push('+'+c.wildcardsAdded+' faction wildcards');
  return parts.join(' · ');
 }
@@ -165,7 +165,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   const robotHero=t==='circuit'&&gid==='mechanarch';root.dataset.art=robotHero?'victory-circuit':'victory-alternate';
   const g=general(api,gid,generalHTML);
   const rival=general(api,battleContext?.rivalGeneralId,generalHTML),own=general(api,battleContext?.ownGeneralId,generalHTML);
-  const tribute=rival.content?'<div class="ch-battle-tribute" aria-label="'+html('Battle tribute'+(own.name?': '+own.name:'')+(rival.name?' versus '+rival.name:''))+'">'+(rival.content?'<div class="ch-tribute-rival">'+rival.content+'</div>':'')+'</div>':'';
+  const tribute=rival.name?'<div class="ch-battle-tribute" aria-label="'+html('Defeated '+rival.name)+'"><span>Defeated '+html(rival.name)+'</span></div>':'';
   const scenicLilyPads=robotHero?'':'<div class="ch-victory-lilies" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--lily-index:'+i+'"></i>').join('')+'</div>';
   return '<h1 class="ch-sr">Victory</h1>'+scenicLilyPads+tribute+
    (robotHero?'':(g.content?'<div class="ch-victory-general" aria-label="'+html(g.name)+'">'+g.content+'</div>':'')+image('closed-'+(t==='circuit'?'circuit-hero':t),'ch-victory-chest',titleFor(c))+officialSeal(fac,'ch-victory-seal'))+

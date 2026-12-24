@@ -257,3 +257,9 @@
 .relay-chest-ui[data-art=victory-alternate] .ch-tribute-rival{top:-8%;height:93%}
 .relay-chest-ui[data-art=victory-alternate] .ch-victory-general{z-index:3}
 .relay-chest-ui[data-art=victory-alternate] .ch-victory-chest{z-index:4}
+
+.relay-chest-ui .ch-reward-thumb{align-items:center;overflow:visible}
+.relay-chest-ui .ch-reward-thumb:has(.ch-actual-face)::after{display:none}
+.relay-chest-ui .ch-reward-thumb .ch-actual-face{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;flex:none;border-radius:0}
+.relay-chest-ui .ch-battle-tribute{top:15.3%;height:auto;left:15%;right:15%;text-align:center;z-index:5}
+.relay-chest-ui .ch-battle-tribute span{display:inline-block;padding:.28em .8em;border:2px solid #d4a34c;border-radius:1em;background:linear-gradient(#fff0ba,#d6a85c);box-shadow:0 2px 3px #243a3677;color:#572e16;font-weight:800;font-size:calc(var(--ch-u)*15px);line-height:1.1}
