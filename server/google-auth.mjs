@@ -61,8 +61,10 @@ function tokenClaimHash(value){return createHash('sha256').update(value).digest(
 const jwksCache=new WeakMap();
 async function googleKeys(fetcher,clock,force=false){
  const old=jwksCache.get(fetcher);if(!force&&old&&old.expiresAt>clock())return old.keys;
- const r=await fetcher(JWKS,{method:'GET',redirect:'error',signal:AbortSignal.timeout(10_000),headers:{Accept:'application/json'}});
- need(r.ok,503,'Google sign-in temporarily unavailable.');
+ // Cloudflare's fetch_redirect_error compatibility flag is not enabled on every deployment.
+ // Manual redirects plus the explicit status check below fail closed without following a Location.
+ const r=await fetcher(JWKS,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(10_000),headers:{Accept:'application/json'}});
+ need(r.ok&&!r.redirected,503,'Google sign-in temporarily unavailable.');
  const j=await r.json();need(plain(j)&&Array.isArray(j.keys)&&j.keys.length>0&&j.keys.length<=30,503,'Google sign-in temporarily unavailable.');
  const seconds=Math.min(86400,Math.max(0,Number(/(?:^|,|\s)max-age=(\d+)/i.exec(r.headers.get('cache-control')||'')?.[1]||0)));
  if(seconds)jwksCache.set(fetcher,{keys:j.keys,expiresAt:clock()+seconds*1000});return j.keys;
@@ -90,8 +92,8 @@ export async function verifyGoogleIdToken(idToken,{clientId,nonce,startedAt,acce
 }
 async function exchange(config,tx,code,fetcher,clock){
  const body=new URLSearchParams({code,client_id:config.clientId,client_secret:config.clientSecret,redirect_uri:config.redirectUri,grant_type:'authorization_code',code_verifier:tx.verifier});
- const r=await fetcher(TOKEN,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10_000),headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json'},body});
- need(r.ok,401,'Google sign-in could not be verified. Try again.');
+ const r=await fetcher(TOKEN,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10_000),headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json'},body});
+ need(r.ok&&!r.redirected,401,'Google sign-in could not be verified. Try again.');
  const j=await r.json();need(plain(j)&&typeof j.id_token==='string',401,'Google sign-in could not be verified. Try again.');
  return verifyGoogleIdToken(j.id_token,{clientId:config.clientId,nonce:tx.nonce,startedAt:tx.createdAt,accessToken:j.access_token,authorizationCode:code,fetcher,clock});
 }
@@ -165,26 +167,26 @@ async function throttle(store,request,clock){
  }
  fail(429,'Too many sign-in attempts. Try again.');
 }
-export function createGoogleAuthHandler({accountStore,providerStore,config,clock=()=>Date.now(),random=randomBytes,fetcher=fetch}){
+export function createGoogleAuthHandler({accountStore,providerStore,config,clock=()=>Date.now(),random=randomBytes,fetcher=fetch,reportCallbackFailure=null}){
  const accounts=createGoogleAccountStore(accountStore,providerStore,{clock,random});
  const names=cookieNames(config?.secure??true),clearStart=()=>cookie(names[0],'',config?.secure??true,0),clearFinish=()=>cookie(names[1],'',config?.secure??true,0);
  const safePage=result=>'/google-auth/'+(result?'?result='+result:'');
  async function callback(req,url){
-  let matched=false;
+  let matched=false,stage='state-cookie';
   try{
    const state=url.searchParams.get('state'),c=readCookie(req,names[0]),pair=c?.split('.')||[];
    need(url.searchParams.getAll('state').length===1&&tokenPattern.test(state||'')&&pair.length===2&&equal(pair[0],state)&&tokenPattern.test(pair[1]),400,'Invalid or expired Google sign-in.');
-   const key='transactions/'+hash(state),e=await load(providerStore,key),tx=e?.data;
+   stage='tx-lookup';const key='transactions/'+hash(state),e=await load(providerStore,key),tx=e?.data;
    need(tx?.phase==='pending'&&tx.expiresAt>clock()&&equal(tx.browserHash,hash(pair[1])),400,'Invalid or expired Google sign-in.');
-   // Consume before exchange. No duplicate callback can reuse the code/verifier.
+   stage='transaction-claim'; // Consume before exchange. No duplicate callback can reuse the code/verifier.
    need((await write(providerStore,key,{phase:'used',expiresAt:tx.expiresAt},e.etag)).modified,400,'Invalid or expired Google sign-in.');matched=true;
    if(url.searchParams.has('error'))return redirect(safePage('cancelled'),[clearStart(),clearFinish()]);
-   const code=url.searchParams.get('code'),iss=url.searchParams.get('iss');
+   stage='callback-code';const code=url.searchParams.get('code'),iss=url.searchParams.get('iss');
    need(url.searchParams.getAll('code').length===1&&typeof code==='string'&&code.length>0&&code.length<=2048&&(!iss||iss==='https://accounts.google.com'),400,'Invalid Google sign-in.');
-   const identity=await exchange(config,tx,code,fetcher,clock),finish=randomToken(random),t=clock();
-   need((await write(providerStore,'completions/'+hash(finish),{phase:'pending',subjectHash:identity.subjectHash,entry:tx.entry,expiresAt:t+FINISH_TTL},null)).modified,503,'Could not finish Google sign-in.');
+   stage='provider-exchange';const identity=await exchange(config,tx,code,fetcher,clock),finish=randomToken(random),t=clock();
+   stage='completion-write';need((await write(providerStore,'completions/'+hash(finish),{phase:'pending',subjectHash:identity.subjectHash,entry:tx.entry,expiresAt:t+FINISH_TTL},null)).modified,503,'Could not finish Google sign-in.');
    return redirect(safePage(),[clearStart(),cookie(names[1],finish,config.secure,FINISH_TTL/1000)]);
-  }catch{return redirect(safePage('failed'),matched?[clearStart(),clearFinish()]:[]);}
+  }catch{try{reportCallbackFailure?.(stage);}catch{}return redirect(safePage('failed'),matched?[clearStart(),clearFinish()]:[]);}
  }
  async function finish(req){
   const raw=readCookie(req,names[1]);
@@ -233,3 +235,4 @@ export function createGoogleAuthHandler({accountStore,providerStore,config,clock
   }catch(error){return response({error:error.status?error.message:'Google sign-in temporarily unavailable. Try again.'},error.status||503);}
  };
 }
+

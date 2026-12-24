@@ -21,8 +21,8 @@ function harness(){
  const accountStore=store(),providerStore=store(),codes=new Map(),clock=()=>now,sec=()=>Math.floor(now/1000);
  const oauth=async(url,opts)=>{
   fetchCalls++;
-  if(url==='https://www.googleapis.com/oauth2/v3/certs')return Response.json({keys:[jwk]},{headers:{'Cache-Control':'public, max-age=180'}});
-  assert.equal(url,'https://oauth2.googleapis.com/token');assert.equal(opts.method,'POST');assert.equal(opts.redirect,'error');
+  if(url==='https://www.googleapis.com/oauth2/v3/certs'){assert.equal(opts.redirect,'manual');return Response.json({keys:[jwk]},{headers:{'Cache-Control':'public, max-age=180'}});}
+  assert.equal(url,'https://oauth2.googleapis.com/token');assert.equal(opts.method,'POST');assert.equal(opts.redirect,'manual');
   const form=opts.body;const c=codes.get(form.get('code'));if(!c||c.used)return Response.json({error:'invalid_grant'},{status:400});
   assert.equal(form.get('grant_type'),'authorization_code');assert.equal(form.get('client_id'),clientId);assert.equal(form.get('client_secret'),clientSecret);assert.equal(form.get('redirect_uri'),config.redirectUri);
   assert.equal(createHash('sha256').update(form.get('code_verifier')).digest('base64url'),c.challenge);c.used=true;

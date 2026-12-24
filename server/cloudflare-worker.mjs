@@ -30,7 +30,7 @@ export default {
   headers.set('x-nf-client-connection-ip',headers.get('cf-connecting-ip')||'unknown');
   const incoming=new Request(request,{headers});
   const accountStore=cloudflareStore(env.RELAY_DB,'accounts');
-  if(google)return createGoogleAuthHandler({accountStore,providerStore:cloudflareStore(env.RELAY_DB,'google-auth'),config:googleOAuthConfig(env)})(incoming);
+  if(google)return createGoogleAuthHandler({accountStore,providerStore:cloudflareStore(env.RELAY_DB,'google-auth'),config:googleOAuthConfig(env),reportCallbackFailure:stage=>console.warn('Relay Google callback failed:',stage)})(incoming);
   const accounts=createAccountsHandler(accountStore);
   if(account)return accounts(incoming);
   // Rollback flag affects new progression routes only; old account and baseline

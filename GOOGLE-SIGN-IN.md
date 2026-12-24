@@ -120,3 +120,20 @@ returning session reuses the same account. It is NOT a live Google login.
 - https://developers.google.com/identity/verification/authentication-verification
 - https://support.google.com/cloud/answer/15549049
 - https://developers.google.com/identity/protocols/oauth2/policies
+
+## Cloudflare-runtime regression
+
+Cloudflare deployments without the `fetch_redirect_error` compatibility flag reject
+`redirect: 'error'` before sending an outbound HTTP request. Google token and
+JWKS fetches use manual redirects and reject any non-success or redirected
+response, preserving the pinned provider boundary without requiring that flag.
+The Worker logs only the fixed callback phase label (never URLs, OAuth
+codes, cookies, identity claims, token responses, provider errors, or credentials).
+
+Run `node tests/google-auth-workerd.cjs` after installing the pinned Wrangler
+dependencies (or set `CF_MODULES` to an existing compatible
+`node_modules` containing miniflare and esbuild). This tests the actual production
+Worker under workerd, with ephemeral D1 storage and a controlled signed
+provider. It covers manual no-follow redirects at both endpoints, PKCE, native
+form exchange, JWT verification, new and returning player account sessions, and
+callback replay. It never contacts Google or creates a production account.
