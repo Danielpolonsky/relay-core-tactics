@@ -167,3 +167,17 @@
   #tutorial-guide .spotlight-card #spotlight-prompt{font-size:clamp(13px,4.7vw,16px)!important;line-height:1.3!important}
  }
 }
+
+/* Saved guest practice uses the original teal primary battle plaque and swords.
+   Re-letter only the original painted text field; the other menu art never moves. */
+@layer garden{
+ #modal-root#modal-root .home-command-menu .menu-resume-caption{
+  position:absolute;inset:13% 5% 13% 32%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(#128c82,#06675f 52%,#085c58);box-shadow:0 0 3px 2px #0a766b;
+  border-radius:7px;color:#fff1c8!important;-webkit-text-fill-color:#fff1c8!important;
+  text-shadow:0 1px 2px #033a35;pointer-events:none;
+ }
+ #modal-root#modal-root .home-command-menu .menu-resume-caption b{font:900 clamp(17px,5.4vw,24px)/1 Grandstander,Lagoon,serif!important}
+ #modal-root#modal-root .home-command-menu .menu-resume-caption small{font:800 clamp(9px,3vw,13px)/1.12 Grandstander,Lagoon,serif!important}
+ #modal-root#modal-root .home-command-menu:not([data-menu-painted]) .menu-resume-caption{inset:0!important;background:none!important;box-shadow:none!important}
+}

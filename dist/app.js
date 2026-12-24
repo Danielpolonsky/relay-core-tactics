@@ -1462,12 +1462,14 @@ function deckCard(d,act,mine){const fid=E.factionOf(d),f=faction(fid),allowed=!!
 const paintedSign=(name,title)=>`<h2 class="guide-sign ${name}"><span class="sr-only">${title}</span></h2>`;
 const gardenSettings=()=>`${paintedSign('options','Settings')}<div class="home-ill-menu-controls">${profileChipHTML()}<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button></div><button type="button" id="secondary-settings-trigger">Game preferences</button>`;
 const modeSwitch=()=>`<div class="mode-switch" role="radiogroup" aria-label="Game mode"><button role="radio" data-objective="assault" aria-checked="${setupObjective==='assault'}">General Assault</button><button role="radio" data-objective="heist" aria-checked="${setupObjective==='heist'}">Core Heist</button></div>`;
+const canResumeGuestPractice=()=>!account.signedIn&&!standalonePractice&&!!savedGame?.state&&savedGame.state.phase!=='ended'&&(!savedGame.initial?.cabinetOwner||savedGame.initial.cabinetOwner===collectionUI?.scope);
 const homeViews={
  battle(){
  const d=activeDeck(),f=faction(E.factionOf(d)),open=savedGame?.state.phase!=='ended'?savedGame?.state:null;
  const diff=difficultyProfile(settings.difficulty).name,A=setupObjective==='assault';
  const name=!account.signedIn?shortDeckName(d):collectionReady()&&collectionDecks().length?shortDeckName(d):'Choose a starter';
- const menuShort={battle:'Battle','home-ranked':'Ranked','campaign-trail':'Campaign','home-chests':'Chests','play-friend':'Friend','quick-play':'Custom','learn-tutorial':'Tutorial'};
+ const resumeGuest=canResumeGuestPractice();
+ const menuShort={battle:resumeGuest?'Resume practice':'Battle','home-ranked':'Ranked','campaign-trail':'Campaign','home-chests':'Chests','play-friend':'Friend','quick-play':'Custom','learn-tutorial':'Tutorial'};
  const menuPainted=menuPaintURL('home-menu-assets/panel.webp')!=='home-menu-assets/panel.webp';
  const hit=(klass,id,label)=>`<button type="button" class="art-hit ${klass}" id="${id}" aria-label="${esc(label)}"><span class="sr-only">${esc(label)}</span><span class="menu-fallback" aria-hidden="true">${esc(menuShort[id]||label)}</span></button>`;
  return `<div class="home-art-plane" data-cohesive-home>
@@ -1486,7 +1488,7 @@ const homeViews={
  <section class="home-command-menu" aria-label="Battle menu" ${menuPainted?'data-menu-painted':''}>
  <img class="home-menu-paint" src="${menuPaintURL('home-menu-assets/panel.webp')}" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
  <button type="button" id="change-deck" class="art-hit art-deck menu-deck" aria-label="Change deck. Current deck: ${esc(name)}, ${esc(f.name)}"><span class="home-menu-deck-name" aria-hidden="true">${esc(name)}</span></button>
- ${hit('art-battle menu-battle','battle',`Battle: ${A?'General Assault':'Core Heist'} against a ${diff} bot`)}
+ ${resumeGuest?`<button type="button" id="battle" class="art-hit art-battle menu-battle menu-resume" aria-label="Resume practice, round ${Math.ceil((open.globalTurn||1)/2)}"><span class="menu-resume-caption"><b>Resume</b><small>Round ${Math.ceil((open.globalTurn||1)/2)}</small></span></button>`:hit('art-battle menu-battle','battle',`Battle: ${A?'General Assault':'Core Heist'} against a ${diff} bot`)}
  ${hit('menu-ranked','home-ranked','Ranked Battle: human first, AI fallback')}
  <button type="button" class="art-hit menu-arenas" id="home-arenas" data-arena-route-entry aria-label="Open Arenas"><span class="sr-only">Arenas</span><span class="menu-fallback" aria-hidden="true">Arenas</span></button>
  ${hit('menu-campaign','campaign-trail','Campaign: unlock factions')}
@@ -1777,7 +1779,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   if(!standalonePractice&&$('.home-art-plane')){applyArenaHomeTheme($('.home-art-plane'),{getArenaView:()=>collectionUI?.getArenaView?.()??{available:false,reason:'Sign in for arena progression.',canPractice:true},onOpenArena:openArenaProgression,deckName:()=>!account.signedIn||collectionReady()&&collectionDecks().length?shortDeckName(activeDeck()):'Choose a starter'});}else if($('#home-arenas'))$('#home-arenas').onclick=()=>toast('Arenas are available in the hosted game.');
   $('#change-deck').onclick=()=>navigateWelcome('decks');
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
-  $('#battle').onclick=()=>{if(!account.signedIn&&!standalonePractice){openPlayEntry();return;}if(collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
+  $('#battle').onclick=()=>{if(canResumeGuestPractice()){resumeMatch();return;}if(!account.signedIn&&!standalonePractice){openPlayEntry();return;}if(collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
   $('#learn-tutorial').onclick=tutorialIntro;
   $('#play-friend').onclick=()=>onlineIntro();$('#quick-play').onclick=()=>{returnHome=true;setup(activeDeck().id);};$('#home-ai-opponents')?.addEventListener('click',()=>{const south=activeDeck();openBotOpponents({modal,robot,content,objective:setupObjective,onBack:()=>welcome('battle'),onLaunch:(p,opts)=>start(botMatchOptions(p,{south,...opts}))});});
   $('#customize').onclick=()=>{returnHome=true;builderFrom='home';crewBuilder();};
