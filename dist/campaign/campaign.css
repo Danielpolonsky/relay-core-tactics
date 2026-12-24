@@ -269,3 +269,9 @@
  #app[data-view=campaign] .camphead{height:102px}
  #app[data-view=campaign] .camppaper{padding-top:5px}
 }
+/* Preserve the original, full-height dock on the shortest phone without hiding confirm. */
+@media (orientation:portrait) and (max-width:350px) and (max-height:640px){
+ #app[data-view=starter] .starter-option .fcard{width:79%}
+ #app[data-view=starter] .starter-option{gap:2px}
+ #app[data-view=starter] .camppaper .four{margin:3px 0 2px!important;gap:3px 6px!important}
+}
