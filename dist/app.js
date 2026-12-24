@@ -338,7 +338,7 @@ function rarityBadge(kind,id,compact=false){
 const paintedNeutralIds=new Set(['cmd_dash','cmd_strike','cmd_shove','cmd_swap','cmd_guard','cmd_mark','cmd_bolt','cmd_repair','cmd_cleanse','cmd_jam']);
 const paintedFace=d=>paintedNeutralIds.has(d.id)||waveCardIds.has(d.id);
 const paintedMark=d=>paintedFace(d)?' data-painted-neutral'+(waveCardIds.has(d.id)?' data-painted-faction-card':''):'';
-const paintedURL=d=>paintedFace(d)?'foliage/'+d.id+'.webp':null;
+const paintedURL=d=>paintedFace(d)?'foliage-atmosphere/'+d.id+'.svg':null;
 const paintedImage=d=>`<img class="painted-neutral-image" src="${paintedURL(d)}" width="380" height="564" draggable="false" alt="">`;
 const paintedCost=(d,cost)=>cost===d.energy?'':`<span class="painted-neutral-cost" aria-hidden="true">${inkIcon('energy',16)}${cost}</span>`;
 const cardFaceStyle=(d)=>{const p=quietOrderPalette(factionOfDef(d)||'neutral');return '--roc-paper:'+p.background+';--roc-ink:'+p.ink+';';};

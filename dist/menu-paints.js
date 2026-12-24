@@ -17,9 +17,9 @@ export const menuPaintsReady=(async()=>{
   const table=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,n)));
   const rules=[];
   await Promise.all(Object.entries(table).map(async([src,[offset,length,exact]])=>{
-   const url=URL.createObjectURL(new Blob([new Uint8Array(bytes,4+n+offset,length)],{type:'image/webp'}));
+   const url=URL.createObjectURL(new Blob([new Uint8Array(bytes,4+n+offset,length)],{type:src.endsWith('.svg')?'image/svg+xml':'image/webp'}));
    const image=await load(url);small.set(src,{url,image,exact:Boolean(exact)});
-   if(!src.startsWith('foliage/'))rules.push(prop(src)+':'+cssURL(url));
+   if(!src.startsWith('foliage/')&&!src.startsWith('foliage-atmosphere/'))rules.push(prop(src)+':'+cssURL(url));
   }));
   const style=document.createElement('style');style.textContent=':root{'+rules.join(';')+'}';document.head.append(style);
   return true;
@@ -35,7 +35,7 @@ export function sharper(src){
  let p=full.get(src);if(p)return p;
  const url=new URL(src,base).href;
  p=load(url).then(image=>{
-  if(!src.startsWith('foliage/'))document.documentElement.style.setProperty(prop(src),cssURL(url));
+  if(!src.startsWith('foliage/')&&!src.startsWith('foliage-atmosphere/'))document.documentElement.style.setProperty(prop(src),cssURL(url));
   const item={url,image,exact:true};small.set(src,item);return item;
  }).catch(()=>{full.delete(src);return null});full.set(src,p);return p;
 }
