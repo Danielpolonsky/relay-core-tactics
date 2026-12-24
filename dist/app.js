@@ -218,7 +218,7 @@ function receiveCanonical(v){
  if(v.status==='abandoned'){modal('<h2>Battle expired</h2><p>This battle closed without awarding rewards.</p><button class="primary" id="online-home">Back to Relay</button>','match-sheet standard-sheet');$('#online-home').onclick=()=>closeCanonicalView({leave:true});return;}
  if(v.status==='matched'&&v.room?.state){
   const prev=onlineView?.revision,priorReward=!!onlineView&&onlineView.phase==='ended'&&!presentedReceipt;
-  onlineEnabled=true;canonicalEntryMode=null;receiveRoom(v.room);
+  onlineEnabled=true;canonicalEntryMode=null;if(!onlineView&&v.room.phase==='ended'&&v.reward?.receipt?.chestId&&v.room.state.winner===v.room.you){onlineView=v.room;state=v.room.state;clearSettledConnectionWarning();void canonicalResult();return;}receiveRoom(v.room);
   if(v.room.phase==='ended'&&v.reward)clearSettledConnectionWarning();
   if(v.room.phase==='ended'&&prev===v.room.revision&&priorReward&&v.reward&&!$('#modal-root .relay-chest-ui'))void canonicalResult();
  }
@@ -2464,7 +2464,7 @@ function upgradeMenuDetail(tab){
  },130);
 }
 upgradeMenuDetail(homeTab);
-if(account.signedIn&&collectionUI?.scope==='acct:'+account.session.username.toLowerCase())account.refresh({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(p=>{if(!p)return;applyProfile(p);syncState='synced';if($('.modal.home')&&homeTab!=='account')welcome(homeTab);else renderProfileChip();}).catch(()=>{syncState='offline';renderProfileChip();});
+if(account.signedIn&&collectionUI?.scope==='acct:'+account.session.username.toLowerCase())account.refresh({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(p=>{if(!p)return;applyProfile(p);syncState='synced';if(landingKey()&&homeTab!=='account')welcome(homeTab);else renderProfileChip();}).catch(()=>{syncState='offline';renderProfileChip();});
 function inspectBuilding(id){
  const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],card=C.cards.find(c=>c.effect?.buildingId===d.id);
  const frame=card?inspectorFace(card,b.team,card.energy):'<div class="field-portrait">'+buildingArt(d.id,b.team,130)+'</div>';
