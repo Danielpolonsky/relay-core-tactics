@@ -6,7 +6,7 @@
  "compatibility_flags": ["nodejs_compat"],
  "account_id": "cfb207c29a6b0fd2a75458b8e6777aba",
  "workers_dev": true,
- "vars": {"RELAY_PROGRESSION_ENABLED": "0"},
+ "vars": {"RELAY_PROGRESSION_ENABLED": "1"},
  "assets": {
   "directory": "./dist",
   "binding": "ASSETS",
