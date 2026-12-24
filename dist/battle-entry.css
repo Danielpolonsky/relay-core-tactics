@@ -35,3 +35,6 @@
 #match-turn-note .tn-crown{position:absolute;top:0;left:42.5%;width:15%;aspect-ratio:1;z-index:1;background:url('lagoon/kit.webp') 33.333% 33.333%/400% 400% no-repeat;filter:drop-shadow(0 2px 1px #68462e90)}
 #match-turn-note[data-side=rival] .tn-crown{background-position:0% 33.333%}
 #match-turn-note small{display:grid;place-items:center;max-width:96%;min-width:52%;width:max-content;padding:3% 6%;margin:-3.4% 0 0;isolation:isolate;z-index:-1;line-height:1.1;text-align:center;border-radius:100px;background:var(--butter,#f6dba2);color:#502c14;font-family:Grandstander,Lagoon,Georgia,serif;font-weight:900;font-size:clamp(11px,3.1vw,15px);text-shadow:0 1px #fff1cf}
+
+/* Versus labels remain readable above the flight sequence. */
+#battle-entry .ve-head span,#battle-entry .ve-side span{font-size:clamp(12px,1.95vh,17px);letter-spacing:.075em}

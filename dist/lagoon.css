@@ -1260,3 +1260,22 @@ html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app#app>#
   min-width:0!important;max-width:100%!important;padding-inline:2px!important;gap:1px!important;
  }
 }
+
+@layer garden{
+/* Unified battle rail: the deploy guidance uses the existing turn chip; no additional plaque over general HP. */
+html.sb:not(#_):not(#__):not(#___) body.first-deploy-nudge #app#app #battle-seat-south:not([hidden]){max-width:80%;font-size:clamp(9px,2.65cqw,14px)!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated:not(.board-focus) #app #return-status button.deploy-more{
+ background:linear-gradient(150deg,#f7d791,#b67a34) !important;
+ border:2px solid #9c641e!important;box-shadow:inset 0 0 0 2px #ffe6ab,inset 0 0 0 4px #ce963e,0 2px 4px #102e31a0!important;
+ border-radius:14px!important;padding:3px 2px!important
+}
+html.sb:not(#_):not(#__):not(#___) body.illustrated #app #return-status .deploy-rival-label{font-size:clamp(8px,2.45cqw,13px)!important;letter-spacing:0!important;white-space:nowrap}
+html.sb:not(#_):not(#__):not(#___) body.illustrated #app #return-status .deploy-rival-label b{display:inline!important;color:#fff7d5!important;background:#276b62;border-radius:8px;padding:1px 3px;font-size:inherit!important}
+html.sb:not(#_):not(#__):not(#___) body.illustrated #app #return-status .rival-face{box-shadow:inset 0 0 0 1px #ffe8ad,0 1px 2px #70471988!important;background:radial-gradient(#fff6d3,#d9a359)!important;border-radius:40%!important}
+@media(max-width:700px) and (orientation:portrait){
+ html.sb:not(#_):not(#__):not(#___) body.illustrated #app #selected-details:has(.order-art){--mini-width:clamp(46px,15vw,66px);padding:6px 8px 6px calc(17px + var(--mini-width))!important;background:linear-gradient(120deg,#fff0c9,#f3d799)!important;border:2px solid #b77b2a!important;border-radius:13px!important;box-shadow:inset 0 0 0 2px #fff8dc,inset 0 -3px 0 #dfb767,0 2px 4px #143b3d99!important}
+ html.sb:not(#_):not(#__):not(#___) body.illustrated #app #selected-details .sel-card .order-art{left:7px!important;top:6px!important}
+ html.sb:not(#_):not(#__):not(#___) body.illustrated #app #selected-details button.open-reserves{width:min(100%,190px)!important;min-height:28px!important;font-size:clamp(11px,3.25vw,14px)!important;background:linear-gradient(#219b89,#06615c)!important;color:#fff5ca!important;border:2px solid #cb9232!important;border-radius:10px!important;box-shadow:inset 0 0 0 1px #f7d36e,0 2px 2px #784b2799!important;text-shadow:0 1px #03544d!important}
+}
+
+}

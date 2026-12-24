@@ -181,3 +181,6 @@
  #modal-root#modal-root .home-command-menu .menu-resume-caption small{font:800 clamp(9px,3vw,13px)/1.12 Grandstander,Lagoon,serif!important}
  #modal-root#modal-root .home-command-menu:not([data-menu-painted]) .menu-resume-caption{inset:0!important;background:none!important;box-shadow:none!important}
 }
+
+/* Keep compact lesson numbering as a single intentionally scaled header. */
+@layer garden{@media(max-width:370px){html #tutorial-guide#tutorial-guide .spotlight-top #spotlight-progress{white-space:nowrap!important;font-size:clamp(8px,2.55vw,10px)!important;letter-spacing:0!important}}}

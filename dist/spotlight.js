@@ -16,7 +16,7 @@ export class TutorialSpotlight{
  show(data){
   const changed=this.root.hidden||this.current?.key!==data.key;this.current=data;this.root.hidden=false;document.querySelector('#app').inert=true;
   this.root.dataset.step=data.step;this.root.dataset.phase=data.phase;this.root.dataset.waiting=String(!data.interactive);
-  this.root.querySelector('#spotlight-title').textContent=data.title;this.root.querySelector('#spotlight-prompt').textContent=data.prompt;this.root.querySelector('#spotlight-progress').textContent=data.progress;
+  this.root.querySelector('#spotlight-title').textContent=data.title;this.root.querySelector('#spotlight-prompt').textContent=data.prompt;this.root.querySelector('#spotlight-progress').textContent=data.progress.replace(/^Circuit buildings/i,'Buildings').replace(/\s+\/\s+/g,'/');
   this.action.hidden=!data.interactive;this.action.setAttribute('aria-label',data.prompt);this.next.hidden=!!data.interactive;this.next.textContent=data.nextLabel||'Continue';
   if(changed&&data.target){const r=data.target.getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8||r.left<0||r.right>innerWidth)data.target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
   this.lastLayout=null;this.layout();if(!this.frame)this.tick();
@@ -70,7 +70,7 @@ export class TutorialSpotlight{
   // In a side-by-side landscape layout, point at the nearest edge of
   // the actual target rather than below a button on the opposite rail.
   const horizontal=place.x+cw+14<x||x+bw+14<place.x;
-  if(horizontal){const right=cardCenter.x<center.x,start=right?place.x+cw+8:place.x-8,end=right?x-8:x+bw+8,ay=Math.max(place.y+18,Math.min(center.y,place.y+ch-18));this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${start} ${ay} Q${(start+end)/2} ${ay} ${end} ${center.y}`);}
-  else this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${sx} ${sy} Q${sx} ${(sy+ey)/2} ${ex} ${ey}`);
+  if(horizontal){const right=cardCenter.x<center.x,start=right?place.x+cw+8:place.x-8,end=right?x-8:x+bw+8,ay=Math.max(place.y+18,Math.min(center.y,place.y+ch-18));this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${end+(right?-1:1)*Math.min(46,Math.abs(end-start))} ${center.y-12} Q${end+(right?-1:1)*17} ${center.y-9} ${end} ${center.y}`);}
+  else this.root.querySelector('.spotlight-arrow').setAttribute('d',`M${ex-(ex>w/2?-1:1)*16} ${ey+(below?1:-1)*Math.min(40,Math.abs(sy-ey))} Q${ex} ${ey+(below?1:-1)*17} ${ex} ${ey}`);
  }
 }

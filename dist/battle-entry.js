@@ -63,7 +63,7 @@ export function playEntry({sides,title,place,reduce,onDone}){
    const sign=i?1:-1,hh=wide*(a?a.height/a.width:.203),x=w*.5-wide*.5+sign*(reduce?0:1-ease(ms/310))*w*.12,y=h*.5+sign*gap-hh*.5;
    const X=lerp(x,a?.left??x,p),Y=lerp(y,a?.top??y,p),W=lerp(wide,a?.width??wide,p),H=lerp(hh,a?.height??hh,p);
    s.node.style.cssText='width:'+W+'px;height:'+H+'px;transform:translate3d('+X+'px,'+Y+'px,0)';
-   const ps=Math.min(h*.094,75);s.detail.style.setProperty('--vs-portrait',ps+'px');s.detail.style.top=(i?y+hh+8:y-ps-24)+'px';
+   const ps=Math.min(h*.145,w*.24,114);s.detail.style.setProperty('--vs-portrait',ps+'px');s.detail.style.top=(i?y+hh+8:y-ps-24)+'px';
   });raf=requestAnimationFrame(draw);
  }
  draw(0,true);
