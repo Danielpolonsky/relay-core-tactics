@@ -1,3 +1,4 @@
+import {warmPortalSign} from './welcome-portal-sign.js';
 import {mountPortalAmbient} from './welcome-portal-ambient.js';
 // Illustrated first-visit scene, camera and input lock. The existing app owns
 // the tutorial/skip actions; this module never creates a player or match.
@@ -6,8 +7,8 @@ const tallArt='first-chapter-assets/welcome-portals-tall.webp';
 const portrait=()=>matchMedia('(max-aspect-ratio: 3/4)').matches;
 export const welcomePortalArt=()=>portrait()?tallArt:baseArt;
 export async function warmWelcomePortal(){
- const image=new Image();image.src=welcomePortalArt();
- try{await Promise.race([image.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('art timeout')),4000))]);return true;}catch{return false;}
+ const sign=warmPortalSign().catch(()=>null),image=new Image();image.src=welcomePortalArt();
+ try{await Promise.race([image.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('art timeout')),4000))]);await Promise.race([sign,new Promise(resolve=>setTimeout(resolve,250))]);return true;}catch{return false;}
 }
 export function welcomePortalHTML(ready=true){
  return `<h2 id="welcome-portal-title" class="portal-sr">Your first battle</h2><p class="portal-sr" id="welcome-portal-description">Learn the basics or jump straight in.</p><div class="portal-world${ready?'':' portal-art-failed'}"><div class="portal-camera"><picture><source media="(max-aspect-ratio: 3/4)" srcset="${tallArt}"><img class="portal-art" src="${baseArt}" alt="" draggable="false"></picture><button type="button" id="first-tutorial-start" class="portal-choice portal-left" aria-label="Play tutorial"><span>Play tutorial</span></button><button type="button" id="first-tutorial-skip" class="portal-choice portal-right" aria-label="Skip for now. Find the tutorial anytime in Learn" data-close><span>Skip for now<small>Find it anytime in Learn</small></span></button><div class="portal-aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>`;

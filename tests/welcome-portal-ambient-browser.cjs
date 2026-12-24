@@ -47,25 +47,66 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    assert.equal(await p.evaluate(()=>localStorage.getItem('relay.first-visit-tutorial.v1')),'pending');
    await SS(p,`welcome-${w}x${h}-${choice}`);
    const sampleAmbient=()=>p.evaluate(()=>{
-    const cv=document.querySelector('.portal-ambient'),art=document.querySelector('.portal-art'),off=art.naturalHeight===1206?96:0,ct=cv.getContext('2d'),rects={teal:[62,393,229,240],gold:[325,469,186,180],leaves:[30,65,99,62],foreground:[0,787,557,88],water:[342,382,127,69],bug:[106,719,350,80],title:[100,168,360,108],leftRope:[143,125,20,20],rightRope:[408,126,20,20],ribbon:[95,301,380,58],leftLabel:[88,517,180,67],rightLabel:[352,537,135,97]};
+    const cv=document.querySelector('.portal-ambient'),art=document.querySelector('.portal-art'),off=art.naturalHeight===1206?96:0,ct=cv.getContext('2d'),rects={teal:[106,423,153,190],gold:[351,485,136,148],leaves:[30,65,99,62],foreground:[0,775,105,56],rightLeaves:[490,219,66,101],water:[342,382,127,69],bug:[106,719,350,80],title:[100,168,360,108],leftRope:[143,125,20,20],rightRope:[408,126,20,20],fixedBranch:[170,107,35,32],ribbon:[95,301,380,58],leftLabel:[88,517,180,67],rightLabel:[352,537,135,97]};
     return Object.fromEntries(Object.entries(rects).map(([k,[x,y,w,h]])=>{const data=ct.getImageData(x,y+off,w,h).data;let hash=2166136261,alpha=0;for(let i=0;i<data.length;i++){hash=Math.imul(hash^data[i],16777619)>>>0;if(i%4===3&&data[i])alpha++;}return [k,{hash,alpha}]}));
    });
    await p.waitForSelector('.portal-ambient',{state:'attached'});
-   let signProof=[];const a0=await sampleAmbient();await p.waitForTimeout(860);const a1=await sampleAmbient();
-   if(motion){for(const k of ['teal','gold','leaves','foreground','water','bug','title','leftRope','rightRope'])assert(a0[k].alpha>0&&a1[k].alpha>0&&a0[k].hash!==a1[k].hash,JSON.stringify({k,a0,a1}));}else for(const k of Object.keys(a0))assert.equal(a0[k].alpha,0,k);
-   for(const k of ['ribbon','leftLabel','rightLabel'])assert.equal(a0[k].alpha+a1[k].alpha,0,k+' must not be overpainted');
+   let signProof=[],objectProof=null;const a0=await sampleAmbient();await p.waitForTimeout(860);const a1=await sampleAmbient();
+   if(motion){for(const k of ['teal','gold','leaves','foreground','rightLeaves','water','bug','title','leftRope','rightRope'])assert(a0[k].alpha>0&&a1[k].alpha>0&&a0[k].hash!==a1[k].hash,JSON.stringify({k,a0,a1}));}else for(const k of Object.keys(a0))assert.equal(a0[k].alpha,0,k);
+   assert.equal(a0.fixedBranch.alpha+a1.fixedBranch.alpha,0,'fixed branch must remain outside moving object masks');
    if(motion){
-    const signFit=()=>p.evaluate(()=>{
-     const cv=document.querySelector('.portal-ambient'),img=document.querySelector('.portal-art'),off=img.naturalHeight===1206?96:0;
-     const base=document.createElement('canvas');base.width=557;base.height=881;const ctx=base.getContext('2d');ctx.drawImage(img,0,-off,557,img.naturalHeight);
-     const source=ctx.getImageData(0,0,557,881).data,paint=cv.getContext('2d').getImageData(0,off,557,881).data;
-     const ix=(x,y)=>(y*557+x)*4;let best={d:0,mae:Infinity};
-     for(let d=-5;d<=5.01;d+=.1){let diff=0,n=0;for(let y=168;y<=275;y+=3)for(let x=104;x<=456;x+=3){const v=x-d,j=Math.floor(v),mix=v-j,a=ix(j,y),b=a+4,o=ix(x,y);for(let k=0;k<3;k++){diff+=Math.abs(paint[o+k]-source[a+k]-(source[b+k]-source[a+k])*mix);n++;}}if(diff/n<best.mae)best={d,mae:diff/n};}
-     let fixed=0;for(const [x0,y0,w,h] of [[145,86,14,5],[410,93,15,5]])for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const o=ix(x,y);for(let k=0;k<3;k++)fixed+=Math.abs(paint[o+k]-source[o+k]);}
-     return {...best,fixed};
+    objectProof=await p.evaluate(async()=>{
+     const art=document.querySelector('.portal-art'),off=art.naturalHeight===1206?96:0,W=557,H=art.naturalHeight;
+     const {createPortalLight,portalLightMaskSpecs}=await import('/welcome-portal-light.js');
+     const {createPortalLeaves,portalLeafMaskSpecs}=await import('/welcome-portal-leaves.js');
+     const make=()=>{const e=document.createElement('canvas');e.width=W;e.height=H;return e.getContext('2d',{willReadFrequently:true});};
+     const draw=(fn,t)=>{const c=make();c.translate(0,off);fn(c,t,art,off);return c.getImageData(0,0,W,H).data;};
+     const allowed=(specs,t,originalOnly=false)=>{
+      const c=make();c.translate(0,off);c.fillStyle='#fff';const list=specs.filter(k=>!k.only||k.only===(off?'tall':'base')).filter(k=>{const [x,y,w,h]=k.box;return x+w<=W&&(y+(k.tall?0:off))>=0&&y+(k.tall?0:off)+h<=H;});
+      const gust=.35*Math.sin(t*.77)+.18*Math.sin(t*1.48+.3);
+      for(let i=0;i<list.length;i++){const k=list[i],dy=k.tall?-off:0,piv=[k.pivot[0],k.pivot[1]+dy];c.save();c.translate(0,dy);c.fill(new Path2D(k.p));c.restore();if(originalOnly)continue;
+       const phase=i*1.813,a=k.a*(gust+.60*Math.sin(t*(1.45+i%4*.14)+phase)+.20*Math.sin(t*2.83+phase*1.4));
+       c.save();c.translate(...piv);c.rotate(a);c.translate(-piv[0],-piv[1]);c.translate(0,dy);c.fill(new Path2D(k.p));c.restore();
+      }return c.getImageData(0,0,W,H).data;
+     };
+     const safety=(pixels,mask)=>{let outside=0,covered=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4+3;if(!pixels[i])continue;covered++;if(mask[i])continue;let near=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(mask[((y+dy)*W+x+dx)*4+3])near=true;if(!near)outside++;}return {outside,covered};};
+     const changes=(a,b,region)=>{const [x0,y0,w,h]=region;let count=0,strong=0;for(let y=y0+off;y<y0+off+h;y++)for(let x=x0;x<x0+w;x++){const z=(y*W+x)*4;if(a[z]!==b[z]||a[z+1]!==b[z+1]||a[z+2]!==b[z+2]||a[z+3]!==b[z+3])count++;if(Math.abs(a[z+3]-b[z+3])>20)strong++;}return {count,strong};};
+     const leaf=createPortalLeaves(),light=createPortalLight(),times=[.37,1.89,3.27],leafPixels=times.map(t=>draw(leaf,t)),lightPixels=times.map(t=>draw(light,t)),lm=portalLightMaskSpecs(),leafSpecs=portalLeafMaskSpecs();
+     const c=make();c.translate(0,off);c.fillStyle='#fff';for(const d of lm)c.fill(new Path2D(d.clip));const lightMask=c.getImageData(0,0,W,H).data;
+     const lightSafety=lightPixels.map(q=>safety(q,lightMask)),leafSafety=leafPixels.map((q,i)=>safety(q,allowed(leafSpecs,times[i]))),leafOriginal=allowed(leafSpecs,times[0],true);
+     const independentLeafMovement=leafPixels.map(q=>{let newEdge=0;for(let i=3;i<q.length;i+=4)if(q[i]>24&&!leafOriginal[i])newEdge++;return newEdge;});
+     const lightMotion=[changes(lightPixels[0],lightPixels[1],[106,423,153,190]),changes(lightPixels[0],lightPixels[1],[351,485,136,148])],foliageMotion=[changes(leafPixels[0],leafPixels[1],[30,65,105,88]),changes(leafPixels[0],leafPixels[1],[0,775,115,65]),changes(leafPixels[0],leafPixels[1],[490,219,66,101])];
+     // Verify real original cream and brown letter cores are untouched across
+     // all sampled moving textures, while the surrounding interior moves.
+     const base=make();base.drawImage(art,0,0);const src=base.getImageData(0,0,W,H).data;
+     const inkCheck=(rect,kind)=>{let count=0,over=0;const [x0,y0,w,h]=rect;
+      for(let y=y0+off;y<y0+off+h;y++)for(let x=x0;x<x0+w;x++){const z=(y*W+x)*4,r=src[z],g=src[z+1],b=src[z+2];const isCore=kind===0?r>190&&g>185&&r>g*.8&&b>100:r<112&&r>g*1.1&&g<83;if(!isCore)continue;count++;if(lightPixels.some(q=>q[z+3]>0))over++;}
+      return {count,over};};
+     return {lightSafety,leafSafety,independentLeafMovement,lightMotion,foliageMotion,ink:[inkCheck([94,520,174,64],0),inkCheck([354,538,129,92],1)]};
     });
-    for(let k=0;k<4;k++){if(k)await p.waitForTimeout(680);signProof.push(await signFit());}
-    assert(signProof.every(q=>q.mae<1.5&&q.fixed===0)&&Math.max(...signProof.map(q=>q.d))-Math.min(...signProof.map(q=>q.d))>.3,JSON.stringify(signProof));
+    assert(objectProof.lightSafety.every(q=>q.outside===0&&q.covered>10000),JSON.stringify(objectProof));assert(objectProof.leafSafety.every(q=>q.outside===0&&q.covered>1000),JSON.stringify(objectProof));
+    assert(objectProof.independentLeafMovement.every(x=>x>100)&&objectProof.foliageMotion.every(q=>q.count>200),JSON.stringify(objectProof));assert(objectProof.lightMotion.every(q=>q.count>5000&&q.strong>700),JSON.stringify(objectProof));
+    assert(objectProof.ink.every(q=>q.count>250&&q.over===0),JSON.stringify(objectProof));
+    signProof=await p.evaluate(async()=>{
+     const art=document.querySelector('.portal-art'),off=art.naturalHeight===1206?96:0,W=557,H=art.naturalHeight,{createPortalSign,portalSignPose,SIGN_ASSET_BOUNDS}=await import('/welcome-portal-sign.js');
+     const sign=createPortalSign();if(!await sign.ready)throw Error('isolated sign sprites did not decode');
+     const make=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;return cv.getContext('2d',{willReadFrequently:true});};
+     const source=make();source.drawImage(art,0,0);const orig=source.getImageData(0,0,W,H).data;
+     const poses=[0,.62,1.06,2.66,3.05],render=(t,mask=false)=>{const c=make();c.translate(0,off);if(mask)sign.drawMotionMask(c,t);else sign.draw(c,t);return c.getImageData(0,0,W,H).data;};
+     const pictures=poses.map(t=>render(t)),masks=poses.map(t=>render(t,true));const displacements=[];
+     for(let j=1;j<poses.length;j++){let changed=0,outside=0;for(let i=0;i<pictures[j].length;i+=4){
+       const a=pictures[0],b=pictures[j];if(a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2]&&a[i+3]===b[i+3])continue;changed++;
+       if(!masks[0][i+3]&&!masks[j][i+3])outside++;
+      }displacements.push({pose:portalSignPose(poses[j]),changed,outside});
+     }
+     // The clean plate and occluders are static. Check the intact visible
+     // ribbon lettering itself against the real base (after alpha composition).
+     let ribbonDiff=0,branchDiff=0;for(const q of pictures)for(const [rect,k] of [[[97,313,376,40],'ribbon'],[[170,107,35,32],'branch']]){
+      for(let y=rect[1]+off;y<rect[1]+off+rect[3];y++)for(let x=rect[0];x<rect[0]+rect[2];x++){const i=(y*W+x)*4,a=q[i+3]/255;for(let p=0;p<3;p++){const d=Math.abs(Math.round(q[i+p]*a+orig[i+p]*(1-a))-orig[i+p]);if(k==='ribbon')ribbonDiff+=d;else branchDiff+=d;}}
+     }
+     return {displacements,ribbonDiff,branchDiff,assets:SIGN_ASSET_BOUNDS};
+    });
+    assert(signProof.displacements.every(q=>q.changed>1000&&q.outside===0),JSON.stringify(signProof));assert(signProof.ribbonDiff===0&&signProof.branchDiff===0,JSON.stringify(signProof));
     // Test actual accessibility media preference switch and reactivation.
     await p.emulateMedia({reducedMotion:'reduce'});await p.waitForTimeout(100);const static0=await sampleAmbient();assert(Object.values(static0).every(x=>x.alpha===0));
     await p.emulateMedia({reducedMotion:'no-preference'});await p.waitForTimeout(400);const active=await sampleAmbient();assert(active.teal.alpha>0&&active.bug.alpha>0,JSON.stringify({active,flags:await p.evaluate(()=>({hidden:document.hidden,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,paused:document.body.classList.contains('reduced-motion')}))}));
@@ -79,8 +120,10 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
     await p.waitForTimeout(350);const h1=await sampleAmbient();assert(h1.teal.hash!==h0.teal.hash&&h1.bug.hash!==h0.bug.hash);
    }
    if(motion&&w===390&&h===759&&process.env.RELAY_PORTAL_CAPTURE){
-    const framesDir=path.join(out,'frames');fs.mkdirSync(framesDir,{recursive:true});
-    for(let f=0;f<38;f++){await p.screenshot({path:path.join(framesDir,String(f).padStart(3,'0')+'.png')});await p.waitForTimeout(90);}
+    const framesDir=path.join(out,'frames');fs.mkdirSync(framesDir,{recursive:true});const cdp=await ctx.newCDPSession(p),times=[];let i=0;
+    cdp.on('Page.screencastFrame',event=>{times.push(event.metadata.timestamp);fs.writeFileSync(path.join(framesDir,String(i++).padStart(4,'0')+'.jpg'),Buffer.from(event.data,'base64'));void cdp.send('Page.screencastFrameAck',{sessionId:event.sessionId});});
+    await cdp.send('Page.startScreencast',{format:'jpeg',quality:92,everyNthFrame:1});await p.waitForTimeout(7000);await cdp.send('Page.stopScreencast');await cdp.detach();fs.writeFileSync(path.join(out,'compositor-timestamps.json'),JSON.stringify(times));
+    assert(times.length>=100,JSON.stringify({frames:times.length})); // actual motion at roughly >=15fps
    }
    await SS(p,`ambient-${w}x${h}-${choice}`);
    await p.evaluate(()=>{window.portalFrames=[];const started=performance.now();function sample(){const cam=document.querySelector('.portal-camera'),veil=document.querySelector('.welcome-portal-veil'),modal=document.querySelector('#modal-root .modal');window.portalFrames.push({t:performance.now()-started,cam:cam?getComputedStyle(cam).transform:null,veil:veil?Number(getComputedStyle(veil).opacity):null,dialog:modal?.className||'',tutorial:document.body.classList.contains('tutorial-active')});if(performance.now()-started<2200)requestAnimationFrame(sample);}requestAnimationFrame(sample);});
@@ -102,7 +145,7 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    await SS(p,`destination-${w}x${h}-${choice}`);
    const frames=await p.evaluate(()=>window.portalFrames);if(motion){assert(frames.some(f=>f.cam&&f.cam!=='none'&&f.cam!=='matrix(1, 0, 0, 1, 0, 0)'),JSON.stringify(frames.slice(-4)));const firstDest=frames.find(f=>!f.cam);assert(firstDest&&firstDest.veil>=.98,JSON.stringify(firstDest));}
    if(choice==='tutorial'&&url.includes('ranked')){await p.click('#tutorial-pause');await p.click('#exit-tutorial');await p.waitForSelector('#play-create');}
-   proof.push({w,h,url,choice,motion,keyboard,geometry:r,ambient:{a0,a1,signProof},frames});
+   proof.push({w,h,url,choice,motion,keyboard,geometry:r,ambient:{a0,a1,signProof,objectProof},frames});
    if(choice==='skip'){await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector(url.includes('#room=')?'#online-code':url.includes('ranked')||url.includes('campaign')?'#play-create':'#battle');assert.equal(await p.locator('#first-tutorial-start').count(),0);}
    await ctx.close();
   };
