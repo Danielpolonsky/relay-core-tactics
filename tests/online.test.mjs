@@ -44,3 +44,11 @@ test('online Thaw uses the authoritative cold rules and rejects enemy targets',a
  const r=await x.call(S,{op:'command',revision:3,requestId:'friendly-thaw-request',command:{type:'thaw',targetId:id}});
  assert.equal(r.status,200);assert.equal(r.data.state.players.S.energy,energy-1);assert.equal(E.frozen(r.data.state,r.data.state.units[id]),false);assert.ok(E.warmed(r.data.state,r.data.state.units[id]));
 });
+test('friend command rejects opposite-seat concession and injected history payload without mutation',async()=>{
+ const x=await setup(),before=structuredClone(x.room);
+ for(const [token,command,status] of [[S,{type:'concede',team:'N'},403],[N,{type:'concede',team:'S'},403],[S,{type:'end',ignored:'x'.repeat(16000)},400]]){
+  const r=await x.call(token,{op:'command',revision:3,requestId:'malicious-friend-01',command});assert.equal(r.status,status);assert.deepEqual(x.room,before);
+ }
+ const done=await x.call(N,{op:'command',revision:3,requestId:'genuine-concession',command:{type:'concede',team:'N'}});
+ assert.equal(done.status,200);assert.equal(done.data.state.winner,'S');
+});

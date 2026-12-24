@@ -1,0 +1,1734 @@
+{
+  "rows": [
+    {
+      "id": "sig_pip_pocket",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_pip_pocket.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_pip_pocket.1.a",
+              "name": "Pocket feint",
+              "summary": "Give up the push to Mark its target instead.",
+              "hook": "bespoke.sig_pip_pocket.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_pip_pocket.1.b",
+              "name": "Dust Cover",
+              "summary": "After a successful push, Pip can put one of its own existing shields onto a crew next to the vacated hex. Original push and damage unchanged, no new shield, once per turn.",
+              "hook": "bespoke.sig_pip_pocket.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_pip_pocket.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_pip_pocket.2.a",
+              "name": "Sand Wake",
+              "summary": "Trade the printed hit for marking the legal free hex immediately behind the pushed crew.",
+              "hook": "bespoke.sig_pip_pocket.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_pip_pocket.2.b",
+              "name": "Powder Shield",
+              "summary": "On a blocked push, sacrifice one damage to apply a shield to the nearest allied pack member.",
+              "hook": "bespoke.sig_pip_pocket.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_pip_pocket.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_pip_pocket.3.a",
+              "name": "Getaway sand",
+              "summary": "On a successful straight push, move caster one free lateral step instead of its Mark option, never move general illegally.",
+              "hook": "bespoke.sig_pip_pocket.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_pip_pocket.3.b",
+              "name": "Dust Exchange",
+              "summary": "Against a shielded enemy, trade the damage for moving a preexisting shield from caster to its supporting flank.",
+              "hook": "bespoke.sig_pip_pocket.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_hazel_feast",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "epic",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "teamHeal amount",
+          "values": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "path": "effect.ops.1.amount",
+          "label": "teamShield amount",
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_hazel_feast.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_hazel_feast.1.a",
+              "name": "Family plate",
+              "summary": "Center Forest Feast on an adjacent friendly crew instead of caster.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "retargetAreaCenter",
+                "indices": [
+                  0,
+                  1
+                ],
+                "types": [
+                  "teamHeal",
+                  "teamShield"
+                ],
+                "anchor": "adjacentFriendlyCrew"
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_hazel_feast.1.b",
+              "name": "Table for Two",
+              "summary": "Replace the group heal with two chosen wounded crew in the original Feast radius. Each can trade only its individual printed heal for clearing a Spore; shielding stays at caster.",
+              "hook": "bespoke.sig_hazel_feast.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_hazel_feast.2",
+          "level": 8,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_hazel_feast.2.a",
+              "name": "Save a Plate",
+              "summary": "Deliver the shield to a friendly crew entering the area later this turn instead of immediately to that slot.",
+              "hook": "bespoke.sig_hazel_feast.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_hazel_feast.2.b",
+              "name": "Clean Plate",
+              "summary": "Trade immediate shield on one recipient for cleansing one Spore from that same crew.",
+              "hook": "bespoke.sig_hazel_feast.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_hazel_feast.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_hazel_feast.3.a",
+              "name": "Takeout",
+              "summary": "A wounded crew can carry one unused point of its healing allocation to an adjacent crew; no repeated transfers.",
+              "hook": "bespoke.sig_hazel_feast.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_hazel_feast.3.b",
+              "name": "Harvest Benediction",
+              "summary": "When a healed crew reaches full health, its single printed shield may be traded for guarding it against one forced move before next own turn. Does not pass or copy healing.",
+              "hook": "bespoke.sig_hazel_feast.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_bramble_stampede",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_bramble_stampede.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_bramble_stampede.1.a",
+              "name": "Directed charge",
+              "summary": "Choose push with normal hit or move laterally yourself with reduced hit (−1 damage).",
+              "hook": "bespoke.sig_bramble_stampede.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_bramble_stampede.1.b",
+              "name": "Mark the Path",
+              "summary": "Trade the push for marking the surviving victim when adjacent to a friendly pack.",
+              "hook": "bespoke.sig_bramble_stampede.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_bramble_stampede.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_bramble_stampede.2.a",
+              "name": "Fence Break",
+              "summary": "If push is blocked by a friendly crew, let the allied blocker move one free legal step instead of pushing the enemy.",
+              "hook": "bespoke.sig_bramble_stampede.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_bramble_stampede.2.b",
+              "name": "Crosswind",
+              "summary": "An angled push can use the direction from an allied adjacent crew instead of caster, if aligned from that origin.",
+              "hook": "bespoke.sig_bramble_stampede.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_bramble_stampede.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_bramble_stampede.3.a",
+              "name": "Tandem charge",
+              "summary": "Spend that one move on the caster or the blocker, never both; retain core travel restrictions.",
+              "hook": "bespoke.sig_bramble_stampede.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_bramble_stampede.3.b",
+              "name": "Into the Gap",
+              "summary": "Allow one paid follow-on step by that ally into victim's vacated hex, not a free extra move.",
+              "hook": "bespoke.sig_bramble_stampede.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_flint_bomb",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "path": "effect.ops.1.amount",
+          "label": "splash amount",
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_flint_bomb.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_flint_bomb.1.a",
+              "name": "Safe fuse",
+              "summary": "Exclude one hex from splash; main hit unchanged.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "omitOneAreaMember",
+                "indices": [
+                  1
+                ],
+                "types": [
+                  "splash"
+                ]
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_flint_bomb.1.b",
+              "name": "Split Charge",
+              "summary": "Split normal damage between target and a visible adjacent crew rather than hitting a full ring.",
+              "hook": "bespoke.sig_flint_bomb.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_flint_bomb.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_flint_bomb.2.a",
+              "name": "Bounce Bomb",
+              "summary": "Move the blast center to a neighboring empty cell, trading away direct damage to the original target.",
+              "hook": "bespoke.sig_flint_bomb.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_flint_bomb.2.b",
+              "name": "Disarm Trap",
+              "summary": "Spend the projectile on disarming one visible enemy entry trap instead of dealing damage.",
+              "hook": "bespoke.sig_flint_bomb.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_flint_bomb.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_flint_bomb.3.a",
+              "name": "Scatter cap",
+              "summary": "Place the single secondary damage packet on a visible delayed entry trap instead of immediate splash.",
+              "hook": "bespoke.sig_flint_bomb.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_flint_bomb.3.b",
+              "name": "Last Spark",
+              "summary": "If a target dies in the ring, its cell can carry one deferred splash point, taken from not added to the original blast.",
+              "hook": "bespoke.sig_flint_bomb.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_tuck_ransom",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "rare",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_tuck_ransom.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_tuck_ransom.1.a",
+              "name": "Mercy",
+              "summary": "Choose to leave an enemy crew at 1 HP instead of KO and mark it.",
+              "hook": "bespoke.sig_tuck_ransom.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_tuck_ransom.1.b",
+              "name": "Armor Toll",
+              "summary": "Convert one point of damage into removing a shield before the remainder hits.",
+              "hook": "bespoke.sig_tuck_ransom.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_tuck_ransom.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_tuck_ransom.2.a",
+              "name": "Ransom Note",
+              "summary": "Trade damage on a shielded crew for removing shield and Marking it, without bypassing armor normally.",
+              "hook": "bespoke.sig_tuck_ransom.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_tuck_ransom.2.b",
+              "name": "Ultimatum",
+              "summary": "Trade a direct hit for a visible ultimatum: deal that same hit only if victim leaves its hex before expiry.",
+              "hook": "bespoke.sig_tuck_ransom.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_tuck_ransom.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_tuck_ransom.3.a",
+              "name": "Prisoner exchange",
+              "summary": "If a merciful hit leaves 1 HP, let an adjacent ally consume its mark for one shield; no extra capture/turn.",
+              "hook": "bespoke.sig_tuck_ransom.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_tuck_ransom.3.b",
+              "name": "Mercy Price",
+              "summary": "A marked enemy that would be defeated can be left at 1 HP; remove Mark to reserve one shield on caster.",
+              "hook": "bespoke.sig_tuck_ransom.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_willow_rally",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "epic",
+      "grows": [
+        {
+          "path": "effect.ops.1.amount",
+          "label": "teamHeal amount",
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_willow_rally.1",
+          "level": 4,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_willow_rally.1.a",
+              "name": "West branch",
+              "summary": "Center the rally on an adjacent allied crew rather than caster.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "retargetAreaCenter",
+                "indices": [
+                  0,
+                  1
+                ],
+                "types": [
+                  "teamPower",
+                  "teamHeal"
+                ],
+                "anchor": "adjacentFriendlyCrew"
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_willow_rally.1.b",
+              "name": "Stand Your Ground",
+              "summary": "A recipient can decline its printed next-hit power to gain one-use immunity to a forced move before next own turn instead; no heal transferred.",
+              "hook": "bespoke.sig_willow_rally.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_willow_rally.2",
+          "level": 8,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_willow_rally.2.a",
+              "name": "Field Dressing",
+              "summary": "Give one recipient's next-hit bonus to an adjacent wounded crew as healing of the same value instead.",
+              "hook": "bespoke.sig_willow_rally.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_willow_rally.2.b",
+              "name": "Roving Aid",
+              "summary": "Choose one recipient to defer its printed heal until after its next paid Move this turn.",
+              "hook": "bespoke.sig_willow_rally.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_willow_rally.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_willow_rally.3.a",
+              "name": "Passing rally",
+              "summary": "Select one ally whose existing bonus moves to another neighbor before turn end; once, not duplicated.",
+              "hook": "bespoke.sig_willow_rally.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_willow_rally.3.b",
+              "name": "Rally Standard",
+              "summary": "Give up one participant's normal next-hit bonus to leave a one-use ward on its cell; before next own turn, the next ally arriving there can clear Mark. No buff transfer.",
+              "hook": "bespoke.sig_willow_rally.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_scout_ambush",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "common",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_scout_ambush.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_scout_ambush.1.a",
+              "name": "Tripwire",
+              "summary": "Trade the immediate damage for one visible one-use trap at a legal neighboring empty hex.",
+              "hook": "bespoke.sig_scout_ambush.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_scout_ambush.1.b",
+              "name": "High Lookout",
+              "summary": "An allied flanker spotted beside the enemy can originate the hit; normal range conserved.",
+              "hook": "bespoke.sig_scout_ambush.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_scout_ambush.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_scout_ambush.2.a",
+              "name": "Spotter Ambush",
+              "summary": "Cast the immediate hit from an adjacent friendly lookout for LOS checks.",
+              "hook": "bespoke.sig_scout_ambush.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_scout_ambush.2.b",
+              "name": "Moving Prey",
+              "summary": "Mark rather than damage a surviving enemy as it leaves an eligible watched cell before expiry.",
+              "hook": "bespoke.sig_scout_ambush.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_scout_ambush.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_scout_ambush.3.a",
+              "name": "Staggered trap",
+              "summary": "On placing a trap, pick enemy-only or once any crew passes (friendly passage harmlessly disarms); one trap.",
+              "hook": "bespoke.sig_scout_ambush.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_scout_ambush.3.b",
+              "name": "Lookout Guard",
+              "summary": "Hold one of the printed damage points to grant one shield to spotter instead of harming the foe with that point.",
+              "hook": "bespoke.sig_scout_ambush.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_burrow_trap",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "zone amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_burrow_trap.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_burrow_trap.1.a",
+              "name": "Camouflaged route",
+              "summary": "Choose whether friendly crew can disarm the trap by entering without taking damage.",
+              "hook": "bespoke.sig_burrow_trap.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_burrow_trap.1.b",
+              "name": "Alarm Wire",
+              "summary": "Instead of damage, strip one shield and Mark the entering foe.",
+              "hook": "bespoke.sig_burrow_trap.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_burrow_trap.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_burrow_trap.2.a",
+              "name": "Snaring Wire",
+              "summary": "Trade the hit for rooting the first eligible enemy crew that enters.",
+              "hook": "bespoke.sig_burrow_trap.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_burrow_trap.2.b",
+              "name": "One-Way Trigger",
+              "summary": "Choose a single direction of entry for the visible trap, other entries harmless until a legal target appears.",
+              "hook": "bespoke.sig_burrow_trap.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_burrow_trap.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_burrow_trap.3.a",
+              "name": "Recovery trail",
+              "summary": "If the trap expires unused, caster may collect one shield by moving onto its former hex before the turn ends.",
+              "hook": "bespoke.sig_burrow_trap.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_burrow_trap.3.b",
+              "name": "Lookout Cell",
+              "summary": "If the trap defeats crew, the empty cell left behind may be claimed once as a sight anchor by an allied crew.",
+              "hook": "bespoke.sig_burrow_trap.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_oak_ram",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "rare",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_oak_ram.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_oak_ram.1.a",
+              "name": "Glancing ram",
+              "summary": "Instead of a straight push, select a legal flanking push with −1 damage.",
+              "hook": "bespoke.sig_oak_ram.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_oak_ram.1.b",
+              "name": "Merciful Ram",
+              "summary": "Prevent a normal KO in exchange for the legal push plus marking the surviving crew.",
+              "hook": "bespoke.sig_oak_ram.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_oak_ram.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_oak_ram.2.a",
+              "name": "Bough Shelter",
+              "summary": "After a legal ram attack, give up one of its normal damage points to remove Mark from a wounded adjacent friendly crew. This neither changes push direction nor moves caster.",
+              "hook": "bespoke.sig_oak_ram.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_oak_ram.2.b",
+              "name": "Angled Bash",
+              "summary": "If a friendly crew blocks the push, redirect one of the normal damage points to protecting the friendly blocker instead.",
+              "hook": "bespoke.sig_oak_ram.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_oak_ram.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_oak_ram.3.a",
+              "name": "Rally ram",
+              "summary": "After a legal push, let one adjacent crew spend a single existing Move to enter the vacated hex at normal energy/action cost.",
+              "hook": "bespoke.sig_oak_ram.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_oak_ram.3.b",
+              "name": "Breach Anchor",
+              "summary": "Move the origin of a legal push to a chosen adjacent allies' hex, requiring a valid clear aligned direction from it.",
+              "hook": "bespoke.sig_oak_ram.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_nib_volley",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_nib_volley.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_nib_volley.1.a",
+              "name": "Split volley",
+              "summary": "Split existing damage between two adjacent enemy crew.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "splitSinglePayload",
+                "indices": [
+                  0
+                ],
+                "types": [
+                  "hit"
+                ]
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_nib_volley.1.b",
+              "name": "Painted Acorn",
+              "summary": "Trade one printed hit point for marking the primary.",
+              "hook": "bespoke.sig_nib_volley.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_nib_volley.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_nib_volley.2.a",
+              "name": "Overhead Volley",
+              "summary": "Use an allied crew adjacent to primary as the line-of-sight origin, subtracting one damage.",
+              "hook": "bespoke.sig_nib_volley.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_nib_volley.2.b",
+              "name": "Cache Launch",
+              "summary": "Direct the volley from a friendly cache within sight instead of caster; reduce the printed hit by one.",
+              "hook": "bespoke.sig_nib_volley.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_nib_volley.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_nib_volley.3.a",
+              "name": "Landing volley",
+              "summary": "Instead of resolving the last point immediately, place a one-use visible impact mark in the neighboring escape cell.",
+              "hook": "bespoke.sig_nib_volley.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_nib_volley.3.b",
+              "name": "Last Acorn",
+              "summary": "Choose to delay the final one point until immediately after the target's next legal move this turn (no movement means it expires).",
+              "hook": "bespoke.sig_nib_volley.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_maple_pantry",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "heal amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_maple_pantry.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_maple_pantry.1.a",
+              "name": "Shared pantry",
+              "summary": "Split heal and cleanse between adjacent friendly crew.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "separatePayloadTargets",
+                "indices": [
+                  1
+                ],
+                "types": [
+                  "cleanse"
+                ]
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_maple_pantry.1.b",
+              "name": "Selective Antidote",
+              "summary": "Cleanse only the patient's chosen effect instead of every harm, banking one printed healing point for later this turn.",
+              "hook": "bespoke.sig_maple_pantry.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_maple_pantry.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_maple_pantry.2.a",
+              "name": "Ration Pack",
+              "summary": "Hold the heal until the target first takes damage before next own turn rather than healing immediately.",
+              "hook": "bespoke.sig_maple_pantry.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_maple_pantry.2.b",
+              "name": "Passing Basket",
+              "summary": "Center the heal on the caster's willing crew neighbor and cleanse the original legal recipient.",
+              "hook": "bespoke.sig_maple_pantry.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_maple_pantry.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_maple_pantry.3.a",
+              "name": "Leftovers",
+              "summary": "If target reaches full, transfer one unused point to an adjacent wounded crew; no duplication of cleanse.",
+              "hook": "bespoke.sig_maple_pantry.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_maple_pantry.3.b",
+              "name": "Last Portion",
+              "summary": "Exchange one unused heal for shielding the cleansed target only if it actually lost a harmful status.",
+              "hook": "bespoke.sig_maple_pantry.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sig_kingnut_crown",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "legendary",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "areaHit amount",
+          "values": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "path": "effect.ops.1.amount",
+          "label": "teamShield amount",
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "sig_kingnut_crown.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "sig_kingnut_crown.1.a",
+              "name": "Crown guard",
+              "summary": "Narrow the damage ring to a single chosen sector, freeing the unused damage budget to cleanse a Mark from one eligible neighboring friendly crew. Only one cleanse.",
+              "hook": "bespoke.sig_kingnut_crown.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_kingnut_crown.1.b",
+              "name": "Protected Guest",
+              "summary": "Leave one selected enemy out of Crown Volley's blast.",
+              "hook": "bespoke.sig_kingnut_crown.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_kingnut_crown.2",
+          "level": 8,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "sig_kingnut_crown.2.a",
+              "name": "King's Seat",
+              "summary": "Center ally shielding on a qualifying neighboring pack ally instead of shooter.",
+              "hook": "bespoke.sig_kingnut_crown.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_kingnut_crown.2.b",
+              "name": "Borrowed Throne",
+              "summary": "Give up shield to let a pack supporter be the origin of the single visible damage ring.",
+              "hook": "bespoke.sig_kingnut_crown.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "sig_kingnut_crown.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "sig_kingnut_crown.3.a",
+              "name": "Royal reserve",
+              "summary": "An ally can hold its own single shield share to intercept a health hit before next own turn, not receive both.",
+              "hook": "bespoke.sig_kingnut_crown.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "sig_kingnut_crown.3.b",
+              "name": "Crown Parcel",
+              "summary": "If a wounded crew was protected by the Crown shield, it may pass an unused shield to one neighbor when it next takes a paid step.",
+              "hook": "bespoke.sig_kingnut_crown.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fac_barrage",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "uncommon",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "fac_barrage.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "fac_barrage.1.a",
+              "name": "Two acorns",
+              "summary": "Allocate damage across two enemy crew adjacent to one another.",
+              "hook": "spell.operation",
+              "params": {
+                "family": "splitSinglePayload",
+                "indices": [
+                  0
+                ],
+                "types": [
+                  "hit"
+                ]
+              },
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_barrage.1.b",
+              "name": "Acorn Trap",
+              "summary": "Pin one direct hit to a visible empty cell as an entry trap instead of direct damage.",
+              "hook": "bespoke.fac_barrage.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_barrage.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "fac_barrage.2.a",
+              "name": "High Arc",
+              "summary": "Use a friendly adjacent spotter for line of sight, sacrificing one point of damage.",
+              "hook": "bespoke.fac_barrage.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_barrage.2.b",
+              "name": "Flank Scatter",
+              "summary": "Send one damage point to a second crew supported by an adjacent friendly flanker; remaining damage stays first.",
+              "hook": "bespoke.fac_barrage.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_barrage.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "fac_barrage.3.a",
+              "name": "Pin the skip",
+              "summary": "Trade one point from an actual hit for marking an adjacent empty hex and the next enemy to enter before expiry.",
+              "hook": "bespoke.fac_barrage.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_barrage.3.b",
+              "name": "Driving Shot",
+              "summary": "If the first crew is already Marked, consume that Mark to replace one point of damage with a single step of legal push.",
+              "hook": "bespoke.fac_barrage.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fac_pincer",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "common",
+      "grows": [
+        {
+          "path": "effect.ops.0.amount",
+          "label": "hit amount",
+          "values": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "fac_pincer.1",
+          "level": 3,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "fac_pincer.1.a",
+              "name": "Crosscut",
+              "summary": "A flanking friendly crew may lend its LOS to the normal single target.",
+              "hook": "bespoke.fac_pincer.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_pincer.1.b",
+              "name": "Borrowed Angle",
+              "summary": "Apply its single hit using an adjacent flank partner's LOS at the cost of one damage.",
+              "hook": "bespoke.fac_pincer.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_pincer.2",
+          "level": 7,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "fac_pincer.2.a",
+              "name": "Scissor Step",
+              "summary": "Sacrifice one damage to let the assisting crew take one legal step after the hit.",
+              "hook": "bespoke.fac_pincer.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_pincer.2.b",
+              "name": "Cover Exchange",
+              "summary": "After a flanked hit, let the supporting crew give a remaining shield to the caster instead of dealing extra effects.",
+              "hook": "bespoke.fac_pincer.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_pincer.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "fac_pincer.3.a",
+              "name": "Hold the line",
+              "summary": "Instead of the step, the assisting crew may acquire one shield if still adjacent to the surviving target.",
+              "hook": "bespoke.fac_pincer.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_pincer.3.b",
+              "name": "Claim the Cell",
+              "summary": "If a flanked target is knocked out, its empty cell may serve once as a neighboring ally's normal Move destination, with its normal cost/action.",
+              "hook": "bespoke.fac_pincer.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fac_rally",
+      "kind": "spell",
+      "ownerId": null,
+      "faction": "squirrels",
+      "rarity": "rare",
+      "grows": [
+        {
+          "path": "progression.guardOnDoubleRefresh",
+          "label": "Shield following two actual spent actions readied",
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "id": "fac_rally.1",
+          "level": 4,
+          "name": "First Evolution",
+          "choices": [
+            {
+              "id": "fac_rally.1.a",
+              "name": "Remote rally",
+              "summary": "Give move refresh to one crew and jab refresh to its adjacent ally instead of both to one.",
+              "hook": "bespoke.fac_rally.1.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_rally.1.b",
+              "name": "Adjacent Orders",
+              "summary": "Swap the printed action refresh from self to an adjacent qualifying ally instead of doubling actions on original.",
+              "hook": "bespoke.fac_rally.1.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_rally.2",
+          "level": 8,
+          "name": "Second Evolution",
+          "choices": [
+            {
+              "id": "fac_rally.2.a",
+              "name": "Late Rally",
+              "summary": "Reserve one refresh for when a basic action is spent this turn instead of applying immediately.",
+              "hook": "bespoke.fac_rally.2.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_rally.2.b",
+              "name": "Delay One Action",
+              "summary": "Choose to bank a single ready slot (move or jab) for the first legal use later this turn; the other slot applies normally.",
+              "hook": "bespoke.fac_rally.2.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        },
+        {
+          "id": "fac_rally.3",
+          "level": 15,
+          "name": "Mastery",
+          "choices": [
+            {
+              "id": "fac_rally.3.a",
+              "name": "Pick-up signal",
+              "summary": "A recipient may surrender its unused reservation to an adjacent ally once; still at most one move and one jab refreshed.",
+              "hook": "bespoke.fac_rally.3.a",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            },
+            {
+              "id": "fac_rally.3.b",
+              "name": "Decline for Cover",
+              "summary": "A recipient can decline one of its two refreshes to shield a different neighboring crew; never refresh 3 actions.",
+              "hook": "bespoke.fac_rally.3.b",
+              "params": {},
+              "requires": [],
+              "linkReason": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "previouslyAccepted": [
+    "sig_hazel_feast.1.a",
+    "sig_flint_bomb.1.a",
+    "sig_willow_rally.1.a",
+    "sig_nib_volley.1.a",
+    "sig_maple_pantry.1.a",
+    "fac_barrage.1.a"
+  ]
+}

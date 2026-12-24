@@ -1,0 +1,20 @@
+@layer garden {
+/* Full-screen approved reward surfaces use the same modal viewport as the other
+   illustrated game pages. Do not add a page-card border around their artwork. */
+#modal-root .modal.progression-chest-page,
+#modal-root .modal.progression-arena-page {
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+ width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+ margin:0!important;padding:0!important;background:#1a4137!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#modal-root .relay-chest-page-host,#modal-root .relay-arena-page-host {
+ width:100%;height:100%;display:grid;place-items:center;
+}
+#modal-root .progression-chest-page::before,#modal-root .progression-chest-page::after,
+#modal-root .progression-arena-page::before,#modal-root .progression-arena-page::after{display:none!important}
+#modal-root .progression-arena-page .ar-shell{max-height:100%;height:100%}
+#modal-root .progression-chest-page .relay-chest-ui{height:100%;max-height:100%}
+
+
+#modal-root .overlay:has(.progression-chest-page){padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}

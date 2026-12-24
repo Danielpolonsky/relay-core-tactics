@@ -66,7 +66,7 @@ const pigments={
 const colors={},sprites=new Map();
 const gray='.25 .625 .125 0 0 ';
 export function filters(){
- return leafPigmentFilter()+Object.entries(pigments).map(([name,stops])=>{
+ return leafPigmentFilter()+'<clipPath id="pond-atlas-tile-clip" clipPathUnits="userSpaceOnUse"><rect x="-39" y="-34" width="78" height="68"/></clipPath>'+Object.entries(pigments).map(([name,stops])=>{
   const rgb=stops.map(h=>h.match(/../g).map(v=>parseInt(v,16)));
   colors[name]=Array.from({length:256},(_,i)=>{
    const x=i/255*(rgb.length-1),j=min(rgb.length-2,Math.floor(x));
@@ -159,7 +159,7 @@ export function tile(key){
  const p=byKey.get(key),x=p.index%7*144,y=Math.floor(p.index/7)*124;
  return '<g class="lily-paver" pointer-events="none" aria-hidden="true" transform="translate('+p.x+' '+p.y+') rotate('+p.angle*57.296+') scale('+p.s+' '+p.sy+')">'+
   '<ellipse cy="6" rx="34" ry="27" fill="#003042" opacity=".44"/>'+
-  '<svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock?'':' filter="url(#pond-olive)"')+'><use href="#pond-sheet"/></svg></g>'
+  '<g clip-path="url(#pond-atlas-tile-clip)"><svg x="-39" y="-34" width="78" height="68" viewBox="'+[x,y,144,124].join(' ')+'" overflow="hidden" preserveAspectRatio="none"'+(p.rock?'':' filter="url(#pond-olive)"')+'><use href="#pond-sheet"/></svg></g></g>'
 }
 export function occupy(units,others){
  const blocked=new Set(others);generalRoster=standingGenerals(units);

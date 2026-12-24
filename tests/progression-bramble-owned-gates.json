@@ -1,0 +1,350 @@
+{
+  "sig_pip_scamper": {
+    "owner": "pip",
+    "ownerLevels": [
+      3,
+      8,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_pip_scamper.2.a": [
+        {
+          "id": "pip",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_pip_scamper.3.a": [
+        {
+          "id": "pip",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_hazel_harvest": {
+    "owner": "hazel",
+    "ownerLevels": [
+      3,
+      7,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_hazel_harvest.2.a": [
+        {
+          "id": "hazel",
+          "level": 7,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_hazel_harvest.3.a": [
+        {
+          "id": "hazel",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_bramble_wall": {
+    "owner": "bramble",
+    "ownerLevels": [
+      4,
+      9,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_bramble_wall.2.a": [
+        {
+          "id": "bramble",
+          "level": 9,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_bramble_wall.3.a": [
+        {
+          "id": "bramble",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_flint_slingshot": {
+    "owner": "flint",
+    "ownerLevels": [
+      4,
+      8,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_flint_slingshot.2.a": [
+        {
+          "id": "flint",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_flint_slingshot.3.a": [
+        {
+          "id": "flint",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_tuck_rob": {
+    "owner": "tuck",
+    "ownerLevels": [
+      4,
+      8,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_tuck_rob.2.a": [
+        {
+          "id": "tuck",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_tuck_rob.3.a": [
+        {
+          "id": "tuck",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_willow_trail": {
+    "owner": "willow",
+    "ownerLevels": [
+      3,
+      8,
+      15
+    ],
+    "levels": [
+      4,
+      9,
+      15
+    ],
+    "requires": {
+      "sig_willow_trail.2.a": [
+        {
+          "id": "willow",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_willow_trail.3.a": [
+        {
+          "id": "willow",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_scout_signal": {
+    "owner": "scout",
+    "ownerLevels": [
+      4,
+      8,
+      15
+    ],
+    "levels": [
+      4,
+      8,
+      15
+    ],
+    "requires": {
+      "sig_scout_signal.2.a": [
+        {
+          "id": "scout",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_scout_signal.3.a": [
+        {
+          "id": "scout",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_burrow_tunnel": {
+    "owner": "burrow",
+    "ownerLevels": [
+      3,
+      8,
+      15
+    ],
+    "levels": [
+      4,
+      8,
+      15
+    ],
+    "requires": {
+      "sig_burrow_tunnel.2.a": [
+        {
+          "id": "burrow",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_burrow_tunnel.3.a": [
+        {
+          "id": "burrow",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_oak_shelter": {
+    "owner": "oak",
+    "ownerLevels": [
+      4,
+      8,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_oak_shelter.2.a": [
+        {
+          "id": "oak",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_oak_shelter.3.a": [
+        {
+          "id": "oak",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_nib_cache": {
+    "owner": "nib",
+    "ownerLevels": [
+      4,
+      8,
+      15
+    ],
+    "levels": [
+      3,
+      7,
+      15
+    ],
+    "requires": {
+      "sig_nib_cache.2.a": [
+        {
+          "id": "nib",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_nib_cache.3.a": [
+        {
+          "id": "nib",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_maple_trade": {
+    "owner": "maple",
+    "ownerLevels": [
+      3,
+      8,
+      15
+    ],
+    "levels": [
+      4,
+      9,
+      15
+    ],
+    "requires": {
+      "sig_maple_trade.2.a": [
+        {
+          "id": "maple",
+          "level": 8,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_maple_trade.3.a": [
+        {
+          "id": "maple",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  },
+  "sig_kingnut_decree": {
+    "owner": "kingnut",
+    "ownerLevels": [
+      3,
+      7,
+      15
+    ],
+    "levels": [
+      4,
+      8,
+      15
+    ],
+    "requires": {
+      "sig_kingnut_decree.2.a": [
+        {
+          "id": "kingnut",
+          "level": 7,
+          "atPeerMilestoneIndex": 1
+        }
+      ],
+      "sig_kingnut_decree.3.a": [
+        {
+          "id": "kingnut",
+          "level": 15,
+          "atPeerMilestoneIndex": 2
+        }
+      ]
+    }
+  }
+}

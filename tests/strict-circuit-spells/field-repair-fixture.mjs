@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as E from '../../dist/engine.js';import content from '../../dist/content.json' with {type:'json'};import {repairBindings} from '../../dist/progression/field-repair.js';
+E.configure(content);const P=(q,r)=>({q,r}),south=E.completeDeck({characters:['patch','ram','zip','coil'],commonCards:['cmd_repair','build_relay_pylon']}),north=E.completeDeck({characters:['leech','maw','stalker','oracle']});
+const go=(s,cmd)=>{const r=E.apply(s,cmd);E.invariants(r);assert.deepEqual(r,E.apply(JSON.parse(JSON.stringify(s)),cmd));return r;};
+function start(ids,k){const tr={version:1,rulesId:'qa',kind:'solo',cap:15,teams:{S:{cmd_repair:{level:15,stats:{},hooks:Object.fromEntries(ids.map(id=>[repairBindings[id].hook,{}])),evolutions:ids}},N:{}}};let s=E.createMatch({south,north,objective:'assault',progression:tr});const a='S:patch',t='S:ram',v='S:zip',e='N:leech';s.units[a].position=P(0,0);s.units[t].position=P(0,1);s.units[v].position=P(1,0);s.units[e].position=P(0,-2);s.units[t].health-=k==='bank'||k==='salvage'?1:3;s.units[t].spores=2;s.units[v].health-=1;
+ const ci=name=>Object.keys(s.cardInstances).find(id=>s.cardInstances[id].owner==='S'&&s.cardInstances[id].definitionId===name);
+ const deal=id=>{const p=s.players.S;for(const z of ['hand','discardPile','drawPile'])p[z]=p[z].filter(x=>x!==id);p.hand.push(id);};const card=ci('cmd_repair');deal(card);s.players.S.energy=5;let original=t;
+ if(k==='structure'){const sc=ci('build_relay_pylon');deal(sc);const c=E.legalActions(s,{actorId:a,cardId:sc}).find(c=>c.hex&&E.dist(c.hex,s.units[a].position)===1);s=go(s,c);original=Object.values(s.buildings)[0].id;s.buildings[original].health=1;}
+ if(k==='cover'){s.units[v].position=P(1,-1);s.zones=[{team:'N',kind:'hit',position:P(1,0),amount:1,sourceId:e}];s=go(s,{type:'basic',action:'step',actorId:v,path:[P(1,0)]});assert.equal(s.units[v].lastHealthLossTurn,s.globalTurn);}
+ return{s,a,t,v,e,original,card};}
+const cast=(f,k,reverse=false)=>({type:'play',actorId:f.a,cardId:f.card,targetId:f.original,...k&&{fieldRepair:{kind:k,...['separate','salvage','cover'].includes(k)&&{targetId:f.v},...reverse&&{reverse}}}});
+export {E,start,cast,repairBindings as B};

@@ -1,0 +1,24 @@
+import {enumerationWork} from '../search-enumeration.js';
+// No global LOS change: the original Railgun remains a direct, terrain-blocked shot.
+const names=['sight','bend','delay','armor','line','breach'];
+export const railBindings=Object.fromEntries(names.map((k,i)=>['fac_rail.'+(1+(i>>1))+'.'+'ab'[i%2],{hook:'rail.'+k,...k==='bend'&&{summary:'Turn the shot once, by 60°, through an adjacent friendly spotter. Both legs must be clear; spend one damage and stay within four total hexes.'},...k==='line'&&{summary:'Use an adjacent powered building to pass through one actual enemy crew. Hit only the enemy immediately behind it, at most five hexes from the building.'}}]));
+const yes=(c,k)=>names.includes(k)&&c?.definitionId==='fac_rail'&&!!c.training?.hooks?.['rail.'+k],ok=v=>v?.position&&v.health>0,crew=u=>ok(u)&&!u.isGeneral&&!u.isBuilding,adj=(a,b,o)=>ok(a)&&ok(b)&&o.dist(a.position,b.position)===1;
+const eq=(a,b)=>a.q===b.q&&a.r===b.r,delta=(a,b)=>({q:b.q-a.q,r:b.r-a.r});function straight(a,b,o){const n=o.dist(a,b),d=delta(a,b);return o.dirs.findIndex(s=>d.q===s.q*n&&d.r===s.r*n);}
+const lens=(s,a,u,h)=>ok(u)&&u.team===a.team&&u.isBuilding&&adj(u,a,h)&&h.powered(u)&&h.active(u);
+export function options(s,a,t,c,h){enumerationWork('generate');if(!ok(t)||t.team===a.team||!c?.training)return [];const options=[];for(const k of names){enumerationWork('scan');if(yes(c,k)){
+ if(k==='sight'||k==='line'){for(const b of Object.values(s.buildings||{}).filter(v=>(enumerationWork('scan'),lens(s,a,v,h)))){enumerationWork('scan');options.push({kind:k,via:b.id});}}
+ else if(k==='bend'||k==='breach'){if(k==='bend'||t.isBuilding)for(const v of Object.values(s.units).filter(v=>(enumerationWork('scan'),v.team===a.team&&crew(v)&&adj(k==='bend'?a:t,v,h)))){enumerationWork('scan');options.push({kind:k,via:v.id});}}
+ else if(k==='delay'?t.isBuilding:!t.isBuilding&&t.shield>0)options.push({kind:k});
+ }}return options;}
+export function override(s,a,t,c,e,o,h){if(!['sight','bend','line'].includes(o.kind))return false;h.need(yes(c,o.kind)&&ok(t)&&t.team!==a.team&&!t.isGeneral,'Rail lens needs the proper equipped choice and a non-general enemy');const b=h.byId(o.via);
+ if(o.kind==='bend'){h.need(crew(b)&&b.team===a.team&&adj(a,b,h)&&e.ops[0].amount>1,'Need a living adjacent spotter and two printed damage');const u=straight(a.position,b.position,h),v=straight(b.position,t.position,h),ang=(v-u+6)%6;h.need(v>=0&&(ang===1||ang===5)&&h.dist(b.position,t.position)+1<=e.range&&h.los(a.position,b.position)&&h.los(b.position,t.position),'Bend once at 60 degrees; both legs must be clear and total distance within printed range');}
+ else{h.need(lens(s,a,b,h)&&h.los(b.position,t.position),'Choose an adjacent active powered building with a clear sight line');const n=h.dist(b.position,t.position);if(o.kind==='sight')h.need(n<=e.range,'Outside printed range from station');else{const i=straight(b.position,t.position,h);h.need(i>=0&&n>=2&&n<=e.range+1,'Throughline needs a straight ray and stops one beyond normal range');const dir=h.dirs[i],front=h.at({q:t.position.q-dir.q,r:t.position.r-dir.r});h.need(crew(front)&&front.team!==a.team,'An actual enemy crew must immediately precede the target');}}
+ return true;}
+export function cast(s,a,t,c,e,o,h){const k=o.kind,n=e.ops[0].amount;h.need(yes(c,k)&&ok(t)&&t.team!==a.team,'Choose an equipped Railgun program');if(['sight','bend','line'].includes(k)){h.hit(a,t,n-(k==='bend'?1:0),true);}
+ if(k==='armor'){h.need(crew(t)&&t.shield>0,'Choose shielded enemy crew');const strip=Math.min(n,t.shield);t.shield-=strip;h.mark(t,a.team);h.event('shieldStrip',{unitId:t.id,amount:strip});}
+ if(k==='delay'){h.need(t.isBuilding&&!t.railWarning,'Only one warning on a live enemy structure');t.railWarning={actor:a.id,team:a.team,amount:n,hex:{...t.position}};}
+ if(k==='breach'){const v=s.units[o.via];h.need(t.isBuilding&&crew(v)&&v.team===a.team&&adj(v,t,h)&&!v.railSight,'Appoint a crew beside the targeted structure');const p={...t.position};h.hit(a,t,n,true);if(!s.buildings[t.id])v.railSight={hex:p,turn:s.globalTurn};}
+ h.event('railProgram',{kind:k,unitId:a.id,targetId:t.id});}
+export function activate(s,b,h){const w=b.railWarning;if(!w)return;delete b.railWarning;const a=s.units[w.actor];if(!crew(a)||a.team!==w.team||a.team===b.team||!eq(b.position,w.hex))return;h.hit(a,b,w.amount,false);h.event('railWarningFired',{unitId:b.id,sourceId:a.id});}
+export function useBreach(s,a,t,reach,h){const v=a.railSight;h.need(v?.turn===s.globalTurn&&ok(t)&&t.team!==a.team&&h.dist(a.position,t.position)<=reach&&h.los(v.hex,t.position),'Rail breach needs its current front and a valid sight check');delete a.railSight;h.event('railSightSpent',{unitId:a.id,targetId:t.id});}
+export function end(s){for(const a of Object.values(s.units))delete a.railSight;}

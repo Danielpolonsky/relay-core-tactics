@@ -1,0 +1,57 @@
+/* Research Points only. Painted reference elements, dynamic truth from actual
+   collection/verified settlement; no other cabinet route styling. */
+@layer garden{
+ #modal-root .gallery .crew-progression-host .rp-research .cp-research-meter>b{font-family:'Relay Body','DM Sans',system-ui,sans-serif!important;font-weight:800!important;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:max(10px,calc(15.5 * var(--crew-u)))!important}
+ #modal-root .gallery .crew-progression-host .rp-research .rp-point-label{font:800 max(9px,calc(12.1 * var(--crew-u)))/1.06 'Relay Body','DM Sans',system-ui,sans-serif!important;white-space:normal;text-align:center;color:#4c230e}
+ #modal-root .gallery .crew-progression-host .rp-research .cp-research-progress{top:27%;height:42%}
+ #modal-root .gallery .crew-progression-host .rp-research .cp-reward>b{font:800 max(9px,calc(13.6 * var(--crew-u)))/1 'Relay Body','DM Sans',system-ui,sans-serif!important;white-space:normal;text-align:center}
+ #modal-root .gallery .crew-progression-host .rp-research .cp-results>div>span{font-size:max(8px,calc(10.5 * var(--crew-u)))!important}
+ #modal-root .gallery .crew-progression-host .rp-research .cp-results>div>span>b{font-size:.92em;line-height:1.12;white-space:normal}
+ #modal-root .gallery .crew-progression-host .rp-research .cp-action-line .cp-button{background:url(progression/crew-art/exact-button-blank.webp) center/100% 100% no-repeat!important;font:800 max(14px,calc(18 * var(--crew-u)))/1 'Relay Body','DM Sans',system-ui,sans-serif!important;text-shadow:0 1.2px 1.4px #173933!important;white-space:normal}
+ #modal-root .gallery .crew-progression-host .rp-receipt{position:relative}
+ #modal-root .gallery .crew-progression-host .rp-receipt-plate{position:absolute;left:3.2%;right:3.2%;top:5%;bottom:26%;background:url(progression/research-art/receipt-plate.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+ #modal-root .gallery .crew-progression-host .rp-receipt-plate h3{position:absolute;top:4.5%;left:8%;right:8%;margin:0;text-align:center;font:800 max(12px,calc(18 * var(--crew-u)))/1.1 'Relay Body','DM Sans',system-ui,sans-serif;color:#4c230e}
+ #modal-root .gallery .crew-progression-host .rp-fan-exact{position:absolute;top:24%;left:18%;width:64%;height:66%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #71450b38)}
+ #modal-root .gallery .crew-progression-host .rp-fan{position:absolute;top:24%;left:15%;width:70%;height:62%;pointer-events:none}
+ #modal-root .gallery .crew-progression-host .rp-fan-card{position:absolute;left:calc((var(--i) * 11%) + (6 - var(--n)) * 5.5%);top:calc(var(--i) * 1.5%);width:43%;height:94%;transform:rotate(calc(-8deg + var(--i)*3.5deg));transform-origin:center bottom;}
+ #modal-root .gallery .crew-progression-host .rp-fan-card>img{width:100%;height:100%;object-fit:contain}
+ #modal-root .gallery .crew-progression-host .rp-fan-card>span{position:absolute;left:12%;right:10%;top:12%;bottom:12%;display:grid;place-items:center;overflow:hidden}
+ #modal-root .gallery .crew-progression-host .rp-fan-card>span :is(svg,img){width:100%;height:100%;object-fit:contain}
+ #modal-root .gallery .crew-progression-host .rp-receipt-detail{position:absolute;left:8%;right:8%;bottom:1.2%;text-align:center;color:#4c230e;font:700 max(8px,calc(10 * var(--crew-u)))/1.05 'Relay Body','DM Sans',system-ui,sans-serif}
+ #modal-root .gallery .crew-progression-host .rp-receipt-actions{position:absolute;left:3%;right:3%;top:76%;bottom:4%;display:flex;gap:2.5%;justify-content:center}
+ #modal-root .gallery .crew-progression-host .rp-receipt-actions .cp-button{min-width:0!important;flex:1;width:auto!important;height:100%!important;padding:0 4%!important;font:800 max(12px,calc(15.2 * var(--crew-u)))/1 'Relay Body','DM Sans',system-ui,sans-serif!important;background:url(progression/crew-art/exact-button-blank.webp) center/100% 100% no-repeat!important;text-shadow:0 1.7px 1.5px #173933!important;white-space:normal}
+}
+.rp-complete-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:rgba(18,10,29,.52);isolation:isolate;touch-action:manipulation}
+.rp-complete-frame{position:relative;aspect-ratio:449/680;width:min(96vw,calc(87dvh * 449/680),490px);max-width:100%;background:url(progression/research-art/complete-frame.webp) center/100% 100% no-repeat;container-type:inline-size;animation:rp-appear .28s cubic-bezier(.2,.8,.35,1) both}
+.rp-complete-frame .rp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rp-complete-stamp{position:absolute;left:31.4%;top:24.25%;width:33.7%;height:22.35%;display:grid;place-items:center}
+.rp-complete-stamp>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.rp-complete-model{position:absolute;inset:14% 11% 12%;display:grid;place-items:center;transform:rotate(-2deg)}
+.rp-complete-model svg{width:100%;height:100%;filter:drop-shadow(0 0 5px #f5e9ff8a)}
+.rp-emblem{position:absolute;left:43.8%;top:1.4%;width:12.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 36%,#3daaa7,#075b63 75%);box-shadow:inset 0 0 0 2px #f5cf68;display:grid;place-items:center;color:#fff0b4}
+.rp-emblem svg{width:65%;height:65%;color:#ffebc2}
+.rp-complete-points{position:absolute;left:24%;right:24%;top:47.2%;height:9.8%;display:flex;align-items:center;justify-content:center;gap:5%}
+.rp-complete-points>img{height:100%;width:auto;min-width:0;max-width:31%;object-fit:contain;filter:drop-shadow(0 1px 2px #8c258d)}
+.rp-complete-frame :is(.rp-earned,.rp-threshold,.rp-reward-message){position:absolute;text-align:center;display:grid;align-content:center;justify-content:center;color:#4b2110;font-family:'Relay Body','DM Sans',system-ui,sans-serif;font-weight:800;line-height:1.04;margin:0}
+.rp-earned{left:28%;right:28%;top:57.5%;height:6.7%;font-size:clamp(14px,5.8cqw,26px)}
+.rp-threshold{left:16%;right:16%;top:64.1%;height:4.4%;font-size:clamp(13px,5cqw,22px)}
+.rp-reward-message{left:28%;right:14%;top:70.1%;height:7.7%;font-size:clamp(14px,5.3cqw,24px)}
+.rp-reward-message small{font-size:.61em;line-height:1.08;display:block;margin-top:2px}
+.rp-complete-continue{position:absolute;left:13.5%;right:14.6%;top:79.2%;height:13%;background:url(progression/crew-art/exact-button-blank.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff0c4!important;text-shadow:0 2px 2px #173933;font:800 clamp(20px,8cqw,36px)/1 'Relay Body','DM Sans',system-ui,sans-serif!important;cursor:pointer;padding:0!important;outline-offset:2px;min-height:44px}
+.rp-complete-continue:focus-visible{outline:3px solid #fff0a3}
+@keyframes rp-appear{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rp-complete-frame{animation:none!important}}
+body.reduced-motion .rp-complete-frame{animation:none!important}
+.rp-three-points{position:absolute;left:22.94%;top:45.59%;width:53%;height:11.62%;object-fit:fill;pointer-events:none}
+.rp-earned{font-family:'Relay Display','Relay Body',sans-serif!important;left:25%;right:25%;top:57.5%;font-size:clamp(15px,6.1cqw,26px)}
+.rp-threshold{top:64.05%;font-size:clamp(12px,4.7cqw,22px)}
+.rp-complete-continue{font-family:'Relay Display','Relay Body',sans-serif!important;text-shadow:0 2px 2px #173933;font-size:clamp(20px,7.4cqw,34px)!important}
+.rp-threshold{top:65.5%;height:3.8%}
+.rp-complete-frame[data-rp-faction=frost] .rp-emblem{background:radial-gradient(circle at 40% 35%,#70c4e2,#235692 78%)}
+.rp-complete-frame[data-rp-faction=squirrels] .rp-emblem{background:radial-gradient(circle at 40% 35%,#e0b64a,#87501c 78%)}
+.rp-complete-frame[data-rp-faction=robots] .rp-emblem{background:radial-gradient(circle at 40% 35%,#65c4b2,#08665f 78%)}
+.rp-reward-message[data-rp-detail]{font-size:clamp(11px,4.1cqw,19px);left:28%;right:13%;top:70.4%;height:7.2%;overflow:hidden}
+.rp-reward-message[data-rp-detail] small{font-size:.78em;line-height:1.03;margin-top:2px}
+@layer garden{
+ #modal-root .gallery .crew-progression-host .rp-receipt-detail{left:15%;right:15%;bottom:1.2%;font-size:max(8px,calc(9.5 * var(--crew-u)))}
+}

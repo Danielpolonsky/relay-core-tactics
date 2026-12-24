@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Relay — private authority QA</title><base href="/">
+<link rel="stylesheet" href="garden/garden.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="match-style.css"><link rel="stylesheet" href="match-sheets.css"><link rel="stylesheet" href="ui-layout.css"><link rel="stylesheet" href="storybook.css"><link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="lagoon.css"><link rel="stylesheet" href="rarity-ui.css"><link rel="stylesheet" href="home-illustration.css"><link rel="stylesheet" href="deck-catalog.css"><link rel="stylesheet" href="progression-spell-cards.css"><link rel="stylesheet" href="progression-crew.css"><link rel="stylesheet" href="progression-research.css"><link rel="stylesheet" href="living-garden.css"><link rel="stylesheet" href="progression-arena.css">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11382d}#qa-host{position:fixed;inset:0;width:100%;height:100%;z-index:1000;background:#11382d}#qa-host[hidden],#modal-root[hidden]{display:none!important}
+#qa-dashboard{height:100%;width:min(100%,455px);margin:auto;display:grid;align-content:center;gap:12px;padding:22px;background:linear-gradient(#123e32d9,#123e32f4),url('/lagoon/home-approved.webp') center/cover;color:#fff4d1;font:600 15px system-ui;box-sizing:border-box}#qa-dashboard button{min-height:42px;border-radius:12px;background:#ead8a5;color:#453b25;font-size:16px}#qa-dashboard input{width:100%;padding:8px;font-size:16px}#qa-dashboard h1{font-family:Georgia,serif;font-size:25px;line-height:1.12;color:#fff4d1}#qa-dashboard .qa-summary{font-size:13px;line-height:1.6}#qa-dashboard [role=status]{min-height:20px}
+#modal-root .qa-crew .home-shell{container-type:size}#modal-root{position:fixed;inset:0;z-index:1001}
+#qa-modal .gallery-qa-buttons{position:absolute;top:1%;right:1%;z-index:8}
+</style></head><body><div id="qa-host"></div><div id="modal-root" hidden></div><script type="module">
+import {Account} from '/account.js';
+import * as engine from '/engine.js';
+import {getRarity} from '/rarity.js';
+import {compileStagingCatalog} from '/progression/release.js';
+import {openRewardUI} from '/progression/reward-ui-session.js';
+import {mountChestUI} from '/chest-ui.js';
+import {mountCrew} from '/progression/crew-view.js';
+import {presentResearchCompletion} from '/progression/research-view.js';
+import {mountArenaRoute,preloadArenaUI} from '/progression/arena-route-view.js';
+import {robot} from '/art.js';
+const $=s=>document.querySelector(s),main=$('#qa-host'),modal=$('#modal-root');
+document.documentElement.style.setProperty('--app-h',innerHeight+'px');
+for(const f of ['robots','aliens','squirrels','frost'])document.documentElement.style.setProperty('--mp-gallery-'+f,'url(/garden/gallery-'+f+'.webp)');
+const [content,design]=await Promise.all(['/content.json','/campaign/catalog.private.json'].map(x=>fetch(x).then(r=>r.json())));engine.configure(content);
+const catalog=compileStagingCatalog({content,rows:design.rows,rules:design.rules,acceptedChoices:design.acceptedChoices,rarities:Object.fromEntries(design.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
+const acct=new Account(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let api=null,release=()=>{},last=null,proof=null;
+async function request(path,payload){
+ const auth=acct.session?.token;if(!auth)throw Error('Sign in to Relay');
+ const r=await fetch(path,{method:payload===undefined?'GET':'POST',cache:'no-store',headers:{authorization:'Bearer '+auth,...(payload!==undefined?{'Content-Type':'application/json'}:{})},...(payload!==undefined?{body:JSON.stringify(payload)}:{})});
+ const v=await r.json();if(!r.ok)throw Error(v.error||'Authority unavailable');return v;
+}
+function dispose(){release();release=()=>{};main.replaceChildren();modal.replaceChildren();main.hidden=false;modal.hidden=true;document.body.classList.remove('modal-open');}
+async function connect(){const {data}=await acct.request();api=await openRewardUI({owner:data.username,content,catalog,read:async()=>{const r=await request('/__private/state');proof=r.proof;return r;},command:x=>request('/api/chests',x),onCampaign:()=>showDashboard()});if(proof?.settledMatchId)last=await api.recoverMatch(proof.settledMatchId);await showDashboard();}
+function signIn(){dispose();main.innerHTML='<form id="qa-dashboard"><h1>Private reward authority test</h1><p>Disposable test account only. No live data or released economy.</p><label>Test account <input name="username" value="alice" required></label><label>Password <input name="password" type="password" required></label><button>Sign in</button><p role="status"></p></form>';$('#qa-dashboard').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await acct.signIn({username:f.get('username'),password:f.get('password')},{decks:[],activeDeck:{}});await connect();}catch(err){$('[role=status]').textContent=err.message;}};}
+async function showDashboard(){dispose();await api.refresh();const p=api.snapshot(),r=api.researchSnapshot();main.innerHTML='<section id="qa-dashboard"><h1>Private reward authority test</h1><div class="qa-summary">Authenticated: '+esc(acct.name)+'<br>Revision '+p.revision+' · Wisp '+(p.items.wisp?.copies??0)+' copies · Research '+r.points+'/'+r.goal+'<br>Canonical accepted commands: '+proof.canonicalCommands+'<br>No production economy or trophy rules.</div><button data-q="research">Wisp research</button><button data-q="patch">Patch research</button><button data-q="chests">Chests</button><button data-q="arena">Arenas</button>'+(last?'<button data-q="victory">Verified victory receipt</button>':'<button data-q="battle">Run canonical test battle</button>')+'<button data-q="logout">Sign out</button><p role="status"></p></section>';$('#qa-dashboard').onclick=async e=>{
+ const a=e.target.closest('[data-q]')?.dataset.q;if(!a)return;
+ if(a==='research'||a==='patch')return research(a==='patch'?'patch':'wisp');
+ if(a==='chests')return chests('gallery');
+ if(a==='victory')return chests('victory',last.receipt.chestId);
+ if(a==='arena')return arena();
+ if(a==='logout'){await acct.signOut();api=null;last=null;return signIn();}
+ if(a==='battle'){const b=e.target;b.disabled=true;$('[role=status]').textContent='Playing a real canonical battle; please wait…';try{const receipt=await request('/__private/play-verifiable-campaign',{});last=await api.recoverMatch(receipt.receipt.matchId);chests('victory',last.receipt.chestId);}catch(err){$('[role=status]').textContent=err.message;b.disabled=false;}}
+};}
+function chests(view,id=null){dispose();release=mountChestUI(main,api,{initialView:view,chestId:id,onBack:showDashboard,onLater:()=>chests('gallery'),onDone:()=>{if(last&&presentResearchCompletion(api,last.receipt.research,{matchId:last.receipt.matchId,onContinue:crewId=>research(crewId)}))return;void showDashboard();},onNavigate:showDashboard,onChanged:()=>api.refresh(),motion:false});}
+const coords={robots:[220,912,1764,1429,1634,1722],aliens:[218,893,1696,1278,1531,1644],squirrels:[214,910,1735,1264,1598,1692],frost:[210,868,1768,1330,1621,1716]};
+function research(crewId){dispose();main.hidden=true;modal.hidden=false;document.body.classList.add('modal-open');const c=content.characters.find(v=>v.id===crewId),f=content.factions.find(v=>v.id===c.faction),[head,start,end,feet,plate,role]=coords[c.faction],at=v=>100*(v-start)/(end-start)+'%';
+ // Same real showroom art and structure as app's gallery detail; no fictional
+ // numbers or baked copy balances. Only the outer QA shell is test-local.
+ modal.innerHTML='<div class="overlay"><section class="modal welcome home illustrated-lobby exact-lobby qa-crew" role="dialog" aria-modal="true"><div class="home-shell" data-illustrated-home data-exact-home><section class="realm-library gallery" data-gallery="'+esc(c.faction)+'" aria-label="'+esc(f.name)+'"><header class="gallery-sign gallery-slice" style="--start:0;--size:'+head+'"><button class="gallery-back" aria-label="Back"></button><button class="gallery-switch prev" data-qa-step="-1" aria-label="Previous faction"></button><h1 data-user-text style="--title:'+Math.min(7.55,78/f.name.length)+'cqw">'+esc(f.name)+'</h1><button class="gallery-switch next" data-qa-step="1" aria-label="Next faction"></button><button class="gallery-help" aria-label="Return to private test dashboard"></button></header><div class="gallery-world" aria-hidden="true"></div><div class="gallery-list"><div class="gallery-slice gallery-stage" style="--start:'+start+';--size:'+(end-start)+';--feet:'+at(feet)+';--plate:'+at(plate)+';--strip:'+at(role)+'" data-user-text>'+robot(c.id,'S',240)+'<button class="gallery-turn prev" data-qa-unit="-1" aria-label="Previous crew"></button><button class="gallery-turn next" data-qa-unit="1" aria-label="Next crew"></button><h2 style="--name:8cqw">'+esc(c.name)+'</h2><div class="gallery-role" style="--role:4cqw">'+esc(c.role)+'<span class="gallery-price"><i class="gold-bolt"></i>'+c.deploymentCost+'</span></div></div><div class="gallery-copy crew-progression-host"></div></div></section><nav class="garden-dock" data-current="factions" aria-label="Main menu"><button data-home-tab="battle" aria-label="Battle"></button><button data-home-tab="decks" aria-label="Decks"></button><button data-home-tab="factions" aria-label="Factions"></button><button data-home-tab="learn" aria-label="Learn"></button></nav></div></section></div>';
+ modal.querySelectorAll('.gallery-back,.gallery-help,.garden-dock button').forEach(b=>b.onclick=showDashboard);modal.querySelectorAll('[data-qa-step]').forEach(b=>b.onclick=()=>{const a=content.factions,i=a.findIndex(v=>v.id===c.faction),target=a[(i+Number(b.dataset.qaStep)+a.length)%a.length];research(content.characters.find(v=>v.faction===target.id).id);});modal.querySelectorAll('[data-qa-unit]').forEach(b=>b.onclick=()=>{const a=content.characters.filter(v=>v.faction===c.faction),i=a.findIndex(v=>v.id===c.id);research(a[(i+Number(b.dataset.qaUnit)+a.length)%a.length].id);});release=mountCrew(modal.querySelector('.crew-progression-host'),api,{crewId,initialTab:'research',onBack:showDashboard});
+}
+async function arena(){dispose();await preloadArenaUI({route:true,unlock:false});const x=mountArenaRoute(main,{getArenaView:api.getArenaView,onBack:showDashboard,onNavigate:showDashboard,onPractice:()=>location.href='/__private/practice'});release=()=>x.destroy();}
+window.qa={state:()=>api?.snapshot(),research:()=>api?.researchSnapshot(),inventory:()=>api?.getChests(),recover:id=>api?.recoverMatch(id),getProof:()=>proof,owner:()=>acct.session?.username,request,go:showDashboard};
+if(acct.signedIn)connect().catch(signIn);else signIn();
+</script></body></html>

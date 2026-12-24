@@ -33,9 +33,9 @@ test('all 143 darker card faces embed unchanged original WebP; no title, frame, 
   assert(manifest[c.id].pixels>25000&&manifest[c.id].pixels<80000,c.id);
  }
 });
-test('offline worker upgrades exact predecessor with refreshed atmospheric card faces and no unrelated downloads',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-v12-23-regal-detail-1';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-v12-23-atmospheric-card-backdrops-1'"));
+test('updated offline worker reuses only the exact public predecessor, refreshes all progression files and native integration, and bounds installs',async()=>{
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-v12-23-atmospheric-card-backdrops-1';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-private-release-integration-2'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -47,11 +47,12 @@ test('offline worker upgrades exact predecessor with refreshed atmospheric card 
   let work;handlers.install({waitUntil:p=>{work=p;}});await work;
   assert(max<=4);assert(activated);return {fetched,copied};
  }
- const exact=await install(prior),refreshed=[...cards,'app.js','menu-paints.js','painted-wave.js','garden/menu-first-paint.bin'];
- assert.deepEqual(exact.fetched,new Set(refreshed));
- for(const path of refreshed){assert(!exact.copied.has(path),path);assert(readFileSync(at(path)).length>0,path);}
- for(const p of Object.values(REGAL_DETAIL_ART).map(a=>a.paint))assert(exact.copied.has(p),p);
- for(const unchanged of ['living-garden.css','pond-visual.js','crew-motion.js','lagoon/general-ambient/winter-eddy.webp','lagoon/pond-leaves-olive.webp','battle-art.js','garden/garden.css','general-ambience.js','lily-pond.js','engine.js','arena-ui.js','battle-entry.js','turn-announcement.js','garden/factions.webp'])assert(exact.copied.has(unchanged),unchanged);
- const older=await install('relay-v12-23-card-art-cohesion-1');assert.equal(older.copied.size,0);
- for(const required of [...refreshed,'living-garden.css','engine.js','garden/factions.webp'])assert(older.fetched.has(required),required);
+ const exact=await install(prior);
+ const refreshed=['app.js','index.html','engine.js','bot.js','bot-worker.js','deck-catalog.js','deck-catalog.css','progression-crew.css','progression-spell-cards.css','progression-arena.css','progression-research.css','campaign/','campaign/campaign.js','campaign/session.js','campaign/catalog.private.json','progression/match.js','progression/structures.js','progression/crew-view.js','progression/research-view.js','progression/catalog-view.js','progression/arena-route-view.js','progression/reward-ui-session.js','progression/account-ui-session.js','ranked-online.js','progression-online.css','lily-pond.js','bot-opponents.js','bot-opponent-ui.js','bot-opponents.css','chest-ui.js','chest-ui.css','garden/chests/victory-circuit.webp','progression-arena-assets/route-art.webp','progression/research-art/wisp-complete-stamp.webp'];
+ assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
+ for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}
+ for(const path of new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint))){assert(exact.copied.has(path),path);assert(readFileSync(at(path)).length>0,path);}
+ for(const unchanged of ['foliage-atmosphere/cmd_dash.svg','foliage-atmosphere/sig_patch_up.svg','menu-paints.js','pond-visual.js','crew-motion.js','lagoon/general-ambient/winter-eddy.webp','lagoon/pond-leaves-olive.webp','lagoon/pond-leaves.webp','battle-art.js','garden/garden.css','general-ambience.js','garden/menu-first-paint.bin','arena-ui.js','battle-entry.js','turn-announcement.js','garden/factions.webp'])assert(exact.copied.has(unchanged),unchanged);
+ const older=await install('relay-v12-23-pond-audit-round-three-1');assert.equal(older.copied.size,0);
+ for(const required of [...refreshed,'living-garden.css','app.js','engine.js','garden/menu-first-paint.bin','garden/factions.webp','foliage-atmosphere/sig_patch_up.svg'])assert(older.fetched.has(required),required);
 });

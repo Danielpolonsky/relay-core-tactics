@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import * as E from '../dist/engine.js';import content from '../dist/content.json' with {type:'json'};import {compileStagingCatalog} from '../dist/progression/release.js';import {STAGING_RULES} from '../dist/progression/tuning.js';import {newCollection,viewItem} from '../dist/progression/collection.js';import {composeMatch,previewEffectiveBranches} from '../dist/progression/match.js';import {getRarity} from '../dist/rarity.js';
+const rows=JSON.parse(readFileSync(new URL('./progression-patch-pair-catalog.json',import.meta.url))),[u,sp]=['patch','sig_patch_up'].map(id=>rows.find(r=>r.id===id)),all=rows.flatMap(r=>r.milestones.flatMap(m=>m.choices.map(x=>x.id)));
+E.configure(content);const c=compileStagingCatalog({rows,content,rules:STAGING_RULES,acceptedChoices:all,rarities:{patch:getRarity('unit','patch'),sig_patch_up:getRarity('card','sig_patch_up')}}),deck=E.completeDeck({characters:['patch','ram','zip','coil']});
+function selects(row,bits){return row.milestones.map((m,n)=>m.choices[(bits>>n)&1].id);}
+function make(crew,spell,lu=15,ls=15){const s=newCollection(c,{starters:['patch']});for(const [row,bits,level] of [[u,crew,lu],[sp,spell,ls]])Object.assign(s.items[row.id],{level,unlockedEvolutions:selects(row,bits).slice(0,row.milestones.filter(m=>m.level<=level).length)});return s;}
+function snap(p,cap){return composeMatch(c,{kind:'ranked',arenaId:'test',arenaCaps:{test:cap},profiles:{S:p,N:p},south:deck,north:deck,allOwned:true});}
+test('all 64 real Patch × Patch Up paired builds × arena boundaries; every selected branch agrees with UI, and healing replays without inventing a second turn',()=>{
+ let cases=0;for(let cb=0;cb<8;cb++)for(let sb=0;sb<8;sb++){const p=make(cb,sb),before=JSON.stringify(p);for(const cap of [1,3,4,5,8,9,10,14,15]){
+  const power=snap(p,cap);for(const row of [u,sp]){const visible=previewEffectiveBranches(c,row.id,{profile:p,cap}),truth=visible.milestones.flatMap(m=>m.options.filter(o=>o.selected&&o.eligible).map(o=>o.id));assert.deepEqual(power.teams.S[row.id]?.evolutions??[],truth);}
+  const m=E.createMatch({objective:'assault',progression:power,south:deck,north:deck}),a=m.units['S:patch'],v=m.units['S:ram'];a.position={q:0,r:0};v.position={q:0,r:1};v.health=1;const ci=Object.keys(m.cardInstances).find(id=>m.cardInstances[id].definitionId===sp.id&&m.cardInstances[id].owner==='S'),ps=m.players.S;
+  for(const z of ['hand','drawPile','discardPile'])ps[z]=ps[z].filter(x=>x!==ci);ps.hand.push(ci);ps.energy=5;const cast={type:'play',actorId:a.id,cardId:ci,targetId:v.id},next=E.apply(m,cast),amount=E.matchCardDefinition(m,ci).effect.amount;assert.equal(next.units[v.id].health,Math.min(1+amount,E.unitMaxHealth(v)));assert.equal(next.players.S.energy,ps.energy-1);E.invariants(next);assert.deepEqual(next,E.apply(JSON.parse(JSON.stringify(m)),cast));cases++;
+ }assert.equal(JSON.stringify(p),before);assert.deepEqual(viewItem(c,p,u.id).milestones.map(m=>m.selectedId),selects(u,cb));}assert.equal(cases,576);
+});
+test('own spell remains L15 with a lower-level crew and vice versa; only explicit paired alternatives become dormant',()=>{
+ for(const [ul,sl] of [[15,1],[1,15],[5,4],[10,8],[8,10]])for(const [row,level,other] of [[u,ul,sl],[sp,sl,ul]])for(const bits of [0,7]){
+   const profile=make(bits,bits,ul,sl),power=snap(profile,15);assert.equal(power.teams.S[row.id]?.level??1,level);const got=power.teams.S[row.id]?.evolutions??[];for(const [i,m] of row.milestones.entries()){const pick=m.choices[(bits>>i)&1];assert.equal(got.includes(pick.id),level>=m.level&&pick.requires.every(r=>other>=r.level));}
+ }});

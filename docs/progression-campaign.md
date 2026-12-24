@@ -1,0 +1,30 @@
+# Campaign: earn the other three starter decks
+Private integration contract. This is a local, opt-in Collection feature, not ranked progression, a live deployment or a second Arena. Old Quick Play, deck editor, tutorials, replays and Arena remain unchanged.
+
+## What the player gets
+A new player sees four established assault starters and commits to one. Every character, signature and shared card in that deck is playable immediately. The other three factions can be approached in any order. Beat rival 1, then rival 2, with an owned faction to unlock the rival faction’s *actual First Steps roster*. A deck unlock grants missing items at level 1 but cannot duplicate cards, erase a prior level, overwrite a saved deck or refund currency. The first legitimate win against each distinct rival earns the normal solo win/General XP and research credit. Replays, concessions, abandoned games and defeats never earn a Campaign clear or reward.
+
+| Faction | Opening lesson (Very Easy) | Follow-up (Easy) |
+|---|---|---|
+| The Circuit | The Repair Shift: separate the healer from its patient | The Forward Foundry: disconnect powered structures |
+| The Bloom | The Spore Nursery: cleanse a Spored host | The Rupture Grove: avoid clustered hosts |
+| The Bramblefolk | The Stash Keepers: contest the stash | The Burrow Watch: guard the tunnel exit |
+| The Rimebound | The Snow Patrol: save energy to thaw | The Shatter Watch: clear Chill before Shatter |
+
+Each rival uses a distinct built-in deck. Both difficulty and identity are fixed by the route. The player cannot exchange the opponent, set its health, or manually act for the AI. Openings are deterministic per rival for practice; run and profile IDs are not shared.
+
+## Application API (all writes fail closed on disk error)
+From the opt-in cabinet returned by createCabinet():
+- `campaign()` returns `{title,needsStarter,starterFaction,tracks,active}`; a track has its faction, name, real deckId/deckName, owned, cleared, total (2), and opponents (id, name, tip, difficulty, portrait, status). "owned" is not a fictional victory: grandfathered owners do not get false clears.
+- `await chooseCampaignStarter('robots'|'squirrels'|'aliens'|'frost')` returns the updated view. Repeat selection of the same starting faction is harmless; switching to another free starter is not possible. Do not silently pick the first faction.
+- `await startCampaign(opponentId,{south: optionalOwnedDeck})` returns `{initial,runId}`. Immediately give this *real match* to the current battle renderer. Do not construct another normal solo battle in a second handler.
+- `await campaignTurn(runId, southCommand, {expectedSequence: displayedState.nextCommandSequence})` applies a human order. For the AI use `await campaignTurn(runId,undefined,{expectedSequence})`; a worker computes the north action. Do not also run the normal solo enemy bot. Both return `{state,finished,result}`. Render only the returned state. result includes won, reason, firstClear and unlockedFaction. An unknown/late/double command fails; call refresh() and resumeCampaign() before re-enabling buttons. Disable input while awaiting a result. A completed campaignTurn settles the reward in the same transaction as the terminal action; do **not** call cabinet.finish(), ordinary replay rewards, Arena advance, or grant items in UI.
+- Leave an unfinished match with `resumeCampaign()` available, including after refresh. For an explicit forfeiture use `await abandonCampaign(runId)`. `close()` also terminates the AI worker.
+- When no owned faction yet, show a real starter choice rather than default Battle with a free borrowed deck. Expose Campaign from Collection/Home with its own label and keep Arena separately identified. In collection deck selection use track.owned for availability of each published starter. Factions can still be previewed; old sandbox remains unchanged.
+
+## Migration and authority
+The v1 record for each IDB v1:owner namespace is extended, never replaced. Existing items, card copies, individualized General XP, upgrades, old custom deck definitions and Arena's separate records are retained. A full pre-existing roster counts as owned; one overlapping spell or invented AI trial does not. Even a partial legacy roster remains intact. Never feed presets, opponent rosters, arbitrary browser input, or the global relay.decks.v3 value after account changes into migration. The old savedDecks input is guest-only and refers strictly to previously verified legacy guest-created decks. If the origin cannot be established leave it alone in the old editor rather than manufacturing new ownership. For a previously authenticated account, pass a trusted legacyDeckSnapshot:{owner,decks} belonging to the displayed owner; rejects cross-owner imports. No second import after initialization. Never move device progress to an account without an independently trusted migration operation.
+
+All campaign moves are persisted in serialized IDB transactions, tied to a unique local run ID and board sequence. On a first win the immutable saved start and real engine commands are replayed through the general reward path: no screenshot, caller-supplied victor flag, replay button or raw result API. The second distinct clear, receipt and missing card grant are one transaction. Offline local storage can be edited by the owner: **not an authentication scheme or source of online/ranked currency**. Server-side authority and account/cloud sync are separate work.
+
+QA: `node --test tests/progression-campaign.test.mjs`; `CHROME_BIN=<chromium> node tests/progression-campaign-device.cjs` with Playwright installed. Saved test fixtures are *human-seat game commands only*. The actual north AI chooses every one of its commands again in each test. Includes all 8 named rivals reaching real General defeat, 4 fresh starter choices, consent/abandon, no replay grants, two-tab races, persisted reopen, legacy ownership and namespace isolation. Browser fixture separately exercises real cross-tab IndexedDB and module worker. Illustrated navigation must be verified in the integrated build; these are not screenshots or production release evidence.

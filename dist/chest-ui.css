@@ -1,0 +1,135 @@
+/* Isolated painted chest screens; exact illustrations are from approved Relay
+   artwork, with real accessible controls and live receipt data on top. */
+@font-face{font-family:RelayChestInk;src:url('./deck-catalog-assets/grandstander-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+.relay-chest-host{display:grid!important;place-items:center;overflow:hidden!important}
+.relay-chest-ui{--ch-u:1;position:relative;isolation:isolate;box-sizing:border-box;width:min(100vw,480px);height:100vh;height:100dvh;max-height:956px;max-width:100%;max-height:min(100dvh,956px);min-width:0;min-height:0;overflow:hidden;background-color:#195752;background-size:100% 100%;background-repeat:no-repeat;background-position:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-family:RelayChestInk,Georgia,serif;font-weight:700;color:#482710;line-height:1.08;box-shadow:0 8px 36px #123c2b55}
+.relay-chest-ui *{box-sizing:border-box}
+.relay-chest-ui[data-art="gallery-empty"]{background-image:url('./garden/chests/gallery-empty.webp')}
+.relay-chest-ui[data-art="gallery-circuit"]{background-image:url('./garden/chests/gallery-circuit.webp')}
+.relay-chest-ui[data-art="victory-circuit"]{background-image:url('./garden/chests/victory-circuit.webp')}
+.relay-chest-ui[data-art="victory-alternate"]{background-image:url('./garden/chests/victory-alternate.webp')}
+.relay-chest-ui[data-art="reveal-circuit"]{background-image:url('./garden/chests/reveal-circuit.webp')}
+.relay-chest-ui[data-art="reveal-alternate"]{background-image:url('./garden/chests/reveal-alternate.webp')}
+.relay-chest-ui[data-art="recap"]{background-image:url('./garden/chests/recap.webp')}
+.relay-chest-ui .ch-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.relay-chest-ui button.ch-button{position:absolute;appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;border:0;margin:0;padding:0;background:none;box-shadow:none;border-radius:24%;cursor:pointer;z-index:9;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.relay-chest-ui .ch-button:focus-visible{outline:3px solid #affffe;outline-offset:3px}
+.relay-chest-ui .ch-button:active:not(:disabled){filter:brightness(.97);transform:scale(.98)}
+.relay-chest-ui .ch-button:disabled{cursor:default}
+.relay-chest-ui .ch-button.ch-live-button{background:url('./progression/crew-art/exact-button-blank.webp') center/100% 100% no-repeat;color:#fff5cc;font-size:calc(var(--ch-u)*26px);text-shadow:0 2px 2px #1b4d37}
+.relay-chest-ui .ch-button.ch-live-button span{padding:0 8%;text-align:center;overflow-wrap:anywhere}
+.relay-chest-ui img{display:block;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.relay-chest-ui .ch-status{z-index:12;position:absolute;left:11%;right:11%;bottom:3%;margin:0;max-height:14%;overflow:auto;background:#ffebbaee;border:2px solid #bc7a33;border-radius:12px;color:#4c2711;padding:calc(var(--ch-u)*10px);text-align:center;font-size:calc(var(--ch-u)*18px);box-shadow:0 3px 9px #51330c66;user-select:text}
+.relay-chest-ui[data-chest-view="gallery"] .ch-status{bottom:15%;max-height:16%}
+.relay-chest-ui[data-chest-view="victory"] .ch-status{bottom:20%;max-height:12%}
+.relay-chest-ui[data-chest-view="reveal"] .ch-status{bottom:14%}
+.relay-chest-ui .ch-back{left:1.7%;top:3.3%;width:17.7%;height:9.1%}
+.relay-chest-ui .ch-live-heading{display:flex;align-items:center;justify-content:center;text-align:center;background:url('./garden/chests/recap-pill.webp') center/100% 100% no-repeat;color:#512a14;font-size:calc(var(--ch-u)*26px);padding:0 7%;text-shadow:0 1px 1px #fff4cf}
+.relay-chest-ui .ch-gallery-heading{position:absolute;left:20.2%;top:17%;width:59.9%;height:5.5%;z-index:4}
+.relay-chest-ui .ch-ready-region{position:static}
+.relay-chest-ui .ch-gallery-chest{position:absolute;left:10.9%;top:23.7%;width:41%;height:14.8%;filter:drop-shadow(0 3px 4px #4c290f77)}
+.relay-chest-ui .ch-gallery-open{left:56.8%;top:26.8%;width:37.5%;height:8.8%}
+.relay-chest-ui .ch-open-art{background:url('./garden/chests/open-button.webp') center/100% 100% no-repeat!important}
+.relay-chest-ui .ch-ready-name{position:absolute;left:8%;width:47%;top:37%;height:2.2%;font-size:calc(var(--ch-u)*16px);color:#fff1cd;text-shadow:0 2px 2px #361907;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3}
+.relay-chest-ui .ch-queue-index{position:absolute;left:61%;width:29%;top:23.4%;text-align:center;font-size:calc(var(--ch-u)*18px);color:#fff1cf;text-shadow:0 2px 2px #402010}
+.relay-chest-ui .ch-button.ch-arrow{border-radius:50%;color:#fff4c6;background:radial-gradient(ellipse at 35% 25%,#5ddac9 0%,#0b8e89 41%,#075b5d 88%);border:calc(var(--ch-u)*2.6px) solid #efd071;box-shadow:0 2px 4px #36241099,inset 0 0 2px #fffad9;min-width:27px;min-height:27px}
+.relay-chest-ui .ch-arrow span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.relay-chest-ui .ch-arrow::before{content:'\203A';font-family:RelayChestInk,Georgia,serif;font-size:calc(var(--ch-u)*36px);line-height:.8;margin-top:-.12em;color:#fff0b7;text-shadow:0 1px 2px #175644}
+.relay-chest-ui .ch-arrow[data-ch-action$="prev"]::before{content:'\2039'}
+.relay-chest-ui .ch-queue-prev{left:3.5%;top:29%;width:8.5%;height:4.8%}
+.relay-chest-ui .ch-queue-next{left:47.9%;top:29%;width:8.5%;height:4.8%}
+.relay-chest-ui .ch-already-opened{position:absolute;top:24%;right:7%;color:#dcf5c8;font-size:calc(var(--ch-u)*18px);text-shadow:0 2px 1px #365324}
+.relay-chest-ui .ch-history-link{left:57%;top:35.7%;width:37%;height:4.4%;background:url('./garden/chests/recap-pill.webp') center/100% 100% no-repeat!important;color:#4f2a16!important;font-size:calc(var(--ch-u)*15px)!important;z-index:10}
+.relay-chest-ui .ch-empty-message{position:absolute;left:9%;right:9%;top:24.7%;height:13.3%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;text-align:center;color:#fff0c7;text-shadow:0 2px 2px #3c200c;font-size:calc(var(--ch-u)*19px)}
+.relay-chest-ui .ch-empty-message strong{font-size:calc(var(--ch-u)*24px)}
+.relay-chest-ui .ch-empty-message span{display:block;font-size:calc(var(--ch-u)*17px)}
+.relay-chest-ui:has(.ch-history-link) .ch-empty-message{height:10.7%;top:24%}
+.relay-chest-ui .ch-faction-seal{display:grid;place-items:center;position:absolute;z-index:5;border-radius:50%;background:var(--seal-color);background:radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--seal-color),white 20%),var(--seal-color) 60%,#223d3a);border:calc(var(--ch-u)*4px) solid #e8c77e;box-shadow:0 2px 4px #3e280b99,inset 0 0 2px #ffefc8;aspect-ratio:1}
+.relay-chest-ui .ch-faction-seal .ink-ico{width:75%;height:75%}
+.relay-chest-ui .ch-design-seal{width:12.7%;height:6.2%}
+.relay-chest-ui .ch-design-0{left:5.1%;top:47.2%}
+.relay-chest-ui .ch-design-1{left:50.9%;top:47.2%}
+.relay-chest-ui .ch-design-2{left:5.1%;top:65.4%}
+.relay-chest-ui .ch-design-3{left:50.9%;top:65.4%}
+.relay-chest-ui .ch-gallery-dock .ch-button{top:86.5%;height:12.2%;width:24.5%}
+.relay-chest-ui .ch-dock-battle{left:1%}
+.relay-chest-ui .ch-dock-decks{left:25%}
+.relay-chest-ui .ch-dock-factions{left:50%}
+.relay-chest-ui .ch-dock-learn{left:74.5%}
+.relay-chest-ui .ch-victory-general{position:absolute;left:18%;right:18%;top:26.8%;height:23.6%;display:grid;place-items:center;filter:drop-shadow(0 5px 7px #12241d88);z-index:2}
+.relay-chest-ui .ch-victory-general>.figurine,.relay-chest-ui .ch-victory-general>svg{width:100%;height:100%}
+.relay-chest-ui .ch-victory-chest{position:absolute;left:22%;right:22%;top:45.2%;width:56%;height:21.1%;filter:drop-shadow(0 7px 4px #5b381d85);z-index:3}
+.relay-chest-ui .ch-victory-seal{left:18.2%;top:70.6%;width:14.9%;height:7.4%}
+.relay-chest-ui .ch-victory-label{position:absolute;z-index:4;top:71.7%;left:34%;width:52%;height:4.55%;display:flex;align-items:center;justify-content:center;text-align:center;color:#532a11;font-size:calc(var(--ch-u)*34px);line-height:1;letter-spacing:-.028em;overflow-wrap:anywhere}
+.relay-chest-ui .ch-victory-open{left:16.1%;top:79.4%;width:69.7%;height:11.4%;border-radius:32%}
+.relay-chest-ui .ch-victory-later{left:29%;width:44%;top:90.1%;height:9.5%;border-radius:30%}
+.relay-chest-ui .ch-reveal-title{position:absolute;left:14%;right:12%;top:8.6%;height:7%;z-index:3;font-size:calc(var(--ch-u)*34px);line-height:1;display:flex;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;color:#4b2815;text-shadow:0 1px 0 #fff2c7;max-width:75%;overflow-wrap:anywhere}
+.relay-chest-ui .ch-reveal-title[data-long-title="true"]{font-size:calc(var(--ch-u)*27px)}
+.relay-chest-ui .ch-reveal-seal{left:44.5%;top:2.0%;width:11%;height:5.6%}
+.relay-chest-ui .ch-reveal-bank{position:absolute;left:1.5%;right:1.5%;top:28%;height:29.4%;display:flex;justify-content:center;align-items:flex-start;gap:.6%;z-index:4}
+.relay-chest-ui .ch-reveal-item{position:relative;flex:0 1 33%;height:100%;display:flex;align-items:center;flex-direction:column}
+.relay-chest-ui .ch-reveal-bank[data-count="1"] .ch-reveal-item{flex-basis:43%}
+.relay-chest-ui .ch-reveal-bank[data-count="2"] .ch-reveal-item{flex-basis:36%}
+.relay-chest-ui .ch-reveal-face{height:82.7%;width:100%;min-height:0;flex:0 0 82.7%;display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr);place-items:center;filter:drop-shadow(0 5px 4px #14535488)}
+.relay-chest-ui .ch-reveal-bank[data-count="3"] .ch-reveal-item:first-child .ch-reveal-face{transform:rotate(-4.5deg)}
+.relay-chest-ui .ch-reveal-bank[data-count="3"] .ch-reveal-item:last-child .ch-reveal-face{transform:rotate(4.5deg)}
+.relay-chest-ui .ch-reveal-face>.ch-actual-face{height:100%;width:100%;object-fit:contain}
+.relay-chest-ui .ch-reveal-count{margin-top:calc(2.3% + 2px);height:16%;flex:0 0 16%;width:64%;min-height:24px;display:flex;align-items:center;justify-content:center;background:url('./garden/chests/copy-pill.webp') center/100% 100% no-repeat;font-size:calc(var(--ch-u)*28px);line-height:1;color:#4d2612;text-shadow:0 1px 0 #fff4ca}
+.relay-chest-ui .ch-card-prev{left:2%;top:53.3%;width:8.7%;height:4.6%}
+.relay-chest-ui .ch-card-next{right:2%;top:53.3%;width:8.7%;height:4.6%}
+.relay-chest-ui .ch-card-page{position:absolute;left:42%;width:16%;top:57.2%;z-index:6;text-align:center;color:#fff1be;text-shadow:0 2px 2px #11443a;font-size:calc(var(--ch-u)*15px)}
+.relay-chest-ui .ch-reveal-none{align-self:center;color:#ffedb9;font-size:calc(var(--ch-u)*24px);text-align:center;text-shadow:0 2px 2px #14534a}
+.relay-chest-ui[data-art="reveal-alternate"]::before{content:'';position:absolute;z-index:2;left:10%;width:80%;top:56%;height:28%;background:radial-gradient(ellipse at 50% 55%,#ffe99175 0%,#64fff047 38%,transparent 71%);pointer-events:none}
+.relay-chest-ui .ch-alternate-open{position:absolute;left:17%;width:66%;top:58.6%;height:26.6%;filter:drop-shadow(0 6px 4px #2d322b77);z-index:3}
+.relay-chest-ui .ch-reveal-continue{left:14%;top:85.3%;width:72%;height:12.3%;border-radius:32%}
+.relay-chest-ui .ch-opening-flash{position:absolute;z-index:7;left:20%;width:60%;height:23%;top:61%;object-fit:contain;pointer-events:none;animation:ch-open-flash .58s cubic-bezier(.2,.7,.35,1) both;filter:drop-shadow(0 8px 4px #25302266)}
+@keyframes ch-open-flash{0%{opacity:1;transform:scale(.98) translateY(0)}34%{opacity:1;transform:scale(1.035) translateY(-2%)}73%{opacity:.3;transform:scale(.92) translateY(3%)}100%{opacity:0;transform:scale(.76) translateY(10%);visibility:hidden}}
+.relay-chest-ui[data-revealing="true"] .ch-reveal-item{animation:ch-card-arrive .71s cubic-bezier(.12,.8,.25,1.1) both;animation-delay:calc(var(--card-order)*55ms)}
+@keyframes ch-card-arrive{0%,20%{opacity:0;transform:translateY(76%) scale(.44)}62%{opacity:1;transform:translateY(-3%) scale(1.03)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.relay-chest-ui .ch-reward-scroll{position:absolute;left:10.4%;right:9.6%;top:19.6%;height:44.75%;z-index:3;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c28b40 transparent}
+.relay-chest-ui .ch-reward-row{height:33.333%;min-height:33.333%;position:relative;display:grid;grid-template-columns:34.2% 1fr;align-items:center;gap:3%;padding:2.1% 2.4%;background:none}
+.relay-chest-ui .ch-reward-row:not(:last-child)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--ch-u)*3px);background:url('./garden/chests/row-divider.webp') center/100% 100% no-repeat;pointer-events:none}
+.relay-chest-ui .ch-reward-thumb{height:100%;min-height:0;width:100%;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;position:relative;border-radius:calc(var(--ch-u)*12px)}
+.relay-chest-ui .ch-reward-thumb:has(.ch-actual-face)::after{content:'';position:absolute;inset:0;border-radius:calc(var(--ch-u)*12px);border-bottom:calc(var(--ch-u)*3px) solid var(--thumb-tier,#8b8580);box-shadow:inset 0 -2px 1px #e6b56b99;pointer-events:none}
+
+.relay-chest-ui .ch-reward-thumb .ch-actual-face{width:100%;height:129%;max-height:none;object-fit:fill;object-position:top;flex:none;border-radius:0}
+.relay-chest-ui .ch-reward-copy{height:100%;display:flex;justify-content:center;align-items:flex-start;flex-direction:column;gap:3%;padding-left:2%;min-width:0}
+.relay-chest-ui .ch-reward-copy strong,.relay-chest-ui .ch-xp-data strong{font-size:calc(var(--ch-u)*31px);line-height:1.02;color:#4d2613;overflow-wrap:anywhere;max-width:100%;text-shadow:0 1px 0 #fff4cf}
+.relay-chest-ui .ch-reward-copy small{font-size:calc(var(--ch-u)*13.5px);font-weight:700;line-height:1.04;color:#76542b;overflow-wrap:anywhere;max-width:100%}
+.relay-chest-ui .ch-reward-pill{display:inline-flex;align-items:center;justify-content:center;min-height:calc(var(--ch-u)*36px);min-width:83%;max-width:100%;padding:calc(var(--ch-u)*5px) calc(var(--ch-u)*14px);font-size:calc(var(--ch-u)*25px);line-height:1;white-space:normal;text-align:center;color:#522912;background:url('./garden/chests/recap-pill.webp') center/100% 100% no-repeat;text-shadow:0 1px 0 #fff3ca}
+.relay-chest-ui .ch-xp-region{position:absolute;left:10.8%;right:9%;top:65.15%;height:15.6%;display:grid;grid-template-columns:40% 1fr;align-items:center;gap:3%;z-index:3}
+.relay-chest-ui .ch-xp-medal{max-width:100%;height:100%;object-fit:contain}
+.relay-chest-ui .ch-xp-medal-other{position:relative;height:100%;width:100%;display:grid;place-items:center}
+.relay-chest-ui .ch-xp-medal-other>img{position:absolute;inset:0;width:100%;height:100%}
+.relay-chest-ui .ch-xp-medal-other>div{position:absolute;left:20%;right:15%;top:18%;bottom:9%;display:grid;place-items:center}
+.relay-chest-ui .ch-xp-medal-other .figurine,.relay-chest-ui .ch-xp-medal-other svg{width:100%;height:100%}
+.relay-chest-ui .ch-xp-data{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:6%;min-width:0}
+.relay-chest-ui .ch-xp-data .ch-reward-pill{font-size:calc(var(--ch-u)*21.5px);width:100%;padding-left:5%;padding-right:5%}
+.relay-chest-ui .ch-no-xp{grid-column:1/-1;text-align:center;color:#76542b;font-size:calc(var(--ch-u)*20px);margin:0}
+.relay-chest-ui .ch-no-copies{padding:12%;text-align:center;color:#78532b;font-size:calc(var(--ch-u)*23px)}
+.relay-chest-ui .ch-recap-done{left:15.3%;width:69.8%;top:80.5%;height:11.4%;border-radius:30%}
+/* Actual existing painted faction frame atlas (same artwork as realm crew
+   cards); live portrait, real deployment cost and correct rarity glyph. */
+.relay-chest-ui .ch-crew-face{--fx:70;--fy:21;position:relative;width:95%;height:97%;border-radius:12%;background:url('./garden/frames.webp') no-repeat;background-size:calc(125400% / 534) calc(125400% / 470);background-position:calc(var(--fx)*100% / (1254 - 534)) calc(var(--fy)*100% / (1254 - 470));overflow:hidden;display:block;box-shadow:0 2px 4px #2e241477}
+.relay-chest-ui .ch-crew-face:is([data-realm="aliens"],[data-realm="frost"]){--fx:650}
+.relay-chest-ui .ch-crew-face:is([data-realm="squirrels"],[data-realm="frost"]){--fy:503}
+.relay-chest-ui .ch-unit-figure{position:absolute;left:7%;right:7%;top:5%;height:75%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #51380877)}
+.relay-chest-ui .ch-unit-figure>.figurine,.relay-chest-ui .ch-unit-figure>svg{width:100%;height:100%;max-height:100%}
+.relay-chest-ui .ch-crew-face strong{position:absolute;left:12%;right:12%;top:80%;height:15%;display:grid;place-items:center;text-align:center;font-size:calc(var(--ch-u)*17px);color:#4b2410;text-shadow:0 1px #fff5b6;overflow:hidden;line-height:1}
+.relay-chest-ui .ch-crew-price{position:absolute;left:2%;top:2%;width:23%;height:14%;z-index:2;display:flex;align-items:center;justify-content:center;color:#4b2410;font-size:calc(var(--ch-u)*18px)}
+.relay-chest-ui .ch-crew-price .ink-ico{width:42%;height:70%}
+.relay-chest-ui .ch-crew-seal{position:absolute;right:5%;top:4%;width:15%;aspect-ratio:1;border:2px solid #d5bc7a;border-radius:24%;background:var(--crew-rarity,#ac9873);display:grid;place-items:center;z-index:2}
+.relay-chest-ui .ch-crew-seal svg{width:75%;height:75%;fill:var(--crew-ink,#fff7df)}
+.relay-chest-ui .ch-missing-face{width:89%;height:94%;position:relative;border:calc(var(--ch-u)*3.5px) solid #ac9873;border-radius:8%;background:#fbdfaa;color:#603c20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%}
+.relay-chest-ui .ch-load-panel,.relay-chest-ui .ch-error-page{position:absolute;left:7%;right:7%;top:23%;height:16.4%;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;text-align:center;background:url('./garden/chests/ready-wood.webp') center/100% 100% no-repeat;color:#ffefc2;text-shadow:0 2px 1px #543519;font-size:calc(var(--ch-u)*21px)}
+.relay-chest-ui .ch-load-panel strong{font-size:calc(var(--ch-u)*25px)}
+.relay-chest-ui .ch-load-panel span{font-size:calc(var(--ch-u)*16px);padding:1% 5%}
+.relay-chest-ui .ch-load-panel .ch-button{position:relative;width:44%;min-height:36%;height:auto}
+@media(prefers-reduced-motion:reduce){.relay-chest-ui *, .relay-chest-ui *::before{animation:none!important;transition:none!important}.relay-chest-ui .ch-opening-flash{display:none}}
+.relay-chest-ui[data-motion="reduced"] .ch-opening-flash{display:none}
+.relay-chest-ui[data-motion="reduced"] *{animation:none!important;transition:none!important}
+@media(max-height:650px){.relay-chest-ui .ch-history-link{font-size:calc(var(--ch-u)*15.5px)!important}.relay-chest-ui .ch-reward-copy{gap:2%}.relay-chest-ui .ch-reward-copy small{font-size:calc(var(--ch-u)*13px)}}
+
+/* Preserve word boundaries in painted dynamic labels at phone scale. */
+.relay-chest-ui .ch-victory-label,
+.relay-chest-ui .ch-xp-data .ch-reward-pill{word-spacing:.10em;font-variant-ligatures:none}

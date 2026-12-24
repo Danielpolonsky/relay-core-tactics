@@ -1,0 +1,81 @@
+/* Arena only. Approved native painted plates with real DOM values, actions, and artwork. */
+@font-face{font-family:RelayArenaHand;src:url('fonts/grandstander-black.ttf') format('truetype');font-weight:900;font-display:swap}
+@font-face{font-family:RelayArenaHand;src:url('deck-catalog-assets/grandstander-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@layer garden{
+ #modal-root .overlay:has(.arena-route-page){padding:0!important;background:#162c22 url('lagoon/sunpool-wide.webp') center/cover!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #modal-root .modal.arena-route-page{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important}
+ #modal-root .modal.arena-route-page:before,#modal-root .modal.arena-route-page:after{display:none!important}
+ #modal-root .modal.arena-route-page .ar-shell>.garden-dock{position:relative!important;height:var(--ar-dock-h)!important;width:100%!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:2!important}
+ .ar-shell{--ar-wide:100%;--ar-dock-h:calc(var(--ar-wide)*.25205);width:var(--ar-wide);height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) var(--ar-dock-h);overflow:hidden;background:#123e3d;isolation:isolate;position:relative;font-family:RelayArenaHand,'Relay Display',sans-serif;color:#4a200d}
+ /* Dock height is the existing phone-wide four-row artwork proportion; use a size query to prevent percentage-height circularity. */
+ .ar-shell{--ar-dock-h:min(25.2vw,calc(100dvh * .119));container-type:inline-size;max-width:none}
+ .ar-plate{container-type:size;position:relative;min-height:0;height:100%;width:100%;background-size:100% 100%;background-repeat:no-repeat;background-position:center;overflow:hidden}
+ .ar-route-art{background-image:url('progression-arena-assets/route-art.webp')}.ar-unlock-art{background-image:url('progression-arena-assets/unlock-art.webp')}
+ .ar-abs{position:absolute;left:var(--ar-x);top:var(--ar-y);width:var(--ar-w);height:var(--ar-h);box-sizing:border-box}
+ .ar-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;opacity:0!important;pointer-events:none!important}
+ .ar-shell h1,.ar-shell button,.ar-shell nav{margin:0!important}
+ .ar-shell button{appearance:none!important;cursor:pointer;touch-action:manipulation;min-width:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;text-shadow:none!important;padding:0!important;line-height:1!important;border-radius:14px}
+ .ar-shell button:before,.ar-shell button:after{display:none!important}
+ .ar-shell button:focus-visible,.ar-home-entry:focus-visible{outline:3px solid #fff8be!important;outline-offset:-3px!important}
+ .ar-shell .ar-back,.ar-shell .ar-node,.ar-shell .ar-enter{z-index:3;min-height:44px!important;min-width:44px!important}
+ .ar-shell .ar-cover,.ar-shell .ar-node-icon{pointer-events:none;z-index:2;object-fit:fill}
+ .ar-shell .ar-node-icon{border-radius:5px}
+ .ar-shell .ar-node-claimable{filter:drop-shadow(0 0 4px #ffe969);outline:2px solid #ffe48a88;outline-offset:-4px;animation:ar-node-glow 2.6s ease-in-out infinite}
+ @keyframes ar-node-glow{50%{outline-color:#fff8cae0;filter:drop-shadow(0 0 7px #ffd65f)}}
+ .ar-shell .ar-node-tick{display:grid;place-items:center;z-index:4;background:#1d7856;border:2px solid #f4bf4d;border-radius:100%;color:#fff5bf;font:900 14px/1 RelayArenaHand;pointer-events:none}
+ .ar-empty-milestone{display:grid;place-items:center;color:#d09b64;font:900 min(5cqw,3cqh)/1 RelayArenaHand;pointer-events:none}
+ .ar-next-label,.ar-current-title,.ar-unlock-title,.ar-new-heading{display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+ .ar-label{display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;color:#411809;font-family:RelayArenaHand,'Relay Display',sans-serif;font-weight:900;line-height:1.02;text-shadow:0 .45px #fff3c6;overflow:hidden}
+ .ar-exact-label{background:var(--ar-label-art) center / 100% 100% no-repeat}
+ .ar-next-name{font-size:min(5.4cqw,3.1cqh);overflow-wrap:anywhere}.ar-current-name{font-size:min(7.6cqw,4.2cqh);white-space:normal}.ar-current-name:not(.ar-exact-label){font-size:min(5.65cqw,3.1cqh);line-height:1;overflow-wrap:anywhere}
+ .ar-unlock-name{font-size:min(8.1cqw,4.8cqh);letter-spacing:-.025em}.ar-availability-title,.ar-new-heading{font-size:min(5.3cqw,3.1cqh);font-weight:900}
+ .ar-next-goal,.ar-trophy-total,.ar-cap{display:grid;place-items:center;text-align:center;font-size:min(5.3cqw,3.3cqh);font-weight:900;line-height:1;color:#45190c;text-shadow:0 .45px #fff1ce;white-space:nowrap}
+ .ar-trophy-total{font-size:min(5.6cqw,3.35cqh)}.ar-cap{font-size:min(6.35cqw,3.4cqh);letter-spacing:-.025em}
+ .ar-progress-track{border-radius:999px;overflow:hidden;pointer-events:none}
+ .ar-progress-fill{display:block;height:100%;background:url('progression-arena-assets/route-progress-fill.webp') center / 100% 100% no-repeat;border-radius:999px}
+ .ar-unlock-card{display:grid;place-items:center;background:#142746;border-radius:7px;overflow:hidden;color:#f7e4af;box-shadow:inset 0 0 0 1px #161637;font:700 min(3.5cqw,2cqh)/1.13 RelayArenaHand;text-align:center;pointer-events:none}
+ .ar-unlock-card img{position:absolute;left:-12%;top:-44.5%;width:124%;max-width:none!important;height:auto;display:block;object-fit:cover;object-position:center;margin:0!important;padding:0!important;background:#152646}
+ .ar-unlock-crew img{position:static;width:100%;height:100%;max-width:100%!important;object-fit:contain;object-position:center}
+ .ar-unlock-card span{padding:5%}
+ .ar-shell .ar-card-prev,.ar-shell .ar-card-next{min-height:44px!important;min-width:44px!important;color:#fff3b3!important;font:900 1.7rem RelayArenaHand!important;background:linear-gradient(#209991,#056158)!important;border:3px solid #ffc65b!important;border-radius:50%!important;z-index:4}
+ .ar-shell button:disabled{opacity:.5;cursor:default;filter:saturate(.6)}
+ .ar-shell button.ar-enter:active,.ar-shell button.ar-back:active,.ar-shell button.ar-node:active{background:#fff7b32c!important;transform:none!important}
+ .ar-status{position:absolute;z-index:7;left:5%;right:5%;bottom:1%;padding:.35em;color:#fff5ce;font:700 min(4cqw,2.3cqh)/1.2 RelayArenaHand;text-align:center;pointer-events:none;text-shadow:0 2px #273e25}.ar-status:empty{display:none}
+ .ar-unavailable-note{padding:4px 10px;display:grid;place-items:center;text-align:center;border:2px solid #b17025;border-radius:13px;background:#fee4a9;color:#5c2c0b;font:700 min(4.3cqw,2.5cqh)/1.15 RelayArenaHand;z-index:5;box-shadow:0 2px 2px #413b1470}
+ .ar-shell .ar-practice{background:url('progression-arena-assets/arena-entry-plaque.webp') center / 100% 100% no-repeat!important;color:#4c2209!important;font:900 min(5cqw,3.2cqh)/1 RelayArenaHand!important;z-index:6;min-height:40px!important}
+ .ar-dock{margin:0!important;position:relative;width:100%;height:var(--ar-dock-h);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 2.8%;box-sizing:border-box;background:url('garden/dock.webp') center 0 / 100% 400% no-repeat;z-index:6}
+ .ar-dock>button{width:100%;height:100%;color:transparent!important;touch-action:manipulation}
+ @media(min-width:700px){.ar-shell{--ar-dock-h:11.9dvh;width:min(100vw,45.1dvh,530px);height:100dvh;}}
+ @media(prefers-reduced-motion:reduce){.ar-shell .ar-node-claimable{animation:none}}
+ @media(max-height:600px){.ar-shell .ar-back{min-height:42px!important}.ar-shell .ar-enter{min-height:42px!important}.ar-unavailable-note{font-size:min(4.1cqw,3cqh);padding:2px 8px}}
+
+ /* Decoration of the actual Home: existing click targets and settings/menu/deck/Battle/secondary controls stay alive.
+    The only new entry is the small painted Arena access plaque, available in both approved themes. */
+ #modal-root .home-art-plane .ar-home-entry{z-index:4;position:absolute!important;left:2%!important;top:.8%!important;width:max(22%,74px)!important;height:max(5.8%,42px)!important;min-height:42px!important;max-width:114px!important;padding:3% 1%!important;margin:0!important;border:0!important;box-shadow:0 2px 3px #361e0940!important;border-radius:15px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:2px;background:url('progression-arena-assets/arena-entry-plaque.webp') center / 100% 100% no-repeat!important;color:#48200d!important;font:900 clamp(11px,3.5vw,15px)/1 RelayArenaHand!important;text-shadow:0 .5px #fff4bf;touch-action:manipulation;cursor:pointer;pointer-events:auto}
+ #modal-root .home-art-plane .ar-home-entry:before,#modal-root .home-art-plane .ar-home-entry:after{display:none!important}
+ #modal-root .ar-home-entry img{height:65%;width:27%;object-fit:contain;pointer-events:none;flex:none}
+ #modal-root .ar-home-entry span{pointer-events:none;white-space:nowrap}
+ #modal-root .home-art-plane .ar-theme-deck-name{display:none!important}
+ /* Grotto-specific portrait geometry matches the approved phone crop; existing live dock remains outside the frame. */
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-arena-theme="mushroom-grotto"]{height:calc(100cqh - var(--exact-top) - var(--chin) - var(--dock-height))!important;width:var(--dock-width)!important;inset-block-start:var(--exact-top)!important;bottom:auto!important;container-type:size!important;isolation:isolate!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-arena-theme="mushroom-grotto"]::after{inset:0!important;width:100%!important;height:100%!important;transform:none!important;clip-path:none!important;background:url('progression-arena-assets/home-grotto-static.webp') center / 100% 100% no-repeat!important;z-index:-1!important;opacity:1!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-arena-theme="mushroom-grotto"][data-arena-hero-ready="true"]::after{background-image:url('progression-arena-assets/home-grotto-live.webp')!important}
+ html.standalone #modal-root .modal.exact-lobby .home-art-plane[data-arena-theme="mushroom-grotto"]::before{left:0!important;right:0!important;width:100%!important;background:url('progression-arena-assets/grotto-canopy.webp') center bottom / cover!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-deck{--ax:10%!important;--ay:59.3%!important;--aw:80%!important;--ah:9.1%!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-battle{--ax:8.3%!important;--ay:70%!important;--aw:83.4%!important;--ah:15.7%!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-friend{--ax:3.5%!important;--ay:86.8%!important;--aw:30.2%!important;--ah:9.55%!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-custom{--ax:34%!important;--ay:86.8%!important;--aw:30.7%!important;--ah:9.55%!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-tutorial{--ax:65%!important;--ay:86.8%!important;--aw:31.3%!important;--ah:9.55%!important}
+ #modal-root .modal.exact-lobby .home-art-plane[data-arena-theme="mushroom-grotto"] .art-settings summary{--ax:85.6%!important;--ay:.7%!important;--aw:13%!important;--ah:7.1%!important;background:url('garden/gear.webp') center / contain no-repeat!important;min-width:44px!important;min-height:44px!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .art-dynamic-deck{display:none!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .ar-theme-deck-name{position:absolute!important;display:grid!important;place-items:center!important;left:31.94%;top:61.67%;width:43.61%;height:4.28%;color:#48200c;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 min(6.3cqw,3.4cqh)/1 RelayArenaHand;z-index:2;pointer-events:none}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"] .ar-theme-deck-name.ar-home-first-steps{color:transparent!important;background:url('progression-arena-assets/label-first-steps-home.webp') center / 100% 100% no-repeat}
+ /* The old moving pond scene was authored for Lily Pool coordinates; preserve its explicit real animated General canvas,
+    but avoid drawing pond wildlife across cave bridge graphics. New arena water effects are a future visual theme hook. */
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"]>canvas.living-garden{display:none!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"]>canvas:not(.living-garden){left:22%!important;top:15.2%!important;width:78%!important;height:37.3%!important;z-index:0!important;pointer-events:none!important}
+ #modal-root .home-art-plane[data-arena-theme="mushroom-grotto"]:not([data-arena-hero-ready="true"])>canvas:not(.living-garden){visibility:hidden!important}
+ /* Existing dock must remain the original game navigation and highlight Battle, not the mock's sample Factions highlight. */
+ #modal-root .home-shell:has(.home-art-plane[data-arena-theme="mushroom-grotto"])>.garden-dock::after{background:url('progression-arena-assets/home-grotto-static.webp') bottom / 100% auto!important}
+ @media(min-width:740px){#modal-root .ar-home-entry{font-size:15px!important}}
+}

@@ -1,0 +1,149 @@
+// Crew showroom cabinet: presentation only. All ownership, costs and decisions come
+// from the actual collection controller and immutable authored catalog.
+import {robot} from '../art.js';
+import {RARITY_META} from '../rarity.js';
+import {renderResearchPanel,dismissResearchReceipt} from './research-view.js';
+const AS='progression/crew-art/',TABS=['upgrade','evolution','research'];
+const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const cap=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
+const img=(k,cls='')=>'<img class="cp-art '+cls+'" src="'+AS+k+'.webp" alt="" aria-hidden="true" draggable="false">';
+// Reference ink is individual letterforms, not a captured profile or preset values.
+// All numbers still come from viewItem/snapshot; unknown glyphs use the matching body face.
+const INK = {"stat-3":[2,2,10,11],"level-word":[32,2,38,16],"level-5":[74,2,9,15],"copies-word":[87,2,40,11],"copies-6":[131,2,8,12],"slash":[143,2,7,12],"passive-prefix":[154,2,141,14],"passive-1":[299,2,7,11],"passive-suffix":[310,2,39,12],"lv-word":[353,2,17,14],"digit-5":[374,2,12,17],"digit-6":[390,2,11,17],"shield-word":[405,2,44,14],"digit-1":[453,2,9,16],"digit-2":[466,2,12,17],"digit-3":[482,2,7,12],"digit-8":[493,2,10,13],"digit-4":[2,23,8,10],"prompt-prefix":[14,23,152,11],"colon":[170,23,4,8],"stamps-word":[245,23,45,14],"reward-word":[294,23,54,13],"wisp-copies":[352,23,81,16],"win-word":[2,43,82,13]};
+const ink=(key,text,height)=>{const a=INK[key];if(!a)return '<span class="cp-ink-fallback">'+esc(text)+'</span>';const [x,y,w,h]=a,hh=height||h,ww=w*hh/h;return '<span class="cp-ink" style="--ink-w:'+ww.toFixed(3)+';--ink-h:'+hh.toFixed(3)+';--ink-bw:'+(512/w*100).toFixed(4)+'%;--ink-bh:'+(256/h*100).toFixed(4)+'%;--ink-x:'+(x/(512-w)*100).toFixed(4)+'%;--ink-y:'+(y/(256-h)*100).toFixed(4)+'%">'+esc(text)+'</span>';};
+const gap=(w=3)=>'<span class="cp-ink-gap" style="--ink-w:'+w+'"> </span>';
+function numerals(value,height,style=''){
+ return [...String(value)].map(d=>ink(d==='/'?'slash':style==='stat'&&d==='3'?'stat-3':style==='level'&&d==='5'?'level-5':style==='copy'&&d==='6'?'copies-6':'digit-'+d,d,height)).join('');
+}
+const levelInk=(value,short=false)=>ink(short?'lv-word':'level-word',short?'Lv':'Level',short?14:16)+gap(short?4:4)+numerals(value,short?16:15,short?'':'level');
+function passiveInk(c,v){const actual=crewPassiveText(c,v),m=/^After a basic Move, gain (\d+) shield\.$/.exec(actual);return m?ink('passive-prefix','After a basic Move, gain',14)+gap(3.5)+numerals(m[1],11.5)+gap(3.5)+ink('passive-suffix','shield.',12):esc(actual);}
+const disabled=x=>x?' disabled':'';
+const bar=(value,max)=>`<span class="cp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${Math.max(1,max||1)}" aria-valuenow="${Math.max(0,Math.min(value,max||1))}"><i style="--fill:${Math.min(100,Math.max(0,100*value/Math.max(1,max||1)))}%"></i></span>`;
+const button=(name,act,off,extra='')=>`<button type="button" class="cp-button" data-cp-action="${act}"${name==='Upgrade'?' data-cp-art="upgrade"':name==='Choose'?' data-cp-art="choose"':name==='Pin Wisp'?' data-cp-art="pin-wisp"':''}${disabled(off)} ${extra}>${esc(name)}</button>`;
+export function crewPassiveText(c,v){
+ const t=c.passive?.short||c.passive?.text||'';
+ const val=k=>v.currentStats?.find(s=>s.path==='passive.'+k)?.value??1;
+ // Only changing the actual magnitude field. Trigger distances/readiness words are unchanged.
+ switch(c.passive?.type){
+  case 'runnerShield':return 'After a basic Move, gain '+val('shield')+' shield.';
+  case 'shieldStart':return 'At your turn start, gain '+val('shield')+' shield.';
+  case 'mender':return 'At your turn start, heal the most wounded adjacent crew ally by '+val('heal')+'.';
+  case 'frostMender':return 'When your cards Thaw crew, heal that crew by '+val('heal')+'.';
+  case 'shieldShare':return t.replace(/1 shield\b/,val('sharedShield')+' shield');
+  case 'counterfire':return t.replace(/hit back for 1\b/,'hit back for '+val('counterDamage'));
+  case 'armor':return t.replace(/by 1\b/,'by '+val('reduction'));
+  case 'infectious':case 'contagion':return t.replace(/1 Spore\b/,val('spores')+' '+(val('spores')===1?'Spore':'Spores'));
+  case 'frostTouch':return t.replace(/1 Chill\b/,val('chill')+' Chill');
+  case 'icebreaker':case 'flankStrike':case 'demolition':return t.replace(/\+1 damage\b/,'+'+val('bonusDamage')+' damage');
+  case 'poweredArmor':case 'colonyArmor':case 'safePassage':case 'thawShield':return t.replace(/1 shield\b/,val('shield')+' shield');
+  case 'runningShot':return t.replace(/1 shield\b/,val('pierce')+' shield');
+  default:return t;
+ }
+}
+function readStat(c,v,key){return v.currentStats?.find(s=>s.path===key)?.value??c[key]??0;}
+function rarity(v){const m=RARITY_META[v.rarity]||RARITY_META.common;return `<span class="cp-rarity" data-crew-tier="${m.id}" style="--tier:${m.color};--seal:${m.light}"><i aria-hidden="true"></i>${esc(m.label)}</span>`;}
+function stats(c,v){return rarity(v)+[['heart','Health','maxHealth'],['move','Movement','moveSpeed'],['attack','Basic attack','basicAttack'],['range','Attack range','jabRange']].map(([k,label,path])=>`<span class="cp-stat" aria-label="${label}: ${readStat(c,v,path)}">${img(k)}<b class="cp-ink-line" aria-label="${readStat(c,v,path)}">${numerals(readStat(c,v,path),11,'stat')}</b></span>`).join('');}
+function header(c,v,api,busy){
+ const owned=v.status!=='locked',copies=v.copiesRequired==null?(owned?'Max level':'Not owned'):'Copies: '+v.copiesOwned+'/'+v.copiesRequired;
+ return `<section class="cp-summary" aria-label="${esc(c.name)} crew details">
+ <div class="cp-statline">${stats(c,v)}</div>
+ <div class="cp-levelrow"><span class="cp-levelchip">${img('star')}<b class="cp-ink-line" aria-label="${owned?'Level '+v.level:'Locked'}">${owned?levelInk(v.level):'Locked'}</b></span><div class="cp-balance">${img('copies')}<div><b class="cp-ink-line" aria-label="${esc(copies)}">${v.copiesRequired==null?esc(copies):ink('copies-word','Copies:',11.5)+gap(3)+numerals(v.copiesOwned,12,'copy')+numerals('/',12)+numerals(v.copiesRequired,12,'copy')}</b>${bar(v.status==='max'?1:v.copiesOwned,v.status==='max'?1:v.copiesRequired||1)}</div></div></div>
+ <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.passive?.name||c.role)} details and associated crew spells"${disabled(busy)}><div class="cp-passive-copy"><strong>${esc(c.passive?.name||c.role)}</strong><div class="cp-passive-meta"><small>Always active</small></div><p class="cp-body-ink">${passiveInk(c,v)}</p></div></button>
+ </section>`;
+}
+function tabs(tab,busy){return `<div class="cp-tabs" role="tablist" aria-label="Crew progression" data-current="${tab}">${TABS.map(k=>`<button class="cp-tab" role="tab" type="button" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" tabindex="${k===tab?0:-1}"${disabled(busy)}><span class="cp-sr">${cap(k)}</span></button>`).join('')}</div>`;}
+function nextChange(row,g,level){const base=row.grows?.find(x=>x.path===g.path);return base?.values?.findIndex((x,i)=>i>=level&&x!==g.current)+1||null;}
+function growthIcon(g){if(g.path==='maxHealth')return 'heart';if(g.path.includes('shield')||g.path.includes('reduction'))return 'exact-shield';if(g.path==='basicAttack'||g.path.includes('Damage'))return 'attack';return 'star';}
+function growthLabel(g){return g.path==='passive.shield'?'Shield':g.label||g.path;}
+export function upgradeState(v){
+ const cost=v.copiesRequired,missing=Math.max(0,(cost||0)-v.copiesOwned),wild=missing>0&&v.wildcardsAvailable>=missing?missing:0;
+ const ready=cost!==null&&cost!==undefined&&v.level>0&&!v.requirements?.length&&(missing===0||wild===missing);
+ return {cost,missing,wild,ready};
+}
+function upgradePanel(c,row,v,api,busy){
+ const u=upgradeState(v),owned=v.level>0,atMax=v.status==='max',title=atMax?'Max Level':owned?'Level '+v.level:'Not unlocked';
+ const changes=(v.growth||[]).filter(g=>g.next!==null&&g.current!==g.next),preview=changes.length?changes:(v.growth||[]).filter(g=>g.next!==null);
+ const lv=owned&&!atMax?`<div class="cp-level-preview"><b class="cp-ink-line" aria-label="Lv ${v.level}">${levelInk(v.level,true)}</b>${img('exact-arrow')}<b class="cp-ink-line" aria-label="Lv ${v.level+1}">${levelInk(v.level+1,true)}</b></div>`:`<div class="cp-level-preview"><b>${esc(title)}</b></div>`;
+ const values=owned?(atMax?(v.growth||[]).map(g=>`<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b></div>`).join(''):preview.map(g=>{
+  const future=nextChange(row,g,v.level);return `<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}${g.current===g.next&&future>v.level+1?`<small>Next increase Lv ${future}</small>`:''}</span><b class="cp-ink-line">${numerals(g.current,16)}</b>${img('exact-arrow')}<b class="cp-ink-line">${numerals(g.next,16)}</b></div>`;
+ }).join('')):`<p class="cp-note">Collect ${esc(c.name)} copies to unlock this crew. Pinned research can award crew copies.</p>`;
+ const campaign=api.campaign()?.tracks?.find(t=>t.faction===c.faction);
+ const gate=v.requirements?.length?`<p class="cp-note">${v.requirements.map(g=>esc(api.catalog.byId[g.id]?.name||g.id)+' Lv '+g.level).join(' · ')} needed.</p>`:'';
+ const missing=owned&&!atMax&&u.missing?(u.wild?`<p class="cp-note">Use ${u.wild} faction wildcard copies with ${Math.min(v.copiesOwned,u.cost)} owned copies.</p>`:`<p class="cp-note">Need ${u.missing} more ${u.missing===1?'copy':'copies'}.</p>`):'';
+ const ownMsg=owned&&campaign&&!campaign.owned?`<p class="cp-note">Faction starter deck is still locked in Campaign.</p>`:'';
+ return `<div class="cp-upgrade">${lv}<div class="cp-growlist">${values||'<p class="cp-note">No numerical change for this level. Evolution milestones remain separate.</p>'}</div>${gate||missing||ownMsg}
+ <div class="cp-action-line">${owned?button(atMax?'Max Level':u.wild?'Upgrade · '+u.wild+' wildcards':'Upgrade','upgrade',busy||!u.ready):button('Find copies','campaign',busy)}</div></div>`;
+}
+const artSig=new Set('build_acorn_cache build_arc_turret build_charge_generator build_mycel_root build_phase_gate build_relay_pylon build_spore_organ build_tunnel_entrance cmd_bolt cmd_cleanse cmd_dash cmd_guard cmd_jam cmd_mark cmd_repair cmd_shove cmd_strike cmd_swap fac_barrage fac_bloom fac_cache fac_discharge fac_exchange fac_forage fac_grid fac_miasma fac_overcharge fac_picnic fac_pincer fac_rail fac_rally fac_reboot fac_rime_flashfreeze fac_rime_frostbite fac_rime_icebolt fac_rime_shatter fac_rime_shelter fac_rime_slide fac_rime_snowdrift fac_rime_whiteout fac_rupture fac_seed fac_tendrils fac_vent sig_architect_siege sig_backstep sig_bastion_battery sig_bastion_siege sig_brace sig_bramble_stampede sig_bramble_wall sig_brood_chorus sig_brood_pool sig_burrow_trap sig_burrow_tunnel sig_consume_signal sig_drift_froststep sig_drift_skate sig_eclipse_dark sig_eclipse_nova sig_flint_bomb sig_flint_slingshot sig_flurry_pounce sig_flurry_snowball sig_glaze_compress sig_glaze_polish sig_grafter_husk sig_grapple sig_hail_hailstone sig_hail_storm sig_hazel_feast sig_hazel_harvest sig_hoarfang_fang sig_hoarfang_howl sig_icicle_cut sig_icicle_pierce sig_intercept sig_kingnut_crown sig_kingnut_decree sig_leech_drain sig_leech_harvest sig_link_line sig_lunge sig_maple_pantry sig_maple_trade sig_maw_bite sig_maw_tug sig_meltwick_glow sig_meltwick_trail sig_molt_adapt sig_molt_shed sig_mycel_grow sig_mycel_web sig_nexus_awakening sig_nexus_fold sig_nib_cache sig_nib_volley sig_oak_ram sig_oak_shelter sig_oracle_doom sig_oracle_vision sig_patch_up sig_permafrost_avalanche sig_permafrost_fist sig_pip_pocket sig_pip_scamper sig_primer sig_prism_ray sig_prism_shell sig_pulse sig_reel_in sig_relay_gate sig_relay_orders sig_repulsor sig_ricochet sig_rimeguard_shell sig_rimeguard_shelter sig_scatterburst sig_scout_ambush sig_scout_signal sig_siphon sig_sleet_feather sig_sleet_read sig_slipstream sig_snatch sig_snowcap_blanket sig_snowcap_cocoa sig_tag sig_thorn_barb sig_thorn_snare sig_tuck_ransom sig_tuck_rob sig_vesper_bloom sig_vesper_seed sig_volt_arc sig_volt_capacitor sig_waykeeper_decoy sig_whiteout_deepfreeze sig_whiteout_veil sig_willow_rally sig_willow_trail sig_wisp_rift sig_wisp_veil tricks war'.split(' '));
+const paintedSig=new Set('sig_brace sig_burrow_tunnel sig_drift_skate sig_eclipse_nova sig_flurry_pounce sig_grapple sig_maple_trade sig_oracle_vision sig_patch_up sig_rimeguard_shell sig_slipstream sig_snowcap_cocoa sig_thorn_snare sig_tuck_rob sig_willow_trail sig_wisp_rift'.split(' '));
+function illustration(c,e,i){
+ if(e.id==='wisp.1.a'||e.id==='wisp.1.b')return `<img src="${AS+(e.id.endsWith('.a')?'exact-rift-shadow':'exact-veil-walk')}.webp" alt="" aria-hidden="true">`;
+ const sig=c.signatureCardIds?.[0];
+ if(i===0&&sig&&artSig.has(sig))return `<img src="${paintedSig.has(sig)?'painted-spells':'foliage'}/${esc(sig)}.webp" alt="" aria-hidden="true">`;
+ return `<div class="cp-branch-model" data-faction="${esc(c.faction)}">${robot(c.id,'S',100)}</div>`;
+}
+function brief(e){if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.';if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.';return e.summary;}
+function gateLinks(e,busy){return (e.linkedRequirements||[]).map(g=>`<button type="button" class="cp-branch-gate ${g.met?'met':'unmet'}" data-cp-card="${esc(g.id)}" aria-label="View ${esc(g.itemName)}: need level ${g.level}, current level ${g.currentLevel}"${disabled(busy)}><i aria-hidden="true"></i>${esc(g.itemName)} Lv ${g.level}${g.met?'':'<span aria-label="not met"> · '+g.currentLevel+'</span>'}</button>`).join('');}
+function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false){
+ let m=v.milestones.find(m=>m.id===selectedMilestone)||v.milestones[0];
+ if(!m)return '<p class="cp-note">No evolution milestones available.</p>';
+ const e=m.choices.find(e=>e.id===selected);
+ const choose=e?.ready&&selected!==m.selectedId;
+ const msg=v.level<m.level?'Unlocks at Lv '+m.level:e?.disabled?'Not implemented yet':e?.requirements?.length?'Linked level required':m.selectedId&&m.selectedId===selected?'Equipped':m.selectedId?'Change evolution':'Choose';
+ return `<section class="cp-evolution">
+  <nav class="cp-milestones" aria-label="Evolution milestones">${v.milestones.map(x=>`<button type="button" data-cp-milestone="${esc(x.id)}" class="${x.id===m.id?'active':''}" aria-pressed="${x.id===m.id}" aria-label="Level ${x.level} milestone${v.level<x.level?', locked':''}"${disabled(busy)}><span class="cp-ink-line">${ink('lv-word','Lv',12)}${gap(4)}${numerals(x.level,13)}</span></button>`).join('')}</nav>
+  <p class="cp-evo-prompt cp-ink-line" aria-label="Choose an evolution at Lv ${m.level}:">${ink('prompt-prefix','Choose an evolution at Lv',11)}${gap(3)}${numerals(m.level,11)}${ink('colon',':',8)}</p>
+  <div class="cp-branches" aria-label="Evolution choices">${m.choices.map((ch,i)=>`<article class="cp-branch ${ch.id===selected?'selected':''} ${ch.active?'equipped':''}">
+    <button type="button" data-cp-choice="${esc(ch.id)}" aria-pressed="${ch.id===selected}" aria-label="${esc(ch.name)}, ${esc(ch.summary)}"${disabled(busy)}>
+      <span class="cp-branch-art">${illustration(c,ch,i)}</span><b>${esc(ch.id==='wisp.1.a'?'Rift Shadow':ch.id==='wisp.1.b'?'Veil Walk':ch.name)}</b>
+    </button>${gateLinks(ch,busy)}
+    <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(brief(ch))}</button>
+    ${ch.active?'<small class="cp-evo-state">Equipped</small>':ch.disabled?'<small class="cp-evo-state">Unavailable</small>':''}
+  </article>`).join('')}</div>
+  ${expanded&&e?`<div class="cp-expanded" role="region" aria-label="${esc(e.name)} full ability text"><b>${esc(e.name)}</b><p>${esc(e.summary)}</p>${button('Close','close-details',busy)}</div>`:''}
+  <div class="cp-evoactions">${button(choose?(m.selectedId?'Switch':'Choose'):msg,'evolve',busy||!choose)}</div>
+ </section>`;
+}
+export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMilestone,selected,busy=false,expanded=false,passiveOpen=false,notice=''}={}){
+ const c=api.content.characters.find(c=>c.id===crewId),r=api.catalog.byId[crewId];
+ if(!c||r?.kind!=='crew')throw Error('Progression crew only');
+ const v=api.view(crewId),p=api.snapshot();if(!TABS.includes(tab))tab='upgrade';
+ return `<div class="cp-content" data-crew-view="${esc(c.id)}" data-tab="${tab}">
+  ${header(c,v,api,busy)}${tabs(tab,busy)}
+  <div class="cp-panel" id="crew-panel-${tab}" role="tabpanel" aria-label="${cap(tab)}">
+  ${tab==='upgrade'?upgradePanel(c,r,v,api,busy):tab==='evolution'?evoPanel(c,v,selectedMilestone,selected,busy,expanded):renderResearchPanel(c,v,p,api,busy)}
+  ${passiveOpen?`<div class="cp-expanded" role="region" aria-label="Crew ability details"><b>${esc(c.passive?.name||c.role)}</b><p>${esc(crewPassiveText(c,v))}</p>${(c.signatureCardIds||[]).map(id=>{const d=api.content.cards.find(x=>x.id===id);return d?`<button class="cp-signature" type="button" data-cp-card="${esc(id)}">View ${esc(d.name)}</button>`:''}).join('')}${button('Close','close-passive',busy)}</div>`:''}</div>${notice?`<div class="cp-notice" role="status">${esc(notice)}</div>`:''}
+ </div>`;
+}
+export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',initialMilestone}={}){
+ if(!host||!api.catalog?.byId[crewId]||api.catalog.byId[crewId].kind!=='crew')return;
+ host.classList.add('crew-progression-host');
+ const catalog=api.catalog.byId[crewId],get=()=>api.view(crewId);let tab=TABS.includes(initialTab)?initialTab:'upgrade',m=get().milestones.find(x=>x.id===initialMilestone)||get().milestones.find(x=>!x.selectedId)||get().milestones[0],
+ milestone=m?.id,selected=m?.selectedId||m?.choices.find(x=>x.ready)?.id||null,expanded=false,passiveOpen=false,busy=false,notice='',disposed=false;
+ const render=(focusSel=null)=>{if(disposed||!host.isConnected)return;host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});if(focusSel)host.querySelector(focusSel)?.focus({preventScroll:true});};
+ const run=async(fn)=>{if(busy)return;busy=true;notice='';render();try{await fn();await api.refresh();notice=tab==='upgrade'?'Upgraded.':tab==='evolution'?'Evolution updated.':'Research updated.';}catch(err){notice=String(err?.message||'Could not save. Try again.');}finally{busy=false;render();}};
+ const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
+ // Keep app's gallery navigation keyboard from treating this as a unit arrow.
+ if(b.dataset.cpTab){tab=b.dataset.cpTab;notice='';expanded=false;passiveOpen=false;render('[data-cp-tab="'+tab+'"]');return;}
+ if(b.dataset.cpMilestone){const chosen=get().milestones.find(x=>x.id===b.dataset.cpMilestone);if(!chosen)return;milestone=chosen.id;selected=chosen.selectedId||chosen.choices.find(x=>x.ready)?.id||null;expanded=false;notice='';render('[data-cp-milestone="'+milestone+'"]');return;}
+ if(b.dataset.cpChoice){selected=b.dataset.cpChoice;expanded=false;notice='';render('[data-cp-choice="'+selected+'"]');return;}
+ if(b.dataset.cpDetail){selected=b.dataset.cpDetail;expanded=true;render('[data-cp-action="close-details"]');return;}
+ if(b.dataset.cpCard){onCard?.(b.dataset.cpCard,{crewId,initialTab:tab,initialMilestone:milestone});return;}
+ const v=get(),a=b.dataset.cpAction;
+ if(a==='passive-details'||a==='close-passive'){passiveOpen=a==='passive-details';render(passiveOpen?'[data-cp-action="close-passive"]':'[data-cp-action="passive-details"]');return;}
+ if(a==='details'||a==='close-details'){expanded=a==='details';render(expanded?'[data-cp-action="close-details"]':'[data-cp-detail="'+selected+'"]');return;}
+ if(a==='campaign'){api.toCampaign();return;}
+ if(a==='upgrade'){const u=upgradeState(v);if(u.ready)run(()=>api.upgrade(crewId,u.wild));return;}
+ if(a==='evolve'){if(v.evolutions.find(x=>x.id===selected)?.ready)run(()=>api.evolve(crewId,selected));return;}
+ if(a==='research-continue'){dismissResearchReceipt(api,api.content.characters.find(c=>c.id===crewId));render('[data-cp-action=track]');return;}
+ if(a==='track'){run(()=>api.track(api.snapshot().tracked===crewId?null:crewId));return;}
+ if(a==='claim'&&b.dataset.grant){const g=api.snapshot().pending?.[b.dataset.grant];if(g?.choices.some(c=>c.id===crewId))run(()=>api.claim(b.dataset.grant,crewId));}
+ };
+ const keys=e=>{if(!e.target.closest('.cp-content')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  // Gallery's parent has its own arrow-key navigation; inside tab/branch controls use local nav instead.
+  e.stopPropagation();const group=e.target.closest('[role=tablist],.cp-milestones,.cp-branches');if(!group)return;
+  const items=[...group.querySelectorAll('button:not(:disabled)')],i=items.indexOf(e.target);if(i<0)return;e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowLeft'?-1:1)+items.length)%items.length]?.click();
+ };
+ host.addEventListener('click',listener);host.addEventListener('keydown',keys);render();
+ return ()=>{disposed=true;host.removeEventListener('click',listener);host.removeEventListener('keydown',keys);};
+}

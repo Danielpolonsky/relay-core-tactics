@@ -1,0 +1,118 @@
+/* Real game illustration is used for each rival portrait and faction panel.
+   Hand-carved frame and parchment panels stay readable throughout the roster. */
+#modal-root .overlay:has(.ai-opponents-page){background:#162e27}
+#modal-root .modal.ai-opponents-page{max-width:620px!important}
+.ai-opponents-shell{--ai-gold:#f2c66b;--ai-paper:#ffebbc;--ai-brown:#512a13;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:var(--ai-brown);font-family:RelayDeckHand,Lagoon,Georgia,serif;background:linear-gradient(180deg,#174c4455,#081b13c9),url('./lagoon/decks-canopy.webp') center/cover, #245646;overflow:hidden}
+.ai-rival-header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:4px;padding:12px 10px 10px;border-bottom:4px ridge #d69e3d;background:linear-gradient(180deg,#815125,#3e2717);color:#ffe9b2;text-align:center;box-shadow:0 5px 10px #14241a99;z-index:2}
+.ai-rival-header p{margin:0!important;font-size:11px;letter-spacing:.16em;color:#ffe2a2!important;text-transform:uppercase}
+#modal-root .ai-rival-header h2{font-family:RelayDeckHand,Lagoon,Georgia,serif!important;font-size:clamp(22px,6.6vw,34px)!important;line-height:1!important;margin:4px 0 2px!important;color:#fff0b8!important;text-shadow:0 2px #442206;letter-spacing:0!important}
+#modal-root #ai-rival-back{width:42px!important;height:42px!important;padding:5px!important;min-width:0;border-radius:50%!important;background:linear-gradient(180deg,#fff0bd,#efb85c)!important;border:3px double #a97129!important;box-shadow:0 2px 0 #422a13!important;color:#633c1b!important;display:grid;place-items:center}
+#ai-rival-back svg{width:27px;height:27px}
+.ai-header-emblem{width:40px;height:42px;border-radius:50%;background:radial-gradient(#409486,#12574c);border:4px ridge #efc268;display:grid;place-items:center}
+.ai-rival-seal{display:inline-block;width:24px;height:24px;vertical-align:middle;filter:drop-shadow(0 1px 0 #392912)}
+.ai-header-emblem svg{width:27px;height:27px}
+.ai-roster-intro{display:grid;place-items:center;gap:3px;margin:10px 12px 8px;padding:9px 6px;border:3px ridge #d6a247;border-radius:8px;background:linear-gradient(180deg,#fff0c7,#ecd199);text-shadow:0 1px #fff5d5;box-shadow:0 3px 6px #10281d80;text-align:center}
+.ai-roster-intro b{font-size:18px;line-height:1.1}
+.ai-roster-intro span{font-size:12px;line-height:1.1}
+.ai-rival-filters{display:flex;align-items:stretch;gap:4px;margin:0 10px 8px;overflow:auto;scrollbar-width:none}
+#modal-root .ai-rival-filters button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:43px;flex:1;min-width:0;padding:4px 2px!important;border:2px ridge #c99d52!important;border-radius:8px!important;background:linear-gradient(#fff2bf,#dba25a)!important;color:#542b13!important;font:700 clamp(10px,2.7vw,13px)/1 RelayDeckHand,Lagoon,Georgia,serif!important;white-space:nowrap;text-shadow:0 1px #fff5d2!important;box-shadow:0 2px #51361f!important}
+.ai-rival-filters .ai-rival-seal{width:17px;height:17px;flex:none}
+#modal-root .ai-rival-filters button[aria-pressed=true]{color:#fff2ca!important;background:linear-gradient(#167e76,#0d4d46)!important;text-shadow:0 1px #073b38!important}
+.ai-opponents-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bda354 #183c30;padding:2px 12px 16px;scroll-padding:12px}
+.ai-rival-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#modal-root .ai-rival-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;border:3px ridge #e6bd65!important;border-radius:12px!important;padding:0!important;overflow:hidden;box-shadow:0 3px #4b2c17,0 4px 8px #071510aa!important;background:#e0b46a!important;color:#502b16!important;text-shadow:none!important;min-height:154px;text-align:left}
+.ai-rival-avatar{isolation:isolate;position:relative;display:grid;place-items:center;flex:1;min-height:105px;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,var(--ai-halo,#97e1ac),transparent 53%),linear-gradient(180deg,#193a37,#101e21);border-bottom:2px solid #9f6f30}
+.ai-rival-avatar:before,.ai-profile-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--ai-scene) center 52%/cover no-repeat;opacity:.75}
+[data-faction=robots]{--ai-scene:url('./garden/scene-robots.webp');--ai-halo:#52d5c3;--ai-accent:#166d66}
+[data-faction=aliens]{--ai-scene:url('./garden/scene-aliens.webp');--ai-halo:#f2b1ff;--ai-accent:#75479b}
+[data-faction=squirrels]{--ai-scene:url('./garden/scene-squirrels.webp');--ai-halo:#d8c16f;--ai-accent:#7b5221}
+[data-faction=frost]{--ai-scene:url('./garden/scene-frost.webp');--ai-halo:#d6f1ff;--ai-accent:#397aa1}
+.ai-rival-avatar:after{content:'';position:absolute;left:20%;right:20%;bottom:8%;height:13%;background:#ffeab377;border:1px solid #fbe3a088;border-radius:50%;box-shadow:0 0 10px var(--ai-halo,#b5fad0);z-index:-1}
+.ai-rival-avatar svg{max-width:98%;max-height:104px;filter:drop-shadow(0 3px 2px #151a2080)}
+.ai-rival-plaque{display:grid;gap:3px;padding:5px 6px 7px;min-height:45px;background:linear-gradient(#ffeac0,#f0cf8e);text-align:center}
+.ai-rival-plaque b{font:800 clamp(15px,4vw,20px)/1.08 RelayDeckHand,Lagoon,Georgia,serif;color:#4e2915;text-shadow:0 1px #fff5d4;white-space:nowrap}
+.ai-rival-plaque>span{font-size:12px;line-height:1.05;color:#674020}
+.ai-rival-chip{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#fff0c5;font:800 10px/1.05 RelayDeckHand,Lagoon,Georgia,serif;text-shadow:0 1px #392313}
+.ai-rival-chip strong,.ai-rival-chip>span{padding:4px 5px;background:#253c36e8;border:1px solid #e5c36c;border-radius:6px;box-shadow:0 2px #14251d80}
+.ai-rival-chip strong{background:#634019}
+.ai-roster-foot,.ai-profile-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px max(11px,env(safe-area-inset-bottom));border-top:4px ridge #e0b362;background:linear-gradient(#8d5b2d,#452818);box-shadow:0 -3px 9px #10261d80;min-height:62px;color:#fff0bd}
+.ai-roster-foot span{font:700 15px/1.1 RelayDeckHand,Lagoon,Georgia,serif}
+#modal-root #ai-random,#modal-root #ai-challenge{display:grid;place-content:center;border:3px ridge #f1c872!important;border-radius:15px!important;background:linear-gradient(#15857f,#09544d)!important;color:#fff3c9!important;text-shadow:0 2px 1px #04463f!important;box-shadow:0 3px #372313!important;padding:9px 15px!important;font:800 17px/1.06 RelayDeckHand,Lagoon,Georgia,serif!important;min-height:44px;white-space:normal}
+.ai-profile-foot{justify-content:center}
+#modal-root #ai-challenge{width:100%;min-height:57px;gap:2px}
+#ai-challenge strong{font-size:clamp(16px,4.8vw,22px)}
+#ai-challenge small{font-size:11px;font-weight:700;text-shadow:none}
+.ai-profile-scroll{padding:10px 12px}
+.ai-profile-hero{position:relative;isolation:isolate;overflow:hidden;border:4px ridge #e6ba62;border-radius:14px 14px 9px 9px;background:radial-gradient(ellipse at 50% 60%,var(--ai-halo),#18262d);box-shadow:0 4px #302319;margin-bottom:10px}
+.ai-profile-hero:before{background-position:50% 40%;opacity:.8}
+.ai-profile-portrait{min-height:145px;background:none;border:0}
+.ai-profile-portrait:before{display:none}
+.ai-profile-portrait svg{max-height:146px}
+.ai-profile-portrait:after{left:28%;right:28%;height:10%}
+.ai-profile-title{display:grid;gap:3px;text-align:center;padding:8px 6px 12px;color:#fff3cd;background:linear-gradient(0deg,#142b27e8,#142b27a0);text-shadow:0 2px #18231f}
+.ai-profile-ai{font:800 10px/1 RelayDeckHand,Lagoon,Georgia,serif;letter-spacing:.12em;color:#ffe19c}
+#modal-root .ai-profile-title h3{margin:0!important;font:900 29px/1 RelayDeckHand,Lagoon,Georgia,serif!important;color:#fff2c0!important;text-shadow:0 2px #172923}
+.ai-profile-title>span:last-child{font-size:14px;font-weight:700}
+.ai-profile-paper{padding:13px 13px 15px;border:4px ridge #d8a75b;border-radius:14px;background:linear-gradient(135deg,#fff3d0,#f4d394);box-shadow:0 3px #382619;color:#512d17}
+#modal-root .ai-profile-paper h3,#modal-root .ai-profile-paper h4{margin:0 0 6px!important;color:#59321a!important;font-family:RelayDeckHand,Lagoon,Georgia,serif!important;text-shadow:0 1px #fff3ce!important}
+#modal-root .ai-profile-paper h3{font-size:23px!important;line-height:1.1}
+#modal-root .ai-profile-paper h4{font-size:17px!important}
+#modal-root .ai-profile-paper p{margin:5px 0 8px!important;color:#54351b!important;font:600 14px/1.35 RelayDeckHand,Lagoon,Georgia,serif!important}
+.ai-tendencies{display:grid;gap:6px;margin:9px 0 12px;padding:9px;border:1px solid #c1924a;border-radius:8px;background:#f9e6b8}
+.ai-tendencies>div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.ai-tendency-bits{display:flex;gap:4px}
+.ai-tendency-bits i{display:block;width:22px;height:9px;border:1px solid #af8248;border-radius:5px;background:#d1b988}
+.ai-tendency-bits i.on{background:linear-gradient(#389d82,#176757);border-color:#176757}
+.ai-profile-tip{padding:8px 9px;border:2px solid #c69145;border-radius:9px;background:#fff1d1;margin:0 0 14px}
+.ai-profile-tip b{color:#126258;font:800 15px/1.1 RelayDeckHand,Lagoon,Georgia,serif}
+#modal-root .ai-profile-tip p{margin:4px 0 0!important;font-size:13px!important}
+.ai-profile-deck>ul{list-style:none;margin:8px 0 11px;padding:0;display:flex;gap:4px;justify-content:space-evenly}
+.ai-profile-deck>ul li{flex:1;min-width:0;text-align:center;display:grid;place-items:center;font:800 11px/1.1 RelayDeckHand,Lagoon,Georgia,serif;gap:1px}
+.ai-profile-deck>ul li span{display:grid;place-items:center;width:min(100%,60px);aspect-ratio:1;background:radial-gradient(#ffedc4,#d2a967);border:2px ridge #d5a34c;border-radius:9px}
+.ai-profile-deck>ul svg{width:100%;height:auto}
+.ai-profile-deck>ul li small{font-size:9px}
+.ai-profile-deck details{margin-bottom:12px;border:1px solid #c28b42;border-radius:8px;background:#fff1d0;padding:8px}
+.ai-profile-deck summary{cursor:pointer;color:#165b50;font-size:14px;font-weight:800}
+.ai-profile-spells{list-style:none;padding:4px 0 0;margin:0;font-size:12px}
+.ai-profile-spells li{display:grid;grid-template-columns:minmax(0,1fr) 30px 56px;gap:4px;padding:5px 0;border-bottom:1px solid #ddc594}
+.ai-profile-spells small{text-align:right}
+.ai-profile-record{border-top:1px solid #cba765;padding-top:9px}
+.ai-profile-record small{font:600 11px/1.15 RelayDeckHand,Lagoon,Georgia,serif;color:#71543a}
+#modal-root .ai-roster-entry{width:100%;display:grid;grid-template-columns:39px 1fr 16px;gap:6px;align-items:center;text-align:left;padding:7px!important;border:3px ridge #ddb460!important;border-radius:11px!important;color:#612f13!important;background:linear-gradient(#fff0be,#e2b771)!important;box-shadow:0 2px #5b361c!important;text-shadow:0 1px #fff7d4!important;min-height:54px;font-family:RelayDeckHand,Lagoon,Georgia,serif!important;margin:8px 0!important}
+.ai-roster-entry-icon{display:grid;place-items:center;width:33px;height:33px;border:3px ridge #e4b660;background:linear-gradient(#319783,#125d53);border-radius:50%}
+.ai-roster-entry b,.ai-roster-entry small{display:block;line-height:1.15}
+.ai-roster-entry b{font-size:16px}.ai-roster-entry small{font-size:11px}
+.ai-roster-entry i{display:block;width:11px;height:11px;border-right:3px solid #7d4c20;border-top:3px solid #7d4c20;transform:rotate(45deg)}
+.ai-opponents-page button:focus-visible,.ai-opponents-page summary:focus-visible{outline:3px solid #e8ffff!important;outline-offset:-2px}
+@media(min-width:500px){.ai-rival-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ai-rival-card{min-height:165px}.ai-rival-plaque b{font-size:19px}.ai-opponents-scroll{padding-left:18px;padding-right:18px}}
+@media(max-width:350px){.ai-rival-filters .ai-rival-seal{display:none}.ai-rival-grid{gap:8px}.ai-opponents-scroll{padding:2px 8px 12px}.ai-rival-plaque b{font-size:14px}.ai-rival-plaque>span{font-size:11px}.ai-profile-portrait{min-height:120px}.ai-profile-portrait svg{max-height:124px}.ai-rival-header{padding:6px}.ai-roster-intro{margin-top:7px}}
+/* Use Relay's own painted sign assets for the interactive chrome, instead
+   of plain rectangle backgrounds. Fight only the broad legacy phone rules
+   which hide every footer, and leave the rest of the site untouched. */
+.ai-rival-header{background:linear-gradient(#3a2815a8,#5b3a2099),url('./garden/boards.webp') center/100% 100%,#58341c}
+.ai-rival-header>div{min-height:61px;display:flex;flex-direction:column;justify-content:center;background:url('./garden/sign-brass.webp') center/100% 100% no-repeat}
+#modal-root#modal-root .ai-rival-header p{color:#664019!important;text-shadow:0 1px #fff0ba!important;font-size:9px!important;letter-spacing:.12em!important}
+#modal-root#modal-root .ai-rival-header h2{color:#572d14!important;text-shadow:0 1px #fff4cf!important;font-size:clamp(20px,6.05vw,30px)!important}
+.ai-rival-plaque{background:url('./garden/sign-brass.webp') center/100% 100%,#ecbf77;padding:8px 4px 9px;min-height:48px;margin:1px 2px 2px}
+#modal-root#modal-root .ai-opponents-page :is(.ai-roster-foot,.ai-profile-foot){display:flex!important;flex:none!important;margin:0!important;background:linear-gradient(#46271450,#4a2a15aa),url('./garden/boards.webp') center/100% 100%;letter-spacing:normal!important}
+#modal-root#modal-root .ai-opponents-page :is(#ai-random,#ai-challenge){background:url('./garden/sign-lagoon.webp') center/100% 100% no-repeat!important;border:0!important;padding:12px 22px!important;box-shadow:none!important}
+#modal-root#modal-root .ai-profile-paper h3{color:#59321a!important;text-shadow:0 1px #fff3ce!important}
+#modal-root#modal-root .ai-profile-deck>ul li{grid-template-rows:55px auto auto;align-content:start;justify-items:center;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;gap:3px!important}
+#modal-root#modal-root .ai-profile-deck>ul li span{height:52px;max-width:54px}
+#modal-root#modal-root .ai-profile-deck>ul li b{line-height:1.15!important;padding:0!important}
+#modal-root#modal-root .ai-profile-deck>ul li small{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;font-size:9px!important;color:#805127!important;line-height:1.1!important}
+@media(max-width:520px){
+ .ai-rival-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+ .ai-rival-filters .ai-rival-seal{display:none}
+ #modal-root#modal-root .ai-rival-filters button{padding:4px 1px!important;min-height:38px!important;white-space:normal!important;font-size:clamp(9px,2.65vw,12px)!important}
+}
+@media(max-width:500px){
+ .ai-profile-scroll{padding-top:8px}
+ .ai-profile-portrait{min-height:118px}.ai-profile-portrait svg{max-height:119px}
+ .ai-profile-title{padding:6px 6px 9px}
+ #modal-root .ai-profile-title h3{font-size:26px!important}
+ .ai-profile-paper{padding:10px}
+ .ai-tendencies{padding:6px;margin:6px 0 8px;gap:3px}
+ .ai-profile-tip{padding:6px 8px;margin:0 0 8px}
+ .ai-profile-deck>ul{margin:6px 0 8px}
+}

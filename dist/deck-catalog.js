@@ -1,3 +1,4 @@
+import {referenceCount,referenceFaction} from './progression/reference-ink.js';
 const priority=['cmd_dash','sig_patch_up','sig_willow_trail','sig_rimeguard_shell','cmd_strike','cmd_shove','cmd_swap','cmd_guard','cmd_mark','cmd_bolt','cmd_repair','cmd_jam'];
 const paint=new Set(['cmd_dash','cmd_repair','cmd_bolt','cmd_cleanse','cmd_guard','cmd_mark','cmd_shove','cmd_strike','cmd_swap','cmd_jam','sig_patch_up','sig_rimeguard_shell','sig_willow_trail','sig_eclipse_nova']);
 const factions=[['all','All Factions'],['neutral','Neutral'],['robots','The Circuit'],['aliens','The Bloom'],['squirrels','The Bramblefolk'],['frost','The Rimebound']];
@@ -7,7 +8,16 @@ const asset=file=>new URL('./deck-catalog-assets/'+file,import.meta.url).href;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rememberedTab='catalog', rememberedFaction='all', rememberedMyY=0, rememberedY=0, rememberedFocus=null;
 
-export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>''}) {
+// Progress belongs to the actual catalog card. Deck quantity and collectible copies are independent.
+export function renderCatalogProgress(v){
+  const unlocked=v.level>0, ready=v.status==='ready', evolved=v.milestones?.some(m=>m.ready);
+  const marker=ready||evolved?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#3ba330" stroke="#226a22" stroke-width="1.5"/><path d="M10 4l5.5 6H12v5H8v-5H4.5Z" fill="#fff8c9"/></svg>':'';
+  const state=!unlocked?'Locked':v.status==='max'?'Max':v.copiesRequired!=null?v.copiesOwned+'/'+v.copiesRequired:'';
+  return {label:(!unlocked?'Not collected':'Level '+v.level+', '+state)+(ready?', upgrade ready':evolved?', evolution ready':''),
+    html:'<span class="dc-progression" data-progress-status="'+escape(v.status)+'"'+(unlocked&&('Lv '+v.level+state).length>9?' data-dense-label':'')+' aria-hidden="true"><b>'+(!unlocked?'Locked':'Lv '+escape(v.level))+'</b>'+(unlocked?'<span>'+escape(state)+'</span>':'')+marker+'</span>'};
+}
+
+export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>'',progressionView=null}) {
   const cardsArr=Array.isArray(cards)?cards:Object.values(cards||{});
   const F=d=>{const id=factionOfDef(d)||d.faction||'neutral';return factions.some(([k])=>k===id)?id:'neutral'};
   const placed=priority.map(id=>cardsArr.find(d=>d.id===id)).filter(Boolean);
@@ -17,15 +27,23 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
     const faction=F(d), r=rarityMeta(d.id), tier=r?.id||'common', label=r?.label||'Common';
     const painted=paintedCard(d);
     const aperture=painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
-    const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1]].join(', '));
+    const pv=progressionView?.(d.id)||null;
+    const progress=pv?.status!=='reference'&&pv?renderCatalogProgress(pv):null;
+    const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],progress?.label].filter(Boolean).join(', '));
     const base=painted&&firstPaint(painted);
+    // Progression's approved card+level plate requires a snug fit. Inline SVG
+    // otherwise preserves its intrinsic aspect inside even object-fit:fill;
+    // use a view fragment only for this slot, leaving every artwork byte and
+    // normal battle face intact. WEBP first-paint previews already fill.
+    const full=progress&&painted?.endsWith('.svg')?painted+'#svgView(preserveAspectRatio(none))':painted;
     const under=base&&base!==painted?' style="--dc-under:url('+escape(base)+')"':'';
-    const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(base||painted)+'"'+(base&&base!==painted?' data-full-face="'+escape(painted)+'"':'')+'>':null;
-    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+'</button>';
+    const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(base&&base!==painted?base:full)+'"'+(base&&base!==painted?' data-full-face="'+escape(full)+'"':'')+'>':null;
+    return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(progress?.html||'')+'</button>';
   };
   const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');
-  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero"><h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+factions.find(([key])=>key===rememberedFaction)[1].replace(/^The /,'')+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite">'+(rememberedFaction==='all'?defs.length:defs.filter(d=>F(d)===rememberedFaction).length)+' Cards</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
+  const count=rememberedFaction==='all'?defs.length:defs.filter(d=>F(d)===rememberedFaction).length, factionLabel=factions.find(([key])=>key===rememberedFaction)[1].replace(/^The /,'');
+  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero"><h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+(progressionView?referenceFaction(factionLabel):factionLabel)+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite" '+(progressionView?'data-reference-ink':'')+'>'+(progressionView?referenceCount(count):count+' Cards')+'</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
 }
 
 export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
@@ -59,10 +77,13 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   });
   select.addEventListener('change',()=>{
     rememberedFaction=select.value;
-    host.querySelector('.dc-select b').textContent=select.selectedOptions[0].text.replace(/^The /,'');
+    const output=host.querySelector('.dc-count'),factionLabel=select.selectedOptions[0].text.replace(/^The /,'');
+    if(output.hasAttribute('data-reference-ink'))host.querySelector('.dc-select b').innerHTML=referenceFaction(factionLabel);
+    else host.querySelector('.dc-select b').textContent=factionLabel;
     let count=0;
     entries.forEach(b=>{b.hidden=rememberedFaction!=='all'&&b.dataset.catalogFaction!==rememberedFaction;if(!b.hidden)count++});
-    host.querySelector('.dc-count').textContent=count+(count===1?' Card':' Cards');
+    if(output.hasAttribute('data-reference-ink'))output.innerHTML=referenceCount(count);
+    else output.textContent=count+(count===1?' Card':' Cards');
     host.querySelector('.dc-empty').hidden=count>0;
     region.scrollTop=rememberedY=0;
   });

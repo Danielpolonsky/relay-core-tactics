@@ -1,0 +1,123 @@
+import {referenceLevel,referenceStat,referenceHeal,referenceCopies} from './reference-ink.js';
+// A full-page illustrated detail sheet on the ordinary Cards Catalog route.
+// All balances, caps and alternatives come from viewItem and real profile transactions.
+const cssURL=new URL('../progression-spell-cards.css',import.meta.url).href;
+const asset=name=>new URL('../progression-card-assets/'+name,import.meta.url).href;
+const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const factions={neutral:'Neutral',robots:'Circuit',aliens:'Bloom',squirrels:'Bramblefolk',frost:'Rimebound'};
+const cap=x=>String(x||'').replace(/^./,c=>c.toUpperCase());
+const arrow='<svg class="sp-arrow" aria-hidden="true" viewBox="0 0 30 22"><path d="M1 7h15V1l13 10-13 10v-6H1z" fill="#27882e" stroke="#1b5920"/></svg>';
+const linkIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" d="M9 15l6-6M9 10l-3 3a4 4 0 005.7 5.7l3-3M14 8l3-3a4 4 0 015.7 5.7l-3 3" transform="translate(-2 1)"/></svg>';
+const tierMark={common:'<circle cx="8" cy="8" r="5"/>',uncommon:'<path d="M8 2l5 2v4c0 3-3 5-5 6-2-1-5-3-5-6V4z"/>',rare:'<path d="M8 2l6 6-6 6-6-6z"/>',epic:'<path d="M5 2h6l3 6-3 6H5L2 8z"/>',legendary:'<path d="M2 4l4 3 2-5 2 5 4-3-1 9H3Z"/>'};
+const branchBrief={
+ 'sig_patch_up.1.a':"Next Mender heal favors this wounded, adjacent ally.",
+ 'sig_patch_up.1.b':"After healing a wounded ally, cleanse 1 eligible debuff from them."
+};
+export const spellUpgradePlan=(v,useWildcards=false)=>{
+ const cost=v.copiesRequired,missing=cost==null?0:Math.max(0,cost-v.copiesOwned);
+ const offered=cost!=null&&missing>0&&v.wildcardsAvailable>=missing&&!v.requirements?.length;
+ return {missing,offered,wildcards:offered&&useWildcards?missing:0,ready:v.level>0&&cost!=null&&!v.requirements?.length&&(!missing||offered&&useWildcards)};
+};
+const ruleText=(def,v)=>{
+ // Where a rule's numeric semantics are explicit, show the actual level.
+ // Other printed descriptions are clearly identified as the base, and verified current
+ // stats remain available below, avoiding blind replacement of unrelated numbers.
+ if(def?.id==='sig_patch_up'){
+   const heal=v.currentStats.find(g=>g.path==='effect.amount')?.value??def.effect.amount;
+   return 'Heal a wounded crew ally '+heal+'; at full health, give '+def.effect.fullHealthShield+' more shield.';
+ }
+ if(v.level>1&&v.growth.some(g=>g.current!=null))return 'Base rule: '+(def?.text||def?.shortText||'');
+ return def?.text||def?.shortText||'';
+};
+const ruleHTML=(def,v)=>{
+ const text=ruleText(def,v);
+ if(def?.id==='sig_patch_up'&&text.includes('; ')){const [first,...rest]=text.split('; ');return esc(first)+';<br>'+esc(rest.join('; '));}
+ return esc(text);
+};
+const labelFor=(def,g)=>def?.effect?.handler==='heal'&&g.path==='effect.amount'?'Heal':g.label;
+function installCSS(host){const doc=host.ownerDocument;if(![...doc.querySelectorAll('link[rel=stylesheet]')].some(l=>l.href===cssURL)){const l=doc.createElement('link');l.rel='stylesheet';l.href=cssURL;l.dataset.relaySpellProgress='';doc.head.appendChild(l);}}
+function requirementHTML(reqs,catalog){
+ return reqs?.length?'<p class="sp-gate">'+reqs.map(g=>linkIcon+' '+esc(catalog.byId[g.id]?.name||g.id)+' Lv '+esc(g.level)).join(' · ')+'</p>':'';
+}
+function upgradePane(v,def,api,useWild,busy){
+ const plan=spellUpgradePlan(v,useWild),locked=v.status==='locked',max=v.status==='max',cost=v.copiesRequired;
+ const rows=v.growth.map(g=>'<div class="sp-stat-row">'+(labelFor(def,g)==='Heal'?'<img src="'+esc(asset('exact-sp-heal.webp'))+'" alt="">':'<span class="sp-stat-dot" aria-hidden="true"></span>')+'<strong'+(String(labelFor(def,g)).length>12?' data-long-label':'')+'>'+(labelFor(def,g)==='Heal'?referenceHeal():esc(labelFor(def,g)))+'</strong><b>'+referenceStat(g.current)+'</b>'+(g.next!=null?arrow+'<b>'+referenceStat(g.next)+'</b>':'')+'</div>').join('');
+ let state;
+ if(locked)state='<div class="sp-locked-note">This card is not collected.<p>Unlock its faction starter deck or earn an offered card reward.</p><button data-sp-go-campaign class="sp-jade">Campaign</button></div>';
+ else if(v.status==='reference')state='<p class="sp-empty-stat">This card is a reference and does not have its own collection level.</p>';
+ else if(max)state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b><span>Mastered</span></div>'+rows+'<p class="sp-empty-stat">Maximum level reached.</p>';
+ else state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b>'+arrow+'<b>'+referenceLevel(v.level+1)+'</b></div>'+
+   (rows||'<p class="sp-empty-stat">No numeric change at this level. Evolution choices unlock at the marked milestones.</p>')+
+   '<div class="sp-copy-row"><img src="'+esc(asset('exact-sp-copies.webp'))+'" alt=""><div><b>'+referenceCopies(v.copiesOwned,cost)+'</b><div class="sp-meter" role="progressbar" aria-label="Copies toward upgrade" aria-valuemin="0" aria-valuemax="'+cost+'" aria-valuenow="'+Math.min(cost,v.copiesOwned)+'"><i style="width:'+Math.max(0,Math.min(100,100*v.copiesOwned/cost))+'%"></i></div></div></div>'+
+   (plan.offered?'<label class="sp-wildcards"><input data-sp-wildcards type="checkbox" '+(useWild?'checked':'')+' '+(busy?'disabled':'')+'> Use '+plan.missing+' wildcard '+(plan.missing===1?'copy':'copies')+' ('+(plan.missing*v.wildcardUnitsPerCopy)+' '+esc(factions[v.faction])+' units)</label>':'')+
+   requirementHTML(v.requirements,api.catalog);
+ return state;
+}
+function upgradeAction(v,api,useWild,busy,message){
+ const plan=spellUpgradePlan(v,useWild),label=busy?'Upgrading…':v.requirements.length?'Upgrade gated':plan.ready?'Upgrade':'Need copies';
+ return '<div class="sp-action-footer sp-upgrade-footer">'+(v.level>0&&v.copiesRequired!=null?'<button type="button" class="sp-jade sp-upgrade" data-sp-upgrade data-art-cta="'+(label==='Upgrade'?'upgrade':'dynamic')+'" '+(!plan.ready||busy?'disabled':'')+'>'+label+'</button>':'')+
+ (v.crewId?'<p class="sp-owner">Owner: <button type="button" data-sp-owner>'+linkIcon+esc(api.catalog.byId[v.crewId]?.name||v.crewId)+'</button></p>':'')+
+ (message?'<p role="status" class="sp-message">'+esc(message)+'</p>':'')+'</div>';
+}
+function branchArt(v,c,def,face){
+ if(v.itemId==='sig_patch_up'&&c.id==='sig_patch_up.1.a')return '<img src="'+esc(asset('triage.webp'))+'" alt="">';
+ if(v.itemId==='sig_patch_up'&&c.id==='sig_patch_up.1.b')return '<img src="'+esc(asset('clean-stitch.webp'))+'" alt="">';
+ // Use the actual painted card artwork for every other branch. No fictional
+ // illustrations are advertised as distinct gameplay transforms.
+ return '<div class="sp-branch-card-art">'+face+'</div>';
+}
+function evolutionPane(v,def,api,m,choiceId,face,busy){
+ if(!m)return '<p class="sp-empty-stat">This card has no evolution choices.</p>';
+ const branches=m.choices.map(c=>{
+ const linked=c.linkedRequirements?.length?'<p class="sp-pair" data-met="'+c.linkedRequirements.every(g=>g.met)+'">'+c.linkedRequirements.map(g=>linkIcon+' '+esc(g.itemName||g.id)+' Lv '+g.level+(g.met?'':' (Lv '+g.currentLevel+')')).join('<br>')+'</p>':'';
+ const note=c.active?'Selected':c.disabled?'Unavailable':v.level<m.level?'':!c.ready&&m.selectedId?'Another branch chosen':c.requirements?.length&&!c.linkedRequirements?.length?'Paired card gate':'';
+ return '<button type="button" class="sp-choice" aria-pressed="'+(c.id===choiceId)+'" data-sp-choice="'+esc(c.id)+'" '+(busy?'disabled':'')+'><div class="sp-branch-art" data-side="'+(m.choices.indexOf(c)+1)+'">'+branchArt(v,c,def,face)+'</div><strong>'+esc(c.name)+'</strong>'+linked+'<span class="sp-summary"'+((branchBrief[c.id]||c.summary).length>47?' data-long-text':'')+' title="'+esc(c.summary)+'">'+esc(branchBrief[c.id]||c.summary)+'</span>'+(note?'<span class="sp-branch-note">'+esc(note)+'</span>':'')+'</button>';
+ }).join('');
+ return '<div class="sp-milestones" role="group" aria-label="Evolution milestones">'+v.milestones.map(x=>'<button type="button" class="sp-level-pill" data-sp-milestone="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'" aria-label="'+esc(x.name+', level '+x.level+(x.selectedId?', chosen':x.ready?', ready':''))+'">'+referenceLevel(x.level)+(x.selectedId?'<span class="sp-mini-check" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>'+
+ '<p class="sp-choose-caption">'+(m.selectedId?'Evolution at Lv '+m.level:v.level<m.level?'Unlock at Lv '+m.level:'Choose an evolution at Lv '+m.level+':')+'</p><div class="sp-branches" role="group" aria-label="Evolution alternatives">'+branches+'</div>';
+}
+function evolveAction(v,m,choiceId,busy,message){
+ if(!m)return '';
+ const selected=m.choices.find(c=>c.id===choiceId),ready=selected?.ready&&!selected.disabled&&!busy;
+ const label=busy?'Choosing…':selected?.active?'Chosen':selected?.disabled?'Unavailable':'Choose';
+ const why=selected?.active?'Already chosen':selected?.disabled?'Unavailable':v.level<m.level?'Unlock at level '+m.level:selected?.requirements?.length?'Paired level gate not met':!selected?.ready?'Select an available branch':'Confirm selected evolution';
+ return '<div class="sp-action-footer">'+
+ '<button type="button" class="sp-jade sp-choose" data-sp-evolve data-art-cta="'+(label==='Choose'?'choose':'dynamic')+'" aria-label="'+esc(why)+'" title="'+esc(why)+'" '+(!ready?'disabled':'')+'>'+label+'</button>'+(message?'<p role="status" class="sp-message">'+esc(message)+'</p>':'')+'</div>';
+}
+export function mountSpellDetail(host,api,{id,onBack=()=>{},onCrew=()=>{},onNavigate=()=>{},faceHTML='',dockHTML='',initialTab='upgrade',onChanged=()=>{}}={}){
+ if(!host||!api||!id||!api.catalog.byId[id])return ()=>{};
+ installCSS(host);
+ const def=api.content.cards?.find(c=>c.id===id),root=host.ownerDocument.createElement('section');root.className='spell-progression-page';root.setAttribute('aria-label','Card progression');host.replaceChildren(root);
+ let tab=initialTab==='evolution'?'evolution':'upgrade',milestone=null,choice=null,wild=false,busy=false,disposed=false,message='';
+ const face=()=>typeof faceHTML==='function'?faceHTML(def):faceHTML;
+ function render(){
+  if(disposed)return;
+  const v=api.view(id);if(!v){root.textContent='Card unavailable';return;}
+  const m=v.milestones.find(x=>x.id===milestone)||v.milestones.find(x=>!x.selectedId)||v.milestones.at(-1);
+  milestone=m?.id||null;
+  const c=m?.choices.find(x=>x.id===choice)||m?.choices.find(x=>x.active)||m?.choices.find(x=>x.ready)||m?.choices[0];choice=c?.id||null;
+  const focus=root.ownerDocument.activeElement,focusKey=focus?.dataset?.spTab||focus?.dataset?.spMilestone||focus?.dataset?.spChoice;
+  const scroll=root.querySelector('.sp-scroll')?.scrollTop||0;
+  root.innerHTML='<header class="sp-decks-header"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2'+(String(v.name).length<=10?' data-short-title':'')+'>'+esc(v.name)+'</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'"><i aria-hidden="true"><svg viewBox="0 0 16 16">'+(tierMark[v.rarity]||tierMark.common)+'</svg></i>'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+ruleHTML(def,v)+'</p></div><div class="sp-tabs" data-active-tab="'+tab+'" role="tablist" aria-label="Card progression"><button type="button" role="tab" data-sp-tab="upgrade" aria-selected="'+(tab==='upgrade')+'" id="sp-tab-upgrade" aria-controls="sp-panel">Upgrade</button><button type="button" role="tab" data-sp-tab="evolution" aria-selected="'+(tab==='evolution')+'" id="sp-tab-evolution" aria-controls="sp-panel">Evolution</button></div><div class="sp-panel-body" data-pane="'+tab+'"><div class="sp-scroll" id="sp-panel" role="tabpanel" aria-labelledby="sp-tab-'+tab+'">'+(tab==='upgrade'?upgradePane(v,def,api,wild,busy):evolutionPane(v,def,api,m,choice,face(),busy))+'</div>'+(tab==='evolution'?evolveAction(v,m,choice,busy,message):upgradeAction(v,api,wild,busy,message))+'</div></div><div class="sp-dock">'+dockHTML+'</div>';
+  root.querySelector('.sp-scroll').scrollTop=scroll;
+  if(focusKey){const target=[...root.querySelectorAll('[data-sp-tab],[data-sp-milestone],[data-sp-choice]')].find(x=>[x.dataset.spTab,x.dataset.spMilestone,x.dataset.spChoice].includes(focusKey));target?.focus({preventScroll:true});}
+ }
+ async function mutate(fn,success){if(busy||disposed)return;busy=true;message='';render();try{await fn();wild=false;message=success;try{onChanged(id);}catch{}}catch(err){message=err?.message||'Change was not saved. Try again.';}finally{busy=false;render();}}
+ root.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!root.contains(b))return;
+ const v=api.view(id);
+ if(b.hasAttribute('data-sp-back')){onBack();return;}
+ if(b.dataset.homeTab){onNavigate(b.dataset.homeTab);return;}
+ if(b.hasAttribute('data-sp-owner')){if(v.crewId)onCrew(v.crewId);return;}
+ if(b.hasAttribute('data-sp-go-campaign')){api.toCampaign?.();return;}
+ if(b.dataset.spTab){tab=b.dataset.spTab;message='';render();return;}
+ if(b.dataset.spMilestone){milestone=b.dataset.spMilestone;choice=null;message='';render();return;}
+ if(b.dataset.spChoice){choice=b.dataset.spChoice;render();return;}
+ if(busy)return;
+ if(b.hasAttribute('data-sp-upgrade')){const p=spellUpgradePlan(v,wild);if(p.ready)mutate(()=>api.upgrade(id,p.wildcards),'Upgraded to Lv '+(v.level+1)+'.');}
+ if(b.hasAttribute('data-sp-evolve')){const c=v.evolutions.find(x=>x.id===choice);if(c?.ready&&!c.disabled)mutate(()=>api.evolve(id,c.id),c.name+' chosen.');}
+ });
+ root.addEventListener('change',e=>{if(e.target.hasAttribute('data-sp-wildcards')){wild=e.target.checked;render();}});
+ render();
+ return ()=>{disposed=true;root.remove();};
+}

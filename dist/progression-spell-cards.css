@@ -1,0 +1,566 @@
+@font-face{font-family:RelaySpellHand;src:url('./fonts/grandstander-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:RelaySpellHand;src:url('./fonts/grandstander-black.ttf') format('truetype');font-weight:900;font-display:swap}
+#modal-root .overlay:has(.spell-progression-page){padding:0!important;background:#173629!important;backdrop-filter:none!important;align-items:stretch!important;overflow:hidden!important}
+#modal-root .modal:has(.spell-progression-page){width:min(100vw,530px)!important;max-width:min(100vw,530px)!important;max-height:none!important;height:100%!important;margin:0 auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:hidden!important}
+#modal-root .modal:has(.spell-progression-page)::before{display:none!important}
+#modal-root .modal:has(.spell-progression-page)>:not(.spell-progression-page){height:100%;min-height:0}
+.spell-progression-page{--sp-ink:#442209;--sp-pale:#ffeabb;--sp-shadow:#a46d21;--sp-font:RelaySpellHand,Georgia,serif;container-type:inline-size;position:relative;isolation:isolate;width:100%;height:100%;height:100dvh;max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:#4c2a12;color:var(--sp-ink);font:700 15px/1.13 var(--sp-font);text-align:center}
+.spell-progression-page *, .spell-progression-page *:before,.spell-progression-page *:after{box-sizing:border-box}
+.spell-progression-page .sp-sr{position:absolute!important;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.spell-progression-page button{font:inherit;letter-spacing:0;text-transform:none;cursor:pointer;min-height:0;min-width:0;box-shadow:none;text-shadow:none;color:inherit;transform:none;transition:none}
+.spell-progression-page button:disabled{cursor:default;opacity:.65}
+.spell-progression-page button:focus-visible{outline:3px solid #227d71!important;outline-offset:-2px}
+.sp-decks-header{position:relative;flex:0 0 auto;aspect-ratio:898/211;background:url('./progression-card-assets/decks-header.webp') center/100% 100% no-repeat}
+.spell-progression-page .sp-back{position:absolute;left:2%;top:15%;width:17%;height:75%;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.sp-hero{flex:0 0 auto;position:relative;height:clamp(108px,41cqi,220px);background:url('./progression-card-assets/spell-hero.webp') center/100% 100% no-repeat}
+.sp-face{position:absolute;z-index:3;left:50%;top:-8%;transform:translateX(-50%);width:44%;height:117%;display:grid;place-items:center;filter:drop-shadow(0 3px 2px #532b16a8)}
+.sp-face>img.painted-neutral-image{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
+.sp-face .painted-legacy-face{position:relative;width:100%;height:100%;display:grid;grid-template-rows:1fr auto;align-items:stretch;overflow:hidden;border:4px solid var(--rarity,#b18d59);border-radius:8%;padding:7% 5% 3%;background:var(--roc-paper,#dcb078);box-shadow:inset 0 0 0 2px #f7d98e,0 2px 0 #874f21}
+.sp-face .painted-legacy-face .roc-art,.sp-face .painted-legacy-face .quiet-order-art{display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+.sp-face .painted-legacy-face .roc-art svg{max-width:100%;max-height:100%}
+.sp-face .painted-legacy-face .roc-title{background:#fff0c7;color:var(--sp-ink);font-size:4cqi;line-height:1.03;padding:3px;border-radius:5px}
+.sp-paper{position:relative;z-index:2;flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:clamp(15px,5cqi,25px) clamp(12px,4.6cqi,23px) clamp(11px,3.5cqi,18px);margin-top:-1px;border:0;background:#ffebbf;box-shadow:inset 0 0 0 5px #d29b3d,inset 0 0 0 8px #f5c568,inset 0 0 0 11px #9b5b1a,inset 0 0 30px #e0a75250;border-radius:11% 11% 8% 8% / 8% 8% 5% 5%}
+.sp-paper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:solid transparent;border-width:22px 22px 27px;border-image:url('./garden/page.webp') 156 fill / 28px 23px 31px stretch}
+.sp-info{flex:0 0 auto;padding:1.1% 0 1.2%;color:var(--sp-ink)}
+.spell-progression-page h2{font:900 clamp(21px,8cqi,38px)/1.04 var(--sp-font)!important;text-shadow:0 1px #fff4cf!important;color:var(--sp-ink)!important;margin:0 0 2px!important;padding:0!important;text-transform:none!important;letter-spacing:-.045em!important}
+.sp-rarity{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-height:1.5em;padding:.15em .65em;color:#fff8e6;background:#6f6a60;border-radius:100px;box-shadow:inset 0 0 0 1px #4d4b42;font:700 clamp(10px,3.6cqi,18px)/1 var(--sp-font)}
+.sp-rarity i{font:inherit;color:#efe9db}
+.sp-rarity[data-tier=uncommon]{background:#43836b}.sp-rarity[data-tier=rare]{background:#416a9a}.sp-rarity[data-tier=epic]{background:#8a579e}.sp-rarity[data-tier=legendary]{background:#996525}
+.spell-progression-page p{margin:0;color:inherit;font:inherit}
+.spell-progression-page .sp-rule{font-size:clamp(11px,4.05cqi,20px);line-height:1.17;margin:.33em auto .15em;max-width:96%;display:block}
+.sp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:0 0 auto;margin:0 2%;align-items:center}
+.spell-progression-page :is(.sp-tabs button,.sp-level-pill,.sp-levels b){border:0!important;border-radius:1em!important;background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;color:var(--sp-ink)!important;padding:.5em .45em!important;font-weight:900!important}
+.spell-progression-page .sp-tabs button{font-size:clamp(13px,5.15cqi,25px);height:clamp(35px,12cqi,52px)}
+.spell-progression-page :is(.sp-tabs button[aria-selected=true],.sp-level-pill[aria-pressed=true]){background-image:url('./garden/sign-lagoon.webp')!important;color:#fff6ce!important;text-shadow:0 1px #0b493c}
+.sp-scroll{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bd8b4b transparent;border:2px solid #b77b32;border-radius:12px 12px 15px 15px;box-shadow:inset 0 0 0 2px #ffdd8d,inset 0 0 8px #ac712426;background:radial-gradient(ellipse at 45% 10%,#fff2ca,#f8dc9c);padding:clamp(5px,2cqi,12px) clamp(5px,2cqi,10px);display:flex;flex-direction:column;gap:clamp(4px,1.8cqi,10px);align-items:stretch}
+.sp-levels{display:flex;justify-content:center;gap:3%;align-items:center;flex:none;font-size:clamp(13px,5.2cqi,24px);margin:.05em 0}
+.sp-levels b{min-width:24%;font-size:inherit}
+.sp-arrow{width:clamp(18px,6.8cqi,35px);height:auto;flex:0 0 auto;display:inline-block}
+.sp-stat-row,.sp-copy-row{flex:0 0 auto;display:flex;align-items:center;gap:4%;min-height:clamp(35px,11.5cqi,60px);border:1px solid #bd9057;border-radius:10px;background:linear-gradient(#fff3d3,#f6e0a8);box-shadow:0 1px #fff5d6,inset 0 0 0 1px #fff4d3;padding:1.6% 2.5%;font-size:clamp(12px,5.1cqi,25px)}
+.sp-stat-row img{width:12%;height:auto;object-fit:contain;border-radius:25%}
+.sp-stat-dot{width:clamp(11px,4cqi,22px);aspect-ratio:1;background:#93a24a;border:2px solid #d2b263;border-radius:50%;box-shadow:inset 0 0 0 1px #6a692e}
+.sp-stat-row strong{text-align:left;flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:.88em}
+.sp-stat-row b{font-size:1em;white-space:nowrap}
+.sp-copy-row{font-size:clamp(12px,4.3cqi,20px);min-height:clamp(42px,14cqi,66px)}
+.sp-copy-row img{width:18%;border-radius:15%;height:auto;max-height:50px;object-fit:contain}
+.sp-copy-row>div{display:flex;flex-direction:column;flex:1 1 0;gap:4px;min-width:0}
+.sp-meter{height:clamp(10px,4cqi,19px);border:2px solid #80582a;border-radius:100px;background:#b9a17b;box-shadow:inset 0 1px 1px #5d451f;overflow:hidden;position:relative}
+.sp-meter i{height:100%;display:block;background:linear-gradient(#8ce261 4%,#38a025 50%,#1b6e20);border-radius:100px;box-shadow:inset 0 1px 1px #d7f99f}
+.spell-progression-page .sp-jade{background:url('./garden/sign-lagoon.webp') center/100% 100% no-repeat!important;border:0!important;border-radius:100px!important;padding:.5em .8em!important;color:#fff6d6!important;font:900 clamp(18px,6.1cqi,29px)/1 var(--sp-font)!important;min-height:clamp(39px,13.8cqi,65px);width:80%;margin:0 auto;flex:0 0 auto;text-shadow:0 2px #115d54!important}
+.spell-progression-page .sp-jade:disabled{filter:saturate(.4)}
+.spell-progression-page .sp-upgrade{margin-top:auto}
+.spell-progression-page .sp-owner{font-size:clamp(10px,3.8cqi,18px);line-height:1.1;text-align:center}
+.spell-progression-page .sp-owner button{display:inline-flex;align-items:center;color:#146c60!important;text-decoration:underline;background:none!important;border:0!important;padding:1px 2px!important;box-shadow:none!important}
+.sp-owner svg,.sp-pair svg,.sp-gate svg{height:1em;width:1em;margin:0 1px;vertical-align:-.13em;display:inline-block}
+.sp-gate,.sp-wildcards{font-size:clamp(11px,3.8cqi,18px);line-height:1.18;color:#6a4521}
+.sp-wildcards{display:flex;align-items:center;justify-content:center;gap:5px}
+.sp-wildcards input{appearance:auto!important;width:17px!important;height:17px!important;accent-color:#148272}
+.sp-empty-stat,.sp-locked-note{font-size:clamp(12px,4cqi,20px);padding:5px 2px}
+.sp-locked-note p{font-size:.88em;margin:.5em 0 1em}
+.sp-milestones{flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:space-between;gap:3%;padding:0 5%}
+.sp-milestones:before{content:"";position:absolute;inset:47% 16% auto;height:3px;background:#7f633d;z-index:0}
+.spell-progression-page .sp-level-pill{z-index:1;position:relative;min-width:27%;font-size:clamp(11px,4.3cqi,20px);padding:.54em .45em!important}
+.sp-mini-check{font-size:.75em;color:#257a29}
+.spell-progression-page .sp-choose-caption{font-size:clamp(11px,4.3cqi,20px);line-height:1.08}
+.sp-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:2%;flex:1 0 auto;min-height:0}
+.spell-progression-page .sp-choice{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:.2em!important;border-radius:13px!important;background:linear-gradient(#fff1bc,#ffe6a8)!important;border:2px solid #a6742d!important;box-shadow:inset 0 0 0 1px #fff2ba!important;overflow:hidden;min-width:0;min-height:0;color:var(--sp-ink)!important;text-align:center;white-space:normal!important;line-height:1.15}
+.spell-progression-page .sp-choice[aria-pressed=true]{border-color:#1a8d80!important;box-shadow:inset 0 0 0 2px #67baa3!important}
+.sp-branch-art{height:clamp(43px,17cqi,88px);border-radius:8px;overflow:hidden;position:relative;flex:none;background:#113b53;box-shadow:0 1px 2px #8a572f}
+.sp-branch-art>img{display:block;width:100%;height:100%;object-fit:cover}
+.sp-branch-card-art{position:absolute;inset:0;overflow:hidden}
+.sp-branch-card-art .painted-neutral-image{position:absolute!important;inset:-85% -5% auto!important;width:110%!important;height:auto!important;max-width:none!important;object-fit:cover!important}
+.sp-branch-card-art .painted-legacy-face{width:100%;height:100%;display:grid;place-items:center}
+.sp-branch-card-art .painted-legacy-face .roc-art{height:100%;width:100%;display:grid;place-items:center}
+.sp-branch-card-art .painted-legacy-face .roc-art svg{max-height:100%;max-width:100%}
+.sp-branch-card-art :is(.roc-title,.roc-cost,.roc-hand-rarity){display:none!important}
+.sp-branch-art[data-side="1"] .sp-branch-card-art{background:#155e64}
+.sp-branch-art[data-side="2"] .sp-branch-card-art{background:#5c436c}
+.sp-choice strong{font-size:clamp(11px,4.7cqi,22px);line-height:1.04;overflow-wrap:anywhere}
+.spell-progression-page .sp-pair{font-size:clamp(9px,3.3cqi,15px);color:#16756d;line-height:1.1}
+.spell-progression-page .sp-pair[data-met=false]{color:#825a2a}
+.sp-summary{font-size:clamp(10px,3.6cqi,17px);line-height:1.14;overflow-wrap:anywhere}
+.sp-branch-note{font-size:clamp(9px,3.1cqi,15px);color:#76512d;line-height:1.12;margin-top:auto}
+.spell-progression-page .sp-choose{width:68%;min-height:clamp(34px,10.3cqi,52px);font-size:clamp(15px,5.5cqi,25px)!important;padding:.42em .6em!important}
+.sp-message{color:#205d38!important;line-height:1.18!important;font-size:clamp(11px,3.6cqi,17px)!important}
+.sp-dock{margin-top:-2px;position:relative;z-index:5;flex:0 0 auto;aspect-ratio:898/226;background:url('./progression-card-assets/decks-dock.webp') center/100% 100% no-repeat}
+.sp-dock nav.garden-dock{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;max-width:none!important;width:100%!important;height:100%!important;padding:4% 2% 7%!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important}
+.sp-dock nav.garden-dock button{display:block!important;width:100%!important;height:100%!important;min-height:0!important;box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
+.sp-dock nav.garden-dock button>*{visibility:hidden!important}
+.sp-dock nav.garden-dock button:before,.sp-dock nav.garden-dock button:after{display:none!important}
+html.standalone .sp-decks-header::before{content:"";position:absolute;inset:auto 0 100%;height:var(--menu-canopy,0px);background:url('./lagoon/decks-canopy.webp') center bottom/cover}
+html.standalone .spell-progression-page{padding-top:var(--menu-canopy,0px);background:#214523}
+@media(max-height:680px){.spell-progression-page .sp-hero{height:clamp(84px,30cqi,130px)}.spell-progression-page .sp-face{width:36%;height:116%}.spell-progression-page .sp-paper{padding-top:14px;padding-bottom:7px}.spell-progression-page h2{font-size:clamp(18px,7cqi,28px)!important}.spell-progression-page .sp-rule{font-size:clamp(10px,3.6cqi,16px)}.spell-progression-page .sp-tabs button{height:clamp(30px,10cqi,42px)}.spell-progression-page .sp-scroll{gap:4px}}
+@media(min-width:700px){.spell-progression-page{max-width:500px;margin-inline:auto}}
+@layer enamel{
+ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay:has(.spell-progression-page){padding:0!important;backdrop-filter:none!important}
+ html.sb:not(#_):not(#__):not(#___) #modal-root .modal:has(.spell-progression-page){width:min(100vw,530px)!important;max-width:min(100vw,530px)!important;height:100%!important;max-height:none!important;padding:0!important;margin:0 auto!important;border:0!important;background:none!important;box-shadow:none!important;overflow:hidden!important}
+ html.sb:not(#_):not(#__):not(#___) #modal-root .spell-progression-page .sp-dock .garden-dock{background:none!important}
+}
+
+/* Correct the hero card's intrinsic image size: the painted card is exactly the
+   compact portrait that overlaps only the blank top of the parchment. */
+.spell-progression-page .sp-hero{height:clamp(120px,47cqi,236px)}
+.spell-progression-page .sp-face{display:block;top:-5%;width:44%;height:112%;min-height:0;min-width:0}
+.spell-progression-page .sp-face>img.painted-neutral-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
+.spell-progression-page .sp-rarity i{display:grid;place-items:center}
+.spell-progression-page .sp-rarity svg{width:1em;height:1em;display:block;fill:#f6efd8}
+.spell-progression-page .sp-paper{padding-top:clamp(17px,5.8cqi,30px)}
+.spell-progression-page .sp-branches .sp-summary{font-size:clamp(10px,3.35cqi,16px);line-height:1.12}
+@media(max-height:680px){
+ .spell-progression-page .sp-hero{height:clamp(88px,34cqi,135px)}
+ .spell-progression-page .sp-face{width:37%;height:113%}
+ .spell-progression-page .sp-paper{padding-top:14px}
+ .spell-progression-page .sp-branches .sp-summary{font-size:clamp(9px,3.4cqi,13px)}
+}
+/* The crown and carved wood continue into the actual parchment from the approved asset. */
+.spell-progression-page .sp-paper{
+  box-shadow:none;border-radius:0;background:none;
+  padding-inline:clamp(13px,5cqi,27px);
+}
+.spell-progression-page .sp-paper::before{border:0;border-image:none;background:url('./progression-card-assets/spell-panel.webp') center/100% 100% no-repeat}
+html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progression-page .sp-info h2{
+ color:#482208!important;text-shadow:0 1px #fff4cf!important;font-family:RelaySpellHand,Georgia,serif!important;font-weight:900!important;letter-spacing:-.045em!important
+}
+/* Keep the primary action in reach even when an alternative has an unusually long
+   mechanical contract or the phone's safe area leaves a small content viewport. */
+.sp-action-footer{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:2px 0 0;margin:0 7%;min-height:0}
+.sp-action-footer .sp-jade{background-image:url('./garden/sign-lagoon.webp')!important}
+.sp-action-footer .sp-message{font-size:clamp(10px,3.1cqi,15px)!important;margin-top:2px}
+.spell-progression-page:has(.sp-action-footer) .sp-scroll{border-radius:12px 12px 6px 6px}
+.spell-progression-page .sp-branches{flex:0 0 auto}
+.spell-progression-page .sp-branch-art{height:clamp(43px,15cqi,76px)}
+.spell-progression-page .sp-choice{gap:2px}
+.spell-progression-page .sp-tabs button{height:clamp(34px,10.6cqi,46px)}
+@media(max-height:680px){.spell-progression-page .sp-tabs button{height:clamp(30px,9.5cqi,40px)}.spell-progression-page .sp-action-footer .sp-choose{min-height:31px!important}}
+.sp-dock{--dock-width:100%;--dock-height:100%;--chin:0px}
+@layer garden{
+ html.sb:not(#_):not(#__):not(#___) #modal-root .spell-progression-page .sp-dock nav.garden-dock{
+  inset:0!important;width:100%!important;height:100%!important;transform:none!important;padding:4% 2% 7%!important;background:none!important
+ }
+ #modal-root .spell-progression-page .sp-dock nav.garden-dock::after{display:none!important}
+}
+.spell-progression-page .sp-scroll{
+ background:radial-gradient(ellipse at center,#fff3ca35,transparent 70%),url('./progression-card-assets/parchment.webp') center/100% 100%;
+ border-radius:13px;border:2px solid #b57a2f;box-shadow:inset 0 0 0 2px #ffdb88,inset 0 0 7px #9c622643,0 -1px 1px #b37a2e55
+}
+.spell-progression-page .sp-action-footer.sp-upgrade-footer{gap:2px;margin-inline:4%;padding-top:3px}
+.spell-progression-page .sp-upgrade-footer .sp-jade{margin-top:0}
+.spell-progression-page .sp-upgrade-footer:empty{display:none}
+@media(min-width:700px){
+ html.sb:not(#_):not(#__):not(#___) #modal-root .modal:has(.spell-progression-page){
+ width:min(480px,calc(100dvh * .47))!important;max-width:min(480px,calc(100dvh * .47))!important;
+ }
+ @layer enamel{
+ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal:has(.spell-progression-page){
+ width:min(480px,calc(100dvh * .47))!important;max-width:min(480px,calc(100dvh * .47))!important
+ }}
+}
+@media(max-height:680px){
+ .spell-progression-page .sp-upgrade-footer .sp-jade{min-height:32px;padding:.32em .6em!important;font-size:17px!important}
+ .spell-progression-page .sp-owner{font-size:10px}
+ .spell-progression-page .sp-info{padding-block:.5%}
+ .spell-progression-page .sp-stat-row,.spell-progression-page .sp-copy-row{min-height:30px;padding:1% 2%;font-size:12px}
+ .spell-progression-page .sp-copy-row img{max-height:29px;width:auto}
+ .spell-progression-page .sp-levels b{padding:.32em .36em!important}
+}
+
+/* Approved detail is foreground art over a softly darkened Decks backdrop.
+   Apply the shade to the bitmap only; Back and the dock remain real controls. */
+.spell-progression-page .sp-decks-header{
+ background-image:linear-gradient(#18250935,#12231645),url('./progression-card-assets/decks-header.webp');
+ background-size:100% 100%,100% 100%;
+}
+.spell-progression-page .sp-hero{
+ background-image:linear-gradient(#2e1b0f13,#2e1b0f0b),url('./progression-card-assets/spell-hero.webp');
+ background-size:100% 100%,100% 100%;
+}
+/* Carved warm gold plaques, not a flat outlined rectangle. The selected
+   alternative uses an inner jade ring, retaining the same painted gold edge. */
+.spell-progression-page .sp-branches{padding:1px 1px 2px;gap:2.3%}
+.spell-progression-page .sp-choice{
+ border:2px solid #b57d29!important;
+ border-radius:clamp(12px,4cqi,21px)!important;
+ padding:3px 3px 5px!important;
+ background:radial-gradient(ellipse at 45% 18%,#fff5d3,#ffe7ae 65%,#e9bc72)!important;
+ box-shadow:inset 0 0 0 1.5px #ffe7a6,inset 0 -2px 3px #bd803d86,0 1.7px 1px #8b561d8a!important;
+}
+.spell-progression-page .sp-choice[aria-pressed=true]{
+ border-color:#bb7c26!important;
+ box-shadow:inset 0 0 0 2px #67ab84,inset 0 -2px 4px #98642390,0 1.7px 1px #805325a0!important;
+}
+.spell-progression-page .sp-choice .sp-branch-art{
+ border-radius:clamp(8px,2.7cqi,14px);
+ border:1px solid #bc8a42;box-shadow:0 1px 1px #b27f32,inset 0 0 2px #ffe6a5;
+}
+.spell-progression-page .sp-action-footer .sp-upgrade{width:73%;min-height:clamp(38px,13.5cqi,63px)}
+.spell-progression-page .sp-action-footer .sp-choose{width:64%;min-height:clamp(37px,11.1cqi,53px)}
+.spell-progression-page .sp-action-footer .sp-jade{
+ filter:drop-shadow(0 2px 1px #8f5a22a8);
+ text-shadow:0 1px 1px #084b41,0 2px 1px #073b36!important;
+}
+.spell-progression-page .sp-action-footer .sp-jade:disabled{filter:saturate(.45) drop-shadow(0 1px 1px #98652e86)}
+@media(max-height:680px){
+ .spell-progression-page .sp-action-footer .sp-upgrade{min-height:32px!important;width:76%}
+ .spell-progression-page .sp-action-footer .sp-choose{min-height:31px!important;width:68%}
+}
+@media(min-height:760px){
+ .spell-progression-page .sp-paper:has(.sp-choose) .sp-scroll{gap:clamp(3px,1.2cqi,6px);padding-block:clamp(4px,1.4cqi,7px)}
+ .spell-progression-page .sp-paper:has(.sp-choose) .sp-level-pill{padding-block:.46em!important}
+}
+
+/* Exact second approved spell detail, native 318×736 screen crop. The header,
+   framed parchment, embossed tabs, action signs and leaf/dock art are original
+   approved pieces. All values and choice/lock state remain actual DOM text. */
+.spell-progression-page{--sp-unit:calc(100dvh / 736)}
+.spell-progression-page .sp-decks-header{
+ height:calc(89 * var(--sp-unit));aspect-ratio:auto;
+ background:url('./progression-card-assets/exact-sp-header.webp') center/100% 100% no-repeat
+}
+.spell-progression-page .sp-back{left:1.7%;top:29%;width:16.5%;height:59%}
+.spell-progression-page .sp-hero{
+ height:calc(145 * var(--sp-unit));background:url('./progression-card-assets/exact-sp-hero.webp') center/100% 100% no-repeat
+}
+.spell-progression-page .sp-face{
+ top:calc(-9 * var(--sp-unit));width:44.8%;height:calc(172 * var(--sp-unit));
+}
+.spell-progression-page .sp-paper{
+ padding:calc(23 * var(--sp-unit)) 1.2% 0;margin-top:0
+}
+.spell-progression-page .sp-paper::before{background:url('./progression-card-assets/exact-sp-paper.webp') center/100% 100% no-repeat}
+.spell-progression-page .sp-info{
+ padding:0 4%;height:calc(102 * var(--sp-unit));min-height:calc(102 * var(--sp-unit));
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:calc(3 * var(--sp-unit))
+}
+html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progression-page .sp-info h2{
+ font:900 clamp(20px,8.1cqi,37px)/1.02 RelaySpellHand,Georgia,serif!important;
+ margin:0!important;letter-spacing:-.045em!important;text-wrap:balance
+}
+.spell-progression-page .sp-rarity{
+ font:700 clamp(11px,4.45cqi,21px)/1 RelaySpellHand,Georgia,serif!important;
+ padding:.17em .55em;min-height:1.37em;background:#69655e;
+ box-shadow:inset 0 0 0 1px #726e63
+}
+.spell-progression-page .sp-rule{
+ font:700 clamp(12px,4.65cqi,22px)/1.13 RelaySpellHand,Georgia,serif!important;
+ letter-spacing:-.027em;margin:calc(3 * var(--sp-unit)) auto 0!important;
+ max-width:94%;max-height:calc(49 * var(--sp-unit));overflow:auto;scrollbar-width:thin
+}
+.spell-progression-page .sp-tabs{
+ margin:0 auto;width:87%;height:calc(38 * var(--sp-unit));flex:none;gap:0;
+ background:url('./progression-card-assets/exact-sp-tabs-upgrade.webp') center/100% 100% no-repeat
+}
+.spell-progression-page .sp-tabs[data-active-tab=evolution]{background-image:url('./progression-card-assets/exact-sp-tabs-evolution.webp')}
+.spell-progression-page .sp-tabs button{
+ height:100%;border:none!important;box-shadow:none!important;background:none!important;
+ color:transparent!important;text-shadow:none!important;border-radius:12px 12px 0 0!important;
+}
+.spell-progression-page .sp-tabs button[aria-selected=true]{background:none!important;color:transparent!important;text-shadow:none!important}
+.spell-progression-page .sp-panel-body{
+ flex:1 1 0;min-height:0;display:flex;flex-direction:column;position:relative;
+ margin:-1px 0 0;padding:calc(12 * var(--sp-unit)) 4.9% calc(9 * var(--sp-unit));
+ background:url('./progression-card-assets/exact-sp-inner.webp') center/100% 100% no-repeat;
+}
+.spell-progression-page .sp-panel-body .sp-scroll{
+ min-height:0;flex:1 1 0;padding:0 0 calc(3 * var(--sp-unit));border:none!important;border-radius:0!important;
+ box-shadow:none!important;background:none!important;
+ gap:calc(6 * var(--sp-unit));scrollbar-width:thin;
+}
+.spell-progression-page .sp-levels{margin:0;min-height:calc(31 * var(--sp-unit));font-size:clamp(13px,5.05cqi,24px);gap:3.2%}
+.spell-progression-page .sp-levels b{
+ height:calc(31 * var(--sp-unit));min-width:24.4%;display:grid;place-items:center;
+ padding:0!important;background:url('./progression-card-assets/exact-sp-level.webp') center/100% 100% no-repeat!important
+}
+.spell-progression-page .sp-arrow{
+ background:url('./progression-card-assets/exact-sp-arrow.webp') center/100% 100% no-repeat;width:clamp(18px,7cqi,35px);aspect-ratio:26/21;height:auto
+}
+.spell-progression-page .sp-arrow>*{opacity:0}
+.spell-progression-page :is(.sp-stat-row,.sp-copy-row){
+ border:0!important;border-radius:0!important;box-shadow:none!important;padding:1.6% 3.2%;
+ background:url('./progression-card-assets/exact-sp-stat-row.webp') center/100% 100% no-repeat!important
+}
+.spell-progression-page .sp-stat-row{
+ min-height:calc(42 * var(--sp-unit));font:900 clamp(13px,5.3cqi,24px)/1.05 RelaySpellHand,Georgia,serif;
+ gap:4.4%;padding-inline:3.2%
+}
+.spell-progression-page .sp-stat-row img{width:11.6%;border-radius:0}
+.spell-progression-page .sp-stat-row strong{font-size:.87em;font-weight:700}
+.spell-progression-page .sp-copy-row{
+ min-height:calc(48 * var(--sp-unit));margin-top:calc(12 * var(--sp-unit));gap:2%;
+ background-image:url('./progression-card-assets/exact-sp-copy-row.webp')!important;
+ font:700 clamp(13px,4.25cqi,22px)/1.02 RelaySpellHand,Georgia,serif
+}
+.spell-progression-page .sp-copy-row img{width:16%;max-height:none;border-radius:0;object-fit:contain}
+.spell-progression-page .sp-copy-row>div{gap:3px}
+.spell-progression-page .sp-meter{
+ height:calc(13 * var(--sp-unit));border:2px solid #684e26;box-shadow:0 1px #fff9bf,inset 0 1px 2px #6f4e29;
+ background:#b9a071
+}
+.spell-progression-page .sp-meter i{background:linear-gradient(#c1f679,#5cbb30 30%,#289c20 56%,#16741a);box-shadow:inset 0 1px 1px #dfff9a}
+.spell-progression-page .sp-panel-body .sp-action-footer{
+ margin:0;padding:0;gap:calc(4 * var(--sp-unit));align-items:center;flex:none
+}
+.spell-progression-page .sp-panel-body .sp-upgrade-footer .sp-jade{
+ width:76%;height:calc(50 * var(--sp-unit));min-height:calc(50 * var(--sp-unit));padding:0!important;
+ font-size:clamp(19px,7cqi,34px)!important
+}
+.spell-progression-page .sp-panel-body .sp-choose{
+ width:64%;height:calc(43 * var(--sp-unit));min-height:calc(43 * var(--sp-unit));
+ padding:0!important;font-size:clamp(17px,6.8cqi,32px)!important
+}
+.spell-progression-page .sp-action-footer [data-art-cta=upgrade]{
+ background:url('./progression-card-assets/exact-sp-upgrade-button.webp') center/100% 100% no-repeat!important;
+ color:transparent!important;text-shadow:none!important;filter:none
+}
+.spell-progression-page .sp-action-footer [data-art-cta=choose]{
+ background:url('./progression-card-assets/exact-sp-choose-button.webp') center/100% 100% no-repeat!important;
+ color:transparent!important;text-shadow:none!important;filter:none
+}
+.spell-progression-page .sp-action-footer [data-art-cta=choose]:disabled{filter:saturate(.56);opacity:.78}
+.spell-progression-page .sp-owner{
+ font:700 clamp(11px,4.05cqi,20px)/1.08 RelaySpellHand,Georgia,serif!important;
+ margin:0;padding:0
+}
+.spell-progression-page .sp-panel-body[data-pane=evolution]{padding-top:calc(6 * var(--sp-unit));padding-bottom:calc(7 * var(--sp-unit))}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-scroll{
+ gap:calc(4 * var(--sp-unit));padding-block:0 calc(4 * var(--sp-unit))
+}
+.spell-progression-page .sp-milestones{
+ min-height:calc(31 * var(--sp-unit));padding:0 8%;gap:7%
+}
+.spell-progression-page .sp-level-pill{
+ min-width:0;width:26%;height:calc(30 * var(--sp-unit));padding:0!important;display:grid;place-items:center;
+ background:url('./progression-card-assets/exact-sp-milestone.webp') center/100% 100% no-repeat!important;
+ font:700 clamp(11px,4.4cqi,21px)/1 RelaySpellHand,Georgia,serif!important
+}
+.spell-progression-page .sp-level-pill[aria-pressed=true]{
+ background-image:url('./progression-card-assets/exact-sp-milestone-active.webp')!important
+}
+.spell-progression-page .sp-choose-caption{
+ font:700 clamp(11px,4.25cqi,21px)/1.16 RelaySpellHand,Georgia,serif!important;
+ margin:0 0 calc(2 * var(--sp-unit))!important
+}
+.spell-progression-page .sp-branches{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8%;
+ padding:0;flex:0 0 auto;min-height:calc(138 * var(--sp-unit))
+}
+.spell-progression-page .sp-choice{
+ background:url('./progression-card-assets/exact-sp-branch.webp') center/100% 100% no-repeat!important;
+ padding:calc(5 * var(--sp-unit)) 3.2% calc(7 * var(--sp-unit))!important;
+ border:0!important;box-shadow:none!important;gap:calc(2 * var(--sp-unit));
+ border-radius:clamp(13px,4cqi,22px)!important;color:#49220b!important;
+}
+.spell-progression-page .sp-choice[aria-pressed=true]{
+ box-shadow:inset 0 0 0 2px #42908385!important;
+}
+.spell-progression-page .sp-choice .sp-branch-art{
+ height:calc(58 * var(--sp-unit));border:1px solid #b97d29;border-radius:clamp(9px,3cqi,15px)
+}
+.spell-progression-page .sp-choice strong{font:900 clamp(13px,5.3cqi,24px)/1.05 RelaySpellHand,Georgia,serif!important;letter-spacing:-.04em}
+.spell-progression-page .sp-pair{font:700 clamp(10px,3.7cqi,17px)/1.12 RelaySpellHand,Georgia,serif!important}
+.spell-progression-page .sp-branches .sp-summary{
+ font:700 clamp(10px,3.85cqi,18px)/1.12 RelaySpellHand,Georgia,serif!important;letter-spacing:-.035em
+}
+.spell-progression-page .sp-dock{
+ height:calc(84 * var(--sp-unit));aspect-ratio:auto;margin:0;
+ background:url('./progression-card-assets/exact-sp-dock.webp') center/100% 100% no-repeat
+}
+.spell-progression-page .sp-dock nav.garden-dock{padding:5% 2% 8%!important}
+@media(min-width:700px){
+ @layer enamel{
+ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal:has(.spell-progression-page){
+ width:min(480px,calc(100dvh * .43))!important;max-width:min(480px,calc(100dvh * .43))!important
+ }}
+}
+@media(max-height:680px){
+ .spell-progression-page .sp-info{height:auto;min-height:calc(102 * var(--sp-unit));gap:2px}
+ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progression-page .sp-info h2{
+ font-size:clamp(19px,7cqi,27px)!important
+ }
+ .spell-progression-page .sp-rule{font-size:clamp(11px,3.85cqi,16px)!important;max-height:calc(53 * var(--sp-unit))}
+ .spell-progression-page .sp-rarity{font-size:clamp(10px,3.8cqi,15px)!important}
+ .spell-progression-page .sp-face{width:42%;height:calc(172 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body .sp-upgrade-footer .sp-jade{min-height:32px!important}
+ .spell-progression-page .sp-panel-body .sp-choose{min-height:31px!important}
+ .spell-progression-page .sp-branches .sp-summary{font-size:clamp(9px,3.6cqi,13px)!important}
+}
+.spell-progression-page .sp-rarity{min-width:51%;height:calc(22 * var(--sp-unit));min-height:0}
+.spell-progression-page .sp-rule{font-size:clamp(12px,4.65cqi,22px)!important}
+.spell-progression-page .sp-branches .sp-summary{font-size:clamp(10px,3.56cqi,17px)!important;line-height:1.07!important;letter-spacing:-.04em!important}
+.spell-progression-page .sp-choice{padding:calc(4 * var(--sp-unit)) 3% calc(4 * var(--sp-unit))!important;gap:calc(1.5 * var(--sp-unit))}
+.spell-progression-page .sp-choice .sp-branch-art{height:calc(56 * var(--sp-unit))}
+.spell-progression-page .sp-pair{font-size:clamp(10px,3.5cqi,17px)!important}
+/* Second iteration: align the independently measured source anchors, including
+   the real row region above the separate pinned confirmation button. */
+.spell-progression-page .sp-face{left:48.7%;width:46.2%}
+.spell-progression-page .sp-rarity{min-width:51.3cqi}
+html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progression-page .sp-info h2{
+ font-size:clamp(20px,7.5cqi,36px)!important;line-height:1!important;
+ transform:translateX(-2px) scaleX(1.15);margin-bottom:calc(2.5 * var(--sp-unit))!important
+}
+.spell-progression-page .sp-rule{transform:scaleX(.92);transform-origin:center}
+.spell-progression-page .sp-tabs{width:90.7%}
+.spell-progression-page .sp-dock{height:calc(90 * var(--sp-unit))}
+.spell-progression-page .sp-panel-body{
+ padding:0 0 calc(6.5 * var(--sp-unit));
+}
+.spell-progression-page .sp-panel-body .sp-scroll{
+ padding:calc(17 * var(--sp-unit)) 6.6% calc(3 * var(--sp-unit)) 5.3%;
+}
+.spell-progression-page .sp-panel-body .sp-action-footer{margin-inline:5.5%}
+.spell-progression-page .sp-levels{width:64.4%;margin-inline:auto}
+.spell-progression-page .sp-levels b{width:39%;min-width:0}
+.spell-progression-page .sp-panel-body[data-pane=evolution]{padding:0 0 calc(4 * var(--sp-unit))}
+.spell-progression-page .sp-panel-body[data-pane=evolution] .sp-scroll{
+ padding:calc(10.5 * var(--sp-unit)) 2.9% calc(1 * var(--sp-unit)) 2.4%;
+ gap:calc(4.5 * var(--sp-unit))
+}
+.spell-progression-page .sp-milestones{width:82%;margin-inline:auto;padding:0;gap:7%}
+.spell-progression-page .sp-choose-caption{margin-bottom:calc(3 * var(--sp-unit))!important}
+.spell-progression-page .sp-choice{padding:calc(5.5 * var(--sp-unit)) 4% calc(3 * var(--sp-unit))!important}
+.spell-progression-page .sp-panel-body .sp-choose{height:calc(38 * var(--sp-unit));min-height:calc(38 * var(--sp-unit))}
+@media(max-height:680px){
+ .spell-progression-page .sp-face{width:42%;left:50%}
+ .spell-progression-page .sp-panel-body .sp-scroll{padding-top:calc(7 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-scroll{padding-top:calc(6 * var(--sp-unit))}
+ .spell-progression-page .sp-rarity{height:auto;min-height:1.4em}
+ .spell-progression-page .sp-levels{width:79%}
+}
+.spell-progression-page .sp-stat-row{
+ display:grid;grid-template-columns:12% 32% 13% 13% 13%;
+ column-gap:3%;align-items:center;padding-inline:3%
+}
+.spell-progression-page .sp-stat-row img,.spell-progression-page .sp-stat-dot{width:100%;max-height:calc(32 * var(--sp-unit));object-fit:contain}
+.spell-progression-page .sp-stat-row strong{width:100%;text-align:left;font-weight:700}
+.spell-progression-page .sp-stat-row b,.spell-progression-page .sp-stat-row .sp-arrow{justify-self:center}
+.spell-progression-page .sp-milestones::before{
+ inset:46% 10% auto;height:clamp(3px,.95cqi,5px);border-radius:3px;background:#6a4b2c;
+ box-shadow:0 1px 0 #efd59c;z-index:0
+}
+.spell-progression-page :is(.sp-level-pill,.sp-levels b){border-radius:999px!important}
+
+/* At the shortest supported phone height, give the actual milestone controls
+   and both first-tier branch descriptions the space that decorative hero art
+   otherwise consumes. Native-reference geometry is unchanged. */
+@media(max-height:650px){
+ .spell-progression-page .sp-hero{height:calc(113 * var(--sp-unit))}
+ .spell-progression-page .sp-face{height:calc(140 * var(--sp-unit));width:35%}
+ .spell-progression-page .sp-paper{padding-top:calc(20 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body .sp-action-footer .sp-jade{min-height:36px!important}
+}
+
+/* Shorter normal viewports have about 5px less room for the real longer
+   branch wording than the illustrative reference. Recover that from
+   ornament spacing, not by clipping the gold choice frame or its text. */
+@media(min-height:680px) and (max-height:890px){
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-scroll{padding-top:calc(9.5 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice{gap:.5px;padding-bottom:calc(1 * var(--sp-unit))!important}
+}
+
+/* These labels are real card data, not a painted sample. Resolve the old
+   generic modal font overrides inside the progression sheet only, and
+   match the reference's more substantial hand-lettered title and short
+   numeric/owner plaques. Longer actual branch rules retain a compact wrap. */
+@layer garden{
+ #modal-root .overlay .modal .spell-progression-page .sp-info h2{
+  font-family:RelaySpellHand,Grandstander,Georgia,serif!important;font-weight:900!important;
+  -webkit-text-stroke:0!important;letter-spacing:-.045em!important;
+ }
+ #modal-root .overlay .modal .spell-progression-page :is(.sp-rarity,.sp-rule,.sp-stat-row strong,.sp-stat-row b,.sp-copy-row b,.sp-levels b,.sp-level-pill,.sp-choose-caption,.sp-choice strong,.sp-summary,.sp-pair,.sp-owner,.sp-owner button){
+  font-family:RelaySpellHand,Grandstander,Georgia,serif!important;
+ }
+ @media(min-height:680px){
+  #modal-root .overlay .modal .spell-progression-page .sp-info h2{font-size:clamp(22px,8.05cqi,37px)!important;transform:none!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-rule{font-size:clamp(13px,4.9cqi,22px)!important;transform:none!important;line-height:1.1!important;font-weight:700!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row strong{font-size:clamp(14px,4.9cqi,23px)!important;font-weight:700!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row strong[data-long-label]{font-size:clamp(12px,4.1cqi,19px)!important;overflow-wrap:anywhere}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row b{font-size:clamp(15px,6.0cqi,27px)!important;font-weight:900!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-copy-row b{font-size:clamp(13px,4.7cqi,23px)!important;font-weight:900!important}
+  #modal-root .overlay .modal .spell-progression-page :is(.sp-levels b,.sp-level-pill){font-weight:900!important;font-size:clamp(13px,4.95cqi,23px)!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-choice strong{font-size:clamp(15px,5.5cqi,25px)!important;font-weight:900!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-summary{font-size:clamp(12px,4.05cqi,18px)!important;line-height:1.05!important;font-weight:700!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-summary[data-long-text]{font-size:clamp(11px,3.75cqi,17px)!important;line-height:1.03!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-owner,#modal-root .overlay .modal .spell-progression-page .sp-owner button{font-size:clamp(12px,4.45cqi,21px)!important;font-weight:700!important}
+ }
+}
+
+@layer garden{
+ @media(min-height:680px){
+  #modal-root .overlay .modal .spell-progression-page .sp-info h2[data-short-title]{transform:scaleX(1.22)!important;transform-origin:center}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row strong:not([data-long-label]){font-size:clamp(14px,5.1cqi,23px)!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row b{font-size:clamp(15px,6.2cqi,27px)!important}
+ }
+}
+
+/* Reference micro-fidelity: enlarge numerals on their existing painted
+   plaques, keeping live values, requirements, and branch wording intact.
+   Preserve the compact phone fit while matching the full-size art anchors. */
+@layer garden{
+ #modal-root .overlay .modal .spell-progression-page .sp-levels b{
+  font-size:clamp(14px,5.65cqi,27px)!important;font-weight:900!important;line-height:1!important;
+ }
+ #modal-root .overlay .modal .spell-progression-page .sp-level-pill{
+  font-size:clamp(12px,5.15cqi,24px)!important;font-weight:900!important;line-height:1!important
+ }
+ @media(min-height:680px){
+  #modal-root .overlay .modal .spell-progression-page .sp-info h2[data-short-title]{transform:scaleX(1.15)!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row strong:not([data-long-label]){font-size:clamp(14px,5.3cqi,24px)!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-stat-row b{font-size:clamp(15px,6.7cqi,29px)!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-copy-row b{font-size:clamp(13px,4.85cqi,23px)!important;font-weight:700!important;transform:translateX(-4px)}
+  #modal-root .overlay .modal .spell-progression-page .sp-choice strong{font-size:clamp(15px,5.65cqi,26px)!important;letter-spacing:-.015em!important}
+  #modal-root .overlay .modal .spell-progression-page .sp-owner,#modal-root .overlay .modal .spell-progression-page .sp-owner button{font-size:clamp(12px,4.15cqi,20px)!important;letter-spacing:-.02em}
+ }
+}
+@media(min-height:680px){
+ .spell-progression-page .sp-rarity{min-width:50.3cqi}
+ .spell-progression-page .sp-panel-body:not([data-pane=evolution]) .sp-scroll{padding-top:calc(20 * var(--sp-unit))}
+ .spell-progression-page .sp-levels{transform:translateX(calc(5.5 * var(--sp-unit)))}
+ .spell-progression-page .sp-levels .sp-arrow{width:clamp(18px,7.4cqi,35px)}
+ .spell-progression-page .sp-stat-row{grid-template-columns:12% 31% 13% 10% 12%;column-gap:4.5%}
+ .spell-progression-page .sp-copy-row{gap:5.1%;padding-right:5.8%;margin-top:calc(9.5 * var(--sp-unit))}
+ .spell-progression-page .sp-meter{height:calc(12.5 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body .sp-upgrade-footer .sp-jade{height:calc(49 * var(--sp-unit));min-height:calc(49 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-scroll{padding-left:4.1%;padding-right:3.4%}
+ .spell-progression-page .sp-milestones{width:81%;transform:translateX(calc(2.5 * var(--sp-unit)))}
+ .spell-progression-page .sp-choose-caption{transform:translateX(calc(2.5 * var(--sp-unit)))}
+}
+@media(min-height:890px){
+ .spell-progression-page .sp-pair{font-size:clamp(10px,3.8cqi,17px)!important}
+}
+@layer garden{
+ #modal-root .overlay .modal .spell-progression-page .sp-level-pill{
+  background:url('./progression-card-assets/exact-sp-milestone.webp') center/100% 100% no-repeat!important;
+  padding:0!important;place-items:center!important;
+ }
+ #modal-root .overlay .modal .spell-progression-page .sp-level-pill[aria-pressed=true]{
+  background-image:url('./progression-card-assets/exact-sp-milestone-active.webp')!important
+ }
+}
+@media(min-height:890px){
+ .spell-progression-page .sp-choice .sp-branch-art{height:calc(56 * var(--sp-unit))}
+ .spell-progression-page .sp-panel-body[data-pane=evolution] .sp-choice{padding-bottom:calc(1 * var(--sp-unit))!important}
+}
+
+/* Keep the genuine painted connector continuous behind its rounded medals. */
+.spell-progression-page .sp-milestones::before{height:clamp(3px,1.35cqi,6px);inset:44% 10% auto}
+
+@layer garden{
+ #modal-root .overlay .modal .spell-progression-page{--ref-ink-unit:calc(100cqi / 390)}
+ /* The transparent reference strokes carry their original text as real DOM
+    content. The atlas contains no entire numeric value or profile. */
+ #modal-root .overlay .modal .spell-progression-page .ref-ink-line{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;gap:0!important;letter-spacing:0!important}
+ #modal-root .overlay .modal .spell-progression-page .ref-ink-glyph{display:inline-block!important;flex:0 0 auto;overflow:hidden;white-space:nowrap;
+  width:calc(var(--ref-w)*var(--ref-ink-unit));height:calc(var(--ref-h)*var(--ref-ink-unit));
+  background-image:url('./progression-card-assets/exact-sp-ink.webp')!important;
+  background-size:var(--ref-bw) var(--ref-bh)!important;background-position:var(--ref-x) var(--ref-y)!important;
+  background-repeat:no-repeat!important;color:transparent!important;text-shadow:none!important}
+ #modal-root .overlay .modal .spell-progression-page .ref-ink-gap{display:inline-block!important;flex:0 0 auto;width:calc(var(--ref-w)*var(--ref-ink-unit));font-size:0!important}
+ #modal-root .overlay .modal .spell-progression-page .ref-ink-fallback{white-space:nowrap;font:700 calc(1.3 * var(--ref-h) * var(--ref-ink-unit))/1 'Relay Body','DM Sans',system-ui,sans-serif!important;letter-spacing:0!important}
+}
+@media(forced-colors:active){
+ #modal-root .overlay .modal .spell-progression-page .ref-ink-glyph{background:none!important;color:CanvasText!important;width:auto!important;height:auto!important;overflow:visible!important}
+}
+
+@layer garden{
+ #modal-root .overlay .modal .spell-progression-page .sp-level-pill{display:flex!important;align-items:center;justify-content:center;gap:2px}
+ #modal-root .overlay .modal .spell-progression-page .sp-level-pill[aria-pressed=true] .ref-ink-glyph{filter:brightness(0) invert(.95) sepia(.18)}
+}

@@ -1,0 +1,78 @@
+import {guardedBotWorker,emergencyBotOrder,hasDecisionDeadline} from './bot-worker-guard.js';
+// Device-local, opt-in onboarding. Campaign is not the Arena ladder or an online grant.
+import {copy,has,requireRule as need,safeKey} from './catalog.js';
+import {grantMissing,settleSolo,validateCollection} from './collection.js';
+import {composeMatch} from './match.js';
+import {createBot} from '../bot.js';
+const route=(faction,first,second)=>Object.freeze({faction,deckId:'assault_'+faction+'_easy',opponents:Object.freeze([first,second].map(
+ ([slug,name,portrait,deckId,tip],i)=>Object.freeze({id:faction+'-'+slug,name,portrait,deckId,tip,difficulty:i?'easy':'very-easy',mapId:i?'depot':'atrium'})))});
+export const TRACKS=Object.freeze([
+ route('robots',['repair-shift','The Repair Shift','patch','assault_recovery_team','Separate Patch from a wounded ally before the heal lands.'],
+ ['forward-foundry','The Forward Foundry','architect','assault_circuit_foundry','Cut power to the turret by taking out its generator.']),
+ route('aliens',['spore-nursery','The Spore Nursery','mycel','assault_bloom_colony','Cleanse a Spored host before the colony can consume its Spores.'],
+ ['rupture-grove','The Rupture Grove','oracle','assault_bloom_rupture','Break up your formation so Rupture cannot punish a clump.']),
+ route('squirrels',['stash-keepers','The Stash Keepers','nib','assault_bramble_stash','Contest the stash before its crew can turn supplies into a volley.'],
+ ['burrow-watch','The Burrow Watch','waykeeper','assault_bramble_paths','Guard the far tunnel exit rather than chasing the first runner.']),
+ route('frost',['snow-patrol','The Snow Patrol','flurry','assault_rime_control','Save energy to thaw the ally you need next.'],
+ ['shatter-watch','The Shatter Watch','hoarfang','assault_rime_shatter','Cleanse Chill before the hunters turn a freeze into a shattering hit.'])
+]);
+const byFaction=f=>TRACKS.find(r=>r.faction===f);
+const encounter=id=>{for(const r of TRACKS){const i=r.opponents.findIndex(o=>o.id===id);if(i>=0)return {r,i,o:r.opponents[i]};}throw Error('Unknown Campaign rival');};
+const deck=(d,id)=>{const v=d.content.assaultPresets.find(x=>x.id===id);need(v,'Missing Campaign deck: '+id);const out=d.engine.completeDeck(v);out.generalId=d.content.generals.find(g=>g.faction===d.engine.factionOf(out))?.id;return out;};
+const roster=(d,f)=>{const p=deck(d,byFaction(f).deckId);return [...new Set([...p.characters,...p.commonCards])];};
+const hasRoster=(d,s,f)=>roster(d,f).every(id=>d.c.byId[id]?.collectible&&has(s.items,id));
+const checked=x=>{need(Number.isSafeInteger(x)&&x>=0&&x<Number.MAX_SAFE_INTEGER,'Invalid Campaign counter');return x+1;};
+const commit=(d,prior,fn)=>{const s=copy(prior);fn(s,s.campaign);s.revision=checked(s.revision);return validateCollection(s,d.c);};
+function verify(s){const p=s.campaign;need(p&&p.version===1&&Array.isArray(p.owned)&&Array.isArray(p.clears)&&p.owned.every(byFaction)&&new Set(p.owned).size===p.owned.length&&p.clears.every(id=>encounter(id))&&new Set(p.clears).size===p.clears.length&&(!p.starterFaction||p.owned.includes(p.starterFaction)),'Unreadable Campaign; collection was not altered');
+ for(const r of TRACKS)if(p.clears.includes(r.opponents[1].id))need(p.owned.includes(r.faction)&&p.clears.includes(r.opponents[0].id),'Incomplete Campaign unlock');
+ return s;}
+export function initializeCampaign(d,s){if(has(s,'campaign'))return verify(s);
+ // Only recognize complete pre-existing rosters. Similar names, one shared spell or a party of trial units are not ownership.
+ const owned=TRACKS.filter(r=>hasRoster(d,s,r.faction)).map(r=>r.faction);
+ return {...s,campaign:{version:1,starterFaction:null,owned,clears:[],active:null,last:null,sequence:0}};}
+function grant(d,s,f){const ids=roster(d,f);need(ids.every(id=>d.c.byId[id]?.collectible),'Starter roster is not available in this catalog');grantMissing(d.c,s,ids);if(!s.campaign.owned.includes(f))s.campaign.owned.push(f);}
+const status=(p,r,i)=>p.clears.includes(r.opponents[i].id)?'cleared':p.owned.includes(r.faction)?'owned':!p.owned.length||i>0&&!p.clears.includes(r.opponents[i-1].id)?'locked':'ready';
+export function campaignView(d,s){verify(s);const p=s.campaign,a=p.active;return {title:'Campaign',needsStarter:p.owned.length===0,starterFaction:p.starterFaction,active:a?{runId:a.runId,opponentId:a.opponentId}:null,
+ tracks:TRACKS.map(r=>({faction:r.faction,name:d.content.factions.find(f=>f.id===r.faction).name,deckId:r.deckId,deckName:deck(d,r.deckId).name,owned:p.owned.includes(r.faction),cleared:r.opponents.filter(o=>p.clears.includes(o.id)).length,total:2,opponents:r.opponents.map((o,i)=>({...o,status:status(p,r,i)}))}))};}
+function pick(d,s,f){need(byFaction(f),'Unknown starter faction');const p=s.campaign;if(p.starterFaction===f)return s;
+ need(!p.owned.length,'A starter or legacy roster already exists');return commit(d,s,(n,v)=>{grant(d,n,f);v.starterFaction=f;});}
+const nonce=()=>{const a=new Uint32Array(4);globalThis.crypto.getRandomValues(a);return Array.from(a,n=>n.toString(16).padStart(8,'0')).join('');};
+// Authored openings recur on retries, so players can learn the same two challenges.
+const seed=id=>Array.from(id).reduce((a,x)=>(Math.imul(a,31)+x.charCodeAt(0))>>>0,431)||1;
+function start(d,s,id,south){const {o,r,i}=encounter(id),p=s.campaign;
+ need(!p.active,'Finish or abandon the active Campaign match first');need(['ready','cleared'].includes(status(p,r,i)),'Choose your starter or clear the preceding rival first');
+ const a=south?d.engine.completeDeck(copy(south)):deck(d,byFaction(p.starterFaction||p.owned[0]).deckId),b=deck(d,o.deckId),f=d.engine.factionOf(a);
+ need(p.owned.includes(f),'Use an unlocked faction in Campaign');need([...a.characters,...a.commonCards].every(x=>s.items[x]),'Campaign deck includes an unowned card');
+ a.generalId=d.content.generals.find(g=>g.faction===f)?.id;
+ const progression=composeMatch(d.c,{kind:'solo',south:a,north:b,profiles:{S:s}}),runId='cmp:'+nonce();
+ const initial=d.engine.createMatch({south:a,north:b,objective:'assault',mode:'solo',deploymentMode:'paid',difficulty:o.difficulty,mapId:o.mapId,firstTeam:'S',seed:seed(id),progression});
+ initial.campaignRun={runId,opponentId:id};return commit(d,s,(n,v)=>{v.sequence=checked(v.sequence);v.active={runId,opponentId:id,initial,state:initial};});}
+function settle(d,s,a,end){const {r,i,o}=encounter(a.opponentId),p=s.campaign;const won=end.winner==='S'&&end.resultReason!=='concession',first=won&&!p.clears.includes(o.id);
+ let n=s;if(first){need(status(p,r,i)==='ready','Campaign clear no longer available');
+ // Reuse the ordinary win/General XP and research logic once per authored rival.
+ const run={runId:a.runId,stageId:'solo'};n=settleSolo(d.c,n,{run,initial:{...a.initial,cabinetRun:run},commands:end.history,engine:d.engine});}
+ return commit(d,n,(n,v)=>{if(first){v.clears.push(o.id);if(i===1)grant(d,n,r.faction);}
+ v.active=null;v.last={runId:a.runId,opponentId:o.id,reason:end.resultReason,won,firstClear:first,unlockedFaction:first&&i===1?r.faction:null};});}
+// A real worker computes search outside the IDB transaction; an expired/stale move never writes.
+function campaignAI(content,E){const main=createBot();let worker,seq=0;const wait=new Map();
+ const stop=()=>{worker?.terminate();worker=null;for(const x of wait.values())x.reject(Error('Campaign AI interrupted. Retry this turn.'));wait.clear();};
+ return {close:stop,async next(state){if(typeof Worker!=='function')return hasDecisionDeadline(state)?emergencyBotOrder(state,E):main(state);
+ if(!worker){worker=guardedBotWorker(()=>new Worker(new URL('../bot-worker.js',import.meta.url),{type:'module'}),{fallback:s=>emergencyBotOrder(s,E)});worker.onerror=stop;
+ worker.onmessage=({data})=>{const x=wait.get(data.ticket);if(!x)return;wait.delete(data.ticket);if(data.error)x.reject(Error(data.error));else x.resolve(data.action);};}
+ const ticket=++seq;return new Promise((resolve,reject)=>{wait.set(ticket,{resolve,reject});try{worker.postMessage({ticket,state,content});}catch(e){wait.delete(ticket);reject(e);}});}};}
+export function campaignAdapter(d,{snapshot,save}){const ai=campaignAI(d.content,d.engine),active=()=>snapshot().campaign.active;
+ return {campaign:()=>campaignView(d,snapshot()),chooseCampaignStarter:async f=>campaignView(d,await save(s=>pick(d,s,f))),
+ async startCampaign(id,{south}={}){const s=await save(s=>start(d,s,id,south)),a=s.campaign.active;return {runId:a.runId,initial:a.initial};},
+ resumeCampaign:()=>{const a=active();return a?{runId:a.runId,initial:a.initial,state:a.state}:null;},
+ async campaignTurn(runId,action,{expectedSequence}={}){const seen=active();need(safeKey(runId)&&seen?.runId===runId,'No such active Campaign match');
+ const seq=expectedSequence??seen.state.nextCommandSequence;need(seq===seen.state.nextCommandSequence,'Stale Campaign turn; refresh');
+ const human=seen.state.activeTeam==='S';need(human?!!action:action===undefined,'Only the AI can play the northern seat');
+ if(human&&action.type==='concede')need(!action.team||action.team==='S','You can concede only your own seat');
+ const cmd=human?copy(action):await ai.next(seen.state);let next;
+ const out=await save(s=>{const a=s.campaign.active;need(a?.runId===runId&&a.state.nextCommandSequence===seq,'Stale Campaign turn; refresh');
+ next=d.engine.apply(a.state,cmd);if(next.phase==='ended')return settle(d,s,a,next);
+ return commit(d,s,(n,v)=>{v.active.state=next;});});
+ return {state:copy(next),finished:next.phase==='ended',result:next.phase==='ended'?out.campaign.last:null};},
+ async abandonCampaign(runId){const s=await save(s=>{need(s.campaign.active?.runId===runId,'No such active Campaign match');
+ return commit(d,s,(n,v)=>{v.last={runId,opponentId:v.active.opponentId,won:false,reason:'abandoned',firstClear:false,unlockedFaction:null};v.active=null;});});return campaignView(d,s);},
+ closeCampaign:ai.close};}

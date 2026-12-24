@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {E,match,at,id,end} from './burrow-real-trip-fixture.mjs';
+import {choiceDefinition} from '../dist/progression/evidence.js';import {brambleBindings} from '../dist/progression/bramble-crew.js';
+const S=JSON.parse(fs.readFileSync(new URL('../private-progression/strict-stage.json',import.meta.url)));
+const row=S.rows.find(r=>r.id==='burrow'),m=row.milestones[2],ch=m.choices.find(x=>x.id===id);
+assert.equal(ch.summary,brambleBindings[id].summary,'Strict fingerprint must follow the implemented catalog text');
+const run=(initial,commands)=>commands.reduce((s,c)=>{const r=E.apply(s,c);assert.deepEqual(r,E.apply(JSON.parse(JSON.stringify(s)),c));E.invariants(r);return r;},initial);
+for(const trained of [false,true]){
+ const f=match(true,{trained}),q=match(false,{trained}),before=run(f.s,f.commands.slice(0,4));
+ assert.equal(before.units[f.u.id].bramble?.tunnelEnds,undefined,'Building alone does not earn a trip');
+ assert.throws(()=>E.apply(before,{...f.out,hex:at(1,1),crewEvolution:{id}}));
+ const outbound=run(f.s,f.commands.slice(0,5));
+ assert.deepEqual(outbound.units[f.u.id].bramble.tunnelEnds,{entry:'S:b0',exit:'S:b1',earnedAt:3,until:5});
+ assert.throws(()=>E.apply(outbound,f.alternate),'Cannot return in the same turn');
+ const ready=run(f.s,f.commands),control=run(q.s,q.commands),plain={...f.alternate};delete plain.crewEvolution;
+ assert.equal(E.dist(ready.buildings['S:b1'].position,f.alternate.hex),1);assert.ok(E.dist(ready.buildings['S:b0'].position,f.alternate.hex)>1);
+ assert.throws(()=>E.apply(ready,plain),'Stock return must not reach the alternate cell');
+ assert.throws(()=>E.apply(control,f.alternate),'Mastery not equipped');
+ const options=E.legalActions(ready,{mode:'travel',actorId:f.u.id,buildingId:'S:b1',includeCrewEvolutions:true});
+ assert.ok(options.some(c=>c.crewEvolution?.id===id&&E.eq(c.hex,f.alternate.hex)));
+ assert.ok(!options.some(c=>!c.crewEvolution&&E.eq(c.hex,f.alternate.hex)));
+ const stock=run(ready,[f.ordinary]);assert.ok(!stock.brambleSpent?.[f.u.id+':'+id]);
+ assert.throws(()=>E.apply(ready,{...f.ordinary,crewEvolution:{id}}),'An ordinary landing cannot spend this mastery');
+ assert.throws(()=>E.apply(ready,{...f.alternate,hex:{...ready.units[f.u.id].position}}),'No same-cell teleport');
+ const ended=run(ready,[end,end]);assert.throws(()=>E.apply(ended,f.alternate),'Expired route cannot be reused');
+ const lost=run(ready,[{type:'structure',action:'dismantle',buildingId:'S:b0'}]);assert.throws(()=>E.apply(lost,f.alternate),'Both actual linked ends must remain active');
+ const landed=run(ready,[f.alternate]);assert.equal(landed.players.S.energy,ready.players.S.energy-1);assert.equal(landed.units[f.u.id].basicMoveTurn,ready.globalTurn);assert.notDeepEqual(landed.units[f.u.id].position,ready.units[f.u.id].position);
+ assert.equal(landed.brambleSpent[f.u.id+':'+id],true);assert.equal(landed.units[f.u.id].bramble?.tunnelEnds,undefined);
+ const back=run(landed,[end,end,f.ordinary,end,end]);assert.ok(!back.units[f.u.id].bramble?.tunnelEnds,'Spent mastery cannot rearm from another ordinary trip');
+ const second={type:'travel',actorId:f.u.id,buildingId:'S:b0',exitId:'S:b1',hex:at(1,2),crewEvolution:{id}};assert.throws(()=>E.apply(back,second),'One use each match');
+}
+const probes=[{pool:'units',id:'S:burrow',field:'position'},{pool:'units',id:'S:burrow',field:'basicMoveTurn'},{pool:'players',id:'S',field:'energy'}];
+const control=[at(1,1),5,3],active=[at(2,-1),5,3];
+export default {engine:E,rows:S.rows,rulesId:S.rules.id,cases:[{id,create:on=>match(on).s,positive:{commands:(_s,on)=>{let f=match(on);return[...f.commands,on?f.alternate:f.ordinary]},probes,active,control},negative:{commands:()=>{let f=match(false);return[...f.commands,f.ordinary]},probes,active:control,control}}],all:false};

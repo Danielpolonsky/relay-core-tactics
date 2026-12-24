@@ -1,0 +1,32 @@
+import fs from 'node:fs';import {performance} from 'node:perf_hooks';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+import * as E from '../dist/engine.js';import {pathToFileURL} from 'node:url';import path from 'node:path';const oracle=process.env.RELAY_PERF_ORACLE;const B=await import(oracle?pathToFileURL(path.resolve(oracle)).href:new URL('../../oracle/dist/engine.js',import.meta.url).href);import {stage} from './private-progression-checkpoint.mjs';import {composeMatch} from '../dist/progression/match.js';
+const {catalog,content}=stage();E.configure(content);B.configure(content);
+const variants={
+ frost:['fac_rime_flashfreeze','sig_hoarfang_howl','fac_rime_whiteout','sig_snowcap_blanket','sig_glaze_compress','sig_hail_hailstone','sig_permafrost_avalanche','fac_rime_snowdrift','sig_drift_froststep','fac_rime_slide'],
+ robots:['fac_rail','sig_relay_gate','sig_bastion_siege','fac_grid','sig_volt_arc','sig_reel_in','fac_vent','fac_discharge','sig_intercept','sig_pulse'],
+ aliens:['sig_brood_chorus','sig_oracle_doom','fac_bloom','sig_mycel_grow','fac_exchange','sig_nexus_awakening','sig_molt_adapt','fac_tendrils','sig_wisp_veil','fac_miasma'],
+ squirrels:['sig_bramble_stampede','sig_hazel_feast','sig_oak_ram','sig_maple_pantry','fac_pincer','sig_scout_ambush','sig_nib_volley','fac_rally','sig_tuck_ransom','sig_willow_rally']
+};
+const factions=Object.keys(variants),roster=f=>content.assaultPresets.find(x=>x.id==='assault_'+f+'_easy').characters,gen=f=>content.generals.find(x=>x.faction===f).id;
+const deck=(f,dense)=>E.completeDeck({characters:roster(f),generalId:gen(f),commonCards:dense?variants[f]:content.assaultPresets.find(x=>x.id==='assault_'+f+'_easy').commonCards});
+const select=(d,level,bias)=>Object.fromEntries([...new Set([...d.characters,...d.commonCards,d.generalId,...d.characters.flatMap(k=>catalog.byId[k].signatureIds)])].map(id=>[id,Object.fromEntries(catalog.byId[id].milestones.filter(m=>m.level<=level&&m.choices.some(x=>!x.disabled&&x.requires.every(g=>g.level<=level))).map((m,i)=>[m.id,m.choices.filter(x=>!x.disabled&&x.requires.every(g=>g.level<=level))[(i+bias)%m.choices.filter(x=>!x.disabled&&x.requires.every(g=>g.level<=level)).length].id]))]));
+function fixture(f,n,level,dense,bias=0){const S=deck(f,dense),N=deck(n,dense),p=level?composeMatch(catalog,{kind:'friend-equalized',equalLevel:level,south:S,north:N,branchSelections:{S:select(S,level,bias),N:select(N,level,1-bias)}}):null;
+ let s=E.createMatch({objective:'assault',mapId:'atrium',deploymentMode:'paid',south:S,north:N,progression:p,seed:50401+bias});
+ // Dense midgame is a legal arranged snapshot. Real deployment and card play simulated in the ordinary cases below.
+ if(dense){for(const [team,poses] of [['S',[[0,0],[-1,1],[0,1],[-1,0]]],['N',[[1,0],[1,-1],[0,-1],[-1,-1]]]])for(let i=0;i<4;i++){const u=s.units[team+':'+s.players[team].characterIds[i]],pos=poses[i];Object.assign(u,{position:{q:pos[0],r:pos[1]},health:E.unitMaxHealth(u)-(i%2?1:0),shield:i%3,deployments:1,mark:i%2?{sourceTeam:E.other(team),expiresAfterSourceTurn:3}:null,chill:i%3});}s.players.S.energy=6;s.players.N.energy=6;
+ const ids=Object.keys(s.cardInstances).filter(k=>s.cardInstances[k].owner==='S'&&variants[f].includes(s.cardInstances[k].definitionId));const p=s.players.S;
+ const desired=ids.slice(bias?4:0,bias?9:5);for(const k of desired){for(const z of ['drawPile','hand','discardPile'])p[z]=p[z].filter(x=>x!==k);p.hand.unshift(k);}while(p.hand.length>5)p.drawPile.push(p.hand.pop());
+ } else {for(let i=0;i<22&&s.phase==='actions';i++){const t=s.activeTeam,p=s.players[t],actions=E.legalActions(s,{withStates:true});const alive=E.alive(s,t).filter(x=>!x.isGeneral),by=(x)=>x.action.type==='deploy'?0:x.action.type==='basic'&&x.action.action==='step'?1:x.action.type==='play'?2:3;let chosen=actions.filter(x=>x.action.type!=='end').sort((a,b)=>by(a)-by(b));if(i%5===4||!chosen.length)s=E.apply(s,{type:'end'},{record:false});else s=chosen[(i*17)%Math.min(10,chosen.length)].state;}}
+ E.invariants(s);return JSON.parse(JSON.stringify(s));
+}
+const label=(...args)=>args.join(':');
+let cases=[];const fixtureFile=process.env.RELAY_PERF_FIXTURES||new URL('../../fixtures.json',import.meta.url);
+if(process.argv.includes('--load'))cases=JSON.parse(fs.readFileSync(fixtureFile));
+else {for(let i=0;i<factions.length;i++){const f=factions[i],n=factions[(i+1)%4];for(const l of [0,5,10,15])cases.push({name:label('normal',f,l),state:fixture(f,n,l,false)});for(const b of [0,1])cases.push({name:label('dense',f,b),state:fixture(f,n,15,true,b)});}fs.writeFileSync(fixtureFile,JSON.stringify(cases));}
+const filt=process.env.PERF_CASE||'',fit=process.env.PERF_CASES?.split(',')||[],reps=Number(process.env.PERF_REPS||3),warmups=Number(process.env.PERF_WARMUPS??1),hydrated=process.env.PERF_HYDRATED==='1',crew=process.env.PERF_CREW!=='0',options=[{withStates:true,includeCrewEvolutions:crew}];
+const prep=(engine,state)=>{if(!hydrated||!state.collectionRules)return state;const frozen=engine.apply(state,{type:'end'},{record:false}),out=structuredClone(state);for(const bag of ['units','cardInstances','buildings'])for(const [id,x] of Object.entries(out[bag]||{})){const t=frozen[bag]?.[id]?.training;if(t&&JSON.stringify(t)===JSON.stringify(x.training))x.training=t;}assert.deepEqual(out,state);return out;};
+const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex'),median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],q=(a,p)=>a.toSorted((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
+const report=[];
+for(const {name,state} of cases.filter(x=>x.name.includes(filt)&&(!fit.length||fit.includes(x.name)))){for(const opt of options){const rows={name,options:opt,hydrated,reps,warmups};let expected;
+ for(const [impl,name] of [[B,'base'],[E,'new']]){let ms=[],cpu=[],result;const source=prep(impl,state),before=hash(source);for(let i=0;i<reps+warmups;i++){const start=performance.now(),c=process.cpuUsage();result=impl.legalActions(source,opt);if(i>=warmups){ms.push(performance.now()-start);const d=process.cpuUsage(c);cpu.push((d.user+d.system)/1000);}}assert.equal(hash(source),before,'input changed');const outHash=hash(result);rows[name]={count:result.length,hash:outHash,median:median(ms),p95:q(ms,.95),cpu:median(cpu)};if(name==='base')expected=result;else assert.deepEqual(result,expected,rows.name+' action/state parity');}
+ report.push(rows);console.log(JSON.stringify(rows));}}

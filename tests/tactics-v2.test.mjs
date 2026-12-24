@@ -32,3 +32,12 @@ test('Bot interrupts an extraction it can contest this turn',()=>{let s=game();p
 test('Ricochet keeps one printed bounce range',()=>{const s=game(['glint','coil','zip']);put(s,'S:glint',0,1);put(s,'N:hook',0,-1,{mark:{sourceTeam:'S',expiresAfterSourceTurn:3}});put(s,'N:fuse',2,-1);put(s,'N:rook',3,-3);assert.equal(card(s,'sig_ricochet','S:glint',{targetId:'N:hook'}).units['N:fuse'].health,4);s.units['N:hook'].mark=null;assert.equal(card(s,'sig_ricochet','S:glint',{targetId:'N:hook'}).units['N:fuse'].health,4);});
 test('Snatch gives shield on pickup and uses the core travel allowance',()=>{const s=game();put(s,'S:zip',0,1);s.core={mode:'ground',position:p(0,0)};const n=card(s,'sig_snatch','S:zip',{path:[]});assert.equal(n.core.carrierId,'S:zip');assert.equal(n.units['S:zip'].shield,1);assert.equal(n.coreTravelTurn,n.globalTurn);});
 test('Link Line heals an already armored recipient',()=>{const s=game(['loom','coil','zip']);put(s,'S:loom',0,1);put(s,'S:coil',-1,1,{health:4,shield:1});const n=card(s,'sig_link_line','S:loom',{targetIds:['S:coil']});assert.equal(n.units['S:coil'].health,5);assert.equal(n.units['S:coil'].shield,2);assert.equal(n.units['S:loom'].shield,1);});
+
+test('Multi-target printed card history remains JSON-identical across next-command replay',()=>{
+ const s=game(['loom','coil','zip']);put(s,'S:loom',0,1);put(s,'S:coil',-1,1,{health:4,shield:1});put(s,'S:zip',0,2,{health:3,shield:0});
+ const cardId=Object.keys(s.cardInstances).find(id=>s.cardInstances[id].owner==='S'&&s.cardInstances[id].definitionId==='sig_link_line');
+ assert.ok(cardId);for(const k of ['drawPile','discardPile','hand'])s.players.S[k]=s.players.S[k].filter(id=>id!==cardId);s.players.S.hand.push(cardId);
+ const command={type:'play',cardId,actorId:'S:loom',targetIds:['S:coil','S:zip']};
+ const n=E.apply(s,command);assert.deepEqual(n.history.at(-1),command);assert.equal(Object.hasOwn(n.history.at(-1),'targetId'),false);
+ assert.deepEqual(n,JSON.parse(JSON.stringify(n)));assert.deepEqual(end(n),end(JSON.parse(JSON.stringify(n))));E.invariants(n);
+});

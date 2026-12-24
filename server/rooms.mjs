@@ -1,5 +1,7 @@
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import * as E from '../dist/engine.js';
+import {validateBattleCommand,recordBytes,RECORD_BYTE_BUDGET} from './battle-command-schema.mjs';
+import {privateDrawPreview} from './private-draw-preview.mjs';
 import content from '../dist/content.json' with {type:'json'};
 E.configure(content);
 export const PROTOCOL=1;
@@ -20,19 +22,38 @@ function deckFor(value,objective){
 // Neither hand identities, future draw order, RNG nor unrevealed deck lists leave the server.
 export function playerView(room,seat){
  const out={id:room.id,revision:room.revision,phase:room.phase,objective:room.objective,mapId:room.mapId,expiresAt:room.expiresAt,contentHash:room.contentHash,you:seat,players:{},state:null};
+ if(room.progression)out.progression={kind:room.progression.kind};
  for(const t of ['S','N']){const p=room.players[t];out.players[t]=p?{name:p.name,ready:!!p.deck,...(t===seat?{deck:p.deck}:{} )}:null;}
  if(!room.state)return out;
+ const drawPreview=privateDrawPreview(room.state,seat,E.legalActions);if(drawPreview)out.drawPreview=drawPreview;
  const s=structuredClone(room.state),known=new Set();s.history=[];s.rngByTeam={S:1,N:1};
+ // Whiteout's explicitly equipped second evolution is the *only* Rime spell that
+ // inspects its own top two. No extra opponent, inactive-seat, or reserve information.
+ let whiteoutPeek=[];if(s.collectionRules&&s.phase==='actions'&&s.activeTeam===seat&&s.players[seat]?.drawPile.length>=2){
+ const u=s.units[seat+':whiteout'];if(u?.position&&!E.frozen(s,u))for(const id of s.players[seat].hand){const ci=s.cardInstances[id];if(ci?.definitionId!=='sig_whiteout_deepfreeze'||ci.owner!==seat||!ci.training?.evolutions?.includes('sig_whiteout_deepfreeze.2.b'))continue;
+ if(E.legalActions(room.state,{actorId:u.id,cardId:id}).some(c=>c.rimeSignature?.id==='sig_whiteout_deepfreeze.2.b')){whiteoutPeek=s.players[seat].drawPile.slice(0,2);break;}}
+ }
+
  for(const t of ['S','N']){
   const p=s.players[t];p.discardPile.forEach(id=>known.add(id));
   if(t===seat)p.hand.forEach(id=>known.add(id));else p.hand=p.hand.map((_,i)=>`${t}:hidden-hand:${i}`);
-  p.drawPile=p.drawPile.map((_,i)=>`${t}:hidden-draw:${i}`);
+  p.drawPile=p.drawPile.map((id,i)=>t===seat&&i<whiteoutPeek.length&&whiteoutPeek[i]===id?(known.add(id),id):`${t}:hidden-draw:${i}`);
  }
+ // Opponents see the same board, paid reservations and status effects, not the
+ // internal prerequisites tracked for someone's unrevealed spell choices. The
+ // owner retains these bookkeeping receipts for their legal next action.
+ for(const u of Object.values(s.units))if(u.team!==seat){
+  delete u.bownTracked;
+  if(u.bown){for(const key of ['runner','armor','follow','patient','lastPack'])delete u.bown[key];if(!Object.keys(u.bown).length)delete u.bown;}
+  if(u.cfo){for(const key of ['share','attacker','counter','armor','departure','runner','cap','rally'])delete u.cfo[key];if(!Object.keys(u.cfo).length)delete u.cfo;}
+ }
+ // Older private saves may contain the originally revealed instance. Expose only its historical face, never the hidden card handle.
+ for(const u of Object.values(s.units)){const v=u.bown?.shownTop;if(v&&Object.hasOwn(v,'id')){const face=s.cardInstances[v.id]?.definitionId;delete v.id;if(face)v.definitionIdAtReveal=face;}}
  E.structures(s).forEach(b=>known.add(b.cardId));
  s.cardInstances=Object.fromEntries(Object.entries(s.cardInstances).filter(([id])=>known.has(id)));
  out.state=s;return out;
 }
-export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}={}){
+export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,collectionService=null}={}){
  const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
  return async request=>{
   try{
@@ -49,6 +70,8 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}
     if(existing?.data){requireThat(existing.data.expiresAt>now(),410,'This room expired. Create a new player seat.');return response(playerView(existing.data,'S'));}
     const objective=body.objective||'assault';requireThat(['assault','heist'].includes(objective),400,'Unknown game mode.');requireThat(content.maps.some(m=>m.id===body.mapId),400,'Unknown arena.');
     const room={id,revision:0,phase:'lobby',objective,mapId:body.mapId,createdAt:now(),expiresAt:now()+TTL,contentHash:E.CONTENT_HASH,players:{S:{name:cleanName(body.name),tokenHash:hash(token),deck:deckFor(body.deck,objective)},N:null},state:null,receipts:[]};
+    if(body.collectionFormat&&body.collectionFormat!=='baseline'){
+     requireThat(collectionService,400,'Collection matches are not available on this server.');try{room.progression=collectionService.policy(body.collectionFormat);Object.assign(room.players.S,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(400,err.message);}}
     const result=await store.set(key,JSON.stringify(room),{onlyIfNew:true});requireThat(result.modified,409,'Room creation is already in progress. Try again.');return response(playerView(room,'S'),201);
    }
    const id=String(body.roomId||url.searchParams.get('room')||'').replaceAll('-','').toUpperCase();requireThat(/^[A-F0-9]{16}$/.test(id),400,'Enter a valid room code.');
@@ -56,7 +79,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}
    const room=entry.data;requireThat(room.expiresAt>now(),410,'This room has expired. Create a new one.');requireThat(room.contentHash===E.CONTENT_HASH,409,'This match uses an older game version. Start a new room.');
    let seat=seatFor(room,token);
    if(op==='join'&&seat)return response(playerView(room,seat));
-   if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};seat='N';}
+   if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');if(body.collectionFormat!==room.progression.kind)return response({error:'Confirm this room’s collection format first.',requiredCollectionFormat:room.progression.kind},409);try{Object.assign(room.players.N,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(400,err.message);}}seat='N';}
    else requireThat(seat,403,'This browser does not own a player seat in that room.');
    if(op==='get')return response(playerView(room,seat));
    if(op==='command'){
@@ -68,18 +91,23 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes}
    if(op!=='join')requireThat(Number.isInteger(body.revision)&&(body.revision===room.revision||conceding),409,'The room changed. Syncing the latest position.');
    if(op==='deck'){
     requireThat(room.phase==='lobby',409,'The match already started.');room.players[seat].deck=deckFor(body.deck,room.objective);room.players[seat].name=cleanName(body.name||room.players[seat].name);
+    if(room.progression?.kind==='friend-equalized'&&body.selectedBranches){requireThat(collectionService,409,'Collection service unavailable.');try{Object.assign(room.players[seat],await collectionService.seat(request,'friend-equalized',body.selectedBranches));}catch(err){fail(400,err.message);}}
    }else if(op==='start'){
     requireThat(seat==='S',403,'Only the host can start the match.');requireThat(room.phase==='lobby'&&room.players.S.deck&&room.players.N?.deck,409,'Both players must choose a deck first.');
-    room.state=E.createMatch({deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.phase='playing';E.invariants(room.state);
+    let progression=null;if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');try{progression=await collectionService.resolve(room);}catch(err){fail(409,err.message);}}
+    room.state=E.createMatch({progression,deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.phase='playing';E.invariants(room.state);
    }else if(op==='command'){
     requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');
-    const command=body.command;requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type),400,'Unknown game action.');
+    let command=validateBattleCommand(body.command);requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type)||command&&room.state.collectionRules&&['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove'].includes(command.type),400,'Unknown game action.');
     requireThat(command.type==='concede'||room.state.activeTeam===seat,403,'It is your friend’s turn.');
+    if(command.type==='concede'){requireThat(!command.team||command.team===seat,403,'May only concede your own seat.');command={...command,team:seat};}
+    requireThat(room.state.history.length<1024||command.type==='concede',409,'Match history limit reached. Start a new room.');
     try{const before=structuredClone(room.state);if(command.type==='concede')before.activeTeam=seat;room.state=E.apply(before,command);E.invariants(room.state);}catch(error){fail(400,error.message);}
     room.phase=room.state.phase==='ended'?'ended':'playing';room.receipts.push(seat+':'+body.requestId);room.receipts=room.receipts.slice(-200);
    }else requireThat(op==='join',400,'Unknown room action.');
    room.revision++;room.expiresAt=now()+TTL;
-   const result=await store.set(key,JSON.stringify(room),{onlyIfMatch:entry.etag});requireThat(result.modified,409,'Another request updated the room. Syncing the latest position.');return response(playerView(room,seat));
+   const encoded=JSON.stringify(room);requireThat(recordBytes(encoded)<=RECORD_BYTE_BUDGET,409,'Room storage limit reached. Start a new room.');
+   const result=await store.set(key,encoded,{onlyIfMatch:entry.etag});requireThat(result.modified,409,'Another request updated the room. Syncing the latest position.');return response(playerView(room,seat));
   }catch(error){if(!error.status)console.error('Room service:',error);return response({error:error.status?error.message:'Room service is unavailable. Please retry.'},error.status||503);}
  };
 }

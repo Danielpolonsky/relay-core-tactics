@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as E from '../../dist/engine.js';import C from '../../dist/content.json' with {type:'json'};import {crossBindings as B} from '../../dist/progression/crossfire.js';
+E.configure(C);const P=(q,r)=>({q,r}),A='S:patch',H='S:ram',T='N:patch',W='N:zip',deck=E.completeDeck({characters:['patch','ram','zip','coil'],commonCards:['cmd_strike']});
+function start(ids){const s=E.createMatch({south:deck,north:deck,objective:'assault',mapId:'atrium',progression:{version:1,rulesId:'qa',kind:'solo',cap:15,teams:{S:{cmd_strike:{level:15,stats:{},evolutions:ids,hooks:Object.fromEntries(ids.map(id=>[B[id].hook,{}]))}},N:{}}}});for(const [id,pos] of [[A,P(0,0)],[H,P(1,0)],[T,P(1,-1)],[W,P(0,1)]])s.units[id].position=pos;s.units[T].shield=1;const card=Object.keys(s.cardInstances).find(id=>s.cardInstances[id].definitionId==='cmd_strike'&&s.cardInstances[id].owner==='S'),p=s.players.S;for(const k of ['hand','drawPile','discardPile'])p[k]=p[k].filter(x=>x!==card);p.hand.push(card);p.energy=5;return{s,card};}
+const cast=(f,k)=>({type:'play',actorId:A,targetId:T,cardId:f.card,...k&&{crossfire:{kind:k,helperId:H,...k==='divert'&&{otherId:W}}}});
+const go=(s,c)=>{const v=E.apply(s,c);E.invariants(v);assert.deepEqual(v,E.apply(JSON.parse(JSON.stringify(s)),c));return v;};
+export {E,start,cast,B};

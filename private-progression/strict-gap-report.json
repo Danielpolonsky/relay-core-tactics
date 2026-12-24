@@ -1,0 +1,311 @@
+{
+  "rulesId": "cabinet-15-draft-1",
+  "required": 1224,
+  "ourVerified": 1222,
+  "circuitVerified": 2,
+  "totalVerified": 1224,
+  "missing": [],
+  "byHook": {
+    "patch": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "battle": {
+      "required": 3,
+      "verified": 3,
+      "missing": 0
+    },
+    "crew": {
+      "required": 18,
+      "verified": 18,
+      "missing": 0
+    },
+    "circuitCrew": {
+      "required": 73,
+      "verified": 73,
+      "missing": 0
+    },
+    "bespoke": {
+      "required": 156,
+      "verified": 156,
+      "missing": 0
+    },
+    "brambleCrew": {
+      "required": 90,
+      "verified": 90,
+      "missing": 0
+    },
+    "ram": {
+      "required": 1,
+      "verified": 1,
+      "missing": 0
+    },
+    "rimeCrew": {
+      "required": 63,
+      "verified": 63,
+      "missing": 0
+    },
+    "circuitFinal": {
+      "required": 135,
+      "verified": 135,
+      "missing": 0
+    },
+    "heal": {
+      "required": 4,
+      "verified": 4,
+      "missing": 0
+    },
+    "dash": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "cross": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "shove": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "swap": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "formation": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "scramble": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "overload": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "repair": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "purge": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "emp": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "spell": {
+      "required": 48,
+      "verified": 48,
+      "missing": 0
+    },
+    "bloomSpell": {
+      "required": 133,
+      "verified": 133,
+      "missing": 0
+    },
+    "brambleOwned": {
+      "required": 69,
+      "verified": 69,
+      "missing": 0
+    },
+    "brambleCommon": {
+      "required": 67,
+      "verified": 67,
+      "missing": 0
+    },
+    "circuitSupport": {
+      "required": 17,
+      "verified": 17,
+      "missing": 0
+    },
+    "circuitArea": {
+      "required": 11,
+      "verified": 11,
+      "missing": 0
+    },
+    "rail": {
+      "required": 6,
+      "verified": 6,
+      "missing": 0
+    },
+    "colonySpell": {
+      "required": 11,
+      "verified": 11,
+      "missing": 0
+    },
+    "bloomBurst": {
+      "required": 11,
+      "verified": 11,
+      "missing": 0
+    },
+    "bloomField": {
+      "required": 12,
+      "verified": 12,
+      "missing": 0
+    },
+    "brambleSupply": {
+      "required": 16,
+      "verified": 16,
+      "missing": 0
+    },
+    "brambleOrder": {
+      "required": 17,
+      "verified": 17,
+      "missing": 0
+    },
+    "rimeSig": {
+      "required": 64,
+      "verified": 64,
+      "missing": 0
+    },
+    "rimeField": {
+      "required": 109,
+      "verified": 109,
+      "missing": 0
+    },
+    "royal": {
+      "required": 24,
+      "verified": 24,
+      "missing": 0
+    }
+  },
+  "byKind": {
+    "crew": {
+      "required": 342,
+      "verified": 342,
+      "missing": 0
+    },
+    "spell": {
+      "required": 858,
+      "verified": 858,
+      "missing": 0
+    },
+    "general": {
+      "required": 24,
+      "verified": 24,
+      "missing": 0
+    }
+  },
+  "sources": [
+    "strict-bloom-builds-more-receipts.json",
+    "strict-bloom-builds-receipts.json",
+    "strict-bloom-common-bank-receipts.json",
+    "strict-bloom-common-delayed-receipts.json",
+    "strict-bloom-common-immediate-receipts.json",
+    "strict-bloom-completion-receipts.json",
+    "strict-bloom-crew-extra-receipts.json",
+    "strict-bloom-crew-final-receipts.json",
+    "strict-bloom-crew-further-receipts.json",
+    "strict-bloom-crew-los-receipts.json",
+    "strict-bloom-crew-receipts.json",
+    "strict-bloom-immediate-extra-receipts.json",
+    "strict-bloom-local-delayed-receipts.json",
+    "strict-bloom-root-follow-receipts.json",
+    "strict-bloom-root-last-receipts.json",
+    "strict-bloom-root-receipts.json",
+    "strict-bloom-shared-spells-receipts.json",
+    "strict-bloom-signatures-delayed-receipts.json",
+    "strict-bloom-structure-root-last-receipts.json",
+    "strict-bloom-thorn-safe-receipts.json",
+    "strict-bramble-common-cases-receipts.json",
+    "strict-bramble-counter-cases-receipts.json",
+    "strict-bramble-crew-dart-receipts.json",
+    "strict-bramble-crew-lifecycle-receipts.json",
+    "strict-bramble-crew-los-receipts.json",
+    "strict-bramble-crew-receipts.json",
+    "strict-bramble-crew-six-receipts.json",
+    "strict-bramble-crew-special-receipts.json",
+    "strict-bramble-crew-travel-receipts.json",
+    "strict-bramble-delayed-cases-receipts.json",
+    "strict-bramble-faction-cases-receipts.json",
+    "strict-bramble-faction-follow-cases-receipts.json",
+    "strict-bramble-final-structures-cases-receipts.json",
+    "strict-bramble-final-wards-cases-receipts.json",
+    "strict-bramble-lookout-case-receipts.json",
+    "strict-bramble-los-cases-receipts.json",
+    "strict-bramble-oak-building-ward-receipts.json",
+    "strict-bramble-owned-cases-receipts.json",
+    "strict-bramble-owned-counter-cases-receipts.json",
+    "strict-bramble-owned-follow-cases-receipts.json",
+    "strict-bramble-owned-los-cases-receipts.json",
+    "strict-bramble-root-last-receipts.json",
+    "strict-bramble-root-receipts.json",
+    "strict-bramble-sight-final-cases-receipts.json",
+    "strict-bramble-special-final-cases-receipts.json",
+    "strict-bramble-special-move-cases-receipts.json",
+    "strict-bramble-structures-cases-receipts.json",
+    "strict-bramble-timing-cases-receipts.json",
+    "strict-bramble-toll-case-receipts.json",
+    "strict-bramble-trap-final-cases-receipts.json",
+    "strict-burrow-return-receipts.json",
+    "strict-circuit-area-support-receipts.json",
+    "strict-circuit-crew-completion-receipts.json",
+    "strict-circuit-crew-final-receipts.json",
+    "strict-circuit-crew-follow-receipts.json",
+    "strict-circuit-crew-last-receipts.json",
+    "strict-circuit-crew-lifecycle-receipts.json",
+    "strict-circuit-crew-los-receipts.json",
+    "strict-circuit-crew-receipts.json",
+    "strict-circuit-crew-trades-receipts.json",
+    "strict-circuit-deferred-receipts.json",
+    "strict-circuit-final-faction-receipts.json",
+    "strict-circuit-final-reactions-receipts.json",
+    "strict-circuit-geometry-receipts.json",
+    "strict-circuit-patch-up-receipts.json",
+    "strict-circuit-redundant-redesign-receipts.json",
+    "strict-circuit-signature-late-receipts.json",
+    "strict-circuit-signature-receipts.json",
+    "strict-circuit-snatch-receipts.json",
+    "strict-circuit-structure-late-receipts.json",
+    "strict-circuit-structure-receipts.json",
+    "strict-drift-mirror-blink-receipts.json",
+    "strict-formation-receipts.json",
+    "strict-frost-approved-guard-receipts.json",
+    "strict-frost-delayed-fields-receipts.json",
+    "strict-frost-extra-fields-receipts.json",
+    "strict-frost-fields-receipts.json",
+    "strict-frost-reachable-fields-receipts.json",
+    "strict-frost-shatter-order-receipts.json",
+    "strict-frost-shield-strip-receipts.json",
+    "strict-frost-signatures-delayed-receipts.json",
+    "strict-frost-signatures-receipts.json",
+    "strict-frost-signatures-timing-receipts.json",
+    "strict-frost-special-fields-receipts.json",
+    "strict-frost-strip-fields-receipts.json",
+    "strict-generals-delayed-receipts.json",
+    "strict-generals-guard-receipts.json",
+    "strict-generals-los-receipts.json",
+    "strict-generals-receipts.json",
+    "strict-history-repaired-receipts.json",
+    "strict-neutral-dash-receipts.json",
+    "strict-neutral-direct-receipts.json",
+    "strict-neutral-follow-receipts.json",
+    "strict-neutral-strip-defenses-receipts.json",
+    "strict-operations-receipts.json",
+    "strict-passives-receipts.json",
+    "strict-patch-crew-receipts.json",
+    "strict-reactions-receipts.json",
+    "strict-rime-crew-corrected-receipts.json",
+    "strict-rime-crew-follow-receipts.json",
+    "strict-rime-crew-hoarfang-ward-receipts.json",
+    "strict-rime-crew-last-follow-receipts.json",
+    "strict-rime-crew-last-reach-receipts.json",
+    "strict-rime-crew-lifecycle-receipts.json",
+    "strict-rime-crew-los-receipts.json",
+    "strict-rime-crew-receipts.json",
+    "strict-willow-trailhead-guard-receipts.json"
+  ]
+}
