@@ -151,7 +151,7 @@ function receiveRoom(room){
 }
 async function sendOnline(command){
  if(!onlineEnabled||transport()?.session?.pending)return;
- try{await transport().command(command);}catch(error){if(!(canonicalActive&&canonicalView?.room?.phase==='ended'&&canonicalView?.reward))toast(error.message);}finally{if(onlineEnabled&&state.phase!=='ended')render();}
+ try{await transport().command(command);}catch(error){if(!(canonicalActive&&canonicalView?.room?.phase==='ended'&&(canonicalView?.rewardPending||canonicalView?.reward)))toast(error.message);}finally{if(onlineEnabled&&state.phase!=='ended')render();}
 }
 function renderOnline(){
  let bar=$('#online-bar');if(!bar){bar=document.createElement('div');bar.id='online-bar';bar.className='online-bar';$('#faction-status').before(bar);}
@@ -197,7 +197,7 @@ function openBattleChoices(){
 }
 function canonicalTransport(){
  if(canonicalRoom)return canonicalRoom;
- canonicalRoom=new RankedRoom({account,changed:receiveCanonical,connection:status=>{onlineStatus=status;if(canonicalActive&&onlineView?.state)render();}});return canonicalRoom;
+ canonicalRoom=new RankedRoom({account,changed:receiveCanonical,connection:status=>{onlineStatus=status;if(canonicalActive&&onlineView?.state){if(canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending)updateSettlementStatus();else render();}}});return canonicalRoom;
 }
 function canonicalLabel(room=onlineView){return room?.kind==='campaign'?'Campaign':room?.kind==='arena'?'Arena':room?.kind==='ranked'?'Ranked Battle':room?.kind==='ranked-ai'?'Ranked Battle · AI rival':'Collection Battle';}
 let canonicalEntryMode=null;
@@ -209,6 +209,7 @@ function existingBattlePrompt(v){
  const back=()=>requested==='campaign'?campaignLink():welcome('battle');$('#resume-existing').onclick=()=>resumeAuthoritativeBattle();$('#back-existing').onclick=back;$('[data-close]').onclick=back;
 }
 function receiveCanonical(v){
+ const wasPending=canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending===true;
  canonicalView=v;
  if(!canonicalActive)return;
  if(!matchesEntry(v,canonicalEntryMode)){existingBattlePrompt(v);return;}
@@ -218,9 +219,9 @@ function receiveCanonical(v){
  if(v.status==='abandoned'){modal('<h2>Battle expired</h2><p>This battle closed without awarding rewards.</p><button class="primary" id="online-home">Back to Relay</button>','match-sheet standard-sheet');$('#online-home').onclick=()=>closeCanonicalView({leave:true});return;}
  if(v.status==='matched'&&v.room?.state){
   const prev=onlineView?.revision,priorReward=!!onlineView&&onlineView.phase==='ended'&&!presentedReceipt;
-  onlineEnabled=true;canonicalEntryMode=null;if(!onlineView&&v.room.phase==='ended'&&v.reward?.receipt?.chestId&&v.room.state.winner===v.room.you){onlineView=v.room;state=v.room.state;clearSettledConnectionWarning();void canonicalResult();return;}receiveRoom(v.room);
-  if(v.room.phase==='ended'&&v.reward)clearSettledConnectionWarning();
-  if(v.room.phase==='ended'&&prev===v.room.revision&&priorReward&&v.reward&&!$('#modal-root .relay-chest-ui'))void canonicalResult();
+  onlineEnabled=true;canonicalEntryMode=null;if(!onlineView&&v.room.phase==='ended'&&(v.rewardPending||v.reward?.receipt?.chestId&&v.room.state.winner===v.room.you)){onlineView=v.room;state=v.room.state;clearSettledConnectionWarning();void canonicalResult();return;}receiveRoom(v.room);
+  if(v.room.phase==='ended'&&!v.rewardPending){clearSettledConnectionWarning();if(wasPending||prev===v.room.revision&&priorReward&&v.reward&&!$('#modal-root .relay-chest-ui'))void canonicalResult();}
+  else if(v.room.phase==='ended'&&v.rewardPending&&!$('#settlement-status'))void canonicalResult();
  }
 }
 let rankedClock=null,rankedQueueKey=null,rankedQueueDeadline=0;
@@ -240,7 +241,13 @@ function showRankedQueue(){
  modal(closeButton()+`<div class="rk-head">${rankedCrest()}<span class="rk-kicker">RANKED BATTLE</span><h2>Looking for a rival</h2></div><section id="ranked-queue" class="rk-search" role="status"><div class="rk-orbit" aria-hidden="true"><img src="first-chapter-assets/crest.webp" alt=""></div><strong data-rank-caption>Connecting to matchmaking</strong><div class="rk-clock"><b data-rank-seconds>25s</b><span>Human-first window</span></div><div class="rk-meter" aria-hidden="true"><i data-rank-fill></i></div><p>Human players are matched first. If none are available, the server assigns a named AI rival.</p></section><div class="modal-actions"><button class="secondary" id="ranked-cancel">Cancel matchmaking</button></div><p id="online-error" role="alert"></p>`,'match-sheet ranked-audit-sheet home-origin-sheet');
  const cancel=async()=>{if(canonicalBusy){toast('Connecting to matchmaking. Retry in a moment.');return;}const b=$('#ranked-cancel');if(b)b.disabled=true;try{const v=await canonicalTransport().cancel();if(v.status==='idle'){stopRankedClock();canonicalActive=false;welcome('battle');}else if(v.status==='queued'){if(b?.isConnected)b.disabled=false;} }catch(e){if(b?.isConnected)b.disabled=false;onlineError(e);}};$('#ranked-cancel').onclick=cancel;$('[data-close]').onclick=cancel;
 }
-function clearSettledConnectionWarning(){const n=$('#toast');if(n&&/Connection lost\. Move kept for retry\./.test(n.textContent)){clearTimeout(toast.timer);n.classList.remove('show');n.textContent='';}}
+function clearSettledConnectionWarning(){const n=$('#toast');if(n&&/Connection lost|settlement is pending|Reward service unavailable|Match service unavailable|Battle saved, but|could not (?:recover|finalize) rewards|Battle saved\. Reconnect and retry/i.test(n.textContent)){clearTimeout(toast.timer);n.classList.remove('show');n.textContent='';}const status=$('#online-error');if(status)status.textContent='';}
+let settlementChecking=false,canonicalReleaseBusy=false;
+function updateSettlementStatus(){const n=$('#settlement-status');if(!n)return;n.textContent=settlementChecking?'Checking the saved result…':onlineStatus==='expired'?'Your session expired. Sign in again to recover this saved battle.':onlineStatus==='reconnecting'||!navigator.onLine?'Connection interrupted. Your battle is saved; retry when connected.':'Your battle is saved. Rewards are being verified automatically.';}
+function showPendingSettlement(room,won){clearSettledConnectionWarning();if($('#settlement-status')){updateSettlementStatus();return;}const label=canonicalLabel(room),back=room.kind==='campaign'?'Back to Campaign':'Back to menu';
+ modal('<div class="rk-head"><span class="rk-kicker">'+esc(label.toUpperCase())+' · COMPLETE</span><h2>'+(state.winner===null?'A draw':won?'Victory!':'Your rival wins')+'</h2></div><section class="rk-search settlement-wait"><div class="rk-orbit" aria-hidden="true">'+rankedCrest()+'</div><strong>Finalizing rewards…</strong><p id="settlement-status" role="status" aria-live="polite"></p><p>Keep this screen open or come back later. Your saved result will be available after verification.</p></section><div class="modal-actions"><button class="primary" id="recover-rewards">Check again</button><button class="secondary" id="online-home" disabled aria-describedby="settlement-status">'+back+'</button></div>','match-sheet ranked-audit-sheet home-origin-sheet');
+ updateSettlementStatus();$('#recover-rewards').onclick=async()=>{if(settlementChecking)return;settlementChecking=true;const b=$('#recover-rewards');b.disabled=true;updateSettlementStatus();try{await canonicalTransport().resume();}catch{onlineStatus='reconnecting';}finally{settlementChecking=false;if(b.isConnected){b.disabled=false;updateSettlementStatus();}}};
+}
 function openRanked(){
  if(!account.signedIn){openPlayEntry();return;}
  if(collectionUI?.campaign().needsStarter&&new URLSearchParams(location.search).get('play')==='ranked'){location.assign('./campaign/?play=ranked');return;}
@@ -267,7 +274,9 @@ function canonicalMenu(){
 async function closeCanonicalView({navigate=true,leave=state.phase==='ended',preserveScreen=false}={}){
  const room=canonicalTransport();
  // Only server-confirmed terminal assignments may be released. A paused battle remains resumable.
- if(leave)try{await room.leave();}catch(e){toast(e.message);return false;}
+ if(leave&&canonicalReleaseBusy)return false;
+ if(leave&&canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending){void canonicalResult();return false;}
+ if(leave){canonicalReleaseBusy=true;const controls=[...document.querySelectorAll('#online-home,[data-ch-action=done],[data-ch-action=later]')].filter(b=>!b.disabled);for(const b of controls)b.disabled=true;try{await room.leave();clearSettledConnectionWarning();}catch(e){for(const b of controls)if(b.isConnected)b.disabled=false;if(/settlement is pending/i.test(e.message)&&canonicalView?.room?.phase==='ended'){canonicalView={...canonicalView,rewardPending:true};presentedReceipt=null;void canonicalResult();void room.resume().catch(()=>updateSettlementStatus());}else toast('Battle saved. Reconnect and retry returning to the menu.');return false;}finally{canonicalReleaseBusy=false;}}
  room.stop();canonicalEntryMode=null;canonicalActive=false;canonicalView=null;onlineEnabled=false;onlineView=null;presentedReceipt=null;cancelEntry();try{await refreshCollection();}catch{}
  if(savedGame)({state,initial,log}=structuredClone(savedGame));else{state=E.createMatch({objective:'assault'});initial=structuredClone(state);log=[];}
  clearSelection();if(!preserveScreen){drawTiles();render();}if(navigate){welcome('battle');history.replaceState(null,'',location.pathname);}return true;
@@ -275,14 +284,15 @@ async function closeCanonicalView({navigate=true,leave=state.phase==='ended',pre
 async function canonicalResult(){
  if(!canonicalActive||!canonicalView?.room||canonicalView.room.phase!=='ended')return;
  const room=canonicalView.room,won=state.winner===room.you,receipt=canonicalView.reward?.receipt,id=receipt?.chestId,label=canonicalLabel(room);
+ if(canonicalView.rewardPending===true){showPendingSettlement(room,won);return;}
+ clearSettledConnectionWarning();
  if(receipt&&id&&won){clearSettledConnectionWarning();presentedReceipt=receipt;showChests('victory',id,{receipt,battleContext:{rivalGeneralId:E.general(state,E.other(room.you))?.characterId||null,ownGeneralId:E.general(state,room.you)?.characterId||null},onFinish:()=>finishCanonicalResult(room,receipt)});return;}
- const pending=canonicalView.rewardPending===true;
- modal(`<div class="eyebrow">${esc(label.toUpperCase())} · COMPLETE</div><h2 class="reward-title">${state.winner===null?'A draw.':won?'You win!':'Your rival wins.'}</h2><p>${pending?'Result recorded. Your rewards are still syncing.':receipt?'Match record saved to your account.':'Final match position saved.'}</p>${pending?'<button class="primary" id="recover-rewards">Recover rewards</button>':''}<div class="modal-actions"><button class="primary" id="online-view-final">View final board</button><button class="secondary" id="online-home">${room.kind==='campaign'?'Back to Campaign':'Back to menu'}</button></div>`,'result match-sheet result-sheet standard-sheet reward-page outcome-'+(won?'win':state.winner===null?'draw':'loss'));
+ modal(`<div class="eyebrow">${esc(label.toUpperCase())} · COMPLETE</div><h2 class="reward-title">${state.winner===null?'A draw.':won?'You win!':'Your rival wins.'}</h2><p> ${receipt?'Match record saved to your account.':'Final match position saved.'}</p><div class="modal-actions"><button class="primary" id="online-view-final">View final board</button><button class="secondary" id="online-home">${room.kind==='campaign'?'Back to Campaign':'Back to menu'}</button></div>`,'result match-sheet result-sheet standard-sheet reward-page outcome-'+(won?'win':state.winner===null?'draw':'loss'));
  $('#online-view-final').onclick=closeModal;$('#online-home').onclick=()=>finishCanonicalResult(room,receipt);
- if($('#recover-rewards'))$('#recover-rewards').onclick=async()=>{try{const r=await collectionUI.recoverMatch(room.id);canonicalView={...canonicalView,reward:r,rewardPending:false};canonicalResult();}catch(e){toast(e.message);}};
  if(receipt)presentedReceipt=receipt;
 }
 async function finishCanonicalResult(room,receipt){
+ if(canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending){void canonicalResult();return;}
  if(!await closeCanonicalView({navigate:false,leave:true,preserveScreen:room?.kind==='campaign'}))return;
  try{await refreshCollection();}catch(e){toast(e.message);}
  const go=()=>room?.kind==='campaign'?campaignLink(receipt?.campaign?.unlockedFaction?'unlock:'+receipt.campaign.unlockedFaction:'campaign'):welcome('battle');
@@ -2446,6 +2456,8 @@ else{
  if(needsFirstTutorial)await offerFirstTutorial(enterRequestedRoute,!!inviteCode||gameQuery.get('play')==='ranked'||gameQuery.get('entry')==='campaign');
  else await enterRequestedRoute();
 }
+// Do not expose a partial raw board on a route reload: wait briefly for the actual played atlases.
+if(gameQuery.get('campaign')==='battle'&&canonicalView?.room?.phase==='playing'&&!modalOpen){const assets=[...new Set(Array.from(document.querySelectorAll('#board image[href]')).map(e=>e.getAttribute('href')).filter(v=>v&&!v.startsWith('#')))];await Promise.race([Promise.allSettled(assets.map(src=>{const i=new Image();i.src=src;return i.decode?.()??Promise.resolve();})),new Promise(ok=>setTimeout(ok,2800))]);}
 $('#relay-boot')?.remove();
 // These are background detail upgrades, not prerequisites for a tap.
 // Catalog thumbnails are already decoded. Request only the visible detailed
