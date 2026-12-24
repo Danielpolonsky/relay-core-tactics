@@ -508,3 +508,113 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
  #modal-root .relay-deck-catalog .dc-scroll[data-visible-rows="2"]{max-height:var(--dc-shelf-window,100%)!important;flex:0 1 auto!important;min-height:0!important}
  #modal-root .relay-deck-catalog .dc-catalog-pane:has(.dc-scroll[data-visible-rows="2"])::after{content:"Scroll for more cards";flex:1 1 auto;display:grid;place-items:center;text-align:center;color:#fff1c5;font:700 11px/1.2 RelayDeckHand,Georgia,serif;text-shadow:0 1px 1px #4d2c12;min-height:0;overflow:hidden}
 }
+
+/* Decks polish: retain the painted header and foliage; replace the low-DPI
+   baked tab labels with the same full-resolution gold/teal sign artwork and
+   live hand-lettered type as the rest of the game. A single shared treatment
+   serves both tabs and every viewport. */
+@layer garden {
+ #modal-root#modal-root .relay-deck-catalog .dc-tabs,
+ #modal-root#modal-root .relay-deck-catalog[data-tab=catalog] .dc-tabs,
+ #modal-root#modal-root .relay-deck-catalog[data-tab=my] .dc-tabs {
+  height:calc(100cqi * .125)!important;min-height:36px;position:relative!important;
+  isolation:isolate;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:1.2% 5.2% 1.2%!important;gap:1.5%!important;align-items:stretch!important;
+  background:url('./deck-catalog-assets/decks-approved.webp') 0 22.174%/100% 1412.9% no-repeat!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-tabs::before {
+  content:"";position:absolute;z-index:-1;inset:0 5.4%;border-radius:13px;
+  background:#683919 url('./garden/boards.webp') center/100% auto no-repeat;
+  box-shadow:inset 0 1px 3px #381c0d,inset 0 -2px 3px #4d260e;
+  pointer-events:none;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-tabs>button[role=tab] {
+  position:relative!important;z-index:1;display:flex!important;align-items:center!important;justify-content:center!important;
+  font:900 clamp(13px,4.65cqi,23px)/1 RelayDeckHand,Georgia,serif!important;
+  letter-spacing:-.035em!important;color:#48200d!important;-webkit-text-fill-color:#48200d!important;
+  background:transparent url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
+  text-shadow:0 1px 0 #fff1c3!important;padding:0 4%!important;margin:0!important;
+  text-transform:none!important;white-space:nowrap;overflow:visible!important;opacity:1!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-tabs>button[aria-selected=true] {
+  background-image:url('./garden/sign-lagoon.webp')!important;color:#fff4ca!important;
+  -webkit-text-fill-color:#fff4ca!important;text-shadow:0 1px 2px #16423b!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-tabs>button:focus-visible {
+  outline:2px solid #fff0a4!important;outline-offset:1px!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-filter {
+  padding:0 4%!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-filter .dc-select {
+  top:10%!important;height:78%!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-filter .dc-count {
+  top:10%!important;height:78%!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-filter .dc-select b,
+ #modal-root#modal-root .relay-deck-catalog .dc-filter .dc-count {
+  font:900 clamp(11px,3.8cqi,21px)/1 RelayDeckHand,Georgia,serif!important;
+  letter-spacing:-.03em!important;text-shadow:0 1px #fff1c1!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll {
+  flex:1 1 0!important;max-height:none!important;min-height:0!important;
+  background:#784421 url('./garden/boards.webp') center top/100% auto repeat-y!important;
+  scroll-padding-block-start:var(--dc-shelf-pad,9px);
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll>.dc-grid {
+  justify-content:center!important;grid-template-columns:repeat(4,var(--dc-shelf-width,minmax(0,1fr)))!important;
+  padding:var(--dc-shelf-pad,9px)!important;
+  column-gap:var(--dc-shelf-column-gap,8px)!important;row-gap:var(--dc-shelf-gap,9px)!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-catalog-pane::after {content:none!important;display:none!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy {padding:1.7% 2.3% 5%!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-deckshow>.mode-switch,
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-deck-quick {gap:2%!important;margin-block:0 1.5%!important}
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-deckshow>.mode-switch button,
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-deck-quick :is(a,button) {
+  min-height:0!important;height:calc(100cqi * .115)!important;
+  font-size:clamp(12px,4cqi,20px)!important;line-height:1!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-legacy .sb-cards-head {
+  padding:0 2% 0!important;margin:0!important;
+ }
+ @media(max-width:360px) {
+  #modal-root#modal-root .relay-deck-catalog .dc-tabs {height:calc(100cqi * .123)!important}
+  #modal-root#modal-root .relay-deck-catalog .dc-tabs>button[role=tab]{font-size:clamp(12px,4.8cqi,18px)!important}
+ }
+}
+
+@layer garden{#modal-root#modal-root .relay-deck-catalog .dc-legacy .my-card-grid{padding:1.5% 0 2%!important;margin:0!important}}
+
+/* The collection level plate now joins the painted lower card border. Its
+   text and ready state stay real and the card's name is never covered. */
+@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll>.dc-grid>.dc-card.dc-progressed{
+  height:calc(var(--dc-shelf-face) + var(--dc-shelf-plate) - var(--dc-shelf-join,0px))!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-entire-paint.dc-progressed>.dc-progression{
+  inset:auto 6.2% 0!important;height:calc(var(--dc-shelf-plate) + 1px)!important;
+  border:1px solid #bb8238!important;border-top:1px solid #fce2a0!important;
+  border-radius:2px 2px 7px 7px!important;
+  background:linear-gradient(180deg,#fff2bd 0%,#f4d492 48%,#e5b365 100%)!important;
+  box-shadow:inset 0 1px 0 #fff3bc,0 1px 2px #45241099!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-entire-paint.dc-progressed>.dc-progression[data-progress-status=locked]{
+  background:linear-gradient(#e7d9b5,#c0aa78)!important;color:#60492d!important;
+ }
+}
+@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-entire-paint.dc-progressed>.dc-painted-card{
+  block-size:var(--dc-shelf-face)!important;height:var(--dc-shelf-face)!important;
+  inline-size:100%!important;width:100%!important;position:absolute!important;inset:0 0 auto!important;
+  object-fit:contain!important;
+ }
+}
+@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-progressed>.dc-progression:not([data-dense-label]){
+  font-size:clamp(8px,13.2cqi,12px)!important;gap:2px!important;letter-spacing:-.02em!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-progressed>.dc-progression>b{flex-shrink:0!important}
+}

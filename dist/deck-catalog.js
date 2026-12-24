@@ -48,25 +48,25 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   host.dataset.catalogBound='1';
   const tabs=[...host.querySelectorAll('[data-catalog-tab]')], cat=host.querySelector('#relay-dc-cards'), my=host.querySelector('#relay-dc-my');
   const region=host.querySelector('.dc-scroll'), select=host.querySelector('select'), entries=[...region.querySelectorAll('[data-catalog-faction]')];
-  // Quantize the visible shelf to whole rows. Real artwork stays at its
-  // intrinsic 2:3 aspect; an authenticated level plate is additional space.
-  // Never compress the card into a viewport-proportional square.
+  // Use the available shelf width, not the viewport height, to size faces.
+  // A partially visible next row is a natural scroll cue; no cramped cards
+  // or artificial empty shelf are needed on shorter phones.
   const sizeShelf=()=>{
     if(cat.hidden||!region.clientHeight||!region.clientWidth)return;
-    const w=region.clientWidth,h=cat.clientHeight-(host.querySelector('.dc-filter')?.offsetHeight||0);
-    const pad=Math.max(4,Math.round(w*.012)), gap=pad+2;
-    const plate=entries.some(el=>el.classList.contains('dc-progressed'))?Math.max(12,Math.round(w*.036)):0;
-    const columnGap=Math.max(6,Math.min(17,w*.03));
-    const maxWidth=(w-2*pad-3*columnGap)/4;
-    const rows=h>=490&&h>=w*1.18?4:h>=Math.max(270,3*(Math.min(maxWidth,60)*1.5+plate)+2*gap+2*pad)?3:2;
-    const maxHeight=(h-2*pad-(rows-1)*gap)/rows;
-    const cardWidth=Math.min(maxWidth,Math.max(30,(maxHeight-plate)/1.5));
+    const w=region.clientWidth,h=region.clientHeight;
+    const pad=Math.max(5,Math.round(w*.025));
+    const columnGap=Math.max(6,Math.min(13,Math.round(w*.024)));
+    const gap=Math.max(7,Math.min(13,Math.round(w*.023)));
+    const plate=entries.some(el=>el.classList.contains('dc-progressed'))?Math.max(12,Math.round(w*.037)):0;
+    const cardWidth=Math.max(30,(w-2*pad-3*columnGap)/4),face=cardWidth*1.5;
+    const join=plate?Math.max(6,Math.min(11,Math.round(w*.026))):0;
+    const rows=Math.max(1,Math.floor((h-2*pad+gap)/(face+plate-join+gap)));
     region.style.setProperty('--dc-shelf-width',cardWidth+'px');
-    region.style.setProperty('--dc-shelf-face',cardWidth*1.5+'px');
+    region.style.setProperty('--dc-shelf-face',face+'px');
     region.style.setProperty('--dc-shelf-plate',plate+'px');
-    const rowGap=rows===2?Math.min(12,Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1))):Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1));
-    region.style.setProperty('--dc-shelf-window',Math.min(h,2*pad+rows*(cardWidth*1.5+plate)+(rows-1)*rowGap)+'px');
-    region.style.setProperty('--dc-shelf-gap',rowGap+'px');
+    region.style.setProperty('--dc-shelf-join',join+'px');
+    region.style.setProperty('--dc-shelf-gap',gap+'px');
+    region.style.setProperty('--dc-shelf-column-gap',columnGap+'px');
     region.style.setProperty('--dc-shelf-pad',pad+'px');
     region.dataset.visibleRows=rows;
   };
