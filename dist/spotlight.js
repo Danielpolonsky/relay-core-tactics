@@ -22,7 +22,7 @@ export class TutorialSpotlight{
   this.lastLayout=null;this.layout();if(!this.frame)this.tick();
   if(changed)(data.interactive?this.action:this.next).focus({preventScroll:true});
  }
- hide(){this.root.hidden=true;document.querySelector('#app').inert=false;cancelAnimationFrame(this.frame);this.frame=null;this.lastLayout=null;}
+ hide(){this.root.hidden=true;document.querySelector('#app').inert=false;cancelAnimationFrame(this.frame);this.frame=null;this.lastLayout=null;this.previousPlacement=null;}
  tick(){if(this.root.hidden){this.frame=null;return;}this.layout();this.frame=requestAnimationFrame(()=>this.tick());}
  layout(){
   const data=this.current,target=data?.target;if(!target?.isConnected)return;
@@ -55,11 +55,16 @@ export class TutorialSpotlight{
   for(const [key,value]of Object.entries({x,y,width:bw,height:bh}))ring.setAttribute(key,value);
   Object.assign(this.action.style,{left:hit.x+'px',top:hit.y+'px',width:hit.w+'px',height:hit.h+'px'});
   {let tag=this.root.querySelector('.spotlight-tag');const name=small&&target.closest?.('.unit')?.getAttribute('aria-label')?.match(/^(?:Your|Rival) ([^.]+)\./)?.[1];if(name){if(!tag){tag=document.createElement('span');tag.className='spotlight-tag';tag.setAttribute('aria-hidden','true');this.root.append(tag);}tag.textContent=name;tag.hidden=false;Object.assign(tag.style,{left:(x+bw/2)+'px',top:Math.max(2,y-22)+'px'});}else if(tag)tag.hidden=true;}
-  const margin=14,gap=38,cx=Math.max(margin,Math.min(x+bw/2-cw/2,w-cw-margin));
-  const choices=[{x:cx,y:y+bh+gap},{x:cx,y:y-ch-gap},{x:margin,y:h-ch-margin},{x:margin,y:margin},{x:w-cw-margin,y:Math.max(margin,Math.min(y,h-ch-margin))}];
+  // Anchor the panel to the same safe edge; move only if it would obscure
+  // the target. Use the available side rails on roomy desktop viewports.
+  const margin=14,gap=26,cx=(w-cw)/2,cy=(h-ch)/2,preferBottom=y+bh/2<h/2;
+  const edges=[{edge:'bottom',x:cx,y:h-ch-margin},{edge:'top',x:cx,y:margin}],sides=[{edge:'left',x:margin,y:cy},{edge:'right',x:w-cw-margin,y:cy}];
+  if(!preferBottom)edges.reverse();if(x+bw/2<w/2)sides.reverse();
+  const choices=[...(w>=850?sides:edges),...(w>=850?edges:sides),{edge:'near-bottom',x:cx,y:y+bh+gap},{edge:'near-top',x:cx,y:y-ch-gap}];
   const overlap=c=>Math.max(0,Math.min(c.x+cw,x+bw+10)-Math.max(c.x,x-10))*Math.max(0,Math.min(c.y+ch,y+bh+10)-Math.max(c.y,y-10));
-  const candidates=choices.map((c,i)=>({x:Math.max(margin,Math.min(c.x,w-cw-margin)),y:Math.max(margin,Math.min(c.y,h-ch-margin)),rank:i}));
-  candidates.sort((a,b)=>overlap(a)-overlap(b)||a.rank-b.rank);const place=candidates[0];Object.assign(this.card.style,{left:place.x+'px',top:place.y+'px'});
+  const candidates=choices.map((c,i)=>({...c,x:Math.max(margin,Math.min(c.x,w-cw-margin)),y:Math.max(margin,Math.min(c.y,h-ch-margin)),rank:i}));
+  const stable=c=>this.previousPlacement?.edge===c.edge?0:1;
+  candidates.sort((a,b)=>overlap(a)-overlap(b)||stable(a)-stable(b)||a.rank-b.rank);const place=candidates[0];this.previousPlacement=place;Object.assign(this.card.style,{left:place.x+'px',top:place.y+'px'});
   const center={x:x+bw/2,y:y+bh/2},cardCenter={x:place.x+cw/2,y:place.y+ch/2};
   const below=cardCenter.y>center.y,sx=Math.max(place.x+18,Math.min(center.x,place.x+cw-18)),sy=below?place.y-9:place.y+ch+9,ex=center.x,ey=below?y+bh+8:y-8;
   // In a side-by-side landscape layout, point at the nearest edge of
