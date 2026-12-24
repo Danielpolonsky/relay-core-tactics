@@ -564,3 +564,25 @@ html.sb:not(#_):not(#__):not(#___) #modal-root .overlay .modal .spell-progressio
  #modal-root .overlay .modal .spell-progression-page .sp-level-pill{display:flex!important;align-items:center;justify-content:center;gap:2px}
  #modal-root .overlay .modal .spell-progression-page .sp-level-pill[aria-pressed=true] .ref-ink-glyph{filter:brightness(0) invert(.95) sepia(.18)}
 }
+
+/* Decks detail uses the same crisp header and navigation as the catalog. */
+.spell-progression-page .sp-decks-header{
+ background:url('./progression-card-assets/decks-header.webp') center/100% 100% no-repeat!important;
+}
+.spell-progression-page .sp-dock{
+ background:url('./garden/dock.webp') center 33.333333%/100% 400% no-repeat!important;
+}
+.spell-progression-page .sp-dock{
+ height:calc(100cqi * 215 / 853);
+}
+.spell-progression-page .sp-dock nav.garden-dock{
+ padding:0 2.8%!important;
+}
+@media(max-width:699px){
+ .spell-progression-page .sp-decks-header{height:calc(100cqi * .218)}
+}
+/* Hit area matches the visible gold-rimmed teal arrow in the approved art,
+   even on short portrait screens. No second arrow is painted over it. */
+.spell-progression-page .sp-decks-header .sp-back{
+ left:0!important;top:2%!important;width:19%!important;height:96%!important;z-index:5!important;cursor:pointer;
+}

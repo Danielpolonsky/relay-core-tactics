@@ -44,6 +44,11 @@ const content=await fetch('content.json').then(r=>r.json());E.configure(content)
 const lessonData=await fetch('lessons.json').then(r=>r.json());
 const {C,CH,CA}=E;
 const SAVE='relay.match.v7',SETTINGS='relay.settings.v1',CUSTOM='relay.crew.v1';
+const FIRST_VISIT_TUTORIAL='relay.first-visit-tutorial.v1';
+let previousVisit=false,firstVisitChoice=null,firstTutorialReturn=null;
+try{previousVisit=localStorage.getItem(SETTINGS)!==null;firstVisitChoice=localStorage.getItem(FIRST_VISIT_TUTORIAL);}catch{}
+function rememberFirstVisit(choice){firstVisitChoice=choice;try{localStorage.setItem(FIRST_VISIT_TUTORIAL,choice);}catch{}}
+
 let textOpen=false,firstBuildHex=null,cycleMode=false;
 let settings={threat:false,coach:0,sound:false,confirmActions:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false},custom=null;
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};custom=JSON.parse(localStorage.getItem(CUSTOM)||'null');if(custom){custom=E.completeDeck(custom);E.validateDeck(custom);}}catch{custom=null;}
@@ -158,8 +163,18 @@ function onlineResult(){if(canonicalActive)return canonicalResult();modal(`<div 
 
 function openSignIn(create=false){if(standalonePractice){toast('Accounts are available in the hosted game.');return;}accountMode=create?'create':'signin';welcome('account');$('#acct-user')?.focus({preventScroll:true});}
 function openPlayEntry(){
- modal(closeButton()+`<div class="sheet-heading"><div class="eyebrow">RELAY · FIRST CHAPTER</div><h2>Choose how to play</h2></div><p>Start a collection with one faction. Win Campaign battles, unlock the others, earn cards and challenge other players or AI rivals.</p><div class="modal-actions"><button class="primary" id="play-create">Create account &amp; start Campaign</button><button class="secondary" id="play-signin">Already have an account? Sign in</button><button class="secondary" id="play-practice">Practice without an account</button></div>`,'match-sheet standard-sheet');
+ modal(closeButton()+`<header class="chapter-heading"><img class="chapter-crest" src="first-chapter-assets/crest.webp" alt=""><span class="chapter-kicker">First chapter</span><h2>Begin your journey</h2></header><div class="chapter-paths"><button class="chapter-choice chapter-campaign" id="play-create" type="button"><img src="first-chapter-assets/campaign.webp" alt=""><span class="chapter-label"><strong>Start Campaign</strong><small>Create an account<br>Unlock factions &amp; earn cards</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><div class="chapter-divider"><i></i><span>Other paths</span><i></i></div><button class="chapter-choice" id="play-signin" type="button"><img src="first-chapter-assets/signin.webp" alt=""><span class="chapter-label"><strong>Sign in</strong><small>Continue your collection</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button class="chapter-choice" id="play-practice" type="button"><img src="first-chapter-assets/practice.webp" alt=""><span class="chapter-label"><strong>Practice</strong><small>No account needed</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet');
  returnHome=true;wireClose();$('#play-create').onclick=()=>openSignIn(true);$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true});
+}
+function offerFirstTutorial(continueEntry,rememberRoute=false){
+ rememberFirstVisit('pending');
+ modal(`<header class="chapter-heading"><img class="chapter-crest" src="first-chapter-assets/crest.webp" alt=""><span class="chapter-kicker">Welcome to Relay</span><h2>Your first battle</h2><p class="chapter-intro">Learn the basics in a guided battle, or jump straight in.</p></header><div class="chapter-paths"><button id="first-tutorial-start" class="chapter-choice chapter-campaign" type="button"><img src="first-chapter-assets/practice.webp" alt=""><span class="chapter-label"><strong>Play tutorial</strong><small>One move at a time</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button id="first-tutorial-skip" class="chapter-choice" data-close type="button"><img src="first-chapter-assets/campaign.webp" alt=""><span class="chapter-label"><strong>Skip for now</strong><small>Find it anytime in Learn</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet first-tutorial-sheet');
+ $('#first-tutorial-start').onclick=()=>{rememberFirstVisit('tutorial');firstTutorialReturn=rememberRoute?continueEntry:null;startTutorial('core');};
+ $('#first-tutorial-skip').onclick=()=>{rememberFirstVisit('skip');void continueEntry();};
+}
+function returnFromFirstTutorial(){
+ if(!firstTutorialReturn)return false;
+ const resume=firstTutorialReturn;firstTutorialReturn=null;void resume();return true;
 }
 function openBattleChoices(){
  if(!requireCollection())return;
@@ -1388,9 +1403,9 @@ const homeViews={
  battle(){
  const d=activeDeck(),f=faction(E.factionOf(d)),open=savedGame?.state.phase!=='ended'?savedGame?.state:null;
  const diff=difficultyProfile(settings.difficulty).name,A=setupObjective==='assault';
- const name=!account.signedIn?shortDeckName(d):collectionReady()&&collectionDecks().length?shortDeckName(d):'Choose a starter',defaultDeck=name.trim().toLowerCase()==='first steps';
+ const name=!account.signedIn?shortDeckName(d):collectionReady()&&collectionDecks().length?shortDeckName(d):'Choose a starter';
  const hit=(klass,id,label)=>`<button type="button" class="art-hit ${klass}" id="${id}" aria-label="${esc(label)}"><span class="sr-only">${esc(label)}</span></button>`;
- return `<div class="home-art-plane">
+ return `<div class="home-art-plane" data-cohesive-home>
  <h1 class="sr-only">RELAY Core Tactics</h1>
  <details class="art-settings"><summary class="art-hit" aria-label="Settings"><span class="sr-only">Settings</span></summary>
  <div class="home-ill-menu-panel">
@@ -1401,12 +1416,20 @@ const homeViews={
  <button id="home-difficulty"><span>Bot difficulty</span><b>${diff}</b></button>
  <button id="home-ai-opponents"><span>AI opponents</span><small>20 rivals · practice</small></button>
  ${arenaRow()}
- <button id="campaign-trail"><span>Campaign</span><small>${collectionUI?collectionUI.campaign().tracks.filter(t=>t.owned).length+' / 4 factions unlocked':standalonePractice?'Available in the hosted game':!account.signedIn?'Sign in to unlock factions':'Collection unavailable'}</small></button><button id="home-chests"><span>Chests</span><small>Earned rewards</small></button><button id="home-ranked"><span>Ranked Battle</span><small>Human first · AI fallback</small></button><button id="customize">Build a deck</button></div></details>
- <button type="button" id="change-deck" class="art-hit art-deck" aria-label="Change deck. Current deck: ${esc(name)}, ${esc(f.name)}">${defaultDeck?'':`<span class="art-dynamic-deck" aria-hidden="true">${esc(name)}</span>`}</button>
- ${hit('art-battle','battle',`Battle: ${A?'General Assault':'Core Heist'} against a ${diff} bot`)}
- ${hit('art-friend','play-friend','Friend: play with a friend')}
- ${hit('art-custom','quick-play','Custom match')}
- ${hit('art-tutorial','learn-tutorial','Tutorial')}
+ <button id="customize">Build a deck</button></div></details>
+ <div class="home-menu-underlay" aria-hidden="true"></div>
+ <section class="home-command-menu" aria-label="Battle menu">
+ <img class="home-menu-paint" src="home-menu-assets/panel.webp" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
+ <button type="button" id="change-deck" class="art-hit art-deck menu-deck" aria-label="Change deck. Current deck: ${esc(name)}, ${esc(f.name)}"><span class="home-menu-deck-name" aria-hidden="true">${esc(name)}</span></button>
+ ${hit('art-battle menu-battle','battle',`Battle: ${A?'General Assault':'Core Heist'} against a ${diff} bot`)}
+ ${hit('menu-ranked','home-ranked','Ranked Battle: human first, AI fallback')}
+ <button type="button" class="art-hit menu-arenas" id="home-arenas" data-arena-route-entry aria-label="Open Arenas"><span class="sr-only">Arenas</span></button>
+ ${hit('menu-campaign','campaign-trail','Campaign: unlock factions')}
+ ${hit('menu-chests','home-chests','Chests: earned rewards')}
+ ${hit('art-friend menu-friend','play-friend','Friend: play with a friend')}
+ ${hit('art-custom menu-custom','quick-play','Custom match')}
+ ${hit('art-tutorial menu-tutorial','learn-tutorial','Tutorial')}
+ </section>
 
  </div>`;},
  decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=allDecks().filter(d=>!savedDecks.some(x=>x.id===d.id)).concat(collectionDecks().filter(d=>!allDecks().some(x=>x.id===d.id))),fid=E.factionOf(act),f=faction(fid),A=setupObjective==='assault',g=C.generals.find(x=>x.faction===fid),own=savedDecks.some(d=>d.id===act.id);
@@ -1677,7 +1700,7 @@ function welcome(tab=homeTab,unit=null,restore=null){if(tab!==homeTab){clearTime
   }
   if($('#resume'))$('#resume').onclick=resumeMatch;if($('#resume-online'))$('#resume-online').onclick=resumeAuthoritativeBattle;if($('#campaign-trail'))$('#campaign-trail').onclick=()=>campaignLink();
   if($('#home-chests'))$('#home-chests').onclick=()=>showChests();if($('#home-ranked'))$('#home-ranked').onclick=openRanked;
-  if(!standalonePractice&&$('.home-art-plane')){applyArenaHomeTheme($('.home-art-plane'),{getArenaView:()=>collectionUI?.getArenaView?.()??{available:false,reason:'Sign in for arena progression.',canPractice:true},onOpenArena:openArenaProgression,deckName:()=>shortDeckName(activeDeck())});}
+  if(!standalonePractice&&$('.home-art-plane')){applyArenaHomeTheme($('.home-art-plane'),{getArenaView:()=>collectionUI?.getArenaView?.()??{available:false,reason:'Sign in for arena progression.',canPractice:true},onOpenArena:openArenaProgression,deckName:()=>!account.signedIn||collectionReady()&&collectionDecks().length?shortDeckName(activeDeck()):'Choose a starter'});}else if($('#home-arenas'))$('#home-arenas').onclick=()=>toast('Arenas are available in the hosted game.');
   $('#change-deck').onclick=()=>navigateWelcome('decks');
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
   $('#battle').onclick=()=>{if(!account.signedIn&&!standalonePractice){openPlayEntry();return;}if(collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
@@ -1753,7 +1776,7 @@ function wireAccount(){
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(username))return field('acct-user','Usernames are 3–20 letters, numbers, - or _.');
   if(create&&password.length<8)return field('acct-pass','Passwords need at least 8 characters.');if(!password)return field('acct-pass','Enter your password.');
   btn.disabled=true;btn.textContent=create?'Creating…':'Signing in…';
-  try{const local={decks:[],activeDeck:{}},p=create?await account.signUp({username,password,displayName:$('#acct-display')?.value.trim()},local):await account.signIn({username,password},local);location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':''));}
+  try{const local={decks:[],activeDeck:{}},p=create?await account.signUp({username,password,displayName:$('#acct-display')?.value.trim()},local):await account.signIn({username,password},local);location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'&entry=campaign':''));}
   catch(x){btn.disabled=false;btn.textContent=create?'Create account':'Sign in';show(x.message);}};
  if($('#name-form'))$('#name-form').onsubmit=async e=>{e.preventDefault();const v=$('#display-name').value.trim();if(!v)return;try{await account.push({displayName:v});toast('Name saved.');welcome('account');}catch(x){toast(x.message);}};
  if($('#sync-now'))$('#sync-now').onclick=()=>{syncAccount();setTimeout(()=>homeTab==='account'&&$('.modal.home')&&welcome('account'),900);};
@@ -2233,7 +2256,7 @@ function exitTutorial(){
  if(tutorialReturn){({state,initial,log,scene,sceneIndex,replay,restored,setupObjective}=tutorialReturn);tutorialReturn=null;}
  clearSelection();drawTiles();closeModal();if(!restored&&!scene)welcome();
 }
-function tutorialMenu(){spotlight.hide();modal(closeButton()+'<div class="sheet-heading"><div class="eyebrow">LESSON PAUSED</div><h2>Take your time.</h2><p>Your regular match stays saved separately.</p></div><div class="modal-actions"><button id="return-tutorial" class="primary">Keep learning</button><button id="restart-tutorial" class="secondary">Restart lesson</button><button id="exit-tutorial" class="secondary">Save & exit</button></div>','match-sheet pause-sheet');wireClose();$('#return-tutorial').onclick=closeModal;$('#restart-tutorial').onclick=()=>startTutorial(tutorial.track);$('#exit-tutorial').onclick=exitTutorial;}
+function tutorialMenu(){spotlight.hide();modal(closeButton()+'<div class="sheet-heading"><div class="eyebrow">LESSON PAUSED</div><h2>Take your time.</h2><p>Your regular match stays saved separately.</p></div><div class="modal-actions"><button id="return-tutorial" class="primary">Keep learning</button><button id="restart-tutorial" class="secondary">Restart lesson</button><button id="exit-tutorial" class="secondary">Save & exit</button></div>','match-sheet pause-sheet');wireClose();$('#return-tutorial').onclick=closeModal;$('#restart-tutorial').onclick=()=>startTutorial(tutorial.track);$('#exit-tutorial').onclick=()=>{exitTutorial();returnFromFirstTutorial();};}
 function tutorialSelfOrder(){const a=tutorial&&T.tutorialSteps[tutorialOrder()].order;return !!a&&a.type==='play'&&!a.path&&!a.hex&&!a.targetId;}
 function commitTutorial(command){
  if(tutorial.waiting||tutorial.intro||modalOpen)return;
@@ -2277,9 +2300,9 @@ function finishTutorial(){
  tutorial.completed=true;settings.tutorialComplete=true;saveSettings();try{localStorage.removeItem(TUTORIAL_SAVE);}catch{}spotlight.hide();const hasMatch=!!savedGame||!!tutorialReturn?.restored,core=tutorial.track==='core';
  modal('<div class="eyebrow">LESSON COMPLETE</div>'+guideMedallion(core?0:4)+'<h2 class="reward-title">'+(core?'Your first breakthrough.':'Your Robot crew is ready.')+'</h2><p>'+(core?'Move into range → attack/card → Confirm. Defeat rival general.':'Buildings finish next turn. Connect Robots; support with general/cards.')+'</p><div class="modal-actions"><button id="tutorial-play" class="primary">Play an easy match</button>'+(hasMatch?'<button id="tutorial-resume-match" class="secondary">Resume your match</button>':'')+(core?'<button id="tutorial-buildings" class="secondary">Optional: learn buildings</button>':'')+'<button id="tutorial-done" class="secondary">Main menu</button></div>','result match-sheet standard-sheet reward-page training-finish');
  const begin=()=>start({practiceOnly:true,objective:'assault',south:T.starterDeck,north:C.assaultPresets.find(d=>d.id==='assault_bloom_evolution'),mode:'solo',difficulty:'easy',firstTeam:'S'});
- $('#tutorial-play').onclick=()=>{exitTutorial();if(hasMatch){modal('<h2>Start a practice match?</h2><p>Replaces current match with Easy match using tutorial team.</p><div class="modal-actions"><button id="start-beginner" class="primary">Start match</button><button id="keep-match" class="secondary">Keep my match</button></div>');$('#start-beginner').onclick=begin;$('#keep-match').onclick=()=>{closeModal();if(!restored)welcome();};}else begin();};
- if(hasMatch)$('#tutorial-resume-match').onclick=()=>{exitTutorial();if(!restored&&savedGame){({state,initial,log}=structuredClone(savedGame));restored=true;setupObjective=E.isAssault(state)?'assault':'heist';drawTiles();closeModal();if(state.phase==='ended')result();}};
- if(core)$('#tutorial-buildings').onclick=()=>startTutorial('buildings');$('#tutorial-done').onclick=()=>{exitTutorial();welcome();};
+ $('#tutorial-play').onclick=()=>{firstTutorialReturn=null;exitTutorial();if(hasMatch){modal('<h2>Start a practice match?</h2><p>Replaces current match with Easy match using tutorial team.</p><div class="modal-actions"><button id="start-beginner" class="primary">Start match</button><button id="keep-match" class="secondary">Keep my match</button></div>');$('#start-beginner').onclick=begin;$('#keep-match').onclick=()=>{closeModal();if(!restored)welcome();};}else begin();};
+ if(hasMatch)$('#tutorial-resume-match').onclick=()=>{firstTutorialReturn=null;exitTutorial();if(!restored&&savedGame){({state,initial,log}=structuredClone(savedGame));restored=true;setupObjective=E.isAssault(state)?'assault':'heist';drawTiles();closeModal();if(state.phase==='ended')result();}};
+ if(core)$('#tutorial-buildings').onclick=()=>startTutorial('buildings');$('#tutorial-done').onclick=()=>{exitTutorial();if(!returnFromFirstTutorial())welcome();};
 }
 
 $('#footer-status').textContent='RELAY · COLLECTION PLAY';dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint'),app=$('#app');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');let held=false;const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis){app.inert=true;if(!held)$('#rotate-continue')?.focus({preventScroll:true});held=true;}else if(held){held=false;app.inert=false;}};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();
@@ -2294,7 +2317,7 @@ const gameQuery=new URLSearchParams(location.search);
  }catch(err){collectionUI=null;if(account.signedIn){savedDecks=[];custom=null;savedGame=null;}collectionError=err.message;$('#footer-status').textContent='COLLECTION UNAVAILABLE · FIXED-STAT PRACTICE';}
  if(collectionUI){const reconcile=()=>{const rev=collectionUI?.snapshot().revision;if($('.modal.home')&&landingKey())refreshCollection()?.then(after=>{if(after.revision!==rev&&landingKey())welcome(homeTab);}).catch(e=>toast(e.message));};addEventListener('pageshow',reconcile);addEventListener('focus',reconcile);}
 
-if(!inviteCode&&gameQuery.get('onboarding')==='1'&&collectionUI?.campaign().needsStarter){location.replace('./campaign/'+(gameQuery.get('play')==='ranked'?'?play=ranked':''));}
+if(!inviteCode&&gameQuery.get('onboarding')==='1'&&collectionUI&&(collectionUI.campaign().needsStarter||gameQuery.get('entry')==='campaign')){location.replace('./campaign/'+(gameQuery.get('play')==='ranked'?'?play=ranked':''));}
 else if(!inviteCode&&gameQuery.get('campaign')==='battle')await resumeAuthoritativeBattle();
 else if(!inviteCode&&gameQuery.get('board-test')==='1')startBoardTest();
 else{
@@ -2309,8 +2332,18 @@ else{
    welcome(tab);landingPages.set(tab,root.firstElementChild);root.replaceChildren();
   }}finally{preparingLanding=false;root.hidden=false;root.style.removeProperty('display');}
   try{const dest=gameQuery.get('tab');welcome(['decks','factions','learn','account'].includes(dest)?dest:'battle')}finally{swappingLanding=false;}
-  if(gameQuery.get('play')==='ranked'&&!standalonePractice){if(collectionUI?.ranked()?.status==='matched'||collectionUI?.ranked()?.status==='queued')await resumeAuthoritativeBattle();else openRanked();}
- }else{welcome();onlineIntro(inviteCode);}
+ }else welcome();
+ // Fresh visitors decide once, before any requested ranked or friend entry.
+ // A pending decision survives reloads; established players retain their normal route.
+ const initialTab=['decks','factions','learn','account'].includes(gameQuery.get('tab'))?gameQuery.get('tab'):'battle';
+ const enterRequestedRoute=async()=>{if($('.first-tutorial-sheet')||tutorial===null&&!$('.modal.home'))welcome(initialTab);
+  if(inviteCode)onlineIntro(inviteCode);
+  else if(gameQuery.get('entry')==='campaign'&&gameQuery.get('play')!=='ranked'){if(account.signedIn)campaignLink();else openPlayEntry();}
+  else if(gameQuery.get('play')==='ranked'&&!standalonePractice){if(collectionUI?.ranked()?.status==='matched'||collectionUI?.ranked()?.status==='queued')await resumeAuthoritativeBattle();else openRanked();}
+ };
+ const needsFirstTutorial=(firstVisitChoice==='pending'||!firstVisitChoice&&!previousVisit)&&!account.signedIn&&!savedGame&&!settings.tutorialComplete&&!readTutorial()&&!custom&&!savedDecks.length;
+ if(needsFirstTutorial)offerFirstTutorial(enterRequestedRoute,!!inviteCode||gameQuery.get('play')==='ranked'||gameQuery.get('entry')==='campaign');
+ else await enterRequestedRoute();
 }
 $('#relay-boot')?.remove();
 // These are background detail upgrades, not prerequisites for a tap.

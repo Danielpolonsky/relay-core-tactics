@@ -93,9 +93,14 @@ export function applyArenaHomeTheme(plane,{getArenaView,onOpenArena=()=>{},deckN
  const prior=homeMounts.get(plane);if(prior){prior.update({getArenaView,onOpenArena,deckName});prior.controller.refresh();return prior.controller;}
  let options={getArenaView,onOpenArena,deckName};
  let frame=0,destroyed=false,observer,legacyWait=0,themeRevision=0;const doc=plane.ownerDocument;
- let button=plane.querySelector('[data-arena-route-entry]');if(button)throw Error('Arena home decoration already installed');
- button=doc.createElement('button');button.type='button';button.className='ar-home-entry';button.dataset.arenaRouteEntry='';button.innerHTML=`<img alt="" aria-hidden="true" src="${asset('arena-trophy-cut.webp')}"><span>Arenas</span>`;button.setAttribute('aria-label','Open Arenas');plane.append(button);
- const deck=doc.createElement('span');deck.className='ar-theme-deck-name';deck.setAttribute('aria-hidden','true');plane.append(deck);
+ const painted=plane.hasAttribute('data-cohesive-home');
+ let button=plane.querySelector('[data-arena-route-entry]'),deck=plane.querySelector('.home-menu-deck-name');
+ if(painted){if(!button||!deck)throw Error('Missing painted Arena target or deck name');}
+ else{
+  if(button)throw Error('Arena home decoration already installed');
+  button=doc.createElement('button');button.type='button';button.className='ar-home-entry';button.dataset.arenaRouteEntry='';button.innerHTML=`<img alt="" aria-hidden="true" src="${asset('arena-trophy-cut.webp')}"><span>Arenas</span>`;button.setAttribute('aria-label','Open Arenas');plane.append(button);
+  deck=doc.createElement('span');deck.className='ar-theme-deck-name';deck.setAttribute('aria-hidden','true');plane.append(deck);
+ }
  const onClick=e=>{e.preventDefault();e.stopPropagation();options.onOpenArena();};button.addEventListener('click',onClick);
  // WebCodecs actor explicitly reports visibility. Legacy 2D canvas is sampled just once (with alpha) until the first actual
  // animated frame is painted. If reduced motion or canvas not ready, keep the approved static painting, never two Generals.
@@ -114,5 +119,5 @@ export function applyArenaHomeTheme(plane,{getArenaView,onOpenArena=()=>{},deckN
  if(v.theme!==GROTTO_THEME||plane.dataset.arenaTheme===GROTTO_THEME)return Promise.resolve(setTheme(v.theme));
  if(!plane.dataset.arenaTheme)plane.dataset.arenaTheme=POOL_THEME;plane.dataset.arenaThemePending=v.theme;
  return preloadArenaUI({route:false,unlock:false,theme:v.theme}).then(ok=>{if(ok)return setTheme(v.theme);if(revision===themeRevision&&!destroyed){delete plane.dataset.arenaThemePending;button.setAttribute('aria-label','Open Arenas; new theme artwork could not be loaded');}return false;});};
- observer=new MutationObserver(queueActor);observer.observe(plane,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true});const controller=Object.freeze({refresh,destroy(){destroyed=true;homeMounts.delete(plane);if(frame)doc.defaultView.cancelAnimationFrame(frame);observer.disconnect();button.removeEventListener('click',onClick);button.remove();deck.remove();delete plane.dataset.arenaTheme;delete plane.dataset.arenaThemePending;delete plane.dataset.arenaHeroReady;}});homeMounts.set(plane,{controller,update:next=>{options=next;}});refresh();return controller;
+ observer=new MutationObserver(queueActor);observer.observe(plane,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true});const controller=Object.freeze({refresh,destroy(){destroyed=true;homeMounts.delete(plane);if(frame)doc.defaultView.cancelAnimationFrame(frame);observer.disconnect();button.removeEventListener('click',onClick);if(!painted){button.remove();deck.remove();}delete plane.dataset.arenaTheme;delete plane.dataset.arenaThemePending;delete plane.dataset.arenaHeroReady;}});homeMounts.set(plane,{controller,update:next=>{options=next;}});refresh();return controller;
 }

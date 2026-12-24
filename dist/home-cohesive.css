@@ -1,0 +1,77 @@
+/* New illustrated menu uses a single hand-painted board. All eight destinations are real
+   native button targets aligned to the painted labels. Existing sky, actor, water and dock remain. */
+#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]{
+ --hc-w:min(var(--dock-width),calc((100dvh - var(--exact-top) - var(--chin) - var(--dock-height)) * .61));
+ --hc-h:calc(var(--hc-w) * 1086 / 1448);
+ --hc-bottom:15%;
+}
+#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"]{--hc-bottom:0px}
+#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]::after{
+ clip-path:inset(0 0 var(--hc-bottom) 0)!important;
+ mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--hc-bottom) - var(--hc-h) + 9px),transparent calc(100% - var(--hc-bottom) - var(--hc-h) + 52px));
+}
+#modal-root .home-art-plane[data-cohesive-home] .home-menu-underlay{
+ position:absolute;left:50%;bottom:var(--hc-bottom);transform:translateX(-50%);
+ width:var(--dock-width);height:calc(var(--hc-h) - 9px);pointer-events:none;z-index:0;
+ background:url('garden/boards.webp') center / 100% 100% no-repeat,#6b3e19;
+ mask-image:linear-gradient(transparent,#000 45px);
+}
+#modal-root .home-art-plane[data-cohesive-home] .home-command-menu{
+ position:absolute;left:50%;bottom:var(--hc-bottom);transform:translateX(-50%);
+ width:var(--hc-w);height:var(--hc-h);max-width:none;max-height:none;z-index:3;
+ padding:0;margin:0;border:0;background:none;box-shadow:none;isolation:isolate;
+}
+#modal-root .home-art-plane[data-cohesive-home] .home-menu-paint{
+ position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill;display:block;
+ pointer-events:none;user-select:none;max-width:none!important;max-height:none!important;
+}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .art-hit{
+ --ax:0%!important;--ay:0%!important;--aw:0%!important;--ah:0%!important;border-radius:14px;touch-action:manipulation;
+}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-deck{--ax:16%!important;--ay:4%!important;--aw:68%!important;--ah:17%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-battle{--ax:5%!important;--ay:21%!important;--aw:56%!important;--ah:21%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-ranked{--ax:62%!important;--ay:21%!important;--aw:33%!important;--ah:21%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-arenas{--ax:4%!important;--ay:43%!important;--aw:30%!important;--ah:30%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-campaign{--ax:35%!important;--ay:43%!important;--aw:30%!important;--ah:30%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-chests{--ax:66%!important;--ay:43%!important;--aw:30%!important;--ah:30%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-friend{--ax:4%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-custom{--ax:35%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-command-menu .menu-tutorial{--ax:66%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+#modal-root .modal.exact-lobby .home-art-plane[data-cohesive-home] .home-menu-deck-name{
+ position:absolute;top:24%;height:57%;left:17%;width:68%;display:flex;align-items:center;justify-content:center;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#51280f!important;
+ font:900 clamp(10px,4.6vw,20px)/1 Grandstander,Lagoon,serif!important;letter-spacing:-.025em;
+ text-transform:none!important;text-shadow:0 1px #fff2c9!important;
+ pointer-events:none;
+}
+/* Lily Pool's pre-existing painted planks and side vegetation extend behind the
+   entire new plate; the opaque illustrated plate conceals all retired controls. */
+#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home]:not([data-arena-theme="mushroom-grotto"])::after{
+ clip-path:inset(0 0 14.85% 0)!important;mask-image:none;
+}
+#modal-root .home-art-plane[data-cohesive-home]:not([data-arena-theme="mushroom-grotto"]) .home-menu-underlay{display:none}
+/* Grotto's legacy percentage targets were for its old baked menu. Override
+   within the same important garden layer so the real hit zones follow this panel. */
+@layer garden{
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-command-menu .menu-deck{--ax:16%!important;--ay:4%!important;--aw:68%!important;--ah:17%!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-command-menu .menu-battle{--ax:5%!important;--ay:21%!important;--aw:56%!important;--ah:21%!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-command-menu .menu-friend{--ax:4%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-command-menu .menu-custom{--ax:35%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-command-menu .menu-tutorial{--ax:66%!important;--ay:74%!important;--aw:30%!important;--ah:18%!important}
+}
+/* Grotto's retired deck plaque starts slightly higher than the new menu.
+   Begin its crossfade before that baked plaque, never expose a duplicate control. */
+#modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"]::after{
+ mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--hc-h) - 48px),transparent calc(100% - var(--hc-h) - 20px));
+}
+#modal-root .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-menu-underlay{
+ height:calc(var(--hc-h) + 49px);mask-image:linear-gradient(transparent,#000 35px);
+}
+/* Phone Grotto: shift the unified menu up to cover the old deck plaque rather
+   than replace the painted flowers with a broad wood strip. The original
+   mushroom foreground stays visible and the original dock still fills the chin. */
+@media(max-width:600px){
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"]{--hc-bottom:min(24px,2.8dvh)}
+ #modal-root .modal.exact-lobby .home-shell[data-exact-home] .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"]::after{mask-image:none}
+ #modal-root .home-art-plane[data-cohesive-home][data-arena-theme="mushroom-grotto"] .home-menu-underlay{display:none}
+}

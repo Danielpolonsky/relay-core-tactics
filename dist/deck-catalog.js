@@ -1,4 +1,3 @@
-import {referenceCount,referenceFaction} from './progression/reference-ink.js';
 const priority=['cmd_dash','sig_patch_up','sig_willow_trail','sig_rimeguard_shell','cmd_strike','cmd_shove','cmd_swap','cmd_guard','cmd_mark','cmd_bolt','cmd_repair','cmd_jam'];
 const paint=new Set(['cmd_dash','cmd_repair','cmd_bolt','cmd_cleanse','cmd_guard','cmd_mark','cmd_shove','cmd_strike','cmd_swap','cmd_jam','sig_patch_up','sig_rimeguard_shell','sig_willow_trail','sig_eclipse_nova']);
 const factions=[['all','All Factions'],['neutral','Neutral'],['robots','The Circuit'],['aliens','The Bloom'],['squirrels','The Bramblefolk'],['frost','The Rimebound']];
@@ -31,11 +30,8 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
     const progress=pv?.status!=='reference'&&pv?renderCatalogProgress(pv):null;
     const aria=escape([d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],progress?.label].filter(Boolean).join(', '));
     const base=painted&&firstPaint(painted);
-    // Progression's approved card+level plate requires a snug fit. Inline SVG
-    // otherwise preserves its intrinsic aspect inside even object-fit:fill;
-    // use a view fragment only for this slot, leaving every artwork byte and
-    // normal battle face intact. WEBP first-paint previews already fill.
-    const full=progress&&painted?.endsWith('.svg')?painted+'#svgView(preserveAspectRatio(none))':painted;
+    // Keep the SVG's real portrait aspect and the level plate separate.
+    const full=progress&&painted?.endsWith('.svg')?painted+'#svgView(preserveAspectRatio(xMidYMid meet))':painted;
     const under=base&&base!==painted?' style="--dc-under:url('+escape(base)+')"':'';
     const content=painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="200" height="300" src="'+escape(base&&base!==painted?base:full)+'"'+(base&&base!==painted?' data-full-face="'+escape(full)+'"':'')+'>':null;
     return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'"'+under+' data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(progress?.html||'')+'</button>';
@@ -43,7 +39,7 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
   const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');
   const count=rememberedFaction==='all'?defs.length:defs.filter(d=>F(d)===rememberedFaction).length, factionLabel=factions.find(([key])=>key===rememberedFaction)[1].replace(/^The /,'');
-  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero"><h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+(progressionView?referenceFaction(factionLabel):factionLabel)+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite" '+(progressionView?'data-reference-ink':'')+'>'+(progressionView?referenceCount(count):count+' Cards')+'</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
+  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero"><h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+escape(factionLabel)+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite" '+'data-live-count'+'>'+count+' Cards'+'</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
 }
 
 export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
@@ -51,13 +47,36 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   host.dataset.catalogBound='1';
   const tabs=[...host.querySelectorAll('[data-catalog-tab]')], cat=host.querySelector('#relay-dc-cards'), my=host.querySelector('#relay-dc-my');
   const region=host.querySelector('.dc-scroll'), select=host.querySelector('select'), entries=[...region.querySelectorAll('[data-catalog-faction]')];
+  // Quantize the visible shelf to whole rows. Real artwork stays at its
+  // intrinsic 2:3 aspect; an authenticated level plate is additional space.
+  // Never compress the card into a viewport-proportional square.
+  const sizeShelf=()=>{
+    if(cat.hidden||!region.clientHeight||!region.clientWidth)return;
+    const w=region.clientWidth,h=region.clientHeight;
+    const pad=Math.max(4,Math.round(w*.012)), gap=pad+2;
+    const plate=entries.some(el=>el.classList.contains('dc-progressed'))?Math.max(12,Math.round(w*.036)):0;
+    const columnGap=Math.max(9,Math.min(17,w*.034));
+    const maxWidth=(w-2*pad-3*columnGap)/4;
+    const rows=h>=490&&h>=w*1.18?4:h>=270?3:2;
+    const maxHeight=(h-2*pad-(rows-1)*gap)/rows;
+    const cardWidth=Math.min(maxWidth,Math.max(30,(maxHeight-plate)/1.5));
+    region.style.setProperty('--dc-shelf-width',cardWidth+'px');
+    region.style.setProperty('--dc-shelf-face',cardWidth*1.5+'px');
+    region.style.setProperty('--dc-shelf-plate',plate+'px');
+    const rowGap=Math.max(gap,(h-2*pad-rows*(cardWidth*1.5+plate))/(rows-1));
+    region.style.setProperty('--dc-shelf-gap',rowGap+'px');
+    region.style.setProperty('--dc-shelf-pad',pad+'px');
+    region.dataset.visibleRows=rows;
+  };
+  const observer=new ResizeObserver(()=>sizeShelf());
+  observer.observe(region);
   const choose=(tab,focus=false)=>{
     rememberedTab=tab;
     host.dataset.tab=tab;
     cat.hidden=tab!=='catalog';
     my.hidden=tab!=='my';
     tabs.forEach(b=>{const active=b.dataset.catalogTab===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;if(active&&focus)b.focus()});
-    if(tab==='catalog'){if(rememberedY)region.scrollTop=rememberedY;}
+    if(tab==='catalog'){sizeShelf();if(rememberedY)region.scrollTop=rememberedY;}
     else my.scrollTop=rememberedMyY;
   };
   my.addEventListener('scroll',()=>{if(!my.hidden&&my.isConnected)rememberedMyY=my.scrollTop},{passive:true});
@@ -78,12 +97,10 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{}}={}) {
   select.addEventListener('change',()=>{
     rememberedFaction=select.value;
     const output=host.querySelector('.dc-count'),factionLabel=select.selectedOptions[0].text.replace(/^The /,'');
-    if(output.hasAttribute('data-reference-ink'))host.querySelector('.dc-select b').innerHTML=referenceFaction(factionLabel);
-    else host.querySelector('.dc-select b').textContent=factionLabel;
+    host.querySelector('.dc-select b').textContent=factionLabel;
     let count=0;
     entries.forEach(b=>{b.hidden=rememberedFaction!=='all'&&b.dataset.catalogFaction!==rememberedFaction;if(!b.hidden)count++});
-    if(output.hasAttribute('data-reference-ink'))output.innerHTML=referenceCount(count);
-    else output.textContent=count+(count===1?' Card':' Cards');
+    output.textContent=count+(count===1?' Card':' Cards');
     host.querySelector('.dc-empty').hidden=count>0;
     region.scrollTop=rememberedY=0;
   });

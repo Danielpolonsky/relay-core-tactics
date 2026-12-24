@@ -318,3 +318,140 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
 @media(forced-colors:active){
  #modal-root .relay-deck-catalog .ref-ink-glyph{background:none!important;color:CanvasText!important;width:auto!important;height:auto!important;overflow:visible!important}
 }
+
+/* Decks production polish. Use the full-resolution approved painting and
+   shared four-menu dock, never magnify the earlier 316px reference crop.
+   Catalog cells are measured independently of guest/collection state. */
+@layer garden{
+ #modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog){
+  --dock-width:min(100vw,560px,74dvh);
+  --dock-height:calc(var(--dock-width) * 215 / 853);
+  padding:0!important;max-width:var(--dock-width)!important;
+  width:var(--dock-width)!important;display:flex!important;flex-direction:column!important;
+ }
+ #modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog)>.garden-dock{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:100%!important;height:calc(var(--dock-height) + var(--chin,0px))!important;
+  flex:0 0 auto!important;margin:0!important;padding:0 2.8% var(--chin,0px)!important;
+  background:url('./garden/dock.webp') center 33.333333%/100% 400% no-repeat!important;
+ }
+ #modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog)>.garden-dock::after{display:none!important}
+ #modal-root .relay-deck-catalog .dc-hero {
+  height:calc(100cqi * 211 / 898);flex:none;
+  background:url('./progression-card-assets/decks-header.webp') center/100% 100% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%;left:2%}
+ #modal-root .relay-deck-catalog .dc-deck-strip{
+  height:calc(100cqi * 150 / 898);
+  background:url('./deck-catalog-assets/decks-approved.webp') 0 13.171%/100% 1168% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog .dc-deck-strip:has(.dc-active-name:not([data-first])){
+  background-image:url('./deck-catalog-assets/decks-approved.webp')!important;
+ }
+ #modal-root .relay-deck-catalog .dc-deck-strip .dc-active-name:not([data-first]){
+  left:9%!important;top:19%!important;width:50%!important;height:59%!important;
+  background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;
+  padding:0 5%;border-radius:16px;
+ }
+ #modal-root .relay-deck-catalog .dc-deck-strip .dc-active-name:not([data-first]) span{background:none;box-shadow:none;font-size:clamp(12px,4.4cqi,22px);width:100%;padding:1%}
+ #modal-root .relay-deck-catalog .dc-edit{right:4%;top:16%;width:30%;height:63%}
+ #modal-root .relay-deck-catalog .dc-tabs{
+  height:calc(100cqi * 124 / 898);padding:1.6% 8% 2.2% 9%;gap:5px;
+  background:url('./deck-catalog-assets/decks-approved.webp') 0 22.174%/100% 1412.9% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog[data-tab=my] .dc-tabs button{
+  font:700 clamp(12px,4.5cqi,22px)/1 RelayDeckHand,Georgia,serif!important;
+  color:#48200d!important;background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog[data-tab=my] .dc-tabs button:first-child{
+  color:#ffefc0!important;background:url('./garden/sign-lagoon.webp') center/100% 100% no-repeat!important
+ }
+ #modal-root .relay-deck-catalog .dc-filter{
+  height:calc(100cqi * 97 / 898);padding:0 4%;background:url('./deck-catalog-assets/decks-approved.webp') 0 29.305%/100% 1806.18% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog .dc-filter .dc-select{
+  position:absolute!important;left:3%!important;top:11%!important;width:41.2%!important;height:75%!important;
+  background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;
+ }
+ #modal-root .relay-deck-catalog .dc-filter .dc-select b{
+  inset:0 19% 0 8%!important;font:700 clamp(11px,3.8cqi,20px)/1 RelayDeckHand,Georgia,serif!important;
+  letter-spacing:-.04em;justify-content:center!important;white-space:nowrap
+ }
+ #modal-root .relay-deck-catalog .dc-filter .dc-select i{opacity:1!important}
+ #modal-root .relay-deck-catalog .dc-filter .dc-count{
+  position:absolute!important;right:4.4%!important;top:12%!important;width:33%!important;height:70%!important;
+  background:url('./garden/sign-brass.webp') center/100% 100% no-repeat!important;
+  justify-content:center!important;font:900 clamp(11px,3.8cqi,21px)/1 RelayDeckHand,Georgia,serif!important
+ }
+ #modal-root .relay-deck-catalog .dc-scroll{
+  background:#784421 url('./garden/boards.webp') center top/100% auto repeat-y!important;
+  scrollbar-width:none;min-height:0;overscroll-behavior:contain;
+ }
+ #modal-root .relay-deck-catalog .dc-scroll::-webkit-scrollbar{display:none}
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid,
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid:has(.dc-progressed){
+  padding:var(--dc-shelf-pad,8px)!important;grid-template-columns:repeat(4,var(--dc-shelf-width, minmax(0,1fr)))!important;
+  justify-content:space-between;gap:var(--dc-shelf-gap,7px)!important;align-content:start;
+ }
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid>.dc-card,
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid>.dc-card.dc-progressed{
+  height:calc(var(--dc-shelf-face, 115px) + var(--dc-shelf-plate, 0px))!important;
+  aspect-ratio:auto!important;--dc-progress-foot:var(--dc-shelf-plate,0px);
+ }
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid>.dc-card:not(.dc-progressed){
+  height:var(--dc-shelf-face,115px)!important
+ }
+ #modal-root .relay-deck-catalog .dc-scroll .dc-entire-paint>.dc-painted-card{
+  width:100%!important;height:var(--dc-shelf-face,115px)!important;object-fit:contain!important;
+ }
+ #modal-root .relay-deck-catalog .dc-scroll .dc-entire-paint.dc-progressed>.dc-progression{
+  height:calc(var(--dc-shelf-plate,16px) + 1px)!important;
+ }
+ #modal-root .relay-deck-catalog .dc-scroll .dc-progression:not([data-dense-label]){
+  font-size:clamp(8px,15cqi,14px)!important;letter-spacing:-.035em!important
+ }
+ #modal-root .relay-deck-catalog .dc-scroll .dc-progression svg{
+  width:calc(var(--dc-shelf-plate,16px) * .87)!important;height:calc(var(--dc-shelf-plate,16px) * .87)!important;
+ }
+}
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid,
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid:has(.dc-progressed){
+  justify-content:center!important;column-gap:clamp(9px,3.4cqi,17px)!important
+ }
+ #modal-root .relay-deck-catalog .dc-filter:has(option:checked:not([value=all])) .dc-select{width:41.2%!important}
+ #modal-root .relay-deck-catalog .dc-filter:has(option:checked:not([value=all])) .dc-select b{
+  position:absolute!important;inset:0 19% 0 8%!important;width:auto!important;height:auto!important;padding:0!important;background:none!important;
+ }
+ /* On phone heights used by the approved mockup, give shelf room without
+    lowering image resolution or obscuring the controls. */
+ @media(max-width:699px){
+  #modal-root .relay-deck-catalog .dc-hero{height:calc(100cqi * .218)}
+  #modal-root .relay-deck-catalog .dc-deck-strip{height:calc(100cqi * .145)}
+  #modal-root .relay-deck-catalog .dc-tabs{height:calc(100cqi * .125)}
+  #modal-root .relay-deck-catalog .dc-filter{height:calc(100cqi * .095)}
+ }
+}
+@media(min-width:700px){
+ @layer garden{
+  #modal-root .modal.home.deck-catalog-home .home-shell:has(.relay-deck-catalog){
+    --dock-width:min(480px,calc(100dvh * .43));
+  }
+ }
+}
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-scroll>.dc-grid>.dc-card.dc-entire-paint.dc-progressed>.dc-painted-card{
+  object-fit:contain!important;
+  background-size:contain!important;
+ }
+}
+/* Deck quantity is an art-area badge, not part of the immutable card name. */
+@layer garden{
+ #modal-root .relay-deck-catalog .dc-legacy .dc-card>.dc-copies{
+  bottom:25%!important;right:4%!important;font:700 clamp(9px,14cqi,12px)/1 RelayDeckHand,Georgia,serif!important;
+  border-width:1.5px!important;padding:2px 3px!important;
+ }
+ #modal-root .relay-deck-catalog .dc-legacy .dc-card.dc-progressed>.dc-copies{
+  bottom:calc(var(--dc-progress-foot,14%) + 22%)!important;
+ }
+}

@@ -5,7 +5,7 @@
 #modal-root .modal.progression-arena-page {
  display:grid!important;place-items:center!important;overflow:hidden!important;
  width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
- margin:0!important;padding:0!important;background:#1a4137!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0!important;padding:0!important;background:#1a4137!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
 }
 #modal-root .relay-chest-page-host,#modal-root .relay-arena-page-host {
  width:100%;height:100%;display:grid;place-items:center;
@@ -17,4 +17,123 @@
 
 
 #modal-root .overlay:has(.progression-chest-page){padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+/* First chapter: illuminated garden map, not a blurred battle-sheet. */
+@layer garden {
+ #modal-root .overlay:has(.first-chapter-sheet) {
+  padding:max(10px,env(safe-area-inset-top,0px)) 12px max(10px,env(safe-area-inset-bottom,0px))!important;
+  display:grid!important;place-items:center!important;
+  background:linear-gradient(180deg,#19352325,#12312650),url(lagoon/home-garden.webp) center / cover no-repeat!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ #modal-root .modal.match-sheet.first-chapter-sheet {
+  --chapter-pad:clamp(20px,5.6vw,32px);
+  width:min(100%,420px)!important;max-width:none!important;
+  max-height:100%!important;height:auto!important;overflow:visible!important;
+  margin:0!important;padding:20px var(--chapter-pad) 24px!important;
+  box-sizing:border-box!important;border:0 solid transparent!important;
+  border-image:url(garden/page.webp) 170 fill / 34px stretch!important;
+  background:none!important;border-radius:0!important;box-shadow:none!important;
+  color:#4c2a12!important;-webkit-text-fill-color:currentColor!important;
+  filter:drop-shadow(0 10px 8px #14322c9e);
+ }
+ #modal-root .first-chapter-sheet::before,#modal-root .first-chapter-sheet::after {display:none!important}
+ #modal-root .first-chapter-sheet .close-modal {
+  position:absolute!important;inset:12px 12px auto auto!important;z-index:9!important;
+  width:43px!important;height:43px!important;min-width:0!important;min-height:0!important;padding:0!important;
+  border:0!important;box-shadow:none!important;background:transparent url(first-chapter-assets/back.webp) center / contain no-repeat!important;border-radius:50%!important;
+  font-size:0!important;color:transparent!important;text-shadow:none!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-heading {
+  display:grid!important;justify-items:center!important;gap:2px!important;margin:0 0 14px!important;
+  text-align:center!important;padding:0!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-crest {
+  width:76px!important;height:76px!important;object-fit:contain!important;filter:drop-shadow(0 3px 2px #6a3a153b);
+ }
+ #modal-root .first-chapter-sheet .chapter-kicker {
+  font:700 13px/1.2 var(--book-hand)!important;letter-spacing:.065em!important;
+  color:#865120!important;text-shadow:none!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-heading h2 {
+  font:700 clamp(22px,6.4vw,29px)/1.15 var(--book-hand)!important;
+  color:#4b2610!important;text-shadow:0 1px #fff4cf!important;letter-spacing:0!important;
+  margin:0!important;padding:0!important;max-width:none!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-paths { display:grid!important;gap:10px!important; }
+ #modal-root .first-chapter-sheet .chapter-choice {
+  appearance:none!important;display:grid!important;grid-template-columns:55px minmax(0,1fr) 15px!important;
+  align-items:center!important;justify-items:stretch!important;gap:8px!important;
+  width:100%!important;min-width:0!important;height:72px!important;min-height:0!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
+  background:transparent url(garden/sign-brass.webp) center / 100% 100% no-repeat!important;
+  color:#4c280f!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  margin:0!important;padding:8px 17px!important;text-align:left!important;
+  touch-action:manipulation;cursor:pointer;
+ }
+ #modal-root .first-chapter-sheet .chapter-choice::before,#modal-root .first-chapter-sheet .chapter-choice::after{display:none!important}
+ #modal-root .first-chapter-sheet .chapter-choice img {
+  display:block;width:100%!important;height:54px!important;object-fit:contain;
+  filter:drop-shadow(0 2px 2px #4f260b50);
+ }
+ #modal-root .first-chapter-sheet .chapter-label{min-width:0;display:block!important;text-align:left!important}
+ #modal-root .first-chapter-sheet .chapter-label strong {
+  display:block!important;font:700 clamp(17px,5.3vw,22px)/1.14 var(--book-hand)!important;
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;
+  white-space:nowrap!important;text-transform:none!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-label small {
+  display:block!important;font:600 clamp(11px,3.25vw,13px)/1.18 var(--book-hand)!important;
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;text-transform:none!important;
+  margin-top:3px!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-chevron {
+  font:700 29px/1 var(--book-hand)!important;text-align:center;color:inherit!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-campaign {
+  height:103px!important;grid-template-columns:70px minmax(0,1fr) 15px!important;
+  background-image:url(first-chapter-assets/campaign-plaque.webp)!important;color:#fff4cb!important;
+  text-shadow:0 1px 1px #125449!important;padding:11px 18px!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-campaign img{height:76px!important}
+ #modal-root .first-chapter-sheet .chapter-divider {
+  display:flex!important;gap:8px;align-items:center;justify-content:center;
+  color:#916333!important;font:700 12px/1.2 var(--book-hand)!important;
+ }
+ #modal-root .first-chapter-sheet .chapter-divider i{width:35px;height:1px;background:#b78a50;opacity:.75}
+ #modal-root .first-chapter-sheet .chapter-choice:active{filter:brightness(.93);transform:translateY(1px)!important}
+ #modal-root .first-chapter-sheet button:focus-visible{outline:3px solid #f0ac28!important;outline-offset:2px!important}
+ @media(max-width:350px){
+  #modal-root .modal.match-sheet.first-chapter-sheet{--chapter-pad:17px;padding-top:15px!important;padding-bottom:20px!important}
+  #modal-root .first-chapter-sheet .chapter-heading{margin-bottom:10px!important}
+  #modal-root .first-chapter-sheet .chapter-crest{width:65px!important;height:65px!important}
+  #modal-root .first-chapter-sheet .chapter-choice{grid-template-columns:45px minmax(0,1fr) 11px!important;padding:7px 13px!important;gap:6px!important;height:64px!important}
+  #modal-root .first-chapter-sheet .chapter-choice img{height:46px!important}
+  #modal-root .first-chapter-sheet .chapter-campaign{height:91px!important;grid-template-columns:55px minmax(0,1fr) 11px!important}
+  #modal-root .first-chapter-sheet .chapter-campaign img{height:62px!important}
+  #modal-root .first-chapter-sheet .chapter-paths{gap:8px!important}
+ }
+ @media(max-height:510px) and (orientation:landscape){
+  #modal-root .modal.match-sheet.first-chapter-sheet{max-height:100%!important;overflow:auto!important;padding-top:10px!important;padding-bottom:15px!important}
+  #modal-root .first-chapter-sheet .chapter-crest{width:47px!important;height:47px!important}
+ }
+}
+@layer garden {
+ #modal-root .first-tutorial-sheet .chapter-heading{margin-bottom:18px!important}
+ #modal-root .first-tutorial-sheet .chapter-intro {
+  margin:8px 9px 0!important;padding:0!important;text-align:center!important;
+  font:600 clamp(13px,3.7vw,15px)/1.35 var(--book-hand)!important;color:#69421d!important;
+ }
+ #modal-root .first-tutorial-sheet .chapter-choice[data-close] {position:relative!important;inset:auto!important}
+ #modal-root .first-tutorial-sheet .chapter-crest {width:90px!important;height:90px!important}
+ @media(max-width:350px){
+  #modal-root .first-tutorial-sheet .chapter-crest{width:74px!important;height:74px!important}
+ }
+}
+@layer garden {
+ @media(min-aspect-ratio:1/1){
+  #modal-root .overlay:has(.first-chapter-sheet){
+   background:linear-gradient(180deg,#19352325,#12312650),url(lagoon/sunpool-wide.webp) center / cover no-repeat!important;
+  }
+ }
 }

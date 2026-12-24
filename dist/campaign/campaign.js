@@ -6,7 +6,8 @@ const robot=(id,t,n)=>drawCrew(id,t,n).replaceAll('href="lagoon/','href="../lago
 const account=new Account();
 let cabinet,content,catalog,room;
 try{
- if(!account.signedIn){const root=document.querySelector('#app');root.innerHTML='<section class="paper" style="margin-top:24px"><h2>Campaign</h2><p>Choose your starter, earn faction decks, and keep your progress on any device with a Relay account.</p><a href="../?tab=account" class="woodbtn jade">Sign in or create an account</a><a href="../" class="woodbtn">Back to Battle</a></section>';}else{
+ if(!account.signedIn){let fresh=false;try{fresh=!localStorage.getItem('relay.first-visit-tutorial.v1')&&!localStorage.getItem('relay.settings.v1');}catch{}
+ if(fresh){location.replace('../?entry=campaign'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':''));}const root=document.querySelector('#app');root.innerHTML='<section class="paper" style="margin-top:24px"><h2>Campaign</h2><p>Choose your starter, earn faction decks, and keep your progress on any device with a Relay account.</p><a href="../?tab=account" class="woodbtn jade">Sign in or create an account</a><a href="../" class="woodbtn">Back to Battle</a></section>';}else{
  cabinet=await openAccountCollectionUI({account});({content,catalog}=cabinet);room=new RankedRoom({account});}
 }catch(e){if(account.signedIn){const alert=document.createElement('p');alert.setAttribute('role','alert');alert.id='campaign-error';alert.textContent='Campaign could not open. '+e.message;document.querySelector('#app').append(alert);const home=document.createElement('a');home.href='../';home.textContent='Back to Relay';document.querySelector('#app').append(home);}}
 
