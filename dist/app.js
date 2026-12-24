@@ -9,7 +9,7 @@ import * as Action from './action-motion.js';
 import {dragOrders} from './drag-orders.js';
 import {waveCardIds} from './painted-wave.js';
 import {paintedFactionLanding,paintedLearnLanding,wirePaintedSecondary} from './secondary/painted-secondary.js';
-import {renderDecksCatalog,bindDecksCatalog} from './deck-catalog.js';
+import {renderDecksCatalog,bindDecksCatalog,collectionPresentation,collectionStateLabel} from './deck-catalog.js';
 import {paintedPopup} from './painted-popup.js';
 import {regalDetailAsset,renderRegalDetail,warmRegalDetail} from './regal-detail.js';
 import * as Pond from './lily-pond.js';
@@ -64,6 +64,13 @@ const fixedStatOnly=()=>standalonePractice||!authAccount?.signedIn;
 let policyMemo=null;
 const collectionPolicy=()=>collectionUI?(policyMemo??=collectionUI.policy()):(fixedStatOnly()?{canPlay:d=>!!d,canBuild:()=>true,canUseFaction:()=>true,filter:d=>d,defaultDeck:()=>null}:null);
 const ownedCard=id=>!!collectionPolicy()?.canBuild(id),ownedFaction=id=>!!collectionPolicy()?.canUseFaction(id);
+function collectionState(id,view=undefined){
+ if(fixedStatOnly())return 'practice';
+ const v=view===undefined?collectionUI?.view(id):view;
+ return collectionPresentation(v,{canUseFaction:v?collectionPolicy()?.canUseFaction(v.faction):null});
+}
+const lockChip=s=>s==='locked'||s==='faction-locked'?'<span class="gallery-lock-chip">'+(s==='locked'?'Locked':'Faction locked')+'</span>':'';
+
 const collectionDecks=()=>{const p=collectionPolicy();if(!p)return [];const base=p.filter(allDecks()),starter=p.defaultDeck(setupObjective);return starter&&!base.some(d=>d.id===starter.id)?[starter,...base]:base;};
 const canEarn=d=>!!collectionUI?.authoritative&&!!d&&!!collectionPolicy()?.canPlay(d)&&[...d.characters,...d.commonCards].every(id=>collectionUI.snapshot().items[id]);
 const collectionReady=()=>fixedStatOnly()||!!collectionUI&&(!collectionUI.campaign().needsStarter||collectionDecks().some(canEarn));
@@ -1472,7 +1479,7 @@ const homeViews={
   <div class="gd-list">${mine.map(d=>deckCard(d,act,true)).join('')}<button class="gd-new" id="new-deck" aria-label="New deck"></button></div>
   ${account.signedIn?'':`<button class="gd-sync" id="nudge-signin">Sign in to sync decks</button>`}
   <h3 class="home-sub" data-user-text>Starter decks</h3><div class="gd-filters" role="radiogroup" aria-label="Starter faction">${['all',...C.factions.map(f=>f.id)].map(id=>`<button role="radio" data-starter-filter="${id}" aria-checked="${starterFilter===id}">${id==='all'?'All':esc(faction(id).name.replace(/^The /,''))}</button>`).join('')}</div><div class="gd-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)||!!b.recommended-!!a.recommended).map(d=>deckCard(d,act,false)).join('')}</div>`;
-  return renderDecksCatalog({cards:C.cards,counts,activeName:unlocked?shortDeckName(act):'Choose a starter',activeId:unlocked?act.id:'choose-starter',progressionView:id=>collectionUI?.view(id),activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,firstPaint:menuPaintURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
+  return renderDecksCatalog({cards:C.cards,counts,activeName:unlocked?shortDeckName(act):'Choose a starter',activeId:unlocked?act.id:'choose-starter',progressionView:id=>collectionUI?.view(id),collectionState,activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,firstPaint:menuPaintURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
  },
  account(){
   const signedProfile=collectionUI?.authoritative?collectionUI.snapshot():null,arenaView=collectionUI?.getArenaView?.()?.current,ownedFactions=collectionUI?.campaign?.()?.tracks?.filter(t=>t.owned).length??0;
@@ -1576,14 +1583,14 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
   const f=faction(id),general=C.generals.find(g=>g.faction===id),roster=C.characters.filter(c=>c.faction===id),art=galleryArt[id];
   const gems=[...new Set(roster.map(c=>getRarityMeta('unit',c.id).id))].map(tier=>
    `<linearGradient id="gem-${tier}" data-rarity="${tier}" x2="25%" y2="100%"><stop stop-color="white"/><stop offset=".37" stop-color="var(--rarity-light)"/><stop offset=".46" stop-color="var(--rarity)"/><stop offset="1" stop-color="var(--rarity-light)"/></linearGradient>`).join('');
-  const generalButton=`<button class="gallery-general" data-unit-info="${general.id}">${galleryFigure(general,72)}<span data-user-text>General ${esc(general.name)}</span>${rarityBadge('unit',general.id,true)}</button>`;
+  const gs=collectionState(general.id);
+  const generalButton=`<button class="gallery-general" data-unit-info="${general.id}" data-collection-state="${gs}" aria-label="General ${esc(general.name)}, ${collectionStateLabel(gs)}. View abilities and stats">${galleryFigure(general,72)}<span data-user-text>General ${esc(general.name)}</span>${rarityBadge('unit',general.id,true)}${lockChip(gs)}</button>`;
   const shelf=(i)=>{
    const [start,end,feet,plate]=art.rows[1];
-   return `<div class="gallery-slice gallery-shelf" style="${gallerySlice([start,end,feet,plate])}">${roster.slice(i,i+3).map((c,j)=>
-    `<button type="button" class="gallery-pick" data-unit-info="${c.id}" data-user-text style="left:${[art.side,50,100-art.side][j]}%;--label:${Math.min(3.85,32/(c.name.length+.5))}cqw;--fit:${c.name.length>7 ? .798 : c.name.length===7 ? .862 : 1}" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}. View abilities and stats">
-      ${galleryFigure(c,120)}
+   return `<div class="gallery-slice gallery-shelf" style="${gallerySlice([start,end,feet,plate])}">${roster.slice(i,i+3).map((c,j)=>{const own=collectionState(c.id);return `<button type="button" class="gallery-pick" data-unit-info="${c.id}" data-collection-state="${own}" data-user-text style="left:${[art.side,50,100-art.side][j]}%;--label:${Math.min(3.85,32/(c.name.length+.5))}cqw;--fit:${c.name.length>7 ? .798 : c.name.length===7 ? .862 : 1}" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}, ${collectionStateLabel(own)}. View abilities and stats">
+      ${galleryFigure(c,120)}${lockChip(own)}
       <span class="gallery-tag"><span class="gallery-price"><i class="gold-bolt"></i>${c.deploymentCost}</span><b>${esc(c.name)}</b>${rarityBadge('unit',c.id,true)}</span>
-    </button>`).join('')}</div>`;
+    </button>`}).join('')}</div>`;
   };
   const rules=`<section id="realm-rules" hidden><div class="gallery-rule-title" role="heading" aria-level="2" data-user-text>${esc(f.name)} rules</div><strong>${esc(factionIdentity(f))}</strong>${ptsHTML(factionRules(f))}<p>The lightning bolt shows the energy to deploy a unit.</p>${generalButton}</section>`;
   return `<section class="realm-library gallery" data-gallery="${id}" aria-label="${esc(f.name)}">
@@ -1600,9 +1607,9 @@ function realmCard(c,cost=c.deploymentCost,team='S'){
    const target=crew[(crew.findIndex(x=>x.id===c.id)+step+crew.length)%crew.length];
    return `<button class="gallery-turn ${step<0?'prev':'next'}" data-unit-info="${target.id}" aria-label="${step<0?'Previous':'Next'} unit, ${esc(target.name)}"></button>`;
   };
-  const role=c.isGeneral?'General':unitIdentity(c);
-  return `<div class="gallery-slice gallery-stage" style="${gallerySlice(galleryArt[c.faction].stage)}" data-user-text>
-    ${galleryFigure(c,240)}${arrow(-1)}${arrow(1)}
+  const role=c.isGeneral?'General':unitIdentity(c),own=collectionState(c.id);
+  return `<div class="gallery-slice gallery-stage" data-collection-state="${own}" aria-label="${esc(c.name)}, ${collectionStateLabel(own)}" style="${gallerySlice(galleryArt[c.faction].stage)}" data-user-text>
+    ${galleryFigure(c,240)}${lockChip(own)}${arrow(-1)}${arrow(1)}
     <h2 style="--name:${Math.min(8.3,80/c.name.length)}cqw">${esc(c.name)}</h2>
     <div class="gallery-role" style="--role:${Math.min(4.1,64/role.length)}cqw">${esc(role)}${c.isGeneral?'':`<span class="gallery-price" aria-label="${c.deploymentCost} energy"><i class="gold-bolt"></i>${c.deploymentCost}</span>`}</div>
    </div>

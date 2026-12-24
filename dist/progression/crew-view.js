@@ -55,13 +55,14 @@ function generalRule(c,v){
 }
 function generalHeader(c,v,api,busy){
  const thresholds=api.catalog.rules.generalXPThresholds,prev=thresholds[v.level-1]??0,next=thresholds[v.level]??prev,max=v.status==='max';
- const earned=v.xp??0,need=max?0:next-earned,track=api.campaign()?.tracks?.find(t=>t.faction===c.faction);
+ const earned=v.xp??0,need=max?0:next-earned,track=api.campaign()?.tracks?.find(t=>t.faction===c.faction),owned=v.level>0;
  return `<section class="cp-summary cp-general-summary" aria-label="${esc(c.name)} General details">
- <div class="cp-statline">${stats(c,v)}</div><div class="cp-general-xp"><span class="cp-levelchip">${img('star')}<b>Level ${v.level}</b></span><div class="cp-general-meter"><b>${max?'Mastered':esc(earned-prev)+' / '+esc(next-prev)+' XP'}</b>${bar(max?1:earned-prev,max?1:next-prev)}<small>${max?'Maximum level':need+' XP to Lv '+(v.level+1)}</small></div></div>
+ <div class="cp-statline">${stats(c,v)}</div><div class="cp-general-xp"><span class="cp-levelchip">${img('star')}<b>${owned?'Level '+v.level:'Locked'}</b></span><div class="cp-general-meter"><b>${!owned?'Not unlocked':max?'Mastered':esc(earned-prev)+' / '+esc(next-prev)+' XP'}</b>${bar(max?1:Math.max(0,earned-prev),max?1:next-prev||1)}<small>${!owned?'Unlock in Campaign':max?'Maximum level':need+' XP to Lv '+(v.level+1)}</small></div></div>
  <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.ability?.name)} royal ability" ${disabled(busy)}>${img('star')}<div class="cp-passive-copy"><strong>${esc(c.ability?.name)}</strong><div class="cp-passive-meta"><small>Royal order · ${c.ability?.energy} energy</small></div><p>${esc(generalRule(c,v))}</p></div></button>
  ${track&&!track.owned?'<p class="cp-note">Unlock this faction in Campaign to train its General.</p>':''}</section>`;
 }
 function generalTraining(c,row,v){
+ if(v.level<=0)return '<section class="cp-general-training"><h3>General training</h3><p>Unlock this faction in Campaign to train its General. Printed abilities and evolution choices remain available to inspect.</p><div class="cp-general-level">'+img('star')+'<b>Locked</b></div><div class="cp-action-line">'+button('Campaign','campaign',false)+'</div></section>';
  const m=v.milestones.find(x=>!x.selectedId),levels=v.level>=v.maxLevel?'Mastered':'Level '+v.level;
  return `<section class="cp-general-training"><h3>General training</h3><p>Earn individual General XP in qualifying battles. Levels increase automatically; no card copies are spent.</p><div class="cp-general-level">${img('star')}<b>${levels}</b><span>${v.xp} total XP</span></div>${v.growth.map(g=>`<div class="cp-general-stat">${img(growthIcon(g))}<span>${esc(g.label)}</span><b>${g.current}</b>${g.next!=null&&g.next!==g.current?img('exact-arrow')+'<b>'+g.next+'</b>':''}</div>`).join('')}${m?`<p class="cp-note">${v.level>=m.level?'Evolution available':'Next evolution at Lv '+m.level} · Choose in Evolution.</p>`:'<p class="cp-note">All evolution milestones selected.</p>'}</section>`;
 }

@@ -1606,3 +1606,28 @@ body #kw-pop.kw-pop:not([hidden]){box-sizing:border-box!important;width:min(325p
   #modal-root#modal-root .result-sheet.outcome-loss .start-row button{grid-column:auto!important;min-height:44px!important;height:44px!important;font-size:14px!important;padding:4px 6px!important}
  }
 }
+
+/* Collection status is attached to the actual inspectable gallery item. Never
+   dim guest practice or the entire illustrated scene. */
+@layer garden{
+ #modal-root#modal-root .gallery :is(.gallery-pick,.gallery-stage,.gallery-general)[data-collection-state=locked]>.figurine{
+  filter:grayscale(.92) brightness(.58) drop-shadow(0 1cqw .6cqw #240e0499)!important;
+ }
+ #modal-root#modal-root .gallery :is(.gallery-pick,.gallery-stage,.gallery-general)[data-collection-state=faction-locked]>.figurine{
+  filter:saturate(.45) brightness(.8) drop-shadow(0 1cqw .6cqw #240e0499)!important;
+ }
+ #modal-root .gallery .gallery-lock-chip{
+  display:inline-flex;align-items:center;justify-content:center;pointer-events:none;
+  padding:.22em .55em;border:1px solid #be985a;border-radius:6px;
+  color:#ffe9b8;background:#3f3428;box-shadow:0 1px 2px #1c130c9c;
+  font:700 clamp(9px,3.4cqw,14px)/1.1 var(--book-hand,Georgia,serif);text-shadow:none;
+  white-space:nowrap;z-index:3
+ }
+ #modal-root .gallery .gallery-pick>.gallery-lock-chip{
+  position:absolute;top:calc(var(--feet) - 10%);left:50%;transform:translate(-50%,-50%)
+ }
+ #modal-root .gallery .gallery-stage>.gallery-lock-chip{
+  position:absolute;top:calc(var(--feet) - 5%);left:50%;transform:translate(-50%,-50%);font-size:clamp(12px,4cqw,18px)
+ }
+ #modal-root .gallery .gallery-general>.gallery-lock-chip{max-width:35%;white-space:normal}
+}

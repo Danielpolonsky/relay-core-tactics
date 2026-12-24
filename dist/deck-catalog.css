@@ -618,3 +618,14 @@ html.standalone #modal-root .relay-deck-catalog .dc-back{top:20%;height:61%}
  }
  #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-progressed>.dc-progression>b{flex-shrink:0!important}
 }
+/* The catalog face is a single real portrait SVG. Avoid alternate SVG
+   view fragments and a second rescaled background behind decoded imagery. */
+@layer garden{
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-entire-paint>.dc-painted-card{
+  background:none!important;object-fit:contain!important;object-position:center top!important;
+  max-inline-size:100%!important;max-block-size:var(--dc-shelf-face)!important;
+ }
+ #modal-root#modal-root .relay-deck-catalog .dc-scroll .dc-card.dc-entire-paint[data-collection-state=locked]>.dc-painted-card{
+  filter:grayscale(.92) brightness(.66)!important;
+ }
+}

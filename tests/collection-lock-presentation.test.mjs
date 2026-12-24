@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {collectionPresentation,collectionStateLabel,renderDecksCatalog} from '../dist/deck-catalog.js';
+import {compileStagingCatalog} from '../dist/progression/release.js';
+import {getRarity} from '../dist/rarity.js';
+import {newCollection,viewItem} from '../dist/progression/collection.js';
+import {createOwnershipPolicy} from '../dist/progression/ownership.js';
+import * as E from '../dist/engine.js';
+const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));
+E.configure(content);
+const data=JSON.parse(fs.readFileSync(new URL('../dist/campaign/catalog.private.json',import.meta.url)));
+const catalog=compileStagingCatalog({rows:data.rows,content,rules:data.rules,acceptedChoices:data.acceptedChoices,rarities:Object.fromEntries(data.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
+test('collection presentation never converts ownership denial/unknown into a grant',()=>{
+ const p=newCollection(catalog,{starters:['patch','sig_patch_up','cmd_dash','wisp']});
+ p.campaign={...p.campaign,starterFaction:'robots',owned:['robots']};
+ const policy=createOwnershipPolicy({catalog,engine:E,profile:p});
+ const state=id=>{const v=viewItem(catalog,p,id);return collectionPresentation(v,{canUseFaction:policy.canUseFaction(v.faction)});};
+ assert.equal(state('patch'),'owned');
+ assert.equal(state('wisp'),'faction-locked');assert.equal(policy.owns('wisp'),true);assert.equal(policy.canBuild('wisp'),false);
+ assert.equal(state('eclipse'),'locked');assert.equal(policy.owns('eclipse'),false);assert.equal(policy.canResearch('eclipse'),true);
+ assert.equal(state('sig_patch_up'),'owned');assert.equal(state('sig_wisp_rift'),'faction-locked');
+ assert.equal(collectionPresentation(null),'unavailable');assert.equal(collectionPresentation(null,{practice:true}),'practice');assert.equal(collectionPresentation(viewItem(catalog,p,'eclipse'),{practice:true}),'practice');
+ assert.match(collectionStateLabel('unavailable'),/unavailable/);
+});
+test('every catalog face uses its original viewport URL without a competing background',()=>{
+ const p=newCollection(catalog,{starters:['patch','sig_patch_up','cmd_dash']});
+ const html=renderDecksCatalog({cards:content.cards,progressionView:id=>viewItem(catalog,p,id),paintedCard:d=>'foliage-atmosphere/'+d.id+'.svg',firstPaint:()=> 'blob:https://example.test/face',activeName:'First Steps',activeId:'a'});
+ assert.equal((html.match(/class="dc-painted-card"/g)||[]).length,content.cards.length);
+ assert.equal((html.match(/width="330" height="490"/g)||[]).length,content.cards.length);
+ assert.doesNotMatch(html,/#svgView|--dc-under/);
+ assert.match(html,/data-collection-state="locked" data-def-info="sig_wisp_rift"/);
+ assert.match(html,/data-collection-state="owned" data-def-info="sig_patch_up"/);
+ assert.match(html,/data-full-face="foliage-atmosphere\/sig_wisp_rift.svg"/);
+ const guest=renderDecksCatalog({cards:content.cards.slice(0,2),activeName:'Practice',activeId:'a'});
+ assert.doesNotMatch(guest,/data-collection-state="locked"|data-progress-status="locked"/);
+ assert.match(guest,/data-collection-state="practice"/);
+});
