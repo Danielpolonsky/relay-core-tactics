@@ -64,7 +64,7 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    const boxes=await p.locator('[data-pick]').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect(),l=n.querySelector('.flabel').getBoundingClientRect(),r=document.createRange();r.selectNodeContents(n.querySelector('.flabel span'));const t=r.getBoundingClientRect();return{label:n.innerText,offset:Math.abs((t.y+t.height/2-b.y)/b.height-.867),fit:t.width<=l.width+1&&t.height<=l.height+1};}));assert(boxes.every(b=>b.offset<.035&&b.fit),JSON.stringify({id,boxes}));
    await SS(p,id+'-starter-unselected');
    const before=sent.length;
-   for(let i=0;i<4;i++){await p.locator('[data-pick="'+i+'"]').click();assert.equal(await p.locator('[data-pick="'+i+'"]').getAttribute('aria-pressed'),'true');assert((await p.locator('.starter-brief').innerText()).includes('Your crew:'));}
+   for(let i=0;i<4;i++){await p.locator('[data-pick="'+i+'"]').click();assert.equal(await p.locator('[data-pick="'+i+'"]').getAttribute('aria-pressed'),'true');if(await p.locator('.codex-preview summary').count()){await p.locator('.codex-preview summary').click();assert((await p.locator('.codex-preview-panel').innerText()).includes('Your crew:'));await p.locator('.codex-preview summary').click();}else assert((await p.locator('.starter-brief').innerText()).includes('Your crew:'));}
    assert(!sent.slice(before).some(x=>x.op!=='GET'),'Preview must not spend or lock starter');
    assert((await profile(p)).campaign.needsStarter);await SS(p,id+'-starter-selected');
    await p.locator('[data-confirm]').click();await p.waitForFunction(()=>document.querySelector('#app').dataset.view==='campaign');assert(!(await profile(p)).campaign.needsStarter);
