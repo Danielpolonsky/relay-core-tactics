@@ -167,8 +167,8 @@ svg{display:block}
 .master-challenge .action{margin:0 0 .65em;min-height:48px}
 .master-challenge .council-active{margin-bottom:.5em}
 @media(prefers-reduced-motion:no-preference){
- body:not(.reduced-motion) .camp-lamp{animation:lamp-drift 4.6s ease-in-out infinite alternate}
- body:not(.reduced-motion) :is(.selected .council-figurine,[aria-pressed="true"] .codex-hero,.celebrationhero)>svg{animation:crew-breeze 4.4s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .camp-lamp{animation:lamp-drift 10s ease-in-out infinite alternate}
+ body:not(.reduced-motion) :is(.selected .council-figurine,.council-rival.ready .council-rival-figure,[aria-pressed="true"] .codex-hero,.celebrationhero)>svg{animation:crew-breeze 7.5s ease-in-out infinite alternate}
  body:not(.reduced-motion) button:nth-child(even) :is(.council-figurine,.council-rival-figure,.codex-hero)>svg{animation-delay:-1.6s}
  body:not(.reduced-motion) .council-rival{animation:ink-settle .34s ease-out both}
  body:not(.reduced-motion) .council-rival:nth-child(2){animation-delay:.08s}
@@ -177,11 +177,21 @@ svg{display:block}
  body:not(.reduced-motion) .squad-member:nth-child(3){animation-delay:.12s}
  body:not(.reduced-motion) .squad-member:nth-child(4){animation-delay:.18s}
  body:not(.reduced-motion) .master-brief{animation:ink-settle .32s ease-out both}
- body:not(.reduced-motion) .master-portrait svg{animation:crew-breeze 2.6s ease-in-out infinite alternate}
- body:not(.reduced-motion) .master-place .trail-picture{animation:harbor-pan 15s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .master-portrait svg{animation:crew-breeze 7.5s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .master-place .trail-picture{animation:harbor-pan 24s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .master-place .ff-beam{transform-origin:55px 9px;animation:camp-beam 32s ease-in-out -6s infinite}
+ body:not(.reduced-motion) .master-place .ff-mill{transform-origin:548px 119px;animation:camp-mill 52s linear infinite}
+ body:not(.reduced-motion) .master-place .ff-bell{transform-origin:505px 54px;animation:camp-bell 12s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .master-place .ff-hull{transform-origin:494px 285px;animation:camp-roll 9s ease-in-out -2s infinite alternate}
+ body:not(.reduced-motion) .master-place .ff-lamp-glint{animation:camp-glow 8s ease-in-out infinite alternate}
 }
-@keyframes harbor-pan{from{transform:scale(1.065) translateX(-2%)}to{transform:scale(1.065) translateX(2%)}}
-@keyframes lamp-drift{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes camp-beam{0%,100%{transform:scaleX(-1);opacity:.63}25%,75%{opacity:0}50%{transform:scaleX(1);opacity:.74}}
+@keyframes camp-mill{to{transform:rotate(360deg)}}
+@keyframes camp-bell{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@keyframes camp-roll{from{transform:translateY(2px) rotate(-.35deg)}to{transform:translateY(-3px) rotate(.6deg)}}
+@keyframes camp-glow{from{opacity:.5}to{opacity:1}}
+@keyframes harbor-pan{from{transform:scale(1.035) translateX(-1%)}to{transform:scale(1.035) translateX(1%)}}
+@keyframes lamp-drift{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}
 @keyframes crew-breeze{from{transform:translateY(.75%) rotate(-.45deg)}to{transform:translateY(-1.5%) rotate(.65deg)}}
 @keyframes ink-settle{from{opacity:.24;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media(max-height:700px){

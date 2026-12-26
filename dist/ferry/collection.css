@@ -818,20 +818,20 @@
     border-radius:4px!important;font:bold 17px Georgia!important;width:100%!important;
   }
   @media (prefers-reduced-motion:no-preference) {
-    .ferry-ui:not(.reduced-motion) .fc-lamp {animation:fc-glow 3900ms ease-in-out infinite alternate}
+    .ferry-ui:not(.reduced-motion) .fc-lamp {animation:fc-glow 8s ease-in-out infinite alternate}
     .ferry-ui:not(.reduced-motion) :is(.fc-detail-portrait,.gallery-stage .ferry-face,.rp-complete-frame,.sp-face,.cp-research-portrait) {animation:fc-show .28s ease-out!important}
     .ferry-ui:not(.reduced-motion) #modal-root .cp-content .cp-panel {animation:fc-show .2s ease-out!important}
     .ferry-ui:not(.reduced-motion) :is(.gallery-stage,.fc-detail-portrait,.sp-face,.wb-crew-row) .ferry-card-scene {
-      animation:fc-sun 5.6s ease-in-out infinite alternate;
+      animation:fc-sun 11s ease-in-out infinite alternate;
     }
     .ferry-ui:not(.reduced-motion) .wb-crew-row > :nth-child(even) .ferry-card-scene {animation-delay:-3s}
     .ferry-ui:not(.reduced-motion) :is(.gallery-stage,.rp-complete-stamp,.fc-detail-portrait) .ff-cape {
-      transform-origin:50px 41px;animation:fc-cape 2.9s ease-in-out infinite alternate;
+      transform-origin:50px 41px;animation:fc-cape 7s ease-in-out infinite alternate;
     }
     .ferry-ui:not(.reduced-motion) :is(.dc-card,.gallery-pick,.wb-face,.unit-select) .ferry-face {transition:translate .16s ease-out}
     .ferry-ui:not(.reduced-motion) :is(.dc-card,.gallery-pick,.wb-face,.unit-select):is(:focus-visible,:active) .ferry-face {translate:0 -3px}
   }
-  @keyframes fc-glow { from {opacity:.77} to {opacity:1;filter:brightness(1.22)} }
+  @keyframes fc-glow { from {opacity:.77} to {opacity:1;filter:brightness(1.1)} }
   @keyframes fc-sun {from{opacity:1}to{opacity:.93}}
   @keyframes fc-cape {from{transform:rotate(-.8deg)}to{transform:rotate(1.1deg)}}
   @keyframes fc-show {from{opacity:.4;transform:translateY(8px) rotate(-2deg)}to{opacity:1;transform:none}}

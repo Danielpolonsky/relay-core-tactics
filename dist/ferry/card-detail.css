@@ -317,21 +317,21 @@
     .ferry-ui #modal-root .spell-progression-page > .sp-upgrade-footer {padding:5px 4% 6px!important}
   }
   @media (prefers-reduced-motion:no-preference) {
-    .ferry-ui:not(.reduced-motion) #modal-root .fd-lamp {animation:fd-swing 3.4s ease-in-out infinite alternate}
-    .ferry-ui:not(.reduced-motion) #modal-root .fd-lamp-1 {animation-delay:-2.2s;animation-duration:3.7s}
-    .ferry-ui:not(.reduced-motion) #modal-root .fd-cloud {animation:fd-drift 13s linear infinite alternate}
-    .ferry-ui:not(.reduced-motion) #modal-root .fd-window {animation:fd-wick 2s ease-in-out infinite alternate}
-    .ferry-ui:not(.reduced-motion) #modal-root .fd-wave {animation:fd-drift 4s ease-in-out infinite alternate-reverse}
+    .ferry-ui:not(.reduced-motion) #modal-root .fd-lamp {animation:fd-swing 8.5s ease-in-out infinite alternate}
+    .ferry-ui:not(.reduced-motion) #modal-root .fd-lamp-1 {animation-delay:-4.8s;animation-duration:9.7s}
+    .ferry-ui:not(.reduced-motion) #modal-root .fd-cloud {animation:fd-drift 22s linear infinite alternate}
+    .ferry-ui:not(.reduced-motion) #modal-root .fd-window {animation:fd-wick 7.5s ease-in-out infinite alternate}
+    .ferry-ui:not(.reduced-motion) #modal-root .fd-wave {animation:fd-drift 10s ease-in-out infinite alternate-reverse}
     .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail-portrait,.gallery-stage,.sp-face) .ferry-face {
-      animation:fd-float 4s ease-in-out infinite alternate;
+      animation:fd-float 8s ease-in-out infinite alternate;
       filter:drop-shadow(0 5px 5px #071d284c);
     }
     .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail,.sp-panel-body,.cp-content .cp-panel) {animation:fd-open .26s cubic-bezier(.18,.74,.35,1)!important}
     .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail,.sp-paper,.cp-content) button:not(:disabled):active {translate:0 2px;filter:brightness(1.15)}
   }
   @keyframes fd-open {from{opacity:.45;translate:0 10px}}
-  @keyframes fd-swing {from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+  @keyframes fd-swing {from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
   @keyframes fd-drift {from{transform:translateX(-10px);opacity:.25}to{transform:translateX(9px);opacity:.57}}
   @keyframes fd-wick {from{opacity:.6}to{opacity:1}}
-  @keyframes fd-float {from{translate:0 -2px}to{translate:0 3px}}
+  @keyframes fd-float {from{translate:0 -1px}to{translate:0 1px}}
 }

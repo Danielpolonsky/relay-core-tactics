@@ -37,7 +37,7 @@
 .meter i{display:block;height:100%;background:repeating-linear-gradient(110deg,#1e5555 0 14px,#38827c 14px 17px)}
 @media(prefers-reduced-motion:no-preference){
  body:not(.reduced-motion) .meter i{transform-origin:left;animation:delivery-fill .54s ease-out both}
- body:not(.reduced-motion) .rewardset .on .cardimage{animation:delivery-ready 2.5s ease-in-out infinite alternate}
+ body:not(.reduced-motion) .rewardset .on .cardimage{animation:delivery-ready 8s ease-in-out infinite alternate}
 }
 @keyframes delivery-fill{from{transform:scaleX(0)}}
 @keyframes delivery-ready{from{filter:drop-shadow(0 3px 4px #c4411700)}to{filter:drop-shadow(0 4px 6px #c4411760)}}

@@ -164,14 +164,20 @@
  .ferry-ui #modal-root .arena-page .rs-medal{display:none!important}
  .ferry-ui #modal-root .arena-page .rs-mvp i svg{width:100%!important;height:auto!important}
  @media(prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-hull{transform-origin:494px 285px;animation:ff-roll 6.9s ease-in-out infinite alternate!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-bell{transform-origin:505px 54px;animation:ff-bell 13s ease-in-out infinite!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-lamp-glint{animation:trail-gleam 3s ease-in-out infinite alternate!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-mill{transform-origin:548px 119px;animation:ff-mill 31s linear infinite!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .arena-page :is(.trail-head,.ready) .arena-portrait svg{transform-origin:50% 92%;animation:trail-breath 3.6s ease-in-out infinite alternate!important}
+  /* Match each painting to its own cutouts, including setup and result
+     vignettes whose SVG class names change to isolate their gradients. */
+  .ferry-ui:not(.reduced-motion) #modal-root :is(.arena-page .trail-picture,.route-ticket,.match-setup .setup-scene,.voyage-end){
+   & .ff-hull{transform-origin:494px 285px;animation:ff-roll 10s ease-in-out -1s infinite alternate!important}
+   & .ff-sail{transform-origin:493px 226px;animation:ff-billow 8s ease-in-out -3s infinite alternate!important}
+   & .ff-bell{transform-origin:505px 54px;animation:ff-bell 19s ease-in-out -9s infinite!important}
+   & .ff-lamp-glint{animation:trail-gleam 8s ease-in-out infinite alternate!important}
+   & .ff-mill{transform-origin:548px 119px;animation:ff-mill 52s linear infinite!important}
+   & .ff-aurora{animation:ff-sky 18s ease-in-out infinite alternate!important}
+   & .ff-beam{transform-origin:55px 9px;animation:ff-beam 32s ease-in-out -6s infinite!important}
+  }
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page :is(.trail-head,.ready) .arena-portrait svg{transform-origin:50% 92%;animation:trail-breath 7.5s ease-in-out infinite alternate!important}
  }
  @media(prefers-reduced-motion:reduce){.ferry-ui #modal-root .arena-page *{animation:none!important;transition:none!important}}
 }
-@keyframes trail-gleam{from{opacity:.25}to{opacity:1}}
+@keyframes trail-gleam{from{opacity:.5}to{opacity:1}}
 @keyframes trail-breath{from{transform:rotate(-1deg) scaleY(.99)}to{transform:translateY(-1px) rotate(1deg) scaleY(1.01)}}

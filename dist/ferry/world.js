@@ -91,8 +91,8 @@ const headland=`<svg class="log-headland" viewBox="0 0 360 76" preserveAspectRat
  <path fill="#b94b32" d="M49 57L60 30Q62 49 80 56Z"/><path fill="#ffe7ac" d="M58 31L43 54 53 53Z"/>
  <path fill="#222536" d="M43 56Q59 60 86 56L78 62H51ZM287 55L292 28H301L304 55Z"/>
  <path fill="#d46740" d="M289 28L296 19 304 28ZM293 37H301L302 43 292 46Z"/>
- <path fill="#ffde90" d="M293 29H300V35H293ZM296 32L237 39 292 34Z"/>
- <path stroke="#edbe78" fill="none" d="M50 65L82 64M63 68L72 67M270 65L305 65M92 64H157L167 67M193 67L203 64H268"/>
+ <path fill="#ffde90" d="M293 29H300V35H293Z"/><path class="log-ray" fill="#ffde90" d="M296 32L237 39 292 34Z"/>
+ <path class="log-tide" stroke="#edbe78" fill="none" d="M50 65L82 64M63 68L72 67M270 65L305 65"/><path stroke="#edbe78" fill="none" d="M92 64H157L167 67M193 67L203 64H268"/>
  <path fill="#f9cc83" d="M180 60L186 65 180 70 174 65ZM26 8L27 12 30 13 27 14 26 18 25 14 22 13 25 12ZM257 10L258 12 261 13 258 14 257 17 256 14 253 13 256 12Z"/>
 </svg>`
 const nightWatch=`<svg class="log-headland" viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">

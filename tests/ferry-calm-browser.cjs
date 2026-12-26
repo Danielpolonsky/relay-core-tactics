@@ -6,6 +6,19 @@ const fs=require('node:fs')
 const path=require('node:path')
 const base=process.env.RELAY_CALM_URL||'http://127.0.0.1:4173/'
 const output=process.env.RELAY_CAPTURE
+
+function checkMotion(list,enabled,label){
+ const names=[...new Set(list.map(a=>a[0]))].sort()
+ console.log(label,names.join(', ')||'still')
+ if(!enabled)return assert.deepEqual(names,[])
+ const base=['bay-crossing','bay-flight','bay-glance','bay-glide','bay-light','bay-roll','bay-wash','bay-wave','bay-wind','bay-wings','harbor-breath','harbor-ebb']
+ assert.deepEqual(names.filter(n=>!['bay-cloth','bay-grip'].includes(n)),base)
+ assert.equal(list.filter(a=>a[0]==='bay-glide').length,3)
+ assert.equal(list.filter(a=>a[0]==='bay-wings').length,6)
+ assert.equal(list.filter(a=>a[0]==='bay-wind').length,20)
+ assert.ok(list.every(a=>!a[1]),'Controls should stay still')
+}
+
 async function check(browser,width,height,setting,system){
  const id=width+'-'+(setting?'motion':'still')+'-'+system
  const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:true,reducedMotion:system,serviceWorkers:'block'})
@@ -14,7 +27,10 @@ async function check(browser,width,height,setting,system){
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
   page.setDefaultTimeout(60000)
-  await page.addInitScript(motion=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion,coach:9,contrast:false,tutorialComplete:true,sound:false,music:false})),setting)
+  await page.addInitScript(motion=>{
+   localStorage.setItem('relay.first-visit-tutorial.v1','pending')
+   localStorage.setItem('relay.settings.v1',JSON.stringify({motion,coach:9,contrast:false,tutorialComplete:false,sound:false,music:false}))
+  },setting)
   await page.goto(base,{waitUntil:'domcontentloaded',timeout:90000})
   const snap=async name=>{
    if(!output)return
@@ -22,24 +38,40 @@ async function check(browser,width,height,setting,system){
    await page.screenshot({path:path.join(output,id+'-'+name+'.png')})
   }
   const tap=q=>page.locator(q).first().tap()
-  await page.locator('#first-tutorial-skip,#battle').first().waitFor()
+  await page.locator('#first-tutorial-skip').waitFor()
   const checkAir=async label=>assert.equal(await page.locator('#modal-root .scene-air').count(),0,label+' must not run a particle canvas')
-  await checkAir('First visit')
-  if(await page.locator('#first-tutorial-skip').isVisible())await tap('#first-tutorial-skip')
-  await page.locator('#battle').waitFor()
-  await page.evaluate(()=>document.fonts.ready)
   const effects=()=>page.evaluate(()=>document.getAnimations().filter(a=>
     a.effect?.getTiming().iterations===Infinity && a.playState==='running' &&
     a.effect.target?.closest('.modal') && a.effect.target.getClientRects().length
    ).map(a=>[a.animationName,a.effect.target.closest('button,a,summary')?.id||'',a.effect.target.getAttribute('class')]).sort())
+  const active=setting&&system==='no-preference'
+  await checkAir('First visit')
+  {
+   await snap('welcome')
+   const first=await effects()
+   checkMotion(first,active,id+' first')
+   if(active)for(const name of ['bay-glance','bay-grip','bay-cloth'])assert.ok(first.some(a=>a[0]===name),name)
+  }
+  await tap('#first-tutorial-skip')
+  await page.locator('#battle').waitFor()
+  await page.evaluate(()=>document.fonts.ready)
   await page.waitForTimeout(650)
   await snap('home')
   await checkAir('home')
-  const running=await effects()
-  console.log(id,JSON.stringify(running))
-  const expected=setting&&system==='no-preference'?['harbor-breath','harbor-ebb']:[]
-  assert.deepEqual(running.map(a=>a[0]),expected)
-  assert.ok(running.every(a=>!a[1]))
+  checkMotion(await effects(),active,id+' home')
+  if(active){
+   const [before,after]=await page.evaluate(async()=>{
+    const harbor=document.querySelector('.harbor-scene')
+    const sample=()=>[...harbor.querySelectorAll('.port-birds,.quay-beam,.quay-ferry,.quay-rush,.port-tide,.port-figure>svg')].map(e=>getComputedStyle(e).transform)
+    const moving=harbor.getAnimations({subtree:true})
+    const old=sample()
+    moving.forEach(a=>{a.currentTime+=2500})
+    await new Promise(requestAnimationFrame)
+    return [old,sample()]
+   })
+   assert.equal(before.length,25)
+   assert.ok(before.every((x,i)=>x!==after[i]),'Every harbor layer advances')
+  }
   await tap('.art-settings summary')
   await snap('settings')
   await checkAir('settings')
@@ -56,13 +88,18 @@ async function check(browser,width,height,setting,system){
   await toggle.tap()
   await page.locator('[data-close]').first().tap()
   await tap('.log-dismiss')
-  assert.deepEqual((await effects()).map(a=>a[0]),!setting&&system==='no-preference'?['harbor-breath','harbor-ebb']:[])
+  checkMotion(await effects(),!setting&&system==='no-preference',id+' toggled')
   await tap('.art-settings summary')
   await tap('#home-difficulty')
   await snap('bot')
   await checkAir('bot')
   await tap('[data-close]')
   await tap('.log-dismiss')
+  await tap('[data-home-tab="learn"]')
+  await page.locator('.port-learn .harbor-scene').waitFor()
+  await snap('learn')
+  checkMotion(await effects(),!setting&&system==='no-preference',id+' learn')
+  await tap('[data-home-tab="battle"]')
   await tap('#battle')
   await tap('#play-practice')
   const options=page.locator('.setup-fold summary')

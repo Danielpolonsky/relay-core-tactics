@@ -730,3 +730,24 @@
    .ferry-ui #modal-root .match-setup .setup-fold summary{gap:0!important;padding-block:6px!important}
  }
 }
+
+/* Only the coast in a page heading moves. The settings drawer stays quiet. */
+@layer ferryLayout {
+ @keyframes log-watch {
+   from { transform:rotate(-6deg); opacity:.4 }
+   to { transform:rotate(10deg); opacity:.85 }
+ }
+ @keyframes log-lapping {
+   from { transform:translate(-1px,0); opacity:.5 }
+   to { transform:translate(1.6px,1px); opacity:.9 }
+ }
+ @media(prefers-reduced-motion:no-preference) {
+   .ferry-ui:not(.reduced-motion) .log-title .log-ray {
+     transform-box:view-box; transform-origin:296px 32px;
+     animation:log-watch 14s ease-in-out -5s infinite alternate;
+   }
+   .ferry-ui:not(.reduced-motion) .log-title .log-tide {
+     animation:log-lapping 7.8s ease-in-out -1s infinite alternate;
+   }
+ }
+}

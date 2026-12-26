@@ -271,11 +271,11 @@
  .ferry-ui .ai-opponents-shell .ai-profile-paper h3{color:#5c302b!important;font:bold 20px/1.15 Georgia,serif!important}
  .ferry-ui .ai-opponents-shell #ai-challenge{background:#a73d26!important;color:#ffe9be!important;display:grid!important;justify-items:center!important;font:bold 17px/1.16 Georgia,serif!important}
  @media(prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-avatar>svg{animation:harbor-watch 4.3s ease-in-out infinite alternate!important}
-  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-card:nth-child(even) .ai-rival-avatar>svg{animation-delay:-2.2s!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-avatar>svg{animation:harbor-watch 8s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-card:nth-child(even) .ai-rival-avatar>svg{animation-delay:-3.7s!important}
  }
 }
-@keyframes harbor-watch{to{transform:translateY(-2px) rotate(2deg)}}
+@keyframes harbor-watch{to{transform:translateY(-1.5px) rotate(1deg)}}
 
 @layer ferryLayout{
  .ferry-ui #modal-root .ai-opponents-shell :is(.ai-rival-avatar,.ai-profile-hero,.ai-profile-paper)::before,
@@ -329,10 +329,10 @@
  .ferry-ui #modal-root .port-routes .route-ticket b{font:700 clamp(19px,5.6vw,24px)/1.14 var(--book)!important;color:#fff1cd!important}
  .ferry-ui #modal-root .port-routes .route-ticket small{font:clamp(13px,3.5vw,16px)/1.2 var(--read)!important;color:#fff1cd!important}
  @media(prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) #modal-root .route-ticket>svg{animation:arena-drift 12s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .route-ticket>svg{animation:arena-drift 23s ease-in-out infinite alternate}
   .ferry-ui:not(.reduced-motion) #modal-root #arena-ladder>svg{animation-delay:-7s}
  }
- @keyframes arena-drift{from{transform:scale(1.02)}to{transform:scale(1.07) translateX(-1%)}}
+ @keyframes arena-drift{from{transform:scale(1.015)}to{transform:scale(1.04) translateX(-.6%)}}
 }
 
 /* Custom Battle, with the team's decks as the focal point. The header and
@@ -630,15 +630,9 @@
   .ferry-ui #modal-root .match-setup .setup-foot #start-match{min-height:44px!important;padding-block:3px!important}
  }
  @media (prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene>svg{animation:arena-drift 16s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-hull{transform-origin:494px 285px;animation:ff-roll 6.9s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-sail{transform-origin:493px 226px;animation:ff-billow 5.2s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-mill{transform-origin:548px 119px;animation:ff-mill 31s linear infinite}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-bell{transform-origin:505px 54px;animation:ff-bell 13s ease-in-out infinite}
-  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-lamp-glint{animation:ff-light 2.8s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene>svg{animation:arena-drift 23s ease-in-out infinite alternate}
   .ferry-ui:not(.reduced-motion) #modal-root .match-setup .slot-crew .slot-unit svg{
-   transform-origin:50% 90%;animation:setup-ready 4.4s ease-in-out calc(var(--i) * -.9s) infinite alternate
+   transform-origin:50% 90%;animation:setup-ready 7.5s ease-in-out calc(var(--i) * -.9s) infinite alternate
   }
  }
  @keyframes setup-ready{from{transform:translateY(.3px)}to{transform:translateY(-1px) rotate(.8deg)}}
@@ -662,9 +656,7 @@
  @media(max-height:600px){.ferry-ui #modal-root .result-sheet:has(.voyage-end){gap:7px!important;padding:10px 16px!important}}
  @media(max-height:425px){.ferry-ui #modal-root .result-sheet .voyage-end{display:none!important}}
  @media(prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end>svg{animation:arena-drift 13s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end i svg{transform-origin:50% 88%;animation:setup-ready 2.1s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end .ff-hull{transform-origin:494px 285px;animation:ff-roll 5.7s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end .ff-sail{transform-origin:493px 226px;animation:ff-billow 4s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end>svg{animation:arena-drift 23s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end i svg{transform-origin:50% 88%;animation:setup-ready 7.5s ease-in-out infinite alternate}
  }
 }

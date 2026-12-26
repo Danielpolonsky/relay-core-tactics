@@ -277,17 +277,18 @@
  @keyframes fp-bob{to{translate:3px -2px}}
  @keyframes fp-fanfare{from{opacity:.1;translate:0 20px;rotate:-5deg}to{opacity:1;translate:0 0;rotate:0deg}}
  @keyframes fp-arrival{from{opacity:.25;translate:0 6px}to{opacity:1;translate:0 0}}
- @keyframes fp-cue{to{filter:brightness(1.18)}}
+ @keyframes fp-cue{50%{filter:brightness(1.12)}}
  @media(prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) .fp-cloud{animation:fp-wind 13s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-ripples{animation:fp-water 3.5s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-motes{animation:fp-glow 2.8s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-lid{animation:fp-treasure 2.1s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-bob{animation:fp-bob 3s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate}
-  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
-  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-firefly{animation:ff-spark var(--wind) ease-in-out var(--delay) infinite}
-  .ferry-ui:not(.reduced-motion) :is(.fp-claimable,.fp-ranked .rk-orbit,.fp-medal,.fp-mastery){animation:fp-cue 1.6s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) .fp-cloud{animation:fp-wind 24s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-ripples{animation:fp-water 9s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-motes{animation:fp-glow 8.5s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-lid{animation:fp-treasure 8s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-bob{animation:fp-bob 7s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-aurora{animation:ff-sky 18s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-beam{transform-origin:55px 9px;animation:ff-beam 32s ease-in-out infinite}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-firefly{animation:ff-spark calc(var(--wind) + 6s) ease-in-out var(--delay) infinite}
+  .ferry-ui:not(.reduced-motion) .fp-mural .port-lantern{animation-duration:10s!important}
+  .ferry-ui:not(.reduced-motion) .fp-claimable{animation:fp-cue 1.6s ease-in-out!important}
   .ferry-ui:not(.reduced-motion) .fp-cache[data-revealing=true] .ch-reveal-item{animation:fp-fanfare .43s ease-out calc(var(--card-order)*.09s) backwards!important}
   .ferry-ui:not(.reduced-motion) :is(.fp-page .ar-milestone-sheet,.fp-page .fp-unlock,.fp-page .ch-reward-row){animation:fp-arrival .23s ease-out backwards!important}
  }

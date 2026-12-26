@@ -236,13 +236,11 @@
  }
 
 
- /* Each scene has one character and one reflected tide. Leave the seal,
-    scene lettering, birds and rigging still so the orders stay legible. */
+ /* Keep motion in the painting. Suppress legacy effects and extra particles. */
  .ferry-ui .harbor-scene :is(.quay-ripple,.quay-drift){display:none}
  .ferry-ui .harbor-scene :is(.port-fog,.port-birds,.port-skiff,.port-lantern,.port-tide,.port-figure *){animation:none!important}
  .ferry-ui .harbor-scene .quay-beam{opacity:.5}
- /* scenery.js adds a canvas of drifting lights above every overlay. On the
-    first visit it would be a third motion over the same harbor. */
+
  .ferry-ui #modal-root .overlay:has(.port-landing)>.scene-air{display:none!important}
  /* A quicker breath in, a longer one out, then a rest with the feet planted. */
  @keyframes harbor-breath {
@@ -259,7 +257,6 @@
    .ferry-ui:not(.reduced-motion) {
      & .harbor-scene .port-figure>svg {transform-origin:50% 96%;animation:harbor-breath 7.4s infinite!important}
      & .harbor-scene .port-tide {transform-origin:256px 242px;animation:harbor-ebb 8.6s ease-in-out infinite alternate!important}
-     & .home-art-plane:has(details[open]) .harbor-scene :is(.port-figure>svg,.port-tide){animation-play-state:paused!important}
      & :is(.port-panel,.port-choices,.port-study,.port-dock) button {
        transition:translate .17s ease-out,scale .17s ease-out,filter .2s ease-out!important;
      }
@@ -275,4 +272,155 @@
      }
    }
  }
+
+  @keyframes bay-flight {
+    0%   { transform:translate(23px,-21px); animation-timing-function:ease-in }
+    29%  { transform:translate(-24px,-24px); animation-timing-function:linear }
+    57%  { transform:translate(-69px,-24px); animation-timing-function:linear }
+    82%  { transform:translate(-108px,-22px); animation-timing-function:ease-out }
+    100% { transform:translate(-152px,-10px) }
+  }
+  @keyframes bay-glide {
+    0%,31%,57%,100% { transform:translateY(0) }
+    44% { transform:translateY(-1.8px) }
+    72% { transform:translateY(1.8px) }
+  }
+  @keyframes bay-wings {
+    0%,31%,57%,100% { transform:rotate(-3deg) }
+    39%,49% { transform:rotate(-36deg) }
+    44% { transform:rotate(6deg) }
+    72% { transform:rotate(-8deg) }
+  }
+
+  /* Enter from the left and pass behind the central figure. The loop
+     resets beyond the frame, never sending the wake ahead of the bow. */
+  @keyframes bay-crossing {
+    0%   { transform:translate(-105px,2px);opacity:0 }
+    5%,85% { opacity:1 }
+    97%,100% { opacity:0 }
+    100% { transform:translate(113px,-4px) }
+  }
+  @keyframes bay-roll {
+    0%,100% { transform:translateY(.9px) rotate(-1deg) }
+    44%     { transform:translateY(-1.1px) rotate(1.25deg) }
+    70%     { transform:translateY(.1px) rotate(.2deg) }
+  }
+  @keyframes bay-wash {
+    from { transform:scaleX(.81); opacity:.28 }
+    to   { transform:scaleX(1.04); opacity:.66 }
+  }
+  @keyframes bay-light {
+    0%,100% { transform:rotate(-17deg); opacity:.34 }
+    24%,76% { opacity:.72 }
+    50%     { transform:rotate(17deg); opacity:.4 }
+  }
+  @keyframes bay-wind {
+    0%,100% { transform:rotate(-1.5deg) }
+    36%     { transform:rotate(2.6deg) }
+    62%     { transform:rotate(.7deg) }
+    76%     { transform:rotate(1deg) }
+  }
+  @keyframes bay-wave {
+    0%,100% { transform:translate(-2px,-.45px) scaleX(.75);opacity:.16 }
+    54%     { transform:translate(2px,.65px) scaleX(1.07);opacity:.53 }
+  }
+  @keyframes bay-glance {
+    0%,28%,67%,100% { transform:rotate(0) }
+    38%,48% { transform:rotate(-4deg) }
+    58% { transform:rotate(1.5deg) }
+  }
+  @keyframes bay-grip {
+    0%,46%,88%,100% { transform:rotate(0) }
+    61%,68% { transform:rotate(2.6deg) }
+  }
+  @keyframes bay-cloth {
+    0%,100% { transform:rotate(-1deg) }
+    42% { transform:rotate(2deg) }
+    68% { transform:rotate(.5deg) }
+  }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .ferry-ui:not(.reduced-motion) .harbor-scene {
+      & .port-birds {
+        transform-origin:246px 174px;
+        scale:.89;
+        animation:bay-flight 26s linear -8s infinite alternate !important;
+      }
+      /* The short composition crops the sky. Keep the flock below the title. */
+      @container (min-aspect-ratio:21/20) {
+        & .port-birds {translate:0 18px}
+      }
+      @container (min-aspect-ratio:9/10) and (max-aspect-ratio:21/20) {
+        & .port-birds {translate:0 5px}
+      }
+      & .quay-gull {
+        transform-box:view-box;
+        transform-origin:0 0;
+        animation-name:bay-glide !important;
+        animation-duration:5.9s !important;
+        animation-timing-function:ease-in-out !important;
+        animation-iteration-count:infinite !important;
+      }
+      & .port-birds>g:nth-child(2) .quay-gull { animation-duration:6.7s !important }
+      & .port-birds>g:nth-child(3) .quay-gull { animation-duration:5.2s !important }
+      & .quay-gull g { animation-delay:inherit;animation-duration:inherit }
+      & .quay-gull path {
+        transform-box:view-box;
+        transform-origin:0 0;
+        animation:bay-wings 5.9s ease-in-out infinite;
+        animation-duration:inherit;
+        animation-delay:inherit;
+      }
+      & .quay-ferry {
+        animation:bay-crossing 146s linear -70s infinite !important;
+      }
+      & .port-skiff {
+        transform-box:view-box;
+        transform-origin:0 9px;
+        animation:bay-roll 8.8s ease-in-out -1s infinite !important;
+      }
+      & .quay-wake {
+        transform-box:view-box;
+        transform-origin:94px 273px;
+        animation:bay-wash 5.7s ease-in-out -3s infinite alternate !important;
+      }
+      & .quay-beam {
+        transform-box:view-box;
+        transform-origin:314px 164px;
+        animation:bay-light 32s ease-in-out -6s infinite !important;
+      }
+      & .quay-rush {
+        transform-box:view-box;
+        transform-origin:0 0;
+        /* Keep the negative inline delay on each stalk for a traveling gust. */
+        animation-name:bay-wind !important;
+        animation-duration:9.8s !important;
+        animation-timing-function:ease-in-out !important;
+        animation-iteration-count:infinite !important;
+      }
+      /* Animate only some of the painted strokes. The tide already moves. */
+      & .port-tide>path[stroke]:nth-child(5n) {
+        transform-box:fill-box;
+        transform-origin:center;
+        animation:bay-wave 7.5s ease-in-out -1.7s infinite !important;
+      }
+      & .port-tide>path[stroke]:nth-child(10n) {
+        animation-duration:9.3s !important;
+        animation-delay:-5.2s !important;
+      }
+      /* Use the portrait's authored joints and their existing pivot points. */
+      & .port-figure .ff-head { animation:bay-glance 17s ease-in-out -4s infinite !important }
+      & .port-figure :is(.ff-staff,.ff-gear) { animation:bay-grip 19s ease-in-out -8s infinite !important }
+      & .port-figure :is(.ff-cape,.ff-hem,.ff-ribbon,.ff-wing,.ff-tail) {
+        animation:bay-cloth 9.4s ease-in-out -2s infinite !important;
+      }
+    }
+    .ferry-ui:not(.reduced-motion) #modal-root .home-art-plane:has(details[open]) .harbor-scene * {
+      animation-play-state:paused !important;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .ferry-ui .harbor-scene * { animation:none !important }
+  }
+  .ferry-ui.reduced-motion .harbor-scene * { animation:none !important }
 }

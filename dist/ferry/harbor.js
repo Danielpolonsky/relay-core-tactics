@@ -119,7 +119,7 @@ const bough=`<path fill="#182e38" d="M0 0H177Q142 7 115 8Q113 19 84 19L45 30L23 
 <path d="M8 66Q21 35 39 32T115 13M398 94Q388 43 342 33T271 0" fill="none" stroke="#334948" stroke-width="3"/>
 ${row(20,i=>`<path fill="${i%3?'#253a3c':'#435954'}" transform="translate(${i<11?10+i*9:392-(i-11)*10} ${i<11?40-i*2.8:46-(i-11)*4}) rotate(${(i%3)*43-30})" d="M0 0Q-8 6-3 22Q6 8 0 0"/>`)}`
 // Wind travels across the bay in layers. Distances get shorter toward the horizon.
-const gull=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="quay-gull" style="animation-delay:-${d}s"><path d="M-10 -4Q-3 -5 0 0Q3-6 11-6"/></g></g>`
+const gull=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="quay-gull" style="animation-delay:-${d}s"><path d="M0 0Q-3 -5 -10 -4"/><g transform="scale(-1 1)"><path d="M0 0Q-3 -6 -11 -6"/></g></g></g>`
 const rushes=x=>`<g transform="${x?'translate(400 0) scale(-1 1)':''}">${row(10,i=>`<g transform="translate(${2+i*2} 433) rotate(${i*6-18})"><g class="quay-rush" style="animation-delay:-${.5*i+x}s">
   ${cut(['#264545','#1d343c','#142d36'][i%3],`M-4 0Q-9 -62 ${i*4-14} -${75+i*31%53}Q1 -60 4 1Z`)}
   ${i===4||i===8?'<path d="M0 -20Q-4 -85 8 -129" fill="none" stroke="#1f3940" stroke-width="2"/><path d="M7 -123L13 -145" stroke="#7d4534" stroke-width="7" stroke-linecap="round"/><path d="M11 -142L12 -146" stroke="#fdc16f" stroke-width="3" stroke-linecap="round"/>':''}</g></g>`)}</g>`
@@ -144,7 +144,7 @@ export function crossing(id='mechanarch',setting=0){
  <g class="port-tide">${row(24,i=>`<path fill="${i%3?'#ffdf9d':'#fff3d9'}" opacity="${.25+.4*Math.abs(Math.sin(i))}" d="M${245+Math.cos(i*7)*15} ${244+i*4}l${12+Math.sin(i*.6)*9} 1 -${25+i*.6} 2 -10 -1Z"/>`)}
  ${row(38,i=>`<path stroke="#e3eac8" opacity=".32" stroke-linecap="round" d="M${i*107%395} ${251+i*37%162}l${4+i%7*3} ${i%3-1}"/>`)}
  </g>
- <g class="port-birds" fill="none" stroke="#213940" stroke-width="2" stroke-linecap="round">${gull(246,181,.8,0)}${gull(265,170,.66,.45)}${gull(225,172,.48,1.1)}</g>
+ <g class="port-birds" fill="none" stroke="#213940" stroke-width="2" stroke-linecap="round">${gull(246,177,.8,0)}${gull(265,171,.66,.45)}${gull(225,172,.48,1.1)}</g>
  <g class="quay-ferry"><path class="quay-wake" d="M-31 272L95 273 24 276ZM-10 277L72 277 61 279ZM15 282L40 282 34 284Z" fill="#f6e5b2"/>
  <g transform="translate(60 262)"><g class="port-skiff"><path d="M-31 4Q-8 7 39 2L23 11L-18 11Z" fill="#233a3c"/><path d="M-1 4L-4-67" stroke="#55373a" stroke-width="2"/><path fill="#a84831" d="M-6-64Q31-35 28-4Q20-13-1-6Z"/><path fill="#d56b45" d="M-5-63Q25-34 20-12L12-14Q11-39-5-63"/><path d="M-3-61Q-22-34-23 0L-9-4Z" fill="#ffe1a2"/><path d="M-22 13Q2 16 35 11" fill="none" stroke="#fcd89d"/></g></g>
  </g>
