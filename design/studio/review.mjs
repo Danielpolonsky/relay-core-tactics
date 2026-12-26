@@ -35,4 +35,4 @@ export function response(url){
 if(process.argv[1]===fileURLToPath(import.meta.url))http.createServer((req,res)=>{
  try{const r=response(req.url);res.writeHead(r.status||200,{'Content-Type':r.contentType||'text/plain','Cache-Control':'no-cache'});res.end(r.body)}
  catch{res.writeHead(500).end('Asset unavailable')}
-}).listen(4179,'127.0.0.1',()=>console.log('Relay studio at http://127.0.0.1:4179/'))
+}).listen(4179,'127.0.0.1',()=>console.log('Relay studio at http://localhost:4179/'))
