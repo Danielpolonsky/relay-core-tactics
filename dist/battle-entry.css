@@ -1,40 +1,76 @@
+/* The matchup is a transition on the actual arena. Its two silk banners
+   fly into the live HUD, measured again if the viewport changes. */
 #battle-entry{position:fixed;inset:0;z-index:2147483640;overflow:hidden;isolation:isolate;touch-action:none;overscroll-behavior:none;cursor:default;user-select:none}
 #battle-entry .ve-scene,#battle-entry .ve-trim{position:absolute;inset:0;pointer-events:none}
-#battle-entry .ve-scene{background:#245f5b radial-gradient(ellipse at 50% 47%,#06383629 12%,#052f3395 80%);background-image:radial-gradient(ellipse at 50% 47%,#06383629 12%,#052f3395 80%),url('lagoon/sunpool-wide.webp');background-size:cover;background-position:center}
-@media(orientation:portrait){#battle-entry .ve-scene{background-image:radial-gradient(ellipse at 50% 46%,#073d3740 12%,#072e3090 85%),url('lagoon/sunpool.webp')}}
-#battle-entry .ve-head,#battle-entry .ve-side{font-family:Lagoon,'Trebuchet MS',sans-serif;color:#fff3bf;text-shadow:0 2px 1px #28432d,0 1px 5px #19382c;text-align:center}
-#battle-entry .ve-head{position:absolute;left:5%;right:5%;top:max(4.5%,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:4px}
-#battle-entry .ve-head span,#battle-entry .ve-side span{display:block;font-size:clamp(10px,1.6vh,14px);letter-spacing:.12em;text-transform:uppercase}
-#battle-entry .ve-head strong{font-family:Georgia,serif;font-weight:900;line-height:1;font-size:clamp(22px,4.3vh,43px);letter-spacing:-.035em}
-#battle-entry .ve-vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(40vw,21vh,178px);filter:drop-shadow(0 4px 2px #294631a0)}
+#battle-entry .ve-scene{background:#17383e}
+#battle-entry .ve-scene>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.58}
+#battle-entry .ve-scene::after{position:absolute;content:"";inset:0;background:radial-gradient(ellipse closest-side,#183a4412 12%,#0d2b3882 80%,#0e283393),linear-gradient(#102738a3,transparent 32%,#0a2f3500 60%,#171f368a)}
+#battle-entry .ve-head,#battle-entry .ve-side{font-family:Space,sans-serif;color:#fff2ce;text-shadow:0 2px 3px #1526376b;text-align:center}
+#battle-entry .ve-head{position:absolute;left:5%;right:5%;top:max(4.6%,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:3px}
+#battle-entry .ve-head span{display:block;font-size:clamp(10px,1.6vh,14px);letter-spacing:.14em;text-transform:uppercase;color:#ffce87}
+#battle-entry .ve-head strong{font:bold clamp(20px,3.55vh,36px)/1.06 Georgia,serif;letter-spacing:-.015em}
+#battle-entry .ve-vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(75vw,29vh,276px);filter:drop-shadow(0 3px 1px #13263462)}
 #battle-entry .ve-vs>svg,#battle-entry .ve-fly>svg{width:100%;height:100%;display:block;overflow:visible}
-#battle-entry .ve-fly{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;text-align:center;font:bold 24px Lagoon,serif;color:#ffe8bd}
-#battle-entry .ve-side{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;flex-direction:column;gap:2px}
-#battle-entry .ve-side>div,#battle-entry .ve-side>div>svg{width:var(--vs-portrait);height:var(--vs-portrait);display:block}
-#battle-entry .ve-side>div{filter:drop-shadow(0 2px 1px #28432a99)}
-#battle-entry .ve-dots{position:absolute;bottom:max(5.5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px}
-#battle-entry .ve-dots i{width:7px;height:7px;border-radius:50%;background:#f4cf71;border:1px solid #965f28;animation:ve-pulse 1.2s ease-in-out infinite alternate}
-#battle-entry .ve-dots i:nth-child(2){animation-delay:.2s}#battle-entry .ve-dots i:nth-child(3){animation-delay:.4s}
-@keyframes ve-pulse{from{opacity:.45}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#battle-entry .ve-dots i{animation:none}}
-
-.ve-painted-ink{display:none}html.relay-hud-ink-ready .ve-painted-ink{display:inline}html.relay-hud-ink-ready .ve-basic-ink{display:none}
-
-#battle-entry[data-reduced=true] .ve-dots i{animation:none}
-
-/* The old HUD slots retain real layout rectangles but cannot paint while their
-   single visible counterparts are in flight, including after a renderer refresh. */
+#battle-entry .ve-vs>svg{height:auto}
+#battle-entry .ve-fly{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;text-align:center;font:bold clamp(16px,3.8vh,29px) Georgia,serif;color:#ffe8bd}
+#battle-entry .ve-side{position:absolute;left:50%;width:min(92vw,58vh);transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:clamp(3px,.8vh,7px)}
+#battle-entry .ve-side[data-side=rival]{transform:translate(-50%,-100%)}
+#battle-entry .ve-side[data-side=own]{flex-direction:column-reverse}
+#battle-entry .ve-side>div,#battle-entry .ve-side>div>svg{width:var(--vs-portrait);height:var(--vs-portrait);display:block;position:relative}
+#battle-entry .ve-side>div::before{content:"";position:absolute;inset:5% 5% 2%;background:#ad442b75;border:1px solid #ffdf9540;border-radius:55% 45% 54% 46%;transform:rotate(8deg)}
+#battle-entry .ve-side[data-side=own]>div::before{background:#44998c80;transform:rotate(-11deg)}
+#battle-entry .ve-side span{font-size:clamp(12px,1.87vh,18px);line-height:1.16;letter-spacing:.015em;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#battle-entry .ve-dots{position:absolute;bottom:max(5.5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+#battle-entry .ve-dots i{width:7px;height:7px;background:#ffce87;transform:rotate(45deg)}
+#battle-entry .ve-dots i:nth-child(2){animation-delay:.19s!important}#battle-entry .ve-dots i:nth-child(3){animation-delay:.38s!important}
+@media(prefers-reduced-motion:no-preference){
+ #battle-entry[data-reduced=false] .ve-dots i{animation:ve-pulse 1.25s ease-in-out infinite}
+ #battle-entry[data-reduced=false] .ve-side>div>svg{animation:ve-rise 2.2s ease-in-out infinite alternate}
+ #battle-entry[data-reduced=false] .ve-vs>svg{animation:ve-open .47s .09s cubic-bezier(.14,.71,.27,1.17) backwards}
+ #battle-entry[data-reduced=false] .ve-scene>svg{animation:ve-tide 3.1s ease-out both}
+}
+@keyframes ve-tide{from{transform:scale(1.06)}to{transform:scale(1)}}
+@keyframes ve-open{from{transform:scale(.73);opacity:.1}}
+@keyframes ve-rise{from{transform:translateY(2%) rotate(-2deg)}to{transform:translateY(-4%) rotate(1deg)}}
+@keyframes ve-pulse{0%,100%{opacity:.4}45%{opacity:1;transform:translateY(-3px) rotate(45deg)}}
+@media(max-height:510px){
+ #battle-entry .ve-head{top:2.8%}
+ #battle-entry .ve-side>div,#battle-entry .ve-side>div>svg{height:calc(var(--vs-portrait)*.76);width:calc(var(--vs-portrait)*.76)}
+ #battle-entry .ve-side{width:max(72vw,284px)}
+ #battle-entry .ve-dots{display:none}
+}
 [data-entry-parked]{clip-path:inset(100%)!important}
-#match-turn-note{position:fixed;z-index:1700;pointer-events:none!important;user-select:none;overflow:visible;line-height:1;isolation:isolate}
-#match-turn-note *{pointer-events:none!important;box-sizing:border-box}
-#match-turn-note .turn-note-card{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:8%;width:100%;opacity:1;overflow:visible;filter:drop-shadow(0 3px 2px #382c1b6b)}
-#match-turn-note strong{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:4.08;margin:0;padding:1.5% 8% 0;background:linear-gradient(#178678,#06554f) center/75% 61% no-repeat;color:#fff8d9;line-height:1;white-space:nowrap;text-align:center;font-family:Grandstander,Lagoon,Georgia,serif;font-weight:900;font-size:clamp(17px,5.8vw,28px);letter-spacing:-.028em;text-shadow:0 2px 0 #155248;isolation:isolate}
-#match-turn-note strong::before{content:"";position:absolute;inset:0;z-index:-1;background:url('garden/folio.webp') center bottom/100% 200% no-repeat}
-#match-turn-note[data-side=rival] strong{background:linear-gradient(#bf6638,#8b3b22) center/75% 61% no-repeat;text-shadow:0 2px 0 #782b20}
-#match-turn-note[data-side=rival] strong::before{filter:url(#rival-enamel)}
-#match-turn-note .tn-crown{position:absolute;top:0;left:42.5%;width:15%;aspect-ratio:1;z-index:1;background:url('lagoon/kit.webp') 33.333% 33.333%/400% 400% no-repeat;filter:drop-shadow(0 2px 1px #68462e90)}
-#match-turn-note[data-side=rival] .tn-crown{background-position:0% 33.333%}
-#match-turn-note small{display:grid;place-items:center;max-width:96%;min-width:52%;width:max-content;padding:3% 6%;margin:-3.4% 0 0;isolation:isolate;z-index:-1;line-height:1.1;text-align:center;border-radius:100px;background:var(--butter,#f6dba2);color:#502c14;font-family:Grandstander,Lagoon,Georgia,serif;font-weight:900;font-size:clamp(11px,3.1vw,15px);text-shadow:0 1px #fff1cf}
 
-/* Versus labels remain readable above the flight sequence. */
-#battle-entry .ve-head span,#battle-entry .ve-side span{font-size:clamp(12px,1.95vh,17px);letter-spacing:.075em}
+/* Turn announcement is nonblocking, on both full-motion and reduced routes. */
+#match-turn-note{position:fixed;z-index:1700;pointer-events:none!important;user-select:none;overflow:visible;isolation:isolate;--silk:#1b5f60;--hem:#113c45}
+#match-turn-note[data-side=rival]{--silk:#a7432b;--hem:#732e26}
+#match-turn-note *{box-sizing:border-box;pointer-events:none!important}
+#match-turn-note .turn-note-card{position:relative;display:flex;flex-direction:column;align-items:center;padding:4% 0 0;overflow:visible;filter:drop-shadow(0 3px 1px #102f3b4d)}
+#match-turn-note strong{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:4.65;padding:2% 8% 0;background:var(--hem);color:#fff2ce;white-space:nowrap;text-align:center;font:bold clamp(16px,5.7vw,27px)/1 Georgia,serif;letter-spacing:-.02em;isolation:isolate;clip-path:polygon(0 0,50% 7%,100% 0,96% 89%,50% 100%,4% 89%)}
+#match-turn-note strong::before,#match-turn-note strong::after{position:absolute;content:"";z-index:-1;inset:0 1% 8%;background:var(--silk);clip-path:inherit}
+#match-turn-note strong::after{inset:2% 1% 11%;background:#ffcf86;clip-path:polygon(0 0,50% 8%,100% 0,96% 89%,50% 100%,4% 89%,0 0,1% 4%,5% 87%,50% 97%,95% 87%,99% 4%,50% 11%,1% 4%)}
+#match-turn-note .tn-crown{position:absolute;left:46.5%;width:7%;top:3%;aspect-ratio:1;z-index:1;transform:rotate(45deg);border:2px solid #ffcf81;background:#2d2331}
+#match-turn-note .tn-crown::before{position:absolute;content:"";inset:25%;background:#ffc66b}
+#match-turn-note small{display:block;max-width:96%;padding:4% 6% 2.7%;margin:-2.5% 0 0;z-index:-1;text-align:center;background:#ffebbb;color:#432637;font:clamp(11px,3.1vw,15px)/1.15 Space,sans-serif;clip-path:polygon(1% 0,99% 1%,97% 93%,53% 100%,3% 92%)}
+@layer ferryField{
+ #battle-entry .ve-head span,#battle-entry .ve-side span,#match-turn-note small{font-family:Space,sans-serif!important;font-weight:400!important}
+ #battle-entry .ve-head strong,#match-turn-note strong{font-family:Georgia,serif!important;font-weight:bold!important}
+ #battle-entry .ve-scene>svg{max-width:100vw!important}
+ #battle-entry .ve-fly svg text{paint-order:normal!important}
+ body.ferry-ui #rival-skip:not([hidden]){
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:3%!important;
+  min-height:0!important;padding:0 1%!important;border:none!important;border-top:2px solid #ffce7c!important;
+  border-radius:0!important;background:#973927!important;box-shadow:none!important;color:#ffefd0!important;
+  text-shadow:none!important;font:bold clamp(11px,min(3.65vw,1.78vh),18px)/1 Georgia,serif!important;
+  clip-path:polygon(0 0,100% 0,97% 91%,39% 100%,4% 94%)!important;
+ }
+ body.ferry-ui #rival-skip svg{color:#ffcc7c!important;width:1.15em!important;height:1.15em!important}
+ body.ferry-ui #toast{
+  background:#243641!important;border:1px solid #e9b773!important;border-radius:2px!important;
+  box-shadow:0 3px 0 #17313a4d!important;outline:none!important;color:#fff1cd!important;
+  font:clamp(12px,3.3vw,15px)/1.22 Space,sans-serif!important;letter-spacing:0!important;text-shadow:none!important;
+  max-width:min(80vw,360px)!important;text-align:center!important;pointer-events:none!important;
+ }
+ body.ferry-ui #toast::before,body.ferry-ui #toast::after{content:none!important}
+ body.ferry-ui:has(.training-finish) #toast{display:none!important}
+}

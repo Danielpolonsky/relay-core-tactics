@@ -20,7 +20,99 @@ const south=setGeneral(authoredDeck(d,'assault_robots_easy'));
 const base=chooseStarter(d,prepareAccountCollection(d),'robots');
 const starter=(level)=>{const p=structuredClone(base);if(level>1)p.items.patch.level=level;return p;};
 const ms=v=>Math.round(v*100)/100;
-test('All eight authored campaign rivals and 20 named ranked rivals produce bounded legal deterministic moves with no hidden enemy draw or input mutation',()=>{
+test('Server routes and deployment ties rotate with the acting team on all five battlefields',()=>{
+ function orderFor(team,mapId,deploy=false) {
+ const s=E.createMatch({south,north:south,objective:'assault',mapId,deploymentMode:'paid',difficulty:'standard',firstTeam:team});
+ const player=s.players[team],zip=s.units[team+':zip'];
+ player.drawPile.push(...player.hand);player.hand=[];player.energy=3;
+ for(const u of Object.values(s.units))if(u.team===team&&!u.isGeneral&&u!==zip)u.deployAvailableOwnerTurn=2;
+ if(!deploy)Object.assign(zip,{position:{q:0,r:team==='S'?2:-2},deployments:1,health:E.unitMaxHealth(zip)});
+ const cmd=edgeBotOrder(s);
+ assert.equal(cmd.type,deploy?'deploy':'basic');
+ E.apply(s,cmd);
+ const pos=cmd.hex?[cmd.hex]:cmd.path;
+ assert.ok(pos?.length);
+ return pos.map(p=>team==='S'?p:{q:-p.q||0,r:-p.r||0});
+}
+ for(const {id} of C.maps)for(const deploy of [false,true]){
+  assert.deepEqual(orderFor('S',id,deploy),orderFor('N',id,deploy),id);
+ }
+ assert.deepEqual(orderFor('S','atrium')[0],{q:1,r:1},'angle around the river obstruction');
+ assert.deepEqual(orderFor('S','causeway')[0],{q:0,r:1},'use the open central passage');
+});
+test('Winter Pass routes through the opening from both sides even when the first step is sideways',()=>{
+ for(const team of ['S','N'])for(const start of [{q:1,r:1},{q:0,r:2}]){
+  const s=E.createMatch({south,north:south,objective:'assault',mapId:'narrows',deploymentMode:'paid',difficulty:'standard',firstTeam:team});
+  const player=s.players[team],zip=s.units[team+':zip'];
+  const orient=p=>team==='S'?p:{q:-p.q||0,r:-p.r||0};
+  player.drawPile.push(...player.hand);player.hand=[];player.energy=1;
+  for(const u of Object.values(s.units))if(u.team===team&&!u.isGeneral&&u!==zip)u.deployAvailableOwnerTurn=2;
+  Object.assign(zip,{position:orient(start),deployments:1,health:E.unitMaxHealth(zip)});
+  const diagnostics={},before=structuredClone(s),cmd=edgeBotOrder(s,{diagnostics});
+  assert.deepEqual(s,before);
+  assert.equal(cmd.type,'basic');
+  assert.equal(cmd.action,'step');
+  assert.equal(cmd.actorId,zip.id);
+  const path=cmd.path.map(orient),opening=start.r===1?0:1;
+  assert.deepEqual(path.slice(opening,opening+2),[{q:0,r:1},{q:0,r:0}]);
+  assert.ok(diagnostics.probes<=EDGE_BOT_PROBES.standard);
+  const next=E.apply(s,cmd);
+  E.invariants(next);
+  assert.ok(orient(next.units[zip.id].position).r<=0);
+ }
+});
+test('A clear route from every open hex reaches the opposing general at all three speeds',()=>{
+ const crew=setGeneral(authoredDeck(d,'assault_signal_chain'));
+ let cases=0;
+ for(const {id:mapId} of C.maps)for(const team of ['S','N'])for(const name of ['fuse','spark','zip']){
+  const s=E.createMatch({south:crew,north:crew,objective:'assault',mapId,deploymentMode:'paid',difficulty:'standard',firstTeam:team});
+  const player=s.players[team],unit=s.units[team+':'+name],goal=E.general(s,E.other(team)).position;
+  player.drawPile.push(...player.hand);player.hand=[];player.energy=1;
+  for(const u of Object.values(s.units))if(u.team===team&&!u.isGeneral&&u!==unit)u.deployAvailableOwnerTurn=2;
+  // Isolate movement. Start each decision with a fresh action, no jab,
+  // and stationary generals. The production reducer validates every step.
+  const starts=E.cells(s).filter(p=>E.free(s,p));
+  Object.assign(unit,{deployments:1,health:E.unitMaxHealth(unit),basicJabTurn:s.globalTurn});
+  for(const start of starts){
+   unit.position=start;
+   const visited=new Set(),label=[team,mapId,name,E.key(start)].join(' ');
+   while(E.dist(unit.position,goal)>1){
+    assert(!visited.has(E.key(unit.position)),'Loop from '+label);
+    visited.add(E.key(unit.position));
+    const diagnostics={},cmd=edgeBotOrder(s,{diagnostics});
+    assert.equal(cmd.action,'step','Stuck from '+label);
+    assert.equal(cmd.actorId,unit.id);
+    assert.ok(diagnostics.probes<=EDGE_BOT_PROBES.standard);
+    unit.position=E.apply(s,cmd).units[unit.id].position;
+   }
+   cases++;
+  }
+ }
+ assert.equal(cases,1350);
+});
+test('Matriarch sees a legal Colony Drain finish only when the hand and energy can pay for both orders',()=>{
+ const s=E.createMatch({south:authoredDeck(d,'assault_bloom_signal'),north:south,objective:'assault',deploymentMode:'paid',difficulty:'standard',firstTeam:'S'}),p=s.players.S;
+ const leech=s.units['S:leech'],target=E.general(s,'N');
+ Object.assign(leech,{health:E.unitMaxHealth(leech),position:{q:-1,r:3},deployments:1});
+ Object.assign(target,{health:3,position:{q:-2,r:2}});
+ const drain=Object.keys(s.cardInstances).find(id=>s.cardInstances[id].definitionId==='sig_leech_drain');
+ p.drawPile=[...p.drawPile,...p.hand].filter(id=>id!==drain);
+ p.hand=[drain];p.energy=3;
+ const short=structuredClone(s);short.players.S.energy=2;
+ assert.notEqual(edgeBotOrder(short).type,'general');
+ const empty=structuredClone(s);empty.players.S.drawPile.push(empty.players.S.hand.pop());
+ assert.notEqual(edgeBotOrder(empty).type,'general');
+ const setup=edgeBotOrder(s);
+ assert.deepEqual(setup,{type:'general',actorId:'S:matriarch',targetId:target.id});
+ const next=E.apply(s,setup);
+ assert.equal(next.units[target.id].spores,2);
+ const finisher=edgeBotOrder(next);
+ assert.deepEqual(finisher,{type:'play',mode:'printed',cardId:drain,actorId:leech.id,targetId:target.id});
+ const result=E.apply(next,finisher);
+ assert.equal(result.winner,'S');
+ assert.equal(result.players.S.energy,0);
+});
+test('All twelve authored campaign rivals and 20 named ranked rivals produce bounded legal deterministic moves with no hidden enemy draw or input mutation',()=>{
  let decisions=0,stats=[],types=new Set();
  const entries=[...TRACKS.flatMap(t=>t.opponents.map(o=>({name:o.id,north:authoredDeck(d,o.deckId),difficulty:o.difficulty,mapId:o.mapId}))),...BOT_PROFILES.map(b=>({name:b.id,north:opponentDeck(b),difficulty:b.difficulty,mapId:'depot',bot:b.id}))];
  for(const [i,o] of entries.entries())for(const level of [1,2]){
@@ -42,7 +134,10 @@ function fixture(t,{historical=false}={}){
  const db={withSession(){return this;},prepare(query){return{bind(...args){return{async first(){return sql.prepare(query).get(...args)||null;}};}};}};
  const store=cloudflareStore(db,'progression');let now=Date.parse('2026-12-23T16:00:00Z'),nonce=0;
  const accounts=createAccountsHandler(cloudflareStore(db,'accounts'),{now:()=>now,signupLimit:100});
- const create=(old=false)=>createProgressionAuthority({store,accountsHandler:accounts,catalog:c,now:()=>now,rng:max=>0,journalOptions:{seedFor:()=>1357,firstFor:()=> 'N',replayChunkSize:7,...(old?{bot:createBot()}:{})},matchmakerOptions:{idFor:()=>('edge-fixture-'+String(++nonce).padStart(10,'0')),coin:()=>0}});
+ // Use a distinct deterministic draw per encounter. The account test
+ // exercises the losing Burrow Watch draw (1357) and the retry (1358).
+ const draw=spec=>spec.stageId==='squirrels-burrow-watch'?1358:1357;
+ const create=(old=false)=>createProgressionAuthority({store,accountsHandler:accounts,catalog:c,now:()=>now,rng:max=>0,journalOptions:{seedFor:draw,firstFor:()=> 'N',replayChunkSize:7,...(old?{bot:createBot()}:{})},matchmakerOptions:{idFor:()=>('edge-fixture-'+String(++nonce).padStart(10,'0')),coin:()=>0}});
  let h=create(historical);
  const req=async(path,token=null,body=null)=>{now+=1600;const r=await (path==='/api/accounts'?accounts:h.handler)(new Request('https://edge-fixture.test'+path,{method:body?'POST':'GET',headers:{origin:'https://edge-fixture.test',...(token?{authorization:'Bearer '+token}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));return{code:r.status,...await r.json()};};
  async function own(name='edgeqa'){const r=await req('/api/accounts',null,{op:'signup',username:name,password:'test-fixture-only'});assert.equal(r.code,201);const p=await req('/api/progression',r.token);assert.equal(p.code,200);assert.equal((await req('/api/progression',r.token,{op:'mutate',command:{type:'starter',faction:'robots'},expectedRevision:p.profile.revision,requestId:'edge-starter-'+name})).code,200);return r.token;}

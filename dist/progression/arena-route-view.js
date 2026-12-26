@@ -5,6 +5,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const integer=n=>Number.isSafeInteger(n)&&n>=0?n:null;
 const label=(s,max=100)=>typeof s==='string'&&s.trim()&&s.length<=max?s.trim():null;
 const id=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(s)?s:null;
+import {themeArena,beaconMural} from '../ferry/progression.js';
 const kinds=new Set(['pouch','crystals','chest']),statuses=new Set(['locked','claimable','claimed']);
 const tabs=['battle','decks','factions','learn'];
 const homeMounts=new WeakMap();
@@ -12,14 +13,24 @@ export const GROTTO_THEME='mushroom-grotto';
 export const POOL_THEME='lily-pool';
 export const SHED_THEME='tool-shed';
 export const OAK_THEME='old-oak';
+export const BEACON_THEME='beacon-sound';
+// Only these older themes store separate WebP derivatives. Beacon is
+// drawn from the same vector artwork as the practice and ranked board.
 const THEME_IDS=[GROTTO_THEME,SHED_THEME,OAK_THEME];
 export const ARENA_THEME_ASSETS=Object.freeze({
  [POOL_THEME]:Object.freeze({id:POOL_THEME}),
  [GROTTO_THEME]:Object.freeze({id:GROTTO_THEME,homeStatic:'home-grotto-static.webp',homeLive:'home-grotto-live.webp',canopy:'grotto-canopy.webp',unlock:'unlock-art.webp'}),
  [SHED_THEME]:Object.freeze({id:SHED_THEME}),
- [OAK_THEME]:Object.freeze({id:OAK_THEME})
+ [OAK_THEME]:Object.freeze({id:OAK_THEME}),
+ [BEACON_THEME]:Object.freeze({id:BEACON_THEME})
 });
-const worldAsset=(theme,kind='')=>new URL('../arena-environments/'+theme+kind+'.webp',import.meta.url).href;
+let beaconArt;
+function worldAsset(theme,kind=''){
+ if(theme!==BEACON_THEME)return new URL('../arena-environments/'+theme+kind+'.webp',import.meta.url).href;
+ // Static fallback for the older image-only route. Omit the off-frame
+ // water texture so the image is self-contained, even in an offline save.
+ return beaconArt??='data:image/svg+xml,'+encodeURIComponent(beaconMural().replace(/<image\b[^>]*\/>/g,'')).replaceAll("'",'%27');
+}
 const worldFiles=THEME_IDS.flatMap(t=>[t+'.webp',t+'-crest.webp',t+'-menu.webp',t+'-tiles.webp',t+'-board.webp',t+'-factions.webp',t+'-decks.webp']).concat('relay-wordmark.webp');
 const knownTheme=(arenaId,fallback)=>ARENA_THEME_ASSETS[arenaId]?.id??ARENA_THEME_ASSETS[fallback]?.id??POOL_THEME;
 const asset=n=>new URL('../progression-arena-assets/'+n,import.meta.url).href;
@@ -31,7 +42,10 @@ export const ARENA_ASSET_FILES=Object.freeze([...routePaints,...unlockPaints,...
 function warmImage(name,folder='progression-arena-assets'){const key=folder+'/'+name;if(paintedCache.has(key))return paintedCache.get(key);if(typeof Image==='undefined')return Promise.resolve(false);const im=new Image();im.decoding='async';const load=new Promise(resolve=>{im.onload=()=>{if(im.decode)im.decode().then(()=>resolve(true),()=>resolve(false));else resolve(true);};im.onerror=()=>resolve(false);});im.src=new URL('../'+key,import.meta.url).href;paintedCache.set(key,load);load.then(ok=>{if(!ok)paintedCache.delete(key);});return load;}
 // Call from hosted game's idle art preloader. Await before replacing the current visible modal, so a new illustrated screen
 // is never a blank asset while the exact artwork downloads. Theme change itself also waits for decoded home assets.
-export async function preloadArenaUI({route=true,unlock=true,theme=null}={}){const list=[...(route?routePaints:[]),...(unlock?unlockPaints:[]),...(theme===GROTTO_THEME?grottoPaints:[])];const worlds=route||unlock?worldFiles.filter(n=>!n.endsWith('-tiles.webp')&&!n.endsWith('-menu.webp')&&!n.endsWith('-factions.webp')&&!n.endsWith('-decks.webp')):THEME_IDS.includes(theme)?[theme+'.webp',theme+'-menu.webp',theme+'-factions.webp',theme+'-decks.webp',theme+'-tiles.webp',theme+'-board.webp','relay-wordmark.webp']:[];return (await Promise.all([...list.map(n=>warmImage(n)),...worlds.map(n=>warmImage(n,'arena-environments'))])).every(Boolean);}
+export async function preloadArenaUI({route=true,unlock=true,theme=null}= {}){
+ // All Ferry route and unlock art is rendered locally in the page.
+ if(theme===BEACON_THEME||!theme&&globalThis.document?.body?.classList?.contains('ferry-ui'))return true;
+ const list=[...(route?routePaints:[]),...(unlock?unlockPaints:[]),...(theme===GROTTO_THEME?grottoPaints:[])];const worlds=route||unlock?worldFiles.filter(n=>!n.endsWith('-tiles.webp')&&!n.endsWith('-menu.webp')&&!n.endsWith('-factions.webp')&&!n.endsWith('-decks.webp')):THEME_IDS.includes(theme)?[theme+'.webp',theme+'-menu.webp',theme+'-factions.webp',theme+'-decks.webp',theme+'-tiles.webp',theme+'-board.webp','relay-wordmark.webp']:[];return (await Promise.all([...list.map(n=>warmImage(n)),...worlds.map(n=>warmImage(n,'arena-environments'))])).every(Boolean);}
 
 function arena(a){const k=id(a?.id),n=label(a?.name);if(!k||!n)return null;return {id:k,name:n,threshold:integer(a.threshold),cap:integer(a.cap),theme:knownTheme(k,a.theme)};}
 export function readArenaView(raw){
@@ -42,7 +56,7 @@ export function readArenaView(raw){
  for(const m of Array.isArray(raw.milestones)?raw.milestones:[]){const k=id(m?.id),slot=integer(m?.slot),title=label(m?.name);if(!k||!title||slot===null||slot>2||!kinds.has(m.kind)||!statuses.has(m.status)||seen.has(k)||slots.has(slot))continue;seen.add(k);slots.add(slot);milestones.push({id:k,slot,name:title,kind:m.kind,status:m.status,threshold:integer(m.threshold)});}
  // A receipt must be explicitly marked enterable; an arbitrary trophy count never unlocks anything.
  const unlock=raw.pendingUnlock;const token=id(unlock?.id),unlockedArena=arena(unlock?.arena);let pendingUnlock=null;
- if(token&&unlockedArena&&unlock.eligible===true&&[GROTTO_THEME,'tool-shed','old-oak'].includes(unlockedArena.id)){const cards=[];for(const k of Array.isArray(unlock.cards)?unlock.cards:[]){const i=id(k);if(i&&!cards.includes(i))cards.push(i);}pendingUnlock={id:token,arena:unlockedArena,cards};}
+ if(token&&unlockedArena&&unlock.eligible===true&&[...THEME_IDS,BEACON_THEME].includes(unlockedArena.id)){const cards=[];for(const k of Array.isArray(unlock.cards)?unlock.cards:[]){const i=id(k);if(i&&!cards.includes(i))cards.push(i);}pendingUnlock={id:token,arena:unlockedArena,cards};}
  // Only the persistent authority's current arena chooses the visual theme. Future arena visual assets can be added to registry.
  const theme=knownTheme(current.id,current.theme);
  return {available:true,current,next,trophies,highTrophies:integer(raw.highTrophies),milestones,pendingUnlock,theme,reason:null,canPractice:raw.canPractice===true};
@@ -106,7 +120,7 @@ function renderWorldUnlock(u,cards,index,numPages,dockHTML){
  <div class="ar-abs ar-world-unlock-title" style="${box(48,534,358,60)}">${escape(u.arena.name)}</div>
  <div class="ar-abs ar-world-unlock-paper" style="${box(16,603,422,299)}"></div>
  <div class="ar-abs ar-new-heading" style="${box(77,609,300,39)}">${cards.length?'New cards available to earn':'A new chapter of mastery'}</div>
- ${cards.length?unlockCards(cards,index)+pager(index,numPages):`<div class="ar-abs ar-world-no-new-cards" style="${box(48,653,358,105)}"><img src="${worldAsset(theme,'-crest')}" alt=""><span>Level cap ${fmt(cap)} unlocked.<br>Keep earning cards and milestone rewards.</span></div>`}
+ ${cards.length?unlockCards(cards,index)+pager(index,numPages):`<div class="ar-abs ar-world-no-new-cards" style="${box(48,653,358,105)}"><img src="${worldAsset(theme,'-crest')}" alt=""><span>${theme===BEACON_THEME?'Three new milestones.<br>Earn wildcards and a faction chest.':'Level cap '+fmt(cap)+' unlocked.<br>Keep earning cards and milestone rewards.'}</span></div>`}
  <div class="ar-abs ar-world-cap" style="${box(111,773,232,41)}">Level cap ${fmt(cap)}</div><button type="button" class="ar-abs ar-world-enter" style="${box(59,828,336,64)}" data-arena-enter="${escape(u.id)}">Enter arena</button><div class="ar-status" data-arena-status role="status"></div></div>${dockHTML??dock()}</section>`;
 }
 export function renderArenaUnlock(raw,{dockHTML=null,resolveCard=()=>null,page=0}={}){
@@ -121,17 +135,33 @@ export function renderArenaUnlock(raw,{dockHTML=null,resolveCard=()=>null,page=0
 export function mountArenaRoute(host,{getArenaView,onBack=()=>{},onNavigate=()=>{},onMilestone=()=>{},onEnterArena=()=>false,onPractice=()=>{},resolveCard=()=>null,dockHTML=null}={}){
  if(!host||typeof getArenaView!=='function')throw new TypeError('Arena view requires an authority reader and a host');let cardPage=0,busy=false,destroyed=false,openedMilestone=null;
  const raw=()=>getArenaView()||null;
+ function isolateReward(open){
+  const page=host.querySelector('.fp-page');
+  if(!page)return;
+  const sheet=page.querySelector('.ar-milestone-sheet');
+  sheet?.setAttribute('aria-modal','true');
+  for(const sibling of page.querySelectorAll('.ar-plate > :not(.ar-milestone-sheet),.fp-dock'))sibling.inert=open;
+ }
  const showMilestone=(m)=>{openedMilestone=m.id;host.querySelector('.ar-milestone-sheet')?.remove();const plate=host.querySelector('.ar-plate');if(!plate)return;
  const descriptions={pouch:'Earn a pouch of card rewards.',crystals:'Earn faction wildcards for your collection.',chest:'Earn an arena faction chest.'};
- plate.insertAdjacentHTML('beforeend',`<section class="ar-milestone-sheet" role="dialog" aria-label="${escape(m.name)}"><button type="button" class="ar-milestone-close" data-arena-milestone-close aria-label="Close reward details">×</button><img src="${icon(m)}" alt=""><h2>${escape(m.name)}</h2><p>${escape(descriptions[m.kind])}</p><strong>${m.threshold===null?'Threshold unavailable':fmt(m.threshold)+' trophies'}</strong><p class="ar-milestone-detail-state">${escape(statusText(m))}</p>${m.status==='claimable'?`<button type="button" class="ar-milestone-claim" data-arena-milestone-claim="${escape(m.id)}">Claim reward</button>`:m.status==='claimed'?'<p>Reward already collected.</p>':'<p>Reach this trophy milestone to claim.</p>'}<div data-arena-detail-status role="status"></div></section>`);plate.querySelector('[data-arena-milestone-close]')?.focus({preventScroll:true});};
- const refresh=()=>{if(destroyed)return;const view=raw(),v=readArenaView(view);const unlocking=!!v.pendingUnlock&&!requiresPriorClaims(v);host.innerHTML=unlocking?renderArenaUnlock(view,{dockHTML,resolveCard,page:cardPage}):renderArenaRoute(view,{dockHTML});const m=v.milestones.find(x=>x.id===openedMilestone);if(m&&!unlocking)showMilestone(m);};
+ plate.insertAdjacentHTML('beforeend',`<section class="ar-milestone-sheet" role="dialog" aria-label="${escape(m.name)}"><button type="button" class="ar-milestone-close" data-arena-milestone-close aria-label="Close reward details">×</button>${plate.closest?.('.fp-page')?'':'<img src="'+icon(m)+'" alt="">'}<h2>${escape(m.name)}</h2><p>${escape(descriptions[m.kind])}</p><strong>${m.threshold===null?'Threshold unavailable':fmt(m.threshold)+' trophies'}</strong><p class="ar-milestone-detail-state">${escape(statusText(m))}</p>${m.status==='claimable'?`<button type="button" class="ar-milestone-claim" data-arena-milestone-claim="${escape(m.id)}">Claim reward</button>`:m.status==='claimed'?'<p>Reward already collected.</p>':'<p>Reach this trophy milestone to claim.</p>'}<div data-arena-detail-status role="status"></div></section>`);isolateReward(true);plate.querySelector('[data-arena-milestone-close]')?.focus({preventScroll:true});};
+ const refresh=()=>{
+  if(destroyed)return;
+  const view=raw(),v=readArenaView(view),unlocking=!!v.pendingUnlock&&!requiresPriorClaims(v);
+  if(host.closest?.('.ferry-ui')){
+   host.innerHTML=`<section class="ar-shell${unlocking?' ar-unlock-shell':''}" aria-label="${unlocking?'Arena unlocked':'Arena progression'}"><div class="ar-plate"></div>${dockHTML??dock()}</section>`;
+  }else host.innerHTML=unlocking?renderArenaUnlock(view,{dockHTML,resolveCard,page:cardPage}):renderArenaRoute(view,{dockHTML});
+  themeArena(host,v,unlocking,cardPage);
+  const m=v.milestones.find(x=>x.id===openedMilestone);
+  if(m&&!unlocking)showMilestone(m);
+ };
  const status=text=>{const el=host.querySelector('[data-arena-status]');if(el)el.textContent=label(text,180)||'';};
  const handle=async e=>{if(destroyed||busy)return;const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled)return;const v=readArenaView(raw());
  if(b.hasAttribute('data-arena-back')){e.preventDefault();onBack();return;}
  const nav=b.dataset.arenaNav??b.dataset.homeTab;if(tabs.includes(nav)){e.preventDefault();onNavigate(nav);return;}
  if(b.hasAttribute('data-arena-practice')&&v.canPractice){e.preventDefault();onPractice();return;}
  if(b.dataset.arenaCardPage!==undefined){cardPage=Number(b.dataset.arenaCardPage)||0;refresh();return;}
- if(b.hasAttribute('data-arena-milestone-close')){e.preventDefault();const prev=openedMilestone;openedMilestone=null;host.querySelector('.ar-milestone-sheet')?.remove();[...host.querySelectorAll('[data-arena-milestone]')].find(x=>x.dataset.arenaMilestone===prev)?.focus({preventScroll:true});return;}
+ if(b.hasAttribute('data-arena-milestone-close')){e.preventDefault();const prev=openedMilestone;openedMilestone=null;isolateReward(false);host.querySelector('.ar-milestone-sheet')?.remove();[...host.querySelectorAll('[data-arena-milestone]')].find(x=>x.dataset.arenaMilestone===prev)?.focus({preventScroll:true});return;}
  if(b.dataset.arenaMilestone){const m=v.milestones.find(x=>x.id===b.dataset.arenaMilestone);if(!m)return;e.preventDefault();showMilestone(m);return;}
  if(b.dataset.arenaMilestoneClaim){const m=v.milestones.find(x=>x.id===b.dataset.arenaMilestoneClaim);if(!m||m.status!=='claimable')return;e.preventDefault();busy=true;b.disabled=true;try{await onMilestone(m.id);refresh();}catch(err){const msg=host.querySelector('[data-arena-detail-status]');if(msg)msg.textContent=label(err?.message,180)||'Unable to claim reward.';b.disabled=false;}finally{busy=false;}return;}
  if(b.dataset.arenaEnter&&v.pendingUnlock?.id===b.dataset.arenaEnter){e.preventDefault();busy=true;b.disabled=true;try{const done=await onEnterArena(v.pendingUnlock.id);const latest=readArenaView(raw());if(done!==false&&!latest.pendingUnlock&&latest.current?.id===v.pendingUnlock.arena.id){onBack();}else{refresh();if(done===false)status('Arena entry could not be confirmed.');}}catch(err){refresh();status(err?.message||'Arena entry could not be confirmed.');}finally{busy=false;}return;}

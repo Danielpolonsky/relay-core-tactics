@@ -50,7 +50,10 @@
 .home-view .arena-row .go{padding-inline:8px}
 .setup-view .seg button{overflow-wrap:normal;word-break:normal;hyphens:none}
 .setup-view .seg.levels button{font:700 10px/1.3 'DM Sans',sans-serif!important;letter-spacing:0!important;white-space:nowrap;padding-inline:2px!important}
-.setup-view [data-seg="map-select"] button{font:700 10px/1.3 'DM Sans',sans-serif!important;letter-spacing:0!important;white-space:nowrap;padding-inline:4px!important}
+.setup-view [data-seg="map-select"]{flex-wrap:wrap}
+.setup-view [data-seg="map-select"] button{flex:1 1 27%;min-width:max-content;font:700 10px/1.3 'DM Sans',sans-serif!important;letter-spacing:0!important;white-space:nowrap;padding-inline:4px!important}
+.setup-view :is(.setup-card,#setup-ai-opponents)[hidden]{display:none!important}
+.setup-view .deck-slot.assigned{cursor:default}
 
 /* Online forms use the same padded controls and scan-friendly player rows. */
 #modal-root .modal :is(input:not([type="checkbox"]),select){box-sizing:border-box;max-width:100%}

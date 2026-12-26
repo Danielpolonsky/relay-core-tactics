@@ -104,7 +104,7 @@ export function createOwnershipPolicy({catalog,engine,profile,owner='guest',lega
   const preferred=[profile?.campaign?.starterFaction,...factions].filter(Boolean);
   const completed=d=>{try{return engine.completeDeck(d);}catch{return null;}};
   const candidates=[
-   ...preferred.flatMap(f=>presets.filter(p=>p.faction===f&&p.id===(objective==='assault'?'assault_':'')+f+'_easy')),
+   ...preferred.flatMap(f=>presets.filter(p=>p.faction===f&&p.id===(objective==='assault'?TRACKS.find(t=>t.faction===f)?.deckId:f+'_easy'))),
    ...presets.filter(d=>canUseFaction(d.faction)),
    ...record.decks.filter(d=>d.characters.length===size)
   ];
@@ -114,7 +114,7 @@ export function createOwnershipPolicy({catalog,engine,profile,owner='guest',lega
   // Return null if no legal deck exists, rather than silently introducing an extra free card.
   for(const f of [...new Set(preferred)]){
    if(!canUseFaction(f))continue;
-   const starter=catalog.content.assaultPresets.find(d=>d.id==='assault_'+f+'_easy');
+   const starter=catalog.content.assaultPresets.find(d=>d.id===TRACKS.find(t=>t.faction===f)?.deckId);
    const ids=[...new Set([...(starter?.characters||[]),...catalog.content.characters.filter(u=>u.faction===f).map(u=>u.id)])]
     .filter(id=>canBuild(id)&&engine.personalCards({characters:[id]}).every(owns));
    const shared=[...new Set([...(starter?.commonCards||[]),...catalog.content.cards.filter(d=>d.kind==='common'&&(!d.faction||d.faction===f)).map(d=>d.id)])]

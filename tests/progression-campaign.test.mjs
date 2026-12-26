@@ -40,16 +40,23 @@ test('concurrent tabs: one starter, one match, only current seat can move; closi
  const retry=await reopened.startCampaign(id);const loss=await reopened.campaignTurn(retry.runId,{type:'concede'});assert.equal(loss.result.won,false);assert.equal(reopened.snapshot().generals.mechanarch.xp,0);assert.deepEqual(owned(reopened),['robots']);
 });
 const fixtures=JSON.parse(readFileSync(new URL('./progression-campaign-wins.json',import.meta.url)));
-async function victory(a,proof,expectFirst=true){const run=await a.startCampaign(proof.opponentId);let result,idx=0,state=run.initial;
+const originalBloom=content.assaultPresets.find(d=>d.id==='assault_aliens_easy');
+async function victory(a,proof,expectFirst=true){const run=await a.startCampaign(proof.opponentId,proof.starter==='aliens'?{south:originalBloom}:{});let result,idx=0,state=run.initial;
  for(let n=0;n<600&&state.phase!=='ended';n++){const cmd=state.activeTeam==='S'?proof.commands[idx++]:undefined;result=await a.campaignTurn(run.runId,cmd);state=result.state;}
  assert.equal(idx,proof.commands.length);assert.equal(state.phase,'ended');assert.equal(state.resultReason,'generalDefeated');assert.equal(state.winner,'S');assert.equal(result.result.firstClear,expectFirst);assert.deepEqual(state.history.reduce((s,cmd)=>E.apply(s,cmd),run.initial),state);E.invariants(state);return {run,result};}
 for(const proofs of fixtures)test('both real authored wins qualify against '+proofs[0].opponentId.split('-')[0]+'; a repeated first win is never a second rival',async()=>{
- const db=localMemory();let a=await app(db);await a.chooseCampaignStarter(proofs[0].starter);const rival=proofs[0].opponentId.split('-')[0],baseline=Object.keys(a.snapshot().items);
+ const db=localMemory(),owner='campaign-replay';
+ // These recorded orders depend on the original draw pile, including Swap.
+ // Start with an actual legacy collection and replay that same legal recipe.
+ if(proofs[0].starter==='aliens')db.data.set('v1:'+owner,newCollection(c,{starters:grandfatherDecks(c,[originalBloom])}));
+ let a=await app(db,owner);
+ if(proofs[0].starter!=='aliens')await a.chooseCampaignStarter(proofs[0].starter);
+ const rival=proofs[0].opponentId.split('-')[0],baseline=Object.keys(a.snapshot().items);
  const first=await victory(a,proofs[0]);assert.equal(first.result.result.unlockedFaction,null);assert.deepEqual(Object.keys(a.snapshot().items),baseline);
- a=await app(db);const after=a.snapshot();assert.ok(!owned(a).includes(rival));
+ a=await app(db,owner);const after=a.snapshot();assert.ok(!owned(a).includes(rival));
  if(rival==='squirrels'){await victory(a,proofs[0],false);assert.equal(a.snapshot().verifiedWins,after.verifiedWins);assert.deepEqual(a.snapshot().generals,after.generals);assert.equal(a.snapshot().stamps,after.stamps);assert.deepEqual(a.snapshot().items,after.items);assert.deepEqual(a.snapshot().campaign.clears,after.campaign.clears);}
  const second=await victory(a,proofs[1]);assert.equal(second.result.result.unlockedFaction,rival);await assert.rejects(a.campaignTurn(second.run.runId,{type:'end'}),/active/);
- a=await app(db);assert.ok(owned(a).includes(rival));assert.deepEqual(a.snapshot().stageClears,[]);assert.deepEqual(a.snapshot().campaign.clears,proofs.map(p=>p.opponentId));
+ a=await app(db,owner);assert.ok(owned(a).includes(rival));assert.deepEqual(a.snapshot().stageClears,[]);assert.deepEqual(a.snapshot().campaign.clears,proofs.map(p=>p.opponentId));
  for(const id of crew(TRACKS.find(f=>f.faction===rival)))assert.ok(a.snapshot().items[id]);for(const id of baseline)assert.equal(a.snapshot().items[id].copies,after.items[id].copies);
  const untouched=await app(db,'unrelated');assert.deepEqual(owned(untouched),[]);
 });

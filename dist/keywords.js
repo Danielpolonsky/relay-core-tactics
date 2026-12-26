@@ -121,7 +121,7 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
  // Compact labels (stat lines, card family/footers, counts) stay plain; keywords show as bold, once per block.
  const scope='.modal,#tutorial-guide,#selected-details,#instruction,#objective-text,#basic-status,#coach,.hand-sub,.card-summary,.family-text,.plate-role,.faction-meter strong,.faction-allowance,.preview-change,.return-status';
  const buttonText='p,.card-summary,.family-text,.faction-meter strong,.faction-allowance';
- const plain='.mini-stats,.unit-stats,.personal-count,.stat,.card-family,.card-bottom,.basic-label,.chip,.tag,.crew-info-kind,.crew-spell-kind,.wb-legend,.wb-head,.setup-label,.slot-name small';
+ const plain='.sr-only,.mini-stats,.unit-stats,.personal-count,.stat,.card-family,.card-bottom,.basic-label,.chip,.tag,.crew-info-kind,.crew-spell-kind,.wb-legend,.wb-head,.setup-label,.slot-name small';
  const blockOf=el=>el.closest('p,li,dd,h2,h3,h4,.card-summary,.signature-box,.how-step,#instruction,#objective-text,#basic-status,#coach,.preview-change,.faction-meter,.faction-allowance,.plate-role,.hand-sub,.family-text,.glossary>div,.kw-pop-body')||el;
  let pending=false,returnAnchor=null,currentKey=null,keywordPointer=null,openedAt=0;
  function enhance(){

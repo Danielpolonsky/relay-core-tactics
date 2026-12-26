@@ -12,7 +12,10 @@ await p.route(origin+'/**',async route=>{const url=new URL(route.request().url()
 await p.goto(origin+'/privacy/');assert.equal(await p.title(),'Privacy Policy | Relay Core Tactics');assert.equal(await p.locator('h1').innerText(),'Privacy Policy');await p.evaluate(()=>document.fonts.ready);
 assert.equal(await p.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await p.screenshot({path:path.join(out,width+'-privacy-top.png')});
 await p.getByRole('link',{name:'daniel.polonsky22@gmail.com'}).scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,width+'-privacy-contact.png')});assert.equal(await p.getByRole('link',{name:'daniel.polonsky22@gmail.com'}).getAttribute('href'),'mailto:daniel.polonsky22@gmail.com');
-await p.getByRole('link',{name:'Return to Relay Core Tactics'}).click();await p.waitForSelector('#battle');await p.locator('.art-settings summary').click();await p.getByRole('link',{name:'Privacy Policy'}).click();await p.waitForURL('**/privacy/');await p.getByRole('link',{name:'Return to Relay Core Tactics'}).click();await p.waitForSelector('#battle');
+await p.getByRole('link',{name:'Return to Relay Core Tactics'}).click();
+await p.waitForSelector('#first-tutorial-skip,#battle');
+if(await p.locator('#first-tutorial-skip').isVisible())await p.click('#first-tutorial-skip');
+await p.waitForSelector('#battle');await p.locator('.art-settings summary').click();await p.getByRole('link',{name:'Privacy Policy'}).click();await p.waitForURL('**/privacy/');await p.getByRole('link',{name:'Return to Relay Core Tactics'}).click();await p.waitForSelector('#battle');
 await p.click('#battle');await p.click('#play-create');await p.waitForSelector('.account-privacy a');await p.locator('.account-privacy a').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,width+'-account-privacy-link.png')});await p.locator('.account-privacy a').click();await p.waitForURL('**/privacy/');assert.equal(await p.locator('h1').innerText(),'Privacy Policy');await ctx.close();
 }assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);console.log(JSON.stringify({viewports:[[390,844],[320,568]],errors,failed,checks:'direct public page, contact, home settings link, signup link, mobile overflow'},null,2));}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

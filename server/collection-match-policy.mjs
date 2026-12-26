@@ -3,6 +3,7 @@
 import {composeMatch} from '../dist/progression/match.js';
 import {validateCollection} from '../dist/progression/collection.js';
 import {ARENA_CAPS} from '../dist/progression/release.js';
+import {rankedArena,rankMatchArena} from './release-economy.mjs';
 import {requireRule as need} from '../dist/progression/catalog.js';
 import {createOwnershipPolicy} from '../dist/progression/ownership.js';
 import * as E from '../dist/engine.js';
@@ -23,7 +24,8 @@ export async function resolveRoomProgression({catalog,policy,room,loadAccountCol
  if(kind==='ranked'&&(['S','N'].some(t=>room.players[t].rankedArenaId!==undefined))){
   const ids=['S','N'].map(t=>room.players[t].rankedArenaId);
   need(ids.every(id=>Object.hasOwn(arenaCaps,id)&&Number.isSafeInteger(arenaCaps[id])&&arenaCaps[id]>0),'Both verified seat arenas are required');
-  arenaId=ids[arenaCaps[ids[0]]<=arenaCaps[ids[1]]?0:1];
+  arenaId=arenaCaps[ids[0]]===arenaCaps[ids[1]]&&ids.every(rankedArena)
+   ?rankMatchArena(...ids).id:ids[arenaCaps[ids[0]]<=arenaCaps[ids[1]]?0:1];
  }
  const decks={};for(const t of ['S','N']){const d=room.players[t].deck,faction=catalog.source.get(d.characters[0])?.d.faction;
   decks[t]={characters:d.characters,commonCards:d.commonCards,generalId:room.objective==='assault'?catalog.content.generals.find(g=>g.faction===faction)?.id:null};}

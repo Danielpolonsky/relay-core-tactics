@@ -22,7 +22,7 @@ const codes=new Map(),calls=[]; let failOn=null;
   const now=Math.floor(Date.now()/1000),access='fixture-access-only';
   return Response.json({access_token:access,id_token:sign({iss:'https://accounts.google.com',aud:clientId,azp:clientId,sub:c.sub,nonce:c.nonce,iat:now,exp:now+300,at_hash:crypto.createHash('sha256').update(access).digest().subarray(0,16).toString('base64url')})})
  };
- const old={modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-10-29',compatibilityFlags:['nodejs_compat'],bindings:{GOOGLE_OAUTH_ORIGIN:origin,GOOGLE_OAUTH_CLIENT_ID:clientId,GOOGLE_OAUTH_CLIENT_SECRET:secret,RELAY_PROGRESSION_ENABLED:'1'},d1Databases:{RELAY_DB:'relay-google-runtime-test'},outboundService:outbound};
+ const old={cf:false,d1Persist:false,modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-10-29',compatibilityFlags:['nodejs_compat'],bindings:{GOOGLE_OAUTH_ORIGIN:origin,GOOGLE_OAUTH_CLIENT_ID:clientId,GOOGLE_OAUTH_CLIENT_SECRET:secret,RELAY_PROGRESSION_ENABLED:'1'},d1Databases:{RELAY_DB:'relay-google-runtime-test'},outboundService:outbound};
  const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(old):old);
  let start;
  try {

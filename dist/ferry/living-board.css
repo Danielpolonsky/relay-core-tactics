@@ -1,0 +1,63 @@
+/* Short, asymmetric loops on the painted plane. No layer intercepts a tap.
+   The still presentation already includes the boat, bell, mill and beacon. */
+@layer ferryField {
+ #board .lively,#board .lively *{pointer-events:none}
+ #board .lively{display:none}
+ @media (prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #board .lively{display:inline}
+  #board .lively .skimming{animation:reed-flight 16s -1s linear infinite}
+  #board .lively .flight{animation:reed-wing var(--period) var(--phase) ease-in-out infinite}
+  #board .lively .river-silver{animation:reed-glint var(--period) var(--phase) ease-in-out infinite}
+  #board .lively .surface{animation:reed-ring var(--period) var(--phase) ease-out infinite}
+  #board .lively .wick{animation:reed-wick 1.6s ease-in-out infinite alternate}
+  #board .lively .ember{animation:reed-fire var(--period) var(--phase) ease-in-out infinite}
+  #board .lively .windfall{animation:reed-gust var(--period) var(--phase) linear infinite}
+  #board .lively .tumble{animation:reed-spin 2.6s ease-in-out infinite}
+  #board .lively .gust{stroke-dasharray:7 1.5 2 146;animation:reed-wind 7.5s linear infinite}
+  #board .lively .meteor{animation:reed-comet 12s -2s linear infinite}
+  .ferry-ui:not(.reduced-motion) #board[data-field="0"] .living-prop{transform-box:fill-box;transform-origin:50% 87%;animation:reed-bank 5.3s ease-in-out infinite}
+  #board .hex-wrap.blocked:nth-child(even) .living-prop{animation-delay:-1.4s}
+ }
+}
+@keyframes reed-wing{0%,24%,85%,100%{transform:scaleY(1)}46%{transform:scaleY(-.6)}65%{transform:scaleY(.72)}}
+@keyframes reed-flight{
+ 0%{transform:translate(-5px,25px) rotate(-21deg)}
+ 14%{transform:translate(20px,17px) rotate(-7deg)}
+ 24%{transform:translate(39px,16px) rotate(8deg)}
+ 41%{transform:translate(70px,24px) rotate(9deg)}
+ 53%{transform:translate(93px,21px) rotate(-20deg)}
+ 64%,100%{transform:translate(117px,9px) rotate(-12deg)}
+}
+@keyframes reed-ring{
+ 0%{transform:scale(.08);opacity:0}
+ 10%{opacity:.8}
+ 47%,100%{transform:scale(1.6,1.8);opacity:0}
+}
+@keyframes reed-wick{from{opacity:.2;transform:translateX(-.5px) scale(.8,.8)}to{opacity:.48;transform:translateX(.35px) scale(1.15,1.7)}}
+@keyframes reed-glint{
+ 0%,100%{opacity:0;transform:translateX(-3px) scaleX(.1)}
+ 36%{opacity:.35;transform:translateX(-1px) scaleX(.9)}
+ 74%{opacity:0;transform:translateX(8px) scaleX(.5)}
+}
+@keyframes reed-fire{
+ 0%{opacity:0;transform:translate(2px,6px) rotate(-9deg)}
+ 18%{opacity:.82}
+ 32%{transform:translate(-1.5px,-4px) rotate(8deg)}
+ 60%{opacity:1;transform:translate(1px,-13px) rotate(-5deg)}
+ 93%,100%{opacity:0;transform:translate(-3px,-23px) rotate(3deg)}
+}
+@keyframes reed-gust{
+ 0%{opacity:0;transform:translate(-4px,-3px)}
+ 18%{opacity:.94;transform:translate(3px,1px)}
+ 40%{transform:translate(11px,4.5px)}
+ 64%{transform:translate(17px,2.5px)}
+ 84%,100%{opacity:0;transform:translate(28px,10px)}
+}
+@keyframes reed-spin{0%{transform:rotate(0)}35%{transform:rotate(145deg) scaleY(.45)}70%{transform:rotate(200deg)}100%{transform:rotate(360deg)}}
+@keyframes reed-wind{0%{stroke-dashoffset:18;opacity:0}10%,26%{opacity:.64}47%,100%{stroke-dashoffset:-132;opacity:0}}
+@keyframes reed-comet{
+ 0%,30%{opacity:0;transform:translate(13px,4px)}
+ 33%{opacity:1}
+ 39%,100%{opacity:0;transform:translate(48px,18px)}
+}
+@keyframes reed-bank{0%,100%{transform:skewX(-2deg)}41%{transform:skewX(7deg)}59%{transform:skewX(3deg)}70%{transform:skewX(4.7deg)}}

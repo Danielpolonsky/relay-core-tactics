@@ -1,0 +1,129 @@
+/* The hanging signals share the harbor's paint and lettering. Geometry is
+   measured from the panel width so the eyes line up at every screen size. */
+@layer ferryWorld {
+ .ferry-ui #modal-root .overlay:has(.rope-pause){align-items:center!important;overflow:hidden!important}
+ .ferry-ui #modal-root .rope-pause.port-sheet {height:var(--sky)!important; perspective:1050px}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board.port-pause {
+  --span:min(90vw,77dvh,386px);
+  display:block!important;width:var(--span)!important;animation:none!important;
+  perspective:980px;filter:drop-shadow(0 7px 4px #111b26a3)
+ }
+ .ferry-ui #modal-root .port-pause[inert]{display:none!important}
+ .signal-board :is(.signal-drift,.signal-hoist,.signal-fold){position:relative;transform-origin:50% 0}
+ .signal-board .signal-drift{transform-origin:50% -32vh}
+ .signal-board .signal-title{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:calc(.014 * var(--span));width:100%;aspect-ratio:340/144;isolation:isolate;padding-top:1%;
+ }
+ .signal-board .stays,.signal-board .stays::after{
+  display:block;position:absolute;left:10%;top:-2%;bottom:55%;width:calc(var(--span)*.021);
+  margin-left:calc(var(--span)*-.0105);background:repeating-linear-gradient(142deg,#ffe6aa 0 1px,#c98f58 2px 4px,#663d32 4.5px 6px);
+  border-inline:1px solid #543735;pointer-events:none
+ }
+ .signal-board .stays::after{content:"";top:0;left:calc(var(--span)*.8);bottom:0;margin:0}
+ .signal-board .signal-drift>.stays{top:-110vh;bottom:92%}
+ .signal-board .signal-continue>.stays{top:-12%;z-index:-1}
+ .signal-board .signal-title{z-index:1}
+ .signal-board .signal-bottom .stays{left:25%;top:-9%;bottom:49%}
+ .signal-board .signal-bottom .stays::after{left:calc(var(--span)*.5);top:0}
+ .signal-board .signal-fold{padding-top:3.3%;perspective:920px}
+ .signal-board .signal-pair{display:grid;grid-template-columns:1fr 1fr;gap:2.4%;margin:0 1.5%}
+ .signal-board .signal-bottom{padding-top:1%}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title :is(small,h2,span){
+  color:#ffedc8!important;margin:0!important;line-height:1.07!important;
+  text-align:center!important;text-shadow:0 2px #1d2d38!important;
+  -webkit-text-fill-color:currentColor!important
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title h2{font:700 calc(var(--span)*.093)/1.05 var(--book)!important;letter-spacing:-.026em!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title small{
+  font:700 clamp(11px,calc(.039 * var(--span)),15px)/1.2 var(--read)!important;
+  color:#ffcf7b!important;letter-spacing:.16em!important;text-transform:uppercase!important
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title span{font:clamp(12px,calc(var(--span)*.042),16px)/1.1 var(--read)!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign{
+  position:relative!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:340/78!important;
+  height:auto!important;isolation:isolate;gap:1%!important;line-height:1.04!important;
+  background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;
+  color:#fff1d0!important;text-shadow:0 2px 1px #2a2332af!important;
+  font:700 calc(var(--span)*.068)/1.06 var(--book)!important;
+  letter-spacing:-.02em!important;text-align:center!important;white-space:normal!important;
+  padding:0 0 1%!important;transition:filter .16s,transform .16s!important;list-style:none!important
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-options{padding:0!important;min-width:0!important;aspect-ratio:auto!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-sign{
+  aspect-ratio:160/102!important;flex-direction:column;gap:1%!important;
+  font-size:calc(.054 * var(--span))!important;padding:0 8% 6%!important;text-wrap:balance;
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign.rp-concede{
+  aspect-ratio:340/59!important;color:#ffdaa9!important;font-size:calc(.05 * var(--span))!important;padding:0!important
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-options[open] .rp-sign,.ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-sign:has(.two-lines){font-size:calc(.048 * var(--span))!important}
+ .signal-board summary::-webkit-details-marker{display:none}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-height:none!important;max-width:none!important;z-index:-1;pointer-events:none!important;
+  display:block!important;overflow:visible!important
+ }
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-rod{top:5.5%!important;height:16.667%!important;z-index:-1}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-icon{position:static!important;width:9%!important;height:auto!important;aspect-ratio:1;flex:none}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair svg.signal-icon{width:23%!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-bottom svg.signal-icon{width:6.7%!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:focus-visible{outline:3px solid #ffeba8!important;outline-offset:2px!important}
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:active{transform:translateY(2px) scale(.965)!important;filter:brightness(.91)!important}
+ @media (hover:hover){.ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:hover{filter:brightness(1.12)!important}}
+ @media (prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) .signal-title>.signal-art:first-child{transform-origin:50% 0;animation:signal-pendulum 6.4s .51s ease-in-out infinite}
+  .ferry-ui:not(.reduced-motion) .signal-pair .rp-sign>.signal-art:first-child{transform-origin:50% 0;animation:signal-flags 4.7s ease-in-out .56s infinite}
+  .ferry-ui:not(.reduced-motion) .signal-pair summary>.signal-art:first-child{animation-delay:-1.57s}
+  .ferry-ui:not(.reduced-motion) .port-drawer:not([hidden]) .pause-paper{animation:signal-paper .3s ease-out both}
+ }
+ @media(max-height:440px){
+  .ferry-ui :is(#modal-root,.signal-exit) .signal-board.port-pause{--span:min(89vw,268px)}
+  .ferry-ui #modal-root .rope-pause.port-sheet:has(.signal-board:not([inert])){overflow-y:auto!important;justify-content:safe center!important}
+  .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign.rp-concede{min-height:44px!important}
+ }
+}
+@keyframes signal-pendulum{0%,100%{transform:rotate(0)}28%{transform:rotate(.42deg)}72%{transform:rotate(-.48deg)}}
+@keyframes signal-flags{0%,100%{transform:rotate(0)}42%{transform:rotate(-1deg)}79%{transform:rotate(.65deg)}}
+@keyframes signal-paper{from{opacity:.15;transform:perspective(950px) rotateX(-25deg) translateY(-5%)}}
+@layer ferryWorld {
+ .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign span.two-lines{font:inherit!important;line-height:1.03!important;letter-spacing:inherit!important;text-wrap:balance}
+ .ferry-ui #modal-root .port-drawer .pause-paper h2{
+  margin:-10px auto 12px!important;padding:10px 5% 16px!important;font-size:24px!important;
+  background:linear-gradient(#27636a,#204551)!important;color:var(--chalk)!important;
+  clip-path:polygon(0 1%,50% 4%,100% 0,97% 81%,55% 93%,50% 100%,45% 93%,3% 81%);
+ }
+ .ferry-ui #modal-root .port-drawer .pause-paper h3{color:#81422b!important;font-size:20px!important}
+ .ferry-ui #modal-root .port-drawer .toggle-line{min-height:44px!important}
+ .ferry-ui #modal-root .port-drawer .toggle-line label{cursor:pointer;line-height:1.15!important}
+ .ferry-ui #modal-root .port-drawer .toggle-line small{font-size:13px!important;line-height:1.23!important;margin-top:3px!important}
+ .ferry-ui #modal-root .port-drawer .toggle-line input[type=checkbox]{
+  appearance:none!important;display:block!important;flex:none!important;
+  width:48px!important;height:28px!important;cursor:pointer!important;
+  border-radius:14px!important;border:2px solid #624037!important;
+  background:radial-gradient(circle at 12px center,#fff1d3 0 8px,#daa569 8.5px 10px,transparent 10.5px),#583e3a!important;
+  box-shadow:0 1px #fff6cf,inset 0 1px 4px #241b2780!important
+ }
+ .ferry-ui #modal-root .port-drawer .toggle-line input[type=checkbox]:checked{
+  border-color:#173b41!important;
+  background:radial-gradient(circle at 32px center,#fff1bf 0 8px,#ffb757 8.5px 10px,transparent 10.5px),#226263!important
+ }
+ .ferry-ui #modal-root .port-drawer .toggle-line input[type=checkbox]:focus-visible{outline:3px solid #9e462c!important;outline-offset:2px}
+ .ferry-ui #modal-root .port-drawer .pause-paper :is(.rp-close,button.secondary){
+  clip-path:polygon(0 4%,55% 0,100% 3%,98% 91%,54% 95%,50% 100%,45% 95%,2% 92%)!important;
+  border-radius:0!important;padding:7px 6px 10px!important;box-shadow:inset 0 2px #cf934b,inset 0 4px #ffde8b,inset 0 -4px #24363d80!important;
+ }
+ .ferry-ui #modal-root .port-drawer .pause-paper .rp-close{font-size:16px!important;z-index:1!important;bottom:-5px!important}
+ .ferry-ui #modal-root .port-drawer .pause-actions:empty{display:none!important}
+}
+
+@layer ferryWorld {
+ .ferry-ui .port-sheet.signal-exit{
+  position:fixed!important;left:var(--left)!important;top:var(--top)!important;right:auto!important;bottom:auto!important;
+  padding:0!important;margin:0!important;display:block!important;width:auto!important;height:auto!important;
+  overflow:visible!important;background:none!important;box-shadow:none!important;border:0!important;
+  pointer-events:none!important;z-index:200000!important
+ }
+ .ferry-ui .signal-exit *{pointer-events:none!important}
+}

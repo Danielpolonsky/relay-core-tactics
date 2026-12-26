@@ -6,7 +6,7 @@ const {Miniflare,convertV4MiniflareOptions}=deps('miniflare'),{build}=deps('esbu
 (async()=>{
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'relay-edge-runtime-')),outfile=path.join(temp,'relay-worker.mjs');
  await build({entryPoints:[path.join(root,'server/cloudflare-worker.mjs')],bundle:true,format:'esm',platform:'neutral',target:'es2022',external:['node:*'],outfile});
- const opts={modules:true,compatibilityDate:'2026-10-29',compatibilityFlags:['nodejs_compat'],limits:{cpuMs:10}};
+ const opts={cf:false,d1Persist:false,modules:true,compatibilityDate:'2026-10-29',compatibilityFlags:['nodejs_compat'],limits:{cpuMs:10}};
  const make=o=>new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(o):o);
  const probe=make({...opts,script:'export default {fetch(){let n=0;for(let i=0;i<8000000;i++) n+=Math.sin(i);return new Response(String(n))}}'});
  try{const t=performance.now(),r=await probe.dispatchFetch('http://localhost/');console.log('CPU sentinel',r.status,Math.round(performance.now()-t),'ms; local budget enforcement:',r.status===200?'NOT enforced':'possibly enforced');await r.text();}finally{await probe.dispose();}

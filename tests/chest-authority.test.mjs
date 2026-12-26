@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {edgeBotOrder} from '../server/edge-bot.mjs';
+import {rankedResults} from '../tools/ferry-results.mjs';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,writeFileSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -135,6 +137,23 @@ test('Actual non-concession ranked match with two authenticated test seats repla
   last=await flow.submit({matchId:r.matchId,account:full.participants[l.seat],command:l.command,expectedRevision:r.revision,requestId:'ranked-real-command-'+(++n)});
   r=last.match;
  }
+ // Ranked alone grants the second general a shield. The same campaign
+ // finish leaves one HP. No reward may be settled until a real follow-up.
+ assert.equal(r.phase,'actions');
+ const pending=await h.journal.serverSnapshot(r.matchId);
+ const general=s=>Object.values(s.units).find(u=>u.isGeneral&&u.team==='N');
+ assert.equal(general(pending.initial).shield,1);
+ assert.equal(general(pending.state).shield,0);
+ assert.equal(general(pending.state).health,1);
+ assert.equal(last.reward,null);
+ assert.equal((await h.service.getChests('alice')).chests.length,0);
+ while(r.phase==='actions'&&n<400){
+  const full=await h.journal.serverSnapshot(r.matchId),seat=full.state.activeTeam;
+  const command=edgeBotOrder(full.state);
+  assert.ok(command);
+  last=await flow.submit({matchId:r.matchId,account:full.participants[seat],command,expectedRevision:r.revision,requestId:'ranked-real-command-'+(++n)});
+  r=last.match;
+ }
  assert.equal(r.phase,'ended');
  const winner=await flow.recover('alice',r.matchId),loser=await flow.recover('bobby',r.matchId);
  assert.equal(winner.receipt.result,'win');assert.ok(winner.chest);assert.equal(winner.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
@@ -142,6 +161,10 @@ test('Actual non-concession ranked match with two authenticated test seats repla
  assert.equal(loser.receipt.eligible,true);assert.equal((await h.service.getChests('alice')).chests.length,1);assert.equal((await h.service.getChests('bobby')).chests.length,0);
  assert.equal(last.reward.receipt.matchId,r.matchId);assert.equal(last.reward.receipt.result,'win');
  const final=await h.journal.serverSnapshot(r.matchId);assert.equal(final.state.resultReason,'generalDefeated');assert.equal(final.state.winner,'S');
+ const stats=await rankedResults([campaign.full,pending,final,await h.journal.serverSnapshot(r.matchId)]);
+ assert.deepEqual(stats.skipped,{other:1,unfinished:1,repeated:1});
+ assert.deepEqual(stats.ranked.energyAndShield.opener,{games:1,wins:1,draws:0});
+ assert.equal(stats.ranked.energyAndShield.byFaction.robots.wins,1);
  console.log('CANONICAL_RANKED_WIN',JSON.stringify({acceptedCommands:n,winnerXP:winner.receipt.generalXP.xpGranted,loserXP:loser.receipt.generalXP.xpGranted,winnerChest:winner.chest.type,loserChest:loser.chest,actualCompetitiveResult:true}));
 });
 

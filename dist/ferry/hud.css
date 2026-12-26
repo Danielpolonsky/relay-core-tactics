@@ -1,0 +1,431 @@
+/* The 400 x 852 artwork sits above a single input plane. Earlier themes use
+   unlayered important declarations, so these layout rules live in a layer. */
+@font-face{font-family:Space;src:url(../fonts/space-grotesk-700.ttf);font-display:swap}
+@layer ferryLayout {
+ body.ferry-ui {
+   --ferry-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+   background:#1c383d!important;
+ }
+ .ferry-ui #app{
+   container-type:inline-size!important;position:absolute!important;
+   width:min(100vw,calc(var(--ferry-height)*.49))!important;
+   height:min(var(--ferry-height),227vw)!important;
+   max-height:none!important;min-height:0!important;max-width:none!important;
+   inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;
+   margin:auto!important;overflow:hidden!important;isolation:isolate!important;display:block!important;
+   padding:0!important;border:none!important;border-radius:0!important;
+   background:#90b6a5!important;color:#fff0cd!important;
+   box-shadow:0 0 70px #07141c66!important;transform:none!important;
+ }
+ .ferry-ui #app :is(.game-layout,.arena,.topbar,.top-actions,.board-tools,.bottom-dock,.command-panel,.hand-section,.dock-head,.phase-title,.commit-row,.action-row,.basic-tray,#basic-actions){
+   display:contents!important;container-type:normal!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ }
+ .ferry-ui :is(#app,.game-layout,.arena,.topbar,.top-actions,.board-tools,.bottom-dock,.command-panel,.hand-section,.dock-head,.phase-title,.commit-row,.action-row,.basic-tray,#basic-actions,.board-wrap,#hand,#return-status,.deploy-tray,.deploy-yours,.deploy-cards,.deploy-card,.command-card,.ferry-hit)::before, .ferry-ui :is(#app,.game-layout,.arena,.topbar,.top-actions,.board-tools,.bottom-dock,.command-panel,.hand-section,.dock-head,.phase-title,.commit-row,.action-row,.basic-tray,#basic-actions,.board-wrap,#hand,#return-status,.deploy-tray,.deploy-yours,.deploy-cards,.deploy-card,.command-card,.ferry-hit)::after{content:none!important}
+ .ferry-ui #app :is(.squad-panel,.scoreboard,.vs-mark,#faction-status,.basic-label,#basic-status,.hand-heading,.panel-bottom,#steps,.wordmark,.topbar #sound,.topbar #help,.topbar .local-label,#coach,.objective-strip,#phase-title,.deploy-label,.return-summary,.dc-lives,#battle-deploy-hint,#sel-readout,.battle-seat-note,#turn-pill #map-label,#round-label,#plaques,#app>footer,.no-timer,#online-bar){display:none!important}
+ .ferry-ui :is(.fireflies,.ios-status-strip){display:none!important}
+ .ferry-ui .board-wrap {
+   position:absolute!important;inset:0 0 60cqw!important;width:100%!important;height:auto!important;
+   min-height:0!important;max-height:none!important;max-width:none!important;
+   margin:0!important;padding:0!important;border:none!important;border-radius:0!important;
+   box-shadow:none!important;overflow:visible!important;background:none!important;transform:none!important;
+   container-type:normal!important;display:block!important;z-index:auto!important;pointer-events:auto!important;
+ }
+ .ferry-ui:not(.board-focus) #board{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;overflow:visible!important;transform:none!important;z-index:1!important;pointer-events:auto!important}
+ .ferry-ui #app .ferry-paint{position:absolute!important;width:100%!important;left:0!important;display:block!important;pointer-events:none!important;z-index:15!important;overflow:visible!important;filter:none!important;transform:none!important}
+ .ferry-ui #ferry-head{top:0!important;height:40cqw!important}
+ .ferry-ui #ferry-dock{bottom:0!important;height:66cqw!important}
+ .ferry-ui #app .ferry-paint text[style*="Georgia"]{font-family:Georgia,serif!important}
+ .ferry-ui #app .ferry-paint text[style*="Space"]{font-family:Space,sans-serif!important}
+ .ferry-ui .ferry-paint *{pointer-events:none!important;text-shadow:none!important;text-transform:none!important;letter-spacing:normal!important;-webkit-text-stroke:0!important}
+ .ferry-ui #app .ferry-hit {
+   all:revert!important;display:block!important;position:absolute!important;box-sizing:border-box!important;
+   inset:var(--ft,auto) auto var(--fb,auto) var(--fl)!important;
+   width:var(--fw)!important;height:var(--fh,11cqw)!important;min-width:0!important;min-height:0!important;
+   margin:0!important;border:none!important;box-shadow:none!important;border-radius:6px!important;outline:none!important;
+   padding:0!important;background:transparent!important;color:transparent!important;font-size:0!important;
+   overflow:hidden!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;
+   z-index:25!important;opacity:1!important;-webkit-tap-highlight-color:transparent!important;
+ }
+ .ferry-ui #app .ferry-hit>*{visibility:hidden!important;pointer-events:none!important}
+ .ferry-ui #app .ferry-hit:focus-visible{outline:2px solid #ffebac!important;outline-offset:-2px!important}
+ .ferry-ui #app .ferry-hit:not(:disabled):active{background:#ffefb427!important}
+ .ferry-ui #app button:disabled{cursor:default!important}
+ .ferry-ui #app .ferry-hit[hidden],.ferry-ui #app :is(#hand,#return-status,#ferry-notice)[hidden]{display:none!important}
+ .ferry-ui #menu{--fl:44%;--fw:12%;--ft:0px;--fh:12cqw}
+ .ferry-ui #art-north{--fl:0%;--fw:44%;--ft:0px;--fh:12cqw}
+ .ferry-ui #art-south{--fl:56%;--fw:44%;--ft:0px;--fh:12cqw}
+ .ferry-ui #threat-toggle{--fl:.5%;--fw:11.8%;--ft:12cqw}
+ .ferry-ui #ferry-reserves{--fl:78%;--fw:21%;--ft:12cqw}
+ .ferry-ui :is(#cycle-side,#cycle-selected){--fl:1%;--fw:30%;--ft:28.5cqw}
+ .ferry-ui :is(#cancel,#thaw-command){--fl:73%;--fw:26%;--ft:28.5cqw}
+ .ferry-ui :is(#general-command,[data-basic=handoff]){--fl:24%;--fw:52%;--fb:50.8cqw;--fh:13cqw}
+ .ferry-ui :is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn){--fb:40.1cqw}
+ .ferry-ui #hand-view-toggle{--fl:.5%;--fw:25%}
+ .ferry-ui [data-basic=step]{--fl:26%;--fw:22.5%}
+ .ferry-ui [data-basic=jab]{--fl:49%;--fw:20.5%}
+ .ferry-ui #end-turn{--fl:70%;--fw:29.5%}
+ .ferry-ui.f-confirm #app :is(#general-command,#hand-view-toggle,[data-basic],#end-turn,#cycle-side,#cycle-selected,#thaw-command),
+ .ferry-ui.f-choose #app #cycle-side,
+ .ferry-ui:not(.f-thaw) #app #thaw-command,
+ .ferry-ui.f-tutorial #app #cycle-side{display:none!important}
+ .ferry-ui.f-confirm #cancel{--fl:1%;--fw:47%;--ft:auto;--fb:40.3cqw}
+ .ferry-ui.f-confirm #confirm{--fl:49%;--fw:50%;--fb:40.3cqw}
+ .ferry-ui #app :is(#hand,#return-status):not([hidden]){
+   position:absolute!important;display:flex!important;align-items:stretch!important;justify-content:center!important;gap:1.42cqw!important;
+   padding:0!important;margin:0!important;border:none!important;border-radius:0!important;
+   inset:auto 2.5% 5.65cqw!important;width:95%!important;max-width:none!important;
+   height:32.45cqw!important;max-height:none!important;min-height:0!important;
+   background:none!important;box-shadow:none!important;transform:none!important;filter:none!important;
+   pointer-events:auto!important;z-index:21!important;opacity:1!important;overflow:visible!important;visibility:visible!important;
+   container-type:normal!important;
+ }
+ .ferry-ui #app #hand:not([hidden]){inset:auto 2% 5.5cqw!important;width:96%!important;height:34cqw!important;gap:1.5cqw!important}
+ .ferry-ui.f-no-crew #app #return-status:not([hidden]){display:none!important}
+ .ferry-ui #modal-root .return-roster .return-row[data-return-inspect]{display:grid!important;grid-template-columns:50px 1fr 20px!important;gap:9px!important;align-items:center!important;width:100%!important;padding:4px 9px!important;color:#ffecc4!important;background:#22474b!important;text-align:left!important;margin:4px auto!important}
+ .ferry-ui #modal-root .return-roster .return-row[data-return-inspect]>svg{display:block!important;width:48px!important;height:48px!important}
+ .ferry-ui #modal-root .return-roster .return-row[data-return-inspect] :is(small,strong,span,b){display:block!important;color:inherit!important;white-space:normal!important}
+ .ferry-ui #app :is(.deploy-tray,.deploy-yours,.deploy-cards){display:contents!important;pointer-events:auto!important;container-type:normal!important}
+ .ferry-ui #app :is(.deploy-card,.command-card){
+   all:revert!important;box-sizing:border-box!important;position:relative!important;display:block!important;
+   height:100%!important;min-height:0!important;max-height:none!important;width:22.7cqw!important;flex:0 1 auto!important;
+   padding:0!important;margin:0!important;background:none!important;border:none!important;border-radius:1.3cqw!important;
+   cursor:pointer!important;color:#ffeece!important;text-shadow:none!important;overflow:visible!important;
+   touch-action:none!important;pointer-events:auto!important;-webkit-tap-highlight-color:transparent!important;
+   transition:filter .18s,box-shadow .14s,translate .17s!important;
+ }
+ .ferry-ui #app .command-card{width:18cqw!important}
+ .ferry-ui #app :is(.command-card.unaffordable,.deploy-card.poor,.deploy-card.waiting,.deploy-card.out){filter:grayscale(1) brightness(.77)!important}
+ .ferry-ui #app :is(.deploy-card.picked,.command-card.active,.deploy-card:focus-visible,.command-card:focus-visible){box-shadow:0 0 0 .5cqw #ffda8c,0 0 2.3cqw #ffdb89!important;outline:none!important}
+ .ferry-ui #app :is(.deploy-card,.command-card):active{translate:0 -.5cqw!important}
+ .ferry-ui #app :is(.dc-flag,.roc-out,.battle-card-level){font:2.25cqw/1.28 Space!important;color:#fff9d2!important;background:#192b33e6!important;position:absolute!important;inset:48% 3% auto!important;text-align:center!important;padding:.32cqw!important;border-radius:.45cqw!important;pointer-events:none!important;z-index:2!important;transform:none!important}
+ .ferry-ui #app .battle-card-level{inset:3% auto auto 5%!important;background:#173236!important}
+ .ferry-ui :is(.empty-hand,.deploy-back-actions){color:#fbe7bb!important;background:#1a4345!important;display:grid!important;align-content:center!important;padding:3cqw!important;border:1px solid #ceaa6a!important;border-radius:1cqw!important;text-align:center!important;font:4cqw Georgia!important}
+ .ferry-ui #app :is(#turn-pill,#energy,#instruction,#preview){display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important}
+ .ferry-ui #app :is(#turn-who,.energy-count,.ec-now,.ec-max){display:inline!important}
+ .ferry-ui #app :is(#selected-details,#action-options){display:none!important}
+ .ferry-ui #app #ferry-notice,.ferry-ui #app #action-options:not(:empty),.ferry-ui.f-building:not(.f-confirm) #app #selected-details{
+   position:absolute!important;inset:auto 2% 66cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:1.5cqw!important;z-index:32!important;
+   background:#1a3637f2!important;color:#fff2ce!important;padding:1.7cqw 2.5cqw!important;max-height:24cqw!important;
+   border:1px solid #cca76e!important;border-radius:1cqw!important;overflow:auto!important;width:96%!important;transform:none!important;
+   font:3.23cqw/1.3 Space!important;text-align:center!important;pointer-events:auto!important
+ }
+ .ferry-ui #app #ferry-notice{inset:24.6cqw 30% auto!important;width:40%!important;max-height:13.3cqw!important;padding:1.15cqw!important;font-size:2.85cqw!important;display:block!important;pointer-events:none!important}
+ .ferry-ui #app #hand[hidden],.ferry-ui #app #return-status[hidden],.ferry-ui #app #ferry-notice[hidden]{display:none!important}
+ .ferry-ui.f-building:not(.f-confirm) #app #selected-details{display:block!important;height:auto!important;max-height:36cqw!important}
+ .ferry-ui #app #action-options:not(:empty){justify-content:safe center!important;flex-wrap:nowrap!important}
+ .ferry-ui #app #action-options button{flex-shrink:0!important;font:3.15cqw Georgia!important;color:#2c2528!important;background:#ffe7bb!important;padding:1.5cqw!important;border-radius:.7cqw!important}
+ .ferry-ui #app :is(#undo,#zoom-toggle,#board-zoom,#turn-recap):not([hidden]){position:absolute!important;display:block!important;z-index:29!important;background:#193e41!important;color:#ffe6b5!important;font:3cqw Space!important;inset:13cqw auto auto 31%!important;max-width:22%!important;height:8cqw!important;padding:.7cqw 2cqw!important;border:1px solid #ffd580!important;border-radius:1cqw!important}
+ .ferry-ui #app #undo:not([hidden]){left:56%!important}
+ .ferry-ui #app #board-zoom:not([hidden]){
+   all:revert!important; position:absolute!important; display:grid!important; place-items:center!important;
+   border:0!important; color:transparent!important; background:transparent!important; inset:13cqw auto auto 15cqw!important;
+   width:13cqw!important; height:13cqw!important; cursor:zoom-in!important; -webkit-tap-highlight-color:transparent!important;
+   pointer-events:auto!important; z-index:26!important; font-size:0!important;
+ }
+ .ferry-ui #board-zoom>*{display:none!important}
+ .ferry-ui #app #board-zoom::before{content:none!important}
+ .ferry-ui #app #board-zoom::after{
+   content:'+'!important; display:grid!important; place-items:center!important; position:absolute!important;
+   inset:auto -.2cqw .4cqw auto!important; height:3.6cqw!important; width:3.6cqw!important; border:1px solid #fac67a!important;
+   border-radius:50%!important; color:#f2dfb0!important;background:#362936!important; font:3.3cqw/1 Space!important;
+ }
+ .ferry-ui.board-focus #app .board-wrap{position:fixed!important;inset:0!important;z-index:55!important;overflow:auto!important;touch-action:pan-x pan-y!important;scrollbar-width:none!important}
+ .ferry-ui.board-focus #app #board{width:180%!important;height:275cqw!important;position:relative!important;inset:auto!important;max-width:none!important;max-height:none!important;display:block!important;transform:none!important}
+ .ferry-ui.board-focus #app #board-zoom:not([hidden]){position:fixed!important;z-index:70!important;inset:2cqw 2cqw auto auto!important;background:#253b3a!important;color:#fff4ce!important;font:6cqw Georgia!important;border-radius:50%!important;cursor:zoom-out!important}
+ .ferry-ui.board-focus #app #board-zoom::after{content:none!important}
+ .ferry-ui #app .ferry-hit::before,.ferry-ui #app .ferry-hit::after{display:none!important;content:none!important}
+ .ferry-ui #app .ferry-paint .cmd text{font-weight:normal}
+ .ferry-ui #app #undo:not([hidden]),.ferry-ui #app #turn-recap:not([hidden]){border-radius:0 0 1.2cqw 1.2cqw!important;color:#fff3cf!important;box-shadow:0 .5cqw 0 #4b2932!important;font: bold 3.45cqw Georgia!important;background:#265455!important}
+ .ferry-ui #app #undo::before,.ferry-ui #app #undo::after{content:none!important}
+ .ferry-ui #app :is(#rival-chip,#own-chip){position:absolute!important;display:block!important;z-index:23!important;width:auto!important;max-width:19%!important;height:auto!important;inset:13cqw auto auto 28%!important;pointer-events:auto!important}
+ .ferry-ui #app #own-chip{left:unset!important;right:23%!important}
+ .ferry-ui #app :is(#own-chip,#rival-chip)[data-value="0"]{display:none!important}
+ .ferry-ui #app .ferry-paint .unavailable{filter:grayscale(.94) brightness(.77)!important}
+ .ferry-ui #app .ferry-paint .chosen{filter:brightness(1.14) drop-shadow(0 0 2px #ffd479)!important}
+ .ferry-ui #app #action-options:not(:empty),.ferry-ui.f-building:not(.f-confirm) #app #selected-details{bottom:69cqw!important}
+ .ferry-ui.f-slip #app #action-options:not(:empty),.ferry-ui.f-confirm #app #action-options:not(:empty){bottom:73cqw!important}
+ @media(prefers-reduced-motion:no-preference) {
+   .ferry-ui:not(.reduced-motion) #app .f-choice{animation:f-unfurl .2s ease-out!important}
+   .ferry-ui:not(.reduced-motion) #app .command-card.dealt .ferry-card{animation:f-deal .27s cubic-bezier(.2,.8,.2,1) both!important}
+ }
+}
+/* Keep names, prices and the confirm row at full contrast on the first frame. */
+@keyframes f-unfurl{from{transform:translateY(2px)}}
+@keyframes f-deal{from{opacity:.22;transform:translate(6px,13px) rotate(2deg)}}
+
+@layer ferryLayout{
+ .ferry-ui #ferry-rules{--fl:.5%;--fw:25%;--fb:40.1cqw}
+ .ferry-ui #ferry-outcome{--fl:0%;--fw:100%;--fb:51cqw;--fh:12cqw}
+ .ferry-ui.f-expanded #app #preview{
+  position:absolute!important;display:flex!important;flex-direction:column!important;gap:5px!important;
+  inset:auto 4% 64cqw!important;width:92%!important;height:auto!important;max-height:54cqw!important;
+  box-sizing:border-box!important;align-items:stretch!important;justify-content:flex-start!important;
+  overflow:auto!important;pointer-events:auto!important;z-index:45!important;background:#ffe4b2!important;
+  color:#2d2633!important;font:3.6cqw/1.35 "Harbor text",sans-serif!important;text-align:left!important;
+  padding:3cqw!important;clip-path:none!important;border:1px solid #9e6249!important;box-shadow:0 2px #4e2832!important
+ }
+ .ferry-ui.f-expanded #app #preview :is(strong,span){display:block!important;font:inherit!important;color:inherit!important;text-shadow:none!important}
+ .ferry-ui.f-expanded #app #preview .preview-danger{color:#a23121!important}
+ .ferry-ui #app #ferry-owner:not([hidden]),.ferry-ui #app #battle-network-note:not([hidden]){
+  position:absolute!important;display:block!important;inset:13cqw 36% auto!important;
+  z-index:26!important;max-width:28%!important;padding:1.2cqw!important;height:auto!important;
+  font:700 3.45cqw/1.1 Georgia,serif!important;letter-spacing:0!important;text-shadow:none!important;
+  border-radius:.5cqw!important;border-bottom:2px solid #ffc872!important;text-align:center!important;
+  background:#71382f!important;color:#fff1ce!important;pointer-events:none!important
+ }
+ .ferry-ui #app #battle-network-note:not([hidden]){top:24cqw!important;background:#143b49!important}
+ .ferry-ui #app #ferry-owner[hidden],.ferry-ui #app #battle-network-note[hidden]{display:none!important}
+ .ferry-ui #app #rival-chip,.ferry-ui #app #own-chip{inset:22.4cqw 1% auto auto!important;max-width:18%!important}
+ .ferry-ui #app #rival-chip{inset:22.4cqw auto auto 1%!important}
+ .ferry-ui #app .side-chip{position:relative!important;display:inline-flex!important;font:3.5cqw/1 Space,sans-serif!important;align-items:center!important;gap:1cqw!important;justify-content:center!important;
+   padding:.6cqw 1.4cqw!important;box-shadow:none!important;background:#20434b!important;border:1px solid #ffc174!important;border-radius:1cqw!important;color:#fff1cb!important;width:auto!important;height:auto!important;min-height:6.3cqw!important}
+ .ferry-ui #app #rival-chip .side-chip{background:#833a2e!important}
+ .ferry-ui #app .side-chip .sc-score{display:none!important}
+ .ferry-ui #app .side-chip .sc-val{font:3.5cqw/1 Space,sans-serif!important;color:#ffedc3!important}
+ .ferry-ui #app .side-chip:is(.top,.bottom) :is(img,svg){width:4cqw!important;height:4cqw!important}
+ .ferry-ui #app .side-chip::before,.ferry-ui #app .side-chip::after{content:none!important}
+}
+
+@layer ferryLayout{
+ .ferry-ui.f-expanded #app #preview :is(.preview-change,strong){box-sizing:border-box!important;flex:0 0 auto!important;padding:1px 3px!important;background:none!important;width:100%!important;min-height:0!important;line-height:1.3!important;border:none!important;box-shadow:none!important;text-indent:0!important;white-space:normal!important;overflow:hidden!important}
+ .ferry-ui.f-expanded #app #preview :is(.preview-change,strong)::before,.ferry-ui.f-expanded #app #preview :is(.preview-change,strong)::after{content:none!important}
+}
+
+@layer ferryLayout{
+ .ferry-ui.f-slip #app :is(#general-command,[data-basic=handoff]){display:none!important}
+ .ferry-ui.f-slip #app #cancel{--fl:1%;--fw:21.5%;--ft:auto;--fb:51cqw;--fh:max(14cqw,44px)}
+ .ferry-ui.f-slip #app #selected-details{
+   all:revert!important;position:absolute!important;display:grid!important;align-items:safe center!important;
+   box-sizing:border-box!important;inset:auto 1.3% 51.2cqw 23.8%!important;width:auto!important;height:13.4cqw!important;
+   z-index:27!important;overflow:auto!important;scrollbar-width:thin!important;color:#ffeec4!important;
+   font: max(13px,3.33cqw)/1.12 Space,sans-serif!important;text-align:left!important;pointer-events:auto!important;
+   touch-action:pan-y!important;overscroll-behavior:contain!important
+ }
+ .ferry-ui.f-slip #app #selected-details>:not(.sel-card),
+ .ferry-ui.f-slip #app #selected-details :is(.sel-head,.deploy-sel-art,.order-art),
+ .ferry-ui.f-slip #app #selected-details::before,.ferry-ui.f-slip #app #selected-details::after,
+ .ferry-ui.f-slip #app #selected-details .sel-card::before,.ferry-ui.f-slip #app #selected-details .sel-card::after,
+ .ferry-ui.f-slip #app #selected-details .selected-card-text::after{content:none!important;display:none!important}
+ .ferry-ui.f-slip #app #selected-details :is(.sel-card,.deploy-sel>div:not(.f-slip-title),.selected-card-text){
+   all:unset!important;display:block!important;font:inherit!important;white-space:normal!important;min-width:0!important;
+   width:100%!important;overflow-wrap:anywhere!important;color:#fff1ce!important
+ }
+ .ferry-ui.f-slip #app #selected-details .f-slip-title{display:flex!important;align-items:center!important;gap:1.5cqw!important;font:bold max(13px,3.8cqw)/1.1 Georgia,serif!important;color:#ffcf81!important;margin:0 0 .25cqw!important}
+ .ferry-ui.f-slip #app #selected-details .f-slip-title b{color:inherit!important}
+ .ferry-ui.f-expanded #app #preview :is(span.kw-flow,span.kw){display:inline!important;pointer-events:auto!important}
+ .ferry-ui.f-expanded #app #preview span.kw{color:#81321f!important;text-decoration:underline dotted!important}
+ .ferry-ui.f-slip #app #selected-details .f-slip-title small{color:#b2dad1!important;font:max(12px,3.1cqw)/1 Space,sans-serif!important}
+ .ferry-ui.f-slip #app #selected-details .f-slip-title strong{border-radius:50%!important;background:#ffcf81!important;color:#422339!important;font:max(12px,3.35cqw)/1.23 Space,sans-serif!important;min-width:1.26em!important;text-align:center!important}
+ .ferry-ui.f-slip #app #selected-details [data-kw]{color:#c7ede7!important;font:inherit!important;text-decoration:underline dotted #dcbe91!important;text-underline-offset:2px!important;cursor:help!important;background:none!important;padding:0!important;pointer-events:auto!important}
+ .ferry-ui.f-slip #app #ferry-notice{inset:26cqw 3% auto 32%!important;width:65%!important;font:max(12px,3.35cqw)/1.2 Space,sans-serif!important}
+ .ferry-ui.f-expanded #app #preview :is(.preview-change,strong,span){max-width:none!important;min-width:0!important;max-height:none!important;height:auto!important;white-space:normal!important;word-break:normal!important;writing-mode:horizontal-tb!important}
+ .ferry-ui #app .deploy-back-actions :is(strong,small){font:bold max(13px,4cqw)/1.4 Georgia,serif!important;color:#ffe9b9!important;text-shadow:none!important;display:block!important}
+ .ferry-ui #app .deploy-back-actions small{font: max(12px,3.3cqw)/1.35 Space,sans-serif!important;color:#d8eee0!important}
+ .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#cancel,#cycle-side,#cycle-selected,#ferry-rules,#thaw-command,#threat-toggle,#ferry-reserves,#general-command,[data-basic=handoff]){min-height:44px!important}
+ .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:39.5cqw;z-index:28!important}
+ .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:max(50.8cqw,calc(39.5cqw + 44px))}
+ .ferry-ui #app .ferry-hit:is(#threat-toggle,#cycle-side,#cycle-selected,#thaw-command,#ferry-reserves){min-width:44px!important}
+ .ferry-ui #app .ferry-hit#menu{min-height:44px!important;min-width:44px!important;--fl:min(44%,calc(50% - 22px))}
+ @media (prefers-reduced-motion:no-preference){
+  .ferry-ui.f-slip:not(.reduced-motion) #app #selected-details .f-slip-title{animation:f-unfurl .17s ease-out!important}
+ }
+}
+
+@layer ferryLayout{
+ .ferry-ui #kw-pop :is(.kw-pop-head,.kw-pop-body,.kw-pop-tip,#kw-title,.kw-flow,.kw){
+   color:#ffedc5!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important
+ }
+ .ferry-ui #kw-pop :is(#kw-title,.kw-pop-body .kw){color:#ffd080!important}
+ .ferry-ui #kw-pop .kw-pop-body .kw{text-decoration:underline dotted!important}
+ .ferry-ui #kw-pop #kw-close{background:#214953!important;color:#ffe7b2!important;-webkit-text-fill-color:#ffe7b2!important;box-shadow:none!important;text-shadow:none!important;border:1px solid #f3c476!important;border-radius:50%!important;display:grid!important;place-items:center!important;line-height:1!important;font-size:23px!important}
+ .ferry-ui #kw-pop #kw-close::before,.ferry-ui #kw-pop #kw-close::after{content:none!important}
+ .ferry-ui.f-slip #app #selected-details{scrollbar-width:none!important}
+ @container (width < 355px) {
+   .ferry-ui.f-slip #app #selected-details{font:12px/1.04 Space,sans-serif!important;height:14.45cqw!important;bottom:50.6cqw!important}
+   .ferry-ui.f-slip #app #selected-details .f-slip-title{line-height:1!important;font-size:12px!important;margin:0!important}
+   .ferry-ui.f-slip #app #selected-details .f-slip-title strong{font:12px/1.05 Space,sans-serif!important;min-width:1.12em!important}
+   .ferry-ui.f-slip #app #selected-details .f-slip-title small{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+   .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:38.7cqw}
+   .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:calc(38.7cqw + 44px)}
+   .ferry-ui #app #board-zoom:not([hidden]){width:44px!important;height:44px!important}
+ }
+}
+
+@layer ferryLayout{
+ .ferry-ui.f-expanded #app #preview :is(.preview-change,strong){margin:0!important;position:static!important;transform:none!important;max-width:100%!important}
+ .ferry-ui.f-expanded #app #preview::before,.ferry-ui.f-expanded #app #preview::after{display:none!important;content:none!important}
+ /* The expanded War Protocol uses the existing command row. Its left half
+    passes taps to the disclosure. Each total opens the corresponding rule. */
+ .ferry-ui.f-expanded #app:has(#preview > .f-projection) #ferry-outcome{
+   inset:auto 0 50.5cqw!important;height:10.1cqw!important;min-height:0!important;z-index:44!important
+ }
+ .ferry-ui.f-expanded #app #preview:has(> .f-projection){
+   inset:auto 0 50.5cqw!important;width:100%!important;height:10.1cqw!important;
+   padding:0!important;gap:0!important;background:#302632!important;color:#ffdb99!important;
+   border:none!important;box-shadow:none!important;overflow:hidden!important;pointer-events:none!important
+ }
+ .ferry-ui.f-expanded #app #preview:has(> .f-projection)>:not(.f-projection){display:none!important}
+ .ferry-ui.f-expanded #app #preview .f-projection{
+   display:grid!important;grid-template-columns:52% 24% 24%!important;width:100%!important;height:100%!important;
+   align-items:center!important;text-align:center!important;font:bold 3.75cqw/1.14 Georgia,serif!important
+ }
+ .ferry-ui.f-expanded #app #preview .f-projection-title i {
+   display:inline-block!important;background:#ffd17d!important;color:#352430!important;border-radius:50%!important;
+   width:1.3em!important;font:3.6cqw/1.3 Space,sans-serif!important
+ }
+ .ferry-ui.f-expanded #app #preview .f-projection-title b {display:block!important;font:3.2cqw/1.2 Space,sans-serif!important;color:#fff1cd!important}
+ .ferry-ui.f-expanded #app #preview .f-projection-stat {
+   all:unset!important;display:grid!important;align-content:center!important;box-sizing:border-box!important;
+   height:100%!important;text-align:center!important;color:#bcebe5!important;font:3.45cqw/1.18 Space,sans-serif!important;
+   border-left:1px solid #d19c60!important;pointer-events:auto!important;cursor:help!important;
+   text-decoration:underline dotted #f5c982!important;text-underline-offset:2px!important
+ }
+ .ferry-ui.f-expanded #app #preview .f-projection-stat b {font:3.6cqw/1.15 Space,sans-serif!important;color:#fff1cd!important}
+ .ferry-ui.f-expanded #app #preview .f-projection-stat:focus-visible{outline:2px solid #ffd07f!important;outline-offset:-3px!important}
+ .ferry-ui #relay-boot img{display:none!important}
+ .ferry-ui #relay-boot{color:#fff0c5!important;font:bold 22px Georgia,serif!important}
+ .ferry-ui #relay-boot::before{content:"";display:block;width:42px;height:42px;background:#e7b16b;clip-path:polygon(50% 0,96% 32%,77% 78%,50% 100%,23% 78%,4% 32%,50% 0,50% 19%,24% 38%,39% 68%,50% 77%,61% 68%,76% 38%,50% 19%);margin-bottom:10px}
+ @media(prefers-reduced-motion:no-preference){.ferry-ui:not(.reduced-motion) #relay-boot::before{animation:lamp-glow 1.2s ease-in-out infinite alternate}}
+ @keyframes lamp-glow{to{opacity:.55;transform:translateY(-6px)}}
+}
+@layer ferryLayout{
+ /* The connection notice must remain above the enlarged playing field. */
+ .ferry-ui #app #battle-network-note:not([hidden]){inset:24cqw 28% auto!important;width:44%!important;max-width:44%!important;transform:none!important;translate:none!important;pointer-events:none!important}
+ .ferry-ui.board-focus #app #battle-network-note:not([hidden]){visibility:visible!important;opacity:1!important;z-index:67!important;inset:15cqw 23% auto!important;width:54%!important;max-width:54%!important;font-size:max(13px,3.6cqw)!important}
+ /* The painted cell and its invisible interaction target are separate paths. */
+ .ferry-ui.high-contrast #app #board #tiles .hex-wrap .ff-cell{stroke:#153744!important;stroke-opacity:.76!important;stroke-width:1.8!important}
+ .ferry-ui.high-contrast #app #board #tiles .hex-wrap:is(.available,.ff-drop,[data-signal=aqua]) .ff-cell{stroke:#552d15!important;stroke-width:3!important;fill-opacity:.86!important}
+ .ferry-ui.high-contrast #app #board #tiles .hex-wrap:is(.chosen,.origin,.ff-over,[data-signal=amber]) .ff-cell{stroke:#fff5c5!important;stroke-opacity:1!important;stroke-width:4!important}
+ .ferry-ui.high-contrast #app .ferry-card-name{color:white!important;-webkit-text-fill-color:white!important;text-shadow:0 1px 2px #000!important;background:#091b24!important}
+ .ferry-ui.high-contrast.f-expanded #app #preview,.ferry-ui.high-contrast #app #ferry-notice:not(:empty){background:#fff8dc!important;color:#14161c!important;text-shadow:none!important}
+ .ferry-ui.reduced-motion #app :is(.deploy-card,.command-card,.ff-cell),.ferry-ui.reduced-motion .ferry-card-collection>.ferry-card{transition:none!important}
+ .ferry-ui.reduced-motion .ferry-card-collection>.ferry-card{transform:none!important}
+}
+
+@layer ferryLayout {
+  .ferry-ui .relay-drag-ghost>.ferry-card.order,
+  .ferry-ui .battle-evo-pick .battle-evo-face,
+  .ferry-ui .wb-big .wb-art .ferry-mini {
+    display:block!important;position:relative!important;inset:auto!important;
+    width:auto!important;height:var(--mini-height,82px)!important;aspect-ratio:72/136!important;
+    max-width:none!important;margin:0 auto 9px!important;overflow:visible!important;
+  }
+  .ferry-ui .relay-drag-ghost>.ferry-card.order{width:44px!important;height:83px!important;opacity:1!important}
+  .ferry-ui .relay-drag-ghost>[data-ferry-portrait] {width:64px!important;height:64px!important}
+  .ferry-ui .relay-drag-ghost .ferry-card :is(.ferry-card-trim,.ferry-card-scene) {height:100%!important;width:100%!important;max-height:none!important}
+  .ferry-ui .relay-drag-ghost>[data-ferry-portrait] svg {height:revert!important;width:revert!important}
+  .ferry-ui .battle-evo-pick .battle-evo-face {width:44px!important;height:83px!important}
+}
+
+/* Battle reports share the clear strip between the turn seal and first row. */
+@layer ferryLayout{
+ .ferry-ui #app :is(#action-caption,#turn-recap):not([hidden]).show{
+  position:absolute!important;inset:23.4cqw 2% auto auto!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:1.15cqw!important;width:66%!important;max-width:none!important;
+  padding:.7cqw 1.5cqw!important;height:auto!important;min-height:10cqw!important;max-height:none!important;
+  box-sizing:border-box!important;opacity:1!important;transform:none!important;animation:none!important;
+  z-index:34!important;overflow:visible!important;white-space:normal!important;
+  border:1px solid #f1c784!important;border-radius:1.8cqw .6cqw 2cqw .6cqw!important;box-shadow:0 .65cqw 0 #4b2932aa!important;
+  background:#193d3f!important;color:#fff0cc!important;letter-spacing:0!important;text-shadow:none!important;
+  font:3.45cqw/1.1 Space,sans-serif!important;text-transform:none!important;pointer-events:auto!important;
+ }
+ .ferry-ui #app #action-caption.show:not([hidden]){pointer-events:none!important;transition:none!important}
+ .ferry-ui #app #action-caption.theirs.show:not([hidden]){background:#512b32!important;right:8%!important;width:84%!important}
+ .ferry-ui #app #action-caption .fc-summary,.ferry-ui #app #turn-recap .fc-log-label{display:grid;gap:.35cqw;text-align:center}
+ .ferry-ui #app #action-caption .fc-summary b,.ferry-ui #app #turn-recap .fc-log-label{font:bold 3.55cqw/1.06 Georgia,serif!important;color:#fff2cb!important}
+ .ferry-ui #app #turn-recap .fc-log-label small{font:3cqw/1 Space,sans-serif!important;color:#ffd68c!important}
+ .ferry-ui #app #action-caption .fc-summary strong{color:#ffcf70}
+ .ferry-ui #app #turn-recap .fc-event{display:flex;align-items:center;gap:.45cqw;white-space:nowrap;font:3.15cqw/1 Space,sans-serif}
+ .ferry-ui #app #turn-recap .fc-event b{color:#ffda81;font-size:3.55cqw}
+ .ferry-ui #app #turn-recap .fc-event.cold b{color:#b9f5fb;font-size:2.8cqw}
+ .ferry-ui #app #turn-recap .fc-event.ko b{color:#ffb09f}
+ .ferry-ui #app #turn-recap:has(.fc-event:nth-of-type(4)) .fc-log-label{display:none}
+ .ferry-ui #app #turn-recap .fc-open{font-size:4.5cqw;color:#ffd280}
+ .ferry-ui #app :is(#turn-recap,#action-caption) :is(i,.fc-source){display:flex;flex:none;align-items:center;justify-content:center;background:#eac18e;border-radius:50%;width:7.6cqw;height:7.6cqw;overflow:hidden}
+ .ferry-ui #app #turn-recap:has(.fc-event:nth-of-type(4)) i{width:6cqw;height:6cqw}
+ .ferry-ui #app :is(#turn-recap,#action-caption) svg{width:100%!important;height:100%!important;overflow:visible}
+ .ferry-ui #app :is(#turn-recap,#action-caption)[hidden],.ferry-ui:is(.board-focus,.f-replay,.f-tutorial,.f-choose,.f-confirm,.f-building) #app :is(#action-caption,#turn-recap).show:not([hidden]),
+ .ferry-ui #app:has(:is(#battle-network-note,#ferry-notice):not([hidden])) :is(#action-caption,#turn-recap).show:not([hidden]){display:none!important}
+ .ferry-ui #app #turn-recap:is(:hover,:focus-visible){outline:2px solid #ffdf91!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #app :is(#action-caption,#turn-recap).show:not([hidden]){animation:fc-report .16s ease-out both!important}
+ }
+ @keyframes fc-report{from{translate:0 -4px}to{translate:0 0}}
+}
+
+@layer ferryLayout{
+ /* Give the turn ribbon the water first, then reveal the persistent recap. */
+ body.ferry-ui:has(>#match-turn-note) #app #turn-recap.show:not([hidden]){
+   display:none!important
+ }
+}
+
+@layer ferryLayout{
+ .ferry-ui #ferry-ledger{display:none!important}
+ @media (min-width:980px) and (min-height:600px) and (min-aspect-ratio:4/3){
+  .ferry-ui:not(.board-focus) #app{
+   width:min(48vw,65.36dvh)!important;right:min(49.44vw,67.32dvh)!important;
+   overflow:visible!important;box-shadow:0 0 0 1px #d9ae6c,0 0 56px #07141cee!important
+  }
+  .ferry-ui:not(.board-focus) #app .board-wrap{inset:0!important;overflow:hidden!important}
+  .ferry-ui:not(.board-focus) #app :is(#ferry-dock,#hand,#return-status,#general-command,#hand-view-toggle,#basic-actions [data-basic],#end-turn,#ferry-outcome,#selected-details,#action-options,#preview),
+  .ferry-ui:not(.board-focus):is(.f-confirm,.f-slip) #app :is(#confirm,#cancel){translate:103cqw 0!important}
+  .ferry-ui:not(.board-focus) #app #ferry-ledger{
+   display:grid!important;grid-template-rows:auto 1fr 1fr minmax(18cqw,1fr)!important;
+   position:absolute!important;inset:0 auto 63cqw 103%!important;width:100%!important;
+   z-index:4!important;box-sizing:border-box!important;padding:4.5cqw 4cqw 3.5cqw!important;
+   color:#ffefce!important;background:linear-gradient(#173d40,#14282f 87%,#302630)!important;
+   border:1px solid #bb955d!important;border-bottom:0!important;box-shadow:0 0 40px #0d2026aa!important;
+   font:3cqw/1.2 Space,sans-serif!important;overflow:hidden!important;pointer-events:auto!important
+  }
+  .ferry-ui #ferry-ledger :is(h3,b,small,span,i,p,button,header){margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;min-width:0!important;min-height:0!important;max-height:none!important;border:0!important;text-shadow:none!important;-webkit-text-stroke:0!important;font:inherit!important;color:inherit!important;transform:none!important}
+  .ferry-ui #app #ferry-ledger header{display:flex!important;justify-content:space-between!important;align-items:center!important;border-bottom:1px solid #9b8157!important;padding-bottom:1.7cqw!important}
+  .ferry-ui #ferry-ledger header span{font:700 5.4cqw/1 Georgia,serif!important}
+  .ferry-ui #ferry-ledger header small,.ferry-ui #ferry-ledger .fl-journal b{font:3.1cqw/1 Space,sans-serif!important;color:#ffc978!important}
+  .ferry-ui #ferry-ledger .fl-row{display:grid!important;align-content:center!important;gap:1cqw!important}
+  .ferry-ui #ferry-ledger .fl-row h3{text-transform:uppercase!important;font-size:2.5cqw!important;letter-spacing:.12em!important;text-align:left!important;color:#97d8c3!important}
+  .ferry-ui #ferry-ledger .fl-rival h3{color:#ffa483!important}
+  .ferry-ui #ferry-ledger .fl-row>div{display:flex;gap:1.2cqw}
+  .ferry-ui #app #ferry-ledger .fl-row button{
+   flex:1;display:grid!important;grid-template-rows:10.7cqw auto auto!important;justify-items:center!important;
+   gap:.45cqw!important;background:linear-gradient(174deg,#336360,#1f4746)!important;
+   border:1px solid #62877c!important;border-radius:.5cqw 1.6cqw!important;
+   height:auto!important;cursor:pointer!important;padding:.5cqw 0 1cqw!important
+  }
+  .ferry-ui #app #ferry-ledger .fl-rival button{background:linear-gradient(174deg,#704338,#472d30)!important;border-color:#995947!important}
+  .ferry-ui #app #ferry-ledger button:is(:hover,:focus-visible,.fl-focused){outline:2px solid #ffcf75!important;outline-offset:-1px!important}
+  .ferry-ui #ferry-ledger .fl-row i,.ferry-ui #ferry-ledger .fl-row svg{display:block!important;width:10.7cqw!important;height:10.7cqw!important}
+  .ferry-ui #app #ferry-ledger .fl-row b{font:700 clamp(13px,3.1cqw,21px)/1.1 Georgia,serif!important;letter-spacing:-.02em!important}
+  .ferry-ui #app #ferry-ledger .fl-row span{font:2.65cqw/1.2 Space,sans-serif!important;color:#ffe1a8!important}
+  .ferry-ui #app #ferry-ledger .fl-journal{
+   align-self:center!important;display:grid!important;gap:1cqw!important;width:100%!important;height:auto!important;overflow:hidden!important;
+   border-top:1px solid #9b8157!important;text-align:left!important;padding:2cqw .4cqw!important;cursor:pointer!important
+  }
+  .ferry-ui #app #ferry-ledger .fl-journal p{font:3.1cqw/1.24 Space,sans-serif!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important}
+  .ferry-ui #app #ferry-ledger .fl-journal b span{float:right!important;font-size:5cqw!important}
+  .ferry-ui #app:has(#selected-details .f-slip-title) #ferry-ledger .fl-journal{opacity:.7}
+  @media (prefers-reduced-motion:no-preference){
+   .ferry-ui:not(.reduced-motion) #ferry-ledger .fl-row button:is(:hover,:focus-visible) svg{animation:fl-wake 1.5s ease-in-out infinite alternate}
+  }
+  @keyframes fl-wake{to{translate:0 -4%;rotate:2deg}}
+ }
+}
+
+@layer ferryLayout{
+ @container (width < 275px) {
+   /* The dock ends 66cqw above the bottom edge. Two fixed 44px rows
+      reach past it on short phones, intercepting taps on the last hexes. */
+   .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
+   .ferry-ui:is(.f-confirm,.f-slip) #app .ferry-hit#cancel{
+     min-height:13.65cqw!important;--fh:13.65cqw;
+   }
+   .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:52.35cqw}
+ }
+}
+
+@layer ferryLayout {
+ .ferry-ui.f-thaw #app #action-caption.show:not([hidden]){
+  width:40%!important;right:30%!important;top:25cqw!important
+ }
+ .ferry-ui.f-thaw #app #action-caption .fc-summary b{font-size:3.2cqw!important}
+}

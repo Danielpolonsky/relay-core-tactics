@@ -69,7 +69,8 @@ export function lockedDeck(d,profile,account,id){
 export function campaignEncounter(d,profile,stageId){
  const track=TRACKS.find(t=>t.opponents.some(o=>o.id===stageId)),o=track?.opponents.find(x=>x.id===stageId);
  check(o,400,'Unknown Campaign rival');
- const v=campaignView(d,profile).tracks.find(t=>t.faction===track.faction).opponents.find(x=>x.id===stageId);
+ const view=campaignView(d,profile).tracks.find(t=>t.faction===track.faction);
+ const v=o.mastery?view.mastery:view.opponents.find(x=>x.id===stageId);
  check(v.status==='ready'||v.status==='cleared',409,'Choose your starter or defeat the preceding rival first');
  return {stageId,deck:authoredDeck(d,o.deckId),difficulty:o.difficulty,mapId:o.mapId};
 }
@@ -88,12 +89,13 @@ export function afterVerifiedSettlement(d,profile,receipt,proof){
     proof.participationActions===0||!proof.contested)return {profile,receipt};
  const p=profile.campaign,track=TRACKS.find(t=>t.opponents.some(o=>o.id===proof.stageId));
  check(track&&p,409,'Unknown verified Campaign rival');
- if(p.clears.includes(proof.stageId)||p.owned.includes(track.faction))return {profile,receipt};
  const i=track.opponents.findIndex(o=>o.id===proof.stageId);
- check(p.owned.length>0&&(!i||p.clears.includes(track.opponents[i-1].id)),409,'Campaign stage not unlocked');
+ const own=p.owned.includes(track.faction),mastery=track.opponents[i].mastery;
+ if(p.clears.includes(proof.stageId)||own&&!mastery)return {profile,receipt};
+ check(mastery?own:p.owned.length>0&&(!i||p.clears.includes(track.opponents[i-1].id)),409,'Campaign stage not unlocked');
  const out=copy(profile);out.campaign.clears.push(proof.stageId);
- if(i===track.opponents.length-1){grantMissing(d.c,out,starterIds(d,track.faction));out.campaign.owned.push(track.faction);}
- const clear={runId:proof.matchId,opponentId:proof.stageId,reason:proof.resultReason,won:true,firstClear:true,unlockedFaction:i===track.opponents.length-1?track.faction:null};
+ if(i===1){grantMissing(d.c,out,starterIds(d,track.faction));out.campaign.owned.push(track.faction);}
+ const clear={runId:proof.matchId,opponentId:proof.stageId,reason:proof.resultReason,won:true,firstClear:true,unlockedFaction:i===1?track.faction:null};
  out.campaign.last=clear;
  const result={...copy(receipt),campaign:clear};
  out.chestLedger.settled[proof.matchId]=result;

@@ -1,0 +1,177 @@
+/* Fixed-stat practice and its five destinations. The ranked route has
+   separate account controls. Reuse the field's landscape and crew art. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .overlay:has(>.arena-page){
+  background:radial-gradient(ellipse at 50% -20%,#426466cc,#14262ffa 75%)!important;
+  display:grid!important;place-items:center!important;
+  padding:max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;
+ }
+ .ferry-ui #modal-root :where(.arena-page,.arena-page :is(div,header,h2,h3,p,b,small,span,ol,li,button,label,progress,select,section,details,summary)){
+  all:revert!important;box-sizing:border-box!important;
+  -webkit-text-fill-color:currentColor!important;min-width:0!important;
+  color:inherit!important;font:inherit!important;
+  text-shadow:none!important;line-height:inherit!important;
+  margin:0!important;padding:0!important;
+ }
+ .ferry-ui #modal-root .arena-page :where(div,li,button,h2,h3,summary,section,span)::before,
+ .ferry-ui #modal-root .arena-page :where(div,li,button,h2,h3,summary,section,span)::after{
+  display:none!important;content:none!important;
+ }
+ .ferry-ui #modal-root .arena-page{
+  --tn:#1c2934;--tt:#154c52;--tp:#ffedca;--tg:#e8b76e;--tr:#963c2a;
+  --tb:var(--book,Georgia,serif);--ts:var(--read,"Harbor text",sans-serif);
+  position:relative!important;width:min(458px,calc(100vw - 16px))!important;
+  max-height:calc(var(--sky,100dvh) - 16px)!important;overflow:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  background:linear-gradient(130deg,#224752,#18343f 160px,#182935 560px)!important;
+  color:var(--tp)!important;font:600 14px/1.4 var(--ts)!important;
+  border:1px solid var(--tg)!important;outline:2px solid #122633!important;
+  border-radius:5px!important;box-shadow:0 13px 32px #09141a5e!important;
+  scrollbar-color:#c6985b #1c313c;container-type:inline-size!important;
+ }
+ .ferry-ui #modal-root .arena-page .trail-page{padding:0 12px 15px!important;overflow-wrap:anywhere!important}
+ .ferry-ui #modal-root .arena-page :is(.kw-flow,.kw){display:inline!important;white-space:normal!important}
+ .ferry-ui #modal-root .arena-page .kw{cursor:help!important;text-decoration:underline dotted!important;text-underline-offset:2px}
+ .ferry-ui #modal-root .arena-page .kw:focus-visible{outline:2px solid currentColor!important;outline-offset:1px!important}
+ .ferry-ui #modal-root .arena-page :is(button,summary,select){
+  cursor:pointer!important;touch-action:manipulation;
+ }
+ .ferry-ui #modal-root .arena-page :is(button,summary,select):focus-visible{outline:3px solid #ffe2a0!important;outline-offset:3px!important}
+ .ferry-ui #modal-root .arena-page button{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;min-height:46px!important;padding:8px 13px!important;
+  font:700 16px/1.06 var(--tb)!important;white-space:normal!important;
+  color:var(--tp)!important;background:linear-gradient(173deg,#246367,#144752)!important;
+  border:1px solid var(--tg)!important;border-radius:2px!important;
+  box-shadow:inset 0 0 0 2px #193942,inset 0 3px #cfbe8d,inset 0 -4px #0f3139,0 2px 0 #12212c!important;
+  transition:filter 140ms ease,transform 140ms ease!important;
+ }
+ .ferry-ui #modal-root .arena-page button.primary{
+  background:linear-gradient(174deg,#bd5334,#943622)!important;
+  box-shadow:inset 0 0 0 2px #85301e,inset 0 3px #f4b566,inset 0 -4px #702a1d,0 2px #111e29!important;
+ }
+ .ferry-ui #modal-root .arena-page button:hover{filter:brightness(1.13)!important}
+ .ferry-ui #modal-root .arena-page button:active{transform:translateY(2px)!important}
+ .ferry-ui #modal-root .arena-page button[data-arena-close]{
+  position:absolute!important;top:5px!important;right:5px!important;padding:0!important;z-index:3!important;
+  width:44px!important;height:44px!important;min-height:44px!important;font-size:26px!important;border-radius:50%!important;
+  background:#1b2a36!important;color:#ffdb94!important;box-shadow:inset 0 0 0 3px var(--tn),inset 0 0 0 4px #bd955f!important;
+ }
+ .ferry-ui #modal-root .arena-page .trail-head{
+  isolation:isolate!important;position:relative!important;display:flex!important;align-items:end!important;overflow:hidden!important;
+  min-height:clamp(122px,39cqw,167px)!important;margin:0 -12px 10px!important;
+  padding:66px 15px 12px!important;background:#204650!important;border-bottom:2px solid #d9ae70!important;
+ }
+ .ferry-ui #modal-root .arena-page .trail-picture{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;z-index:-2!important;
+ }
+ .ferry-ui #modal-root .arena-page .trail-head::before{content:""!important;position:absolute!important;inset:0!important;display:block!important;background:linear-gradient(20deg,#152632 4%,#162b36cf 27%,transparent 62%),linear-gradient(0deg,#18323a 1%,transparent 55%)!important;z-index:-1!important}
+ .ferry-ui #modal-root .arena-page .has-hero .trail-title{width:67%!important}
+ .ferry-ui #modal-root .arena-page .trail-head .arena-portrait{
+  position:absolute!important;right:1%!important;bottom:-2%!important;width:31%!important;
+  filter:drop-shadow(0 4px 4px #1122318a)!important;
+ }
+ .ferry-ui #modal-root .arena-page h2{font:700 clamp(25px,7.7cqw,33px)/1.01 var(--tb)!important;letter-spacing:-.025em!important;text-wrap:balance;overflow-wrap:normal!important;color:#fff2d0!important}
+ .ferry-ui #modal-root .arena-page h3{font:700 clamp(19px,5.8cqw,24px)/1.06 var(--tb)!important;letter-spacing:-.02em!important}
+ .ferry-ui #modal-root .arena-page :is(.eyebrow,.arena-status,.arena-deck-label,.trail-divider,.daily-tag){
+  display:block!important;color:#ffd58d!important;font:700 12px/1.2 var(--ts)!important;letter-spacing:.08em!important;
+  text-transform:uppercase!important;margin-bottom:5px!important;
+ }
+ .ferry-ui #modal-root .arena-page p{margin:5px 0!important}
+ .ferry-ui #modal-root .arena-page small{font:600 13px/1.2 var(--ts)!important;color:#ebc88e!important}
+ .ferry-ui #modal-root .arena-page b{font-weight:700!important}
+ .ferry-ui #modal-root .arena-page .arena-portrait svg{width:100%!important;height:auto!important;display:block!important;overflow:hidden!important}
+ .ferry-ui #modal-root .arena-page .trail-route{display:flex!important;align-items:center!important;justify-content:space-between!important;list-style:none!important;background:linear-gradient(90deg,#e2ac5d,#8ea794) center/90% 2px no-repeat!important;margin:7px 4px 4px!important}
+ .ferry-ui #modal-root .arena-page .trail-route li{display:grid!important;place-items:center!important;width:32px!important;height:32px!important;background:#92a69a!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important}
+ .ferry-ui #modal-root .arena-page .trail-route span{
+  clip-path:inherit!important;display:grid!important;place-items:center!important;width:86%!important;height:86%!important;background:#17323d!important;color:#f4deb9!important;font:700 15px/1 var(--tb)!important;
+ }
+ .ferry-ui #modal-root .arena-page .trail-route :is(.current,.done){background:#f2bb73!important}
+ .ferry-ui #modal-root .arena-page .trail-route .current{height:40px!important;width:40px!important}
+ .ferry-ui #modal-root .arena-page .trail-route .current span{background:var(--tr)!important;color:white!important;font-size:18px!important}
+ .ferry-ui #modal-root .arena-page .trail-route .done span{background:#26726d!important}
+ .ferry-ui #modal-root .arena-page .trail-glyph{display:block!important;width:18px!important;height:18px!important}
+ .ferry-ui #modal-root .arena-page .trail-caption{display:flex!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;margin:5px 0 13px!important}
+ .ferry-ui #modal-root .arena-page .trail-caption b{color:#ffd68f!important}
+ .ferry-ui #modal-root .arena-page .arena-path{list-style:none!important;display:grid!important;gap:8px!important}
+ .ferry-ui #modal-root .arena-page .arena-stop{
+  position:relative!important;display:grid!important;grid-template-columns:28% minmax(0,1fr)!important;
+  grid-template-areas:"face info" "go go"!important;align-items:center!important;
+  column-gap:11px!important;background:#203d46!important;color:#f8eacc!important;
+  padding:11px!important;border:1px solid #90a59a!important;border-radius:2px!important;
+ }
+ .ferry-ui #modal-root .arena-page .arena-stop.ready{
+  background:linear-gradient(147deg,#fff1cf,#f4daac 88%)!important;color:#2d3034!important;box-shadow:inset 0 0 0 3px #f8d99f,inset 0 0 0 4px #c49e67!important;border-color:#e6b66f!important;
+ }
+ .ferry-ui #modal-root .arena-page .arena-stop.ready :is(.arena-status,small){color:#853a28!important}
+ .ferry-ui #modal-root .arena-page .trail-rival{grid-area:info!important}
+ .ferry-ui #modal-root .arena-page .trail-rival p{font-size:13px!important;line-height:1.32!important}
+ .ferry-ui #modal-root .arena-page .trail-holder{grid-area:face!important;position:relative!important;align-self:stretch!important;display:grid!important;align-content:center!important;background:radial-gradient(ellipse at 50% 42%,#fef2c8 0 26%,transparent 27%),linear-gradient(151deg,transparent 0 55%,#719993 56% 63%,#306268 64% 73%,transparent 74%),linear-gradient(205deg,#b2cebc,#79a6a0)!important;clip-path:polygon(0 1%,100% 0,99% 100%,50% 94%,1% 100%)!important;min-height:93px!important}
+ .ferry-ui #modal-root .arena-page .trail-holder .arena-portrait{width:100%!important;margin-top:6px!important}
+ .ferry-ui #modal-root .arena-page .aliens .trail-holder{background:radial-gradient(ellipse at 50% 42%,#ffe4be 0 26%,transparent 27%),linear-gradient(151deg,transparent 0 55%,#ac8e87 56% 63%,#724c5c 64% 73%,transparent 74%),linear-gradient(205deg,#dec7b9,#a67777)!important}
+ .ferry-ui #modal-root .arena-page .frost .trail-holder{background:radial-gradient(ellipse at 50% 42%,#fff9d9 0 26%,transparent 27%),linear-gradient(151deg,transparent 0 55%,#bfd2d1 56% 63%,#517b8d 64% 73%,transparent 74%),linear-gradient(205deg,#d2e2e2,#8cabb7)!important}
+ .ferry-ui #modal-root .arena-page .robots .trail-holder{background:radial-gradient(ellipse at 50% 42%,#fff8c3 0 26%,transparent 27%),linear-gradient(151deg,transparent 0 55%,#d1a064 56% 63%,#94534a 64% 73%,transparent 74%),linear-gradient(205deg,#efd7a2,#d79e61)!important}
+ .ferry-ui #modal-root .arena-page .arena-stop.locked .trail-holder{filter:saturate(.65)!important;opacity:.84!important}
+ .ferry-ui #modal-root .arena-page .arena-node{position:absolute!important;top:0!important;left:0!important;display:grid!important;place-items:center!important;width:26px!important;height:29px!important;color:#ffdda0!important;background:var(--tn)!important;clip-path:polygon(0 0,100% 0,100% 81%,50% 100%,0 81%)!important;font:700 16px var(--tb)!important}
+ .ferry-ui #modal-root .arena-page .arena-action{grid-area:go!important;margin:9px 1px 1px!important}
+ .ferry-ui #modal-root .arena-page .trail-divider{display:flex!important;align-items:center!important;justify-content:center!important;color:var(--tg)!important;padding-top:18px!important;text-align:center!important;gap:9px!important}
+ .ferry-ui #modal-root .arena-page .trail-divider::before,.ferry-ui #modal-root .arena-page .trail-divider::after{content:""!important;display:block!important;height:1px!important;flex:1!important;background:#d8b270!important}
+ .ferry-ui #modal-root .arena-page .arena-fold summary{display:block!important;list-style:none!important}
+ .ferry-ui #modal-root .arena-page .arena-fold summary::-webkit-details-marker{display:none}
+ .ferry-ui #modal-root .arena-page .arena-zone{display:flex!important;gap:12px!important;align-items:center!important;padding:10px 6px!important;border-bottom:1px solid #617d7a!important}
+ .ferry-ui #modal-root .arena-page .arena-zone.done{color:#fff1d2!important;background:#205859!important}
+ .ferry-ui #modal-root .arena-page .arena-zone b{display:block!important;font:700 17px var(--tb)!important}
+ .ferry-ui #modal-root .arena-page .arena-zone-n{display:grid!important;place-items:center!important;flex:none!important;width:36px!important;height:36px!important;color:#efc588!important}
+ .ferry-ui #modal-root .arena-page .arena-zone-n svg{width:22px!important;height:22px!important}
+ .ferry-ui #modal-root .arena-page .arena-fold[open] .arena-zone{margin-bottom:8px!important}
+ .ferry-ui #modal-root .arena-page :is(.arena-resume,.arena-tip,.arena-reward,.daily-card){margin:12px 0!important;padding:12px!important;background:linear-gradient(165deg,#23585b,#164349)!important;border:1px solid #caab76!important}
+ .ferry-ui #modal-root .arena-page :is(.arena-resume,.arena-reward){display:flex!important;align-items:center!important;gap:8px!important}
+ .ferry-ui #modal-root .arena-page .arena-resume div{flex:1!important}
+ .ferry-ui #modal-root .arena-page .arena-resume button{width:42%!important}
+ .ferry-ui #modal-root .arena-page :is(.arena-resume,.arena-tip,.arena-reward) b{display:block!important;font:700 17px/1.15 var(--tb)!important;color:#ffdda0!important;margin-bottom:4px!important}
+ .ferry-ui #modal-root .arena-page .arena-reward .trail-glyph{flex:none!important;width:26px!important;height:26px!important}
+ .ferry-ui #modal-root .arena-page .arena-versus{padding-top:3px!important}
+ .ferry-ui #modal-root .arena-page .arena-versus small{display:block!important;margin-top:5px!important}
+ .ferry-ui #modal-root .arena-page .arena-team{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;margin:9px 0!important}
+ .ferry-ui #modal-root .arena-page .trail-unit{text-align:center!important;background:#efe2bd!important;color:#242d31!important;box-shadow:inset 0 0 0 1px #cca067!important}
+ .ferry-ui #modal-root .arena-page .trail-unit:first-child{background:#f9ca81!important}
+ .ferry-ui #modal-root .arena-page .trail-names{grid-column:1/-1!important;font-size:13px!important;line-height:1.28!important;text-align:center!important;text-wrap:balance!important;margin-top:2px!important}
+ .ferry-ui #modal-root .arena-page .trail-names span{white-space:nowrap!important}
+ .ferry-ui #modal-root .arena-page .trail-names span:first-child{color:#ffc876!important}
+ .ferry-ui #modal-root .arena-page .trail-unit .arena-portrait{height:auto!important}
+ .ferry-ui #modal-root .arena-page .arena-deck-label{padding-top:2px!important}
+ .ferry-ui #modal-root .arena-page select{appearance:auto!important;background:#fce9c5!important;border:1px solid var(--tg)!important;color:var(--tn)!important;width:100%!important;min-height:46px!important;padding:7px!important;font-size:16px!important}
+ .ferry-ui #modal-root .arena-page :is(.arena-deck-detail,.arena-note,.arena-storage){font-size:13px!important;color:#e2d4ba!important;line-height:1.3!important;text-align:center!important;margin:9px 0!important}
+ .ferry-ui #modal-root .arena-page :is(.arena-battle,.daily-card button){width:100%!important}
+ .ferry-ui #modal-root .arena-page .arena-footer{display:flex!important;gap:8px!important;align-items:stretch!important;margin-top:10px!important}
+ .ferry-ui #modal-root .arena-page .arena-footer button{flex:1!important}
+ .ferry-ui #modal-root .arena-page .arena-result-stat{display:grid!important;grid-template-columns:repeat(3,1fr)!important;text-align:center!important;gap:6px!important;margin:12px 0!important}
+ .ferry-ui #modal-root .arena-page .arena-result-stat b{display:block!important;font:700 22px var(--tb)!important}
+ .ferry-ui #modal-root .arena-page .daily-top,.ferry-ui #modal-root .arena-page .daily-vs{display:flex!important;justify-content:space-between!important;gap:6px!important;align-items:center!important;margin:4px 0 10px!important}
+ .ferry-ui #modal-root .arena-page .daily-side{flex:1!important;display:grid!important;grid-template-columns:auto 1fr!important;gap:1px 5px!important}
+ .ferry-ui #modal-root .arena-page .daily-side svg{grid-row:1/3!important}
+ .ferry-ui #modal-root .arena-page .daily-side b{font:700 15px var(--tb)!important}
+ .ferry-ui #modal-root .arena-page .rs-table{margin:12px 0!important}
+ .ferry-ui #modal-root .arena-page :is(.rs-head,.rs-row){display:grid!important;grid-template-columns:48% 1fr 1fr!important;gap:4px!important;border-bottom:1px solid #8f9d8e!important;padding:6px 0!important;text-align:center!important}
+ .ferry-ui #modal-root .arena-page :is(.rs-row>span,.rs-mvp>span){text-align:left!important}
+ .ferry-ui #modal-root .arena-page .rs-mvp{display:grid!important;grid-template-columns:18% minmax(0,1fr) minmax(0,40%)!important;align-items:center!important;gap:8px!important;margin:9px 0!important}
+ .ferry-ui #modal-root .arena-page .rs-mvp i{display:block!important;width:100%!important;height:auto!important;overflow:hidden!important}
+ .ferry-ui #modal-root .arena-page .rs-mvp>span{display:grid!important;gap:1px!important;flex:1!important}
+ .ferry-ui #modal-root .arena-page .rs-mvp em{font:600 13px/1.32 var(--ts)!important;color:#f6e8ce!important;-webkit-text-fill-color:currentColor!important;white-space:normal!important;text-align:right!important;max-width:none!important;width:auto!important;min-width:0!important;text-wrap:balance!important}
+ .ferry-ui #modal-root .arena-page .rs-record{display:flex!important;gap:7px!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;margin:8px 0!important}
+ .ferry-ui #modal-root .arena-page .rs-medal{display:none!important}
+ .ferry-ui #modal-root .arena-page .rs-mvp i svg{width:100%!important;height:auto!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-hull{transform-origin:494px 285px;animation:ff-roll 6.9s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-bell{transform-origin:505px 54px;animation:ff-bell 13s ease-in-out infinite!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-lamp-glint{animation:trail-gleam 3s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-mill{transform-origin:548px 119px;animation:ff-mill 31s linear infinite!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page .trail-picture .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .arena-page :is(.trail-head,.ready) .arena-portrait svg{transform-origin:50% 92%;animation:trail-breath 3.6s ease-in-out infinite alternate!important}
+ }
+ @media(prefers-reduced-motion:reduce){.ferry-ui #modal-root .arena-page *{animation:none!important;transition:none!important}}
+}
+@keyframes trail-gleam{from{opacity:.25}to{opacity:1}}
+@keyframes trail-breath{from{transform:rotate(-1deg) scaleY(.99)}to{transform:translateY(-1px) rotate(1deg) scaleY(1.01)}}

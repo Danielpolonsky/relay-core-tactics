@@ -1,6 +1,7 @@
 // Woven, card-specific scenic detail panels. Only native larger detail views;
 // the game never replaces a mini card or derives rules from art metadata.
 import {REGAL_DETAIL_ART} from './regal-detail-manifest.js';
+import { collectionDetail, ferryCollection } from './ferry/collection.js'
 export {REGAL_DETAIL_ART};
 const clean=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BAKED={title:[24.4,9.3,75.6,14.75],rarity:[43.55,60.35,66.55,64.55],price:[44.18,67.45,66.18,71.65],rule:[10.7,75.15,89.3,82.45],facts:[20.5,84.5,79.5,93.1],close:[82,6.05,98.2,16.65]};
@@ -9,11 +10,15 @@ export function regalDetailAsset(id){return Object.hasOwn(REGAL_DETAIL_ART,id)?R
 const photoCache=new Map();
 // Warm *one* actual art identity on inspection intent; never fetch an entire
 // faction on battle/home paint. Browser cache decodes it during the 500ms hold.
-export function warmRegalDetail(id){const art=regalDetailAsset(id);if(!art||typeof Image!=='function'||photoCache.has(art.paint))return;const im=new Image();im.decoding='async';photoCache.set(art.paint,im);im.src=art.paint;im.decode?.().catch(()=>{});if(photoCache.size>12)photoCache.delete(photoCache.keys().next().value);}
+export function warmRegalDetail(id){if(ferryCollection())return;const art=regalDetailAsset(id);if(!art||typeof Image!=='function'||photoCache.has(art.paint))return;const im=new Image();im.decoding='async';photoCache.set(art.paint,im);im.src=art.paint;im.decode?.().catch(()=>{});if(photoCache.size>12)photoCache.delete(photoCache.keys().next().value);}
 function slotStyle(name,box){const [l,t,r,b]=box.map(Number);if(![l,t,r,b].every(Number.isFinite)||l<0||t<0||r>100||b>100||r<=l||b<=t)throw Error('Invalid scenic slot '+name);return `--${name}-left:${l}%;--${name}-top:${t}%;--${name}-width:${(r-l).toFixed(4)}%;--${name}-height:${(b-t).toFixed(4)}%;`;}
 const priceSymbol=hp=>hp?'<img class="regal-heart" src="regal-detail-assets/heart.webp" alt="" aria-hidden="true">':'<i class="gold-bolt" aria-hidden="true"></i>';
 const raritySymbol=badge=>`<span class="regal-rarity-symbol" aria-hidden="true">${badge||''}</span>`;
 export function renderRegalDetail({id,title,rarity,rarityBadge,rule='',cost,printedCost,owner,target,notes='',extra='',actions='',priceLabel=null,factsLabel='Card facts',closeMode='battle',detailStats=[]}){
+ if(ferryCollection()){
+   const detail=collectionDetail({id,title,rarity,rule,cost,printedCost,owner,target,notes,extra,actions,priceLabel,closeMode,detailStats})
+   if(detail)return detail
+ }
  const art=regalDetailAsset(id);if(!art||art.rarity!==rarity)return null;
  const price=priceLabel==null?Number(cost)+' Energy':String(priceLabel),isHealth=/\bHP$/.test(price),isBaked=art.priceIcon==='health';
  if(isBaked&&!isHealth)return null;

@@ -122,8 +122,11 @@ function paint(now){
 }
 function sync(){
  const overlay=root.querySelector('.overlay'),world=overlay?.querySelector('.gallery-world');
+ // The ferry menus supply their own ambient motion. Do not keep another
+ // animation frame running over the controls, even when its canvas is hidden.
+ const menuAir=!document.body.classList.contains('ferry-ui');
  const target=document.hidden||reduce.matches||document.body.classList.contains('reduced-motion')?null:
-  world||(overlay&&!overlay.querySelector('.home-art-plane,.dc-hero,.realm-header')?overlay:null);
+  world||(menuAir&&overlay&&!overlay.querySelector('.home-art-plane,.dc-hero,.realm-header')?overlay:null);
  if(host===target&&(!target||canvas.parentNode===target))return;
  cancelAnimationFrame(frame);frame=0;canvas.remove();host=target;
  if(!host)return;

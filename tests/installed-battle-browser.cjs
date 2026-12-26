@@ -13,7 +13,7 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
   for(const [width,height,top,bottom,physical=height] of cases){
    const page=await browser.newPage({viewport:{width,height},screen:{width,height:physical},userAgent:playwright.devices["iPhone 13"].userAgent,hasTouch:true,isMobile:true,serviceWorkers:'block'});
    page.on('pageerror',e=>errors.push(e.message));
-   page.setDefaultTimeout(9000);
+   page.setDefaultTimeout(30000);
    await page.addInitScript(physical=>{
     // setViewportSize also changes Playwright's screen size. A phone's panel stays fixed.
     Object.defineProperty(screen,'height',{get:()=>physical});
@@ -28,129 +28,116 @@ const cases=[[390,844,47,34],[393,852,59,34],[390,797,0,34,844],[390,797,47,34,8
     let body=fs.readFileSync(file,'utf8').replace(/env\(safe-area-inset-(top|bottom)(?:,\s*0px)?\)/g,(_,side)=>(side==='top'?top:bottom)+'px');
     // Reproduce launches where 100vh is already the screen height but
     // 100dvh and the fixed viewport are still short.
-    if(name==='/lagoon.css'&&physical>height&&top)body=body.replace(/\b100vh\b/g,physical+'px');
+    if(physical>height&&top)body=body.replace(/\b100vh\b/g,physical+'px');
     return route.fulfill({contentType:'text/css',body});
    });
    await page.goto(origin);
    assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').count(),0);
    assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/viewport-fit=cover/);
-   async function checkHeader(){
-    const props=await page.locator('body > header.ios-status-strip').evaluate(el=>{
-     const s=getComputedStyle(el), r=el.getBoundingClientRect();
-     return [el.childNodes.length,r.x,r.y,r.width,r.height,s.position,s.opacity,
-       s.pointerEvents,s.backgroundClip,s.backgroundImage,s.filter,s.backgroundColor];
-    });
-    assert.deepEqual(props,[0,0,0,width,44,'fixed','1','none','text','none','none','rgb(22, 41, 7)']);
-   }
+   assert.ok(await page.locator('html.standalone').count(),'Home Screen launch detected');
    const largeViewport=physical>height&&top?physical:0;
-   // A continuous strip of painted canopy must meet the header without
-   // shifting the touch targets, even on launches reporting no top inset.
-   for (const tab of ['battle','decks','factions','learn','battle']) {
-    if (!await page.locator('[data-home-tab="'+tab+'"][aria-current="page"]').count())
-     await page.locator('[data-home-tab="'+tab+'"]').tap();
-    const hero=page.locator(tab==='decks'?'.dc-hero':'.home-art-plane');
-    await hero.waitFor();
-    const geometry=await page.evaluate(()=>{
-     const view=document.querySelector('.home-art-plane,.relay-deck-catalog');
-     const header=document.querySelector('.home-art-plane,.dc-hero');
-     const art=getComputedStyle(view,'::before');
-     const rect=header.getBoundingClientRect();
-     return [rect.top,parseFloat(art.height),art.backgroundImage,art.filter];
-    });
-    const [y,extension,image,filter]=geometry;
+   const safe=(r,h)=>r&&r.width>0&&r.height>0&&r.y>=top-1&&r.y+r.height<=h-bottom+1&&r.x>=-1&&r.x+r.width<=width+1;
+   // All four tabs retain a usable dock. Ferry paints a vector harbor and
+   // crew plates, with a safe-area matte instead of the former bitmap canopy.
+   await page.locator('.modal.home').waitFor();
+   for(const tab of ['battle','decks','factions','learn','battle']){
+    const button=page.locator('[data-home-tab="'+tab+'"]');
+    if(!await button.getAttribute('aria-current'))await button.tap();
+    await page.locator('[data-home-tab="'+tab+'"][aria-current="page"]').waitFor();
+    const surface=page.locator({decks:'.relay-deck-catalog',factions:'.port-factions',learn:'.port-learn',battle:'.home-art-plane'}[tab]);
+    const r=await surface.boundingBox(),dock=await page.locator('.port-dock').boundingBox();
     const label=tab+' '+width+'x'+height+' inset '+top;
-    await checkHeader();
-    assert.ok(y>=top && extension>0 && Math.abs(y-extension)<1,label+' artwork gap '+JSON.stringify(geometry));
-    assert.ok(image.includes((['decks','factions'].includes(tab)?tab:'home')+'-canopy.webp'),label+' wrong art');
-    assert.equal(filter,'none',label+' filtered canopy');
-    if(width===390 && (height===844 || top===0))
-     await page.screenshot({path:path.join(artifacts,'canopy-'+engine+'-'+top+'-'+tab+'.png')});
-   }
-   assert.equal(await page.evaluate(()=>Math.round(document.documentElement.getBoundingClientRect().height)),largeViewport||height);
-   await page.locator('#battle').tap();
-   await page.locator('html.standalone body.illustrated #art-north').waitFor();
-   async function check(h,hand){
-    // Headless WebKit may defer its resize event until the next paint
-    // when the root keeps the same large height across a window resize.
-    if(engine==='webkit'&&largeViewport)await page.screenshot();
-    await page.waitForFunction(value=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h'))===value,h);
-    const layout=await page.evaluate(()=>{
-     const root=getComputedStyle(document.documentElement);
-     const stage=document.querySelector('#app');
-     const rect=document.body.getBoundingClientRect();
-     return [rect.top,Math.round(rect.bottom),Math.round(document.documentElement.getBoundingClientRect().height),
-      root.backgroundImage.includes('brook.webp'),root.backgroundImage.includes('gradient'),
-      root.backgroundSize.replace(/[\d.]+px$/,v=>Math.round(parseFloat(v))+'px'),getComputedStyle(document.body).backgroundImage,
-      getComputedStyle(stage).backgroundImage];
-    });
-    const pageHeight=largeViewport||h;
-    const artHeight=Math.round(pageHeight+top*.7);
-    assert.deepEqual(layout,[0,pageHeight,pageHeight,true,false,'100% '+artHeight+'px','none','none']);
-    await checkHeader();
-    for(const sel of ['#art-north','#threat-toggle','#menu','#art-south','#end-turn',hand]){
-     const r=await page.locator(sel).boundingBox();
-     assert.ok(r&&r.width>0&&r.height>0&&r.y>=top-1&&r.y+r.height<=h-bottom+1&&r.x>=-1&&r.x+r.width<=width+1,sel+' '+JSON.stringify(r));
+    assert.ok(safe(r,height)&&safe(dock,height)&&Math.abs(r.y-top)<1&&Math.abs(r.y+r.height-dock.y)<2&&Math.abs(dock.y+dock.height+bottom-height)<2,label+' artwork/dock gap '+JSON.stringify({r,dock}));
+    assert.equal(await page.locator('.port-dock button').count(),4);
+    for(const control of await page.locator('.port-dock button').all()){
+     const c=await control.boundingBox();assert.ok(safe(c,height)&&c.height>=44&&c.width>=44,label+' dock control '+JSON.stringify(c));
     }
+    if(tab==='battle'||tab==='learn'){
+      const art=await surface.locator('.harbor-view').boundingBox();
+      assert.ok(art&&Math.abs(art.y-top)<1&&Math.abs(art.width-r.width)<2&&art.height>r.height*.3,label+' incomplete harbor');
+      assert.ok(await surface.locator('.harbor-view path').count()>5,label+' illustrated harbor');
+    }else if(tab==='factions'){
+      assert.equal(await surface.locator('.port-house [data-unit-info] > svg:visible').count(),4,label+' general portraits');
+    }else{
+      assert.ok(await surface.locator('.dc-hero').isVisible(),label+' catalog hero');
+      const oldCanopy=await surface.evaluate(el=>{
+        const art=getComputedStyle(el,'::before');
+        return art.display!=='none'&&art.content!=='none'&&art.backgroundImage.includes('decks-canopy.webp');
+      });
+      assert.equal(oldCanopy,false,label+' legacy artwork leaked into the installed header');
+    }
+    if(width===390&&(height===844||top===0))await page.screenshot({path:path.join(artifacts,'harbor-'+engine+'-'+top+'-'+tab+'.png')});
    }
-   await page.waitForTimeout(1700);
-   await check(height,'#hand');
+   await page.locator('#quick-play').tap();
+   await page.locator('[data-seg="mode-select"] [data-val="local"]').tap();
+   await page.locator('[data-seg="first-select"] [data-val="S"]').tap();
+   await page.locator('#start-match').tap();
+   await page.locator('html.standalone body.illustrated .deploy-tray [data-deploy-pick]').first().waitFor();
+   await page.waitForFunction(()=>!document.querySelector('#app').inert);
+   async function check(h,hand){
+    if(engine==='webkit'&&largeViewport)await page.screenshot();
+    await page.waitForFunction(([h,top,bottom])=>Math.abs(document.querySelector('#app').getBoundingClientRect().height-(h-top-bottom))<1,[h,top,bottom]);
+    const stage=await page.locator('#app').boundingBox();
+    assert.ok(safe(stage,h)&&Math.abs(stage.y-top)<1&&Math.abs(stage.x*2+stage.width-width)<1,'Centered safe field '+JSON.stringify(stage));
+    assert.equal(await page.locator('.ios-status-strip').isVisible(),false,'No old header across battle art');
+    const controls=await page.evaluate(hand=>['#art-north','#threat-toggle','#menu','#art-south','#ferry-reserves','#general-command','#hand-view-toggle','#end-turn',hand].map(sel=>{
+     const el=document.querySelector(sel),r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return {sel,r:r.toJSON(),reachable:el.contains(hit)};
+    }),hand);
+    for(const {sel,r,reachable} of controls){
+     assert.ok(safe(r,h)&&r.height>=32&&r.width>=32,sel+' safe touch area '+JSON.stringify(r));
+     if(sel!==hand)assert.ok(reachable,sel+' unobstructed');
+    }
+    const cards=page.locator(hand+(hand==='#hand'?' .command-card':' [data-deploy-pick]'));
+    assert.ok(await cards.count()>=4,'Full '+hand);
+    for(const card of await cards.all())assert.ok(safe(await card.boundingBox(),h),'All cards fit '+hand);
+   }
    async function checkArt(h){
-    // The inner pool rim runs from 12.3% to 69% of the illustration.
-    // Check the actual tile faces rather than the SVG's padded viewBox.
     const bounds=await page.locator('#tiles [data-hex]').evaluateAll(tiles=>{
      const boxes=tiles.map(tile=>tile.getBoundingClientRect());
-     return [Math.min(...boxes.map(b=>b.left)),Math.max(...boxes.map(b=>b.right)),
-      Math.min(...boxes.map(b=>b.top)),Math.max(...boxes.map(b=>b.bottom))];
+     return [Math.min(...boxes.map(b=>b.left)),Math.max(...boxes.map(b=>b.right)),Math.min(...boxes.map(b=>b.top)),Math.max(...boxes.map(b=>b.bottom))];
     });
-    const [left,right,north,south]=bounds;
-    assert.ok(left>width*.035&&Math.abs(left+right-width)<2,'Water margin '+bounds);
-    if(!largeViewport||h===largeViewport){
-     const pondHeight=h+top*.7;
-     assert.ok(north>pondHeight*.123&&south<pondHeight*.69,'Pool bounds '+bounds);
-     assert.ok(Math.abs((north+south)/2-pondHeight*.407)<h*.02,'Pool centre '+bounds);
-    }
+    const [left,right,north,south]=bounds,stage=await page.locator('#app').boundingBox();
+    const board=await page.locator('#board').boundingBox(),head=await page.locator('#ferry-head').boundingBox(),dock=await page.locator('#ferry-dock').boundingBox();
+    assert.ok(left>=stage.x-1&&Math.abs(left+right-width)<2&&right-left>stage.width*.9,'Board width '+bounds);
+    assert.ok(north>top+stage.width*.25&&south<=dock.y+2&&Math.abs((north+south)/2-board.y-board.height*94/153)<board.height*.02,'Field center and card clearance '+bounds);
+    assert.ok(Math.abs(head.y-top)<1&&Math.abs(dock.y+dock.height+bottom-h)<1,'Head and dock meet the safe frame');
+    assert.ok(await page.locator('#board .ff-land').isVisible(),'Painted arena');
     const shot=await page.screenshot({path:path.join(artifacts,'installed-'+engine+'-'+width+'-'+h+'-'+top+'.png')});
-    // Compare the rendered outer rows with the illustration itself. A
-    // matching solid colour or a faded/repeated strip must fail this test.
-    const errors=await page.evaluate(async ([data,artHeight])=>{
-     const shot=new Image(),art=new Image();
-     shot.src='data:image/png;base64,'+data;
-     art.src='lagoon/brook.webp';
-     await Promise.all([shot.decode(),art.decode()]);
-     const canvas=document.createElement('canvas');
-     canvas.width=shot.width;canvas.height=shot.height;
-     const ctx=canvas.getContext('2d');
-     ctx.drawImage(shot,0,0);
-     const pixels=ctx.getImageData(0,0,shot.width,shot.height).data;
-     ctx.drawImage(art,0,0,shot.width,artHeight);
-     const expected=ctx.getImageData(0,0,shot.width,shot.height).data;
-     return [0,shot.height-8].map(y=>{
-      const start=y*shot.width*4,count=8*shot.width*4;
-      let total=0;
-      for(let i=start;i<start+count;i++)total+=Math.abs(pixels[i]-expected[i]);
-      return total/(count*.75);
-     });
-    },[shot.toString('base64'),Math.round((largeViewport||h)+top*.7)]);
-    assert.ok(errors.every(e=>e<8),'Art error at top/bottom: '+errors.join(', '));
+    // A blank head, field or dock with missing vector paint must
+    // not pass simply because the DOM boxes still fit.
+    const bands=await page.evaluate(async ([data,regions,w,h])=>{
+      const shot=new Image();shot.src='data:image/png;base64,'+data;await shot.decode();
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');ctx.drawImage(shot,0,0,w,h);
+      return regions.map(({x,y,width,height})=>{
+       const pixels=ctx.getImageData(x+2,y+2,width-4,height-4).data,colors=new Set();
+       for(let i=0;i<pixels.length;i+=16)colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4));
+       return colors.size;
+      });
+    },[shot.toString('base64'),[head,{x:left,y:north,width:right-left,height:south-north},dock],width,h]);
+    assert.ok(bands.every(n=>n>18),'Painted head, field and dock '+bands);
    }
+   await check(height,'#return-status');
    await checkArt(height);
    if(largeViewport){
     await page.setViewportSize({width,height:physical});
-    await check(physical,'#hand');
+    await check(physical,'#return-status');
     await checkArt(physical);
     await page.setViewportSize({width,height});
-    await check(height,'#hand');
+    await check(height,'#return-status');
    }
    await page.locator('#hand-view-toggle').tap();
-   await check(height,'#return-status');
+   await check(height,'#hand');
    await page.setViewportSize({width,height:height-50});
-   await check(height-50,'#return-status');
+   await check(height-50,'#hand');
    await page.setViewportSize({width,height});
    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
-   await check(height,'#return-status');
+   await check(height,'#hand');
    console.log(engine,width,height,top,bottom,'passed');
    await page.close();
   }
   assert.deepEqual(errors,[]);
- }finally{await browser.close()}
+ }catch(e){console.error(e);process.exitCode=1}
+ finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

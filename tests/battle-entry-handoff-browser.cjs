@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const PW=require(process.env.RELAY_PLAYWRIGHT||'playwright');
+const PW=process.env.RELAY_PLAYWRIGHT?require(process.env.RELAY_PLAYWRIGHT):require('./browser-runtime.cjs').playwright;
 const out=process.env.RELAY_HANDOFF_PROOF,engine=process.env.RELAY_BROWSER||'chromium',size=process.env.RELAY_SIZE||'phone';
 const cfg={phone:[390,698,2,false],desktop:[1280,850,1,false],compact:[320,568,2,true]}[size];
 const dist=path.join(__dirname,'../dist');
@@ -10,8 +10,19 @@ try{
  const exe=process.env[engine==='webkit'?'RELAY_TEST_WEBKIT':'RELAY_TEST_CHROMIUM'];b=await PW[engine].launch({executablePath:exe||undefined,...(engine==='chromium'?{args:['--no-sandbox','--disable-dev-shm-usage']}:{})});
  const [width,height,dpr,red]=cfg,ctx=await b.newContext({viewport:{width,height},deviceScaleFactor:(engine==='webkit'?1:dpr),isMobile:width<600,hasTouch:width<600,reducedMotion:red?'reduce':'no-preference',serviceWorkers:'block'}),p=await ctx.newPage();
  const err=[];p.on('pageerror',e=>{err.push(e.message);console.error('PAGE ERROR',e.message)});const url='http://127.0.0.1:'+srv.address().port;
- // Seed a real, locally played match then take the same Start New Battle route as the phone recording.
- await p.goto(url);await p.locator('#battle').click();await p.locator('#battle-entry').waitFor();await p.waitForFunction(()=>!document.querySelector('#battle-entry'));await p.locator('#menu').click();await p.locator('#main-menu').click();await p.locator('#battle').click();await p.locator('#go-battle').waitFor();
+ // Start through the real guest path. After a match exists the main Battle
+ // button resumes it, so use Custom to start the second versus sequence.
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ await p.locator('#first-tutorial-skip').click();
+ await p.locator('#battle').click();
+ await p.locator('#play-practice').click();
+ await p.locator('#start-match').click();
+ await p.locator('#battle-entry').waitFor();
+ await p.waitForFunction(()=>!document.querySelector('#battle-entry'));
+ await p.locator('#menu').click();
+ await p.locator('#main-menu').click();
+ await p.locator('#quick-play').click();
+ await p.locator('#start-match').waitFor();
  await p.evaluate(()=>{
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rect=n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(x=>Math.round(x*100)/100);};
   const log=window.matchProof={start:0,end:0,noteStart:0,noteEnd:0,rows:[]};let oldStage=false,oldNote=false;
@@ -25,7 +36,7 @@ try{
  });
  let shots=[];let cdp;
  if(out){fs.mkdirSync(out,{recursive:true});if(engine==='chromium'){cdp=await ctx.newCDPSession(p);cdp.on('Page.screencastFrame',e=>{cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{});shots.push({ts:e.metadata.timestamp,file:e.data});});await cdp.send('Page.startScreencast',{format:'jpeg',quality:85,maxWidth:width,maxHeight:height,everyNthFrame:1});}}
- await p.locator('#go-battle').click();await p.waitForFunction(()=>window.matchProof.start>0);
+ await p.locator('#start-match').click();await p.waitForFunction(()=>window.matchProof.start>0);
  if(out&&engine==='webkit'&&process.env.RELAY_WEBKIT_STILLS)for(const [tag,t] of [['matchup',620],['flight',2270],['approach',2580],['landing',2800],['turn',3450],['hold',4700],['done',5650]]){await p.waitForFunction(ms=>performance.now()-window.matchProof.start>=ms,t);await p.screenshot({path:path.join(out,engine+'-'+size+'-'+tag+'.jpg'),type:'jpeg',quality:89,scale:'css'});}
  await p.waitForFunction(()=>window.matchProof.noteEnd>0,null,{timeout:12000});if(cdp)await cdp.send('Page.stopScreencast');
  const log=await p.evaluate(()=>({...window.matchProof,timeOrigin:performance.timeOrigin})),rows=log.rows,flight=rows.filter(r=>r.stage),note=rows.filter(r=>r.note),hold=note.filter(r=>r.opaque>=.9999),before=rows.filter(r=>!r.stage&&!r.note&&r.t<log.noteStart-log.start);
@@ -36,7 +47,7 @@ try{
  assert(rows.filter(r=>!r.stage).every(r=>r.targets.length>=2&&r.targets.every(q=>!q.park&&q.ink>0)),'no missing destination after landing');
  const visible=log.end-log.paintStarted;assert(visible>=2850&&visible<4000,'3s intro from visible frame: '+visible);
  assert(gap>=0&&before.length>0,'no visible HUD frame before turn '+gap+'ms');
- assert(solid>=1675&&solid<=3000,'full opacity hold '+solid);
+ assert(solid>=250&&solid<=600,'full opacity hold of the 600ms ribbon '+solid);
  assert(note.every(r=>r.label==='Your Turn'&&r.root&&r.pointer==='none'&&r.g.every(([x,y,w,h])=>w>0&&h>0&&x>=0&&y>=0&&x+w<=r.vp[0]+1&&y+h<=r.vp[1]+1)),'unclipped text/crown/subtitle reachability');
  // Exercise a subsequent turn and physical play controls.
  const startHistory=await p.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state.history.length);await p.locator('#end-turn').click();await p.waitForFunction(n=>JSON.parse(localStorage.getItem('relay.match.v7')).state.history.length>n,startHistory);await p.locator('#match-turn-note strong').filter({hasText:'Rival Turn'}).waitFor({timeout:5000});await p.locator('#menu').click();assert.equal(await p.locator('#match-turn-note').count(),0);assert.deepEqual(err,[]);

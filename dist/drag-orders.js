@@ -59,7 +59,10 @@ export function dragOrders(getPlan,board,xy){
   if(cell)plan.drop(cell)
  },true);
  window.addEventListener('click',e=>{if(e.detail&&block>performance.now()){e.preventDefault();e.stopImmediatePropagation();block=0}},true);
- for(const type of ['pointercancel','blur','pagehide'])window.addEventListener(type,cleanup,true);
+ // A mouse press transfers focus from the last button. Capturing the
+ // button's blur here would cancel the new drag before its first move.
+ window.addEventListener('blur',cleanup);
+ for(const type of ['pointercancel','pagehide'])window.addEventListener(type,cleanup,true);
  document.addEventListener('visibilitychange',cleanup);
  window.addEventListener('keydown',e=>{if(e.key==='Escape')cleanup()},true);
  document.addEventListener('dragstart',e=>{if(e.target.closest?.(selector))e.preventDefault()},true)

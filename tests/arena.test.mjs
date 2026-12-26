@@ -7,7 +7,31 @@ const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.m
 const run=(stageId,i=1)=>({arenaId:A.ARENA_ID,stageId,runId:'run-'+i});
 test('Arena starts with one ready encounter and a complete legal deck for each distinct rival',()=>{
  const p=A.emptyProgress();assert.deepEqual(A.OPPONENTS.map(o=>A.stageStatus(p,o.id)),['ready','locked','locked']);assert.equal(new Set(A.OPPONENTS.map(o=>o.faction)).size,3);
- for(const o of A.OPPONENTS){const deck=E.completeDeck(A.opponentDeck(content,o.id));E.validateDeck(deck,{size:4});assert.equal(E.factionOf(deck),o.faction);const s=E.createMatch({south:content.assaultPresets[0],north:deck,objective:'assault',difficulty:o.difficulty,mapId:o.mapId});E.invariants(s);assert.equal(s.players.N.hand.length,5);assert.equal(s.players.N.hand.length+s.players.N.drawPile.length,14);}
+ for(const o of A.ALL_OPPONENTS){const deck=E.completeDeck(A.opponentDeck(content,o.id));E.validateDeck(deck,{size:4});assert.equal(E.factionOf(deck),o.faction);const s=E.createMatch({south:content.assaultPresets[0],north:deck,objective:'assault',deploymentMode:'paid',difficulty:o.difficulty,mapId:o.mapId});E.invariants(s);assert.equal(s.mapId,o.mapId);assert.ok([...s.players.N.characterIds,E.general(s,'N').characterId].includes(o.portrait),o.name+' portrait must belong to the rival roster');assert.equal(s.players.N.hand.length,5);assert.equal(s.players.N.hand.length+s.players.N.drawPile.length,14);}
+});
+test('A saved nine-rival path carries all records forward and unlocks six new rivals in order',()=>{
+ const old=['fence-runners','bloomkeeper','wintermere','night-shift','burrow-gang','rift-garden','stash-guard','shatter-hunt','grand-circuit'];
+ const record={wins:2,losses:1,draws:0,bestRounds:8,lastOutcome:'win'};
+ let p=A.normalizeProgress({version:1,arenaId:'moonlit-garden',completed:old,records:{'grand-circuit':record},selectedDeckId:'assault_signal_chain',settledRuns:['old-run']});
+ assert.deepEqual(p.completed,old);assert.deepEqual(p.records['grand-circuit'],record);
+ assert.equal(A.summary(p).arenaCount,5);assert.equal(A.summary(p).totalRivals,15);
+ assert.equal(A.summary(p).arenaIndex,3);assert.equal(A.summary(p).badges.length,3);
+ assert.equal(new Set(A.ALL_OPPONENTS.map(o=>o.deckId)).size,15);
+ assert.equal(A.settle(p,run('bellroot'),{winner:'S',rounds:10}).changed,false);
+ for(const [i,o] of A.ALL_OPPONENTS.slice(9).entries()){
+  assert.equal(A.summary(p).nextOpponent,o.id);assert.equal(A.stageStatus(p,o.id),'ready');
+  assert.equal(o.mapId,i<3?'causeway':'narrows');
+  const loss=A.settle(p,run(o.id,i+'-loss'),{winner:'N',rounds:8});
+  assert.equal(A.summary(loss.progress).nextOpponent,o.id);
+  const play=run(o.id,i),victory={winner:'S',rounds:9};
+  p=A.settle(loss.progress,play,victory).progress;
+  assert.equal(A.settle(p,play,victory).changed,false);
+ }
+ const summary=A.summary(p);
+ assert.equal(summary.complete,true);assert.equal(summary.totalCleared,15);
+ assert.equal(summary.badges.length,5);assert.equal(summary.nextOpponent,null);
+ assert.equal(p.selectedDeckId,'assault_signal_chain');assert.deepEqual(p.records['grand-circuit'],record);
+ assert.ok(p.settledRuns.includes('old-run'));
 });
 test('Only a win unlocks the next rival; losses and draws retain all earned clears',()=>{
  let p=A.emptyProgress();let r=A.settle(p,run(A.OPPONENTS[0].id),{winner:'N',rounds:8});assert.equal(r.progress.completed.length,0);assert.equal(r.progress.records[A.OPPONENTS[0].id].losses,1);

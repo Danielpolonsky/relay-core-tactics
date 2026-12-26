@@ -28,7 +28,23 @@ export const ARENAS=Object.freeze([
   {id:'shatter-hunt',name:'The Shatter Hunt',title:'Hoarfang closes in',portrait:'hoarfang',faction:'frost',difficulty:'hard',difficultyName:'Hard',deckId:'assault_rime_shatter',mapId:'depot',
    strategy:'They Chill your crew, then hit Chilled crew harder.',lesson:'Stay warm',tip:'Thaw costs 1 energy and makes crew Warm, which blocks new Chill for a turn.',winTip:'Warm crew cannot be Chilled again right away.'},
   {id:'grand-circuit',name:'The Grand Circuit',title:'Mechanarch’s finest',portrait:'bastion',faction:'robots',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_circuit_engine',mapId:'atrium',
-   strategy:'Shields, armor and a powered network. The strongest bot; it thinks longer.',lesson:'The last stand',tip:'Shields soak damage first. Hit the same target until it drops.',winTip:'Focused attacks beat shared shields.'}
+   strategy:'Shields, armor and a powered network protect the general.',lesson:'Crack the circuit',tip:'Shields soak damage first. Hit the same target until it drops.',winTip:'Focused attacks beat shared shields.'}
+ ])},
+ {id:'beacon-sound',name:'Beacon Sound',subtitle:'Hold the narrow road to the lighthouse.',badge:'Keeper of the Light',opponents:Object.freeze([
+  {id:'shore-raiders',name:'The Shore Raiders',title:'Scout’s landing party',portrait:'scout',faction:'squirrels',difficulty:'hard',difficultyName:'Hard',deckId:'assault_bramble_ambush',mapId:'causeway',
+   strategy:'Scout strikes harder when a second attacker reaches the same target.',lesson:'Anchor a flank',tip:'Keep a rock beside your forward unit. Every occupied lane leaves less room to surround you.',winTip:'Use the rocks to turn an open fight into a duel.'},
+  {id:'signal-watch',name:'The Signal Watch',title:'Glint on the watchtower',portrait:'glint',faction:'robots',difficulty:'hard',difficultyName:'Hard',deckId:'assault_signal_chain',mapId:'causeway',
+   strategy:'Glint and Spark return fire when they survive a hit at close range.',lesson:'Avoid a return volley',tip:'Counterfire reaches two hexes. Attack from farther away or save a finishing blow for the last hit.',winTip:'A decisive hit leaves no chance to fire back.'},
+  {id:'black-tide',name:'The Black Tide',title:'Maw beneath the jetty',portrait:'maw',faction:'aliens',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_bloom_rupture',mapId:'causeway',
+   strategy:'Maw heals from basic attacks while Host Rupture consumes Spores for damage.',lesson:'Deny the feast',tip:'Shield the target nearest Maw. Damage that stops at a shield cannot heal the attacker.',winTip:'Denying a heal can matter as much as landing a hit.'}
+ ])},
+ {id:'winter-pass',name:'Winter Pass',subtitle:'Reach the bell beyond the snowbound pass.',badge:'Warden of the Pass',opponents:Object.freeze([
+  {id:'breach-line',name:'The Breach Line',title:'Fuse at the gate',portrait:'fuse',faction:'robots',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_breach_crew',mapId:'narrows',
+   strategy:'Shove can open a path between your crew and the general.',lesson:'Close the gap',tip:'Shove needs a free landing hex. Stand in front of a rock or a second defender to hold your ground.',winTip:'A second line makes the front harder to dislodge.'},
+  {id:'snow-patrol',name:'The Snow Patrol',title:'Rimeguard’s last patrol',portrait:'rimeguard',faction:'frost',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_frost_easy',mapId:'narrows',
+   strategy:'A shielded patrol closes ranks to line up a stronger Crossfire.',lesson:'Read the formation',tip:'Formation grants an extra shield beside an ally. Separate the pair with Shove or strike before they gather.',winTip:'Breaking the formation limits their protection.'},
+  {id:'bellroot',name:'The Bellroot',title:'Grafter under the snow',portrait:'grafter',faction:'aliens',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_bloom_evolution',mapId:'narrows',
+   strategy:'Living buildings shelter Grafter. Stalker plants Spores for Host Rupture.',lesson:'Uproot the colony',tip:'Grafter gains a shield each turn beside an active living building. Destroy the shelter or force Grafter away.',winTip:'The pass is clear. The bell rings again.'}
  ])}
 ]);
 export const ARENA=ARENAS[0];

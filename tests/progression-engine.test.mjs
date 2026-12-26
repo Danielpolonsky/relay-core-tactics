@@ -142,7 +142,8 @@ test('two choices per bespoke milestone, eight loadouts, only selected behaviors
 });
 test('trusted room policy: rated caps selected branches; guests get fair equalized options, not claimed max profiles',async()=>{
  const {resolveRoomProgression}=await import('../server/collection-match-policy.mjs'),{ARENA_CAPS}=await import('../dist/progression/release.js');
- assert.deepEqual(Object.values(ARENA_CAPS),[5,10,15]);const room={objective:'assault',players:{S:{deck},N:{deck}}};
+ assert.deepEqual(ARENA_CAPS,{'moonlit-garden':5,'lily-pool':4,'mushroom-grotto':6,'tool-shed':10,'old-oak':15,'beacon-sound':15});
+ const room={objective:'assault',players:{S:{deck},N:{deck}}};
  assert.equal(await resolveRoomProgression({catalog:c,room,policy:{kind:'baseline'}}),null);
  const eq=await resolveRoomProgression({catalog:c,room,policy:{kind:'friend-equalized'}});assert.deepEqual(eq.teams.S,eq.teams.N);
  await assert.rejects(()=>resolveRoomProgression({catalog:c,room,policy:{kind:'friend-collection'},loadAccountCollection:()=>s0()}),/Verified collections/);

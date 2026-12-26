@@ -5279,6 +5279,50 @@
           "r": -1
         }
       ]
+    },
+    {
+      "id": "causeway",
+      "name": "Causeway",
+      "blocked": [
+        {
+          "q": 1,
+          "r": -1
+        },
+        {
+          "q": -1,
+          "r": 1
+        },
+        {
+          "q": -2,
+          "r": -1
+        },
+        {
+          "q": 2,
+          "r": 1
+        }
+      ]
+    },
+    {
+      "id": "narrows",
+      "name": "Narrows",
+      "blocked": [
+        {
+          "q": 1,
+          "r": 0
+        },
+        {
+          "q": -1,
+          "r": 0
+        },
+        {
+          "q": 2,
+          "r": 0
+        },
+        {
+          "q": -2,
+          "r": 0
+        }
+      ]
     }
   ],
   "presets": [
@@ -6467,6 +6511,12 @@
         "snowcap",
         "icicle"
       ],
+      "practiceCharacters": [
+        "flurry",
+        "rimeguard",
+        "hail",
+        "icicle"
+      ],
       "commonCards": [
         "cmd_dash",
         "cmd_dash",
@@ -6536,6 +6586,58 @@
       ],
       "recommended": true,
       "description": "A simple aliens team: move, attack and learn one ability at a time."
+    },
+    {
+      "id": "assault_frost_hail",
+      "name": "Frost creatures · Hail Guard",
+      "faction": "frost",
+      "objective": "assault",
+      "characters": [
+        "flurry",
+        "rimeguard",
+        "hail",
+        "icicle"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_guard",
+        "cmd_guard",
+        "cmd_strike",
+        "cmd_strike",
+        "cmd_shove",
+        "cmd_shove",
+        "cmd_repair",
+        "cmd_repair"
+      ],
+      "description": "Use Rimeguard to hold the line while Hail and Icicle pressure the rival crew."
+    },
+    {
+      "id": "assault_bloom_signal",
+      "name": "Bloom · Spore Signal",
+      "faction": "aliens",
+      "objective": "assault",
+      "characters": [
+        "vesper",
+        "leech",
+        "carapace",
+        "stalker"
+      ],
+      "commonCards": [
+        "cmd_dash",
+        "cmd_dash",
+        "cmd_guard",
+        "cmd_guard",
+        "cmd_strike",
+        "cmd_strike",
+        "cmd_shove",
+        "cmd_shove",
+        "cmd_repair",
+        "cmd_repair",
+        "cmd_swap",
+        "fac_rupture"
+      ],
+      "description": "Infect a rival with Vesper or Stalker. Consume the Spores with Host Rupture for extra damage."
     }
   ],
   "buildings": [

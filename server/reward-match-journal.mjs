@@ -36,7 +36,7 @@ const isParticipation=(before,after,cmd,seat)=>PLAYER_ACTIONS.has(cmd.type)||EXT
 const isHostile=(after,seat)=>after.events.some(e=>HOSTILE.has(e.type)&&typeof e.unitId==='string'&&e.unitId.startsWith(opposite(seat)+':')&&
   (!e.sourceId||String(e.sourceId).startsWith(seat+':'))&&(e.type!=='damage'||e.amount>0));
 function validRecord(r,engine){
- check(r&&r.version===1&&safeKey(r.id)&&MODES.has(r.kind)&&nat(r.revision)&&nat(r.createdAt)&&r.contentHash===engine.CONTENT_HASH&&r.initial?.contentHash===engine.CONTENT_HASH&&r.state?.contentHash===engine.CONTENT_HASH&&Array.isArray(r.log)&&r.log.length<=MAX_COMMANDS&&r.log.length===r.revision&&/^[a-f0-9]{64}$/.test(r.authorizationHash||'')&&r.receipts&&r.participants&&Array.isArray(r.initial.history)&&r.initial.history.length===0&&r.initial.nextCommandSequence===0,'Invalid authoritative match record',409);
+ check(r&&r.version===1&&safeKey(r.id)&&MODES.has(r.kind)&&nat(r.revision)&&nat(r.createdAt)&&engine.compatibleContent(r.initial)&&r.initial.contentHash===r.contentHash&&r.state?.contentHash===r.contentHash&&r.state.mapId===r.initial.mapId&&Array.isArray(r.log)&&r.log.length<=MAX_COMMANDS&&r.log.length===r.revision&&/^[a-f0-9]{64}$/.test(r.authorizationHash||'')&&r.receipts&&r.participants&&Array.isArray(r.initial.history)&&r.initial.history.length===0&&r.initial.nextCommandSequence===0,'Invalid authoritative match record',409);
  check(accountKey(r.participants.S)&&(r.kind==='ranked'?accountKey(r.participants.N)&&r.participants.N!==r.participants.S:r.participants.N===null),'Match identity invalid',409);
  check(r.kind==='ranked-ai'?botProfile(r.botOpponentId)&&r.initial.botOpponentId===r.botOpponentId&&r.initial.canonicalRankedAI===true&&nat(r.botLevel)&&r.botLevel>=1:r.botOpponentId===null||r.botOpponentId===undefined,'Invalid AI seat identity',409);
  check(r.initial.mode===(r.kind==='ranked'?'online':'solo')&&r.initial.objective==='assault'&&!r.initial.boardTest&&!r.initial.tutorial&&!r.initial.scene&&!r.initial.replay,'Ineligible match origin',409);
@@ -91,7 +91,8 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   }else progression=composeMatch(catalog,{kind:ranked?'ranked':kind==='arena'?'arena':'solo',arenaId,arenaCaps,south,north,profiles:{S:southProfile,...(ranked?{N:northProfile}:{})}});
   const seed=seedFor(spec);check(nat(seed)&&seed>0&&seed<=0xffffffff,'Invalid server seed');
   const firstTeam=firstFor(spec);check(TEAMS.includes(firstTeam),'Invalid server first seat');
-  const initial=engine.createMatch({south,north,mapId:spec.mapId,objective:'assault',deploymentMode:'paid',mode:ranked?'online':'solo',difficulty:ranked?'standard':spec.difficulty||'standard',seed,firstTeam,progression});
+  const initial=engine.createMatch({south,north,mapId:spec.mapId,objective:'assault',deploymentMode:'paid',mode:ranked?'online':'solo',difficulty:ranked?'standard':spec.difficulty||'standard',seed,firstTeam,progression,rankedOpening:ranked||rankedAI});
+
   if(rankedAI){initial.botOpponentId=spec.botOpponentId;initial.canonicalRankedAI=true;}
   engine.invariants(initial);
   const createdAt=now();check(nat(createdAt),'Invalid server clock');

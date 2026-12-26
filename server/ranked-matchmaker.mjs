@@ -6,6 +6,7 @@ import {copy,safeKey} from '../dist/progression/catalog.js';
 import {accountKey,matchIdFor,RANKED_IDLE_MS} from './reward-match-journal.mjs';
 import {check,fail,nat} from './collection-lifecycle.mjs';
 import {RECORD_BYTE_BUDGET,recordBytes} from './battle-command-schema.mjs';
+import {rankedBattleMap} from './ranked-ai.mjs';
 export const RANKED_AI_FALLBACK_MS=25_000;
 const KEY='ranked-queue/v1',QUEUE_LEASE=120_000,EXPAND_AFTER=12_000,DEFAULT_LIMIT=512,
  RANK_IDLE=RANKED_IDLE_MS,SOLO_IDLE=24*60*60_000,RESULT_RETENTION=7*24*60*60_000;
@@ -13,7 +14,7 @@ const owned=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const put=(o,k,v)=>Object.defineProperty(o,k,{value:v,writable:true,enumerable:true,configurable:true});
 const day=ms=>new Date(ms).toISOString().slice(0,10);
 export function createRankedMatchmaker({store,collections,rankedArenaForProfile,rankMatchArena,policy,
- now=()=>Date.now(),idFor=()=>randomUUID(),coin=()=>randomInt(2),maxEntries=DEFAULT_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET,selectFallback=null}={}){
+ now=()=>Date.now(),idFor=()=>randomUUID(),coin=randomInt,maxEntries=DEFAULT_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET,selectFallback=null}={}){
  check(store&&collections&&rankedArenaForProfile&&rankMatchArena&&policy,500,'Ranked service not configured');
  check(Number.isSafeInteger(rowByteBudget)&&rowByteBudget>=1024&&rowByteBudget<=RECORD_BYTE_BUDGET&&Number.isSafeInteger(maxEntries)&&maxEntries>0&&maxEntries<=DEFAULT_LIMIT,500,'Invalid matchmaking capacity');
  let journal;
@@ -83,9 +84,11 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    // rankMatchArena returns the lower cap; difference across multiple tier
    // transitions is excluded by the cap ratio.
    if(myArena.id!==theirArena.id&&Math.max(myArena.cap,theirArena.cap)>Math.min(myArena.cap,theirArena.cap)*2)continue;
-   const flipped=coin()===1,s=flipped?other:owner,n=flipped?owner:other,players={S:q.entries[s],N:q.entries[n]};
+   // Independent, server-only draws. The board stays in the same immutable
+   // reservation as the seat assignment across retries and reconnects.
+   const flipped=coin(2)===1,s=flipped?other:owner,n=flipped?owner:other,players={S:q.entries[s],N:q.entries[n]};
    reserve(q,at,[s,n],{kind:'ranked',arenaId:capArena.id,accounts:{S:s,N:n},
-    decks:{S:players.S.deck,N:players.N.deck},names:{S:players.S.name,N:players.N.name},mapId:'atrium'});
+    decks:{S:players.S.deck,N:players.N.deck},names:{S:players.S.name,N:players.N.name},mapId:rankedBattleMap(coin)});
    return copy(q.entries[owner]);
   }
   // Human-first fallback is inside the exact same two-seat reservation CAS.

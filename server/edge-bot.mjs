@@ -6,6 +6,9 @@ import * as E from '../dist/engine.js';
 import {botProfile} from '../dist/bot-opponents.js';
 export const EDGE_BOT_PROBES=Object.freeze({'very-easy':2,easy:3,standard:4,hard:5,nightmare:6});
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+// Break ties in the moving team's own frame. Absolute row order sent
+// North on a different route through a rotationally symmetric position.
+const perspective=(team,a,b)=>(team==='S'?1:-1)*(a.r-b.r||a.q-b.q);
 const byId=(a,b)=>a.id.localeCompare(b.id);
 const at=(p,d)=>({q:p.q+d[0],r:p.r+d[1]});
 const key=p=>p.q+','+p.r;
@@ -18,14 +21,19 @@ function scoreOps(e,a,t,allies,foes,goal){
  for(const o of e.ops||[]){
   const n=amount(o),w=t?.isGeneral?1.5:1;
   switch(o.type){
-   case 'hit':case 'areaHit':case 'splash':case 'drain':case 'shatter':case 'detonate':
-    value+=t?Math.min(t.health+t.shield,n+(o.perConsumed||0)*(t.spores||0))*6*w:foes.some(x=>E.dist(a.position,x.position)<=3)?n*4:0;break;
+   case 'hit':case 'areaHit':case 'splash':case 'drain':case 'shatter':case 'detonate':{
+    const spores=t?.spores||0;
+    const damage=n+((o.perConsumed||0)+(o.perSpore||0))*spores+(spores?o.ifSpored||0:0);
+    value+=t?Math.min(t.health+t.shield,damage)*6*w:foes.some(x=>E.dist(a.position,x.position)<=3)?n*4:0;
+    if(t&&damage>=t.health+t.shield&&(o.perConsumed||o.perSpore||o.ifSpored))value+=t.isGeneral?90:32;
+    break;
+   }
    case 'heal':value+=t?Math.min(n,max(t)-t.health)*5:0;break;
    case 'teamHeal':value+=allies.filter(x=>E.dist(a.position,x.position)<=(o.radius||2)).reduce((s,x)=>s+Math.min(n,max(x)-x.health)*3,0);break;
    case 'shield':case 'symbioticShield':value+=t&&t.shield<3&&(foes.some(x=>E.dist(x.position,t.position)<=3)||t.isGeneral)?n*4:0;break;
    case 'teamShield':case 'infectedShield':value+=allies.filter(x=>x.shield<2&&E.dist(a.position,x.position)<=(o.radius||2)).length*2;break;
    case 'cleanse':case 'thaw':case 'teamCleanse':value+=t&&(hasCold(t)||t.spores||t.root||t.mark)?8:0;break;
-   case 'spore':case 'spread':case 'proliferate':case 'adjacentSpores':case 'sporeBounce':value+=t&&t.spores<4?n*3:0;break;
+   case 'spore':case 'spread':case 'proliferate':case 'adjacentSpores':case 'sporeBounce':value+=t?Math.min(n,Math.max(0,3-(t.spores||0)))*3:0;break;
    case 'root':case 'chill':case 'areaChill':case 'spreadChill':case 'mark':case 'splashMark':value+=t&&!t.isGeneral?n*4:1;break;
    case 'readyMove':value+=t?.basicMoveTurn!==undefined&&t.basicMoveTurn!==null?4:0;break;
    case 'readyJab':value+=t?.basicJabTurn!==undefined&&t.basicJabTurn!==null?5:0;break;
@@ -39,13 +47,46 @@ function scoreOps(e,a,t,allies,foes,goal){
  }
  return value;
 }
+// Measure distance along walkable terrain. In Winter Pass the only way
+// around the river rocks can start with a sideways step. A reverse search
+// visits at most 51 hexes. The map cache contains no units or match data.
+const terrainRoutes=new WeakMap();
+function approachDistances(s,goal){
+ const map=E.C.maps.find(m=>m.id===s.mapId);
+ let routes=terrainRoutes.get(map);
+ if(!routes)terrainRoutes.set(map,routes=new Map());
+ const id=(E.isAssault(s)?'assault:':'heist:')+key(goal);
+ if(routes.has(id))return routes.get(id);
+ const queue=[goal],distance=new Map([[key(goal),0]]);
+ for(let i=0;i<queue.length;i++){
+  const pos=queue[i],next=distance.get(key(pos))+1;
+  for(const d of DIRS){
+   const p=at(pos,d),k=key(p);
+   if(!distance.has(k)&&!E.blocked(s,p)){distance.set(k,next);queue.push(p);}
+  }
+ }
+ routes.set(id,distance);
+ return distance;
+}
 function pathsToward(s,a,goal,maxSteps){
- // One deterministic, unobstructed greedy route, plus its shorter prefixes.
- // Never enumerate the exponential set of legal multi-step paths.
- const out=[],seen=new Set([key(a.position)]);let pos=a.position;
+ // Follow the original approach while a direct step is possible. If
+ // terrain closes the lane, keep the steps already taken and use the
+ // remaining movement to round the obstruction. Never revisit a hex.
+ const lane=E.blocked(s,{q:goal.q,r:0})?-1:1;
+ const out=[];let pos=a.position;
  for(let i=0;i<Math.min(3,maxSteps);i++){
-  const options=DIRS.map(d=>at(pos,d)).filter(p=>!seen.has(key(p))&&E.free(s,p)&&E.dist(p,goal)<E.dist(pos,goal)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||x.r-y.r||x.q-y.q);
-  if(!options.length)break;pos=options[0];seen.add(key(pos));out.push(pos);
+  const remaining=E.dist(pos,goal);
+  if(remaining<=1)break;
+  const nearby=DIRS.map(d=>at(pos,d));
+  let forward=nearby.filter(p=>E.dist(p,goal)<remaining&&!E.blocked(s,p));
+  if(!forward.length){
+   const distance=approachDistances(s,goal),here=distance.get(key(pos));
+   forward=nearby.filter(p=>distance.get(key(p))<here);
+  }
+  const options=forward.filter(p=>!out.some(v=>E.eq(v,p))&&E.free(s,p))
+   .sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||lane*perspective(a.team,x,y));
+  if(!options.length)break;
+  pos=options[0];out.push(pos);
  }
  return out;
 }
@@ -79,13 +120,35 @@ export function edgeBotOrder(s,{diagnostics}={}){
  const rankedFoes=(a,range=3)=>foeOrder.filter(t=>visible(a,t,range));
  const rankedAllies=(a,range=3)=>allyOrder.filter(t=>visible(a,t,range));
  const aggressive=1+(w.offense||0)*.13,advance=1+(w.advance||0)*.12,guard=1+(w.guard||0)*.12,support=1+(w.support||0)*.14,build=1+(w.build||0)*.2;
+ // Only plan a setup when an available crew member can actually follow it
+ // with damage this turn. Do not inspect the draw pile, expand the search
+ // or give beginners the stronger two-order plan.
+ const sporeSetup=(e,t)=>{
+  if(limit<EDGE_BOT_PROBES.standard||t.isBuilding)return 0;
+  const before=t.spores||0,spores=e.ops?.find(o=>o.type==='spore');
+  if(!spores||before>=3)return 0;
+  const after=Math.min(3,before+amount(spores)),hp=t.health+t.shield;
+  let best=0;
+  for(const id of p.hand){
+   const card=E.matchCardDefinition(s,id),fx=card?.effect;
+   if(fx?.handler!=='spell'||fx.target!=='enemy')continue;
+   for(const o of fx.ops||[]){
+    if(!['hit','drain'].includes(o.type)||!(o.perConsumed||o.perSpore||o.ifSpored))continue;
+    const projected=n=>Math.min(hp,o.maxAmount??o.maxDamage??99,amount(o)+n*((o.perConsumed||0)+(o.perSpore||0))+(n?o.ifSpored||0:0));
+    const damage=projected(after),gain=damage-projected(before);
+    if(gain<=0||!crew.some(u=>(card.actor==='anyFriendly'||card.actor===u.characterId)&&E.cardCost(s,card,u)+e.energy<=p.energy&&visible(u,t,fx.range??2)))continue;
+    best=Math.max(best,damage===hp?(t.isGeneral?180:78):gain*16);
+   }
+  }
+  return best;
+ };
  for(const u of Object.values(s.units).filter(u=>u.team===team&&E.canDeploy(s,u)).sort(byId)){
-  const choices=E.deploymentHexes(s,u);if(choices.length){const nearest=choices.reduce((a,b)=>E.dist(a,goal)<E.dist(b,goal)?a:b,choices[0]);for(const hex of [choices[0],nearest].filter((v,i,a)=>i===0||key(v)!==key(a[0])))add({type:'deploy',unitId:u.id,hex},(crew.length<2?27:14)+(w.formation||0)*2-E.dist(hex,goal)*.15);}
+  const choices=E.deploymentHexes(s,u).sort((a,b)=>E.dist(a,u.originalSlot)-E.dist(b,u.originalSlot)||perspective(team,a,b));if(choices.length){const nearest=choices.reduce((a,b)=>E.dist(a,goal)<E.dist(b,goal)?a:b,choices[0]);for(const hex of [choices[0],nearest].filter((v,i,a)=>i===0||key(v)!==key(a[0])))add({type:'deploy',unitId:u.id,hex},(crew.length<2?27:14)+(w.formation||0)*2-E.dist(hex,goal)*.15);}
  }
  for(const a of mobile){
   if(a.basicJabTurn!==s.globalTurn)for(const t of rankedFoes(a,E.jabRange(a)).slice(0,2))add({type:'basic',action:'jab',actorId:a.id,targetId:t.id},(18+E.jabPower(a)*6+(t.isGeneral?11:0)+(t.health+t.shield<=E.jabPower(a)?45:0))*aggressive);
   if(!a.isGeneral&&a.basicMoveTurn!==s.globalTurn&&!E.rooted(s,a)){const path=pathsToward(s,a,goal,E.moveRange(s,a));if(path.length){const n=path.length;add({type:'basic',action:'step',actorId:a.id,path},(5+6*n)*advance);if(n>1)add({type:'basic',action:'step',actorId:a.id,path:path.slice(0,1)},7*advance);}}
-  if(a.isGeneral&&a.generalAbilityTurn!==s.globalTurn){const e=E.CH[a.characterId].ability;if(e?.energy<=p.energy){const targets=e.target==='enemy'?rankedFoes(a,e.range):rankedAllies(a,e.range).filter(t=>t.id!==a.id);for(const t of targets.slice(0,2))add({type:'general',actorId:a.id,targetId:t.id},scoreOps(e,a,t,ours,foes,goal)*support);}}
+  if(a.isGeneral&&a.generalAbilityTurn!==s.globalTurn){const e=E.CH[a.characterId].ability;if(e?.energy<=p.energy){const targets=e.target==='enemy'?rankedFoes(a,e.range):rankedAllies(a,e.range).filter(t=>t.id!==a.id);for(const t of targets.slice(0,2))add({type:'general',actorId:a.id,targetId:t.id},(scoreOps(e,a,t,ours,foes,goal)+sporeSetup(e,t))*support);}}
  }
  for(const a of ours.filter(u=>hasCold(u)&&!u.isGeneral))add({type:'thaw',targetId:a.id},a.frozen?25:7);
  for(const id of p.hand){
@@ -99,7 +162,7 @@ export function edgeBotOrder(s,{diagnostics}={}){
    else if(h==='shield_self')add(base,a.shield<3&&es.length?(e.amount||1)*6*guard:0);
    else if(h==='move'){const path=pathsToward(s,a,goal,e.maxSteps||2);if(path.length)add({...base,path},(4+path.length*6)*advance);}
    else if(h==='build'){
-    if((e.count||1)!==1)continue;const spots=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal));
+    if((e.count||1)!==1)continue;const spots=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||perspective(team,x,y));
     if(spots.length)add({...base,hex:spots[0]},(crew.length>=2?9:4)*build);
    }else if(h==='spell'){
     if(e.target==='self')add(base,scoreOps(e,a,a,ours,foes,goal)*support);

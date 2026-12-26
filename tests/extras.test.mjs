@@ -44,6 +44,16 @@ test('The match story replays real commands and agrees with the finished state',
  assert.equal(X.matchStory(E,initial,[{type:'basic',actorId:'nobody'}]),null,'A broken history gives no story rather than a wrong one');
 });
 
+test('A harmless Dash after an attack does not get credit for the whole turn',()=>{
+ const recap=X.newRecap(),target='S:mechanarch';
+ const prev={units:{[target]:{}},cardInstances:{hit:{definitionId:'cmd_strike'},move:{definitionId:'cmd_dash'}}};
+ X.addRecap(recap,{type:'play',cardId:'hit'},prev,{events:[{type:'play',team:'N'},{type:'damage',unitId:target,sourceId:'N:pip',amount:2}]},'N');
+ assert.equal(X.recapTitle(recap,E.CA),E.CA.cmd_strike.name);
+ X.addRecap(recap,{type:'play',cardId:'move'},prev,{events:[{type:'play',team:'N'}]},'N');
+ X.addRecap(recap,{type:'end'},prev,{events:[]},'N');
+ assert.deepEqual(X.recapItems(recap),[{kind:'hit',unitId:target,amount:2}]);
+ assert.equal(X.recapTitle(recap,E.CA),'2 orders');
+});
 test('Rival-turn recap lists knockouts first, then hits and arrivals, from your side',()=>{
  const recap=X.newRecap(),prev={units:{'S:a':{},'S:b':{}},cardInstances:{}},next={units:{'S:b':{}},events:[{type:'damage',unitId:'S:a',sourceId:'N:x',amount:3},{type:'ko',unitId:'S:a'},{type:'damage',unitId:'S:b',sourceId:'N:x',amount:2},{type:'deploy',team:'N',unitId:'N:y'},{type:'damage',unitId:'N:x',sourceId:'N:x',amount:1}]};
  X.addRecap(recap,{type:'basic'},prev,next,'N');X.addRecap(recap,{type:'end'},prev,next,'N');
@@ -59,18 +69,22 @@ test('Conceding names the side that gives up, even on the other side’s turn; o
 });
 
 test('Arenas run in order: three rivals each, the next arena opens only after the last is cleared',()=>{
- assert.equal(A.ARENAS.length,3);assert.equal(A.ALL_OPPONENTS.length,9);assert.equal(new Set(A.ALL_OPPONENTS.map(o=>o.id)).size,9);
+ assert.equal(A.ARENAS.length,5);assert.equal(A.ALL_OPPONENTS.length,15);assert.equal(new Set(A.ALL_OPPONENTS.map(o=>o.id)).size,15);
+ assert.deepEqual(A.ARENAS.map(a=>a.opponents.length),[3,3,3,3,3]);
  assert.deepEqual(A.OPPONENTS,A.ARENAS[0].opponents,'The first arena keeps its original rivals');
  for(const o of A.ALL_OPPONENTS){const deck=E.completeDeck(A.opponentDeck(content,o.id));E.validateDeck(deck,{size:4});assert.equal(E.factionOf(deck),o.faction,o.id);
   assert.ok(content.maps?.[o.mapId]||content.assaultMaps?.[o.mapId]||JSON.stringify(content).includes(`"${o.mapId}"`),o.mapId);assert.equal(A.arenaOf(o.id).opponents.includes(o),true);}
- let p=A.emptyProgress();assert.deepEqual(A.ARENAS.map(a=>A.arenaStatus(p,a.id).open),[true,false,false]);
+ let p=A.emptyProgress();assert.deepEqual(A.ARENAS.map(a=>A.arenaStatus(p,a.id).open),[true,false,false,false,false]);
  for(const [i,o] of A.ARENAS[0].opponents.entries())p=A.settle(p,{arenaId:A.ARENA_ID,stageId:o.id,runId:'r'+i},{winner:'S',rounds:5}).progress;
- assert.deepEqual(A.ARENAS.map(a=>A.arenaStatus(p,a.id).open),[true,true,false]);
+ assert.deepEqual(A.ARENAS.map(a=>A.arenaStatus(p,a.id).open),[true,true,false,false,false]);
  let sum=A.summary(p);assert.deepEqual([sum.arenaIndex,sum.name,sum.cleared,sum.total,sum.complete,sum.nextOpponent],[1,'The Tool Shed',0,3,false,'night-shift']);assert.deepEqual(sum.badges,['Garden Champion']);
  assert.equal(A.stageStatus(p,'burrow-gang'),'locked');assert.equal(A.stageStatus(p,'night-shift'),'ready');
  assert.equal(A.settle(p,{arenaId:A.ARENA_ID,stageId:'stash-guard',runId:'skip'},{winner:'S',rounds:3}).changed,false,'Later arenas cannot be skipped to');
- for(const [i,o] of A.ALL_OPPONENTS.slice(3).entries())p=A.settle(p,{arenaId:A.ARENA_ID,stageId:o.id,runId:'q'+i},{winner:'S',rounds:5}).progress;
- sum=A.summary(p);assert.equal(sum.complete,true);assert.equal(sum.arenaIndex,2);assert.equal(sum.totalCleared,9);assert.deepEqual(sum.badges,['Garden Champion','Shed Champion','Backyard Legend']);
+ for(const [i,o] of A.ALL_OPPONENTS.slice(3).entries()){
+  p=A.settle(p,{arenaId:A.ARENA_ID,stageId:o.id,runId:'q'+i},{winner:'S',rounds:5}).progress;
+  assert.deepEqual(A.ARENAS.map(a=>A.arenaStatus(p,a.id).open),[0,3,6,9,12].map(count=>count<=i+4));
+ }
+ sum=A.summary(p);assert.equal(sum.complete,true);assert.equal(sum.arenaIndex,4);assert.equal(sum.totalCleared,15);assert.deepEqual(sum.badges,['Garden Champion','Shed Champion','Backyard Legend','Keeper of the Light','Warden of the Pass']);
  assert.deepEqual(A.normalizeProgress({...p,completed:['fence-runners','wintermere']}).completed,['fence-runners'],'A gap in saved clears stops the path');
 });
 

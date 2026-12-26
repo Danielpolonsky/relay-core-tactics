@@ -12,7 +12,7 @@ function controls(state,options={}){
  const matchMedia=()=>({matches:false});
  ${defaults}
  settings={...settings,...options.settings};
- let tutorial=options.tutorial||null,modalOpen=false,replay=null;
+ let tutorial=options.tutorial||null,scene=options.scene||null,modalOpen=false,replay=null;
  let actorId=options.actorId||null,mode=options.mode||'step',selectedCard=options.cardId||null,selectedAction=null,firstBuildHex=null,focused=null;
  const cardDef=id=>E.CA[state.cardInstances[id]?.definitionId],hasSelection=()=>!!selectedCard||mode!=='printed',humanTurn=()=>state.phase==='actions';
  let available=E.legalActions(state,{mode,actorId,cardId:selectedCard}),commits=0,renders=0,toasts=0;
@@ -34,6 +34,14 @@ function spell(definitionId){
  s.cardInstances[cardId].definitionId=definitionId;
  return controls(s,{actorId:actor.id,mode:'printed',cardId,settings:{confirmActions:false}});
 }
+test('Puzzle moves remain confirmable when a hint supplies the first legal target',()=>{
+ const h=movement({scene:{},settings:{confirmActions:false}}),before=h.snapshot(),a=before.available[0];
+ h.tap(a.path.at(-1));
+ assert.equal(h.needs(),true);
+ assert.deepEqual(h.snapshot().selectedAction,a);
+ assert.equal(h.snapshot().commits,0);
+ assert.deepEqual(h.snapshot().state,before.state);
+});
 test('Action confirmation defaults to applying the first legal target tap',()=>{
  const h=movement(),before=h.snapshot(),a=before.available[0],p=a.path.at(-1);h.tap(p);
  assert.equal(h.needs(),false);assert.equal(h.snapshot().commits,1);

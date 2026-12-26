@@ -1,0 +1,226 @@
+/* R01 frame dimensions exclude the free half of the seal below the button.
+   Child typography is measured against this card, never the viewport. */
+@font-face {
+  font-family: FerryCardDigits;
+  src: url("../fonts/space-grotesk-700.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+.ferry-card {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  isolation: isolate;
+  pointer-events: none;
+  overflow: visible;
+  border-radius: 5.4% / 3.8%;
+  background: var(--fc-base);
+  color: #fff2d9;
+  text-shadow: none;
+  text-transform: none;
+  text-align: center;
+  box-shadow: 0 .28em .34em #07161a56, 0 .1em 0 #061e21;
+}
+.ferry-card.order {
+  border-radius: 6.95% / 3.68%;
+  color: #fff1c9;
+  box-shadow: none;
+}
+.ferry-card > .ferry-card-art,
+.ferry-card .ferry-card-scene,
+.ferry-card > .ferry-card-trim {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ferry-card > .ferry-card-art {
+  height: 64.4%;
+  border-radius: 5.4% 5.4% 0 0 / 5.9% 5.9% 0 0;
+}
+/* Fade distant landmarks into the flat sky behind the flag. Never apply this
+   to the figure itself. The silhouette must clear the protected zone unaided. */
+.ferry-card .ferry-card-art > .ferry-card-scene {
+  mask-image: radial-gradient(ellipse 32% 59% at 89% 3%, transparent 56%, #000 96%);
+}
+.ferry-card > .ferry-card-trim { overflow: visible }
+.ferry-card .ferry-card-pennant { pointer-events: none }
+/* On the same plate as the rarity silk. Only a brief reflection on focus
+   or inspection moves. The engraved frame is equally visible when still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ferry-ui:not(.reduced-motion) :is(button:focus-visible,button:hover,.sp-face) .ferry-card-burnish {
+    animation: ferry-burnish 880ms ease-in-out;
+  }
+}
+@keyframes ferry-burnish {
+  0%,100% { opacity:0 }
+  38% { opacity:.9 }
+}
+.ferry-card .ferry-card-art > .ferry-card-subject {
+  position: absolute;
+  display: block;
+  bottom: var(--fc-bottom, 1%);
+  left: var(--fc-left, 1%);
+  width: var(--fc-width);
+  height: calc(var(--fc-width) * 1.086);
+  filter: drop-shadow(.88cqw 1.98cqw .44cqw #190d174d);
+}
+/* Turn the weapon toward the open margin. Wide wings, thorns and plumes need
+   more sky above both shoulders to clear the life pips as well as the silk. */
+.ferry-card .ferry-card-portrait {
+  --fc-width: 77%;
+  --fc-bottom: -1%;
+  transform: scaleX(-1);
+}
+.ferry-card:is([data-id="loom"], [data-id="zip"], [data-id="thorn"], [data-id="molt"], [data-id="kingbriar"],
+               [data-id="kingnut"], [data-id="sentinel"], [data-id="sleet"], [data-id="hail"]) .ferry-card-portrait {
+  --fc-width: 69%;
+  --fc-left: 0%;
+  --fc-bottom: 0%;
+}
+.ferry-card .ferry-card-portrait > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The atlas uses E01's front row. Poses are composed around the silk, without
+   masking the character at the corner. Pip's tail curls toward the left. */
+.ferry-card .ferry-card-atlas {
+  background: url("./e0.png") var(--fc-pose) / 518.910% 311.218% no-repeat;
+  clip-path: inset(var(--fc-inset));
+}
+/* The supplied cutouts contain stray alpha 1/255 outside the ink. Remove it
+   uniformly, before drawing the shadow, even in the enlarged gallery view. */
+.ferry-card .ferry-card-art > .ferry-card-atlas {
+  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='1.008' intercept='-.008'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#ink")
+    drop-shadow(.88cqw 1.98cqw .44cqw #190d174d);
+}
+.ferry-card.crew[data-id="patch"] {
+  --fc-width:80%; --fc-left:1%; --fc-bottom:-1.7%;
+  --fc-pose:.727% 4.249%; --fc-inset:4.49% 6.89%;
+}
+.ferry-card.crew[data-id="vesper"] {
+  --fc-width:77%; --fc-left:-.5%; --fc-bottom:-2.7%;
+  --fc-pose:26.473% 3.869%; --fc-inset:11.70% 3.21%;
+}
+.ferry-card.crew[data-id="pip"] {
+  --fc-width:78%; --fc-left:4%; --fc-bottom:-.7%;
+  --fc-pose:49.503% 3.414%; --fc-inset:1.76% 9.29%;
+}
+.ferry-card.crew[data-id="pip"] .ferry-card-atlas { transform: scaleX(-1) }
+.ferry-card.crew[data-id="rimeguard"] {
+  --fc-width:77.5%; --fc-left:-1%; --fc-bottom:-1.4%;
+  --fc-pose:72.456% 5.235%; --fc-inset:5.61% 8.33%;
+}
+.ferry-card > .ferry-card-name {
+  display: block;
+  position: absolute;
+  inset: 69.4% 0 auto;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  text-shadow: none;
+  text-align: center;
+  font: 700 var(--fc-name-size)/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.025em;
+  color: inherit;
+}
+.ferry-card.order > .ferry-card-name { top: 72.7% }
+.ferry-card.order > .ferry-card-name.double {
+  inset: 66.3% 2% 13%;
+  display: grid;
+  align-content: center;
+  white-space: normal;
+  text-wrap: balance;
+  font-size: min(var(--fc-name-size), 15.6cqw);
+}
+/* Keep compact captions legible without moving the cost or thread. The
+   longest names need extra inline room on a five-card phone hand. */
+@container (max-width: 96px) {
+  .ferry-card > .ferry-card-name {
+    font-size:max(min(12px,21cqw),var(--fc-name-size));
+  }
+  .ferry-card.order > .ferry-card-name.double {
+    font-size:max(min(12px,21cqw),min(var(--fc-name-size),15.6cqw));
+    line-height:.93;
+  }
+  .ferry-card .ferry-card-name:is([data-letters="10"],[data-letters="11"],[data-letters="12"],[data-letters="13"]) {
+    transform:scaleX(.84);inset-inline:-6%;
+  }
+}
+@container (max-width: 72px) {
+  .ferry-card .ferry-card-name:is([data-letters="8"],[data-letters="9"]) {
+    transform:scaleX(.79);inset-inline:-11%;letter-spacing:-.04em;
+  }
+  .ferry-card .ferry-card-name:is([data-letters="10"],[data-letters="11"],[data-letters="12"],[data-letters="13"]) {
+    transform:scaleX(.71);inset-inline:-15%;letter-spacing:-.04em;
+  }
+}
+@container (max-width: 67px) {
+  .ferry-card.order > .ferry-card-name.double { inset-inline:-10%;transform:scaleX(.78) }
+  .ferry-card.order > .ferry-card-name:is([data-letters="9"],[data-letters="10"],[data-letters="11"],[data-letters="12"],[data-letters="13"]) {
+    inset-inline:-19%;transform:scaleX(.68)
+  }
+}
+.ferry-card > .ferry-card-cost {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  width: 32.36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffdb8f;
+  color: #152f32;
+  font: 700 18.93cqw/1 FerryCardDigits, sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  box-shadow: inset 0 1.5cqw #fff3bf, 0 0 0 2.07cqw #132d33, 0 4.05cqw 2.29cqw #061d2180;
+}
+.ferry-card.order > .ferry-card-cost {
+  width: 33.333%;
+  background: #ffda8d;
+  color: #153337;
+  font-size: 22.22cqw;
+  box-shadow: 0 0 0 2.5cqw #162e36;
+}
+/* The legacy game's global type rule is important, including on descendants. */
+@layer ferryCard {
+  .ferry-ui #modal-root :is(.spell-progression-page,.cp-content) .fc-frame-note {
+    display:flex!important;align-items:center!important;gap:7px!important;
+    justify-content:center!important;padding:6px 9px!important;margin:3px 0!important;
+    background:#19494c!important;color:#ffedb8!important;-webkit-text-fill-color:#ffedb8!important;
+    border:1px solid #c28d45!important;border-radius:3px!important;box-sizing:border-box!important;
+    font:700 14px/1.25 Georgia,serif!important;text-align:left!important;white-space:normal!important;
+  }
+  .ferry-ui #modal-root :is(.spell-progression-page,.cp-content) .fc-frame-note .fc-glyph {
+    display:block!important;flex:none!important;width:22px!important;height:22px!important;
+  }
+  .ferry-card > .ferry-card-name { font-family: Georgia, "Times New Roman", serif !important }
+  .ferry-card > .ferry-card-cost { font-family: FerryCardDigits, sans-serif !important }
+}
+/* A collection can size only the button width and opt into intrinsic height. */
+.ferry-card-collection > .ferry-card {
+  height: auto;
+  aspect-ratio: 90.84 / 129.8;
+  margin-block: 4% 21%;
+}
+.ferry-card-collection > .ferry-card.order { aspect-ratio: 72 / 136 }
+@media (prefers-reduced-motion: no-preference) {
+  .ferry-card-collection > .ferry-card { transition: transform 160ms ease-out }
+  .ferry-card-collection:is(:focus-visible, :hover) > .ferry-card { transform: translateY(-3%) }
+  .ferry-card-collection:active > .ferry-card { transform: translateY(-1%) }
+}

@@ -1,0 +1,133 @@
+@layer ferryField{
+/* Last Ferry. Only the projected SVG is styled here. The game shell owns its bounds. */
+@font-face{font-family:FerryField;src:url(../fonts/space-grotesk-700.ttf) format('truetype');font-style:normal;font-weight:700;font-display:swap}
+body.ferry-ui #app #board:is([data-field]){
+  isolation:isolate; background:#99b4a8!important; filter:none!important;
+  --ff-target:#fbd788; --ff-mark:#982f27;
+}
+body.ferry-ui #app #board .ff-token{transform:scaleY(var(--ff-scale-y,.9365))}
+body.ferry-ui #app #board #plaques{display:none!important}
+body.ferry-ui #app #board :is(#island,#threat,#route,#objective,#effects,.ff-token,.ff-cell,.ff-stamps,.ff-land){pointer-events:none!important}
+body.ferry-ui #app #board #island{display:inline!important;opacity:1!important}
+body.ferry-ui #app #board #tiles .hex-wrap .hex{fill:transparent!important;stroke:none!important;filter:none!important;pointer-events:fill!important;cursor:pointer}
+body.ferry-ui #app #board #tiles .hex-wrap.blocked .hex{cursor:default}
+body.ferry-ui #app #board #tiles .hex-wrap .ff-cell{transition:fill .12s ease-out,fill-opacity .12s ease-out,stroke .1s}
+body.ferry-ui #app #board #tiles .hex-wrap.ff-ice .ff-cell{fill:#bdf6ff;fill-opacity:.8}
+body.ferry-ui #app #board #tiles .hex-wrap[data-signal=violet] .ff-cell{fill:url(#threatHatch);fill-opacity:.85;stroke:#a95f62}
+body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:var(--ff-target);fill-opacity:.46}
+body.ferry-ui #app #board #tiles .hex-wrap[data-signal=coral] .ff-cell{fill:#e47862;fill-opacity:.58;stroke:var(--ff-mark)}
+body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=amber],.chosen,.origin,.ff-over) .ff-cell{fill:var(--ff-target);fill-opacity:.82}
+body.ferry-ui #app #board #tiles .hex-wrap.ff-over .ff-cell{stroke:#fff9dc;stroke-width:3;stroke-opacity:1}
+body.ferry-ui #app #board #tiles .hex-wrap .hex:focus-visible,body.ferry-ui #app #board #tokens .unit:focus-visible .unit-hit{stroke:#fff6d8!important;stroke-width:3!important;filter:drop-shadow(0 1px 2px #17242c)!important}
+body.ferry-ui #app #board #building-tokens .building .building-hit,
+body.ferry-ui #app #board #tokens .unit .unit-hit{fill:transparent!important;stroke:none!important;pointer-events:fill!important;cursor:pointer}
+body.ferry-ui #app #board #tokens .unit .ff-token .unit-art,body.ferry-ui #app #board #tokens .unit .board-skin image{filter:none!important;animation:none!important;opacity:1!important}
+body.ferry-ui #app #board #tokens .unit .ff-token .unit-art{display:inline!important;visibility:visible!important}
+/* Scale the painted body at its feet, independent of idle and combat motion. */
+body.ferry-ui #app #board #tokens .unit[data-neighbours] .ff-token .ff-fit{transform-origin:0 7px!important;transform:scale(.89)!important}
+body.ferry-ui #app #board #tokens .unit[data-neighbours="2"] .ff-token .ff-fit{transform:scale(.81)!important}
+body.ferry-ui #app #board #tokens .unit[data-neighbours] .ff-reflection{opacity:.09}
+body.ferry-ui #app #board #tokens .unit.frozen .ff-token .unit-art{filter:saturate(.45) hue-rotate(180deg) brightness(1.34)!important}
+body.ferry-ui #app #board #ff-readings,body.ferry-ui #app #board #ff-readings *{pointer-events:none!important}
+body.ferry-ui #app #board #ff-readings .ff-number{fill:#fff7e6;stroke:none;font:700 18px/1 FerryField,sans-serif;letter-spacing:-.4px;text-shadow:none}
+body.ferry-ui #app #board #ff-readings .ff-number.ff-shield{font-size:14px}
+body.ferry-ui #app #board #ff-readings .ff-number.ff-wide{font-size:16px}
+body.ferry-ui #app #board #tokens .ff-side{stroke-width:2.5;stroke-linecap:round;opacity:.83}
+body.ferry-ui #app #board #tokens .ff-reflection{opacity:.16;filter:brightness(.23);mask-image:linear-gradient(transparent,#000 74%);mask-clip:fill-box}
+body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) .ff-reflection{transform:translateY(8px) skewX(-52deg) scaleY(.36) translateY(-8px);opacity:.23}
+body.ferry-ui #app #board[data-field="2"] .ff-reflection{transform:translateY(8px) skewX(-17deg) scaleY(-.54) translateY(-8px)}
+body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) :is(.ff-rim,.ff-swell){display:none}
+body.ferry-ui #app #board[data-field="1"] .ff-land,body.ferry-ui #app #board[data-field="2"] .ff-land,body.ferry-ui #app #board[data-field="3"] .ff-land{filter:saturate(.78)}
+body.ferry-ui #app #board #tokens .unit:is(.targetable,.selected,.ff-chosen) .ff-ring{stroke:#fff3b0}
+body.ferry-ui #app #board #tokens .unit:is(.selected,.ff-chosen) .ff-ring{stroke-width:2.75;filter:drop-shadow(0 0 3px #ffe57c)}
+body.ferry-ui #app #board #tokens .unit.in-reach .ff-ring{stroke:#bf4529}
+body.ferry-ui #app #board #tokens .unit.frozen .ff-ring{stroke:#7fefff}
+body.ferry-ui #app #board #tokens .unit.frozen .ff-idle{animation:none!important}
+body.ferry-ui #app #board .ff-swell{opacity:0}
+body.ferry-ui #app #board[data-field="1"]{--ff-target:#f2a869;background:#eddec9!important}
+body.ferry-ui #app #board[data-field="2"]{background:#ae7b85!important}
+body.ferry-ui #app #board[data-field="3"]{--ff-target:#fff1ad;background:#ceae74!important}
+body.ferry-ui #app #board[data-field="4"]{--ff-target:#ffe596;background:#173a4c!important}
+@media (prefers-reduced-motion:no-preference){
+ /* No motion on the clickable group, shadow or health stamps. Each character
+    keeps its own tempo even when both of its basic actions have been spent. */
+ body.ferry-ui:not(.reduced-motion) :where(#board,.ff-portrait) .ff-idle{transform-origin:0 10px;animation:ff-breathe var(--breath) ease-in-out var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) .ff-portrait .ff-idle{transform-origin:50px 86px}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="scout"]{animation-name:ff-scout}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="armour"]{animation-name:ff-armour}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="tide"]{animation-name:ff-tide}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="wings"]{animation-name:ff-hover}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="ice"]{animation-name:ff-ice-stance}
+ body.ferry-ui:not(.reduced-motion) .ff-idle[data-gait="regent"]{animation-name:ff-regent}
+ body.ferry-ui:not(.reduced-motion) #board .ff-swell,body.ferry-ui:not(.reduced-motion) #board .ff-wake{transform-box:fill-box;transform-origin:center;animation:ff-surge 6.7s ease-out var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-wind{transform-origin:32px 40px;animation:ff-sway 4.8s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-light{animation:ff-light 3.4s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-firefly{animation:ff-spark var(--wind) ease-in-out var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-snow{animation:ff-fall var(--wind) linear var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-leaf{animation:ff-drift var(--wind) linear var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) #board .unit:is(.targetable,.selected,.ff-chosen,.frozen) .ff-ring{animation:ff-light 1.3s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-joint{animation:ff-fold var(--breath) ease-in-out var(--delay) infinite}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-hem{animation-name:ff-hem-wave}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-head{animation-name:ff-watch;animation-duration:calc(var(--breath)*1.9)}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-leg{animation-name:ff-shift;animation-duration:calc(var(--breath)*2)}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-tail{animation-name:ff-tail;animation-duration:calc(var(--breath)*1.22)}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-ribbon{animation-name:ff-curl}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-fin{animation-name:ff-fin}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-gear{animation-name:ff-hold;animation-duration:calc(var(--breath)*1.35)}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-staff{animation-name:ff-staff}
+ body.ferry-ui:not(.reduced-motion) .ff-idle .ff-wing{animation-name:ff-flap;animation-duration:calc(var(--breath)*.5)}
+ body.ferry-ui:not(.reduced-motion) #board .unit.frozen .ff-idle *{animation-play-state:paused!important}
+ body.ferry-ui:not(.reduced-motion) #board .ff-hull{transform-origin:494px 285px;animation:ff-roll 6.9s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-sail{transform-origin:493px 226px;animation:ff-billow 5.2s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-pendant{transform-origin:664px 210px;animation:ff-swing 2.7s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-brook{transform-origin:452px 355px;animation:ff-reflect 4.8s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-marsh{transform-origin:52px 144px;animation:ff-marsh 4.7s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-bell{transform-origin:505px 54px;animation:ff-bell 13s ease-in-out infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-streamer{transform-origin:648px 224px;animation:ff-streamer 4.1s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-cat{transform-origin:584px 267px;animation:ff-cat 6.8s ease-in-out infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-scarf{transform-origin:536px 151px;animation:ff-swing 2.2s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-lamp-glint{animation:ff-light 2.8s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-mill{transform-origin:548px 119px;animation:ff-mill 31s linear infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-laundry{transform-origin:725px 268px;animation:ff-marsh 5.1s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
+ body.ferry-ui:not(.reduced-motion) #board .ff-low .ff-hp{animation:ff-life 1.7s ease-in-out infinite alternate}
+}
+body.ferry-ui.reduced-motion #board *,body.ferry-ui:has(#modal-root .modal) #board *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){body.ferry-ui #app #board *{animation:none!important;transition:none!important}}
+@keyframes ff-breathe{0%,100%{transform:rotate(-1.25deg) scaleY(.98)}41%{transform:rotate(1.55deg) scaleY(1.044)}74%{transform:rotate(.2deg) scaleY(.99)}}
+@keyframes ff-scout{0%,100%{transform:rotate(-2deg) scaleY(.975)}32%{transform:rotate(2deg) scaleY(1.035)}62%{transform:rotate(1deg) scaleY(.982)}73%{transform:rotate(-1deg) scaleY(1.015)}}
+@keyframes ff-armour{0%,100%{transform:rotate(-.8deg) scaleY(.98)}42%,54%{transform:rotate(.9deg) scaleY(1.036)}75%{transform:rotate(.6deg) scaleY(.995)}}
+@keyframes ff-tide{0%,100%{transform:translate(-1px,1px) rotate(-2.2deg) scale(1.02,.96)}45%{transform:translate(1px,-6px) rotate(2deg) scale(.98,1.04)}80%{transform:translate(0,-1px) rotate(1deg)}}
+@keyframes ff-hover{0%,50%,100%{transform:translateY(-6px) rotate(-1deg)}27%,77%{transform:translateY(-1px) rotate(1.5deg)}}
+@keyframes ff-ice-stance{0%,100%{transform:rotate(-2.5deg) scaleY(.98)}52%{transform:rotate(1.5deg) scaleY(1.04)}}
+@keyframes ff-regent{0%,100%{transform:rotate(-1deg) scaleY(.98)}33%,43%{transform:rotate(1deg) scaleY(1.036)}72%{transform:rotate(.75deg) scaleY(.995)}}
+@keyframes ff-light{0%,34%,86%{opacity:.62}31%,66%,100%{opacity:1}}
+@keyframes ff-life{to{filter:drop-shadow(0 0 4px #ff6824)}}
+@keyframes ff-fold{0%,100%{transform:skewX(-6deg) scaleX(1.02)}42%{transform:skewX(7deg) scaleX(.965)}71%{transform:skewX(-2deg)}}
+@keyframes ff-hem-wave{0%,100%{transform:skewX(-6deg) scaleX(1.03)}40%{transform:skewX(6deg)}76%{transform:skewX(-3deg) scaleX(1.05)}}
+@keyframes ff-tail{0%,100%{transform:rotate(-6deg)}36%{transform:rotate(3deg)}61%{transform:rotate(8deg)}84%{transform:rotate(-3deg)}}
+@keyframes ff-curl{0%,100%{transform:skewX(-10deg) scaleY(.94)}48%{transform:skewX(10deg) scaleY(1.055)}74%{transform:skewX(4deg) scaleY(1.02)}}
+@keyframes ff-fin{0%,100%{transform:rotate(5deg) scaleY(.97)}48%{transform:rotate(-4deg) scaleY(1.06)}}
+@keyframes ff-flap{0%,100%{transform:rotate(-15deg) scaleY(.88)}32%{transform:rotate(20deg) scaleY(1.05)}60%{transform:rotate(7deg)}}
+@keyframes ff-watch{0%,14%,65%,100%{transform:rotate(0)}24%,34%{transform:rotate(-4.5deg)}46%{transform:rotate(-1deg)}82%,86%{transform:rotate(3.9deg)}}
+@keyframes ff-shift{0%,38%,67%,100%{transform:rotate(0)}53%{transform:rotate(-4deg) scaleY(.94)}90%{transform:rotate(3deg)}}
+@keyframes ff-hold{0%,100%{transform:rotate(-4deg)}36%{transform:rotate(4.5deg) translateY(-1px)}65%,72%{transform:rotate(-7deg) translateY(-2px)}}
+@keyframes ff-staff{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg) scaleY(1.075)}}
+@keyframes ff-roll{0%{transform:translateY(3px) rotate(-.5deg)}35%{transform:translateY(-2px) rotate(.65deg)}62%{transform:translateY(1px) rotate(.1deg)}100%{transform:translateY(-3.5px) rotate(-.7deg)}}
+@keyframes ff-billow{0%{transform:skewX(1.3deg)}63%{transform:skewX(-.7deg)}100%{transform:skewX(-1.3deg)}}
+@keyframes ff-swing{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes ff-reflect{from{transform:skewX(-2deg) scaleY(.98)}to{transform:skewX(3deg) scaleY(1.025)}}
+@keyframes ff-marsh{0%{transform:skewX(-2deg)}65%{transform:skewX(1.1deg)}100%{transform:skewX(2.2deg)}}
+@keyframes ff-bell{0%,60%,100%{transform:rotate(0)}73%{transform:rotate(1.3deg)}88%{transform:rotate(-1deg)}}
+@keyframes ff-streamer{0%{transform:rotate(-1.5deg)}48%{transform:rotate(1deg)}100%{transform:rotate(.3deg)}}
+@keyframes ff-cat{0%,58%,87%,100%{transform:rotate(0)}69%,79%{transform:rotate(14deg)}73%{transform:rotate(8deg)}}
+@keyframes ff-mill{to{transform:rotate(360deg)}}
+@keyframes ff-surge{0%{opacity:0;transform:scale(.5)}28%{opacity:.55}75%,100%{opacity:0;transform:scale(1.42) translateY(.8px)}}
+@keyframes ff-sway{from{transform:skewX(-2deg)}to{transform:skewX(3deg)}}
+@keyframes ff-fall{0%{opacity:0;transform:translate(5px,-13px)}25%,67%{opacity:.95}48%{transform:translate(-2px,0)}100%{opacity:0;transform:translate(-4px,14px)}}
+@keyframes ff-spark{0%,100%{opacity:0}28%,71%{opacity:1}47%{opacity:.3;transform:translate(2px,-5px)}80%{transform:translate(-3px,-9px)}}
+@keyframes ff-drift{0%{opacity:0;transform:translate(-16px,5px) rotate(-24deg)}30%,65%{opacity:.9}44%{transform:translate(2px,1.5px) rotate(72deg)}100%{opacity:0;transform:translate(27px,-4px) rotate(195deg)}}
+@keyframes ff-sky{0%{opacity:.65;transform:translateX(-5px) scaleY(.72)}100%{opacity:1;transform:translateX(3px) scaleY(1.12)}}
+@keyframes ff-beam{0%,100%{transform:scaleX(-1);opacity:.63}25%,75%{opacity:0}50%{transform:scaleX(1);opacity:.74}}
+}

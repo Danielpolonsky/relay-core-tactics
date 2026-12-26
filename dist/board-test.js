@@ -33,6 +33,9 @@ export function createBoardTest(){
   const ids=[...E.personalCards(mixed),...mixed.commonCards];
   ids.forEach((definitionId,i)=>{s.cardInstances[team+':c'+i].definitionId=definitionId});
  }
+ // The approved exhibit represents a full allowance at the fifth round.
+ s.globalTurn=9;
+ s.players.S.turnsStarted=5;s.players.N.turnsStarted=4;
  s.players.S.energy=C.rules.assault.maxEnergy;
  E.invariants(s);
  return s;

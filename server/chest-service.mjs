@@ -1,7 +1,7 @@
 // Server reward service and HTTP adapter. The release-gated authoritative host
 // authenticates each account and replays canonical matches. No client-posted currency/result.
 import {randomInt} from 'node:crypto';
-import {applyCommand,validateCollection} from '../dist/progression/collection.js';
+import {applyCommand,migrateStarters,validateCollection} from '../dist/progression/collection.js';
 import {copy,safeKey,requireRule as need} from '../dist/progression/catalog.js';
 import {accountKey} from './reward-match-journal.mjs';
 import {validateChestLedger,validateRewardPolicy,settleVerifiedReward,openEarnedChest,projectChestInventory,projectChest,projectResearch} from './chest-economy.mjs';
@@ -29,9 +29,11 @@ export function createAuthoritativeCollectionStore({store,catalog,maxRetries=12}
   const e=await store.getWithMetadata(key(owner),{type:'json'});
   if(!e?.data)return null;
   check(e.data.version===1&&e.data.owner===owner,409,'Collection record identity mismatch');
-  validateChestLedger(e.data.profile,catalog);const normalized=normalizeLegacyPin(e.data.profile,catalog);return {profile:normalized,etag:e.etag,migrated:normalized!==e.data.profile};
+  validateChestLedger(e.data.profile,catalog);
+  const normalized=normalizeLegacyPin(e.data.profile,catalog),profile=migrateStarters(catalog,normalized);
+  return {profile,etag:e.etag,migrated:profile!==e.data.profile,starterUpdate:profile!==normalized};
  };
- return {
+ const collections={
   // Server-side migration/first enrollment only. Public chest HTTP adapter has
   // no operation capable of importing a profile or granting a starter.
   async provisionVerifiedCollection(owner,profile){
@@ -41,7 +43,14 @@ export function createAuthoritativeCollectionStore({store,catalog,maxRetries=12}
    if(!result.modified){const other=await load(owner);check(other,409,'Collection creation changed; retry');return copy(other.profile);}
    return copy(profile);
   },
-  async loadAccountCollection(owner){const e=await load(owner);return e?copy(e.profile):null;},
+  async loadAccountCollection(owner){
+   const e=await load(owner);
+   // Persist the upgrade through the normal compare-and-set path. A concurrent
+   // first read rechecks the latest revision, so it cannot duplicate a grant
+   // or overwrite a choice, a reward, or an in-progress battle.
+   if(e?.starterUpdate)return (await collections.transact(owner,profile=>({profile}))).profile;
+   return e?copy(e.profile):null;
+  },
   async transact(owner,fn){
    for(let i=0;i<maxRetries;i++){
     const old=await load(owner);check(old,409,'Authoritative collection unavailable. Use fixed-stat practice until signed-in progression is enabled.');
@@ -55,6 +64,7 @@ export function createAuthoritativeCollectionStore({store,catalog,maxRetries=12}
    fail(409,'Concurrent collection update; refresh and retry');
   }
  };
+ return collections;
 }
 // Caller obtains a trustworthy canonical journal in server code. Unapproved
 // policy fails closed; the explicit allowPrivateTest flag is for isolated QA only.

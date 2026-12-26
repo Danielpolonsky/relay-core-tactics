@@ -31,12 +31,12 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
  const {content,catalog,engine:E}=loaded??await loadAccountCatalog();
  const scope='acct:'+owner,listeners=new Set();let latest=null,dead=false,mutationBusy=false;
  const check=()=>{need(!dead&&account.read()?.token===token,'Your account changed. Sign in again.');};
- async function send(path,body=null){
+ async function send(path,body=null,headers={}){
   check();
-  if(request){const value=await request(path,body);check();return value;}
+  if(request){const value=await request(path,body,headers);check();return value;}
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
   try{
-   const r=await fetch(path,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ctrl.signal});
+   const r=await fetch(path,{method:body?'POST':'GET',cache:'no-store',headers:{...headers,Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ctrl.signal});
    const data=await r.json().catch(()=>null);check();if(!r.ok||!data)throw Object.assign(Error(data?.error||'Relay collection service unreachable. Retry when connected.'),{status:r.status});
    return data;
   }catch(e){if(e.name==='AbortError')throw Error('Connection lost. Retry when connected.');throw e;}finally{clearTimeout(timer);}
@@ -59,12 +59,21 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
   latest=copy({profile:localProfile,inventory,campaign,arena:{...av,pendingUnlock:av.pendingUnlock?{...av.pendingUnlock,eligible:true}:null},ranked:ranked??{status:'idle'},decks:Array.isArray(decks)?decks:[]});
   return true;
  }
- async function refresh(){
+ async function sync(fullInventory){
   check();const before=latest?.profile.revision;
-  accept(await send('/api/progression'));
-  if(latest.profile.revision!==before)for(const cb of listeners){try{cb(copy(latest.profile));}catch{}}
-  return copy(latest.profile);
+  const headers=fullInventory?{}:{'X-Relay-Inventory':'research'};
+  for(let attempt=0;attempt<2;attempt++){
+   const raw=await send('/api/progression',null,headers);
+   // A newer summary can arrive while chest history is in flight. Never
+   // present a partial response as an empty or out-of-date gallery.
+   if(fullInventory)need(!raw?.inventory?.partial,'Chest history unavailable. Please retry.');
+   if(!accept(raw)&&fullInventory)continue;
+   if(latest.profile.revision!==before)for(const cb of listeners){try{cb(copy(latest.profile));}catch{}}
+   return copy(fullInventory?raw.inventory:latest.profile);
+  }
+  throw Error('Your collection changed. Please reload your chests.');
  }
+ function refresh(){return sync(false);}
  async function mutate(command){
   check();need(!mutationBusy,'Your last collection action is still saving.');
   mutationBusy=true;
@@ -99,7 +108,7 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
   enterArena:arenaId=>mutate({type:'enterArena',arenaId}),
   claimMilestone:milestoneId=>mutate({type:'claimMilestone',milestoneId}),
   toCampaign:onCampaign??((view='')=>{location.href=new URL('campaign/'+(view?'#'+view:''),base);}),
-  async getChests(){await refresh();return copy(latest.inventory);},
+  getChests(){return sync(true);},
   async openChest(id){need(safeKey(id),'Invalid chest ID');return chest('open',{chestId:id});},
   async recoverMatch(id){need(safeKey(id),'Invalid canonical match ID');return chest('settle',{matchId:id});},
   // The explicit local fixed-stat practice mode is never a credentialed reward match.

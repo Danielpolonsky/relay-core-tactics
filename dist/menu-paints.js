@@ -14,6 +14,9 @@ const load=async(url)=>{
 // A tutorial can last long enough for unreferenced images to be discarded.
 const firstPlayerPaints=['home-menu-assets/panel.webp','garden/page.webp','garden/folio.webp','garden/sign-brass.webp','garden/sign-lagoon.webp','first-chapter-assets/crest.webp','first-chapter-assets/back.webp','first-chapter-assets/campaign.webp','first-chapter-assets/signin.webp','first-chapter-assets/practice.webp','first-chapter-assets/campaign-plaque.webp','lagoon/sunpool-wide.webp'];
 export const menuPaintsReady=(async()=>{
+ // Harbor scenes use native vectors. Avoid decoding the retired menu atlas
+ // and its high-resolution backup pages before the first action.
+ if(globalThis.document?.body?.classList.contains('ferry-ui'))return true;
  const firstPlayerReady=Promise.race([Promise.all(firstPlayerPaints.map(sharper)),new Promise(resolve=>setTimeout(resolve,4500))]);
  try {
   const r=await fetch(packURL);if(!r.ok)throw Error(r.statusText);

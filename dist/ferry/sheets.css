@@ -1,0 +1,670 @@
+/* The harbor's ink, bone paper and long red pennants continue into the logbook.
+   The logic still uses native forms, tab panels, scrolling and focus. */
+@layer ferryWorld {
+ .ferry-ui :is(.port-sheet,.spotlight-card,.home-account,.home-top,.home-ill-menu-panel) :is(h1,h2,h3,button,p,span,small,b,strong,label,input,select,textarea,summary,a,div){
+   -webkit-text-fill-color:currentColor!important;
+ }
+ .ferry-ui .home-ill-menu-panel h2.guide-sign{aspect-ratio:auto!important;min-height:0!important;padding:0!important;flex:0 0 auto!important;margin:0 auto!important}
+ .ferry-ui .home-ill-menu-panel button[aria-checked=true]{background:var(--sail)!important}
+ .ferry-ui .home-ill-menu-panel .mode-switch button[aria-checked=true]{border-color:var(--ochre)!important}
+ .ferry-ui .home-ill-menu-panel .mode-switch button[aria-checked=false]{opacity:.86!important}
+ .ferry-ui .port-sheet .toggle-line input[type=checkbox]{appearance:none!important;background:none!important;border:0!important;box-shadow:none!important;opacity:0!important}
+ .ferry-ui .port-sheet .toggle-line span.preference-state{height:32px!important;display:grid!important;align-items:center!important;top:50%!important;line-height:1!important;border-radius:3px!important}
+ .ferry-ui .port-sheet .toggle-line:focus-within span.preference-state{outline:2px solid var(--sea)!important;outline-offset:3px}
+ .ferry-ui .port-sheet :is(.reward-title,.reward-title *,.inner-paper-scroll h2){color:#442934!important;-webkit-text-fill-color:#442934!important}
+ .ferry-ui #tutorial-guide #tutorial-pause,.ferry-ui .port-sheet .modal-actions button,.ferry-ui .port-sheet button.secondary{
+   color:var(--chalk)!important;-webkit-text-fill-color:var(--chalk)!important
+ }
+ .ferry-ui .port-sheet.match-setup{padding:5px!important;width:min(100%,490px)!important}
+ .ferry-ui .port-sheet .setup-shell,.ferry-ui .port-sheet .setup-shell :is(.setup-top,.setup-view,.setup-foot,.seg,.setup-card,.setup-row,.matchup,.vs-row,.setup-pair,.slot-face){
+   background:none!important;border-image:none!important;box-shadow:none!important;color:var(--ink)!important;border:0!important
+ }
+ .ferry-ui .port-sheet .setup-shell .setup-top{padding:8px!important;min-height:58px!important;height:auto!important;gap:8px!important}
+ .ferry-ui .setup-top .setup-title small{display:none!important}
+ .ferry-ui .port-sheet .setup-title h2{font-size:clamp(16px,4.7vw,24px)!important;color:var(--ink)!important}
+ .ferry-ui #setup-friend{font-size:14px!important}
+ .ferry-ui .port-sheet .setup-shell .setup-view{padding:4px 10px 12px!important}
+ .ferry-ui .port-sheet .setup-shell .setup-foot{padding:8px 12px!important;border-top:1px solid #a9644c!important}
+ .ferry-ui .port-sheet .setup-shell :is(.setup-label,.setup-hint,.setup-hint *,.setup-title,.setup-pair label,.setup-row label){color:#49313a!important}
+ .ferry-ui .port-sheet .setup-shell .deck-slot{border:1px solid #88533a!important;background:#ffefd0!important;border-radius:2px 2px 5% 3%!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .setup-shell .slot-change{background:var(--sea)!important;border-radius:2px!important;color:var(--chalk)!important;padding:4px 8px!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .setup-shell .deck-slot .slot-crew svg{width:100%!important;height:100%!important;max-height:58px!important}
+ .ferry-ui .port-sheet .setup-shell .slot-unit .slot-cost{color:var(--ink)!important;background:var(--ochre)!important;border:1px solid #925830!important}
+ .ferry-ui .port-sheet .setup-shell .slot-unit .gold-bolt{display:none!important}
+ .ferry-ui .port-sheet .setup-shell .vs-badge{background:var(--sail)!important;color:var(--chalk)!important;box-shadow:none!important;border:2px solid var(--ochre)!important}
+ .ferry-ui .port-sheet #start-match{font-size:22px!important;background:var(--sail)!important}
+ .ferry-ui .port-sheet #start-sub{font:12px/1.2 var(--read)!important;letter-spacing:.02em!important}
+ .ferry-ui .port-sheet .setup-shell .seg button{font:700 clamp(12px,3.4vw,16px)/1.12 var(--book)!important;min-height:40px!important}
+ .ferry-ui .port-sheet .setup-shell .seg button small{font:12px/1.2 var(--read)!important}
+ .ferry-ui .port-sheet .setup-shell .seg button:disabled{opacity:.86!important}
+ .ferry-ui .overlay:has(.port-sheet:not(.home)){
+   background:linear-gradient(180deg,#0d30364a,#10162bb3),url(land0.png) center top / auto 100% no-repeat,#18313a!important;
+   padding:max(10px,env(safe-area-inset-top)) min(3vw,15px) max(10px,env(safe-area-inset-bottom))!important;
+ }
+ .ferry-ui:has(.game-layout) .overlay:has(.port-sheet:is(.pause-sheet,.concede-sheet,.rope-pause,.battle-evo-sheet,.reserve-journal,.battle-info,.reward-page)){background:#1424359e!important}
+ .ferry-ui :is(.port-sheet,.spotlight-card,.home-account,.account-page-scroll,.account-action-footer,.home-top,.home-ill-menu-panel,.guide-sign,.port-sheet button,.port-sheet .modal-actions,.port-sheet .sheet-heading,.toggle-line,.port-sheet h2,.home-account button,.home-account input,.home-account form,.home-ill-menu-panel button,.home-top button,.spotlight-card button)::before,
+ .ferry-ui :is(.port-sheet,.spotlight-card,.home-account,.account-page-scroll,.account-action-footer,.home-top,.home-ill-menu-panel,.guide-sign,.port-sheet button,.port-sheet .modal-actions,.port-sheet .sheet-heading,.toggle-line,.port-sheet h2,.home-account button,.home-account input,.home-account form,.home-ill-menu-panel button,.home-top button,.spotlight-card button)::after{content:none!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card,.home-top,.home-ill-menu-panel){-webkit-text-stroke:0 transparent!important;letter-spacing:normal!important;text-shadow:none!important}
+ .ferry-ui .port-sheet:not(.home,.deck-builder,.rope-pause,.painted-inspector),.ferry-ui .spotlight-card,.ferry-ui .home-account{
+   --leaf:#ffe2ae;--binding:#a8613b;box-sizing:border-box!important;
+   background:linear-gradient(97deg,#fff2ca75,transparent 40%,#f8c98435),var(--leaf)!important;
+   color:#352732!important;box-shadow:0 9px 0 -4px #522e3088,0 15px 42px #08162466,inset 0 0 0 3px #ffe5ad,inset 0 0 0 4px #b77b4c!important;
+   border:2px solid var(--binding)!important;border-radius:3px 5px 14px 8px/5px 4px 8px 6px!important;
+   border-image:none!important;font:15px/1.38 var(--read)!important;filter:none!important;
+ }
+ .ferry-ui .port-sheet:not(.home,.deck-builder,.rope-pause,.painted-inspector,.realm-inspector){max-height:calc(var(--sky) - 24px)!important;max-width:560px!important;padding:clamp(15px,4.1vw,23px)!important}
+ .ferry-ui .port-sheet :is(.inner-paper-scroll,.sheet-heading,.modal-actions,.modal-body,.result-actions,.reward-actions,.chapter-heading,.chapter-paths,.toggle-line,.paper-heading,.dialog-content,.page-heading,.tabs,.mode-switch,.setup-block,.guide-head,.guide-section,.prefs,.history-list,.help-body,.difficulty-options,.difficulty-row,.sheet-scroll,.mini-stats,.progress-bar),.ferry-ui :is(.account-page-scroll,.account-action-footer,.account-page-scroll form,.account-page-scroll .accounts,.account-page-scroll .acct-form,.account-page-scroll .form-row,.account-page-scroll .account-card,.account-content,.home-top .home-actions,.account-privacy,.account-page-scroll .tabs){
+  background:none!important;box-shadow:none!important;border-image:none!important;text-shadow:none!important
+ }
+ .ferry-ui .port-sheet :is(.inner-paper-scroll,.sheet-heading,.modal-body,.modal-actions){color:var(--ink)!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(h2,h3,h4,p,li,small,span,section,b,strong,div,label,a,summary,button,dt,dd,th,td){
+  -webkit-text-stroke-width:0!important;text-shadow:none!important;letter-spacing:normal!important;
+  font-family:var(--read)!important;filter:none!important
+ }
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(h2,h3,h4,.reward-title,.guide-sign){
+  font:700 clamp(20px,5.6vw,28px)/1.1 var(--book)!important;
+  color:#42242b!important;background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;
+  word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;
+ }
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(h3,h4){font-size:clamp(16px,4vw,20px)!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(p,label,li,.sheet-note,.form-status,.description,.toggle-line small,.account-help){color:#40303a!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(a,.kw){color:#105456!important;text-decoration-color:#105456!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) :is(.eyebrow,.chapter-kicker,#spotlight-progress){font:13px/1.2 Space,sans-serif!important;color:#7c3b2d!important;text-transform:uppercase!important;letter-spacing:.09em!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card,.home-top) button:not(.fc-close,.wb-face,.wb-unit,.wb-slot,.ferry-card-collection,[data-card-info],[data-unit-info],.spell-card,.kw,.keyword,.icon-only,.return-card){
+   background:linear-gradient(174deg,#ffffff10,transparent 57%),#1d5659!important;
+   border:1px solid #2a3e45!important;border-top:2px solid #edb264!important;
+   border-radius:1px 2px 7% 5%/2px 2px 4px 5px!important;
+   box-shadow:inset 0 -2px #1426354f,inset 0 2px #fff0c925,0 1px #4d272b!important;
+   color:#fff0d1!important;font:700 clamp(13px,3.8vw,18px)/1.18 var(--book)!important;letter-spacing:0!important;
+   padding-inline:6px!important;filter:none!important;overflow-wrap:anywhere!important
+ }
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card,.home-top) button:is(.primary,[aria-selected=true],[aria-checked=true],[aria-pressed=true],.selected,.active,.chapter-campaign,.danger,.danger-button){background:#a33e27!important;border-color:#713229!important;border-top-color:#fdb866!important;color:var(--chalk)!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card,.home-top,.home-ill-menu-panel) button :is(span,small,strong,b){
+  color:inherit!important;text-shadow:none!important;font-family:inherit!important;-webkit-text-stroke:0 transparent!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card) button:disabled{background:#726763!important;color:#fbf0d7!important;opacity:.75!important}
+ .ferry-ui :is(.port-sheet,.home-account,.spotlight-card,.home-top) button:active{filter:brightness(1.15)!important}
+ .ferry-ui .port-sheet button.close-modal:not([hidden]){
+   display:grid!important;place-items:center!important;position:absolute!important;top:8px!important;right:8px!important;left:auto!important;
+   width:40px!important;height:40px!important;border-radius:50%!important;z-index:15!important;
+   border:2px solid #ffcb77!important;background:var(--ink)!important;color:var(--ochre)!important;
+   font:700 26px/1 var(--book)!important;text-indent:0!important;padding:0!important;box-shadow:0 2px #703d30!important;
+ }
+ .ferry-ui .port-sheet button.close-modal svg{display:none!important}
+ .ferry-ui .port-sheet:has(>.close-modal)>:is(h2,.sheet-heading),.ferry-ui .port-sheet:has(>.close-modal)>.inner-paper-scroll>h2:first-child{max-width:calc(100% - 40px)!important;height:auto!important;text-align:left!important}
+ .ferry-ui :is(.port-sheet,.home-account) :is(input:not([type=radio],[type=checkbox]),select,textarea){
+  color:var(--ink)!important;font:16px/1.25 var(--read)!important;
+  background:#fff6d9!important;box-shadow:inset 0 2px 0 #b7795b2b!important;border:1px solid #a36643!important;
+  border-radius:2px 2px 5px 4px!important;min-height:42px!important
+ }
+ .ferry-ui :is(.port-sheet,.home-account,.home-top) :is(button,select,summary,input):focus-visible{outline:3px solid #de8934!important;outline-offset:1px!important}
+ .ferry-ui .home-ill-menu-panel .guide-sign{display:block!important;position:relative!important;padding:0!important;height:auto!important;margin:0 0 4px!important;width:auto!important;text-align:center!important;color:var(--chalk)!important;background:none!important}
+ .ferry-ui .home-ill-menu-panel .guide-sign span{all:revert!important;font:700 24px/1.2 var(--book)!important}
+ .ferry-ui .home-ill-menu-panel :is(button,a){text-shadow:none!important;color:var(--chalk)!important;-webkit-text-fill-color:currentColor!important}
+ .ferry-ui .home-ill-menu-panel :is(button,a) *{text-shadow:none!important;filter:none!important;-webkit-text-fill-color:currentColor!important}
+ .ferry-ui .home-ill-menu-panel :is(#profile,.arena-row,#home-difficulty,#home-ai-opponents,.mode-switch button){color:var(--chalk)!important;text-shadow:none!important}
+ .ferry-ui .home-ill-menu-panel :is(button,a):is([aria-pressed=true],.active,.selected){background:#a33e27!important}
+ .ferry-ui .home-ill-menu-panel :is(button svg,button .avatar,.guide-sign img):not(.harbor-mark),.ferry-ui .home-top .avatar{display:none!important}
+ .ferry-ui :is(.home-top,.home-ill-menu-panel) button:is(#learn,#home-sound){font-size:0!important;position:relative!important;min-width:42px!important;min-height:42px!important}
+ .ferry-ui :is(.home-top,.home-ill-menu-panel) button:is(#learn,#home-sound)>:not(.harbor-mark){display:none!important}
+ .ferry-ui :is(.home-top,.home-ill-menu-panel) button:is(#learn,#home-sound) .harbor-mark{display:block!important;width:24px!important;height:24px!important;color:var(--ochre)!important}
+ .ferry-ui :is(.home-top,.home-ill-menu-panel) #profile .who{display:flex!important;flex-direction:column!important;align-items:start!important;min-width:0!important}
+ .ferry-ui .home-top{position:relative!important;padding:7px 12px!important;background:var(--ink)!important;width:100%!important;min-height:56px!important;height:clamp(56px,8dvh,76px)!important;box-sizing:border-box!important;border:none!important;box-shadow:none!important}
+ .ferry-ui .home-top #profile{min-height:44px!important;text-align:left!important;padding:0 12px!important}
+ .ferry-ui .home-top #profile small,.ferry-ui .home-ill-menu-panel #profile small{font:12px/1.2 var(--read)!important;color:#ffe6b3!important}
+ .ferry-ui .home-account{width:calc(100% - 16px)!important;margin:0 8px 10px!important;padding:16px!important;box-shadow:none!important;flex:1 1 auto!important;min-height:0!important}
+ .ferry-ui .home-account .account-page-scroll{padding:0 3px 12px!important}
+ .ferry-ui .account-page-scroll :is(h2,h3){width:auto!important;margin:8px auto 16px!important}
+ .ferry-ui .account-action-footer{padding:10px 6px 2px!important;border-top:1px solid #b8804c!important}
+ .ferry-ui .home-account :is(#account-submit,button[type=submit]){min-height:46px!important;font-size:19px!important}
+ .ferry-ui .home-account button a{color:inherit!important}
+ .ferry-ui .chapter-choice img,.ferry-ui .chapter-crest{display:none!important}
+ .ferry-ui .port-sheet .chapter-heading{padding:0 30px!important;margin:0!important;height:auto!important}
+ .ferry-ui .chapter-heading h2{margin:5px 0 16px!important;text-align:center!important}
+ .ferry-ui .port-sheet .chapter-choice{display:grid!important;grid-template-columns:48px 1fr 18px!important;align-items:center!important;gap:8px!important;min-height:68px!important;height:auto!important;padding:12px 10px!important;text-align:left!important}
+ .ferry-ui .port-sheet .chapter-choice .harbor-mark{display:block!important;margin:auto!important;position:static!important;width:34px!important;height:34px!important;color:var(--ochre)!important}
+ .ferry-ui .chapter-choice .chapter-label{grid-column:2!important;display:flex!important;flex-direction:column!important;gap:3px!important;align-items:flex-start!important}
+ .ferry-ui .chapter-choice .chapter-label strong{font:700 21px/1.05 var(--book)!important}
+ .ferry-ui .chapter-choice .chapter-label small{font:14px/1.28 var(--read)!important;color:var(--chalk)!important}
+ .ferry-ui .port-sheet .toggle-line{border-bottom:1px solid #b57d5045!important;min-height:54px!important}
+ .ferry-ui .port-sheet .toggle-line label{font:700 clamp(15px,4.2vw,18px)/1.2 var(--book)!important}
+ .ferry-ui .port-sheet .toggle-line label small{font:13px/1.35 var(--read)!important}
+ .ferry-ui .port-sheet .toggle-line .preference-state{background:#7f604f!important;color:var(--chalk)!important;border:1px solid #482d27!important;border-radius:2px!important;text-shadow:none!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .toggle-line:has(:checked) .preference-state{background:#1d5659!important}
+ .ferry-ui .spotlight-card{padding:16px 18px!important;max-width:calc(100vw - 20px)!important}
+ .ferry-ui #spotlight-title{margin:9px 0 5px!important}
+ .ferry-ui #spotlight-prompt{font:clamp(14px,3.9vw,17px)/1.32 var(--read)!important;margin:7px 0!important}
+ .ferry-ui #tutorial-pause{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}
+ .ferry-ui #tutorial-next{font-size:18px!important;margin:5px auto 0!important}
+ .ferry-ui .spotlight-card button .kw{color:var(--chalk)!important}
+ .ferry-ui .port-sheet .modal-actions{border-top:1px solid #ac6a4560!important}
+ .ferry-ui .spotlight-ring{border-color:var(--ochre)!important}
+ @keyframes port-glint{0%,100%{box-shadow:inset 0 0 0 1px #ffdf9b4f,inset 0 -2px #15203255}50%{box-shadow:inset 0 0 0 1px #ffe6a993,inset 0 -2px #15203255}}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) :is(.home-account,.home-ill-menu-panel){animation:port-reveal .2s ease-out both!important}
+ }
+}
+
+@layer ferryWorld {
+ .ferry-ui .port-sheet.rope-pause{position:relative!important;inset:auto!important;display:flex!important;flex-flow:column nowrap!important;align-items:center!important;justify-content:center!important;background:none!important;border:none!important;width:min(92vw,418px)!important;max-height:calc(var(--sky) - 20px)!important;overflow:visible!important;padding:0!important;pointer-events:auto!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .port-pause .rp-options{position:relative!important;display:block!important;inset:auto!important;width:100%!important;height:auto!important;background:none!important;margin:0!important;border:0!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .port-pause[inert],.ferry-ui .port-drawer[hidden]{display:none!important;pointer-events:none!important}
+ .ferry-ui .port-sheet .port-drawer:not([hidden]){
+  position:relative!important;inset:auto!important;max-height:calc(var(--sky) - 36px)!important;overflow:auto!important;display:block!important;
+  color:var(--ink)!important;background:#ffe2ae!important;border:2px solid #be7f51!important;box-shadow:inset 0 0 0 4px #fff0c9!important;
+  margin:0!important;padding:18px!important;border-radius:5px 4px 10px 8px!important;width:100%!important;height:auto!important;pointer-events:auto!important
+ }
+ .ferry-ui .port-sheet .pause-paper :is(h2,h3){margin:.4em 0!important;text-align:center!important}
+ .ferry-ui .port-sheet .pause-paper p{font:14px/1.3 var(--read)!important;text-align:center!important}
+ .ferry-ui .port-sheet .pause-paper .pause-settings{display:flex!important;flex-direction:column!important;gap:4px!important;margin-bottom:15px!important;background:none!important;box-shadow:none!important;border:none!important}
+ .ferry-ui .port-sheet .pause-paper .toggle-line{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;padding:5px 4px!important}
+ .ferry-ui .port-sheet .pause-paper .toggle-line label{flex:1!important;display:block!important}
+ .ferry-ui .port-sheet .pause-paper .toggle-line small{display:block!important}
+ .ferry-ui .port-sheet .pause-paper .toggle-line input[type=checkbox]{position:relative!important;background:#846251!important;padding:0!important;opacity:1!important;width:36px!important;height:22px!important;flex:none!important;border-radius:3px!important;appearance:auto!important;accent-color:#1d5659}
+ .ferry-ui .port-sheet .pause-paper .toggle-line .preference-state{display:none!important}
+ .ferry-ui .pause-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+ .ferry-ui .port-sheet .pause-paper :is(.rp-close,.secondary){position:relative!important;display:block!important;inset:auto!important;width:100%!important;min-height:44px!important}
+ .ferry-ui .port-sheet .pause-paper button.rp-close{position:sticky!important;bottom:0!important;min-height:48px!important;margin:14px auto 0!important;background:var(--sail)!important}
+ .ferry-ui .harbor-medal{display:inline-grid!important;place-items:center!important;border:none!important;background:var(--pine)!important;box-shadow:0 0 0 2px var(--ochre),0 0 0 4px #8d5538!important;border-radius:50%!important;position:relative!important;aspect-ratio:1!important}
+ .ferry-ui .harbor-medal svg{width:100%!important;height:100%!important;position:relative!important}
+ .ferry-ui .harbor-medal:before,.ferry-ui .harbor-medal:after{content:none!important}
+ .ferry-ui .port-sheet .podium,.ferry-ui .port-sheet .rs-table,.ferry-ui .port-sheet .rs-mvp,.ferry-ui .port-sheet .rs-side,.ferry-ui .port-sheet .pod-say,.ferry-ui .port-sheet .start-row{background:none!important;box-shadow:none!important;border-image:none!important}
+ .ferry-ui .port-sheet .podium-row{display:flex!important;align-items:flex-end!important;justify-content:center!important;background:#366568!important;border-top:2px solid #bd8756!important;border-radius:3px 4px 8% 4%!important;min-height:68px!important}
+ .ferry-ui .port-sheet .podium-row .pod-unit{position:relative!important;display:block!important;flex:1 1 0!important;height:auto!important;max-width:75px!important;inset:auto!important}
+ .ferry-ui .port-sheet .podium-row .pod-unit.gen{flex:1.4 1 0!important;max-width:100px!important}
+ .ferry-ui .port-sheet .pod-unit>svg,.ferry-ui .rs-mvp i svg{width:100%!important;height:auto!important}
+ .ferry-ui .port-sheet .rs-mvp i{display:block!important;width:48px!important}
+ .ferry-ui .port-sheet .result-rounds,.ferry-ui .port-sheet .pod-say{color:#6e3c33!important;font:14px/1.34 var(--read)!important}
+ .ferry-ui .port-sheet .rs-row{border-bottom:1px solid #b8875e!important}
+ .ferry-ui .port-sheet .rs-head{background:var(--sea)!important;color:var(--chalk)!important}
+ .ferry-ui .port-sheet .start-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
+ .ferry-ui .port-sheet .start-row button{width:100%!important;min-height:44px!important}
+ .ferry-ui #kw-pop,.ferry-ui #order-help{background:var(--ink)!important;color:var(--chalk)!important;border:2px solid var(--ochre)!important;box-shadow:0 3px 13px #12233180!important;border-radius:4px!important;font:14px/1.36 var(--read)!important}
+ .ferry-ui :is(#kw-pop,#order-help) :is(h2,h3,b,strong,h4){color:var(--ochre)!important;font-family:var(--book)!important}
+ .ferry-ui :is(#kw-pop,#order-help) :is(p,span,div,small){color:var(--chalk)!important;text-shadow:none!important;font-family:var(--read)!important}
+ .ferry-ui :is(#kw-pop,#order-help):before,.ferry-ui :is(#kw-pop,#order-help):after{content:none!important}
+ @keyframes port-hang{from{translate:0 -120px;opacity:.5;rotate:-1.5deg}70%{translate:0 1px;rotate:.65deg}to{translate:0 0;opacity:1;rotate:0deg}}
+ @keyframes port-sway{0%,100%{rotate:-.45deg}50%{rotate:.45deg}}
+ @keyframes port-salute{0%{translate:0 12px;opacity:0}100%{translate:0 0;opacity:1}}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) .port-sheet .pod-unit{animation:port-salute .38s calc(var(--i) * 65ms) ease-out both!important}
+ }
+}
+
+@layer ferryWorld {
+ .ferry-ui .port-sheet .podium,.ferry-ui .port-sheet .podium-row,.ferry-ui .port-sheet .podium .pod-unit,.ferry-ui .port-sheet .rs-record,.ferry-ui .port-sheet .rs-table,.ferry-ui .port-sheet .rs-row,.ferry-ui .port-sheet .rs-mvp{border-image:none!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .podium *::after,.ferry-ui .port-sheet .podium::after,.ferry-ui .port-sheet .podium *::before,.ferry-ui .port-sheet .podium::before,.ferry-ui .port-sheet .rs-table *::after,.ferry-ui .port-sheet .rs-table *::before{content:none!important}
+ .ferry-ui .port-sheet .podium-row{isolation:isolate!important;overflow:hidden!important;min-height:68px!important;height:auto!important;background:linear-gradient(170deg,#1844498c,#164751c4),url(land0.png) 50% 65%/cover!important;padding:5px 4px 8px!important;box-sizing:border-box!important}
+ .ferry-ui .port-sheet .podium-row .pod-unit,.ferry-ui .port-sheet .podium-row .pod-unit svg{margin:0!important;transform:none!important;filter:none!important;overflow:hidden!important;-webkit-box-reflect:unset!important}
+ .ferry-ui .port-sheet .rs-head span{color:var(--chalk)!important;-webkit-text-fill-color:var(--chalk)!important}
+ .ferry-ui .port-sheet .rs-record .rs-medal{background:var(--ochre)!important;border:2px solid #bf7f48!important;display:inline-block!important;width:12px!important;height:12px!important;transform:rotate(45deg)!important;border-radius:0!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .rs-record .rs-medal::after,.ferry-ui .port-sheet .rs-record .rs-medal::before{content:none!important}
+ .ferry-ui .port-sheet .rs-row b{background:none!important;color:#503340!important;border:none!important;box-shadow:none!important}
+ .ferry-ui .port-sheet .rs-row b.lead{color:var(--sea)!important}
+ .ferry-ui .reserve-journal .reserve-row{display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(72px,1fr)!important;align-items:center!important;gap:6px!important;padding:7px 0!important;height:auto!important;border:none!important;border-bottom:1px solid #a86f56!important;box-shadow:none!important;background:none!important}
+ .ferry-ui .port-sheet.reserve-journal .reserve-row button.reserve-inspect{
+  display:grid!important;grid-template-columns:clamp(46px,14vw,68px) 1fr!important;gap:10px!important;align-items:center!important;justify-content:start!important;
+  min-width:0!important;width:100%!important;padding:4px 0!important;height:auto!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;color:#382535!important;text-align:left!important;
+ }
+ .ferry-ui .port-sheet.reserve-journal .reserve-inspect>span:last-child{display:none!important}
+ .ferry-ui .port-sheet .reserve-print{display:block!important;position:relative!important;min-width:0!important;width:100%!important;overflow:visible!important;height:auto!important}
+ .ferry-ui .port-sheet.reserve-journal .reserve-inspect .reserve-print+span{display:flex!important;flex-direction:column!important;gap:4px!important}
+ .ferry-ui .port-sheet.reserve-journal .reserve-inspect .reserve-print+span strong{font:700 clamp(13px,4vw,18px)/1.1 var(--book)!important}
+ .ferry-ui .port-sheet.reserve-journal .reserve-inspect .reserve-print+span small,.ferry-ui .port-sheet .reserve-action small{font:12px/1.3 var(--read)!important;color:#493640!important;white-space:normal!important}
+ .ferry-ui .port-sheet.reserve-journal .reserve-inspect .reserve-print+span :is(small,strong){color:#382535!important;-webkit-text-fill-color:#382535!important}
+ .ferry-ui .port-sheet .reserve-inspect .ferry-card span{color:var(--chalk)!important}
+ .ferry-ui .port-sheet .reserve-row .deploy-price{display:inline-grid!important;place-items:center!important;min-width:20px!important;padding:1px!important;aspect-ratio:1!important;box-sizing:border-box!important;background:var(--ochre)!important;color:var(--ink)!important;border-radius:50%!important;font:13px Space,sans-serif!important}
+ .ferry-ui .port-sheet .deploy-price::before,.ferry-ui .port-sheet .deploy-price::after{content:none!important}
+ .ferry-ui .fc-detail button.reserve-back{background:var(--sea)!important;color:var(--chalk)!important;font:700 16px var(--book)!important;padding:9px!important;border-radius:3px!important;border:1px solid #ad7252!important;text-shadow:none!important;box-shadow:none!important}
+ .ferry-ui .fc-detail button.reserve-back::before,.ferry-ui .fc-detail button.reserve-back::after{content:none!important}
+}
+
+@layer ferryWorld {
+ .ferry-ui .reserve-print .ferry-card svg,.ferry-ui .port-sheet .podium svg,.ferry-ui .port-sheet .slot-crew svg,.ferry-ui .port-sheet .harbor-medal svg{
+   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+ }
+ .ferry-ui .port-sheet .reserve-print .ferry-card :is(.ferry-card-name,.ferry-card-title){color:var(--chalk)!important;font-family:var(--book)!important}
+ .ferry-ui .port-sheet button.reserve-inspect .reserve-print .ferry-card .ferry-card-cost{color:var(--ink)!important}
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .modal.ai-opponents-page{padding:5px!important;max-width:530px!important}
+ .ferry-ui #modal-root .ai-opponents-shell{
+  --ai-brown:#362735;--ai-paper:#ffe5b5;--ai-gold:#efbf7b;
+  background:#193b41!important;border:none!important;box-shadow:none!important;isolation:isolate
+ }
+ .ferry-ui .ai-opponents-shell :is(.ai-rival-header,.ai-rival-header>div,.ai-roster-intro,.ai-roster-foot,.ai-profile-foot,.ai-opponents-scroll,.ai-profile-paper,.ai-profile-hero,.ai-profile-title,.ai-profile-portrait,.ai-rival-plaque){
+  background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important
+ }
+ .ferry-ui .ai-opponents-shell :is(.ai-rival-header,.ai-roster-foot,.ai-profile-foot){background:#16333c!important;color:#ffe7b3!important;padding:9px!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-header>div{background:#9b3d2b!important;clip-path:polygon(0 0,100% 0,96% 90%,50% 100%,4% 90%);padding:5px 6px 11px!important;display:grid!important;justify-items:center!important;align-items:center!important;height:auto!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-rival-header h2{font:bold clamp(17px,5.2vw,26px)/1.14 Georgia,serif!important;color:#fff1c9!important;background:none!important;padding:0!important;margin:2px 0!important;text-shadow:none!important}
+ .ferry-ui #modal-root .ai-rival-header p{color:#ffdf9e!important;font:11px/1.1 Space,sans-serif!important}
+ .ferry-ui .ai-opponents-shell .ai-header-emblem{border:1px solid #efbd72!important;background:#22525b!important}
+ .ferry-ui #modal-root #ai-rival-back{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;border:1px solid #f7c270!important;background:#302532!important;color:#ffe1a8!important}
+ .ferry-ui .ai-opponents-shell .ai-roster-intro{margin:0!important;padding:8px 4px 12px!important;color:#fceac4!important;text-align:center!important}
+ .ferry-ui .ai-opponents-shell .ai-roster-intro b{font:bold 17px Georgia,serif!important}
+ .ferry-ui #modal-root .ai-rival-filters{display:flex!important;gap:5px!important;padding:0 7px 6px!important;margin:0!important;overflow:auto!important;justify-content:safe center!important}
+ .ferry-ui #modal-root .ai-rival-filters button{display:flex!important;align-items:center!important;flex:0 0 auto!important;min-height:43px!important;width:auto!important;padding:4px 7px!important;font:bold 13px/1 Georgia,serif!important;background:#235157!important;color:#ffebc1!important;border:1px solid #9b885c!important;white-space:nowrap!important}
+ .ferry-ui #modal-root .ai-rival-filters button span{white-space:nowrap!important;word-break:keep-all!important}
+ .ferry-ui #modal-root .ai-rival-filters button[aria-pressed=true]{background:#ffdda2!important;color:#292331!important}
+ .ferry-ui #modal-root .ai-rival-filters svg{display:none!important}
+ .ferry-ui .ai-opponents-shell .ai-opponents-scroll{background:linear-gradient(#163c43dc,#132f39ed),url(land0.png) center 20%/cover!important;padding:8px 10px!important}
+ .ferry-ui #modal-root .ai-rival-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:0!important}
+ .ferry-ui #modal-root .ai-rival-grid .ai-rival-card{position:relative!important;display:grid!important;grid-template-rows:112px minmax(52px,auto)!important;box-sizing:border-box!important;height:auto!important;margin:0!important;padding:0!important;border:1px solid #d9a363!important;background:#2d2532!important;border-radius:2px 2px 4% 4%!important;overflow:hidden!important;box-shadow:0 3px 0 #121e28!important}
+ .ferry-ui #modal-root .ai-rival-avatar{display:grid!important;place-items:center!important;position:relative!important;inset:auto!important;isolation:isolate!important;overflow:hidden!important;width:100%!important;height:100%!important;margin:0!important;background:radial-gradient(circle at 60% 46%,#fff0b8 0 21%,transparent 22%),linear-gradient(165deg,#568383 0%,#d5d7ab 63%,#578786 63.5%,#163942 91%)!important}
+ .ferry-ui #modal-root .ai-rival-avatar[data-faction=aliens]{background:radial-gradient(circle at 40% 50%,#ffd387 0 23%,transparent 24%),linear-gradient(160deg,#813c46,#ed9357 67%,#a04e3a 67.5%,#402c38)!important}
+ .ferry-ui #modal-root .ai-rival-avatar[data-faction=frost]{background:linear-gradient(30deg,#cedbda 0 32%,transparent 33%),linear-gradient(133deg,#405879,#94bfd1 60%,#528093 61%,#1c3845)!important}
+ .ferry-ui #modal-root .ai-rival-avatar[data-faction=squirrels]{background:radial-gradient(circle at 43% 47%,#fff0af 0 22%,transparent 23%),linear-gradient(24deg,#814335 0 28%,#ce7744 29%,#f9cf8d 62%,#b36b49)!important}
+ .ferry-ui #modal-root .ai-rival-avatar>svg{position:absolute!important;inset:17% 0 1%!important;width:100%!important;height:82%!important;max-height:140px!important;margin:auto!important;transform-origin:50% 90%!important;filter:none!important}
+ .ferry-ui #modal-root .ai-rival-avatar:is(.ai-profile-portrait){width:34%!important;flex:0 0 34%!important;height:130px!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-plaque{display:grid!important;position:static!important;place-items:center!important;height:auto!important;transform:none!important;gap:4px!important;padding:5px 1px 7px!important;color:#ffebc8!important;min-width:0!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-plaque b{font:bold clamp(12px,3.7vw,17px)/1.1 Georgia,serif!important;color:#ffebc6!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-plaque span{font:12px/1.15 Space,sans-serif!important;color:#ebc289!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-chip{position:absolute!important;inset:0 0 auto!important;display:flex!important;justify-content:space-between!important;pointer-events:none!important}
+ .ferry-ui .ai-opponents-shell .ai-rival-chip>*{background:#14343b!important;border:none!important;border-radius:0!important;font:12px/1.05 Space,sans-serif!important;color:#ffe9be!important;padding:3px 5px!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-hero{display:flex!important;align-items:center!important;gap:9px!important;padding:0 0 8px!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-title,.ferry-ui .ai-opponents-shell .ai-profile-title :is(h3,span){color:#ffebc3!important;text-shadow:none!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-title h3{font:bold clamp(18px,5vw,25px) Georgia,serif!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-paper{background:#ffe6b5!important;padding:15px!important;color:#352433!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-paper li>span>svg{width:100%!important;height:100%!important;max-height:64px!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-paper h3{color:#5c302b!important;font:bold 20px/1.15 Georgia,serif!important}
+ .ferry-ui .ai-opponents-shell #ai-challenge{background:#a73d26!important;color:#ffe9be!important;display:grid!important;justify-items:center!important;font:bold 17px/1.16 Georgia,serif!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-avatar>svg{animation:harbor-watch 4.3s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) #modal-root .ai-rival-card:nth-child(even) .ai-rival-avatar>svg{animation-delay:-2.2s!important}
+ }
+}
+@keyframes harbor-watch{to{transform:translateY(-2px) rotate(2deg)}}
+
+@layer ferryLayout{
+ .ferry-ui #modal-root .ai-opponents-shell :is(.ai-rival-avatar,.ai-profile-hero,.ai-profile-paper)::before,
+ .ferry-ui #modal-root .ai-opponents-shell :is(.ai-rival-avatar,.ai-profile-hero,.ai-profile-paper)::after{content:none!important;display:none!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper{background:#ffdfad!important;padding:12px!important;border-radius:4px!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper :is(h4,p,strong,b,small,li){color:#352631!important;text-shadow:none!important;font-family:Harbor,Georgia,serif!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper li>span:first-child{border:1px solid #896047!important;border-radius:2px!important;background:linear-gradient(#83ab9e,#ffe0ac)!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper li>small{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;min-height:0!important;border:0!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper li{min-width:0!important}
+ .ferry-ui #modal-root .ai-opponents-shell .ai-profile-paper li b{white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important}
+ .ferry-ui #modal-root .ai-opponents-shell svg svg{overflow:hidden!important;max-width:none!important;max-height:none!important;filter:none!important;display:inline!important}
+ .ferry-ui #modal-root .ai-opponents-shell svg image{max-width:none!important;max-height:none!important;filter:none!important;display:inline!important}
+ .ferry-ui #modal-root .ai-profile-deck>ul:not(.ai-profile-spells){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-items:center!important;gap:9px!important}
+ .ferry-ui #modal-root .ai-profile-deck>ul li :is(b,small) span{
+   display:inline!important;min-height:0!important;height:auto!important;min-width:0!important;width:auto!important;max-width:none!important;background:none!important;
+   border:none!important;box-shadow:none!important;aspect-ratio:auto!important;margin:0!important;color:#2e3742!important
+ }
+ .ferry-ui #modal-root .ai-opponents-shell .ai-rival-filters button{padding-inline:4px!important;font-size:clamp(12px,3.15vw,15px)!important}
+ .ferry-ui #modal-root .ai-rival-filters{display:grid!important;grid-template-columns:auto auto auto auto auto!important;gap:3px!important;margin-inline:2px!important;padding-inline:2px!important;justify-content:stretch!important}
+ @media(max-width:385px){
+  .ferry-ui #modal-root .ai-rival-filters{grid-template-columns:auto 1fr 1fr!important}
+  .ferry-ui #modal-root .ai-rival-filters button:first-child{grid-row:span 2!important;min-width:48px!important}
+  .ferry-ui #modal-root .ai-opponents-shell .ai-rival-filters button{min-height:34px!important}
+ }
+}
+
+@layer ferryLayout{
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;height:auto!important;min-height:0!important;max-height:92dvh!important;width:min(calc(100vw - 28px),400px)!important;max-width:none!important;aspect-ratio:auto!important;padding:28px 20px 22px!important;overflow:auto!important;text-align:center!important}
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm>*{position:static!important;transform:none!important;margin:0!important;box-sizing:border-box!important;inset:auto!important;width:100%!important}
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm :is(h2,p,.eyebrow){color:#402c33!important;text-shadow:none!important}
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm button{display:block!important;height:auto!important;min-height:48px!important;color:#fff1d3!important;font:bold 17px/1.25 var(--book)!important;background:#165358!important;border:1px solid #93513b!important;border-radius:3px!important;box-shadow:0 2px #4e2b2d!important}
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm #resume-match{background:#a84028!important}
+ .ferry-ui #modal-root .saved-match-sheet.garden-confirm #keep-saved{background:#ffebc4!important;color:#30252f!important}
+ .ferry-ui #modal-root .port-study h2{font:bold clamp(21px,6.2vw,30px)/1.2 var(--book)!important;color:var(--chalk)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+ .ferry-ui #modal-root .ai-opponents-shell::before,.ferry-ui #modal-root .ai-opponents-shell::after{display:none!important;content:none!important}
+}
+
+@layer ferryLayout{
+ .ferry-ui #modal-root .port-sheet.arena-choice{width:min(94vw,480px)!important;background:#192f35!important;border:2px solid #cf9e5e!important;padding:14px!important}
+ .ferry-ui #modal-root .port-routes{display:grid;gap:13px;padding-bottom:6px}
+ .ferry-ui #modal-root .port-routes h2{color:var(--chalk)!important;text-align:center!important;margin:8px auto 4px!important;font:700 clamp(24px,6vw,34px)/1.2 var(--book)!important}
+ .ferry-ui #modal-root .port-routes .route-ticket{
+   display:block!important;position:relative!important;overflow:hidden!important;padding:0!important;background:#214f4b!important;
+   width:100%!important;height:auto!important;max-height:none!important;
+   border:1.5px solid #efca7e!important;border-radius:3px 12px 3px 12px!important;box-shadow:0 4px 0 #0d2026!important
+ }
+ .ferry-ui #modal-root .port-routes #arena-ladder{background:#883e2e!important}
+ .ferry-ui #modal-root .route-ticket>svg{display:block!important;position:relative!important;width:100%!important;height:clamp(72px,14svh,140px)!important;max-width:none!important;max-height:none!important;overflow:hidden!important}
+ .ferry-ui #modal-root .port-routes .route-ticket>span{display:grid!important;gap:4px!important;color:#fff0c8!important;padding:12px 29px 13px 14px!important;text-align:left!important;border-top:1px solid #ffd07a;position:relative}
+ .ferry-ui #modal-root .port-routes .route-ticket>span:after{content:'›';font:34px/1 var(--book);position:absolute;top:50%;transform:translateY(-50%);right:10px;color:#fecc7e}
+ .ferry-ui #modal-root .port-routes .route-ticket b{font:700 clamp(19px,5.6vw,24px)/1.14 var(--book)!important;color:#fff1cd!important}
+ .ferry-ui #modal-root .port-routes .route-ticket small{font:clamp(13px,3.5vw,16px)/1.2 var(--read)!important;color:#fff1cd!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .route-ticket>svg{animation:arena-drift 12s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root #arena-ladder>svg{animation-delay:-7s}
+ }
+ @keyframes arena-drift{from{transform:scale(1.02)}to{transform:scale(1.07) translateX(-1%)}}
+}
+
+/* Custom Battle, with the team's decks as the focal point. The header and
+   launch bar each occupy a separate row. Only the settings between them scroll. */
+@layer ferryWorld {
+ .ferry-ui #modal-root .overlay:has(>.match-setup){
+  align-items:center!important;justify-content:center!important;
+  padding:calc(6px + env(safe-area-inset-top,0px)) 5px calc(6px + env(safe-area-inset-bottom,0px))!important
+ }
+ .ferry-ui #modal-root .port-sheet.match-setup{
+  --setup-brass:#d6a15c;--setup-gap:clamp(4px,.55dvh,7px);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  width:min(100%,530px)!important;max-width:530px!important;
+  height:min(950px,calc(var(--sky) - 12px))!important;max-height:calc(var(--sky) - 12px)!important;
+  min-height:0!important;display:block!important;overflow:hidden!important;
+  background:linear-gradient(173deg,#215051,#1a363d 30%,#212433 88%)!important;
+  padding:0!important;margin:auto!important;color:var(--chalk)!important;
+  border:2px solid var(--setup-brass)!important;border-radius:3px 4px 10px 7px!important;
+  box-shadow:0 6px 22px #0b152273,inset 0 0 0 3px #282431!important
+ }
+ .ferry-ui #modal-root .port-sheet.match-setup:has(.setup-card[hidden]){
+  height:min(655px,calc(var(--sky) - 12px))!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-shell{
+  height:100%!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+  grid-template-columns:minmax(0,1fr)!important;color:var(--chalk)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;
+  position:relative!important;isolation:isolate;overflow:hidden!important;
+  min-height:clamp(62px,9.4dvh,110px)!important;padding:8px 11px!important;
+  border-bottom:2px solid var(--setup-brass)!important;background:#123239!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-scene{
+  display:block!important;position:absolute!important;inset:0;z-index:-1;overflow:hidden;pointer-events:none
+ }
+ .ferry-ui #modal-root .match-setup .setup-scene>svg{
+  display:block!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-scene::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#092733d9 4%,#0b273299 36%,#14283815 72%),linear-gradient(0deg,#141f2c61,transparent 68%)
+ }
+ .ferry-ui #modal-root .match-setup .setup-top .setup-title{flex:1;min-width:0;text-align:left}
+ .ferry-ui #modal-root .match-setup .setup-title h2{
+  color:#fff3d3!important;text-shadow:0 2px 2px #1e2431!important;text-align:left!important;
+  font:700 clamp(17px,5.4vw,26px)/1.1 var(--book)!important;margin:0!important;white-space:normal!important;overflow-wrap:normal!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-title small{
+  display:block!important;color:#ffcf83!important;text-shadow:0 1px #182b36!important;
+  font:11px/1.35 var(--read)!important;letter-spacing:.15em!important;margin:0 0 3px!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top button{
+  background:#1d2731ee!important;color:var(--chalk)!important;border:1px solid var(--ochre)!important;
+  padding:5px 9px!important;min-height:39px!important;max-width:32%!important;border-radius:3px 4px 7px 5px!important;
+  font:700 clamp(12px,3.55vw,16px)/1.15 var(--book)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top .back-btn{
+  display:grid!important;place-items:center!important;line-height:1!important;flex:none!important;
+  height:40px!important;width:40px!important;min-width:40px!important;color:var(--ochre)!important;
+  border-radius:50%!important;font-size:28px!important;padding:0 1px 4px 0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view{
+  min-width:0!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+  gap:var(--setup-gap)!important;overflow:auto!important;overscroll-behavior:contain;
+  scroll-padding-block:10px!important;padding:6px clamp(9px,3.2vw,16px) 7px!important;
+  color:var(--chalk)!important;scrollbar-width:thin;scrollbar-color:#bc8751 #152631
+ }
+ .ferry-ui #modal-root .match-setup :is(.setup-view,.setup-options)>*{flex:none!important;margin:0!important;min-width:0}
+ .ferry-ui #modal-root .match-setup .setup-options{display:contents}
+ .ferry-ui #modal-root .match-setup .setup-view [hidden]{display:none!important}
+ .ferry-ui #modal-root .match-setup :is(.setup-hint,.setup-rules,.setup-hint *){
+  color:#e3d6ba!important;font:clamp(12px,3.14vw,14px)/1.28 var(--read)!important;text-align:center!important;
+  margin:0!important;text-wrap:pretty
+ }
+ .ferry-ui #modal-root .match-setup .setup-rules-choice .setup-label{display:none!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg{
+  display:grid!important;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:3px!important;
+  background:#101f2a80!important;border-radius:4px!important;padding:2px!important;opacity:1!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .seg button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:38px!important;height:auto!important;gap:2px!important;
+  padding:5px 3px!important;border:1px solid transparent!important;border-radius:2px 2px 5px 4px!important;
+  box-shadow:none!important;background:transparent!important;color:#f7e7ca!important;
+  font:700 clamp(13px,3.65vw,17px)/1.14 var(--book)!important;overflow-wrap:normal!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .seg button[aria-checked=true]{
+  background:linear-gradient(172deg,#337774,#1a555b)!important;border-color:#efb763!important;
+  box-shadow:inset 0 -2px #13253361!important;color:#fff4d8!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .rules-choice button[aria-checked=true]{
+  background:linear-gradient(170deg,#bb5136,#9f3826)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .seg button:disabled{
+  background:#1b2c34!important;color:#a1adab!important;opacity:1!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .big{
+  background:none!important;gap:8px!important;padding:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .big button{
+  min-height:49px!important;background:#253842!important;border-color:#73918d!important;font-size:clamp(14px,4vw,18px)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .big button small{
+  font:12px/1.12 var(--read)!important;color:#ffe29d!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .matchup{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"you rival" "actions actions";
+  gap:6px 8px;align-items:stretch!important;margin-block:auto!important
+ }
+ .ferry-ui #modal-root .match-setup #you-slot{grid-area:you;--deck-ink:#16474d;--deck-color:#277a76;--deck-tint:#accab5}
+ .ferry-ui #modal-root .match-setup #rival-slot{grid-area:rival;--deck-ink:#78342c;--deck-color:#ac4c32;--deck-tint:#e4ae84}
+ .ferry-ui #modal-root .match-setup .matchup .deck-slot{
+  background:linear-gradient(156deg,#fff0c6 2%,var(--deck-tint) 84%)!important;
+  border:1px solid #efbc74!important;box-shadow:0 3px #101f2899!important;border-radius:5px 5px 9px 6px!important;
+  min-width:0!important;isolation:isolate;overflow:hidden!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot::before{content:none!important}
+ .ferry-ui #modal-root .match-setup .matchup .deck-slot .slot-face{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"label change" "crew crew" "name name"!important;grid-template-rows:auto 1fr auto!important;
+  gap:0!important;padding:0!important;align-items:stretch!important;min-height:100%;text-align:left!important
+ }
+ .ferry-ui #modal-root .match-setup .slot-face :is(.slot-label,.slot-change){
+  display:flex!important;align-items:center!important;background:var(--deck-ink)!important;color:#fff0ce!important;
+  min-width:0!important;min-height:26px!important;padding:4px 0 4px 7px!important;align-self:stretch!important;
+  font:clamp(10px,2.72vw,12px)/1.1 var(--read)!important;border-radius:0!important;letter-spacing:.025em!important
+ }
+ .ferry-ui #modal-root .match-setup .slot-face .slot-change{
+  font-size:0!important;padding:0 6px 0 2px!important;justify-content:center!important;color:#ffd27f!important
+ }
+ .ferry-ui #modal-root .match-setup .slot-face .slot-change::after{content:"▾";font:18px/1 var(--book)}
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-crew{
+  justify-content:center!important;align-items:flex-end!important;
+  min-height:clamp(54px,7.2dvh,72px)!important;padding:4px 4px 10px!important;margin:0!important;position:relative
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-crew::before{
+  content:"";position:absolute;inset:auto 7% 14% 7%;height:18%;background:#2a25324a;border-radius:50%;transform:skewX(30deg)
+ }
+ .ferry-ui #modal-root .match-setup .slot-crew :is(.slot-unit,.slot-general){
+  display:block!important;position:relative!important;flex:0 0 23%!important;height:clamp(34px,5.3dvh,52px)!important;
+  margin:0 -2.55%!important
+ }
+ .ferry-ui #modal-root .match-setup .slot-crew .slot-general{
+  flex-basis:30%!important;height:clamp(40px,5.5dvh,58px)!important
+ }
+ .ferry-ui #modal-root .match-setup .slot-crew .slot-unit .slot-cost{
+  position:absolute!important;display:grid!important;place-items:center!important;left:50%!important;top:auto!important;
+  bottom:-8px!important;width:16px!important;height:16px!important;min-width:16px!important;
+  border-radius:50%!important;padding:0!important;background:#ffdc8e!important;
+  transform:translateX(-50%)!important;font:700 11px/1 var(--book)!important;color:#2a242f!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name{
+  width:100%;padding:5px 4px 7px!important;align-self:stretch!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;color:#fff2cb!important;background:linear-gradient(170deg,var(--deck-color),var(--deck-ink))!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name b{
+  width:100%;color:#fff5dc!important;font:700 clamp(13px,3.66vw,17px)/1.14 var(--book)!important;
+  text-wrap:balance;overflow-wrap:anywhere!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name small{
+  margin-top:3px!important;font:clamp(11px,2.93vw,13px)/1.14 var(--read)!important;color:#fff2d4!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot.assigned .slot-name{grid-row:2/-1}
+ .ferry-ui #modal-root .match-setup .deck-slot.assigned .slot-label{grid-column:1/-1}
+ .ferry-ui #modal-root .match-setup .deck-slot:focus-within{
+  outline:3px solid #ffe09d!important;outline-offset:1px!important
+ }
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-select{z-index:3!important}
+ .ferry-ui #modal-root .match-setup .matchup .vs-row{
+  grid-area:actions;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  gap:7px!important;margin:0!important;min-height:38px!important
+ }
+ .ferry-ui #modal-root .match-setup .matchup .vs-row .slot-edit{
+  color:#ffe6b2!important;font:700 14px/1.1 var(--book)!important;padding:5px 3px!important;
+  min-height:38px!important;border:0!important;border-bottom:1px solid #bf925979!important;
+  background:none!important;box-shadow:none!important
+ }
+ .ferry-ui #modal-root .match-setup .matchup .vs-row .slot-edit:disabled{opacity:.6!important}
+ .ferry-ui #modal-root .match-setup .matchup .vs-badge{
+  width:40px!important;height:40px!important;border:none!important;border-radius:0!important;
+  clip-path:polygon(0 9%,50% 0%,100% 9%,90% 75%,50% 100%,10% 75%);
+  background:var(--ochre)!important;color:#fff3d5!important;position:relative;isolation:isolate;
+  font:700 15px/1 var(--book)!important;padding-bottom:3px
+ }
+ .ferry-ui #modal-root .match-setup .matchup .vs-badge::before{
+  content:"";position:absolute;inset:2px;clip-path:inherit;z-index:-1;background:#3b2730
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .setup-card:not([hidden]){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--setup-gap) 8px!important;
+  padding:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-card .setup-row{
+  min-width:0!important;min-height:0!important;gap:3px!important;
+  margin:0!important;padding:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-card .setup-row:nth-child(n+3){grid-column:1/-1}
+ .ferry-ui #modal-root .match-setup .setup-card .setup-label{
+  font:11px/1.1 var(--read)!important;letter-spacing:.12em!important;color:var(--ochre)!important;text-align:center!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-card .setup-row .seg button{
+  font:clamp(12px,3.36vw,15px)/1.1 var(--read)!important;white-space:normal!important;min-height:36px!important;
+  padding:3px 1px!important;min-width:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-card #bot-row.off{display:none!important}
+ .ferry-ui #modal-root .match-setup .setup-card .seg[data-seg=difficulty-select]{
+  grid-template-columns:1.05fr .7fr 1fr .73fr 1.31fr;grid-auto-flow:row;gap:2px!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-card .seg[data-seg=map-select]{
+  grid-template-columns:.91fr .82fr 1.03fr 1.15fr 1.04fr;grid-auto-flow:row;gap:2px!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-links{
+  display:flex;align-items:stretch;gap:8px;min-width:0;padding-top:2px
+ }
+ .ferry-ui #modal-root .match-setup .setup-links :is(#setup-campaign,#setup-ai-opponents):not([hidden]){
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;justify-content:center!important;
+  align-items:center!important;margin:0!important;padding:5px 2px!important;gap:1px!important;
+  border:1px solid #95694c!important;background:#302936!important;text-align:center!important;
+  min-height:46px!important;min-width:0!important;height:auto!important;box-shadow:inset 3px 0 #764b3966,inset -3px 0 #764b3966!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-links #setup-ai-opponents :is(.ai-roster-entry-icon,i){display:none!important}
+ .ferry-ui #modal-root .match-setup .setup-links :is(#setup-campaign,#setup-ai-opponents) b{
+  display:block!important;color:#ffdaa0!important;font:700 clamp(14px,3.65vw,17px)/1.14 var(--book)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-links :is(#setup-campaign,#setup-ai-opponents) small{
+  display:block!important;margin:0!important;font:clamp(11px,2.96vw,13px)/1.18 var(--read)!important;color:#f3e4c9!important;
+  white-space:normal!important;text-align:center!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .setup-rules{
+  display:block!important;font-size:clamp(11px,3.02vw,13px)!important;line-height:1.22!important;color:#e0cfb9!important;text-wrap:balance
+ }
+ .ferry-ui #modal-root .match-setup .setup-view :is(.setup-rules,.setup-hint) :is(.kw,[data-kw]){
+  color:#ffda8e!important;-webkit-text-fill-color:currentColor!important;
+  text-decoration-color:#edae65!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-shell .setup-foot{
+  position:static!important;display:block!important;padding:5px clamp(9px,3.2vw,16px) 7px!important;
+  border-top:1px solid #ce995a!important;background:#211f2b!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  width:100%!important;min-height:52px!important;height:auto!important;
+  background:linear-gradient(172deg,#bc5033,#9b361f)!important;
+  margin:0!important;padding:6px 8px!important;box-shadow:inset 0 -3px #712626,inset 0 0 0 2px #f7bb784f!important;
+  border:1px solid #f2b368!important;border-radius:2px 3px 9px 5px!important
+ }
+ .ferry-ui #modal-root .match-setup #start-match span{
+  color:#fff3ca!important;font:700 clamp(20px,5.8vw,26px)/1.04 var(--book)!important;transform:none!important
+ }
+ .ferry-ui #modal-root .match-setup #start-match #start-sub{
+  color:#fff2d7!important;font:clamp(12px,3.3vw,14px)/1.14 var(--read)!important;white-space:normal!important
+ }
+ .ferry-ui #modal-root .match-setup button:focus-visible{
+  outline:2px solid #ffe289!important;outline-offset:1px!important;position:relative;z-index:2
+ }
+ @media(min-width:840px) and (min-height:560px){
+  .ferry-ui #modal-root .port-sheet.match-setup:has(.setup-card:not([hidden])){
+   width:min(97vw,940px)!important;max-width:940px!important;height:min(710px,calc(var(--sky) - 20px))!important
+  }
+  .ferry-ui #modal-root .match-setup:has(.setup-card:not([hidden])) .setup-view{
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+   grid-template-rows:auto auto auto auto;align-content:center;align-content:safe center;gap:10px 25px!important;padding-inline:21px!important
+  }
+  .ferry-ui #modal-root .match-setup:has(.setup-card:not([hidden])) .setup-view .setup-options{
+   display:flex;flex-direction:column;justify-content:center;gap:12px;grid-row:1/-1;grid-column:2
+  }
+  .ferry-ui #modal-root .match-setup .setup-card .setup-row .seg button{font-size:14px!important}
+  .ferry-ui #modal-root .match-setup .setup-top{
+   min-height:clamp(90px,17dvh,138px)!important;padding-inline:24px!important
+  }
+  .ferry-ui #modal-root .match-setup:has(.setup-card:not([hidden])) .setup-scene>svg{
+   width:62%!important;margin-inline:auto!important;
+   mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent)
+  }
+  .ferry-ui #modal-root .match-setup .setup-foot #start-match{max-width:440px!important;margin:auto!important}
+ }
+ @media(max-width:361px){
+  .ferry-ui #modal-root .match-setup .setup-top{padding-inline:7px!important;gap:5px!important}
+  .ferry-ui #modal-root .match-setup .setup-top #setup-friend{padding-inline:5px!important;font-size:12px!important}
+  .ferry-ui #modal-root .match-setup .setup-view{padding-inline:7px!important}
+  .ferry-ui #modal-root .match-setup .setup-view .seg button{font-size:12px!important}
+  .ferry-ui #modal-root .match-setup .setup-card .setup-row .seg button{font-size:11px!important}
+  .ferry-ui #modal-root .match-setup .setup-view .seg.big button{font-size:14px!important}
+  .ferry-ui #modal-root .match-setup .setup-view .seg.big button small{font-size:11px!important}
+  .ferry-ui #modal-root .match-setup .slot-face .slot-label{padding-left:4px!important;font-size:9.5px!important}
+ }
+ @media(max-height:740px){
+  .ferry-ui #modal-root .match-setup .setup-top{min-height:58px!important;padding-block:5px!important}
+  .ferry-ui #modal-root .match-setup .setup-shell .setup-foot{padding-block:5px 6px!important}
+  .ferry-ui #modal-root .match-setup .setup-view{padding-top:7px!important}
+ }
+ @media(max-height:465px){
+  .ferry-ui #modal-root .match-setup .setup-title small{display:none!important}
+  .ferry-ui #modal-root .match-setup .setup-top{min-height:46px!important;padding-block:3px!important}
+  .ferry-ui #modal-root .match-setup .setup-foot #start-match{min-height:44px!important;padding-block:3px!important}
+ }
+ @media (prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene>svg{animation:arena-drift 16s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-hull{transform-origin:494px 285px;animation:ff-roll 6.9s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-sail{transform-origin:493px 226px;animation:ff-billow 5.2s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-mill{transform-origin:548px 119px;animation:ff-mill 31s linear infinite}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-bell{transform-origin:505px 54px;animation:ff-bell 13s ease-in-out infinite}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .setup-scene .ff-lamp-glint{animation:ff-light 2.8s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .match-setup .slot-crew .slot-unit svg{
+   transform-origin:50% 90%;animation:setup-ready 4.4s ease-in-out calc(var(--i) * -.9s) infinite alternate
+  }
+ }
+ @keyframes setup-ready{from{transform:translateY(.3px)}to{transform:translateY(-1px) rotate(.8deg)}}
+}
+
+@layer ferryWorld {
+ .ferry-ui #modal-root .result-sheet .voyage-end {
+  display:block!important;position:relative!important;isolation:isolate;flex-shrink:0;pointer-events:none;
+  width:100%!important;height:clamp(64px,14dvh,116px)!important;overflow:hidden!important;
+  border:1px solid #874527!important;border-radius:4px!important;
+  background:#25494b!important;margin:0 0 4px!important;padding:0!important
+ }
+ .ferry-ui #modal-root .result-sheet .voyage-end>svg{
+  display:block!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important
+ }
+ .ferry-ui #modal-root .result-sheet .voyage-end i{
+  display:block!important;position:absolute!important;bottom:2%;left:8%;height:94%;aspect-ratio:1;
+  background:radial-gradient(closest-side at 50% 93%,#1f2a3780,transparent);filter:drop-shadow(0 2px 2px #18253761)
+ }
+ .ferry-ui #modal-root .result-sheet .voyage-end i svg{display:block!important;width:100%!important;height:100%!important}
+ @media(max-height:600px){.ferry-ui #modal-root .result-sheet:has(.voyage-end){gap:7px!important;padding:10px 16px!important}}
+ @media(max-height:425px){.ferry-ui #modal-root .result-sheet .voyage-end{display:none!important}}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end>svg{animation:arena-drift 13s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end i svg{transform-origin:50% 88%;animation:setup-ready 2.1s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end .ff-hull{transform-origin:494px 285px;animation:ff-roll 5.7s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) #modal-root .voyage-end .ff-sail{transform-origin:493px 226px;animation:ff-billow 4s ease-in-out infinite alternate}
+ }
+}

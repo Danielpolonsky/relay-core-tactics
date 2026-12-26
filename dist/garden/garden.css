@@ -1313,7 +1313,9 @@
 
 /* The covered match has thousands of SVG nodes and hundreds of style selectors.
    Keep its layout box, but never re-style / rasterize it for a menu tab swap. */
-body:has(#modal-root .modal.home) #app {content-visibility:hidden;}
+/* Ferry already suspends animation under menus. Keeping the board laid out
+   prevents stale hidden SVG layers when a saved battle is resumed. */
+body:not(.ferry-ui):has(#modal-root .modal.home) #app {content-visibility:hidden;}
 
 @layer garden {
  #modal-root .relay-deck-catalog .dc-card.dc-entire-paint {background-image:var(--dc-under,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;}

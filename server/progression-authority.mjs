@@ -5,15 +5,15 @@
 import {createHash,randomInt} from 'node:crypto';
 import * as E from '../dist/engine.js';
 import content from '../dist/content.json' with {type:'json'};
-import {campaignView} from '../dist/progression/campaign.js';
+import {campaignView,TRACKS} from '../dist/progression/campaign.js';
 import {safeKey,copy,requireRule as need} from '../dist/progression/catalog.js';
 import {createChestService,createChestHandler,createAuthoritativeCollectionStore} from './chest-service.mjs';
 import {createRewardMatchJournal,accountKey} from './reward-match-journal.mjs';
 import {createRankedMatchmaker,RANKED_AI_FALLBACK_MS} from './ranked-matchmaker.mjs';
-import {rankedBotSelection} from './ranked-ai.mjs';
+import {rankedBattleMap,rankedBotSelection} from './ranked-ai.mjs';
 import {createCollectionRoomService} from './collection-match-policy.mjs';
 import {playerView} from './rooms.mjs';
-import {projectChestInventory,enterRankedArena,claimArenaMilestone} from './chest-economy.mjs';
+import {projectChestInventory,projectResearch,enterRankedArena,claimArenaMilestone} from './chest-economy.mjs';
 import {LIVE_REWARD_POLICY,RANKED_ARENA_CAPS,rankedArenaForProfile,rankMatchArena,projectArenaView,rewardCardAvailable} from './release-economy.mjs';
 import {check,fail,strictKeys,nat,prepareAccountCollection,lockedDeck,deckList,collectionOperation,authoredDeck,campaignEncounter,arenaEncounter,afterVerifiedSettlement} from './collection-lifecycle.mjs';
 E.configure(content);
@@ -50,7 +50,7 @@ function safeProfile(p){
  return copy(out);
 }
 export function createProgressionAuthority({store,accountsHandler,catalog,policy=LIVE_REWARD_POLICY,allowPrivateTest=false,
- now=()=>Date.now(),journalOptions={},matchmakerOptions={},rng=randomInt}={}){
+ now=()=>Date.now(),journalOptions={},matchmakerOptions={},rng=randomInt,soloRandom=randomInt}={}){
  need(catalog?.byId&&store&&accountsHandler,'Missing authoritative services');
  const d={c:catalog,content,engine:E},collections=createAuthoritativeCollectionStore({store,catalog});
  const queue=createRankedMatchmaker({store,collections,rankedArenaForProfile,rankMatchArena,policy,now,selectFallback:rankedBotSelection,...matchmakerOptions});
@@ -67,12 +67,15 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   if(!p)p=await collections.provisionVerifiedCollection(owner,prepareAccountCollection(d));
   return p;
  }
- async function projection(owner,account){
+ async function projection(owner,account,researchOnly=false){
   const p=await enroll(owner),entry=await queue.getEntry(owner);const pub=safeProfile(p);
   if(entry?.status==='matched'&&entry.kind==='campaign'){
    pub.campaign.active={runId:entry.matchId,opponentId:entry.stageId};
   }else pub.campaign.active=null;
-  return {owner,profile:pub,inventory:projectChestInventory(p,catalog),campaign:campaignView(d,pub),
+  // A routine deck or research refresh need not resend every opened reward.
+  // Older clients and explicit chest reads keep the complete projection.
+  const inventory=researchOnly?{revision:p.revision,chests:[],partial:true,research:projectResearch(p,catalog)}:projectChestInventory(p,catalog);
+  return {owner,profile:pub,inventory,campaign:campaignView(d,pub),
    arena:projectArenaView(p,catalog),decks:deckList(d,p,account),
    ranked:entry&&entry.status!=='changing-arena'?(entry.status==='queued'?queuedView(entry):activeView(entry)):{status:'idle'}};
  }
@@ -182,10 +185,10 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   if(kind==='campaign')o=campaignEncounter(d,p,data.stageId);
   else if(kind==='arena')o=arenaEncounter(d,p,data.stageId);
   else{
-   const faction=E.factionOf(south),opponents=content.assaultPresets.filter(x=>x.id.endsWith('_easy')&&x.faction!==faction);
+   const faction=E.factionOf(south),opponents=content.assaultPresets.filter(x=>x.faction!==faction&&TRACKS.some(t=>t.deckId===x.id));
    check(opponents.length,503,'Solo opponent unavailable');
-   const chosen=opponents[randomInt(opponents.length)];
-   o={deck:authoredDeck(d,chosen.id),mapId:'atrium',difficulty:'standard'};
+   const chosen=opponents[soloRandom(opponents.length)];
+   o={deck:authoredDeck(d,chosen.id),mapId:rankedBattleMap(soloRandom),difficulty:'standard'};
   }
   const spec={kind,stageId:o.stageId??null,accounts:{S:owner,N:null},decks:{S:south,N:o.deck},names:{S:account.username,N:o.deck.name||'Relay AI'},mapId:o.mapId,difficulty:o.difficulty};
   await queue.reap(settleAndNote);
@@ -240,7 +243,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    check(['GET','POST'].includes(request.method),405,'Use GET or POST');
    const path=new URL(request.url).pathname,{owner,account}=await verifiedAccount(request,accountsHandler);
    if(path==='/api/chests'){await enroll(owner);return chestHandler(request);}
-   if(path==='/api/progression')return response(request.method==='GET'?await projection(owner,account):await mutate(owner,await parse(request)));
+   if(path==='/api/progression')return response(request.method==='GET'?await projection(owner,account,request.headers.get('x-relay-inventory')==='research'):await mutate(owner,await parse(request)));
    if(path==='/api/ranked')return response(await ranked(request,owner,account));
    return response({error:'Not found.'},404);
   }catch(e){

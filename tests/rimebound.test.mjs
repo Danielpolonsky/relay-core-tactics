@@ -25,12 +25,14 @@ const freeze=(s,id)=>Object.assign(s.units[id],{chill:0,frozen:{untilOwnerTurn:s
 const coldUnit=(s,id,n=1)=>Object.assign(s.units[id],{chill:n,frozen:null,warm:null});
 const damage=n=>n.events.find(e=>e.type==='damage')?.amount;
 
-test('Rimebound has 12 crew, 32 owned/shared spells and four valid 14-card presets',()=>{
+test('Rimebound has 12 crew, 32 owned/shared spells and seven valid 14-card presets including both starters',()=>{
  assert.equal(frost.length,12);assert.equal(C.cards.filter(d=>d.faction==='frost').length,32);
  assert.equal(C.cards.filter(d=>d.faction==='frost'&&d.kind==='common').length,20);
  assert.equal(new Set(C.cards.map(d=>d.id)).size,C.cards.length);
  for(const u of frost){assert.equal(u.signatureCardIds.length,1);for(const id of u.signatureCardIds){assert.equal(E.CA[id].actor,u.id);assert.equal(E.CA[id].faction,'frost');}}
- const presets=[...C.presets,...C.assaultPresets].filter(d=>d.faction==='frost');assert.equal(presets.length,6);
+ const presets=[...C.presets,...C.assaultPresets].filter(d=>d.faction==='frost');assert.equal(presets.length,7);
+ assert.ok(presets.find(d=>d.id==='assault_frost_easy').characters.includes('snowcap'));
+ assert.ok(presets.find(d=>d.id==='assault_frost_hail').characters.includes('hail'));
  for(const d of presets){const objective=d.objective||'heist';E.validateDeck(d,{size:objective==='assault'?4:3});const s=E.createMatch({south:d,north:d,objective});E.invariants(s);assert.equal(s.players.S.hand.length,5);assert.equal(E.personalCards(d).length+d.commonCards.length,14);assert.equal(E.general(s,'S')?.characterId,objective==='assault'?'wintermere':undefined);}
 });
 

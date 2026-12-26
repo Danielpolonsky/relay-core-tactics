@@ -1,0 +1,732 @@
+/* Auxiliary panels share the harbor's brass rail, dark cloth and cut paper. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .log-cap {
+  display:grid; place-items:center; position:relative; isolation:isolate;
+  flex:none; width:auto; height:clamp(58px,8.6dvh,78px); box-sizing:border-box;
+  padding:0 49px 7px; border-bottom:2px solid #e4ae68; color:#fff2cd;
+ }
+ .ferry-ui #modal-root .log-headland {
+  display:block!important; position:absolute; inset:0; width:100%; height:100%; z-index:-1;
+  pointer-events:none; overflow:hidden;
+ }
+ .ferry-ui #modal-root .home-art-plane details[open] .log-settings {
+  gap:0!important; inset:clamp(12px,6dvh,54px) 4cqw auto!important;
+  max-height:calc(100% - clamp(12px,6dvh,54px) - 9px)!important;
+  padding:0 14px 4px!important; border:2px solid #e8b96f!important; border-radius:5px 5px 12px 12px!important;
+  background:linear-gradient(#183e46,#192f39 68%,#272534)!important;
+  box-shadow:0 6px #171b2edb,0 16px 40px #09233055!important;
+  overscroll-behavior:contain; overflow:auto!important; scrollbar-width:thin; scrollbar-color:#e2b878 #132d34;
+ }
+ .ferry-ui #modal-root .log-settings>* { flex:none!important }
+ .ferry-ui #modal-root .log-settings .log-cap {margin:0 -14px 8px;position:sticky;top:0;z-index:4;background:#233747}
+ .ferry-ui #modal-root .log-settings .guide-sign {font:700 clamp(21px,6cqw,26px)/1 var(--book)!important;text-shadow:0 2px #1a252e!important}
+ .ferry-ui #modal-root .log-settings .log-dismiss {
+  display:grid!important;place-items:center!important;position:absolute!important;inset:5px 6px auto auto!important;
+  font:500 30px/1 var(--read)!important;color:#ffda92!important;min-width:44px!important;min-height:44px!important;
+  width:44px!important;height:44px!important;padding:0!important;margin:0!important;
+  border-radius:50%!important;border:1px solid #e6b675!important;background:#242332!important;
+  box-shadow:0 2px #bf8052!important;
+ }
+ .ferry-ui #modal-root .log-settings .home-ill-menu-controls{display:flex!important;align-items:center!important;gap:7px!important;margin:0 0 5px!important}
+ .ferry-ui #modal-root .log-settings #profile {
+  flex:1 1 auto!important; padding:6px 10px!important; background:#2b5a5b!important; min-height:50px!important;
+  border:none!important; border-left:3px solid #e3b56e!important;box-shadow:none!important;
+  border-radius:0 3px 10px 0!important;
+ }
+ .ferry-ui #modal-root .log-settings :is(#learn,#home-sound) {
+  flex:0 0 44px!important;width:44px!important;min-height:44px!important;height:44px!important;padding:0!important;
+  border-radius:50%!important;background:#182c37!important;border:1px solid #b99060!important;box-shadow:none!important
+ }
+ .ferry-ui #modal-root .log-settings .log-rule {
+  font:700 11px/1.3 var(--read);letter-spacing:.13em;text-transform:uppercase;color:#ffcf85;
+  display:flex;align-items:center;gap:10px;margin:7px 0;
+ }
+ .ferry-ui #modal-root .log-settings .log-rule::after{content:"";flex:1;border-top:1px solid #b48c5f80}
+ .ferry-ui #modal-root .log-settings .mode-switch {display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0 0 4px!important}
+ .ferry-ui #modal-root .log-settings .mode-switch button {
+  border:0!important;border-top:2px solid #68948b!important;border-radius:0!important;
+  background:#26494d!important;min-height:46px!important;clip-path:polygon(0 0,100% 0,98% 89%,50% 100%,2% 89%);
+  font:700 clamp(13px,3.7cqw,17px)/1.13 var(--book)!important;opacity:1!important;padding:4px 3px 8px!important;
+ }
+ .ferry-ui #modal-root .log-settings .mode-switch button[aria-checked=true] {background:#a54229!important;border-color:#f2c378!important}
+ .ferry-ui #modal-root .log-settings .log-option {
+  display:grid!important;grid-template-columns:32px minmax(0,1fr) 20px!important;align-items:center!important;
+  gap:11px!important;min-height:51px!important;width:100%!important;height:auto!important;
+  margin:0!important;background:none!important;border:none!important;border-radius:0!important;
+  border-bottom:1px solid #d8bc8640!important;box-shadow:none!important;padding:7px 5px!important;text-align:left!important;
+  font:700 clamp(15px,4.1cqw,18px)/1.15 var(--book)!important;color:#fff0c9!important
+ }
+ .ferry-ui #modal-root .log-settings .log-option>svg {display:block!important;position:static!important;width:29px!important;height:29px!important;color:#f1be6c!important}
+ .ferry-ui #modal-root .log-settings .log-option>svg:last-child {width:18px!important;height:18px!important}
+ .ferry-ui #modal-root .log-settings .log-caption {display:flex!important;flex-direction:column;align-items:start;gap:3px;white-space:normal!important;min-width:0!important;width:100%!important;text-align:left!important}
+ .ferry-ui #modal-root .log-settings .log-caption small {color:#b9d7cf!important;font:500 12px/1.16 var(--read)!important}
+ .ferry-ui #modal-root .log-settings #home-difficulty .log-caption{flex-flow:row wrap;align-items:center;justify-content:space-between}
+ .ferry-ui #modal-root .log-settings #home-difficulty b{font:700 14px/1.2 var(--read)!important;color:#ffce7a!important}
+ .ferry-ui #modal-root .log-settings .log-option:is(:active,:focus-visible){background:#335b5b!important}
+ .ferry-ui #modal-root .log-settings .home-privacy-link {
+  background:none!important;border:none!important;box-shadow:none!important;font:500 13px/1.2 var(--read)!important;
+  color:#c2cec7!important;display:grid!important;place-items:center;min-height:44px!important;padding:0!important;margin:0!important
+ }
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .log-settings .log-cap{width:calc(100% + 28px)!important;max-width:none!important;order:-2}
+ .ferry-ui #modal-root .log-settings .mode-switch button{width:100%!important;max-width:none!important}
+ .ferry-ui #modal-root .log-settings .home-privacy-link{order:20!important}
+ .ferry-ui #modal-root .log-settings #secondary-settings-trigger{order:10!important}
+ .ferry-ui #modal-root .log-settings .mode-switch{width:100%!important}
+ .ferry-ui #modal-root .log-settings .log-caption .arena-row-text{display:grid!important;gap:3px!important;text-align:left!important}
+ .ferry-ui #modal-root .log-settings .log-caption .arena-row-text small{text-align:left!important}
+ .ferry-ui #modal-root .log-paper {
+   --coast-dark:#213849;
+   border:2px solid #e6bb7a!important;border-radius:5px 5px 9px 9px!important;
+   box-shadow:0 4px #634331,0 7px #142637,0 14px 30px #10172647!important;
+   background:linear-gradient(105deg,#fff0cc,#f4d9a7)!important;
+ }
+ .ferry-ui #modal-root .log-paper .log-title {
+   isolation:isolate;position:relative!important;display:grid!important;place-items:center!important;
+   width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:auto!important;min-height:clamp(60px,8.5dvh,81px)!important;
+   margin:0 auto 8px!important;padding:6px 17% 12px!important;
+   color:#ffefc6!important;-webkit-text-fill-color:#ffefc6!important;font:700 clamp(18px,5.45vw,26px)/1.1 var(--book)!important;
+   text-align:center!important;text-shadow:0 2px #1a2730!important;background:#203844!important;
+   border:none!important;border-radius:3px 3px 5% 5%!important;box-shadow:0 2px #c48345!important;
+   overflow:hidden!important;text-wrap:balance;
+ }
+ .ferry-ui #modal-root .log-paper .log-title :is(span,b,em,strong,button){color:inherit!important;-webkit-text-fill-color:currentColor!important;font:inherit!important}
+ .ferry-ui #modal-root .log-paper .log-title .log-headland{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;z-index:-1!important}
+ .ferry-ui #modal-root .log-paper .log-title img {display:none!important}
+ .ferry-ui #modal-root .log-paper .close-modal {width:42px!important;height:42px!important;min-height:42px!important;min-width:42px!important;z-index:5!important;border:1px solid #efc67b!important;background:#272433!important;color:#ffdd98!important}
+ .ferry-ui #modal-root .log-paper .log-title:has(+p) {margin-bottom:4px!important}
+ .ferry-ui #modal-root .log-paper .sheet-heading:has(.log-title){padding:0!important;width:100%!important}
+ .ferry-ui #modal-root .log-paper .toggle-line{min-height:60px!important;display:flex!important;align-items:center!important;gap:8px!important;padding:7px 1px!important}
+ .ferry-ui #modal-root .log-paper .toggle-line label{flex:1!important;cursor:pointer;text-align:left!important}
+ .ferry-ui #modal-root .log-paper .toggle-line label small{display:block!important;color:#523832!important;margin-top:3px!important}
+ .ferry-ui #modal-root .log-paper .toggle-line .preference-state{display:none!important}
+ .ferry-ui #modal-root .log-paper .toggle-line input[type=checkbox]{
+    position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;
+    margin:0!important;display:block!important;flex:0 0 50px!important;appearance:none!important;
+    width:50px!important;height:29px!important;min-height:0!important;cursor:pointer!important;
+    border-radius:15px!important;border:2px solid #624037!important;
+    background:radial-gradient(circle at 12px center,#fff1d3 0 8px,#daa569 8.5px 10px,transparent 10.5px),#583e3a!important;
+    box-shadow:0 1px #fff6cf,inset 0 1px 4px #241b2780!important;
+ }
+ .ferry-ui #modal-root .log-paper .toggle-line input:checked{
+   border-color:#173e44!important;background:radial-gradient(circle at calc(100% - 12px) center,#ffe68c 0 8px,#f9b94d 8.5px 10px,transparent 10.5px),#196261!important
+ }
+ .ferry-ui #modal-root .log-paper .toggle-line input:focus-visible{outline:3px solid #ad4931!important;outline-offset:3px!important}
+ .ferry-ui #modal-root .log-paper .toggle-line input::before,.ferry-ui #modal-root .log-paper .toggle-line input::after{content:none!important}
+ .ferry-ui #modal-root .concede-sheet .modal-actions {
+   display:flex!important;flex-flow:column nowrap!important;align-items:center!important;gap:12px!important;
+   padding:2px 0!important;width:100%!important;background:none!important
+ }
+ .ferry-ui #modal-root .concede-sheet p{font:500 clamp(14px,4.1vw,17px)/1.4 var(--read)!important;color:#482f31!important;text-align:center!important;margin:5px 0 8px!important}
+ .ferry-ui #modal-root .log-paper #keep-match,.ferry-ui #modal-root .result-sheet #rematch {
+   display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;
+   width:100%!important;min-height:55px!important;border:2px solid #bd8649!important;box-shadow:inset 0 -4px #153c41,0 2px #6d4332!important;
+   background:linear-gradient(177deg,#336d69,#15474c)!important;
+   font:700 clamp(18px,5vw,23px)/1.1 var(--book)!important;color:#fff3ce!important;
+   border-radius:2px 2px 18% 18%/2px 2px 10% 10%!important;
+ }
+ .ferry-ui #modal-root .concede-sheet #confirm-concede{
+   flex:none!important;align-self:center!important;width:fit-content!important;min-height:44px!important;
+   height:auto!important;background:transparent!important;color:#822e23!important;-webkit-text-fill-color:currentColor!important;
+   text-shadow:none!important;box-shadow:none!important;border:1px solid #a86149!important;border-radius:3px!important;
+   padding:5px 24px!important;font:700 15px/1.1 var(--read)!important;
+ }
+ .ferry-ui #modal-root .log-paper :is(#confirm-concede,#keep-match):active {filter:brightness(.87)!important}
+ .ferry-ui #modal-root .log-paper :is(#keep-match,#rematch,#watch,#again,#result-home) .quay-emblem{width:24px!important;height:24px!important;display:inline-block!important;vertical-align:middle}
+ .ferry-ui #modal-root .log-paper .start-row button {
+   display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:45px!important;
+   border-radius:3px 3px 10% 10%/2px 2px 10% 10%!important;
+ }
+ .ferry-ui #modal-root .log-paper .start-row #rematch{
+  background:linear-gradient(#bb4d30,#9d3d25)!important;box-shadow:inset 0 -4px #813424,0 2px #6d4332!important
+ }
+ .ferry-ui #modal-root .log-paper .start-row :is(#watch,#result-home){background:#272737!important}
+ .ferry-ui #modal-root .log-paper .result-reason{margin:4px auto!important}
+ .ferry-ui #modal-root .log-paper .result-rounds {font:700 12px/1.1 var(--read)!important;letter-spacing:.08em;display:block!important;width:max-content!important;margin:6px auto!important;background:#254951!important;color:#ffdfa1!important;border:0!important;border-radius:0!important;padding:6px 20px!important;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+ .ferry-ui #modal-root .log-paper .result-rounds *{color:inherit!important}
+ .ferry-ui #modal-root .log-paper:is(.first-chapter-sheet,.guide-board) .chapter-choice{border-radius:3px 4px 15% 18%/2px 3px 11% 7%!important}
+ .ferry-ui #modal-root .match-setup .log-scroll[hidden]{display:none!important}
+ .ferry-ui #modal-root .match-setup .log-scroll:not([hidden]){
+   display:block!important;flex:none!important;padding:4px 14px!important;min-height:32px!important;
+   font:700 14px/1.2 var(--read)!important;letter-spacing:.03em!important;
+   border:0!important;border-top:1px solid #af8855!important;background:#213644!important;
+   box-shadow:none!important;color:#ffdaa1!important;border-radius:0!important
+ }
+ .ferry-ui #modal-root .log-paper.home-account {padding:10px 12px 0!important}
+ .ferry-ui #modal-root .log-paper.home-account :is(input,textarea){font-size:16px!important}
+ .ferry-ui #modal-root .log-paper.home-account #account-submit{
+   font:700 20px/1.1 var(--book)!important;min-height:52px!important;clip-path:polygon(0 0,100% 0,99% 89%,50% 100%,1% 92%);padding-bottom:10px!important
+ }
+ .ferry-ui #modal-root .home-account .account-forgot{background:none!important;color:#23535a!important;-webkit-text-fill-color:#23535a!important;box-shadow:none!important;border:none!important;min-height:44px!important;text-decoration:underline!important;text-underline-offset:3px}
+ .ferry-ui #modal-root .home-account button:not([disabled]):focus-visible{outline-offset:2px!important}
+ .ferry-ui #modal-root .log-paper .diff-option{
+   display:grid!important;grid-template-columns:minmax(86px,34%) 1fr!important;
+   gap:10px!important;min-height:59px!important;align-items:center!important;text-align:left!important;
+   border:0!important;border-bottom:1px solid #c79d68!important;box-shadow:none!important;
+   background:none!important;color:#352538!important;text-shadow:none!important;
+ }
+ .ferry-ui #modal-root .log-paper .diff-option small{color:inherit!important;font:500 13px/1.2 var(--read)!important;text-align:left!important}
+ .ferry-ui #modal-root .log-paper .diff-option b{color:inherit!important;font:700 16px/1.2 var(--book)!important}
+ .ferry-ui #modal-root .log-paper .diff-option[aria-checked=true]{background:#235356!important;color:#fff2ce!important;box-shadow:inset 4px 0 #dea456!important}
+ @media(max-height:680px){
+   .ferry-ui #modal-root .log-settings .log-option{min-height:44px!important;padding-block:4px!important}
+   .ferry-ui #modal-root .log-settings .home-ill-menu-controls{margin:0!important}
+   .ferry-ui #modal-root .log-settings .log-cap{height:52px!important;margin-bottom:5px!important}
+ }
+}
+
+@layer ferryLayout {
+ /* Reserve the edges of the illustration for the sun and lighthouse. */
+ .ferry-ui #modal-root .log-paper .log-title .log-headland{transform:scaleX(1.17)!important;transform-origin:50% 50%!important}
+ .ferry-ui #modal-root .log-paper .log-title{font-size:clamp(17px,5.1vw,23px)!important;line-height:1.12!important;min-height:64px!important}
+ .ferry-ui #modal-root .log-paper .chapter-heading{padding-inline:0!important}
+ .ferry-ui #modal-root .log-paper .start-row :is(#rematch,#again,#watch,#result-home){padding-inline:5px!important;white-space:nowrap!important;min-width:0!important}
+ .ferry-ui #modal-root .log-paper .start-row{gap:8px!important}
+ @media(max-height:695px),(max-width:360px){
+  .ferry-ui #modal-root .log-paper .start-row :is(#rematch,#again,#watch,#result-home){gap:5px!important;font:700 clamp(13px,4vw,16px)/1.12 var(--book)!important;min-height:44px!important}
+  .ferry-ui #modal-root .log-paper .start-row .quay-emblem{width:17px!important;height:17px!important}
+  .ferry-ui #modal-root .log-paper.home-account .log-title{min-height:48px!important;padding:4px 15% 8px!important;font-size:16px!important}
+  .ferry-ui #modal-root .log-paper.home-account {padding-top:4px!important}
+  .ferry-ui #modal-root .log-paper .toggle-line{min-height:50px!important;padding:5px 1px!important}
+ }
+}
+
+/* The same plate is used for a unit in reserves, on a hex and in the workshop. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) {
+   --fd-sky:#345868;--fd-mist:#69978b;--fd-range:#50857a;--fd-bay:#86b7a5;--fd-ink:#152c33;--fd-glow:#ffcb80;
+   background:#20313b!important;border:2px solid #e9b66d!important;border-radius:6px 6px 11px 11px!important;
+   padding:0!important;box-shadow:0 5px #18232c!important;display:flex!important;flex-direction:column!important;
+   justify-content:flex-start!important;gap:0!important;position:relative!important;
+   height:min(92dvh,840px)!important;max-height:100%!important;width:min(100%,460px)!important;overflow:hidden!important
+ }
+ .ferry-ui #modal-root .log-crew{
+   position:relative;isolation:isolate;display:grid;place-items:center;
+   flex:0 0 clamp(148px,32dvh,308px)!important;min-height:0!important;overflow:hidden;
+   background:#244652;width:100%;container-type:size
+ }
+ .ferry-ui #modal-root .log-crew .fd-harbor{position:absolute!important;inset:0!important;display:block!important;z-index:-1!important;width:100%!important;height:100%!important;pointer-events:none!important}
+ .ferry-ui #modal-root .log-crew .log-portrait{
+   width:min(49cqw,51cqh)!important;position:relative!important;margin-bottom:6cqh;z-index:1
+ }
+ .ferry-ui #modal-root .log-portrait>.ferry-face{width:100%!important;display:block!important;height:auto!important;overflow:visible!important}
+ .ferry-ui #modal-root .log-crew .log-back{
+   display:grid!important;place-items:center!important;position:absolute!important;inset:7px auto auto 8px!important;
+   border-radius:50%!important;background:#272737!important;border:1px solid #e9be78!important;
+   color:#ffda8d!important;min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;padding:0!important;
+   box-shadow:0 2px #b6834f!important;z-index:3!important;
+ }
+ .ferry-ui #modal-root .log-crew .log-back .harbor-mark{width:23px!important;display:block!important;transform:rotate(180deg)!important}
+
+ .ferry-ui #modal-root .log-traits{
+   display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;flex:none;gap:3px 12px;
+   color:#ffdc9b!important;text-align:center;padding:7px 10px;width:100%;box-sizing:border-box;
+   font:500 13px/1.24 var(--read);background:#163841;border-block:1px solid #c88f55
+ }
+ .ferry-ui #modal-root .log-traits span{color:#ffefd1!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-pager-tabs {
+   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch!important;flex:none!important;
+   padding:8px 8px 0!important;gap:5px!important;width:100%!important;border:none!important;background:#20313b!important;
+ }
+ .ferry-ui #modal-root .crew-inspection .crew-pager-tabs button {
+   width:100%!important;min-height:44px!important;height:auto!important;border:0!important;
+   border-top:2px solid #679f92!important;background:#244d52!important;box-shadow:none!important;
+   border-radius:2px 2px 0 0!important;padding:5px 3px!important;font:700 clamp(14px,4vw,18px)/1.1 var(--book)!important;
+ }
+ .ferry-ui #modal-root .crew-inspection .crew-pager-tabs button[aria-selected=true]{background:#f9e9c4!important;color:#412c34!important;border-color:#eaaa57!important}
+ .ferry-ui #modal-root .crew-inspection .crew-pager-tabs button span{color:inherit!important;text-shadow:none!important}
+ .ferry-ui #modal-root .crew-inspection .crew-pager-tabs i{display:none!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-pager{
+   display:flex!important;width:100%!important;flex:1 1 auto!important;min-height:0!important;
+   border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:0!important;overflow:auto hidden!important;
+   scroll-snap-type:x mandatory!important;scrollbar-width:none;background:#f9e9c4!important
+ }
+ .ferry-ui #modal-root .crew-inspection .crew-page {
+   flex:0 0 100%!important;scroll-snap-align:start;overflow:hidden auto!important;min-height:0!important;
+   height:100%!important;width:100%!important;box-sizing:border-box!important;max-width:100%!important;
+   background:linear-gradient(#f9e9c4,#ffefce)!important;border:0!important;border-image:none!important;box-shadow:none!important;
+   color:#423139!important;padding:12px 16px 24px!important;line-height:1.35!important;
+   scrollbar-width:thin;scrollbar-color:#9a6744 #f9e9c4;
+ }
+ .ferry-ui #modal-root .crew-inspection :is(.crew-page,.book-entry,.book-facts,.book-card,.book-stat,.book-banner,.book-family)::before,
+ .ferry-ui #modal-root .crew-inspection :is(.crew-page,.book-entry,.book-facts,.book-card,.book-stat,.book-banner,.book-family)::after,
+ .ferry-ui #modal-root .building-inspection :is(.book-stat,.signature-card,.eyebrow,.sb-rules,.inspect-row)::before,
+ .ferry-ui #modal-root .building-inspection :is(.book-stat,.signature-card,.eyebrow,.sb-rules,.inspect-row)::after{display:none!important;content:none!important}
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) :is(.book-entry,.book-stat,.book-facts,.book-banner,.book-family,.building-rules,.signature-card,.inspect-row,.eyebrow){
+  background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;text-shadow:none!important;
+  padding:6px 0!important;color:#402e36!important;font:500 14px/1.34 var(--read)!important;
+ }
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) :is(.book-entry,.book-facts) :is(h3,h4) {font:700 19px/1.15 var(--book)!important;color:#462833!important;margin:0 0 4px!important}
+ .ferry-ui #modal-root .crew-inspection .crew-page :is(.book-entry p,.book-facts p,.book-family p,.book-note){color:#362a2e!important;font:500 15px/1.35 var(--read)!important;margin:5px 0!important}
+ .ferry-ui #modal-root .crew-inspection .crew-page .book-entry small {color:#17565b!important;font:700 13px/1.3 var(--read)!important}
+ .ferry-ui #modal-root .crew-inspection .crew-page .book-entry+.book-entry {margin-top:7px!important;padding-top:14px!important;border-top:1px solid #bf8e5b!important}
+ .ferry-ui #modal-root .crew-inspection .crew-page .book-banner {color:#883824!important;text-align:center!important;font:bold 20px/1.2 var(--book)!important}
+ .ferry-ui #modal-root .crew-inspection .crew-page .book-stats,.ferry-ui #modal-root .building-inspection .building-info-meta {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin:3px auto 10px!important;
+ }
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) .book-stat{
+   display:flex!important;flex-flow:column nowrap!important;gap:4px!important;justify-content:center!important;align-items:center!important;
+   width:100%!important;min-height:60px!important;height:auto!important;box-sizing:border-box!important;
+   background:#234951!important;color:#ffe1a5!important;border-top:2px solid #bc864e!important;border-radius:2px 2px 10% 10%!important;
+ }
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) .book-stat span{color:#ffd28d!important;font:700 13px/1.1 var(--read)!important}
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) .book-stat b{position:static!important;color:#fff4d6!important;font:700 18px/1.14 var(--book)!important;text-align:center!important}
+ .ferry-ui #modal-root :is(.crew-inspection,.building-inspection) .book-stat .kw {color:inherit!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew)>.modal-actions {background:#202d38!important;flex:none!important;padding:8px!important;margin:0!important;gap:7px!important;border-top:2px solid #ae794c!important}
+ .ferry-ui #modal-root .crew-inspection .modal-actions button{min-height:44px!important}
+ .ferry-ui #modal-root .building-inspection .inspect-row{background:#21444c!important;border-block:2px solid #bb804c!important;padding:10px!important;color:#ffe4b5!important}
+ .ferry-ui #modal-root .building-inspection .inspect-row :is(h2,p,.kw){color:#fff2cd!important;text-shadow:none!important}
+ .ferry-ui #modal-root .building-inspection .building-rules :is(h3,h4,div,span,button,ul),
+ .ferry-ui #modal-root .building-inspection .signature-card :is(h3,h4,div,span,button,ul){background-image:none!important;box-shadow:none!important;border-image:none!important;text-shadow:none!important}
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew)>.modal-actions {display:flex!important;max-width:none!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;align-items:center!important;justify-content:center!important;border-image:none!important;flex-direction:row!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew)>.modal-actions button{flex:1!important;max-width:none!important;width:100%!important}
+ .ferry-ui #modal-root .crew-inspection .book-stat svg {height:22px!important;width:22px!important;display:inline-block!important;margin-right:5px!important;vertical-align:middle!important}
+ .ferry-ui #modal-root .crew-inspection .book-stat b{display:flex!important;align-items:center!important;justify-content:center!important}
+ .ferry-ui #modal-root .building-inspection .book-stat b{font-size:16px!important}
+ .ferry-ui #modal-root .log-paper #leave-replay {background:none!important;color:#69362a!important;text-shadow:none!important;box-shadow:none!important;min-height:44px!important;border:1px solid #8e5f49!important}
+ .ferry-ui #modal-root .log-paper #view-replay {min-height:48px!important}
+ .ferry-ui #modal-root .log-paper:has(#leave-replay) .modal-actions {gap:10px!important}
+ .ferry-ui #modal-root .log-paper:has(#leave-replay) p {font-size:15px!important;line-height:1.4!important}
+ .ferry-ui #modal-root .log-paper .crew-pager-tabs button {text-shadow:none!important}
+ @media(max-height:660px){
+   .ferry-ui #modal-root .crew-inspection:has(.log-crew){height:98dvh!important}
+   .ferry-ui #modal-root .log-crew{flex-basis:28dvh!important}
+   .ferry-ui #modal-root .log-traits{font-size:12px!important;gap:2px 7px!important}
+   .ferry-ui #modal-root .crew-inspection:has(.log-crew)>.modal-actions{padding:5px!important}
+   .ferry-ui #modal-root .crew-inspection .crew-page{padding:9px 10px 15px!important}
+ }
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .log-paper #leave-replay{
+  color:#672e22!important;-webkit-text-fill-color:#672e22!important;background:#fbe6b8!important;
+  font:700 15px/1.25 var(--read)!important
+ }
+ .ferry-ui #modal-root .log-paper .log-count{text-align:center!important;font:700 16px/1.15 var(--book)!important;color:#224650!important;margin:5px!important}
+ .ferry-ui #modal-root .log-paper progress.log-progress{display:block;width:98%;height:7px;margin:4px auto 18px;accent-color:#9c412d;appearance:none;border:0;background:#ccaf82}
+ .ferry-ui #modal-root .log-progress::-webkit-progress-bar{background:#ccaf82}
+ .ferry-ui #modal-root .log-progress::-webkit-progress-value{background:#a6442d}
+ .ferry-ui #modal-root .log-paper.handover #ready {width:100%!important;min-height:55px!important;font-size:20px!important;clip-path:polygon(0 0,100% 0,99% 90%,50% 100%,1% 89%)}
+ .ferry-ui #modal-root .log-paper.handover .big-core{display:none!important}
+ .ferry-ui #modal-root .log-paper.handover p{text-align:center!important}
+ .ferry-ui #modal-root .fp-sheet .rk-info .rk-deck{display:flex!important;align-items:baseline!important;gap:7px!important;padding:10px 0 0!important;border-top:1px solid #b8895b!important}
+ .ferry-ui #modal-root .fp-sheet .rk-human {background:#23454c!important;padding:9px 11px!important;box-shadow:inset 3px 0 #be5a34!important}
+ .ferry-ui #modal-root .fp-sheet .rk-human :is(small,b){color:#ffebc9!important;-webkit-text-fill-color:#ffebc9!important}
+ .ferry-ui #modal-root .fp-sheet #online-invite {
+  display:block!important;width:100%!important;max-width:100%!important;background:#ffefca!important;resize:none;
+  border:1px solid #b28b59!important;padding:5px 8px!important;color:#25434b!important;direction:ltr;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-all!important;
+  font:500 15px/1.24 var(--read)!important;min-height:51px!important;box-sizing:border-box!important
+ }
+ .ferry-ui #modal-root .fp-sheet .room-code-actions #online-copy{background:#a44028!important;}
+ .ferry-ui #modal-root .fp-sheet .room-code-actions :is(#online-copy,#online-copy-code){padding-inline:5px!important;min-height:44px!important;font-size:clamp(12px,3.55vw,16px)!important}
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path {
+   display:grid!important;grid-template-columns:34px minmax(0,1fr) 22px!important;gap:14px!important;text-align:left!important;
+   align-items:center!important;min-height:55px!important;padding:7px 12px!important;
+   border-radius:2px 2px 12% 12%/2px 2px 10% 8%!important
+ }
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path span {font:700 clamp(17px,4.6vw,21px)/1.1 var(--book)!important;text-align:left!important}
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path small {display:block!important;font:500 14px/1.22 var(--read)!important;color:#fff1d2!important}
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path small::first-letter{text-transform:uppercase}
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path svg {display:block!important;height:30px!important;width:30px!important}
+ .ferry-ui #modal-root .fp-sheet.fp-battle .log-path svg:last-child{height:21px!important;width:21px!important;color:#f7c785!important}
+ .ferry-ui #modal-root .building-inspection :is(.signature-box,.building-rules){
+   background:#fff0cf!important;border:1px solid #cb9f63!important;padding:11px!important;
+   box-shadow:none!important;border-radius:3px!important;margin-bottom:6px!important
+ }
+ .ferry-ui #modal-root .building-inspection :is(.signature-box,.building-rules) :is(.sb-head,.sb-head *,.sb-pts,.sb-pt,.kw,strong) {
+   background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;
+   border-radius:0!important;text-shadow:none!important;margin:0!important;
+ }
+ .ferry-ui #modal-root .building-inspection :is(.signature-box,.building-rules) :is(.sb-head,.sb-head span,strong) {
+   font:700 17px/1.24 var(--book)!important;padding:0 0 4px!important;color:#623329!important
+ }
+ .ferry-ui #modal-root .building-inspection .sb-pts{padding:0!important;margin:0!important}
+ .ferry-ui #modal-root .building-inspection .sb-pt{padding-block:4px!important}
+ .ferry-ui #modal-root :is(.building-inspection .sb-head,.building-inspection .sb-pt,.journal-band,.gallery-rule-title)::before,
+ .ferry-ui #modal-root :is(.building-inspection .sb-head,.building-inspection .sb-pt,.journal-band,.gallery-rule-title)::after{content:none!important}
+ .ferry-ui #modal-root #realm-rules .gallery-rule-title{
+    background:#274d53!important;border:0!important;border-image:none!important;box-shadow:none!important;
+    color:#ffedc3!important;-webkit-text-fill-color:#ffedc3!important;text-shadow:none!important;
+    font:700 17px/1.18 var(--book)!important;padding:9px 9px 12px!important;min-height:42px!important;
+    clip-path:polygon(0 0,100% 0,98% 90%,50% 100%,2% 90%)
+ }
+ .ferry-ui #modal-root .journal-sheet .journal-band{
+  display:block!important;min-height:0!important;padding:10px 10px 12px!important;margin:8px 0!important;
+  font:700 17px/1.23 var(--book)!important;color:#ffedc1!important;background:#963c28!important;
+  box-shadow:none!important;border:none!important;border-image:none!important;text-shadow:none!important;
+  clip-path:polygon(0 0,100% 0,99% 90%,50% 100%,1% 90%)
+ }
+ .ferry-ui #modal-root .journal-sheet .journal-band.allied{background:#245459!important}
+ .ferry-ui #modal-root .journal-sheet .journal-band :is(i,img,svg){display:none!important}
+ .ferry-ui #modal-root .journal-sheet .journal-entry {line-height:1.4!important;padding:7px 6px!important}
+ .ferry-ui #modal-root .home-account #sign-out {
+   color:#793b2a!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;
+   border:1px solid #955b40!important;box-shadow:none!important;min-height:44px!important;
+ }
+ .ferry-ui #modal-root .home-account #sync-now{min-height:44px!important}
+ .ferry-ui #modal-root .home-account .mode-switch button {min-height:44px!important}
+ .ferry-ui #modal-root .home-account :is(.account-action-footer a,.account-forgot){min-height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+ .ferry-ui #modal-root .home-account #acct-google:disabled{opacity:1!important;color:#564339!important;-webkit-text-fill-color:#564339!important;background:#ebd9b5!important;box-shadow:none!important;text-shadow:none!important}
+ @media(max-height:670px){
+  .ferry-ui #modal-root .home-account .account-action-footer {padding-block:4px!important}
+  .ferry-ui #modal-root .home-account .account-action-footer a{min-height:32px!important}
+  .ferry-ui #modal-root .fp-sheet.fp-battle .log-path{min-height:49px!important;padding:5px 10px!important}
+  .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-page{scroll-padding-block:6px 20px!important}
+ }
+}
+
+/* Results. Keep battle, award and final-board controls together on short phones. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .modal.result-sheet.voyage-result {
+  --result-gap:clamp(7px,1.15dvh,11px);
+  --result-font:clamp(13px,min(3.7vw,1.9dvh),16px);
+  width:min(94vw,462px)!important;max-width:94vw!important;height:auto!important;
+  max-height:calc(var(--sky) - 28px)!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  gap:var(--result-gap)!important;padding:clamp(10px,1.75dvh,18px) clamp(10px,3.3vw,20px)!important;
+  background:linear-gradient(157deg,#fff1d1,#f5dba9)!important;
+  color:#36272e!important;border:2px solid #e6b16f!important;
+  border-radius:7px 6px 10px 7px!important;
+  box-shadow:0 5px #4a3534,0 10px 26px #16152380,inset 0 0 0 3px #fff0cf,inset 0 0 0 4px #d1a972!important;
+  overflow-y:auto!important;scrollbar-width:thin!important;overscroll-behavior:contain;
+  font:var(--result-font)/1.26 var(--read)!important;text-align:center!important
+ }
+ .ferry-ui #modal-root .voyage-result>*{flex:none!important;min-width:0!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .voyage-tally{
+  display:flex;align-items:center;justify-content:center;gap:14px
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .eyebrow{
+  display:block!important;background:none!important;letter-spacing:.09em!important;
+  margin:0!important;padding:0!important;color:#853e2d!important;
+  font:700 clamp(11px,3.1vw,14px)/1.15 var(--read)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .result-rounds{
+  padding:4px 13px!important;margin:0!important;font-size:12px!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .log-title{
+  margin:0!important;min-height:clamp(45px,7.1dvh,68px)!important;
+  font:700 clamp(22px,min(6.5vw,3.4dvh),30px)/1.08 var(--book)!important;
+  padding:6px 16% 10px!important;text-wrap:balance
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result:has(.voyage-end) .log-title{
+  min-height:0!important;padding:1px 4px!important;background:none!important;box-shadow:none!important;
+  color:#382633!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result:has(.voyage-end) .log-title .log-headland{display:none!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result p{
+  font:var(--result-font)/1.3 var(--read)!important;margin:0!important;
+  color:#4c332f!important;text-wrap:balance
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .podium {
+  display:flex!important;align-items:stretch!important;flex-direction:column!important;gap:5px!important;
+  padding:0!important;margin:0!important;overflow:visible!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .podium-row{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  min-height:0!important;height:clamp(68px,11.6dvh,104px)!important;
+  margin:0!important;padding:3px 4px!important;border-block:2px solid #b27a43!important;
+  border-radius:5px 7px 7% 5%/5px 7px 10px 7px!important;
+  background:linear-gradient(177deg,#538386,#19444a)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .podium-row .pod-unit{
+  height:80%!important;flex:1 1 0!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .podium-row .pod-unit.gen{
+  height:100%!important;flex:1.26 1 0!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .podium-row .pod-unit svg{
+  width:100%!important;height:100%!important;max-height:none!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .pod-say{
+  position:relative!important;inset:auto!important;align-self:center!important;
+  color:#4c332f!important;border:none!important;margin:0!important;padding:0!important;
+  font:var(--result-font)/1.24 var(--read)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-side{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:var(--result-gap)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-table{
+  width:100%!important;min-width:0!important;padding:0!important;overflow:hidden!important;
+  margin:0!important;border:1px solid #a17d55!important;border-radius:4px!important;background:#ffedc9!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.rs-row,.rs-head){
+  display:grid!important;grid-template-columns:minmax(0,1fr) 21% 21%!important;
+  align-items:center!important;gap:0!important;padding:4px 8px!important;margin:0!important;
+  color:#403031!important;min-height:0!important;
+  font:var(--result-font)/1.14 var(--read)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-head{
+  background:#1c5256!important;color:#ffecc1!important;text-align:center!important;
+  font:700 12px/1.15 var(--read)!important;letter-spacing:.05em!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row{
+  border-bottom:0!important;border-top:1px solid #cdac76!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row>span{
+  text-align:left!important;color:inherit!important;font:inherit!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row>b{
+  color:#443134!important;font:700 1.13em/1 Space,sans-serif!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row.main{background:#edcf98!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row.main>b{font-size:1.32em!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-row>b.lead{color:#12545a!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp{
+  display:grid!important;align-items:center!important;gap:1px 8px!important;
+  grid-template-columns:clamp(38px,6dvh,54px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+  width:100%!important;min-height:0!important;margin:0!important;padding:4px 7px!important;
+  color:#ffedc9!important;background:#21474d!important;border:1px solid #b88b4d!important;
+  border-radius:3px 4px 5% 5%/4px 3px 8px 6px!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp i{
+  grid-area:1/1/3/2!important;width:100%!important;height:auto!important;aspect-ratio:1
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp span{
+  grid-area:1/2!important;align-self:end!important;display:flex!important;align-items:baseline!important;
+  gap:0 7px!important;flex-wrap:wrap!important;width:auto!important;text-align:left!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp small{color:#ffd893!important;font:11px/1.15 var(--read)!important;letter-spacing:.01em!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp b{
+  color:#fff1cd!important;font:700 clamp(14px,3.95vw,19px)/1.1 var(--book)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp em{
+  grid-area:2/2!important;align-self:start!important;display:block!important;text-align:left!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  font:clamp(12px,3.35vw,16px)/1.28 var(--read)!important;
+  color:#ffecc4!important;white-space:normal!important;text-wrap:balance;overflow-wrap:normal!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-record{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;
+  gap:4px 10px!important;padding:0!important;margin:0!important;min-height:0!important;
+  font:clamp(12px,3.2vw,15px)/1.2 var(--read)!important;color:#563b35!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .rs-record span{flex:none!important;width:auto!important;max-width:100%!important;color:inherit!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result .start-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;padding:0!important;margin:0!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.start-row,.modal-actions) button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  margin:0!important;min-width:0!important;min-height:44px!important;width:100%!important;
+  height:auto!important;padding:6px 4px 8px!important;border:1px solid #d9a265!important;
+  border-radius:3px 4px 14% 12%/3px 4px 7px 6px!important;
+  box-shadow:inset 0 2px #ffffff29,inset 0 -4px #0d1a2440,0 2px #6d4b37!important;
+  color:#fff1ce!important;text-shadow:0 1px #251f2c!important;
+  font:bold clamp(14px,min(4.2vw,2.4dvh),20px)/1.15 var(--book)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result .start-row :is(#rematch,#again,#watch,#result-home){
+  grid-column:auto!important;grid-row:auto!important;white-space:normal!important;
+  height:46px!important;min-height:44px!important;padding:5px 3px 7px!important;
+  font:700 clamp(13px,4.1vw,18px)/1.1 var(--book)!important
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.modal-actions,.start-row) button .quay-emblem{
+  height:1.35em!important;width:1.35em!important;flex:none
+ }
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.modal-actions,.start-row) button:is(#rematch,#trial-back,#online-retry,#online-view-final.primary){background:#a34029!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.modal-actions,.start-row) button:is(#again,#trial-again,#online-campaign,#online-view-final.secondary){background:#1f5858!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result :is(.modal-actions,.start-row) button:is(#watch,#result-home,#online-home){background:#282638!important}
+ .ferry-ui #modal-root .result-sheet.voyage-result button:focus-visible{outline:3px solid #ffed93!important;outline-offset:-4px!important}
+ @media(max-height:690px){
+  .ferry-ui #modal-root .modal.result-sheet.voyage-result{--result-gap:5px;padding:10px 11px 12px!important}
+  .ferry-ui #modal-root .result-sheet.voyage-result .rs-row{padding-block:3px!important}
+  .ferry-ui #modal-root .result-sheet.voyage-result .podium-row{height:64px!important}
+  .ferry-ui #modal-root .result-sheet.voyage-result .rs-mvp{padding-block:2px!important}
+ }
+ @media(max-height:590px){
+  .ferry-ui #modal-root .modal.result-sheet.voyage-result{--result-gap:4px}
+  .ferry-ui #modal-root .result-sheet.voyage-result .rs-row{padding-block:2px!important}
+  .ferry-ui #modal-root .result-sheet.voyage-result .podium-row{height:60px!important}
+ }
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .guide-board .guide-head {min-height:0!important;padding:0!important;position:relative!important;display:block!important;width:100%!important;flex:none!important}
+ .ferry-ui #modal-root .guide-board .guide-head .log-title {
+   min-height:clamp(52px,7.7dvh,72px)!important;margin:0 auto!important;padding:5px 19% 9px!important
+ }
+ .ferry-ui #modal-root .guide-board .guide-head .close-modal {position:absolute!important;inset:5px 6px auto auto!important;transform:none!important}
+ .ferry-ui #modal-root .guide-board .help-body {padding-bottom:18px!important;scroll-padding-bottom:18px!important}
+ .ferry-ui #modal-root .guide-board .help-more {gap:5px!important;padding-top:8px!important;background:#ffebc8!important;border-top:1px solid #d3a465!important}
+ .ferry-ui #modal-root .guide-board .help-more button {min-height:44px!important;font:700 clamp(12px,3.46vw,16px)/1.1 var(--book)!important}
+ .ferry-ui #modal-root .guide-board #reset-tips {color:#703929!important;-webkit-text-fill-color:#703929!important;background:none!important;border:1px solid #986347!important;box-shadow:none!important}
+ .ferry-ui #modal-root .guide-board #guided-tutorial {background:#9e402b!important}
+ .ferry-ui #modal-root :is(.crew-page,.help-body).log-has-more {
+    mask-image:linear-gradient(black calc(100% - 20px),transparent);
+    -webkit-mask-image:linear-gradient(black calc(100% - 20px),transparent);
+    scrollbar-width:thin;scrollbar-color:#b58350 #f3e3bb
+ }
+ .ferry-ui #modal-root .account-card .account-progression {padding:12px!important;border:0!important;border-block:1px solid #b48757!important;box-shadow:none!important;background:none!important}
+ .ferry-ui #modal-root .account-card .account-stat-grid>span {
+  display:flex!important;flex-direction:column!important;align-items:center!important;padding:8px 3px 12px!important;
+  background:#214850!important;color:#ffe3b3!important;border:0!important;box-shadow:none!important;clip-path:polygon(0 0,100% 0,98% 93%,50% 100%,2% 93%);
+  font:500 clamp(12px,3.2vw,15px)/1.18 var(--read)!important;text-align:center!important;
+ }
+ .ferry-ui #modal-root .account-card .account-stat-grid b {font:700 20px/1.25 var(--book)!important;color:#fff2cc!important}
+}
+
+@layer ferryLayout{
+ /* Let the deck and lock-in action scroll together on short devices. */
+ .ferry-ui #modal-root .fp-sheet.friend-room .modal-actions{position:static!important;inset:auto!important;margin-block:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .room-player{gap:4px!important;padding:8px 4px!important;line-height:1.2!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .room-player strong{overflow-wrap:anywhere!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .room-code-card{gap:6px!important;padding:10px 12px!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .fp-mural{height:clamp(68px,11dvh,98px)!important;min-height:68px!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room #online-lobby-deck{min-height:44px!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room #online-invite{font:500 14px/1.24 var(--read)!important;word-break:normal!important;overflow-wrap:anywhere!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .inner-paper-scroll{gap:9px!important}
+ .ferry-ui #modal-root .fp-sheet.friend-room .corner-tip{font:500 13px/1.32 var(--read)!important;color:#ead8be!important}
+ .ferry-ui #modal-root .fp-sheet .rk-search .rk-orbit{display:none!important}
+}
+
+@layer ferryLayout {
+ @media (max-height:620px) {
+ /* The header arrow and footer normally perform the same back action. Keep
+    the arrow on short screens so the first spell and cost fit together. */
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew .log-back)>.modal-actions:has(>:is(#back-factions,#back-to-match):only-child){display:none!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-page .book-entry p{font-size:14px!important;line-height:1.24!important;margin:3px 0!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-page .book-entry+.book-entry{padding-top:7px!important;margin-top:4px!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-page .book-entry{padding-bottom:3px!important}
+ .ferry-ui #modal-root .crew-inspection:has(.log-crew) .crew-page{padding-inline:9px!important}
+ }
+}
+
+@layer ferryLayout {
+ /* The roster's title and accessible button names already label the AI.
+    Give each card's difficulty its own corner without a second tag. */
+ .ferry-ui #modal-root .ai-rival-card .ai-rival-chip strong {display:none!important}
+ .ferry-ui #modal-root .ai-rival-card .ai-rival-chip {justify-content:flex-end!important}
+ .ferry-ui #modal-root .ai-rival-card .ai-rival-chip span {margin-left:auto!important}
+ .ferry-ui #modal-root .modal.handover p {margin:14px 0 18px!important;text-align:center!important;font:600 15px/1.4 var(--read)!important}
+ .ferry-ui #modal-root .modal.handover #ready {display:block!important;min-height:50px!important;width:100%!important;font:700 18px/1.15 var(--book)!important}
+ .ferry-ui #modal-root .training-finish .modal-actions #tutorial-done {
+   min-height:44px!important;color:#64382a!important;-webkit-text-fill-color:#64382a!important;
+   background:transparent!important;border:1px solid #9b7045!important;text-shadow:none!important;box-shadow:none!important
+ }
+ /* Use the existing scroll state. Remove the cue the instant the final rule is visible. */
+ .ferry-ui #modal-root .guide-board .help-body.log-has-more {
+    mask-image:linear-gradient(black calc(100% - 36px),transparent calc(100% - 14px))!important;
+    -webkit-mask-image:linear-gradient(black calc(100% - 36px),transparent calc(100% - 14px))!important
+ }
+ .ferry-ui #modal-root .guide-board .help-body.log-has-more + .help-more {position:relative!important}
+ .ferry-ui #modal-root .guide-board .help-body.log-has-more + .help-more::before {
+   content:"";position:absolute;left:50%;top:-14px;width:9px;height:9px;
+   border-bottom:3px solid #824830;border-right:3px solid #824830;
+   transform:translateX(-50%) rotate(45deg);pointer-events:none
+ }
+ /* Keep each possible order its own finger-sized target, including short Core Heist puzzles. */
+ .ferry-ui #app #action-options:not(:empty) > button.option-btn {
+   font:700 clamp(12px,3.5cqw,16px)/1.15 var(--read)!important;min-height:40px!important;
+   padding:5px 9px!important;box-shadow:none!important;border:1px solid #c19a64!important
+ }
+ .ferry-ui #app #action-options:not(:empty) > button.option-btn.active {
+   background:#9e402b!important;color:#fff1d3!important;-webkit-text-fill-color:#fff1d3!important;
+   border-color:#ffda94!important;outline:1px solid #ffda94!important
+ }
+}
+
+@layer ferryLayout{
+ /* Give definitions a larger touch area without displacing the command bar. */
+ .ferry-ui #kw-pop .kw-pop-body {line-height:1.58!important}
+ .ferry-ui #kw-pop .kw-pop-body .kw {display:inline-block!important;line-height:1.55!important;padding-inline:2px!important;min-height:24px!important;text-underline-offset:3px;}
+ .ferry-ui #modal-root .fp-sheet:has(.settlement-wait) #online-home:disabled {opacity:1!important;color:#ece0c5!important;-webkit-text-fill-color:#ece0c5!important;background:#39414a!important;border:1px solid #83745f!important;box-shadow:none!important}
+ .ferry-ui #modal-root .fp-sheet:has(#online-create) .corner-tip{font:500 13px/1.25 var(--read)!important;margin:0!important;color:#f4e6c9!important}
+ .ferry-ui #modal-root .fp-sheet:has(#online-create) .inner-paper-scroll {gap:9px!important}
+ .ferry-ui #modal-root .port-drawer .pause-paper:has(.rp-scroll){
+    display:flex!important;flex-direction:column!important;max-height:calc(var(--sky) - 78px)!important;
+ }
+ .ferry-ui #modal-root .port-drawer .pause-paper h2{flex:none!important}
+ .ferry-ui #modal-root .port-drawer .pause-paper .rp-scroll{
+   min-height:0!important; overflow-y:auto!important; overflow-x:hidden!important;
+   scrollbar-width:thin;scrollbar-color:#9d6141 transparent;overscroll-behavior:contain;
+ }
+ .ferry-ui #modal-root .port-drawer .pause-paper .rp-close{position:static!important;flex:none!important;margin:10px auto 0!important}
+ @media(max-height:630px) {
+   .ferry-ui #modal-root .port-drawer .pause-paper h2{font-size:21px!important;padding-block:7px 12px!important;margin-bottom:6px!important}
+   .ferry-ui #modal-root .port-drawer .rp-scroll .pause-settings{gap:1px!important;margin-bottom:5px!important}
+   .ferry-ui #modal-root .port-drawer .rp-scroll .toggle-line {padding:3px 4px!important}
+   .ferry-ui #modal-root .port-drawer .rp-scroll h3{margin:2px auto 8px!important;font-size:17px!important}
+   .ferry-ui #modal-root .port-drawer .rp-scroll h3:after{content:" ↓"}
+ }
+ .ferry-ui #modal-root .port-drawer .pause-paper .pause-settings{padding-bottom:4px!important}
+}
+@layer ferryLayout {
+ @media(max-height:620px){
+   .ferry-ui.f-confirm #app #action-options:not(:empty) {
+     padding-block:.7cqw!important;bottom:72cqw!important
+   }
+ }
+}
+
+@layer ferryLayout{
+ .ferry-ui #toast.reach-note {
+   white-space:pre-line!important;width:min(38vw,166px)!important;min-width:0!important;
+   box-sizing:border-box!important;margin-left:9px!important;pointer-events:none!important;
+   padding:5px 4px!important;font:700 13px/1.25 var(--read)!important;
+   background:linear-gradient(120deg,#512f2c,#283745 70%)!important;color:#ffe9c2!important;
+ }
+}
+
+@layer ferryLayout {
+ /* The reversal itself is visible. Announce it without covering the board. */
+ .ferry-ui #toast.undo-note {position:fixed!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;clip-path:inset(50%)!important;overflow:hidden!important;padding:0!important;pointer-events:none!important}
+ .ferry-ui #modal-root .match-setup .setup-fold{width:100%!important;min-width:0;flex:none!important;box-sizing:border-box}
+ .ferry-ui #modal-root .match-setup .setup-fold[hidden]{display:none!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary{
+    display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 24px;
+    padding:9px 12px;gap:2px 8px;min-height:44px;cursor:pointer;list-style:none;
+    color:#fff2d3;background:linear-gradient(120deg,#326668,#224955);
+    border-block:1px solid #deb478;box-shadow:0 2px #0d2732;box-sizing:border-box
+ }
+ .ferry-ui #modal-root .match-setup .setup-fold summary::-webkit-details-marker{display:none}
+ .ferry-ui #modal-root .match-setup .setup-fold summary span{font:700 17px/1.25 var(--book)!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary small{grid-row:2;font:500 13px/1.25 var(--read)!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary::after{content:'';grid-row:1/3;grid-column:2;width:9px;height:9px;border:solid #efc886;border-width:0 2px 2px 0;rotate:45deg;justify-self:center}
+ .ferry-ui #modal-root .match-setup .setup-fold[open] summary::after{rotate:225deg}
+ .ferry-ui #modal-root .match-setup .setup-fold summary:focus-visible{outline:2px solid #f7dba5;outline-offset:-4px}
+ .ferry-ui #modal-root .match-setup .setup-fold[open] .setup-card{margin-top:10px!important}
+}
+
+@layer ferryLayout {
+ /* Disable the old detached modal frame for both chest hosts. */
+ .ferry-ui #modal-root .modal:is(.relay-chest-page,.progression-chest-page):has(.ch-load-panel) {
+    border:1px solid #d4a567!important;outline:none!important;box-shadow:none!important;
+    padding:0!important;background:#213844!important;border-radius:4px!important;overflow:hidden!important
+ }
+ .ferry-ui #modal-root .modal:has(.ch-load-panel)::before,
+ .ferry-ui #modal-root .modal:has(.ch-load-panel)::after {content:none!important;display:none!important}
+ .ferry-ui #modal-root .fp-cache .ch-load-panel {
+    width:min(calc(100% - 32px),380px)!important;box-sizing:border-box!important;
+    padding:20px 0 22px!important;gap:18px!important;margin:auto!important
+ }
+ .ferry-ui #modal-root .fp-cache .ch-load-panel strong {
+    font:600 clamp(15px,4cqw,18px)/1.45 var(--read)!important;text-align:center!important
+ }
+ .ferry-ui #modal-root .account-card .account-progression .account-stat-grid {margin-bottom:14px!important}
+ .ferry-ui #modal-root .account-card .account-progression .record-arena {
+    font:700 15px/1.25 var(--book)!important;color:#205055!important
+ }
+ .ferry-ui #modal-root .account-card .account-progression .record-line {
+    display:flex!important;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;
+    margin:8px 0!important;padding-top:7px!important;border-top:1px solid #a9824c72;
+    font:500 13px/1.35 var(--read)!important
+ }
+ .ferry-ui #modal-root .account-card .account-progression .record-line strong {color:#1c4d52!important;font-weight:700!important}
+ .ferry-ui #modal-root .account-card .account-progression .record-line span {white-space:nowrap}
+}
+@layer ferryLayout {
+ .ferry-ui:has(.port-landing) #app * { animation-play-state:paused!important }
+ .ferry-ui #modal-root .match-setup .setup-shell:has(.setup-fold:not([open])) .setup-top{
+   min-height:clamp(66px,calc(65dvh - 360px),220px)!important;
+ }
+ @media(max-height:635px){
+   .ferry-ui #modal-root .match-setup .setup-fold summary small{display:none!important}
+   .ferry-ui #modal-root .match-setup .setup-fold summary{gap:0!important;padding-block:6px!important}
+ }
+}

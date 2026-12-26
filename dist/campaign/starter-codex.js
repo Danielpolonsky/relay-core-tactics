@@ -1,20 +1,59 @@
-/* The illustrated volume is built from independent book, leaf and cover layers.
-   Selection is UI-only until the existing authoritative confirm callback runs. */
-const A='./codex-art/';
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const image=(name,cl)=>'<img class="'+cl+'" src="'+A+name+'.webp" alt="" draggable="false">';
-const positions=[[5.8,22.5,44.5,33],[52,23.4,43,31.8],[5.8,56.4,43.5,31],[52,55.9,43,31.4]];
-const artShape='<svg viewBox="0 0 267 255" preserveAspectRatio="none" aria-hidden="true"><path d="M15 55Q8 10 83 14L133 3l35 15q80-9 84 40v120q0 22-15 28v24q-5 20-25 20H45q-28 0-28-23v-22Q4 197 9 176Z" fill="none" stroke="#a4fff0" stroke-width="5" stroke-linejoin="round"/></svg>';
-export function royalStarter({candidate,factions,generals,styles,faction,crew,animate}){
- const open=animate?' waiting':' open';
- const selection=positions.map((p,i)=>'<button type="button" class="codex-choice '+(i===candidate?' chosen':'')+(i===0?' circuit':'')+'" data-pick="'+i+'" aria-pressed="'+(i===candidate)+'" aria-label="'+esc(factions[i]+', led by '+generals[i]+'; '+styles[i])+'" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%">'+(candidate===i&&i!==0?artShape+'<span class="codex-bookmark" aria-hidden="true"><img src="./codex-art/bookmark.webp" alt=""></span>':'')+'</button>').join('');
- const details=faction?'<details class="starter-brief codex-preview"><summary>Preview '+esc(factions[candidate])+' crew</summary><div class="codex-preview-panel"><b>'+esc(generals[candidate])+'</b> · '+esc(faction.tagline)+'<small>Your crew: '+esc(crew.join(', '))+'</small></div></details>':'<div class="starter-brief codex-instruction sr-only">Tap a faction to preview its tactics and starting crew.</div>';
- return '<header class="codex-header">'+image('header','codex-header-art')+'<h1 class="sr-only">Campaign</h1><button type="button" data-go="starter" aria-label="Back to Battle"></button></header><div class="body codex-body"><section class="codex-stage'+open+'" aria-label="Choose a starter" data-animate="'+animate+'"><div class="codex-scenery"></div><div class="codex-book"><div class="codex-back">'+image('closed-cover','codex-back-art')+'</div>'+image('right','codex-right')+'<div class="codex-leaf">'+image('closed-cover','codex-front')+image(candidate===0?'left-selected':'left','codex-left')+'</div><div class="codex-interactions" '+(animate?'inert':'')+'><h2 class="sr-only">Choose a starter</h2><p class="sr-only">Your first faction joins now. Defeat two rivals in each other faction to earn their decks.</p>'+selection+'</div></div><div class="codex-actions" '+(animate?'inert':'')+'>'+image('warning','codex-warning')+'<p class="sr-only">Once you start, your first faction cannot be changed.</p>'+details+'<button type="button" class="codex-confirm" aria-label="'+(candidate===null?'Choose a faction before confirming':'Confirm Starter: '+esc(factions[candidate]))+'" '+(candidate===null?'disabled':'data-confirm="1"')+'>'+image('confirm','codex-cta')+'</button></div></section></div>';
+import {crewPortrait} from '../ferry/field.js'
+import {TRACKS,firstChallengeFaction} from '../progression/campaign.js'
+// A rehearsal uses exactly the current Campaign recipe, never an account
+// deck, an old faction default, or a deck supplied by a URL.
+export function starterTrialOptions(content,faction){
+ const route=TRACKS.find(t=>t.faction===faction)
+ if(!route)return null
+ const target=firstChallengeFaction(faction)
+ const rival=TRACKS.find(t=>t.faction===target)?.opponents[0]
+ if(!rival)return null
+ const deck=id=>content.assaultPresets.find(d=>d.id===id)
+ const south=deck(route.deckId),north=deck(rival.deckId)
+ if(!south||!north)return null
+ return {objective:'assault',deploymentMode:'paid',mode:'solo',firstTeam:'S',
+   difficulty:rival.difficulty,mapId:rival.mapId,south:structuredClone(south),north:structuredClone(north)}
 }
-export function bindRoyalStarter(root){
- const stage=root.querySelector('.codex-stage.waiting');if(!stage)return;
- const finish=()=>{if(!stage.isConnected)return;stage.classList.remove('opening','waiting');stage.classList.add('open','revealed');stage.querySelectorAll('[inert]').forEach(x=>x.inert=false);};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
- const start=()=>{if(!stage.isConnected||!stage.classList.contains('waiting'))return;stage.classList.replace('waiting','opening');const leaf=stage.querySelector('.codex-leaf');leaf.addEventListener('animationend',finish,{once:true});setTimeout(finish,2100);};
- Promise.allSettled([...stage.querySelectorAll('img')].map(img=>img.decode())).then(start);setTimeout(start,1400);
+// A selection only previews the starter. Campaign owns the explicit claim action.
+const names=['mechanarch','matriarch','kingbriar','wintermere']
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function royalStarter({candidate,factions,generals,styles,faction,crew,animate,hint}){
+ const selection=factions.map((f,i)=>`<button type="button" class="codex-choice scene-${i} ${i===candidate?'chosen':''}"
+  data-pick="${i}" aria-pressed="${candidate===i}" aria-label="${esc(f+', led by '+generals[i]+', '+styles[i])}">
+  <span class="codex-hero">${crewPortrait(names[i]).replaceAll('href="ferry/','href="../ferry/')}</span>
+  <span class="codex-name">${esc(f)}</span><small>${esc(styles[i])}</small>
+  <span class="codex-bookmark" aria-hidden="true">✓</span>
+ </button>`).join('')
+ const details=faction?`<details class="codex-preview">
+  <summary>Preview ${esc(generals[candidate])}’s crew</summary>
+  <div class="codex-preview-panel">${esc(hint||faction.tagline)}<strong>Your crew: ${esc(crew.join(' · '))}</strong></div>
+ </details>`:'<p class="codex-instruction">Choose a general to preview their crew.</p>'
+ return `<div class="body codex-body">
+  <section class="codex-stage ${animate?'opening':'open'}" aria-label="Choose a starter">
+   <div class="codex-heading">
+    <h2>Choose your faction</h2>
+    <p>Start with one deck. Defeat two rivals in each of the other factions to earn theirs.</p>
+   </div>
+   <div class="codex-book"><div class="codex-interactions">${selection}</div></div>
+   <div class="codex-actions" aria-live="polite">
+    ${details}
+    <div class="codex-decide">
+     ${faction?`<button type="button" class="woodbtn codex-try" data-trial="${esc(faction.id)}" aria-label="Try ${esc(factions[candidate])} in a practice battle" aria-describedby="codex-warning">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffd98b" aria-hidden="true"><path d="M19 2L22 2 22 6 11 16 8 13ZM5 12L12 19 10 21 8 19 5 22 2 19 5 16 3 14Z"/></svg>Try a battle
+     </button>`:''}
+     <button type="button" class="woodbtn jade codex-confirm" ${candidate===null?'disabled':'data-confirm="1"'} aria-describedby="codex-warning"
+      aria-label="${candidate===null?'Choose a faction before confirming':'Confirm Starter: '+esc(factions[candidate])}">${candidate===null?'Confirm starter':'Choose '+esc(factions[candidate])}</button>
+    </div>
+    <p class="codex-warning" id="codex-warning">Trials give no rewards. Your starter choice is permanent.</p>
+   </div>
+  </section>
+ </div>`
 }
+function bindRoyalStarter(root){
+ const stage=root.querySelector('.codex-stage.opening')
+ if(!stage)return
+ const finish=()=>stage.classList.replace('opening','open')
+ if(document.body.classList.contains('reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)finish()
+ else stage.querySelector('.codex-choice:last-child').addEventListener('animationend',finish,{once:true})
+}
+export {royalStarter,bindRoyalStarter}

@@ -8,8 +8,15 @@ import {safeKey,copy} from '../dist/progression/catalog.js';
 import {check} from './collection-lifecycle.mjs';
 const ids=(engine,deck)=>[...new Set([...deck.characters,...engine.personalCards(deck),...deck.commonCards,...(deck.generalId?[deck.generalId]:[])])];
 const day=at=>new Date(at).toISOString().slice(0,10);
-const limits=Object.freeze({lily:1,'lily-pool':1,'mushroom-grotto':2,'tool-shed':4,'old-oak':6});
-const maps=['atrium','depot','crosscut'];
+const limits=Object.freeze({lily:1,'lily-pool':1,'mushroom-grotto':2,'tool-shed':4,'old-oak':6,'beacon-sound':8});
+// Only these tested battlefields are ranked. Adding a practice map must
+// never silently opt it into competitive matches.
+const maps=Object.freeze(['atrium','depot','crosscut','causeway','narrows']);
+export function rankedBattleMap(random=randomInt){
+ const mapId=maps[random(maps.length)];
+ check(mapId,503,'Ranked battlefield unavailable');
+ return mapId;
+}
 export function rankedBotDifficulty(bot,arena){
  // Keep the server-side workload bounded by the proven Normal search.
  // Easier beginner personalities remain forgiving in Lily Pool; no
@@ -28,7 +35,7 @@ export function rankedBotSelection({profile,arena,now=Date.now(),random=randomIn
  const least=Math.min(...Object.values(counts));
  const pool=BOT_PROFILES.filter(b=>counts[b.id]===least),chosen=pool[random(pool.length)];
  check(chosen,503,'Ranked AI opponent unavailable');
- return {botOpponentId:chosen.id,deck:opponentDeck(chosen,'assault'),name:chosen.username,mapId:maps[random(maps.length)],difficulty:rankedBotDifficulty(chosen,arena)};
+ return {botOpponentId:chosen.id,deck:opponentDeck(chosen,'assault'),name:chosen.username,mapId:rankedBattleMap(random),difficulty:rankedBotDifficulty(chosen,arena)};
 }
 // Verify the immutable ticket's AI identity and authored deck instead of
 // trusting even a future caller that accidentally supplies arbitrary bot data.

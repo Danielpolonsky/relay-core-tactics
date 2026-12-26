@@ -3,6 +3,7 @@
 // The approved painting is sliced into scenery/buttons, never baked reward data.
 import {robot,inkIcon} from './art.js';
 import {RARITY_META} from './rarity.js';
+import {themeChest} from './ferry/progression.js';
 const rootURL=new URL('./',import.meta.url),artURL=new URL('./garden/chests/',import.meta.url);
 const F=Object.freeze({
  robots:{type:'circuit',label:'Circuit',icon:'charge',color:'#147d7d'},
@@ -191,7 +192,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   root.dataset.art='recap';const r=receipt||{},cards=r.cards||[],xp=r.generalXP||null,g=xp?.generalId?general(api,xp.generalId,generalHTML):{name:'',content:''};
   const rows=cards.map(card=>{
    const meta=currentCard(api,card),details=rewardDetails(card),tier=RARITY_META[meta.rarity]||RARITY_META.common;
-   return '<div class="ch-reward-row" aria-label="'+html(meta.name+' '+rewardCopyText(card)+(details?', '+details:''))+'"><div class="ch-reward-thumb" style="--thumb-tier:'+html(tier.color)+'">'+actualFace(api,card,faceHTML,true)+'</div><div class="ch-reward-copy"><strong>'+html(meta.name)+'</strong><span class="ch-reward-pill">'+html(rewardCopyText(card))+'</span>'+(details?'<small>'+html(details)+'</small>':'')+'</div></div>';
+   return '<div class="ch-reward-row"'+(card.recruited===true||card.newCard===true?' data-new-card':'')+' aria-label="'+html(meta.name+' '+rewardCopyText(card)+(details?', '+details:''))+'"><div class="ch-reward-thumb" style="--thumb-tier:'+html(tier.color)+'">'+actualFace(api,card,faceHTML,true)+'</div><div class="ch-reward-copy"><strong>'+html(meta.name)+'</strong><span class="ch-reward-pill">'+html(rewardCopyText(card))+'</span>'+(details?'<small>'+html(details)+'</small>':'')+'</div></div>';
   }).join('');
   const actualXP=xp&&g.name&&nat(xp.xpGranted);
   const med=actualXP?(xp.generalId==='mechanarch'?image('medal-mechanarch','ch-xp-medal',g.name):'<div class="ch-xp-medal-other">'+image('medal-blank','')+'<div>'+g.content+'</div></div>'):'';
@@ -205,12 +206,22 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   root.dataset.chestView=view;root.dataset.revealing='false';root.dataset.art='gallery-empty';
   root.setAttribute('aria-label',screenNames[view]||'Chests');
   let markup;
-  if(view==='loading')markup='<h1 class="ch-sr">Chests</h1><div class="ch-load-panel"><strong>'+html(busy?'Loading chests…':'Chest inventory unavailable')+'</strong>'+(error?'<span>'+html(error)+'</span>':'')+(busy?'':action('retry','Retry','ch-live-button ch-visible-label'))+'</div>'+action('back','Back','ch-back');
+  if(view==='loading'){
+   const message=!error||/^Chest inventory unavailable(?:\. Please retry\.)?$/i.test(error)
+    ?'Couldn’t load your chests. Check your connection and try again.':error;
+   markup='<h1 class="ch-sr">Chests</h1><div class="ch-load-panel"><strong role="status">'+html(busy?'Loading chests…':message)+'</strong>'+
+    (busy?'':action('retry','Retry','ch-live-button ch-visible-label'))+'</div>'+action('back','Back','ch-back');
+  }
   else if(view==='victory')markup=victoryContent();
   else if(view==='reveal')markup=revealContent();
   else if(view==='recap')markup=recapContent();
   else markup=galleryContent();
-  root.innerHTML=markup;setScale();
+  root.innerHTML=markup;
+  if(root.closest?.('.ferry-ui')){
+   const chest=root.querySelector('.ch-ready-region')?pick().chest:current;
+   themeChest(root,{chest,faction:chestFaction(chest),title:titleFor(chest),xp:receipt?.generalXP});
+  }
+  setScale();
   if(inside&&focus){const el=[...root.querySelectorAll('button[data-ch-action]')].find(e=>e.dataset.chAction===focus&&!e.disabled);(el||root).focus({preventScroll:true});}
   if(view==='reveal'&&shouldAnimate){const flash=root.querySelector('.ch-opening-flash');flash?.addEventListener('animationend',()=>flash.remove(),{once:true});shouldAnimate=false;}
  }

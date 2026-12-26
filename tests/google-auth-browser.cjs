@@ -13,7 +13,7 @@ const store=()=>{const rows=new Map();return {rows,async getWithMetadata(k){cons
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf','.bin':'application/octet-stream'};
 (async()=>{
- const [{createGoogleAuthHandler,googleOAuthConfig},{createAccountsHandler},{createProgressionAuthority},{releaseProgressionCatalog}]=await Promise.all([import(path.join(root,'server/google-auth.mjs')),import(path.join(root,'server/accounts.mjs')),import(path.join(root,'server/progression-authority.mjs')),import(path.join(root,'server/progression-catalog.mjs'))]);
+ const [{createGoogleAuthHandler,googleOAuthConfig},{createAccountsHandler},{createProgressionAuthority},{releaseProgressionCatalog}]=await Promise.all([import('../server/google-auth.mjs'),import('../server/accounts.mjs'),import('../server/progression-authority.mjs'),import('../server/progression-catalog.mjs')]);
  const accountStore=store(),providerStore=store(),progressionStore=store(),accounts=createAccountsHandler(accountStore,{signupLimit:1000});
  const authority=createProgressionAuthority({store:progressionStore,accountsHandler:accounts,catalog:releaseProgressionCatalog()});
  let google,base,available=true,exchangeCalls=0;

@@ -1,0 +1,178 @@
+/* Battle reserves. One crew at a time, with the hand's original R01 cards.
+   Only the roster can scroll. The team controls and close target stay anchored. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .modal.rv-sheet {
+  --rv-w:min(92vw,424px);
+  --rv-face:clamp(80px,min(32vw,calc((var(--sky) - 353px)*.29)),124px);
+  --rv-gold:#ffd999;
+  --rv-dark:#18343e;
+  width:var(--rv-w)!important;max-width:var(--rv-w)!important;max-height:calc(var(--sky) - 24px)!important;
+  height:auto!important;min-height:0!important;inset:auto!important;position:relative!important;
+  display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;
+  padding:0!important;margin:0!important;border:2px solid #e4b476!important;
+  background:#163840!important;box-shadow:0 6px #17232c,0 15px 30px #0c172782!important;
+  border-radius:6px 10px 7px 8px!important;overflow:hidden!important;isolation:isolate;
+ }
+ .ferry-ui #modal-root .rv-sheet .inner-paper-scroll {
+  display:flex!important;flex-direction:column!important;max-height:100%!important;
+  padding:0!important;margin:0!important;min-height:0!important;min-width:0!important;
+  width:100%!important;height:auto!important;overflow:hidden!important;
+  color:#fff0d3!important;scrollbar-gutter:auto!important;position:relative!important;inset:auto!important
+ }
+ .ferry-ui #modal-root .rv-sheet .close-modal {
+  display:grid!important;place-items:center!important;position:absolute!important;
+  inset:8px 8px auto auto!important;width:44px!important;height:44px!important;
+  padding:0!important;margin:0!important;color:#ffdda1!important;background:var(--rv-dark)!important;
+  border:2px solid #edbd77!important;border-radius:50%!important;z-index:6!important;
+  box-shadow:0 2px #16232d!important;font:700 24px/1 var(--book)!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-mast {
+  display:flex!important;flex:none!important;align-items:center;justify-content:center;flex-direction:column;
+  position:relative;width:100%;height:clamp(82px,11dvh,100px);z-index:1;gap:3px;
+  background:#284958;isolation:isolate;text-align:center
+ }
+ .ferry-ui #modal-root .rv-sheet svg.rv-harbor{
+  width:100%!important;height:100%!important;position:absolute!important;inset:0!important;
+  max-width:none!important;max-height:none!important;display:block!important;z-index:-1
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-mast h2{
+  font:bold clamp(23px,7.4vw,31px)/1.06 var(--book)!important;
+  margin:5px 0 0!important;padding:0!important;background:none!important;letter-spacing:-.02em!important;
+  color:#fff2d4!important;-webkit-text-fill-color:#fff2d4!important;text-shadow:0 2px #102733!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-mast span{
+  display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;
+  font:13px/1 var(--read)!important;background:#142f39!important;color:#ffe0ab!important;
+  padding:4px 15px 6px!important;
+  clip-path:polygon(0 0,50% 4%,100% 0,95% 44%,100% 88%,50% 100%,0 88%,5% 44%);
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-mast b{color:#ffdf9b!important;font:700 15px/1 Space,sans-serif!important}
+ .ferry-ui #modal-root .rv-sheet .rv-tabs{
+  position:relative;z-index:3;display:flex;flex:none;align-items:stretch;gap:5px;
+  margin:-10px 10px 0;padding:0 1%;background:none!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-tabs::before{
+  content:"";position:absolute;top:2px;left:-4px;right:-4px;height:5px;
+  background:linear-gradient(#ffdf97 0 30%,#af7045 35% 72%,#412d2b 78%);z-index:-1
+ }
+ .ferry-ui #modal-root .rv-sheet :is(.rv-tab,.rv-inspect,.rv-deploy){
+  box-sizing:border-box!important;margin:0!important;padding:0!important;min-width:0!important;
+  position:relative!important;inset:auto!important;overflow:visible!important;text-transform:none!important;
+  border-radius:0!important;box-shadow:none!important;border:0!important;opacity:1!important;white-space:normal!important;
+  background:none!important;flex:none!important;cursor:pointer!important;text-align:center!important;color:#fff0cd!important;
+  touch-action:manipulation;transition:filter .12s ease-out!important
+ }
+ .ferry-ui #modal-root .rv-sheet :is(.rv-tab,.rv-inspect,.rv-deploy)::before,
+ .ferry-ui #modal-root .rv-sheet :is(.rv-tab,.rv-inspect,.rv-deploy)::after{display:none!important;content:none!important}
+ .ferry-ui #modal-root .rv-sheet .rv-tab {
+  display:flex!important;flex:1 1 0!important;align-items:center;justify-content:center;gap:7px;
+  width:auto!important;height:clamp(46px,6dvh,55px)!important;padding:1px 2px 4px!important;
+  font:700 clamp(14px,4.15vw,18px)/1.1 var(--book)!important;background:#285661!important;
+  border-top:4px solid #e6b06d!important;box-shadow:inset 0 2px #398384,inset 0 -7px #193943!important;
+  clip-path:polygon(0 1%,100% 0,97% 89%,50% 100%,3% 89%)
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-tab[aria-selected=true]{
+  background:#a9402d!important;
+  box-shadow:inset 0 2px #e37743,inset 0 -8px #843128!important;
+  clip-path:polygon(0 1%,100% 0,97% 86%,56% 95%,50% 100%,44% 95%,3% 86%)
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-tab b{
+  background:#17333e!important;padding:2px!important;width:24px;height:25px;display:grid!important;
+  place-items:center!important;color:#ffe5a9!important;font:700 15px/1 Space,sans-serif!important;
+  clip-path:polygon(0 0,100% 0,95% 80%,50% 100%,5% 80%)
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-tab[aria-selected=true] b{background:#ffdb91!important;color:#392d32!important}
+ .ferry-ui #modal-root .rv-sheet .rv-manifest{
+  display:grid!important;align-items:center;flex:1 1 auto;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#dfa970 #17353d;min-height:0;min-width:0;width:100%;padding:12px 10px 9px;
+  background:linear-gradient(180deg,#163840,#20454a 62%,#19323b)!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-team{
+  grid-area:1/1;display:block!important;position:relative;inset:auto!important;margin:0!important;width:100%!important;
+  border:none!important;box-shadow:none!important;padding:0!important;min-width:0!important;background:none!important;
+  overflow:visible!important;max-height:none!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-team[hidden]{visibility:hidden!important;pointer-events:none!important}
+ .ferry-ui #modal-root .rv-sheet:has(.rv-team:not([hidden]) .rv-empty) .rv-hint{visibility:hidden}
+ .ferry-ui #modal-root .rv-sheet .rv-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 auto;
+  max-width:354px;align-items:start;gap:clamp(12px,2dvh,18px) 5px;
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-grid:is([data-count="1"],[data-count="3"]) .rv-entry:last-child{grid-column:1/-1}
+ .ferry-ui #modal-root .rv-sheet .rv-empty{
+  grid-column:1/-1;color:#ffebc9!important;font:700 19px/1.2 var(--book)!important;
+  text-align:center!important;padding:35px 0!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-entry{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;padding:0!important;gap:5px!important;min-width:0!important;
+  border:0!important;background:none!important;box-shadow:none!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-inspect{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;padding:0!important;gap:0!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-inspect .ferry-card{
+  flex:none!important;display:block!important;position:relative!important;width:var(--rv-face)!important;
+  height:auto!important;aspect-ratio:90/132!important;margin-bottom:calc(.19 * var(--rv-face))!important
+ }
+ .ferry-ui #modal-root .rv-sheet.rv-recovery .rv-inspect .ferry-card,
+ .ferry-ui #modal-root .rv-sheet .rv-out .rv-inspect .ferry-card{margin-bottom:8px!important}
+ .ferry-ui #modal-root .rv-sheet .rv-inspect .ferry-card :is(.ferry-card-trim,.ferry-card-scene){
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-inspect .ferry-card-name{
+  font:700 var(--fc-name-size)/1 var(--book)!important;color:#fff0d0!important
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-inspect .ferry-card-cost{font:700 18.93cqw/1 FerryCardDigits,sans-serif!important;color:#17323b!important}
+ .ferry-ui #modal-root .rv-sheet .rv-inspect .rv-lives{
+  display:flex!important;align-items:center!important;justify-content:center;gap:5px;
+  min-height:19px;padding:1px 0!important;font:13px/1.15 var(--read)!important;
+  color:#ffebc2!important;text-align:center!important;text-wrap:balance
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-lives i{
+  width:14px;height:13px;display:inline-block;background:#ffa276;
+  clip-path:polygon(0 33%,14% 5%,39% 5%,50% 21%,63% 5%,88% 7%,100% 32%,94% 56%,50% 100%,7% 57%)
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-out .ferry-card{filter:saturate(.3)!important}
+ .ferry-ui #modal-root .rv-sheet .rv-deploy{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:min(148px,100%)!important;min-height:44px!important;height:auto!important;padding:6px 5px 9px!important;
+  font:700 16px/1.15 var(--book)!important;color:#fff4d5!important;background:#ac462d!important;
+  border-top:2px solid #f8bd76!important;box-shadow:inset 0 3px #ca6136,inset 0 -6px #78322a!important;
+  clip-path:polygon(0 0,100% 2%,97% 90%,51% 100%,3% 90%)
+ }
+ .ferry-ui #modal-root .rv-sheet .rv-deploy:disabled{
+  background:#253741!important;border-top:1px solid #72969b!important;box-shadow:inset 0 -6px #20303a!important;
+  cursor:default!important
+ }
+ .ferry-ui #modal-root .rv-sheet .reserve-reason{font:13px/1.2 var(--read)!important;color:#ffe0b1!important;text-wrap:balance}
+ .ferry-ui #modal-root .rv-sheet .rv-hint{
+  flex:none!important;padding:8px 0 10px!important;margin:0 6%!important;
+  color:#efdbb4!important;font:13px/1.18 var(--read)!important;text-align:center!important;
+  border-top:1px solid #b89564;text-wrap:balance
+ }
+ .ferry-ui #modal-root .rv-sheet button:focus-visible{outline:3px solid #ffefad!important;outline-offset:-4px!important}
+ .ferry-ui #modal-root .rv-sheet button:enabled:active{filter:brightness(.89)!important}
+ @media(min-width:730px){
+  .ferry-ui #modal-root .modal.rv-sheet{--rv-w:min(87vw,712px);--rv-face:clamp(107px,min(17vw,25dvh),139px)}
+  .ferry-ui #modal-root .rv-sheet .rv-grid{display:flex;align-items:start;justify-content:center;gap:18px;max-width:none}
+  .ferry-ui #modal-root .rv-sheet .rv-entry{flex:0 1 151px}
+  .ferry-ui #modal-root .rv-sheet .rv-tabs{margin-inline:8%}
+ }
+ @media(max-height:640px){
+  .ferry-ui #modal-root .rv-sheet .rv-mast{height:74px}
+  .ferry-ui #modal-root .rv-sheet .rv-grid{row-gap:9px}
+  .ferry-ui #modal-root .rv-sheet .rv-manifest{padding:8px 9px 5px}
+  .ferry-ui #modal-root .rv-sheet .rv-hint{padding:5px 0 8px!important}
+ }
+ @media(max-height:610px){
+  .ferry-ui #modal-root .rv-sheet.rv-paid .rv-hint{display:none!important}
+  .ferry-ui #modal-root .rv-sheet .rv-mast h2{font-size:22px!important}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .rv-sheet .rv-team:not([hidden]) .rv-grid{animation:rv-arrive .17s ease-out}
+ }
+}
+@keyframes rv-arrive{from{opacity:.42;transform:translateY(5px)}to{opacity:1;transform:none}}

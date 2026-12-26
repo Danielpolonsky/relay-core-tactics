@@ -1,0 +1,278 @@
+/* The harbor, command standard and shared hanging tabs. This layer keeps
+   the controls independent of the type and button rules in progression. */
+@layer ferryLayout {
+ .ferry-ui .harbor-scene {
+   container-type:size; min-height:0!important; overflow:hidden!important;
+   background:#203c45;
+ }
+ /* A short harbor crops the 400x480 print top and bottom. Lower the print by
+    part of that crop so the sun and lighthouse clear the title. The crew
+    follows by the same distance to keep its feet on the deck. */
+ .ferry-ui .harbor-scene { --harbor-drop:max(0px,24cqw - 20cqh) }
+ .ferry-ui .harbor-view { overflow:visible!important; translate:0 var(--harbor-drop) }
+ .ferry-ui .harbor-scene .port-figure {
+   bottom:calc(50% - max(25.7cqh,28.6cqw) - var(--harbor-drop))!important;
+   width:min(50cqw,44cqh)!important; height:min(50cqw,44cqh)!important;
+ }
+ .ferry-ui .port-figure>svg { width:100%!important; height:100%!important; overflow:visible!important }
+ .ferry-ui [data-cohesive-home] .harbor-title {
+   top:clamp(53px,6.3dvh,73px)!important; font-size:min(13.8cqw,6.75dvh)!important;
+ }
+ .ferry-ui [data-cohesive-home] #home-account-entry {
+   gap:.28em!important; padding:0 .72em 0 .48em!important;
+   background:#173c42!important; box-shadow:inset 0 -3px #132d35,0 3px #252337!important;
+   border-radius:3% 1% 16% 12%/4% 2% 15% 19%!important;
+ }
+ .ferry-ui .quay-emblem,.ferry-ui .quay-go {
+   width:1.4em!important; height:1.4em!important; flex:none!important; display:block!important;
+   pointer-events:none!important; position:relative!important; overflow:visible!important;
+ }
+ .ferry-ui :is(.port-panel,.port-study,.port-choices) {
+   background:#242637!important;
+ }
+ .ferry-ui :is(.port-panel,.port-study,.port-choices)::before {
+   background:#242637!important; border-color:#f1c077!important; border-top:3px double #eebd73!important;
+ }
+ .ferry-ui .port-panel {
+   grid-template-columns:repeat(12,minmax(0,1fr))!important;
+   grid-template-rows:clamp(44px,min(12.2cqw,6.4dvh),62px) min(20.9cqw,10.8dvh) min(22cqw,11.8dvh) clamp(44px,min(12.4cqw,6.6dvh),62px)!important;
+   gap:min(.7dvh,1.45cqw) 1.45cqw!important; padding:0 3cqw min(1.35dvh,3cqw)!important;
+ }
+ .ferry-ui .port-panel #change-deck,.ferry-ui .port-panel #battle,.ferry-ui .port-panel .quay-mode,
+ .ferry-ui .port-choices #first-tutorial-start {
+   background:none!important; border:0!important; box-shadow:none!important; padding:0!important;
+   isolation:isolate!important; overflow:visible!important;
+ }
+ .ferry-ui .port-panel #change-deck {
+   grid-column:3/11!important; margin-top:-3cqw!important; margin-bottom:.6cqw!important;
+   font-size:clamp(14px,4.1cqw,21px)!important; padding:0 3.4cqw!important; gap:2cqw!important;
+   color:#fff0ca!important; background:#15494c!important;
+   border:2px solid #e9b974!important; border-radius:4% 3% 8% 6% / 9% 7% 22% 21%!important;
+   box-shadow:0 3px #1b1f28, inset 0 -4px #12363c,inset 0 3px #48716b!important;
+ }
+ .ferry-ui #change-deck .home-menu-deck-name { flex:auto!important; min-width:0!important }
+ .ferry-ui .port-panel .quay-tether {
+   display:block!important; position:absolute!important; left:50%!important; top:10%!important;
+   width:178%!important; height:80%!important; transform:translateX(-50%)!important;
+   pointer-events:none!important; overflow:visible!important;
+ }
+ .ferry-ui #change-deck .quay-emblem { width:1.9em!important; height:1.9em!important }
+ .ferry-ui .port-panel #change-deck .harbor-mark { color:#ffc876!important; width:1.2em!important }
+ .ferry-ui .port-panel #battle,.ferry-ui .port-choices #first-tutorial-start {
+   grid-column:1/-1!important; font-size:clamp(24px,min(8cqw,4.4dvh),42px)!important;
+   gap:.36em!important; color:#fff5d9!important; text-shadow:0 2px #763122,0 3px #632a24!important;
+   filter:drop-shadow(0 3px #151d29)!important;
+ }
+ .ferry-ui :is(.port-panel,.port-choices) .quay-rally,
+ .ferry-ui .port-panel :is(.quay-print,.quay-ticket),
+ .ferry-ui #modal-root .port-dock [data-home-tab] .quay-flag {
+   display:block!important; position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+   max-width:none!important; max-height:none!important; z-index:-1!important; overflow:visible!important;
+   background:transparent!important; pointer-events:none!important;
+ }
+ .ferry-ui :is(#battle,#first-tutorial-start) .quay-emblem { width:1.31em!important; height:1.31em!important }
+ .ferry-ui .port-panel #battle .quay-go,.ferry-ui #first-tutorial-start .quay-go {
+   width:.72em!important; height:.76em!important;
+ }
+ .ferry-ui .port-choices #first-tutorial-start {
+   font-size:clamp(19px,5.8cqw,30px)!important; height:min(20cqw,11dvh)!important;
+ }
+ .ferry-ui .port-choices #first-tutorial-start span { font:inherit!important; color:inherit!important }
+ .ferry-ui .port-choices #first-tutorial-skip {
+   margin:0 10cqw!important; height:clamp(44px,5.9dvh,58px)!important;
+   font-size:clamp(16px,4.3cqw,24px)!important; border-radius:3px 3px 5% 6% / 2px 2px 12% 13%!important;
+ }
+ .ferry-ui .port-panel .quay-mode {
+   grid-column:span 3!important; justify-content:start!important; align-items:center!important;
+   filter:drop-shadow(0 3px #151d29)!important; --hem:#2a384d;
+ }
+ .ferry-ui .port-panel #home-arenas { --hem:#17414a }
+ .ferry-ui .port-panel #campaign-trail { --hem:#642e31 }
+ .ferry-ui .port-panel #home-chests { --hem:#4a303b }
+ .ferry-ui .port-panel .quay-print {
+   clip-path:polygon(1% 0,99% 0,97% 92%,78% 96%,51% 100%,25% 96%,3% 92%)!important;
+ }
+ .ferry-ui .port-panel .quay-mode span {
+   display:flex!important; align-items:center!important; justify-content:center!important;
+   width:100%!important; position:absolute!important; top:56%!important; height:33%!important;
+   font-size:clamp(12px,3.68cqw,20px)!important; color:#fff1d3!important; text-shadow:0 2px #271f30!important;
+ }
+ .ferry-ui .port-panel #campaign-trail span {
+   font-size:clamp(10.8px,calc(4.19cqw - 4px),19px)!important; letter-spacing:-.025em!important;
+ }
+ .ferry-ui .port-panel .quay-tool {
+   --ticket:#24434a; isolation:isolate!important; overflow:visible!important;
+   grid-column:span 4!important; background:transparent!important; border:0!important;
+   box-shadow:none!important; padding:0 2px .3em!important;
+   font-size:clamp(13px,3.75cqw,19px)!important; color:#f9e2bb!important;
+ }
+ .ferry-ui .port-panel #quick-play { --ticket:#2c4050 }
+ .ferry-ui .port-panel #learn-tutorial { --ticket:#433746 }
+ .ferry-ui .port-panel .quay-tool .quay-emblem { width:1.46em!important; height:1.46em!important }
+ /* Deck inspection mounts the same navigation outside .home-shell.
+    Scope its paint to the dock itself rather than the surrounding modal. */
+ .ferry-ui #modal-root .sp-dock nav.port-dock button[data-home-tab] > * {
+   visibility:visible!important;
+ }
+ .ferry-ui #modal-root .port-dock.garden-dock {
+   display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   position:absolute!important; inset:auto 0 0!important; height:var(--dock)!important;
+   box-sizing:border-box!important; align-items:stretch!important; padding:0 .9% 0!important;
+   gap:.7%!important; border:0!important; border-top:2px solid #dfa760!important;
+   background:#151e2b!important; z-index:12!important; overflow:visible!important;
+ }
+ .ferry-ui #modal-root nav.port-dock.garden-dock button[data-home-tab] {
+   --flag:#223741; --edge:#57615e;
+   box-sizing:border-box!important; display:flex!important; flex-direction:column!important; position:relative!important;
+   align-items:center!important; justify-content:center!important; gap:.18em!important; isolation:isolate!important;
+   overflow:visible!important; clip-path:none!important; box-shadow:none!important; border:none!important;
+   height:100%!important; width:100%!important; min-height:0!important; min-width:0!important;
+   margin:0!important; padding:0 0 .55em!important; color:#e7d6b6!important;
+   font:700 clamp(12px,min(3.6cqw,1.85dvh),18px)/1 var(--book)!important;
+   text-shadow:0 1px #162330!important; background:transparent!important;
+ }
+ .ferry-ui #modal-root .port-dock [data-home-tab] .quay-emblem {
+   flex:none!important; position:relative!important; display:block!important; height:min(49%,2.6em)!important;
+   width:auto!important; aspect-ratio:1!important; overflow:visible!important; background:none!important;
+   pointer-events:none!important; filter:drop-shadow(0 2px #18212a)!important;
+ }
+ .ferry-ui #modal-root .port-dock [data-home-tab] span {
+   font:inherit!important; color:inherit!important; display:block!important; text-align:center!important;
+   letter-spacing:0!important; background:transparent!important; margin:0!important; padding:0!important;
+ }
+ .ferry-ui #modal-root .port-dock [data-home-tab]:not([aria-current]) .quay-flag {
+   height:95%!important; opacity:.72!important;
+ }
+ .ferry-ui #modal-root nav.port-dock.garden-dock button[data-home-tab][aria-current=page] {
+   --flag:#116365; --edge:#ffdc87; color:#fff1cc!important; text-shadow:0 2px #173d40!important;
+ }
+ .ferry-ui #modal-root .port-dock [data-home-tab][aria-current] .quay-flag {
+   top:-4px!important; height:calc(100% + 4px)!important;
+   filter:drop-shadow(0 0 3px #ffc86a96)!important;
+ }
+ .ferry-ui #modal-root .port-dock [data-home-tab][aria-current] .quay-flag path[stroke] { stroke-width:2.6!important }
+ .ferry-ui #modal-root .port-dock [data-home-tab][aria-current] .quay-flag path:nth-child(2) { opacity:.36!important }
+ .ferry-ui #modal-root .port-dock [data-home-tab][aria-current] .quay-emblem { scale:1.1!important }
+ .ferry-ui #modal-root .port-dock button:focus-visible,
+ .ferry-ui .port-panel button:focus-visible {
+   outline:3px solid #ffe497!important; outline-offset:-3px!important;
+ }
+ .ferry-ui #modal-root .home-art-plane .port-study h2 {
+   font:700 clamp(22px,6.9cqw,36px)/1.06 var(--book)!important; color:#ffe2a7!important;
+   letter-spacing:.01em!important; margin:.16em 0 0!important;
+ }
+ .ferry-ui #modal-root .port-landing .port-choices p,
+ .ferry-ui #modal-root .port-landing .port-choices small {
+   font:clamp(14px,4cqw,19px)/1.34 var(--read)!important;
+ }
+ .ferry-ui #modal-root .port-landing .port-choices small {
+   font-size:clamp(12px,3.4cqw,17px)!important;
+ }
+ .ferry-ui #modal-root .port-study h2 .quay-heading,
+ .ferry-ui #modal-root .port-study h2 .quay-heading * {
+   font:700 1em/1.06 Georgia,"Times New Roman",serif!important;
+   color:inherit!important; letter-spacing:inherit!important;
+ }
+ .ferry-ui #modal-root .port-landing .port-choices #welcome-portal-description .quay-reading,
+ .ferry-ui #modal-root .port-landing .port-choices #welcome-portal-description .quay-reading * {
+   font:600 1em/1.34 "Harbor text",sans-serif!important; color:inherit!important;
+ }
+ .ferry-ui .port-study button {
+   isolation:isolate!important; overflow:visible!important; padding:0 2px .32em!important;
+   background:none!important; border:none!important; box-shadow:none!important;
+   --ticket:#215358;
+ }
+ .ferry-ui .port-study button:is([data-learn=factions],[data-learn=keywords]) { --ticket:#343c50 }
+ .ferry-ui .port-study button:is([data-learn=tutorial]) {
+   padding:0!important; font-size:clamp(14px,4.52cqw,24px)!important; gap:.26em!important;
+   height:min(19cqw,9.8dvh)!important;
+ }
+ .ferry-ui .port-study button[data-learn] span { color:inherit!important; font:inherit!important }
+ .ferry-ui .port-study button .quay-emblem { width:1.72em!important; height:1.72em!important }
+ .ferry-ui .port-study button .quay-go { width:.9em!important; height:.9em!important }
+ .ferry-ui .port-study :is(.quay-rally,.quay-ticket) {
+   position:absolute!important; display:block!important; pointer-events:none!important;
+   inset:0!important; width:100%!important; height:100%!important; z-index:-1!important;
+ }
+ .ferry-ui .port-study .quay-rally > g { display:none!important }
+ .ferry-ui .port-factions .port-house {
+   background:var(--house)!important; border:0!important;
+   clip-path:polygon(0 0,100% 0,99% 90%,73% 97%,51% 100%,27% 98%,1% 91%);
+ }
+ .ferry-ui .port-house .quay-land {
+   display:block!important; width:100%!important; height:100%!important;
+   position:absolute!important; inset:0!important; pointer-events:none!important; z-index:-1!important;
+ }
+ .ferry-ui .port-house button[data-open-faction] {
+   padding-left:5cqw!important; text-shadow:0 2px #232032!important;
+ }
+ .ferry-ui #modal-root .port-house button[data-open-faction] :is(small,span),
+ .ferry-ui #modal-root .port-house button[data-unit-info] b {
+   font-family:var(--read)!important;
+ }
+ .ferry-ui .port-house [data-unit-info] b {
+   color:#ffdda0!important; background:#202535!important;
+   padding:.23em 1em .38em!important;
+   clip-path:polygon(0 0,100% 0,95% 48%,100% 95%,52% 100%,0 96%,5% 50%);
+ }
+ @media(max-height:700px){
+   .ferry-ui .harbor-scene { --harbor-drop:max(0px,30cqw - 25cqh) }
+   .ferry-ui [data-cohesive-home] .harbor-title { font-size:min(12.6cqw,6.1dvh)!important }
+ }
+ @media(max-height:600px){
+   .ferry-ui [data-cohesive-home] .harbor-title { font-size:min(12cqw,5.8dvh)!important; line-height:.94!important }
+   .ferry-ui [data-cohesive-home] .harbor-title span { line-height:1.48!important }
+   .ferry-ui [data-cohesive-home] .quay-pendant { translate:0 28px }
+   .ferry-ui .port-panel { padding-bottom:5px!important }
+   .ferry-ui .port-choices { padding:0 4cqw 1.8dvh!important; gap:5px!important }
+   .ferry-ui .port-choices p { margin-bottom:0!important }
+ }
+ @media(min-height:480px) and (max-height:535px){
+   .ferry-ui .harbor-scene { --harbor-drop:0px }
+   .ferry-ui .home-shell[data-harbor-tab=battle],.ferry-ui .port-landing { min-height:100%!important }
+   .ferry-ui .port-panel { grid-template-rows:44px 50px 56px 44px!important }
+   .ferry-ui [data-cohesive-home] .harbor-title { font-size:5.45dvh!important }
+   .ferry-ui [data-cohesive-home] .port-figure { width:40cqh!important; height:40cqh!important }
+ }
+
+
+ /* Each scene has one character and one reflected tide. Leave the seal,
+    scene lettering, birds and rigging still so the orders stay legible. */
+ .ferry-ui .harbor-scene :is(.quay-ripple,.quay-drift){display:none}
+ .ferry-ui .harbor-scene :is(.port-fog,.port-birds,.port-skiff,.port-lantern,.port-tide,.port-figure *){animation:none!important}
+ .ferry-ui .harbor-scene .quay-beam{opacity:.5}
+ /* scenery.js adds a canvas of drifting lights above every overlay. On the
+    first visit it would be a third motion over the same harbor. */
+ .ferry-ui #modal-root .overlay:has(.port-landing)>.scene-air{display:none!important}
+ /* A quicker breath in, a longer one out, then a rest with the feet planted. */
+ @keyframes harbor-breath {
+   0%,84%,100% {transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.4,1)}
+   36%,42% {transform:scale(1.004,1.013);animation-timing-function:cubic-bezier(.4,0,.3,1)}
+ }
+ /* The tide swells from the horizon toward the pier. The sun's reflection
+    stays below the sun, so the water never slides sideways as one sheet. */
+ @keyframes harbor-ebb {
+   from {transform:translateX(-.6px) scaleY(1);opacity:.68}
+   to {transform:translateX(.6px) scaleY(1.022);opacity:.94}
+ }
+ @media(prefers-reduced-motion:no-preference) {
+   .ferry-ui:not(.reduced-motion) {
+     & .harbor-scene .port-figure>svg {transform-origin:50% 96%;animation:harbor-breath 7.4s infinite!important}
+     & .harbor-scene .port-tide {transform-origin:256px 242px;animation:harbor-ebb 8.6s ease-in-out infinite alternate!important}
+     & .home-art-plane:has(details[open]) .harbor-scene :is(.port-figure>svg,.port-tide){animation-play-state:paused!important}
+     & :is(.port-panel,.port-choices,.port-study,.port-dock) button {
+       transition:translate .17s ease-out,scale .17s ease-out,filter .2s ease-out!important;
+     }
+     & .art-settings summary .harbor-mark { transition:rotate .26s cubic-bezier(.2,.7,.3,1)!important }
+     & .art-settings[open] summary .harbor-mark { rotate:90deg!important }
+     & :is(.port-panel,.port-choices,.port-study,.port-dock) button:active {
+       scale:.96!important; translate:0 2px!important;
+     }
+   }
+   @media(hover:hover) {
+     .ferry-ui:not(.reduced-motion) :is(.port-panel,.port-choices,.port-study,.port-dock) button:hover:not(:active) {
+       translate:0 -2px!important; filter:brightness(1.11)!important;
+     }
+   }
+ }
+}

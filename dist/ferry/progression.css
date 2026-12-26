@@ -1,0 +1,456 @@
+@layer ferryProgress {
+ /* The full-height chest and trophy routes share the home viewport. */
+ .ferry-ui :is(.fp-page,.fp-sheet) {
+  --fp-sky:#e9ae73;--fp-distance:#7e9890;--fp-close:#3d7374;--fp-water:#357977;--fp-box:#24716f;
+  --fp-paper:#f1deb7;--fp-deep:#252432;--fp-line:#c4955f;
+  color:var(--chalk)!important;font:15px/1.38 var(--read)!important;letter-spacing:normal!important;
+  text-shadow:none!important;text-align:center!important;text-transform:none!important
+ }
+ .ferry-ui :is(.fp-ranked,[data-world="mushroom-grotto"],.fp-cache[data-faction="aliens"]){
+  --fp-sky:#e7a490;--fp-distance:#956b78;--fp-close:#63445d;--fp-water:#775d76;--fp-box:#993d4b
+ }
+ .ferry-ui :is([data-world="old-oak"],.fp-cache[data-faction="frost"]){
+  --fp-sky:#aed0d7;--fp-distance:#889cb8;--fp-close:#58668d;--fp-water:#50768a;--fp-box:#45648a
+ }
+ .ferry-ui :is([data-world="tool-shed"],.fp-cache[data-faction="squirrels"]){
+  --fp-sky:#f3bf76;--fp-distance:#b98355;--fp-close:#824442;--fp-water:#b3724f;--fp-box:#a35a2e
+ }
+ .ferry-ui :where(.relay-arena-page-host,.relay-chest-page-host,.fp-page,.fp-page .ar-plate,.fp-page .ch-button,
+ .fp-page .ch-ready-region,.fp-page .ch-queue-index,.fp-page .ch-card-page,.fp-page .ch-history-meta,
+ .fp-page .ch-empty-message,.fp-page .ch-empty-message>div,.fp-page .ch-battle-tribute,.fp-page .ch-reveal-bank,
+ .fp-page .ch-reveal-item,.fp-page .ch-reveal-count,.fp-page .ch-reveal-face,.fp-page .ch-reward-scroll,
+ .fp-page .ch-reward-row,.fp-page .ch-reward-thumb,.fp-page .ch-reward-copy,.fp-page .ch-reward-pill,.fp-page .ch-xp-region,
+ .fp-page .ch-xp-data,.fp-page .ch-load-panel,.fp-page .ch-status,.fp-page .ar-milestone-sheet,.fp-page .fp-dock,
+ .fp-page .ar-back,.fp-page button,.fp-page button>span,
+ .fp-sheet :is(div:not(.fp-mural),section,p,label,button,input,select,h2,strong,b,small,span,a,i:not([data-rank-fill]))) {
+  all:revert!important;box-sizing:border-box!important;color:inherit!important;font:inherit!important;text-shadow:none!important;
+  text-transform:none!important;letter-spacing:normal!important
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet),.ferry-ui :is(.fp-page,.fp-sheet) *{-webkit-text-fill-color:currentColor!important}
+ .ferry-ui .fp-sheet p{margin:0!important}
+ .ferry-ui :is(.modal.progression-arena-page,.modal.progression-chest-page) {
+  display:block!important;overflow:hidden!important;padding:0!important;background:#252432!important
+ }
+ .ferry-ui :is(.relay-arena-page-host,.relay-chest-page-host,.fp-page) {
+  display:flex!important;width:100%!important;height:100%!important;flex-direction:column!important;
+  align-items:stretch!important;overflow:hidden!important;
+  background:linear-gradient(164deg,#224849,#202d37 52%,#29222f)!important;color:var(--chalk)!important;
+  isolation:isolate!important;position:relative!important;container-type:inline-size!important;
+  font:clamp(13px,3.7cqw,17px)/1.35 var(--read)!important
+ }
+ .ferry-ui :is(.relay-arena-page-host,.relay-chest-page-host,.fp-page,.fp-sheet,.fp-page .ar-plate,.fp-page button,.fp-dock,.fp-sheet button,.fp-sheet .rk-head,.fp-sheet .rk-info,.fp-sheet .rk-search,.fp-sheet .rk-human,.fp-sheet .rk-clock,.fp-sheet .rk-orbit,.fp-sheet .room-code-card,.fp-sheet .room-players,.fp-sheet .inner-paper-scroll,.fp-page .ch-reward-row,.fp-page .ch-reward-scroll,.fp-page .ch-xp-region,.fp-page .ar-milestone-sheet)::before,
+ .ferry-ui :is(.relay-arena-page-host,.relay-chest-page-host,.fp-page,.fp-sheet,.fp-page .ar-plate,.fp-page button,.fp-dock,.fp-sheet button,.fp-sheet .rk-head,.fp-sheet .rk-info,.fp-sheet .rk-search,.fp-sheet .rk-human,.fp-sheet .rk-clock,.fp-sheet .rk-orbit,.fp-sheet .room-code-card,.fp-sheet .room-players,.fp-sheet .inner-paper-scroll,.fp-page .ch-reward-row,.fp-page .ch-reward-scroll,.fp-page .ch-xp-region,.fp-page .ar-milestone-sheet)::after {content:none!important;display:none!important}
+ .ferry-ui .fp-page :is(.ar-plate,.fp-chest-body){
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+  position:relative!important;min-height:0!important;min-width:0!important;box-sizing:border-box!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin!important;
+  gap:clamp(8px,1.65dvh,18px)!important;padding:0 4.5cqw max(2.6dvh,14px)!important;
+  background:none!important;isolation:isolate!important
+ }
+ .ferry-ui .fp-page :is(.ar-plate,.fp-chest-body)>*{flex-shrink:0!important}
+ .ferry-ui .fp-page .fp-header{
+  display:flex;align-items:center;justify-content:center;position:relative;box-sizing:border-box;z-index:3;
+  min-height:clamp(56px,8dvh,84px);padding:8px 45px;background:#262433;border-bottom:2px solid var(--fp-line);
+  margin:0 -4.5cqw calc(-1 * clamp(8px,1.65dvh,18px))
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet) :is(h1,h2,h3){
+  position:static!important;display:block!important;box-sizing:border-box!important;max-width:100%!important;overflow-wrap:anywhere;
+  margin:0!important;padding:0!important;border:0!important;white-space:normal!important;background:none!important;transform:none!important;
+  color:var(--chalk)!important;font:bold clamp(22px,6.8cqw,35px)/1.08 var(--book)!important;
+  text-transform:none!important;letter-spacing:-.02em!important;text-shadow:none!important
+ }
+ .ferry-ui .fp-page h3{font-size:clamp(17px,4.8cqw,23px)!important}
+ .ferry-ui .fp-page p{font:inherit!important;color:var(--chalk)!important;line-height:1.4!important;margin:0!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) .harbor-mark{width:25px!important;height:25px!important;display:block!important;flex:none!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:44px!important;
+  padding:8px 14px!important;border:1px solid #cd9b65!important;border-radius:3px 6px 4px 3px!important;
+  background:linear-gradient(167deg,#39716b,#185052)!important;box-shadow:inset 0 0 0 2px #1a3d41,0 3px #171924!important;
+  color:var(--chalk)!important;font:bold clamp(15px,4.65cqw,22px)/1.08 var(--book)!important;
+  text-align:center!important;cursor:pointer!important;overflow-wrap:anywhere;touch-action:manipulation
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet) button:is(:disabled,[aria-disabled=true]){cursor:default!important;opacity:.54!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) button:is(.primary,.fp-primary,.ar-milestone-claim){
+  min-height:50px!important;background:linear-gradient(176deg,#bf522f,#973728)!important;
+  box-shadow:inset 0 0 0 2px #71352b,0 4px #161a23!important;border-color:#ffc77b!important;
+  font-size:clamp(18px,5.6cqw,25px)!important
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet) button:is(.fp-back,.close-modal,.lobby-back,.ar-milestone-close){
+  position:absolute!important;z-index:5!important;left:9px!important;top:8px!important;width:42px!important;height:42px!important;
+  min-height:42px!important;padding:0!important;border-radius:50%!important;background:#212d39!important;font:bold 18px var(--book)!important
+ }
+ .ferry-ui .fp-page button.fp-back{top:calc(50% - 21px)!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) :is(button,input,select):focus-visible{outline:3px solid #ffeeac!important;outline-offset:-4px!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) button:enabled:active{scale:.975;filter:brightness(1.18)!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) :is(.fp-back,.fp-pager button:first-child) .harbor-mark{transform:rotate(180deg)!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) .fp-mural{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;box-sizing:border-box!important;
+  display:block!important;min-height:104px!important;flex-shrink:0!important;
+  height:clamp(108px,20dvh,46cqw)!important;margin:0 -4.5cqw!important;background:var(--fp-sky)!important;
+  border-bottom:2px solid #b78050!important;pointer-events:none!important
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet) .fp-mural>svg{width:100%!important;height:100%!important;display:block!important}
+ .ferry-ui :is(.fp-page,.fp-sheet) .fp-pennant{
+  display:grid!important;place-items:center!important;position:absolute!important;left:50%!important;top:0!important;
+  width:15%!important;height:52%!important;background:linear-gradient(90deg,#8a392c 7%,#ebaa5f 8% 10%,#a64029 11% 88%,#e8ac66 89% 91%,#793228 92%)!important;
+  clip-path:polygon(0 0,100% 0,99% 81%,51% 100%,1% 81%)!important;transform:translateX(-50%)!important
+ }
+ .ferry-ui :is(.fp-page,.fp-sheet) .fp-pennant .harbor-mark{width:61%!important;height:63%!important;color:#ffdfa3!important}
+ .ferry-ui .fp-page :is(.fp-status,.ch-status,.fp-road>p,.ch-load-panel,.ch-error-page){font:14px/1.45 var(--read)!important;color:#ffe19d!important}
+ .ferry-ui .fp-page :is(.fp-status,.ch-status):empty{display:none!important}
+
+ /* The arena road reads from top to bottom at every viewport width. */
+ .ferry-ui .fp-page .fp-caption,.ferry-ui .fp-page .fp-tally{
+  display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;flex-wrap:wrap
+ }
+ .ferry-ui .fp-page .fp-caption span,.ferry-ui .fp-page .fp-cache-label small{
+  color:var(--ochre);font:600 clamp(11px,3.1cqw,15px) var(--read);letter-spacing:.08em;text-transform:uppercase
+ }
+ .ferry-ui .fp-page .fp-tally{
+  background:#193236;padding:12px;border:1px solid #bc94669c;border-radius:3px 7px 3px 6px;box-shadow:0 3px #151e2a
+ }
+ .ferry-ui .fp-page .fp-tally>div:first-child{display:flex;align-items:center;gap:6px;color:var(--ochre);font:bold clamp(17px,5.1cqw,26px) var(--book)}
+ .ferry-ui .fp-page .fp-tally>div:nth-child(2){display:flex;flex-direction:column-reverse;align-items:flex-end;margin-left:auto}
+ .ferry-ui .fp-page .fp-tally small{color:#adc7be;font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+ .ferry-ui .fp-page .fp-track,.ferry-ui .fp-sheet .rk-meter{
+  width:100%!important;height:9px!important;background:#13262d!important;border:1px solid #987556!important;
+  overflow:hidden!important;clip-path:polygon(1% 0,99% 0,100% 50%,99% 100%,1% 100%,0 50%)
+ }
+ .ferry-ui .fp-page .fp-track i,.ferry-ui .fp-sheet .rk-meter i{
+  display:block!important;height:100%!important;background:linear-gradient(90deg,#b55432,#ffdc89)!important
+ }
+ .ferry-ui .fp-page .fp-road{display:grid;gap:10px;position:relative;margin-block:auto}
+ .ferry-ui .fp-page .fp-road:before{content:"";position:absolute;top:9%;bottom:9%;left:30px;border-left:3px double #dbae76;z-index:-1}
+ .ferry-ui .fp-page .fp-stop{
+  display:grid!important;text-align:left!important;justify-content:stretch!important;
+  grid-template-columns:36px minmax(0,1fr) minmax(56px,22%) 17px!important;
+  min-height:clamp(66px,10dvh,106px)!important;padding:10px 8px!important;gap:6px!important;
+  background:linear-gradient(146deg,#faeac6,#dfbe8e)!important;color:var(--ink)!important;
+  border-color:#674132!important;box-shadow:inset 0 0 0 2px #ffefcb,0 4px #161e2b!important
+ }
+ .ferry-ui .fp-page .fp-stop>svg:first-child{padding:6px;box-sizing:border-box;width:35px!important;height:40px!important;color:#fff0c7!important;background:#2a5855;clip-path:polygon(2% 0,98% 0,100% 79%,49% 100%,0 80%)}
+ .ferry-ui .fp-page .fp-stop>svg:last-child{width:16px!important;height:16px!important}
+ .ferry-ui .fp-page .fp-stop :is(em,small){display:block;font:600 clamp(11px,3.05cqw,15px)/1.15 var(--read);color:#644f48}
+ .ferry-ui .fp-page .fp-stop em{text-align:right}
+ .ferry-ui .fp-page .fp-stop b{display:block;margin-bottom:4px}
+ .ferry-ui .fp-page .fp-claimable{background:linear-gradient(161deg,#f7d68e,#e89a5b)!important;border-color:#ffda85!important}
+ .ferry-ui .fp-page .fp-claimable>svg:first-child{background:#9b3326}
+ .ferry-ui .fp-page .fp-claimed{background:#bfcdb0!important}
+ .ferry-ui .fp-page .ar-milestone-sheet{
+  position:fixed!important;inset:0!important;width:min(calc(100% - 30px),405px)!important;height:fit-content!important;
+  max-height:calc(100dvh - 48px)!important;overflow:auto!important;
+  z-index:25!important;margin:auto!important;padding:27px 16px 18px!important;border:2px solid #f1c179!important;
+  background:linear-gradient(155deg,#265252,#222432)!important;box-shadow:0 0 0 100vmax #0e1621bb!important
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet img{display:none!important}
+ .ferry-ui .fp-page:has(.ar-milestone-sheet) .ar-plate{overflow:hidden!important}
+ .ferry-ui .fp-page .ar-milestone-sheet h2{padding:18px 22px 0!important}
+ .ferry-ui .fp-page .ar-milestone-sheet p{font:15px/1.45 var(--read)!important;color:var(--chalk)!important;margin:10px 0!important}
+ .ferry-ui .fp-page .ar-milestone-sheet strong{color:var(--ochre)!important}
+ .ferry-ui .fp-page .ar-milestone-claim{width:100%!important}
+ .ferry-ui .fp-page .fp-unlock{margin-block:auto}
+ .ferry-ui .fp-page .fp-mastery{width:min(59%,26dvh);margin:12px auto;position:relative;container-type:inline-size}
+ .ferry-ui .fp-page .fp-mastery svg{display:block!important;width:100%!important;height:auto!important}
+ .ferry-ui .fp-page .fp-mastery b{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font:bold 19cqw/1 var(--book);color:var(--chalk)}
+ .ferry-ui .fp-page .fp-trio{display:flex;justify-content:center;gap:2%;margin:16px 0}
+ .ferry-ui .fp-page .fp-card{all:revert!important;display:grid!important;place-items:center!important;container-type:size!important;width:32%!important;height:clamp(150px,54cqw,248px)!important}
+ .ferry-ui .fp-page .fp-card .ferry-face{width:min(97cqw,47cqh)!important}
+ .ferry-ui .fp-page .fp-card .fc-crew{width:min(97cqw,60cqh)!important}
+ .ferry-ui .fp-page .fp-card>span{font:13px/1.2 var(--read)!important;color:var(--chalk)!important;overflow-wrap:anywhere}
+ .ferry-ui .fp-page .fp-pager{display:flex;align-items:center;justify-content:center;gap:20px}
+ .ferry-ui .fp-page .fp-pager button{width:45px!important;padding:0!important}
+ /* All earned data remains in live text. Decorative legacy plates are gone. */
+ .ferry-ui .fp-cache .fp-chest-body{gap:clamp(11px,2dvh,22px)!important}
+ .ferry-ui .fp-cache .fp-mural{height:clamp(130px,26dvh,57cqw)!important;margin:0 -4.5cqw auto!important}
+ .ferry-ui .fp-cache .fp-header{margin-bottom:calc(-1 * clamp(11px,2dvh,22px))}
+ .ferry-ui .fp-cache .fp-cache-label{display:flex;flex-direction:column;gap:6px}
+ .ferry-ui .fp-cache .ch-empty-message{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto auto!important;max-width:29ch!important;text-align:center!important}
+ .ferry-ui .fp-cache .ch-empty-message .ch-empty-emblem{display:none!important}
+ .ferry-ui .fp-cache .ch-empty-message strong{display:block!important;color:var(--chalk)!important;font:bold 21px/1.15 var(--book)!important;margin-bottom:8px!important}
+ .ferry-ui .fp-cache .ch-empty-message span{display:block!important;color:#d4ddce!important;font:15px/1.4 var(--read)!important}
+ .ferry-ui .fp-cache :is(.ch-history-meta,.ch-battle-tribute){display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:center!important}
+ .ferry-ui .fp-cache .fp-primary{width:100%!important;margin-top:auto!important}
+ .ferry-ui .fp-cache .ch-reveal-bank{display:flex!important;justify-content:center!important;gap:5px!important;min-height:130px!important}
+ .ferry-ui .fp-cache .ch-reveal-item{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;width:32%!important}
+ .ferry-ui .fp-cache .ch-reveal-face{width:100%!important;height:clamp(132px,54cqw,248px)!important;overflow:visible!important}
+ .ferry-ui .fp-cache .ch-reveal-count{font:bold 23px/1 var(--book)!important;color:var(--ochre)!important}
+ .ferry-ui .fp-cache .ch-reward-scroll{display:flex!important;flex-direction:column!important;gap:7px!important;margin-top:18px!important}
+ .ferry-ui .fp-cache .ch-reward-row,.ferry-ui .fp-cache .ch-xp-region{
+  display:flex!important;align-items:center!important;background:linear-gradient(162deg,#f6e7c7,#e3c699)!important;
+  color:var(--ink)!important;gap:15px!important;text-align:left!important;
+  min-height:clamp(90px,14dvh,142px)!important;border-radius:5px 3px 8px 4px!important;padding:8px 12px!important
+ }
+ .ferry-ui .fp-cache .ch-reward-thumb{width:25%!important;max-width:78px!important;height:clamp(82px,13dvh,128px)!important;flex-shrink:0!important;overflow:visible!important}
+ .ferry-ui .fp-cache :is(.ch-reward-copy,.ch-xp-data){display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
+ .ferry-ui .fp-cache :is(.ch-reward-copy,.ch-xp-data) strong{all:revert!important;font:bold clamp(15px,4.6cqw,23px)/1.12 var(--book)!important;color:var(--ink)!important}
+ .ferry-ui .fp-cache .ch-reward-copy small{all:revert!important;font:13px/1.28 var(--read)!important;color:#473a34!important}
+ .ferry-ui .fp-cache .ch-reward-pill{display:inline-flex!important;padding:4px 8px!important;background:#1e5051!important;color:var(--chalk)!important;border-radius:2px!important;font:600 13px/1.1 var(--read)!important}
+ .ferry-ui .fp-cache .ch-wordline{all:revert!important;font:inherit!important;color:inherit!important}
+ .ferry-ui .fp-cache .fp-medal{width:72px}
+ .ferry-ui .fp-cache .fp-medal svg{display:block;width:100%}
+
+ /* Ranked queue, friend lobby and match selection. */
+ .ferry-ui #modal-root .overlay:has(>.fp-sheet){
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))!important;
+  background:#111c28bc!important
+ }
+ .ferry-ui #modal-root .modal.fp-sheet{
+  position:relative!important;display:flex!important;flex-direction:column!important;gap:14px!important;
+  width:min(100%,454px)!important;height:auto!important;max-width:454px!important;max-height:calc(var(--sky) - 24px)!important;
+  box-sizing:border-box!important;isolation:isolate!important;overflow:auto!important;padding:0 18px 19px!important;
+  background:linear-gradient(168deg,#24474a,#292431 76%)!important;
+  color:var(--chalk)!important;font:15px/1.4 var(--read)!important;
+  border:2px solid #dba365!important;border-radius:7px 4px 8px 6px!important;box-shadow:0 9px 36px #101422a6!important;
+  margin:0!important;container-type:inline-size!important
+ }
+ .ferry-ui #modal-root .modal.fp-sheet>*{flex:none!important}
+ .ferry-ui #modal-root .modal.fp-sheet.has-inner-paper{overflow:hidden!important}
+ .ferry-ui #modal-root .modal.fp-sheet .inner-paper-scroll{
+  display:flex!important;flex-direction:column!important;overflow:auto!important;min-height:0!important;
+  flex:1 1 auto!important;gap:12px!important;margin:0 -18px!important;padding:0 18px 9px!important;
+  scrollbar-width:thin;overscroll-behavior:contain
+ }
+ .ferry-ui .fp-sheet .inner-paper-scroll>*{flex:none!important}
+ .ferry-ui .fp-sheet .fp-mural{height:clamp(88px,20dvh,155px)!important;min-height:80px!important;margin:0 -18px!important}
+ .ferry-ui :is(.fp-sheet,.fp-cache) .fp-mural :is(.fp-duel-left,.fp-duel-right){
+  display:block!important;position:absolute!important;left:12%!important;bottom:4%!important;
+  height:68%!important;aspect-ratio:1;transform:none!important
+ }
+ .ferry-ui :is(.fp-sheet,.fp-cache) .fp-mural .fp-duel-right{right:12%!important;left:auto!important;transform:scaleX(-1)!important}
+ .ferry-ui :is(.fp-sheet,.fp-cache) .fp-mural i svg{display:block!important;width:100%!important;height:100%!important}
+ .ferry-ui .fp-sheet .rk-crest,.ferry-ui .fp-sheet [hidden],.ferry-ui .fp-sheet #online-error:empty{display:none!important}
+ .ferry-ui .fp-sheet :is(.rk-kicker,.eyebrow){
+  display:block!important;color:var(--ochre)!important;font:600 12px/1.2 var(--read)!important;
+  letter-spacing:.15em!important;text-align:center!important;text-transform:uppercase!important
+ }
+ .ferry-ui .fp-sheet :is(.rk-head,.sheet-heading){display:grid!important;gap:6px!important}
+ .ferry-ui .fp-sheet h2{font-size:clamp(23px,7cqw,31px)!important}
+ .ferry-ui .fp-sheet :is(.rk-info,.rk-search,.room-code-card){
+  display:grid!important;gap:12px!important;text-align:left!important;
+  background:linear-gradient(171deg,#fff1d0,#e4c79b)!important;padding:14px!important;
+  border-radius:5px 8px 4px 6px!important;box-shadow:0 4px #161923!important;color:#312631!important
+ }
+ .ferry-ui .fp-sheet :is(.rk-arena,.rk-clock){
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:7px!important;padding-bottom:9px!important;border-bottom:1px solid #775f4866!important
+ }
+ .ferry-ui .fp-sheet :is(.rk-arena strong,.rk-clock b,.rk-search strong){font:bold 21px/1.15 var(--book)!important;color:#19484b!important}
+ .ferry-ui .fp-sheet .rk-arena small{background:#255453!important;color:var(--chalk)!important;padding:3px 6px!important;font-size:13px!important;white-space:nowrap!important}
+ .ferry-ui .fp-sheet :is(.rk-human,.rk-deck){display:grid!important;gap:2px!important}
+ .ferry-ui .fp-sheet .rk-search{text-align:center!important;justify-items:center!important}
+ .ferry-ui .fp-sheet .rk-clock{width:100%!important}
+ .ferry-ui .fp-sheet .rk-orbit{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;background:#1e4c4e!important;color:#ffd48a!important;border-radius:50%!important;box-shadow:0 0 0 3px #c48c48!important}
+ .ferry-ui .fp-sheet :is(.rk-human b,.rk-deck b,.room-player b){font:bold 18px/1.1 var(--book)!important}
+ .ferry-ui .fp-sheet :is(.modal-actions,.online-join,.room-code-actions){display:grid!important;gap:8px!important}
+ .ferry-ui .fp-sheet :is(.room-code-actions,.room-players){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .ferry-ui .fp-sheet :is(.setup-grid,.room-player){display:grid!important;gap:9px!important}
+ .ferry-ui .fp-sheet .room-player{align-content:center!important;text-align:center!important;border:1px solid #bc9466!important;background:#192d39!important;padding:10px!important;overflow-wrap:anywhere}
+ .ferry-ui .fp-sheet .room-ready:before,.ferry-ui .fp-sheet .room-ready:after{content:none!important}
+ .ferry-ui .fp-sheet .room-ready{color:#d2c9b5!important;font-size:13px!important}
+ .ferry-ui .fp-sheet .room-ready.ready{color:#ffd78a!important}
+ .ferry-ui .fp-sheet :is(.setup-grid label,.invite-label,.online-join label,.room-deck-label){
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  text-align:left!important;font:600 12px/1.2 var(--read)!important;letter-spacing:.06em!important
+ }
+ .ferry-ui .fp-sheet :is(input,select){
+  display:block!important;width:100%!important;min-width:0!important;min-height:44px!important;padding:8px 11px!important;
+  font:16px/1.2 var(--read)!important;color:#302531!important;background:#f4e4c6!important;
+  border:1px solid #bf935e!important;border-radius:3px!important
+ }
+ .ferry-ui .fp-sheet .room-code{display:flex!important;justify-content:center!important;align-items:center!important;gap:4px!important;
+  font:bold clamp(16px,5cqw,24px) var(--book)!important;letter-spacing:.04em!important;flex-wrap:wrap!important}
+ .ferry-ui .fp-sheet .room-code-actions button{font-size:15px!important}
+ .ferry-ui .fp-friend .fp-mural{height:clamp(80px,13dvh,120px)!important}
+ .ferry-ui .fp-friend .setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ferry-ui .fp-friend .setup-grid label:has(#friend-format,#online-deck,#online-objective){grid-column:1/-1!important}
+ .ferry-ui .fp-friend .online-join{padding-top:12px!important;border-top:1px solid #eac8867d!important}
+ .ferry-ui .fp-friend .inner-paper-scroll>p{font-size:14px!important;line-height:1.35!important}
+ .ferry-ui .fp-cache .ch-load-panel{display:grid!important;margin:auto!important;gap:14px!important}
+ .ferry-ui .fp-cache :is(.ch-load-panel strong,.ch-load-panel span,.ch-no-xp,.ch-no-copies,.ch-reveal-none){all:revert!important;color:var(--chalk)!important;font:inherit!important}
+ .ferry-ui .fp-sheet .corner-tip{color:#d2c9b5!important;font-size:13px!important}
+ .ferry-ui .fp-sheet #online-error{color:#ffce93!important}
+ @keyframes fp-wind{to{translate:14px 1px}}
+ @keyframes fp-water{to{translate:-8px 0;opacity:.38}}
+ @keyframes fp-glow{to{translate:0 -8px;opacity:.4}}
+ @keyframes fp-treasure{to{translate:0 -2px}}
+ @keyframes fp-bob{to{translate:3px -2px}}
+ @keyframes fp-fanfare{from{opacity:.1;translate:0 20px;rotate:-5deg}to{opacity:1;translate:0 0;rotate:0deg}}
+ @keyframes fp-arrival{from{opacity:.25;translate:0 6px}to{opacity:1;translate:0 0}}
+ @keyframes fp-cue{to{filter:brightness(1.18)}}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) .fp-cloud{animation:fp-wind 13s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-ripples{animation:fp-water 3.5s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-motes{animation:fp-glow 2.8s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-lid{animation:fp-treasure 2.1s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-bob{animation:fp-bob 3s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
+  .ferry-ui:not(.reduced-motion) .fp-beacon .ff-firefly{animation:ff-spark var(--wind) ease-in-out var(--delay) infinite}
+  .ferry-ui:not(.reduced-motion) :is(.fp-claimable,.fp-ranked .rk-orbit,.fp-medal,.fp-mastery){animation:fp-cue 1.6s ease-in-out infinite alternate!important}
+  .ferry-ui:not(.reduced-motion) .fp-cache[data-revealing=true] .ch-reveal-item{animation:fp-fanfare .43s ease-out calc(var(--card-order)*.09s) backwards!important}
+  .ferry-ui:not(.reduced-motion) :is(.fp-page .ar-milestone-sheet,.fp-page .fp-unlock,.fp-page .ch-reward-row){animation:fp-arrival .23s ease-out backwards!important}
+ }
+ .ferry-ui.reduced-motion :is(.fp-sheet,.fp-page) *,.ferry-ui .fp-cache[data-motion=reduced] *{animation:none!important;transition:none!important}
+ @media(prefers-reduced-motion:reduce){
+  .ferry-ui :is(.fp-sheet,.fp-page) *{animation:none!important;transition:none!important}
+ }
+ @media(max-height:650px){
+  .ferry-ui #modal-root .modal.fp-sheet{gap:9px!important;padding-bottom:13px!important}
+  .ferry-ui .fp-ranked .fp-mural{height:83px!important}
+  .ferry-ui .fp-ranked :is(.rk-info,.rk-search){padding:9px!important;gap:8px!important;font-size:14px!important}
+  .ferry-ui .fp-ranked .rk-head h2{font-size:20px!important}
+  .ferry-ui .fp-page .fp-mural{height:112px!important}
+  .ferry-ui .fp-page .fp-stop{min-height:56px!important;padding-block:6px!important}
+  .ferry-ui .fp-cache .ch-reward-row,.ferry-ui .fp-cache .ch-xp-region{min-height:75px!important;padding:5px 9px!important}
+  .ferry-ui .fp-cache .ch-reward-thumb{height:73px!important}
+  .ferry-ui .fp-cache .fp-chest-body{gap:8px!important}
+  .ferry-ui .fp-cache .fp-header{margin-bottom:-8px}
+  .ferry-ui .fp-cache .ch-reveal-face{height:148px!important}
+ }
+}
+
+@layer ferryLayout {
+ /* Chest and arena routes use the same painted pennants as the harbor.
+    These screens have a scrolling center, so keep the dock in normal flow. */
+ .ferry-ui #modal-root .fp-page nav.fp-dock.port-dock.garden-dock{
+  position:relative!important;inset:auto!important;flex:0 0 var(--dock)!important
+ }
+ .ferry-ui .fp-cache .fp-cache-label{
+  gap:10px;align-items:center;justify-content:center
+ }
+ .ferry-ui .fp-cache .fp-cache-label small{
+  display:flex;align-items:center;gap:10px;letter-spacing:.1em
+ }
+ .ferry-ui .fp-cache .fp-cache-label small:before,.ferry-ui .fp-cache .fp-cache-label small:after{
+  content:"";width:clamp(28px,10cqw,58px);height:7px;background:#dda764;
+  clip-path:polygon(0 56%,80% 35%,89% 0,100% 50%,89% 100%,80% 65%)
+ }
+ .ferry-ui .fp-cache .fp-cache-label small:after{transform:scaleX(-1)}
+ .ferry-ui .fp-cache .ch-empty-message{margin:0 auto!important}
+ .ferry-ui .fp-cache .ch-empty-message strong{font-size:clamp(22px,6.5cqw,33px)!important}
+ .ferry-ui .fp-cache .fp-earn{
+  display:flex;gap:3cqw;align-items:center;justify-content:center;margin:6px 0 auto
+ }
+ .ferry-ui .fp-cache .fp-earn button{
+  --hem:#2a384d;display:block!important;position:relative!important;isolation:isolate!important;
+  width:clamp(107px,min(35.5cqw,17.8dvh),189px)!important;height:clamp(96px,min(32cqw,16dvh),170px)!important;
+  border:0!important;box-shadow:none!important;background:none!important;
+  filter:drop-shadow(0 3px #151d29)!important;padding:0!important;
+  font:bold clamp(14px,min(4.45cqw,2.2dvh),23px)/1 var(--book)!important
+ }
+ .ferry-ui .fp-cache .fp-earn button:first-child{--hem:#642e31}
+ .ferry-ui .fp-cache .fp-earn .quay-print{
+  position:absolute!important;inset:0!important;display:block!important;z-index:-1;
+  width:100%!important;height:100%!important;pointer-events:none
+ }
+ .ferry-ui .fp-cache .fp-earn button span{position:absolute!important;inset:64% 0 auto!important}
+ .ferry-ui .fp-cache .fp-earn button:focus-visible{outline-offset:1px!important}
+ .ferry-ui .fp-cache .ch-history-meta{color:#eee0bf!important}
+ .ferry-ui .fp-cache .ch-history-meta time+span:before{content:"·";color:#efb264;margin-right:8px}
+ .ferry-ui .fp-cache .fp-pager{gap:14px}
+ .ferry-ui .fp-cache .fp-pager .ch-queue-index{font:bold 18px/1 var(--book)!important}
+ .ferry-ui .fp-cache .fp-earn .quay-print{
+  clip-path:polygon(0 0,100% 0,97% 91%,76% 97%,50% 100%,24% 97%,3% 91%)
+ }
+ .ferry-ui #modal-root .fp-page .fp-dock[inert]{opacity:.36!important}
+ .ferry-ui .fp-page :is(button.fp-primary,button.ar-milestone-claim){
+  border:2px solid #edba72!important;
+  border-radius:4px 6px 30% 30% / 5px 4px 7px 7px!important;
+  box-shadow:inset 0 0 0 1px #78382a,inset 0 3px #d27645,inset 0 -5px #833328,0 4px #171823!important;
+  background:linear-gradient(174deg,#be542d,#993a29)!important;
+  padding:8px 14px 10px!important;gap:6%!important
+ }
+ .ferry-ui .fp-page :is(button.fp-primary,button.ar-milestone-claim):before,
+ .ferry-ui .fp-page :is(button.fp-primary,button.ar-milestone-claim):after{
+  content:""!important;display:block!important;flex:none;width:9px;height:10px;background:#ffd286;
+  clip-path:polygon(47% 0,100% 50%,50% 100%,0 52%)
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet{
+  padding:0 18px 18px!important;border-radius:5px 6px 9px 4px!important;
+  box-shadow:0 4px #14212a,0 0 0 100vmax #0e1621bb!important;
+  background:linear-gradient(163deg,#2a5756,#1c3340 63%,#252935)!important
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet:before{
+  content:""!important;display:block!important;position:relative!important;
+  width:54px;height:62px;margin:0 auto;
+  background:#a6422a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 62'%3E%3Cpath fill='none' stroke='%23ffce83' stroke-width='1.5' d='M4 0V43L27 57 50 43V0M16 14H11Q10 26 22 27M38 14H43Q44 26 32 27'/%3E%3Cpath fill='%23ffe6a7' d='M16 10L38 10 36 23 29 30 29 35 36 37 36 39 18 39 18 37 25 35 25 30 18 23Z'/%3E%3Cpath fill='%23b45133' d='M27 13L29 17 33 18 29 20 27 24 25 20 21 18 25 17Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  clip-path:polygon(0 0,100% 0,100% 73%,50% 100%,0 73%)
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet h2{padding:12px 0 0!important}
+ .ferry-ui .fp-page .ar-milestone-sheet .ar-milestone-detail-state{
+  margin:7px 0 13px!important;color:#e4e6cd!important;font:14px/1.3 var(--read)!important
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet strong{font:bold 18px/1.25 var(--book)}
+ @media(max-height:680px){
+  .ferry-ui .fp-page:has(.fp-unlock) .fp-mural{height:clamp(76px,14dvh,100px)!important}
+  .ferry-ui .fp-page .fp-trio{margin:6px 0 8px!important}
+  .ferry-ui .fp-page .fp-card{height:clamp(140px,25dvh,176px)!important}
+  .ferry-ui .fp-page:has(.fp-unlock) .ar-plate{padding-bottom:10px!important}
+ }
+}
+
+@layer ferryLayout {
+ /* Keep the selected chest, earned date, queue and open action on one ticket. */
+ .ferry-ui .fp-cache .fp-chest-body:has(.fp-ticket) .fp-mural{
+  margin-bottom:0!important;height:clamp(113px,30dvh,60cqw)!important
+ }
+ .ferry-ui .fp-cache .fp-ticket{
+  box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(9px,1.65dvh,19px);
+  position:relative;isolation:isolate;width:100%;margin-block:auto;padding:clamp(13px,2.35dvh,21px) 4cqw;
+  background:linear-gradient(164deg,#2f6262,#1c414d 63%,#213344);
+  border:1.5px solid #c99561;border-radius:5px 6px 9% 8%/5px 5px 14px 11px;
+  box-shadow:inset 0 2px #fbe0ae38,inset 0 -5px #0e1b2e4a,0 4px #171928
+ }
+ .ferry-ui .fp-cache .fp-ticket .ch-history-meta{margin-top:-4px!important;color:#f0dcc1!important}
+ .ferry-ui .fp-cache .fp-ticket .fp-pager{padding-block:4px}
+ .ferry-ui .fp-cache .fp-ticket .fp-primary{margin-top:0!important}
+ .ferry-ui .fp-cache .fp-ticket .ch-button:not(.fp-primary):is([data-ch-action=ready],[data-ch-action=history]){
+  background:#28283b!important
+ }
+ .ferry-ui .fp-cache .fp-ticket .ch-queue-index{font:bold 18px/1.2 var(--book)!important}
+ .ferry-ui .fp-page .fp-road-title{
+  display:flex!important;align-items:center;justify-content:center;gap:12px;
+  font:700 clamp(13px,3.6cqw,18px)/1.12 var(--book)!important;letter-spacing:.02em;color:#ffe3a8!important;
+  margin:auto 0 0!important
+ }
+ .ferry-ui .fp-page .fp-road-title:before,.ferry-ui .fp-page .fp-road-title:after{
+  content:"";height:4px;flex:1;background:#e1b275;
+  clip-path:polygon(0 45%,92% 30%,96% 0,100% 50%,96% 100%,92% 70%,0 55%)
+ }
+ .ferry-ui .fp-page .fp-road-title:after{transform:scaleX(-1)}
+ .ferry-ui .fp-page .fp-road-title+.fp-road{margin-top:0!important}
+ .ferry-ui .fp-page .ar-milestone-sheet .ar-milestone-detail-state:has(+ p){
+  display:flex!important;width:fit-content!important;gap:7px;align-items:center;justify-content:center;
+  color:#ffe6b0!important;background:#16343c;border-block:1px solid #b98a55;
+  padding:7px 24px!important;margin:13px auto 1px!important;
+  font:bold 17px/1.1 var(--book)!important
+ }
+ .ferry-ui .fp-page .ar-milestone-sheet .ar-milestone-detail-state + p{display:none!important}
+ .ferry-ui .fp-cache .ch-reward-row[data-new-card]{
+  background:linear-gradient(140deg,#fff1cf,#edbb74)!important;
+  box-shadow:inset 4px 0 #b04c2c,inset 0 0 0 1px #f8d089
+ }
+ .ferry-ui .fp-cache .ch-reward-row[data-new-card] .ch-reward-pill{background:#933623!important}
+ .ferry-ui .fp-cache .ch-reward-row[data-new-card] .ch-reward-copy small{font-weight:600!important;color:#552f23!important}
+ .ferry-ui .fp-cache .ch-xp-region:has(.fp-medal) {
+  min-height:clamp(68px,11dvh,96px)!important;
+  background:linear-gradient(151deg,#356567,#173844)!important;
+  border:1px solid #dea25e!important;box-shadow:inset 0 -4px #15263975
+ }
+ .ferry-ui .fp-cache .ch-xp-region .ch-xp-data strong{color:#fff0cf!important}
+ .ferry-ui .fp-cache .ch-xp-region .ch-xp-pill{color:#2d2731!important;background:#ffcf80!important}
+ .ferry-ui .fp-cache .ch-xp-region .fp-medal{width:clamp(48px,8dvh,74px);flex:none}
+ .ferry-ui .fp-cache .ch-reveal-bank{align-items:flex-start!important}
+ .ferry-ui .fp-cache .ch-reveal-item{height:auto!important}
+ .ferry-ui .fp-cache .ch-reveal-face{display:grid!important;place-items:end center!important;container-type:size!important;box-sizing:border-box!important;padding-bottom:12px!important}
+ .ferry-ui .fp-cache .ch-reveal-face .ferry-face{width:min(96cqw,46cqh)!important}
+ .ferry-ui .fp-cache .ch-reveal-face .fc-crew{width:min(96cqw,60cqh)!important}
+ @media(max-height:715px){
+  .ferry-ui .fp-page .fp-road-title{display:none!important}
+  .ferry-ui .fp-page .fp-road-title+.fp-road{margin-top:auto!important}
+  .ferry-ui .fp-cache .fp-ticket{gap:9px;padding:13px 3.5cqw}
+  .ferry-ui .fp-cache .fp-ticket .fp-pager{padding-block:0}
+  .ferry-ui .fp-cache .fp-chest-body:has(.fp-ticket) .fp-mural{height:24dvh!important}
+ }
+}

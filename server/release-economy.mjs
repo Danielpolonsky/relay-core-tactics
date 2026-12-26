@@ -36,7 +36,13 @@ export const RANKED_ARENAS=freeze([
  {id:'old-oak',name:'The Old Oak',threshold:2400,cap:15,theme:'mushroom-grotto',maxNewRarity:'legendary',milestones:[
   {id:'old-oak-pouch',slot:0,name:'Card pouch',kind:'pouch',threshold:2700,wildcardUnits:32},
   {id:'old-oak-crystals',slot:1,name:'Faction wildcards',kind:'crystals',threshold:3200,wildcardUnits:64},
-  {id:'old-oak-chest',slot:2,name:'Faction chest',kind:'chest',threshold:3800}]}
+  {id:'old-oak-chest',slot:2,name:'Faction chest',kind:'chest',threshold:3800}]},
+ // The Old Oak already reaches the permanent collection ceiling. The final
+ // crossing grants new milestones and a trophy floor, never extra levels.
+ {id:'beacon-sound',name:'Beacon Sound',threshold:4200,cap:15,theme:'beacon-sound',maxNewRarity:'legendary',milestones:[
+  {id:'beacon-sound-pouch',slot:0,name:'Card pouch',kind:'pouch',threshold:4650,wildcardUnits:40},
+  {id:'beacon-sound-crystals',slot:1,name:'Faction wildcards',kind:'crystals',threshold:5200,wildcardUnits:80},
+  {id:'beacon-sound-chest',slot:2,name:'Faction chest',kind:'chest',threshold:5800}]}
 ]);
 export const RANKED_ARENA_CAPS=freeze(Object.fromEntries(RANKED_ARENAS.map(a=>[a.id,a.cap])));
 const RARITIES=['common','uncommon','rare','epic','legendary'];
@@ -54,7 +60,9 @@ export const arenaForTrophies=trophies=>{
  need(nat(trophies),'Invalid trophies');return RANKED_ARENAS.filter(a=>a.threshold<=trophies).at(-1);
 };
 export const rankMatchArena=(a,b)=>{
- const x=rankedArena(a),y=rankedArena(b);need(x&&y,'Unknown verified ranked arenas');return x.cap<=y.cap?x:y;
+ const x=rankedArena(a),y=rankedArena(b);need(x&&y,'Unknown verified ranked arenas');
+ // Preserve the lower entered tier even when the level caps match.
+ return x.cap===y.cap?(x.threshold<=y.threshold?x:y):x.cap<y.cap?x:y;
 };
 export const newRankedProgress=()=>({version:1,trophies:0,highTrophies:0,enteredArenaId:RANKED_ARENAS[0].id,entered:{},claims:{},pairWins:{},aiWinDays:{},aiBotWins:{},rewardFaction:null});
 const milestoneById=id=>RANKED_ARENAS.flatMap(a=>a.milestones.map(m=>({...m,arenaId:a.id}))).find(m=>m.id===id)||null;

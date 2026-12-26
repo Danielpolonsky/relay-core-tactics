@@ -27,5 +27,5 @@ test('painted Research Points follow actual independent persisted point state an
  p=applyCommand(catalog,p,{type:'track',id:'wisp'});html=show(p,'research');
  assert.match(html,/data-cp-action="track"[^>]*>Unpin Wisp<\/button>/);
  assert(html.includes('Reward: '+catalog.rules.researchCopies[catalog.byId.wisp.rarity]+' Wisp copies'));
- assert(html.includes('Qual. loss / draw:'));assert(html.includes('+'+catalog.rules.stampWin+' Research Point'+(catalog.rules.stampWin===1?'':'s')));assert(!html.includes('stamps</'))
+ assert(html.includes('Qualifying loss or draw'));assert(html.includes('+'+catalog.rules.stampWin+' Research Point'+(catalog.rules.stampWin===1?'':'s')));assert(!html.includes('stamps</'))
 });

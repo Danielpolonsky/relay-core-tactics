@@ -48,7 +48,7 @@ export async function finishGoogleAccount(root=document.querySelector('[data-goo
   }catch(e){
    if(e.status===401){form.hidden=true;intro.textContent='This sign-in has expired. Start again.';again.hidden=false;}
    else if(e.status===409&&username!==undefined){intro.textContent='Choose a Relay username.';showError(e.message);field.focus();}
-   else{intro.textContent='Google sign-in could not finish.';showError(e.message);again.hidden=false;}
+   else{intro.textContent='Google sign-in could not finish.';showError(e.status?e.message:'Check your connection and try again.');again.hidden=false;}
    submit.disabled=false;
   }
  };
@@ -58,6 +58,6 @@ export async function finishGoogleAccount(root=document.querySelector('[data-goo
    intro.textContent='Choose your Relay username. This is what rivals will see.';form.hidden=false;field.focus();again.hidden=false;
    form.onsubmit=e=>{e.preventDefault();const value=field.value.trim();if(!/^[A-Za-z0-9_-]{3,20}$/.test(value)){showError('Use 3–20 letters, numbers, - or _.');field.focus();return;}void complete(value);};
   }else await complete(undefined);
- }catch(e){intro.textContent='Start Google sign-in again.';showError(e.message);again.hidden=false;}
+ }catch(e){intro.textContent=e.status===401?'This sign-in expired. Start again.':'We couldn’t reach Google sign-in. Check your connection or use your Relay username and password.';again.hidden=false;}
 }
 if(document.querySelector('[data-google-finish]'))void finishGoogleAccount();

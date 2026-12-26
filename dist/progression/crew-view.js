@@ -1,13 +1,14 @@
 // Crew showroom cabinet: presentation only. All ownership, costs and decisions come
 // from the actual collection controller and immutable authored catalog.
 import {robot} from '../art.js';
+import {ferrySheet,insignia,levelFrameHint,inspectionHarbor,evolutionPrint} from '../ferry/insignia.js';
 import {RARITY_META} from '../rarity.js';
-import {evolutionArtHTML} from './evolution-art.js';
+import {evolutionArtHTML,evolutionArtKinds} from './evolution-art.js';
 import {renderResearchPanel,dismissResearchReceipt} from './research-view.js';
 const AS='progression/crew-art/',TABS=['upgrade','evolution','research'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const cap=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
-const img=(k,cls='')=>'<img class="cp-art '+cls+'" src="'+AS+k+'.webp" alt="" aria-hidden="true" draggable="false">';
+const img=(k,cls='')=>ferrySheet()?insignia(k):'<img class="cp-art '+cls+'" src="'+AS+k+'.webp" alt="" aria-hidden="true" draggable="false">';
 // Reference ink is individual letterforms, not a captured profile or preset values.
 // All numbers still come from viewItem/snapshot; unknown glyphs use the matching body face.
 const INK = {"stat-3":[2,2,10,11],"level-word":[32,2,38,16],"level-5":[74,2,9,15],"copies-word":[87,2,40,11],"copies-6":[131,2,8,12],"slash":[143,2,7,12],"passive-prefix":[154,2,141,14],"passive-1":[299,2,7,11],"passive-suffix":[310,2,39,12],"lv-word":[353,2,17,14],"digit-5":[374,2,12,17],"digit-6":[390,2,11,17],"shield-word":[405,2,44,14],"digit-1":[453,2,9,16],"digit-2":[466,2,12,17],"digit-3":[482,2,7,12],"digit-8":[493,2,10,13],"digit-4":[2,23,8,10],"prompt-prefix":[14,23,152,11],"colon":[170,23,4,8],"stamps-word":[245,23,45,14],"reward-word":[294,23,54,13],"wisp-copies":[352,23,81,16],"win-word":[2,43,82,13]};
@@ -64,7 +65,7 @@ function generalHeader(c,v,api,busy){
 function generalTraining(c,row,v,api){
  if(v.level<=0||api.campaign()?.tracks?.find(t=>t.faction===c.faction)?.owned===false)return '<section class="cp-general-training"><h3>General training</h3><p>Win its Campaign rivals to unlock this General and earn individual General XP. You can still inspect its evolution choices.</p><div class="cp-action-line">'+button('Campaign','campaign',false)+'</div></section>';
  const m=v.milestones.find(x=>!x.selectedId),levels=v.level>=v.maxLevel?'Mastered':'Level '+v.level;
- return `<section class="cp-general-training"><h3>General training</h3><p>Earn General XP in qualifying battles. Levels increase automatically.</p><div class="cp-general-level">${img('star')}<b>${levels}</b><span>${v.xp} total XP</span></div>${v.growth.map(g=>`<div class="cp-general-stat">${img(growthIcon(g))}<span>${esc(g.label)}</span><b>${g.current}</b>${g.next!=null&&g.next!==g.current?img('exact-arrow')+'<b>'+g.next+'</b>':''}</div>`).join('')}${m?`<p class="cp-note">${v.level>=m.level?'Evolution available':'Next evolution at Lv '+m.level} · Choose in Evolution.</p>`:'<p class="cp-note">All evolution milestones selected.</p>'}</section>`;
+ return `<section class="cp-general-training"><h3>General training</h3><p>Earn General XP in qualifying battles. Levels increase automatically.</p>${levelFrameHint(v.level)}<div class="cp-general-level">${img('star')}<b>${levels}</b><span>${v.xp} total XP</span></div>${v.growth.map(g=>`<div class="cp-general-stat">${img(growthIcon(g))}<span>${esc(g.label)}</span><b>${g.current}</b>${g.next!=null&&g.next!==g.current?img('exact-arrow')+'<b>'+g.next+'</b>':''}</div>`).join('')}${m?`<p class="cp-note">${v.level>=m.level?'Evolution available':'Next evolution at Lv '+m.level} · Choose in Evolution.</p>`:'<p class="cp-note">All evolution milestones selected.</p>'}</section>`;
 }
 function header(c,v,api,busy){
  const owned=v.status!=='locked',copies=v.copiesRequired==null?(owned?'Max level':'Not owned'):'Copies: '+v.copiesOwned+'/'+v.copiesRequired;
@@ -94,16 +95,24 @@ function upgradePanel(c,row,v,api,busy){
  const gate=v.requirements?.length?`<p class="cp-note">${v.requirements.map(g=>esc(api.catalog.byId[g.id]?.name||g.id)+' Lv '+g.level).join(' · ')} needed.</p>`:'';
  const missing=owned&&!atMax&&u.missing?(u.wild?`<p class="cp-note">Use ${u.wild} faction wildcard copies with ${Math.min(v.copiesOwned,u.cost)} owned copies.</p>`:`<p class="cp-note">Need ${u.missing} more ${u.missing===1?'copy':'copies'}.</p>`):'';
  const ownMsg=owned&&campaign&&!campaign.owned?`<p class="cp-note">Faction starter deck is still locked in Campaign.</p>`:'';
- return `<div class="cp-upgrade">${lv}<div class="cp-growlist">${values||'<p class="cp-note">No numerical change for this level. Evolution milestones remain separate.</p>'}</div>${gate||missing||ownMsg}
+ return `<div class="cp-upgrade">${lv}${levelFrameHint(v.level)}<div class="cp-growlist">${values||'<p class="cp-note">No numerical change for this level. Evolution milestones remain separate.</p>'}</div>${gate||missing||ownMsg}
  <div class="cp-action-line">${owned?button(atMax?'Max Level':u.wild?'Upgrade · '+u.wild+' wildcards':'Upgrade','upgrade',busy||!u.ready):button('Find copies','campaign',busy)}</div></div>`;
 }
 const artSig=new Set('build_acorn_cache build_arc_turret build_charge_generator build_mycel_root build_phase_gate build_relay_pylon build_spore_organ build_tunnel_entrance cmd_bolt cmd_cleanse cmd_dash cmd_guard cmd_jam cmd_mark cmd_repair cmd_shove cmd_strike cmd_swap fac_barrage fac_bloom fac_cache fac_discharge fac_exchange fac_forage fac_grid fac_miasma fac_overcharge fac_picnic fac_pincer fac_rail fac_rally fac_reboot fac_rime_flashfreeze fac_rime_frostbite fac_rime_icebolt fac_rime_shatter fac_rime_shelter fac_rime_slide fac_rime_snowdrift fac_rime_whiteout fac_rupture fac_seed fac_tendrils fac_vent sig_architect_siege sig_backstep sig_bastion_battery sig_bastion_siege sig_brace sig_bramble_stampede sig_bramble_wall sig_brood_chorus sig_brood_pool sig_burrow_trap sig_burrow_tunnel sig_consume_signal sig_drift_froststep sig_drift_skate sig_eclipse_dark sig_eclipse_nova sig_flint_bomb sig_flint_slingshot sig_flurry_pounce sig_flurry_snowball sig_glaze_compress sig_glaze_polish sig_grafter_husk sig_grapple sig_hail_hailstone sig_hail_storm sig_hazel_feast sig_hazel_harvest sig_hoarfang_fang sig_hoarfang_howl sig_icicle_cut sig_icicle_pierce sig_intercept sig_kingnut_crown sig_kingnut_decree sig_leech_drain sig_leech_harvest sig_link_line sig_lunge sig_maple_pantry sig_maple_trade sig_maw_bite sig_maw_tug sig_meltwick_glow sig_meltwick_trail sig_molt_adapt sig_molt_shed sig_mycel_grow sig_mycel_web sig_nexus_awakening sig_nexus_fold sig_nib_cache sig_nib_volley sig_oak_ram sig_oak_shelter sig_oracle_doom sig_oracle_vision sig_patch_up sig_permafrost_avalanche sig_permafrost_fist sig_pip_pocket sig_pip_scamper sig_primer sig_prism_ray sig_prism_shell sig_pulse sig_reel_in sig_relay_gate sig_relay_orders sig_repulsor sig_ricochet sig_rimeguard_shell sig_rimeguard_shelter sig_scatterburst sig_scout_ambush sig_scout_signal sig_siphon sig_sleet_feather sig_sleet_read sig_slipstream sig_snatch sig_snowcap_blanket sig_snowcap_cocoa sig_tag sig_thorn_barb sig_thorn_snare sig_tuck_ransom sig_tuck_rob sig_vesper_bloom sig_vesper_seed sig_volt_arc sig_volt_capacitor sig_waykeeper_decoy sig_whiteout_deepfreeze sig_whiteout_veil sig_willow_rally sig_willow_trail sig_wisp_rift sig_wisp_veil tricks war'.split(' '));
 const paintedSig=new Set('sig_brace sig_burrow_tunnel sig_drift_skate sig_eclipse_nova sig_flurry_pounce sig_grapple sig_maple_trade sig_oracle_vision sig_patch_up sig_rimeguard_shell sig_slipstream sig_snowcap_cocoa sig_thorn_snare sig_tuck_rob sig_willow_trail sig_wisp_rift'.split(' '));
 function illustration(c,e,i,peer){
+ if(ferrySheet())return evolutionPrint(e,evolutionArtKinds(e),i);
  if(e.id==='wisp.1.a'||e.id==='wisp.1.b')return `<img src="${AS+(e.id.endsWith('.a')?'exact-rift-shadow':'exact-veil-walk')}.webp" alt="" aria-hidden="true">`;
  return evolutionArtHTML(e,c.faction,i,peer);
 }
-function brief(e){if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.';if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.';const t=String(e.summary||'');if(t.length<=63)return t;const m=t.match(/^.{18,63}?[.!?](?=\s|$)/);return m?m[0]:t.slice(0,59).replace(/\s+\S*$/,'')+'…';}
+function brief(e){
+ if(e.id==='wisp.1.a')return 'Move granting shield marks return hex.'
+ if(e.id==='wisp.1.b')return 'Move: may cleanse instead of shield.'
+ if(e.id==='patch.1.a')return 'Cast Patch Up from the ally Mender healed.'
+ if(e.id==='patch.1.b')return 'Mender gives its first patient 1 shield each turn.'
+ const t=String(e.summary||'')
+ return t.match(/^.{10,96}?[.!?](?=\s|$)/)?.[0]||t
+}
 function gateLinks(e,busy){return (e.linkedRequirements||[]).map(g=>`<button type="button" class="cp-branch-gate ${g.met?'met':'unmet'}" data-cp-card="${esc(g.id)}" aria-label="View ${esc(g.itemName)}: need level ${g.level}, current level ${g.currentLevel}"${disabled(busy)}><i aria-hidden="true"></i>${esc(g.itemName)} Lv ${g.level}${g.met?'':'<span aria-label="not met"> · '+g.currentLevel+'</span>'}</button>`).join('');}
 function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false){
  let m=v.milestones.find(m=>m.id===selectedMilestone)||v.milestones[0];
@@ -125,6 +134,44 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false)
   <div class="cp-evoactions">${button(choose?(m.selectedId?'Switch':'Choose'):msg,'evolve',busy||!choose)}</div>
  </section>`;
 }
+// The header already explains the live rule and its current level. The detail
+// panel adds a decision the player can make without repeating those numbers.
+const tactics={
+ mender:'End your turn beside the ally you want to heal. A more wounded neighbor takes priority.',
+ shieldShare:'Stand beside a vulnerable ally before you play a shield card. Watch for neighbors with less shield.',
+ counterfire:'Stay close enough to return fire, and keep enough health to survive the first hit.',
+ runnerShield:'Move before trading hits. Even a short basic Move can protect you.',
+ followThrough:'Check the hex behind your target before a finishing blow. Advancing may expose you to another attacker.',
+ shieldStart:'Hold a contested hex through the rival’s turn to gain protection before your next attack.',
+ armor:'Take the hardest hit first. A small hit can use up your protection for the turn.',
+ infectious:'Use your first attack to infect the enemy you plan to focus on this turn.',
+ lifesteal:'Aim for an unshielded enemy. Damage absorbed by a shield cannot heal you.',
+ contagion:'Attack an infected enemy in the middle of a group to reach more neighbors.',
+ flankStrike:'Move an ally beside the enemy before attacking it. The ally can keep its own attack.',
+ demolition:'Prioritize buildings with your basic attack. Save other attackers for enemy crew.',
+ poweredArmor:'Check that your Circuit will stay powered through the rival’s turn before you commit to a fight.',
+ builderDiscount:'Spend the discount on a costly building. A one-energy card cannot get cheaper.',
+ colonyArmor:'Protect the living building beside you so it stays active until your next turn.',
+ runningShot:'Plan a longer Move before firing at a shielded target. Leave enough energy for a Jab.',
+ safePassage:'Take a tunnel into a contested area so you arrive with protection.',
+ frostTouch:'Hit a healthy enemy first, then follow up with a crew member that benefits from Chill.',
+ icebreaker:'Have an ally apply Chill before you attack. Strike before the target can Thaw.',
+ frostMender:'When several allies need to Thaw, prioritize one that has also lost health.',
+ thawShield:'Thaw before moving into danger so the shield is ready for the next hit.',
+ mechanarch:'Choose a nearby ally that can still attack this turn. Use the order before its hit.',
+ matriarch:'Seed an enemy near other targets so a spreading attack can reach the group.',
+ kingbriar:'Move an ally first, then give it another Move. Keep enough energy for the second step.',
+ wintermere:'Chill an enemy within reach of your attackers, then strike before it can Thaw.'
+};
+function abilityDetails(c,api,busy){
+ const tip=tactics[c.passive?.type||c.id]
+ const spells=(c.signatureCardIds||[]).map(id=>{
+  const d=api.content.cards.find(x=>x.id===id)
+  return d?`<button class="cp-signature" type="button" data-cp-card="${esc(id)}">View ${esc(d.name)}</button>`:''
+ }).join('')
+ return `<div class="cp-expanded" role="region" aria-label="Crew ability details"><b>How to play ${esc(c.name)}</b>
+  ${tip?`<p>${esc(tip)}</p>`:''}${spells}${button('Close','close-passive',busy)}</div>`
+}
 export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMilestone,selected,busy=false,expanded=false,passiveOpen=false,notice=''}={}){
  const c=[...(api.content.characters||[]),...(api.content.generals||[])].find(c=>c.id===crewId),r=api.catalog.byId[crewId];
  if(!c||!['crew','general'].includes(r?.kind))throw Error('Progression crew or General only');
@@ -134,19 +181,29 @@ export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMileston
   ${general?generalHeader(c,v,api,busy):header(c,v,api,busy)}${tabs(tab,busy,general)}
   <div class="cp-panel" id="crew-panel-${tab}" role="tabpanel" aria-label="${cap(tab)}">
   ${tab==='upgrade'?(general?generalTraining(c,r,v,api):upgradePanel(c,r,v,api,busy)):tab==='evolution'?evoPanel(c,v,selectedMilestone,selected,busy,expanded,flow):renderResearchPanel(c,v,p,api,busy)}
-  ${passiveOpen?`<div class="cp-expanded" role="region" aria-label="Crew ability details"><b>${esc(general?c.ability?.name:c.passive?.name||c.role)}</b><p>${esc(general?generalRule(c,v):crewPassiveText(c,v))}</p>${(c.signatureCardIds||[]).map(id=>{const d=api.content.cards.find(x=>x.id===id);return d?`<button class="cp-signature" type="button" data-cp-card="${esc(id)}">View ${esc(d.name)}</button>`:''}).join('')}${button('Close','close-passive',busy)}</div>`:''}</div>${notice?`<div class="cp-notice" role="status">${esc(notice)}</div>`:''}
+  ${passiveOpen?abilityDetails(c,api,busy):''}</div>${notice?`<div class="cp-notice" role="status">${esc(notice)}</div>`:''}
  </div>`;
 }
-export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',initialMilestone}={}){
+export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='overview',initialMilestone}={}){
  if(!host||!api.catalog?.byId[crewId]||!['crew','general'].includes(api.catalog.byId[crewId].kind))return;
  host.classList.add('crew-progression-host');
  const catalog=api.catalog.byId[crewId],get=()=>api.view(crewId);let tab=TABS.includes(initialTab)?initialTab:'upgrade',m=get().milestones.find(x=>x.id===initialMilestone)||get().milestones.find(x=>!x.selectedId)||get().milestones[0],
  milestone=m?.id,selected=m?.selectedId||m?.choices.find(x=>x.ready)?.id||null,expanded=false,passiveOpen=false,busy=false,notice='',disposed=false;
+ if(ferrySheet()){
+  const stage=host.closest('.gallery')?.querySelector('.gallery-stage');
+  if(stage){
+   stage.dataset.fdLand=catalog?.faction||'neutral';
+   if(!stage.querySelector('.fd-harbor'))stage.insertAdjacentHTML('afterbegin',inspectionHarbor());
+  }
+ }
  const render=(focusSel=null)=>{
  if(disposed||!host.isConnected)return;
  const old=host.querySelector('.cp-panel-scroll'),scroll=old?.scrollTop||0;
  host.innerHTML=renderCrewProgression(api,{crewId,tab,selectedMilestone:milestone,selected,busy,expanded,passiveOpen,notice});
  const content=host.querySelector('.cp-content'),panel=content.querySelector('.cp-panel');
+  // The entire preview button opens the rule. Keep glossary links inside
+  // the expanded copy so tapping a word cannot steal that first action.
+  if(ferrySheet())content.querySelectorAll('.cp-passive,.cp-branch button').forEach(b=>b.setAttribute('data-user-text',''));
  if(content.dataset.layout==='flow'){
   // The actual panel scrolls between its fixed tabs and painted footer. Move
   // only the existing real action node, preserving event bubbling to host.
@@ -157,9 +214,24 @@ export function mountCrew(host,api,{crewId,onBack,onCard,initialTab='overview',i
   const status=content.querySelector('.cp-notice');if(status&&panel.querySelector('.cp-panel-footer'))panel.querySelector('.cp-panel-footer').append(status);
   body.scrollTop=expanded||passiveOpen||focusSel?.includes('cp-tab')?0:scroll;const syncOverflow=()=>{if(body.isConnected)panel.dataset.more=String(body.scrollHeight>body.clientHeight+2&&body.scrollTop+body.clientHeight<body.scrollHeight-2)};body.addEventListener('scroll',syncOverflow,{passive:true});requestAnimationFrame(syncOverflow);
  }
- if(focusSel){const target=host.querySelector(focusSel);target?.focus({preventScroll:true});}
+   if(focusSel){
+    const target=host.querySelector(focusSel);target?.focus({preventScroll:true});
+    if(ferrySheet())target?.scrollIntoView({block:target.dataset.cpTab?'start':'nearest'});
+   }
  };
- const run=async(fn)=>{if(busy)return;busy=true;notice='';render();try{await fn();await api.refresh();notice=tab==='upgrade'?'Upgraded.':tab==='evolution'?'Evolution updated.':'Research updated.';}catch(err){notice=String(err?.message||'Could not save. Try again.');}finally{busy=false;render();}};
+ const run=async(fn)=>{
+  if(busy)return;
+  busy=true;notice='';render();
+  try{
+   await fn();await api.refresh();
+   notice=tab==='upgrade'?'Upgraded.':tab==='evolution'?'Evolution updated.':'Research updated.';
+   if(!disposed&&tab==='upgrade'){
+    // The parent renders the card above the upgrade panel.
+    try{onChanged?.(crewId);}catch{}
+   }
+  }catch(err){notice=String(err?.message||'Could not save. Try again.');}
+  finally{busy=false;render();}
+ };
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
  // Keep app's gallery navigation keyboard from treating this as a unit arrow.
  if(b.dataset.cpTab){tab=b.dataset.cpTab;notice='';expanded=false;passiveOpen=false;render('[data-cp-tab="'+tab+'"]');return;}

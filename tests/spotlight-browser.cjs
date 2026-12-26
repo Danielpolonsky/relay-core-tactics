@@ -34,8 +34,8 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
      if(saved.step===0&&phase==='actor')await page.screenshot({path:path.join(artifacts,'spotlight-'+track+'-'+width+(offline?'-offline':'')+'.png')});
      if(phase==='card'&&(await page.locator('#tutorial-guide').innerText()).includes('Deploy tray')){
       heldReserve=true;const beforeHold=JSON.stringify(await progress()),target=page.locator('#spotlight-action'),r=await target.boundingBox();
-      if(width<=700){const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:0}]});await page.locator('.crew-inspection').waitFor();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
-      else{await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.locator('.crew-inspection').waitFor();await page.mouse.up();}
+      if(width<=700){const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:0}]});await page.locator('.field-inspector .fc-detail').waitFor();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+      else{await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.locator('.field-inspector .fc-detail').waitFor();await page.mouse.up();}
       await page.locator('[data-close]').click();assert.equal(JSON.stringify(await progress()),beforeHold,'Holding the spotlight reserve preserves tutorial progress');assert.equal(await page.locator('#tutorial-guide').getAttribute('data-phase'),'card');
      }
      await tap(page.locator('#spotlight-action'));actions++;
@@ -48,9 +48,9 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
   await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#tutorial-guide')));
   await lesson('core');assert.ok(actions>=18,'The player chooses units, destinations and confirmations separately');assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.settings.v1')))).tutorialComplete,true);
   await page.locator('#tutorial-buildings').click();await lesson('buildings');
-  await page.locator('#tutorial-play').click();const match=await page.evaluate(()=>localStorage.getItem('relay.match.v7'));assert.equal(JSON.parse(match).state.difficulty,'easy');assert.equal(await page.locator('#tutorial-guide').isHidden(),true);assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
-  await page.locator('#help').click();await page.locator('#guided-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#exit-tutorial').click();assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),match,'Exiting training preserves the existing match');
-  await page.locator('#help').click();await page.locator('#guided-tutorial').click();await page.locator('#continue-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#restart-tutorial').click();assert.equal((await progress()).step,0);
+  await page.locator('#tutorial-play').click();const match=await page.evaluate(()=>localStorage.getItem('relay.match.v7'));assert.equal(JSON.parse(match).state.difficulty,'easy');assert.equal(await page.locator('#tutorial-guide').isHidden(),true);await page.waitForFunction(()=>!document.querySelector('#app').inert);assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
+  await page.locator('#menu').click();await page.locator('.rp-preferences').press('Enter');await page.locator('#rules-menu').click();await page.locator('#guided-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#exit-tutorial').click();assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),match,'Exiting training preserves the existing match');
+  await page.locator('#menu').click();await page.locator('.rp-preferences').press('Enter');await page.locator('#rules-menu').click();await page.locator('#guided-tutorial').click();await page.locator('#continue-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#restart-tutorial').click();assert.equal((await progress()).step,0);
   if(offline)assert.deepEqual(requests,[]);await ctx.close();console.log(width+'×'+height+': spotlight micro-actions, dimmed background, regular board size, core victory, optional buildings, resume/restart, Easy match and save preservation passed'+(offline?' offline':'')+'.');
  }assert.deepEqual(errors,[]);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

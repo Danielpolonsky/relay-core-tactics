@@ -51,7 +51,26 @@ if(typeof globalThis.structuredClone!=='function'){
 }
 export let C, CH, CA, CONTENT_HASH;
 export const COLLECTION_RULES_PROTOCOL=1;
-export function configure(content){C=content;CH=Object.fromEntries([...C.characters,...(C.generals||[]),...(C.buildings||[])].map(c=>[c.id,c]));CA=Object.fromEntries(C.cards.map(c=>[c.id,c]));let h=2166136261;for(const c of JSON.stringify({rules:C.rules,characters:C.characters,cards:C.cards,maps:C.maps,generals:C.generals,assaultBoard:C.assaultBoard,buildings:C.buildings})){h=Math.imul(h^c.charCodeAt(0),16777619);}CONTENT_HASH=(h>>>0).toString(16);}
+const originalMaps=new Set(['atrium','depot','crosscut']);
+let originalContentHash;
+function contentHash(maps){
+ let h=2166136261;
+ for(const c of JSON.stringify({rules:C.rules,characters:C.characters,cards:C.cards,maps,generals:C.generals,assaultBoard:C.assaultBoard,buildings:C.buildings}))h=Math.imul(h^c.charCodeAt(0),16777619);
+ return (h>>>0).toString(16);
+}
+export function configure(content){
+ C=content;
+ CH=Object.fromEntries([...C.characters,...(C.generals||[]),...(C.buildings||[])].map(c=>[c.id,c]));
+ CA=Object.fromEntries(C.cards.map(c=>[c.id,c]));
+ CONTENT_HASH=contentHash(C.maps);
+ // Existing matches can resume only if the entire original ruleset and all
+ // three original maps still match. An old stamp never covers a new board.
+ originalContentHash=contentHash(C.maps.filter(m=>originalMaps.has(m.id)));
+}
+export function compatibleContent(state){
+ return !!state&&C.maps.some(m=>m.id===state.mapId)&&(state.contentHash===CONTENT_HASH||
+  originalMaps.has(state.mapId)&&state.contentHash===originalContentHash);
+}
 export const dirs=[{q:1,r:0},{q:1,r:-1},{q:0,r:-1},{q:-1,r:0},{q:-1,r:1},{q:0,r:1}];
 export const key=p=>`${p.q},${p.r}`;
 export const eq=(a,b)=>!!a&&!!b&&a.q===b.q&&a.r===b.r;
@@ -173,7 +192,10 @@ function refill(s,t){const p=s.players[t];while(p.hand.length<C.rules.startingHa
 function drawOne(s,t){const p=s.players[t];if(!p.drawPile.length)p.drawPile=shuffle(s,t,p.discardPile.splice(0));if(p.drawPile.length){p.hand.push(p.drawPile.shift());event(s,'draw',{team:t});}}
 const event=(s,type,data={})=>s.events.push({type,...data});
 export const factionOf=deck=>CH[deck.characters[0]]?.faction||'robots';
-export const energyAllowance=(s,t=s.activeTeam)=>Math.min(C.rules.maxEnergy,C.rules.startingEnergy+Math.max(0,s.players[t].turnsStarted-1)*C.rules.energyGrowthPerOwnerTurn);
+// The opening rule travels with the authoritative initial state and replay.
+// Missing rules keep the original energy curve, even for an older ranked save.
+export const openingReply=(s,t=s.activeTeam)=>s.openingRule==='ranked-reply-v1'&&t===other(s.firstTeam)&&s.players[t].turnsStarted===1;
+export const energyAllowance=(s,t=s.activeTeam)=>Math.min(C.rules.maxEnergy,C.rules.startingEnergy+Math.max(0,s.players[t].turnsStarted-1)*C.rules.energyGrowthPerOwnerTurn+(openingReply(s,t)?1:0));
 export const returnTurns=(s,u)=>u.position||u.isGeneral?0:Math.max(0,(s.deploymentMode==='paid'?u.deployAvailableOwnerTurn||0:u.respawnAtOwnerTurn)-s.players[u.team].turnsStarted);
 export const deployCost=(s,u)=>CH[u?.characterId]?.deploymentCost||0;
 export function deploymentHexes(s,u){if(!u||u.isGeneral||u.position||s.deploymentMode!=='paid'||u.deployments>=2)return [];return cells(s).filter(p=>side(u.team,s).respawnRows.includes(p.r)&&free(s,p)).sort((a,b)=>dist(a,u.originalSlot)-dist(b,u.originalSlot)||a.r-b.r||a.q-b.q);}
@@ -187,7 +209,7 @@ export const commonSlots=deck=>14-personalCards(deck).length;
 // Complete older saved decks and provide convenient defaults for generated teams.
 export function completeDeck(deck){const d=structuredClone(deck),need=commonSlots(d);d.commonCards=(d.commonCards||[]).filter(id=>CA[id]?.kind==='common'&&(!CA[id].faction||CA[id].faction===factionOf(d))).slice(0,need);const pool=['cmd_dash','cmd_guard','cmd_strike','cmd_shove','cmd_swap','cmd_repair','cmd_cleanse',...C.cards.filter(c=>c.kind==='common'&&c.faction===factionOf(d)).map(c=>c.id)];while(d.commonCards.length<need){const id=pool.find(id=>d.commonCards.filter(c=>c===id).length<2);assert(id,'Not enough shared cards');d.commonCards.push(id);}return d;}
 export function validateDeck(deck,{size=null}={}){assert((size?deck.characters.length===size:[3,4].includes(deck.characters.length))&&new Set(deck.characters).size===deck.characters.length&&deck.characters.every(c=>CH[c]&&!CH[c].isGeneral&&!CH[c].isBuilding),'Choose '+(size||'three or four')+' different crew units');assert(new Set(deck.characters.map(id=>CH[id].faction)).size===1,'Choose units from one faction');assert(deck.commonCards.length===commonSlots(deck)&&deck.commonCards.every(c=>CA[c]?.kind==='common'),'Choose '+commonSlots(deck)+' faction or neutral cards to make 14');assert(deck.commonCards.every(id=>!CA[id].faction||CA[id].faction===factionOf(deck)),'A deck may use only its own faction spells and neutral spells');assert(deck.commonCards.every(c=>deck.commonCards.filter(x=>x===c).length<=2),'At most two copies of a common card');}
-export function createMatch({south=null,north=null,mapId='atrium',seed=314159,mode='solo',difficulty='standard',firstTeam='S',objective='heist',deploymentMode='classic',progression=null}={}){
+export function createMatch({south=null,north=null,mapId='atrium',seed=314159,mode='solo',difficulty='standard',firstTeam='S',objective='heist',deploymentMode='classic',progression=null,rankedOpening=false}={}){
  assert(['classic','paid'].includes(deploymentMode),'Unknown deployment mode');
  assert(['heist','assault'].includes(objective),'Unknown game mode');const presets=objective==='assault'?C.assaultPresets:C.presets;south??=presets.find(d=>d.recommended&&d.faction==='robots')||presets[0];north??=presets.find(d=>d.recommended&&d.faction==='aliens')||presets[1];south=completeDeck(south);north=completeDeck(north);validateDeck(south,{size:objective==='assault'?4:3});validateDeck(north,{size:objective==='assault'?4:3});assert(C.maps.some(m=>m.id===mapId));
  const s={schemaVersion:2,designVersion:C.designVersion,contentHash:CONTENT_HASH,objective,mapId,mode,difficulty,firstTeam,activeTeam:firstTeam,globalTurn:1,completedPlayerTurns:0,phase:'actions',units:{},buildings:{},players:{},cardInstances:{},core:objective==='assault'?{mode:'disabled'}:{mode:'ground',position:{q:0,r:0}},coreTravelTurn:0,coreTravelUsed:0,extraction:null,rngByTeam:{S:seed||1,N:(seed^0x7f4a7c15)>>>0||2},winner:null,resultReason:null,nextCommandSequence:0,events:[],history:[],zones:[]};
@@ -201,7 +223,16 @@ export function createMatch({south=null,north=null,mapId='atrium',seed=314159,mo
  }
  s.deploymentMode=deploymentMode;
  if(deploymentMode==='paid')for(const u of units(s).filter(u=>!u.isGeneral)){u.position=null;u.health=0;u.deployments=0;u.deployAvailableOwnerTurn=0;}
- startTurn(s);if(s.collectionRules)runTrainingReactions(s,{type:'start'});return s;
+ startTurn(s);if(s.collectionRules)runTrainingReactions(s,{type:'start'});
+ // The energy rule is unchanged. Store the shield in the initial board only,
+ // so a resume, replay or old energy-only journal never creates another one.
+ if(rankedOpening){
+  assert(isAssault(s)&&deploymentMode==='paid','Ranked opening requires paid assault');
+  s.openingRule='ranked-reply-v1';
+  const defender=general(s,other(firstTeam));
+  defender.shield=Math.min(2,defender.shield+1);
+ }
+ return s;
 }
 function extractionValid(s){const e=s.extraction,u=e&&s.units[e.carrierId];return e&&u?.position&&!frozen(s,u)&&carries(s,u)&&onPad(u)&&!contested(s,u);}
 function checkExtraction(s){if(s.extraction&&!extractionValid(s)){s.extraction=null;event(s,'disarmed');}}

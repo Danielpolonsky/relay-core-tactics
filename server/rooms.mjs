@@ -76,7 +76,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
    }
    const id=String(body.roomId||url.searchParams.get('room')||'').replaceAll('-','').toUpperCase();requireThat(/^[A-F0-9]{16}$/.test(id),400,'Enter a valid room code.');
    const key=roomKey(id),entry=await store.getWithMetadata(key,{type:'json'});requireThat(entry?.data,404,'Room not found. Check the invite link or code.');
-   const room=entry.data;requireThat(room.expiresAt>now(),410,'This room has expired. Create a new one.');requireThat(room.contentHash===E.CONTENT_HASH,409,'This match uses an older game version. Start a new room.');
+   const room=entry.data;requireThat(room.expiresAt>now(),410,'This room has expired. Create a new one.');requireThat(E.compatibleContent(room)&&(!room.state||(room.state.mapId===room.mapId&&room.state.contentHash===room.contentHash)),409,'This match uses an older game version. Start a new room.');
    let seat=seatFor(room,token);
    if(op==='join'&&seat)return response(playerView(room,seat));
    if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');if(body.collectionFormat!==room.progression.kind)return response({error:'Confirm this room’s collection format first.',requiredCollectionFormat:room.progression.kind},409);try{Object.assign(room.players.N,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(400,err.message);}}seat='N';}
@@ -95,7 +95,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
    }else if(op==='start'){
     requireThat(seat==='S',403,'Only the host can start the match.');requireThat(room.phase==='lobby'&&room.players.S.deck&&room.players.N?.deck,409,'Both players must choose a deck first.');
     let progression=null;if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');try{progression=await collectionService.resolve(room);}catch(err){fail(409,err.message);}}
-    room.state=E.createMatch({progression,deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.phase='playing';E.invariants(room.state);
+    room.state=E.createMatch({progression,deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.contentHash=room.state.contentHash;room.phase='playing';E.invariants(room.state);
    }else if(op==='command'){
     requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');
     let command=validateBattleCommand(body.command);requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type)||command&&room.state.collectionRules&&['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove'].includes(command.type),400,'Unknown game action.');

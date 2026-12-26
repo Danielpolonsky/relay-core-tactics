@@ -44,3 +44,41 @@ test('steady status polls never repaint the entire board and a match assigned du
  await r.queue('starter');await r.status();await r.status();assert.deepEqual(connections,['connected']);
  const matched=await r.cancel();assert.equal(matched.status,'matched');assert.equal(r.running,true);assert.equal(r.room.id,'m');r.stop();
 });
+
+test('Research refreshes never replace full chest history or show a partial gallery',async()=>{
+ const {cfg,read}=await setup(),raw=await read();
+ const chest={id:'chest:fixture',faction:'robots',status:'opened'};
+ const full={...raw,inventory:{...raw.inventory,chests:[chest]}};
+ const partial={...raw,inventory:{...raw.inventory,partial:true}};
+ const requests=[];let incomplete=false;
+ cfg.request=async(path,cmd,headers)=>{
+  assert.equal(path,'/api/progression');assert.equal(cmd,null);
+  const summary=headers['X-Relay-Inventory']==='research';
+  requests.push(summary);
+  return summary||incomplete?partial:full;
+ };
+ const api=await openAccountCollectionUI(cfg);
+ assert.deepEqual(api.researchSnapshot(),raw.inventory.research);
+ assert.deepEqual((await api.getChests()).chests,[chest]);
+ await api.refresh();incomplete=true;
+ await assert.rejects(api.getChests(),/Chest history unavailable/);
+ incomplete=false;assert.deepEqual((await api.getChests()).chests,[chest]);
+ assert.deepEqual(requests,[true,false,true,false,false]);
+});
+
+test('A slow chest response is retried against the newest account revision',async()=>{
+ const {cfg,read}=await setup(),raw=await read();
+ const revision=raw.profile.revision+1;
+ const latest={...raw,profile:{...raw.profile,revision},inventory:{...raw.inventory,revision}};
+ let count=0,release;
+ const pending=new Promise(resolve=>{release=resolve;});
+ cfg.request=async(path,cmd,headers)=>{
+  if(headers['X-Relay-Inventory'])return count?latest:raw;
+  if(++count===1)return pending;
+  return latest;
+ };
+ const api=await openAccountCollectionUI(cfg),history=api.getChests();
+ await api.refresh();release(raw);
+ assert.equal((await history).revision,revision);
+ assert.equal(count,2);assert.equal(api.snapshot().revision,revision);
+});

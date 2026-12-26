@@ -13,8 +13,9 @@ test('Launch configuration is immutable, matches existing price and research eco
  assert.equal(catalog.rules.generalXPThresholds.at(-1),880);assert.equal(catalog.rules.generalXPWin,12);assert.equal(catalog.rules.generalXPLoss,8);
  assert.deepEqual([catalog.rules.stampCost,catalog.rules.stampWin,catalog.rules.stampLoss],[3,2,1]);
  assert.equal(LIVE_REWARD_POLICY.maxUnopened,null);assert(!LIVE_REWARD_POLICY.rewardModes.includes('friend'));
- assert(RANKED_ARENAS.every((a,i,l)=>!i||a.threshold>l[i-1].threshold&&a.cap>l[i-1].cap));
- assert.deepEqual(RANKED_ARENAS.map(x=>[x.threshold,x.cap]),[[0,4],[500,6],[1200,10],[2400,15]]);
+ assert(RANKED_ARENAS.every((a,i,l)=>!i||a.threshold>l[i-1].threshold&&a.cap<=catalog.rules.maxLevel&&
+  (a.cap>l[i-1].cap||a.cap===l[i-1].cap&&a.cap===catalog.rules.maxLevel)));
+ assert.deepEqual(RANKED_ARENAS.map(x=>[x.threshold,x.cap]),[[0,4],[500,6],[1200,10],[2400,15],[4200,15]]);
 });
 for(const f of factions)test('Live-balance starter '+f+': first slot always played deck, every other draw compatible, real counts and no hidden cards',()=>{
  let p=starter(f);const random=rng(f.charCodeAt(0)*1234);
@@ -90,7 +91,17 @@ test('Arena progression from actual server-shaped rank settlements expands pool,
  assert.throws(()=>enterRankedArena(catalog,p,'rank-entry:old-oak'),/not earned/);
 });
 test('Cross-arena cap is symmetric, higher cap and friend mode do not mutate ranked collection',()=>{
- for(const a of RANKED_ARENAS)for(const b of RANKED_ARENAS){assert.equal(rankMatchArena(a.id,b.id).cap,Math.min(a.cap,b.cap));}
+ for(const a of RANKED_ARENAS)for(const b of RANKED_ARENAS){
+  const arena=rankMatchArena(a.id,b.id);
+  assert.equal(arena.cap,Math.min(a.cap,b.cap));
+  assert.equal(arena.threshold,Math.min(a.threshold,b.threshold));
+  assert.equal(arena.id,rankMatchArena(b.id,a.id).id);
+ }
+ for(const kind of ['ranked','ranked-ai']){
+  const loss={kind,result:'loss',arenaId:'beacon-sound',eligible:true};
+  assert.equal(rankedTrophyDelta({...loss,trophies:4205}),-5);
+  assert.equal(rankedTrophyDelta({...loss,trophies:4200}),0);
+ }
  const south=deck('robots'),north=deck('aliens');south.generalId='mechanarch';north.generalId='matriarch';
  const p=starter('robots'),q=starter('aliens');p.items.patch.level=15;q.items.vesper.level=15;
  const rank=composeMatch(catalog,{kind:'ranked',arenaId:rankMatchArena('lily-pool','old-oak').id,arenaCaps:RANKED_ARENA_CAPS,south,north,profiles:{S:p,N:q}});

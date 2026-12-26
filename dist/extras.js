@@ -39,7 +39,7 @@ export const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).p
 export function previousDay(key){const [y,m,d]=key.split('-').map(Number);return dayKey(new Date(y,m-1,d-1));}
 const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 export function daily(content,key){
- const h=hash('relay-daily:'+key),decks=content.assaultPresets.filter(d=>d.faction&&!/_easy$|^assault_first_crew$/.test(d.id)),you=decks[h%decks.length],rivals=decks.filter(d=>d.faction!==you.faction),rival=rivals[Math.floor(h/7)%rivals.length];
+ const h=hash('relay-daily:'+key),decks=content.assaultPresets.filter(d=>d.faction&&!/_easy$|^assault_(first_crew|frost_hail)$/.test(d.id)),you=decks[h%decks.length],rivals=decks.filter(d=>d.faction!==you.faction),rival=rivals[Math.floor(h/7)%rivals.length];
  return {key,south:you.id,north:rival.id,mapId:['atrium','depot','crosscut'][Math.floor(h/131)%3],difficulty:Math.floor(h/977)%3?'hard':'standard',seed:hash('relay-daily-seed:'+key)};
 }
 // Today's daily is "won" once; the streak counts consecutive days won and lapses after a missed day.
@@ -80,6 +80,13 @@ export function addRecap(recap,command,prev,next,team){
   else if(e.type==='freeze'&&teamOf(e.unitId)!==team)recap.frozen.push(e.unitId);
  }
  return recap;
+}
+// A summary totals the entire turn. A single card name can only describe
+// it when that card was the sole order. Keep per-order detail in the journal.
+export function recapTitle(recap,cards){
+ if(!recap)return '';
+ if(recap.commands>1)return recap.commands+' orders';
+ return recap.commands===1&&recap.cards.length===1?cards[recap.cards[0]]?.name||'':'';
 }
 // Short ordered list for display: knockouts and damage first, then what arrived.
 export function recapItems(recap){

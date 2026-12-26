@@ -12,6 +12,27 @@ const exclusive=(i,r)=>r.milestones.every(m=>m.choices.filter(ch=>i.unlockedEvol
 function recruit(s,c,id){const row=item(c,id);if(row.ownerId)need(s.items[row.ownerId],'Recruit this crew member first');s.items[id]??=blank();if(row.kind==='crew')for(const k of row.signatureIds)if(c.byId[k]?.collectible)s.items[k]??=blank();}
 // Trusted, idempotent acquisition: a starter deck gives access, never extra copies.
 export function grantMissing(c,s,ids){for(const id of [...new Set(ids)].sort((a,b)=>+!!c.byId[a]?.ownerId-+!!c.byId[b]?.ownerId))recruit(s,c,id);return s;}
+// Only an existing Campaign unlock qualifies. Seeing a card in a saved
+// recipe, or pinning it for research, never confers faction ownership.
+const additions={frost:['hail'],aliens:['fac_rupture']};
+export function migrateStarters(c,s){
+ const campaign=s.campaign;
+ if(campaign?.version!==1||!Array.isArray(campaign.owned))return s;
+ const grants=[];
+ for(const [faction,ids] of Object.entries(additions)){
+  if(!campaign.owned.includes(faction))continue;
+  for(const id of ids){
+   const row=c.byId[id];
+   if(!row?.collectible||row.faction!==faction||row.ownerId)continue;
+   if(!has(s.items,id)||(row.signatureIds||[]).some(card=>c.byId[card]?.collectible&&!has(s.items,card)))grants.push(id);
+  }
+ }
+ if(!grants.length)return s;
+ const next=copy(s);
+ grantMissing(c,next,grants);
+ next.revision=add(s.revision,1);
+ return validateCollection(next,c);
+}
 export function newCollection(c,{starters=[]}={}){
  const s={version:COLLECTION_SCHEMA,revision:0,items:{},generals:Object.fromEntries(Object.values(c.byId).filter(r=>r.kind==='general'&&r.collectible).map(r=>[r.id,{level:1,xp:0,unlockedEvolutions:[]}])),wildcards:{},tracked:null,verifiedWins:0,stamps:0,earnedDrops:0,stageClears:[],receipts:{},pending:{}};
  // A crew owns its signature even when a saved deck included multiple copies or another deck uses it.

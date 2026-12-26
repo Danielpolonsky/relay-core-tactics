@@ -11,7 +11,7 @@ test('Actual Worker route flag preserves baseline accounts and unlocks strict pr
  try{
   const db={withSession(mode){assert.equal(mode,'first-primary');return this;},prepare(sql){return{bind(...args){return{async first(){return sqlite.prepare(sql).get(...args)||null;}};}};}};
   const env={RELAY_DB:db,RELAY_PROGRESSION_ENABLED:'0',ASSETS:{fetch:async()=>new Response('baseline')}};
-  async function request(path,token,body){const r=await worker.fetch(new Request('https://relay.test'+path,{method:body===undefined?'GET':'POST',headers:{origin:'https://relay.test','cf-connecting-ip':'192.0.2.20',...(token?{authorization:'Bearer '+token}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);return {status:r.status,...await r.json()};}
+  async function request(path,token,body,headers={}){const r=await worker.fetch(new Request('https://relay.test'+path,{method:body===undefined?'GET':'POST',headers:{...headers,origin:'https://relay.test','cf-connecting-ip':'192.0.2.20',...(token?{authorization:'Bearer '+token}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);return {status:r.status,...await r.json()};}
   assert.equal(await (await worker.fetch(new Request('https://relay.test/'),env)).text(),'baseline');
   assert.equal((await request('/api/progression')).status,503);
   const a=await request('/api/accounts',null,{op:'signup',username:'workerqaone',password:'synthetic-test-only'});
@@ -24,6 +24,9 @@ test('Actual Worker route flag preserves baseline accounts and unlocks strict pr
   for(const u of [a,b]){
    const p=await request('/api/progression',u.token);
    assert.equal(p.status,200);assert.equal(p.campaign.needsStarter,true);
+   const summary=await request('/api/progression',u.token,undefined,{'X-Relay-Inventory':'research'});
+   assert.deepEqual(summary,{...p,inventory:{...p.inventory,partial:true,chests:[]}});
+   assert.equal(Object.hasOwn(p.inventory,'partial'),false);
    const s=await request('/api/progression',u.token,{op:'mutate',command:{type:'starter',faction:'robots'},expectedRevision:p.profile.revision,requestId:'start-worker-'+u.token.slice(0,12)});
    assert.equal(s.status,200,JSON.stringify(s));
   }

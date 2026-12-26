@@ -31,5 +31,5 @@ if(process.env.RELAY_TEST_LOCAL_ROUTE==='1'){
   return browser;
  };
 }
-function browserLaunchOptions(){const choice=process.env.RELAY_TEST_BROWSER,channel=choice==='chromium'||choice==='bundled'?null:choice||(process.platform==='win32'?'msedge':null);return {headless:true,...(channel?{channel}:{})};}
+function browserLaunchOptions(){if(process.env.RELAY_BROWSER_EXE)return {headless:true,executablePath:process.env.RELAY_BROWSER_EXE};const choice=process.env.RELAY_TEST_BROWSER,channel=choice==='chromium'||choice==='bundled'?null:choice||(process.platform==='win32'?'msedge':null);return {headless:true,...(channel?{channel}:{})};}
 module.exports={playwright,browserLaunchOptions,artifacts};

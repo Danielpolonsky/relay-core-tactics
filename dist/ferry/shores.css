@@ -1,0 +1,42 @@
+/* Standalone information and account return pages stay readable with scripts off. */
+@font-face{font-family:Harbor;src:url(../fonts/dm-sans-500.ttf);font-display:swap}
+:root{--ink:#312531;--sea:#194650;--ochre:#f5bc6e;--sail:#a34028;--chalk:#ffedc1}
+body,body.google-finish-body{background:#183b43 url(land0.png) center 38% / cover fixed no-repeat;color:var(--ink);font:16px/1.56 Harbor,system-ui,sans-serif;padding-block:1px}
+body:before{content:"";background:linear-gradient(#062f384d,#1d303dcc);position:fixed;inset:0;pointer-events:none;z-index:-1}
+main:not(.page),.hero,.panel,body.google-finish-body .google-finish-panel{background:linear-gradient(115deg,#ffebc0,#ffdeaa);color:var(--ink);border:2px solid #ad6344;box-shadow:inset 0 0 0 3px #ffeebe,inset 0 0 0 4px #ae6650,0 5px #492c30,0 10px 36px #0b1c2899;border-radius:6px 6px 10px 10px;filter:none}
+body.google-finish-body .google-finish-panel{padding:32px 25px}
+.hero h1,header h1,h2,h3,body.google-finish-body h1{color:var(--ink);font-family:Georgia,serif;letter-spacing:0;text-shadow:none}
+h2,h3{color:var(--sail)}
+body .intro,body .features p,body.google-finish-body p{color:#412f33;font-family:Harbor,sans-serif}
+.shore-sail{margin:4px auto 15px;width:min(208px,75%);height:103px;border-radius:68% 66% 4% 3%;background:#295761 url(land0.png) center 10% / 183% auto no-repeat;box-shadow:0 2px 0 #a46748}
+.kicker{color:var(--sea)}
+body .actions .play,body .actions .policy,body.google-finish-body .google-finish-panel button{display:inline-flex;justify-content:center;align-items:center;min-height:48px;border:1px solid #dd984f;border-radius:1px 1px 6px 6px;background:#a84025;color:#fff1cc;font:bold 18px/1.2 Georgia,serif;text-decoration:none;box-shadow:0 2px #532c31,inset 0 2px #ffc76b;text-shadow:none;padding:12px 18px}
+body .actions .policy{background:var(--sea)}
+body .actions a:active,body.google-finish-body button:active{transform:translateY(2px)}
+.google-finish-panel input{border:1px solid #8a533d;border-radius:3px;font:16px Harbor,sans-serif}
+.faction{border-radius:4px;border:2px solid #a76a40;background:linear-gradient(#739b99,#254752);box-shadow:0 2px #5c3530}
+.bloom{background:linear-gradient(#d28161,#582f40)}
+.bramble{background:linear-gradient(#d39d57,#62403b)}
+.frost{background:linear-gradient(#83b5c6,#35405b)}
+.faction figcaption{background:#183e43;color:#ffebbf;font-family:Georgia,serif}
+.faction>svg{height:auto;width:100%;padding:8%}
+.faction>svg svg{padding:0;aspect-ratio:auto;filter:none;display:inline;width:91.02%;height:91.66%}
+@media(prefers-reduced-motion:no-preference){
+ .faction>svg{animation:shore-wind 4.9s ease-in-out infinite alternate;transform-origin:50% 90%}
+ .faction:nth-child(even)>svg{animation-delay:-3s}
+ .shore-sail{animation:shore-undertow 6s ease-in-out infinite alternate}
+ body.google-finish-body .google-finish-panel,.hero{animation:shore-arrive .3s ease-out both}
+}
+@keyframes shore-arrive{from{transform:translateY(8px);opacity:.75}}
+@keyframes shore-wind{to{transform:translateY(-2.5%) rotate(-2deg)}}
+@keyframes shore-undertow{to{background-position:center 11.4%}}
+
+body.google-finish-body .shore-sail{display:none}
+body.google-finish-body [data-google-back]:not([hidden]){display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;margin:6px 0 0;padding:8px 24px;background:#195156;color:#ffebc4;font:bold 18px Georgia,serif;border:1px solid #bd823f;box-shadow:inset 0 2px #f4c67a,0 3px #382831;text-decoration:none;border-radius:2px 2px 9px 9px}
+body.google-finish-body .google-privacy{margin:12px auto 0}
+body.google-finish-body .google-privacy a{margin:0 auto;padding:10px}
+
+/* Keep short link pairs on one line, including the arrow. */
+body .hero .actions{gap:8px;display:grid;grid-template-columns:1fr 1fr}
+body .hero .actions a:is(.play,.policy){padding-inline:5px;font-size:clamp(15px,4.2vw,18px);gap:.25em;white-space:nowrap}
+@media(max-width:350px){body .hero .actions{grid-template-columns:1fr}}

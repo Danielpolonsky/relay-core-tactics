@@ -181,10 +181,20 @@ test('Competitive ranked game reaches a real win through two authenticated playe
  await f.ranked(b,{op:'queue',deckId:enemy.id});
  let ra=await f.ranked(a,{op:'queue',deckId:'assault_robots_easy'}),rb=await f.ranked(b);
  assert.equal(ra.room.you,'S');assert.equal(rb.room.you,'N');
- const id=ra.room.id,bot=createBot(),win=winPaths[0][0];let i=0,steps=0,r=ra;
+ const id=ra.room.id,players={S:createBot(),N:createBot()};let steps=0,r=ra;
+ // Ranked has its own opening rule. The old Campaign transcript must still
+ // replay there, but these players must react to the actual board here.
+ assert.equal(ra.room.state.openingRule,'ranked-reply-v1');
+ assert.equal(rb.room.state.openingRule,ra.room.state.openingRule);
+ for(const view of [ra,rb]){
+  const s=view.room.state;
+  assert.equal(E.general(s,s.firstTeam).shield,0);
+  assert.equal(E.general(s,E.other(s.firstTeam)).shield,1);
+ }
  while(r.room.phase==='playing'&&steps<500){
   f.tick(1600);const full=await f.h.journal.serverSnapshot(id),side=full.state.activeTeam;
-  const command=side==='S'?win.commands[i++]:bot({...full.state,difficulty:'very-easy'});
+  if(full.state.globalTurn===2&&full.state.players.N.energy===3)assert.ok(E.openingReply(full.state));
+  const command=players[side]({...full.state,difficulty:side==='S'?'easy':'very-easy'});
   assert.ok(command,'Actual legal ranked strategy exhausted');
   if(E.apply(full.state,command).phase==='ended')f.lose('collections/');
   r=await battleMove(f,side==='S'?a:b,r,command,20000+steps++);
