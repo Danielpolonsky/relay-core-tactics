@@ -19,3 +19,7 @@ Preserve `installHoldInspection()` in app.js: half-second mouse/touch hold opens
 Arena 1 is now implemented independently of the home page. Read ARENA.md. Add a `data-open-arena` button wherever appropriate on the new home screen; window.RELAY_ARENA.open()/summary() and relay:arena-progress are available. Preserve the arena hooks in start/save/result, separate arena saves, and arena modules in offline builds. All cards remain available; progress is three opponent clears and a local champion badge.
 
 Before every edit, check the current GitHub main and compare it with the last source you reviewed. Inspect and preserve newer Claude changes, including UI, art, rules, tests and build assets; an old local HEAD is not the current remote source. Recheck main before publishing and merge any further changes into the final result. Publish on the latest parent with an expected-head, non-forced update; never replace newer work with a stale checkout.
+
+## Relay studio
+
+For the separate design/relay-studio checkout, read design/studio/STUDIO.md before visual work. Preserve the existing characters, use the engine's 51-hex geometry and a 50-degree elevation, and orient the opposing sides toward each other. Keep the live game on main unchanged. Run studio QA locally. The eight studies are pending owner selection. Never deploy a design study.

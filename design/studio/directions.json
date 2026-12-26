@@ -1,0 +1,98 @@
+[
+  {
+    "id": "01",
+    "name": "Salt Citadel",
+    "style": "Coastal limestone",
+    "note": "Pale stone, petrol sea and vermilion signal flags.",
+    "base": "#092e37",
+    "tile": "#e8dabb",
+    "accent": "#ff6233",
+    "ink": "#16474b",
+    "light": "#fdf6d9",
+    "edge": "#aea07c"
+  },
+  {
+    "id": "02",
+    "name": "Eclipse",
+    "style": "Celestial bronze",
+    "note": "An obsidian observatory with lunar brass inlay.",
+    "base": "#100f20",
+    "tile": "#292337",
+    "accent": "#eabc7d",
+    "ink": "#f0d6ac",
+    "light": "#453b54",
+    "edge": "#3c3348"
+  },
+  {
+    "id": "03",
+    "name": "Red Winter",
+    "style": "Alpine print",
+    "note": "Glacial planes cut through a scarlet woodblock sky.",
+    "base": "#141b21",
+    "tile": "#c3d1d5",
+    "accent": "#f33b28",
+    "ink": "#151d23",
+    "light": "#f3f3ed",
+    "edge": "#95a4ac"
+  },
+  {
+    "id": "04",
+    "name": "Ink Marsh",
+    "style": "Ink on paper",
+    "note": "Watercolor mist, dry brushwork and quiet negative space.",
+    "base": "#202a29",
+    "tile": "#e4ddc8",
+    "accent": "#ae412e",
+    "ink": "#222c2c",
+    "light": "#fcf8e9",
+    "edge": "#b7b5a3"
+  },
+  {
+    "id": "05",
+    "name": "Night Freight",
+    "style": "Industrial sci-fi",
+    "note": "Gunmetal platforms under high-pressure sodium lights.",
+    "base": "#0b161f",
+    "tile": "#253644",
+    "accent": "#ff9f32",
+    "ink": "#fafff2",
+    "light": "#435668",
+    "edge": "#152431"
+  },
+  {
+    "id": "06",
+    "name": "Glasshouse",
+    "style": "Botanical mosaic",
+    "note": "Emerald facets and leadwork beneath a vaulted canopy.",
+    "base": "#061f21",
+    "tile": "#1e5653",
+    "accent": "#e9bd65",
+    "ink": "#ffebaf",
+    "light": "#388378",
+    "edge": "#103e3b"
+  },
+  {
+    "id": "07",
+    "name": "Fired Earth",
+    "style": "Clay and lapis",
+    "note": "Sunlit terracotta, cobalt inlays and carved effigies.",
+    "base": "#331f1c",
+    "tile": "#bc7449",
+    "accent": "#fabf70",
+    "ink": "#2a1911",
+    "light": "#df945f",
+    "edge": "#8c472a"
+  },
+  {
+    "id": "08",
+    "name": "Deep Current",
+    "style": "Abyssal atlas",
+    "note": "Electric ultramarine, contour lines and fluorescent navigation.",
+    "base": "#00164b",
+    "tile": "#123e96",
+    "accent": "#c5ff6e",
+    "ink": "#e0ffff",
+    "light": "#2257bb",
+    "edge": "#072c7c"
+  }
+]

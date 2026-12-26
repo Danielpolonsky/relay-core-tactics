@@ -1,0 +1,41 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": "dist/icon.svg",
+  "defaultThreadEnvMode": "local",
+  "scripts": [
+    {
+      "name": "Review concepts",
+      "command": "node design/studio/review.mjs",
+      "icon": "play",
+      "previewUrl": "http://127.0.0.1:4179/",
+      "autoOpenPreview": true
+    },
+    {
+      "name": "Test battle",
+      "command": "node server.mjs",
+      "icon": "play",
+      "previewUrl": "http://127.0.0.1:4173/?board-test=1",
+      "autoOpenPreview": true
+    },
+    {
+      "name": "Run visual QA",
+      "command": "node design/studio/qa.cjs",
+      "icon": "test"
+    },
+    {
+      "name": "Check UI consistency",
+      "command": "node design/studio/control.mjs audit",
+      "icon": "lint"
+    },
+    {
+      "name": "Review approval status",
+      "command": "node design/studio/control.mjs status",
+      "icon": "configure"
+    },
+    {
+      "name": "Verify battle lock",
+      "command": "node design/studio/control.mjs gate",
+      "icon": "test"
+    }
+  ]
+}
