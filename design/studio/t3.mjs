@@ -12,7 +12,7 @@ const arg=process.argv[2]
 if(arg==='briefs')roles.forEach(r=>console.log(r.title,'·',r.provider,'·',r.skill))
 else if(arg==='workflow'){
  const base=process.env.T3CODE_WORKFLOWS||join(process.env.T3CODE_HOME||join(homedir(),'.t3'),'workflows')
- if(!exec(['workflow','--help']).includes('workflow start'))throw Error('This T3 version lacks native Workflows. Use the project review, audit and capture actions.')
+ if(!exec(['workflow','start','--help']).includes('workflow start'))throw Error('This T3 version lacks native Workflows. Use the project review, audit and capture actions.')
  mkdirSync(base,{recursive:true})
  const target=join(base,'relay-battle.ts')
  const template=readFileSync('design/studio/relay-battle.ts','utf8').replace(/^const project=.*$/m,'const project='+JSON.stringify(process.cwd()))
@@ -25,7 +25,8 @@ else if(arg==='workflow'){
  if(!Array.isArray(threads))throw Error('Unexpected thread list')
  const saved=existsSync(registry)?JSON.parse(readFileSync(registry,'utf8')):{}
  for(const r of roles){
-  if(saved[r.title]||threads.some(t=>t.title===r.title))continue
+  const label=r.title.replace(/^\d+ /,'')
+  if(saved[r.title]||threads.some(t=>[r.title,'Relay '+label+' Readiness',label+' role readiness'].includes(t.title)))continue
   const m=r.provider==='claude'?process.env.RELAY_CLAUDE_MODEL:process.env.RELAY_CODEX_MODEL
   const provider=r.provider==='claude'?(process.env.RELAY_CLAUDE_PROVIDER||'claude'):(process.env.RELAY_CODEX_PROVIDER||'codex')
   if(!m||!/^[-a-zA-Z0-9_.:]+$/.test(m)||!/^[-a-zA-Z0-9_.:]+$/.test(provider)){console.log('No verified provider for',r.title);continue}
