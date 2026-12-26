@@ -21,7 +21,7 @@
     "title": "04 Implementation",
     "provider": "codex",
     "skill": "relay-implement",
-    "brief": "Own integration on the design branch only after the direction is chosen. Preserve the engine and input."
+    "brief": "Require explicit approval of the exact screen mockup and a passing build-gate before any game edits. Preserve the engine and input."
   },
   {
     "title": "05 Visual QA",

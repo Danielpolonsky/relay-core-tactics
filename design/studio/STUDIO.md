@@ -13,9 +13,13 @@ Open the project’s Review concepts action, or run `node design/studio/review.m
 ## Decision sequence
 
 1. Compare 01 through 08. A star is a shortlist. The owner may combine board, roster and typography from different candidates.
-2. After an explicit selection record it with `node design/studio/control.mjs select 01 "owner feedback"`, replacing the example ID and note. This permits battle exploration only. Review the actual playable battle with the owner.
+2. After an explicit selection record it with `node design/studio/control.mjs select 01 "owner feedback"`, replacing the example ID and note. This permits static mockups only.
+
+Mockups first for every screen. Selecting a direction, starring a study, QA feedback and silence never authorize building. Show Daniel the exact proposed PNG and wait for explicit approval of that revision. Before any game implementation or repair run `node design/studio/control.mjs build-gate <screen>`. Stop if it fails. A changed mockup requires fresh approval. The rendered battle lock never approves another screen.
+
+Show the actual image in design/studio/drafts/<screen>.png. Run `node design/studio/control.mjs mockup <screen>` and show its link and digest. Only after Daniel explicitly approves that exact mockup, run `node design/studio/control.mjs approve-mockup <screen> <shown-hash> "approval details"`. Run build-gate immediately before implementing that screen. Approval of a mockup permits local implementation of that screen alone. After implementation, review the rendered result with Daniel.
 3. Capture the revised build with `node design/studio/capture.cjs`. After explicit approval of the actual rendered battle, record `node design/studio/control.mjs lock artifacts/studio/393-crew.png "owner approval"`. Keep the dated decision history. No other screen is eligible before this.
-4. Use `node design/studio/control.mjs gate` to verify the approved snapshot. Build shared parts, then one representative deck and inspector flow. Compare phone captures, request a decision on unresolved art issues and limit revisions to three passes.
+4. Use `node design/studio/control.mjs gate` to verify the approved snapshot. Show deck and inspector mockups for separate approval before implementation. Compare phone captures, request a decision on unresolved art issues and limit revisions to three passes.
 5. Use `node design/studio/control.mjs audit` to report active CSS and card paths. Run targeted existing tests for hold inspection, spotlight, keyword explanations and installed battle layout before broader rollout. Simulated phone viewports do not verify a real iPhone.
 
 ## Working roles
