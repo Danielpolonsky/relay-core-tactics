@@ -26,10 +26,10 @@ test('Keyword matching preserves text, phrase boundaries and safe HTML',()=>{
 });
 
 test('Bastion Root and freezing vocabulary explain the action restrictions and counters',()=>{
- const text='Root the target. Rooted targets can still Jab. Chill 3 makes a unit Frozen; Thaw grants Warm. Shatter consumes cold.';
+ const text='Root the target. Rooted targets can still Attack. Chill 3 makes a unit Frozen; Thaw grants Warm. Shatter consumes cold.';
  const keys=words.parts(text).filter(p=>p.key).map(p=>p.key);
  for(const key of ['root','jab','chill','frozen','thaw','warm','shatter'])assert.ok(keys.includes(key),key);
  assert.equal(keys.filter(k=>k==='root').length,2);
- assert.match(words.glossary.root[1],/Jab and nonmoving cards still work/);assert.match(words.glossary.root[1],/through next own turn/);
+ assert.match(words.glossary.root[1],/Attack and nonmoving cards still work/);assert.match(words.glossary.root[1],/through next own turn/);
  assert.match(words.glossary.frozen[1],/Shield-only damage cannot thaw/);assert.match(words.glossary.thaw[1],/no card\/actor needed/);
 });

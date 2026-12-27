@@ -152,7 +152,7 @@ const tactics={
  poweredArmor:'Check that your Circuit will stay powered through the rival’s turn before you commit to a fight.',
  builderDiscount:'Spend the discount on a costly building. A one-energy card cannot get cheaper.',
  colonyArmor:'Protect the living building beside you so it stays active until your next turn.',
- runningShot:'Plan a longer Move before firing at a shielded target. Leave enough energy for a Jab.',
+ runningShot:'Plan a longer Move before firing at a shielded target. Leave enough energy for an Attack.',
  safePassage:'Take a tunnel into a contested area so you arrive with protection.',
  frostTouch:'Hit a healthy enemy first, then follow up with a crew member that benefits from Chill.',
  icebreaker:'Have an ally apply Chill before you attack. Strike before the target can Thaw.',

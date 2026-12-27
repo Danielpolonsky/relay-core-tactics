@@ -252,11 +252,11 @@ export function boardKey(points){
  const hatch=tile('#c490a2',.72,'#834d63')+'<path d="M-16 2L-2-17 M-11 12L10-15 M-2 17L16-7 M8 14L16 4" stroke="#884e66" stroke-width="2.3"/>'
  const wire='<path d="M-19-5H19" stroke="#5e4937" stroke-width="6"/><path d="M-19-5H19" stroke="#f4c443" stroke-width="3"/><path d="M-19 6H19" stroke="#617477" stroke-width="3" stroke-dasharray="5 3"/>'
  return line('Available space',travel,'A light gold hex marks a legal move, deployment or ability target.')+
-  line('Enemy target',tile('#df7861',.82,'#982f27'),'Choose a coral target to attack. A red ring during Move shows a rival in Jab range.')+
+  line('Enemy target',tile('#df7861',.82,'#982f27'),'Choose a coral target to attack. A red ring during Move shows a rival in Attack range.')+
   line('Selected space',chose,'Brighter gold marks the acting unit or chosen destination.')+
-  line('Readiness',ready,'After a basic action, check the dots at your feet. Left is Move. Right is Jab. Gold is ready and dim is spent.')+
+  line('Readiness',ready,'After a basic action, check the dots at your feet. Left is Move. Right is Attack. Gold is ready and dim is spent.')+
   line('Health and shields',badge,'Teal shows your health. Red shows rival health. Blue marks a shield.')+
-  line('Enemy reach',hatch,'The eye shades spaces a rival could reach with Move and Jab. It ignores line of sight and some cards and abilities.')+
+  line('Enemy reach',hatch,'The eye shades spaces a rival could reach with Move and Attack. It ignores line of sight and some cards and abilities.')+
   line('Circuit links',wire,'Gold links carry power. A dashed line means the link is unpowered.')+
   '<p class="sb-foot">Hold any unit or building for half a second to inspect its stats and abilities.</p>'
 }

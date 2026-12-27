@@ -61,13 +61,12 @@
  .ferry-ui :is(#general-command,[data-basic=handoff]){--fl:24%;--fw:52%;--fb:50.8cqw;--fh:13cqw}
  .ferry-ui :is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn){--fb:40.1cqw}
  .ferry-ui #hand-view-toggle{--fl:.5%;--fw:25%}
- .ferry-ui [data-basic=step]{--fl:26%;--fw:22.5%}
- .ferry-ui [data-basic=jab]{--fl:49%;--fw:20.5%}
+ .ferry-ui [data-basic=step]{--fl:26%;--fw:21%}
+ .ferry-ui [data-basic=jab]{--fl:47.5%;--fw:22.5%}
  .ferry-ui #end-turn{--fl:70%;--fw:29.5%}
  .ferry-ui.f-confirm #app :is(#general-command,#hand-view-toggle,[data-basic],#end-turn,#cycle-side,#cycle-selected,#thaw-command),
  .ferry-ui.f-choose #app #cycle-side,
- .ferry-ui:not(.f-thaw) #app #thaw-command,
- .ferry-ui.f-tutorial #app #cycle-side{display:none!important}
+ .ferry-ui:not(.f-thaw) #app #thaw-command{display:none!important}
  .ferry-ui.f-confirm #cancel{--fl:1%;--fw:47%;--ft:auto;--fb:40.3cqw}
  .ferry-ui.f-confirm #confirm{--fl:49%;--fw:50%;--fb:40.3cqw}
  .ferry-ui #app :is(#hand,#return-status):not([hidden]){

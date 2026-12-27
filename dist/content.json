@@ -6858,9 +6858,9 @@
         ]
       },
       "basicActions": {
-        "title": "Move + Jab",
+        "title": "Move + Attack",
         "points": [
-          "Move and Jab each cost 1 energy; no card.",
+          "Move and Attack each cost 1 energy; no card.",
           "Each unit can use each once per turn.",
           "Select a unit to see its reach."
         ]
@@ -6887,7 +6887,7 @@
       "paidDeployment": {
         "title": "Deploy crew",
         "points": [
-          "Crew starts in reserve; tap a crew card, then an aqua home lily.",
+          "Crew starts in reserve; tap a crew card, then a gold home hex.",
           "Pay its shown energy cost.",
           "Crew enters at full health and can act immediately."
         ]
@@ -6924,9 +6924,9 @@
         "title": "Take your time",
         "points": [
           "No timer.",
-          "First legal target tap acts by default.",
-          "Pause → Confirm before acting enables previews.",
-          "Undo last order."
+          "Tap a legal target to act immediately.",
+          "Hold a unit or card to inspect it.",
+          "Tap the same selected unit to cancel before acting."
         ]
       }
     },
@@ -6940,7 +6940,7 @@
       "target": {
         "title": "Coral lily",
         "points": [
-          "An enemy you can target. During Move, coral shows who you can Jab from here."
+          "An enemy you can target. During Move, coral shows who you can Attack from here."
         ]
       },
       "chosen": {
@@ -6953,7 +6953,7 @@
         "title": "Readiness pips",
         "points": [
           "Teal: basic Move ready.",
-          "Coral: basic Jab ready.",
+          "Coral: basic Attack ready.",
           "Grey: used this turn."
         ]
       },
@@ -6970,7 +6970,7 @@
         "title": "Enemy reach",
         "points": [
           "The eye turns lilies violet where enemies could strike next turn.",
-          "Estimates basic Move + Jab.",
+          "Estimates basic Move + Attack.",
           "Ignores line of sight; omits some cards/abilities."
         ]
       },

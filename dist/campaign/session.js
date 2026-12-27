@@ -1,3 +1,4 @@
+import {displayCatalog} from '../progression/battle-ui.js';
 import {Account} from '../account.js';
 import * as engine from '../engine.js';
 import {compileStagingCatalog} from '../progression/release.js';
@@ -6,8 +7,8 @@ import {getRarity} from '../rarity.js';
 let open;
 export function openCampaignSession(){return open??=openData().catch(e=>{open=null;throw e;});}
 async function openData(){
- const [content,data]=await Promise.all(['../content.json','./catalog.private.json'].map(async name=>{const r=await fetch(new URL(name,import.meta.url));if(!r.ok)throw Error('Private Campaign resources are unavailable.');return r.json();}));
- engine.configure(content);const {rows,rules,acceptedChoices}=data;
+ const [rawContent,data]=await Promise.all(['../content.json','./catalog.private.json'].map(async name=>{const r=await fetch(new URL(name,import.meta.url));if(!r.ok)throw Error('Private Campaign resources are unavailable.');return r.json();}));
+ const content=engine.configureClient(rawContent);displayCatalog(data);const {rows,rules,acceptedChoices}=data;
  const rarities=Object.fromEntries(rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)])),catalog=compileStagingCatalog({rows,content,rules,rarities,acceptedChoices});
  const account=new Account();let accountScope='guest',legacyDeckSnapshot=null,verifiedAccountProfile=null;
  if(account.signedIn){const {data:p}=await account.request();if(!p.username||!Array.isArray(p.decks))throw Error('Verify your existing Relay account before opening its local Campaign.');accountScope='acct:'+p.username.toLowerCase();legacyDeckSnapshot={owner:accountScope,decks:p.decks,activeDeck:p.activeDeck||{}};verifiedAccountProfile=p;}

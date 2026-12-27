@@ -5,7 +5,7 @@ import * as E from '../dist/engine.js';
 E.configure(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url),'utf8')));
 const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const defaults=source.split('\n').find(l=>l.startsWith('let settings='));
-const functions=['needsConfirmation','selfActionSelected','finishSelection','actionFocus','pickHex'];
+const functions=['selfActionSelected','finishSelection','actionFocus','pickHex'];
 const ui=functions.map(name=>{const line=source.split('\n').find(l=>l.startsWith('function '+name+'('));assert.ok(line,name);return line;}).join('\n');
 function controls(state,options={}){
  return new Function('E','state','options',`
@@ -19,7 +19,7 @@ function controls(state,options={}){
  const render=()=>renders++,toast=()=>toasts++,selectionBlockReason=()=>null,chooseActor=()=>{throw Error('Select the fixture actor first');};
  function commit(action){state=E.apply(state,action);E.invariants(state);commits++;selectedAction=null;available=[];}
  `+ui+`
- return {tap:pickHex,finish:finishSelection,needs:needsConfirmation,preview:a=>{selectedAction=a;},setConfirm:v=>{settings.confirmActions=v;},
+ return {tap:pickHex,finish:finishSelection,preview:a=>{selectedAction=a;},setConfirm:v=>{settings.confirmActions=v;},
  snapshot:()=>({state,commits,renders,toasts,selectedAction,firstBuildHex,available})};
  `)(E,state,options);
 }
@@ -34,24 +34,22 @@ function spell(definitionId){
  s.cardInstances[cardId].definitionId=definitionId;
  return controls(s,{actorId:actor.id,mode:'printed',cardId,settings:{confirmActions:false}});
 }
-test('Puzzle moves remain confirmable when a hint supplies the first legal target',()=>{
- const h=movement({scene:{},settings:{confirmActions:false}}),before=h.snapshot(),a=before.available[0];
+test('Puzzles also spend energy on the target tap without an extra confirmation',()=>{
+ const h=movement({scene:{},settings:{confirmActions:true}}),a=h.snapshot().available[0];
  h.tap(a.path.at(-1));
- assert.equal(h.needs(),true);
- assert.deepEqual(h.snapshot().selectedAction,a);
- assert.equal(h.snapshot().commits,0);
- assert.deepEqual(h.snapshot().state,before.state);
+ assert.equal(h.snapshot().commits,1);
 });
 test('Action confirmation defaults to applying the first legal target tap',()=>{
  const h=movement(),before=h.snapshot(),a=before.available[0],p=a.path.at(-1);h.tap(p);
- assert.equal(h.needs(),false);assert.equal(h.snapshot().commits,1);
+ assert.equal(h.snapshot().commits,1);
  assert.ok(E.eq(h.snapshot().state.units[a.actorId].position,p));
  assert.equal(h.snapshot().state.players.S.energy,before.state.players.S.energy-1);
 });
-test('A saved confirmation preference keeps previews without spending energy',()=>{
- const h=movement({settings:{confirmActions:true}}),before=h.snapshot(),a=before.available[0];h.tap(a.path.at(-1));
- assert.equal(h.needs(),true);assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);
- assert.equal(h.snapshot().state.players.S.energy,before.state.players.S.energy);
+test('A legacy confirmation preference does not restore the extra tap',()=>{
+ const h=movement({settings:{confirmActions:true}}),before=h.snapshot(),a=before.available[0];
+ h.tap(a.path.at(-1));
+ assert.equal(h.snapshot().commits,1);
+ assert.equal(h.snapshot().state.players.S.energy,before.state.players.S.energy-1);
 });
 test('Direct mode applies the first valid movement target exactly once',()=>{
  const h=movement({settings:{confirmActions:false}}),before=h.snapshot(),a=before.available[0],p=a.path.at(-1);
@@ -63,13 +61,15 @@ test('Invalid targets never submit a direct order',()=>{
  const h=movement({settings:{confirmActions:false}}),before=h.snapshot().state;h.tap({q:99,r:99});
  assert.equal(h.snapshot().commits,0);assert.equal(h.snapshot().toasts,1);assert.deepEqual(h.snapshot().state,before);
 });
-test('The spotlight tutorial keeps confirmation even with the preference off',()=>{
- const h=movement({settings:{confirmActions:false},tutorial:{}}),a=h.snapshot().available[0];h.tap(a.path.at(-1));
- assert.equal(h.needs(),true);assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);
+test('The spotlight tutorial applies a target exactly once without a confirm step',()=>{
+ const h=movement({settings:{confirmActions:true},tutorial:{}}),a=h.snapshot().available[0];
+ h.tap(a.path.at(-1));h.tap(a.path.at(-1));
+ assert.equal(h.snapshot().commits,1);
+ assert.equal(h.snapshot().selectedAction,null);
 });
-test('Turning confirmation off preserves a pending order until another target tap',()=>{
- const h=movement({settings:{confirmActions:true}}),a=h.snapshot().available[0];h.tap(a.path.at(-1));h.setConfirm(false);
- assert.equal(h.snapshot().commits,0);assert.deepEqual(h.snapshot().selectedAction,a);h.tap(a.path.at(-1));assert.equal(h.snapshot().commits,1);
+test('Only a valid target tap spends a pending movement order',()=>{
+ const h=movement(),a=h.snapshot().available[0];h.preview(a);h.finish();
+ assert.equal(h.snapshot().commits,0);h.tap(a.path.at(-1));assert.equal(h.snapshot().commits,1);
 });
 test('Direct deployment still uses the chosen home hex and its authored price',()=>{
  const s=E.createMatch({objective:'assault',deploymentMode:'paid',mode:'local'});s.players.S.energy=6;

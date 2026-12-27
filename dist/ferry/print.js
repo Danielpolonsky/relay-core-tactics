@@ -66,8 +66,8 @@ export function gatehouse({north,south,reserves,round,hand,ability,paid,energy,b
   bead(273,35,11.5,'#77322a')+bead(273,35,10,amber)+text(273,40,used?'\u2713':ability?.energy||1,plum,'15px Space'))
  // Sources of truth are the current order, spendable energy and actual targeting rules.
  const seat=paid?swap(7,65,91,hand):scroll(7,65,91,36,'Rules',null)
- const controls=seat+mark(scroll(108,65,83,36,'Move',1),'step',basic.step)+
-   mark(scroll(201,65,72,36,'Jab',1),'jab',basic.jab)+
+ const controls=seat+mark(scroll(108,65,77,36,'Move',1),'step',basic.step)+
+   mark(scroll(194,65,80,36,'Attack',1),'jab',basic.jab)+
    mark(scroll(284,65,108,36,'End turn',null,true),'endTurn',human)
  const showGate=heist||ability
  const commandArt=showGate?mark(gate,heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1))+roof:

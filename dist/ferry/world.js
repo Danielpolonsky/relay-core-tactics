@@ -24,7 +24,7 @@ const ticket=`<svg aria-hidden="true" class="quay-ticket" viewBox="0 0 118 48" p
  <path d="M5 5L110 3 113 7 90 6 8 7 7 16ZM7 32L15 38 47 40 16 40ZM70 40L104 37 111 30 109 36 104 40Z" fill="#eab276" opacity=".45"/>
  <path d="M1 3L12 1 2 10ZM117 3L106 1 116 10ZM52 43L59 40 66 43 59 46Z" fill="#ecc084"/>
  </svg>`
-const welcomeHelp='Learn to command your crew, then take on a rival.'
+const welcomeHelp='Deploy your crew, play action cards and find the winning hit.'
 export const welcomePortalHTML=()=>`<div class="port-landing">
  ${crossing('mechanarch',2)}${wordmark}
  <div class="port-choices"><h2 id="welcome-portal-title">Your first battle</h2>

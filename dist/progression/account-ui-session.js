@@ -1,3 +1,4 @@
+import {displayCatalog} from './battle-ui.js';
 // Account collection presentation bridge. The browser may read a projection and submit
 // narrow commands, but never imports device holdings, settles local game outcomes, or
 // computes its own rewards. All cache entries and operations are tied to the account token.
@@ -15,10 +16,10 @@ const nat=v=>Number.isSafeInteger(v)&&v>=0;
 const confidential=new Set(['sealedDrops','serverSnapshot','authorizationId','rngByTeam','matchJournal','sessionToken']);
 function noSecrets(v){return !v||typeof v!=='object'||Object.entries(v).every(([k,x])=>!confidential.has(k)&&noSecrets(x));}
 export async function loadAccountCatalog(){
- const [content,data]=await Promise.all(['content.json','campaign/catalog.private.json'].map(async name=>{
+ const [rawContent,data]=await Promise.all(['content.json','campaign/catalog.private.json'].map(async name=>{
   const r=await fetch(new URL(name,base));if(!r.ok)throw Error('Collection resources need an online connection.');return r.json();
  }));
- engine.configure(content);
+ const content=engine.configureClient(rawContent);displayCatalog(data);
  const {rows,rules,acceptedChoices}=data;
  const rarities=Object.fromEntries(rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]));
  return {content,catalog:compileStagingCatalog({rows,content,rules,rarities,acceptedChoices}),engine};
