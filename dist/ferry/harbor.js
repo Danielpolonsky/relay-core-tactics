@@ -1,5 +1,6 @@
 // Printed scenery for the screens between battles. No icons or lettering are baked into a bitmap.
 import {lantern} from './trimmings.js'
+import {harborActor} from './harbor-pastimes.js'
 import {crewPortrait} from './field.js'
 const glyphs={
  mute:'M3 9H7L13 4V20L7 15H3ZM17 9L23 15M17 15L23 9',
@@ -161,7 +162,7 @@ export function crossing(id='mechanarch',setting=0){
  ${rushes(0)}${rushes(1)}
  ${row(8,i=>`<g transform="translate(${i*149%395} ${260+i*83%146})"><g class="quay-drift" style="animation-delay:-${i*1.13}s"><path d="M-6 0Q0 -5 7 0Q0 4 -6 0" fill="${i%3?'#edb861':'#eb8b4a'}"/></g></g>`)}
  </svg>
- <div class="port-figure">${crewPortrait(id,true)}</div></div>`
+ ${setting===0?harborActor(crewPortrait(id,true)):`<div class="port-figure">${crewPortrait(id,true)}</div>`}</div>`
 }
 export const wordmark='<div class="harbor-title" aria-hidden="true"><b>RELAY</b><span>Core Tactics</span></div>'
 

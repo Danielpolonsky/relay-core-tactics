@@ -1,0 +1,52 @@
+// Guest-only home check. Watch a natural shuffle and the next cycle boundary.
+const assert=require('node:assert/strict')
+const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
+const url=process.env.RELAY_CALM_URL||'http://127.0.0.1:4173/'
+;(async()=>{
+ const browser=await playwright.chromium.launch(browserLaunchOptions())
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'no-preference'})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(url,{waitUntil:'domcontentloaded'})
+  await page.locator('#first-tutorial-skip').tap()
+  const actor=page.locator('relay-pastimes')
+  const battle=page.locator('#battle')
+  const bounds=await battle.boundingBox()
+  const waitForAct=()=>page.waitForSelector('relay-pastimes[data-pastime]',{timeout:12000})
+  await waitForAct()
+  await page.locator('.art-settings summary').first().tap()
+  const time=()=>actor.evaluate(el=>el.time)
+  const frozen=await time()
+  await page.waitForTimeout(330)
+  assert.equal(await time(),frozen)
+  await page.locator('.log-dismiss').tap()
+  await page.waitForFunction(t=>document.querySelector('relay-pastimes').time>t,frozen)
+  const sequence=[]
+  for(let i=0;i<4;i++){
+   await waitForAct()
+   sequence.push(await actor.getAttribute('data-pastime'))
+   const before=await time()
+   await page.waitForTimeout(1100)
+   assert.ok(await time()>before)
+   assert.deepEqual(await battle.boundingBox(),bounds)
+   assert.doesNotMatch(await actor.innerHTML(),/NaN|Infinity|undefined/)
+   if(i<3)await page.waitForSelector('relay-pastimes:not([data-pastime])',{timeout:30000})
+  }
+  assert.deepEqual(sequence.slice(0,3).sort(),['fish','juggle','lookout'])
+  assert.notEqual(sequence[2],sequence[3])
+  console.log('Shuffle',sequence)
+  await page.locator('[data-home-tab="learn"]').tap()
+  await page.locator('.port-learn').waitFor()
+  assert.equal(await actor.count(),0)
+  await page.locator('[data-home-tab="battle"]').tap()
+  await waitForAct()
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForSelector('relay-pastimes:not([data-pastime])')
+  assert.equal(await actor.locator('.ff-idle').getAttribute('transform'),null)
+  await page.waitForTimeout(2400)
+  assert.equal(await actor.getAttribute('data-pastime'),null)
+  assert.deepEqual(errors,[])
+  console.log('Settings pause, stationary controls, tab restoration and reduced motion passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

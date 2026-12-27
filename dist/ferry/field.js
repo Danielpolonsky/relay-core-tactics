@@ -768,8 +768,8 @@ function mechanarchFront(){
  const staff=curve(ink,4,'M83 38L77 89')+curve(sand,1.5,'M82 42L79 62')+
   path(gold,'M78 35L83 42 89 36 86 47 77 47Z')+
   disc(gold,84,29,11)+disc(paper,84,28,9)+disc(jade,84,29,7)+
-  path(frost,'M84 22L87 29 83 34 80 29Z')+path(ink,'M66 56Q70 46 79 51L85 57 81 64 72 68 64 62Z')+
-  path(cream,'M69 55L78 50 83 53 75 59Z')
+  path(frost,'M84 22L87 29 83 34 80 29Z')+'<g data-quay-hand="right">'+path(ink,'M66 56Q70 46 79 51L85 57 81 64 72 68 64 62Z')+
+  path(cream,'M69 55L78 50 83 53 75 59Z')+'</g>'
  return wind(path(ink,'M25 30Q1 43 6 83Q14 77 28 79L35 87 65 84 72 78Q84 75 94 85Q81 47 67 35Z')+
   path(jade,'M20 38Q5 58 8 78Q15 73 27 73L29 48ZM62 37Q88 58 91 80L68 70Z')+
   path(mint,'M11 73Q9 57 23 40L17 69ZM72 46Q87 64 87 72Z'))+
@@ -777,8 +777,8 @@ function mechanarchFront(){
   path(ocean,'M33 47L64 45 67 72 52 81 47 90 38 86 34 73Z')+
   path(cream,'M28 43L49 55 67 44 62 68 49 79 35 68Z')+
   path(jade,'M37 53L57 54 49 77Z')+
-  path(ink,'M10 61Q11 49 25 44L34 54 23 69 14 71Z')+
-  path(sand,'M11 57L25 46 29 50 17 61Z')+collar+joint('staff',79,56,staff)+helm(crown)+
+  '<g data-quay-hand="left">'+path(ink,'M10 61Q11 49 25 44L34 54 23 69 14 71Z')+
+  path(sand,'M11 57L25 46 29 50 17 61Z')+'</g>'+collar+joint('staff',79,56,staff)+helm(crown)+
   disc(gold,48,56,8)+disc(ink,48,56,5)+path(brass,'M48 49L51 56 48 62 45 56Z')
 }
 function briar(front){
@@ -819,8 +819,8 @@ function briar(front){
   path(sand,'M17 74Q31 70 41 81Q30 69 17 72M63 77Q75 80 82 74L80 78Z'))+
   path(cream,'M40 48L63 49 58 72 48 84 42 70Z')+
   path(moss,'M44 54L58 56 47 77Z')+
-  path(ink,'M28 52L37 53 38 63 31 71 23 67Z')+
-  path(copper,'M24 60L34 56 36 62 30 68 25 66Z')+held(sword)+
+  '<g data-quay-hand="left">'+path(ink,'M28 52L37 53 38 63 31 71 23 67Z')+
+  path(copper,'M24 60L34 56 36 62 30 68 25 66Z')+'</g>'+held(sword)+
   path(cream,'M29 42L44 45 57 43 71 41 65 53 58 51 52 57 45 52 39 55Z')+
   helm(face+leaves)+disc(brass,51,56,5)+disc(moss,51,56,3)
 }
