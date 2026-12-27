@@ -17,6 +17,10 @@ const restart=process.argv.includes('--restart')
 assert([heist,counters,restart].filter(Boolean).length<=1,'Choose one friend scenario')
 const mapId=counters?'causeway':'atrium'
 const tap = (p,selector) => p.locator(selector).first().tap()
+async function openFriend(p){
+  await tap(p,'#home-more')
+  await tap(p,'#play-friend')
+}
 const options = {waitUntil:'domcontentloaded'}
 const route = '**/relay-rooms*'
 const frost=content.assaultPresets.find(d=>d.id==='assault_frost_hail')
@@ -92,7 +96,7 @@ async function open(pages,origin){
   const {S:host,N:guest}=pages
   await host.goto(origin,options)
   await tap(host,'#first-tutorial-skip')
-  await tap(host,'#play-friend')
+  await openFriend(host)
   if(heist)await host.selectOption('#online-objective','heist')
   await host.fill('#online-name','South guest')
   await host.selectOption('#online-deck',{label:deck.S.name})
@@ -171,7 +175,7 @@ async function failedInvitation(pages,room,origin){
   const seat=room.state.activeTeam,p=pages[seat],other=await p.context().newPage()
   try{
     await other.goto(origin,options)
-    await tap(other,'#play-friend')
+    await openFriend(other)
     await other.fill('#online-code',room.id==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))
     await tap(other,'#online-join')
     await other.locator('#online-error').filter({hasText:'Room not found'}).waitFor()
@@ -248,8 +252,8 @@ async function disconnectedPass(pages,room,accepted,{origin,delayed=false}={}){
   const seat=room.state.activeTeam,p=pages[seat],other=pages[seat==='S'?'N':'S']
   const pending=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.online.v1')).pending?.requestId)
   const resume=async page=>{
-    await page.locator('#play-friend,#online-resume').first().waitFor()
-    if(!await page.locator('#online-resume').isVisible())await tap(page,'#play-friend')
+    await page.locator('#home-more,#online-resume').first().waitFor()
+    if(!await page.locator('#online-resume').isVisible())await openFriend(page)
     await tap(page,'#online-resume')
   }
   let release,holding=false,older
@@ -471,7 +475,7 @@ async function twoCores(pages,room){
         for(const [side,q] of Object.entries(pages)){
           await q.reload(options)
           // The host entered from home. Only the guest has an invite URL.
-          if(side==='S')await tap(q,'#play-friend')
+          if(side==='S')await openFriend(q)
           await tap(q,'#online-resume')
           const resumed=await check(pages,room.revision)
           assert.equal(resumed.id,room.id)
@@ -557,6 +561,7 @@ async function run(){
         assert.equal(final.state.players[loser].score,1)
       }
       assert.equal(final.state.winner,winner)
+      if(!completed)assert.equal(final.state.activeTeam,room.state.activeTeam,'waiting player concession must preserve the turn')
       await tap(p,'#online-home')
       await p.locator('#battle').waitFor()
       assert(await p.evaluate(()=>!localStorage.getItem('relay.account.v1')&&!localStorage.getItem('relay.match.v7')))

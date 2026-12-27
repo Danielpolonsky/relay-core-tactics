@@ -54,7 +54,7 @@ async function field(){
  const tile=k=>({dataset:{wrap:k},classList:{contains:()=>false,toggle(){}}}),layer={children:[]};
  const board={dataset:{},viewBox:{baseVal:{x:0,y:0,width:700,height:900}},classList:{add(){},remove(){},toggle(){}},style:{setProperty(){},getPropertyValue:()=>""},setAttribute(){},getAttribute:()=>null,getBoundingClientRect:()=>({width:390,height:600}),querySelectorAll:()=>[],closest:()=>null,parentElement:null,
   querySelector:q=>q==='#tiles'?layer:{style:{setProperty(){},getPropertyValue:()=>""},classList:{add(){},remove(){},toggle(){}},setAttribute(){},removeAttribute(){},getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],set innerHTML(_){} }};
- globalThis.document??={body:{classList:{contains:c=>c==='ferry-ui'}},querySelector:()=>board,querySelectorAll:()=>[],getElementById:id=>id==='board'?board:{children:[],querySelectorAll:()=>[]}};
+ globalThis.document??={body:{classList:{contains:c=>c==='ferry-ui'}},querySelector:()=>board,querySelectorAll:()=>[],getElementById:id=>id==='board'?board:id==='ff-forecast'?null:{children:[],querySelectorAll:()=>[]}};
  globalThis.ResizeObserver??=class{observe(){}};globalThis.matchMedia??=()=>({matches:false});globalThis.innerWidth??=390;globalThis.innerHeight??=844;
  const F=await import('../dist/ferry/field.js'),cells=E.cells(S);
  const draw=()=>{layer.children=cells.map(p=>tile(E.key(p)));F.draw({state:S,cells,map:{blocked:[]},xy:p=>({x:p.q*76+p.r*38,y:p.r*57}),viewTeam:'S',homeOf:()=>null,assault:true})};draw();

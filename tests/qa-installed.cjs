@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
 // --playtest checks the exact public predecessor with an existing guest guide.
 const playtest=process.argv.includes('--playtest')
-const base=playtest?'93632b481f77ecfab167fdaf0237b18e5a9f90b2':process.argv.includes('--dock')?'62db366':'9df0038'
+const base=playtest?'fc5977d8c971181930427e7f8318b13e40ce71da':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){

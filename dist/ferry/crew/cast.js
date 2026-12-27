@@ -41,7 +41,9 @@ function robed(id,front){
  const wings=winged?[
   {name:'wingL',bone:'wingL',art:pinion(a,b),chains:[cloth('wingL',[[44,46],[28,44],[11,28]],{stiff:120,damp:9,give:.8,ripple:1})]},
   {name:'wingR',bone:'wingR',art:mirror(pinion(a,b)),chains:[cloth('wingR',[[56,46],[72,44],[89,28]],{stiff:120,damp:9,give:.8,ripple:1})]}]:[]
- const brushTail=grove?[{name:'tail',bone:'tail',art:brush(front,shade(fur,.88),b),chains:[cloth('tail',front?[[48,57],[28,44],[26,26],[46,18],[70,20],[84,16]]:[[42,60],[64,48],[80,58],[76,74],[62,84],[66,96]],id==='flint'?{stiff:66,damp:5.5,give:.95,ripple:3}:{stiff:70,damp:9.5,give:.72,ripple:3,floor:95})]}]:[]
+ // From the front the tail rises behind the head, so it swings as one curl: let it unroll and
+ // every stop or landing stands it straight up like a hat.
+ const brushTail=grove?[{name:'tail',bone:'tail',art:brush(front,shade(fur,.88),b),chains:[cloth('tail',front?[[48,57],[28,44],[26,26],[46,18],[70,20],[84,16]]:[[42,60],[64,48],[80,58],[76,74],[62,84],[66,96]],id==='flint'?{stiff:66,damp:5.5,give:.95,ripple:3}:front?{stiff:70,damp:12,give:.4,ripple:3,bend:.22}:{stiff:70,damp:9.5,give:.72,ripple:3,floor:95})]}]:[]
  const legs=[{name:'legF',bone:'root',art:shin(7,tone,1),chains:[leg('legF',[57,66],[58,80],[57,93])]},{name:'legN',bone:'root',art:shin(-5,tone),chains:[leg('legN',[45,66],[44,82],[45,97])]}]
  const body={name:'body',bone:'torso',art:torso[guild](a,b,front)}
  const cape={name:'cape',bone:'torso',art:parts.cape,chains:[cloth('cape',[[50,40],[50,60],[50,86]],{stiff:58,damp:7,give:.85,ripple:3})]}

@@ -52,6 +52,22 @@ const shape=(c,fill,d)=>{c.fillStyle=fill;c.fill(new Path2D(d))}
 // One dry horizontal touch of the brush, never a plain ellipse.
 function touch(c,x,y,w,h,lean=0){c.moveTo(x-w,y+lean);c.quadraticCurveTo(x-w*.55,y-h,x-w*.1,y-h*.7);c.quadraticCurveTo(x+w*.5,y-h*1.15,x+w,y-lean);c.quadraticCurveTo(x+w*.4,y+h*.9,x-w*.05,y+h*.75);c.quadraticCurveTo(x-w*.6,y+h,x-w,y+lean)}
 
+// ---- Wind and current --------------------------------------------------------------
+// The water is one surface: z is 0 at the bridge and 1 at the bow. Everything on
+// it rides the same current and rises on the same two trains of waves.
+// Keep the day cycle on wall time. Move the harbor at a gentler pace,
+// keeping the reflections, wakes and rocking boats on the same clock.
+const HARBOR_RATE=.74,CLOUD_DRIFT=.74
+const WAKE=10,FAR=512,REACH=500,CURRENT=.076
+const bankSide=[[0,586],[60,565],[150,539],[230,520],[342,513],[530,513],[615,519],[744,546],[748,566],[852,594]]
+function shore(x){x=clamp(x,0,W);let i=1;while(bankSide[i][0]<x)i++;const [a,b]=bankSide[i-1],[d,e]=bankSide[i];return mix(b,e,(x-a)/(d-a))}
+const reachAt=z=>90+400*(1-Math.exp(-9*z)),hash=(n,k=0)=>{const v=sin(n*127.1+k*311.7)*43758.5453;return v-floor(v)}
+const swell=(x,z,t)=>{const s=2/Math.sqrt(z);return sin(26*s+3.2*t+x*.01)+.62*sin(15*s+2.6*t-x*.019+1.3)}
+// Slow cat's-paws of wind, so no two reaches of the water are equally bright.
+const gust=(x,z,t,wind)=>{const a=x-wind*t*17,b=z*7-t*.23;return .62+.38*sin(a*.0083+1.7*sin(b*.6))*sin(b+a*.0031)}
+// Three depths of cloud. The nearest is largest, highest and quickest.
+const decks=[{n:[3,4],y:[318,388],s:[.36,.62],v:[5,7.5],a:[.5,.8],lobes:2,turn:[11,17]},{n:[3,3],y:[208,300],s:[.7,1.02],v:[11,15],a:[.55,.85],lobes:2,turn:[9,14]},{n:[2,3],y:[128,212],s:[1.2,1.65],v:[21,27],a:[.5,.78],lobes:3,turn:[8,12]}]
+
 // ---- Boats: flat planes, one accent each, built facing right -------------------------
 const craft={
  sampan(c,crew,r){
@@ -88,12 +104,15 @@ export class LanternScene{
  // Who and what is out this visit.
  cast(r){
   this.r=r
-  this.ripples=Array.from({length:72},(_,i)=>{const z=r();return {x:r.span(0,W),z,y:mix(520,1040,z**1.35),n:r.span(5,13),o:r.span(0,20),w:r.span(10,38),d:r()<.42}})
+  this.ripples=Array.from({length:80},()=>{const o=this.ripple({});o.age=r()*o.n;return o})
   this.stars=Array.from({length:r.whole(26,46)},()=>({x:r.span(8,844),y:r.span(6,300)**1,s:r.span(.7,1.9),o:r.span(0,9),n:r.span(1.4,4)}))
   this.windows=windows.map((q,i)=>({q,on:0,want:0,at:0,bias:i<8?r.span(-.1,.25):r.span(.25,.75),dusk:r.span(.2,.62)}))
   this.far=farLights.map(q=>({q,bias:r.span(0,.35),dusk:r.span(.2,.6),o:r.span(0,9)}))
   this.lamps=lamps.map(q=>({q,dusk:r.span(.24,.5),o:r.span(0,9),n:r.span(3.6,5.6)}))
-  const wide=r.whole(2,5);this.clouds=Array.from({length:wide},(_,i)=>({x:r.span(-250,900),y:r.span(150,392),k:r.whole(0,3),s:r.span(.45,1.25),v:r.span(1.1,3.2)*(this.wind||=r()<.5?1:-1),flip:r()<.5,a:r.span(.4,.95)}))
+  this.wind=r()<.5?1:-1;this.breeze=1
+  this.clouds=decks.flatMap((q,deck)=>{const n=r.whole(...q.n),gap=1500/n,from=r.span(0,gap);return Array.from({length:n},(_,i)=>this.cloud({deck,x:-330+(from+i*gap+r.span(-.22,.22)*gap)%1500}))})
+  // The two painted sweeps begin where the painting has them, with more upwind.
+  this.wisps=[0,1,2,3].map(i=>({k:i%2,x:-20+i*470,y:r.span(-14,10),v:8,o:r.span(0,9),flip:i>1&&r()<.5}))
   this.sweep=[r.span(.45,1),r.span(.45,1),r.span(0,9)]
   this.walkers=[];this.boats=[];this.fish=[];this.flocks=[]
   this.nextWalker=r.span(2,9);this.nextBoat=r.span(16,34);this.nextFish=r.span(4,11);this.nextFlock=r.span(5,24)
@@ -103,6 +122,8 @@ export class LanternScene{
   this.pair=[{x:405,y:314,s:1,o:r.span(0,20)},{x:485,y:334,s:.59,o:r.span(0,20)}]
   this.away={at:r.span(22,50),n:0}
  }
+ cloud(o){const {r}=this,q=decks[o.deck];return Object.assign(o,{y:r.span(...q.y),s:r.span(...q.s),v:r.span(...q.v),a:r.span(...q.a),k:r.whole(0,3),flip:r()<.5,turn:r.span(...q.turn),o:r.span(0,60)})}
+ ripple(o){const {r}=this;return Object.assign(o,{X:r.span(-1,1),z:mix(.03,1,r()**1.25),w:r.span(9,34),n:r.span(3.2,7.5),age:0})}
  walk(at=0){const {r}=this,dir=r()<.5?1:-1,pace=r.span(4.2,8),who=this.who.shift();this.who.push(who);this.walkers.push({who,dir,pace,x:dir>0?mix(250,625,at):mix(625,250,at),o:r.span(0,6),h:r.span(19,24),lamp:r()<.4,pause:r()<.45?r.span(365,505):0,wait:r.span(3,8)})}
  launch(at=0){
   const {r}=this,kind=r.pick(['sampan','sampan','skiff','raft']),used=this.boats.map(b=>b.lane)
@@ -145,6 +166,9 @@ export class LanternScene{
   town.setTransform(1,0,0,1,0,0)
   const tint=(name,im,draw)=>{const c=this[name]||=fresh(im.width,im.height),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0);x.globalCompositeOperation='source-in';draw(x,c);return c}
   tint('strokes',p.streaks,x=>{const g=x.createLinearGradient(0,0,0,470);g.addColorStop(0,rgb(blend(w,1,0),0));g.addColorStop(.12,rgb(blend(w,1,0)));g.addColorStop(.95,rgb(blend(w,1,1)));x.fillStyle=g;x.fillRect(0,0,W,470)})
+  // The painted sweeps, cut free of the rooftops below them and feathered.
+  {const k=this.sweeps||=fresh(860,300),x=k.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,860,300);x.drawImage(this.strokes,0,0,430,296,0,0,430,296);x.drawImage(this.strokes,422,0,430,296,430,0,430,296);for(const q of [[226,18,118,72],[285,90,30,28],[534,30,24,24],[532,94,22,16]])x.clearRect(...q)
+   x.globalCompositeOperation='destination-in';const e=x.createLinearGradient(0,0,860,0);for(const [at,a] of [[0,0],[.13,1],[.4,1],[.5,0],[.6,1],[.87,1],[1,0]])e.addColorStop(at,`rgba(0,0,0,${a})`);x.fillStyle=e;x.fillRect(0,0,860,300);const f=x.createLinearGradient(0,0,0,300);f.addColorStop(.62,'#000');f.addColorStop(.97,'rgba(0,0,0,0)');x.fillStyle=f;x.fillRect(0,0,860,300)}
   tint('masses',p.banks,(x,c)=>{for(let k=0;k<4;k++){const g=x.createLinearGradient(0,k*110+30,0,k*110+84);g.addColorStop(0,rgb(blend(w,1,1)));g.addColorStop(1,rgb(blend(w,1,0).map((v,i)=>mix(v,blend(w,0,2)[i],.55))));x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(0,k*110,420,110)}
    x.globalCompositeOperation='destination-in';const e=x.createLinearGradient(0,0,420,0);for(const [at,a] of [[0,0],[.2,1],[.8,1],[1,0]])e.addColorStop(at,`rgba(0,0,0,${a})`);x.fillStyle=e;x.fillRect(0,0,420,440)})
   const shade=(name,im,k)=>{const c=this[name]||=fresh(im.width,im.height),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgb(blend(w,6,0),k);x.fillRect(0,0,c.width,c.height);return c}
@@ -172,7 +196,7 @@ export class LanternScene{
  // ---- One moment ---------------------------------------------------------------------
  step(dt,now=Date.now()){
   if(!this.ready||!this.scale)return
-  this.grade(now);this.t+=dt
+  this.grade(now);dt*=HARBOR_RATE;this.t+=dt
   if(dt)this.live(dt)
   this.draw()
  }
@@ -182,13 +206,16 @@ export class LanternScene{
   for(const m of this.walkers){if(m.pause&&abs(m.x-m.pause)<1.5&&m.wait>0){m.wait-=dt;m.idle=true;continue}m.idle=false;m.x+=m.dir*m.pace*dt}
   this.walkers=this.walkers.filter(m=>m.x>248&&m.x<628)
   if((this.nextBoat-=dt)<=0){if(this.boats.length<3)this.launch();this.nextBoat=r.span(26,60)}
-  for(const b of this.boats){b.u+=dt/b.time;const q=this.place(b);if(!b.trail.length||hypot(q.x-b.trail[0].x,q.y-b.trail[0].y)>13*q.s+1){b.trail.unshift({x:q.x-q.f*92*q.s,y:q.y+5*q.s,s:q.s,f:q.f,t:this.t});b.trail.length=min(b.trail.length,13)}}
+  for(const b of this.boats){b.u+=dt/b.time;const q=this.place(b);if(!b.trail.length||hypot(q.x-b.trail[0].x,q.y-b.trail[0].y)>13*q.s+1){b.trail.unshift({x:q.x-q.f*92*q.s,y:q.y+5*q.s,s:q.s,f:q.f,t:this.t});b.trail.length=min(b.trail.length,18)}while(b.trail.length&&this.t-b.trail.at(-1).t>WAKE)b.trail.pop()}
   this.boats=this.boats.filter(b=>b.u<1)
   if((this.nextFish-=dt)<=0){const left=r()<.5;this.fish.push({x:left?r.span(52,190):r.span(660,800),y:r.span(800,930),dir:r()<.5?1:-1,t:0,h:r.span(24,44),kind:r.whole(0,1)});this.nextFish=r.span(9,26)}
   for(const f of this.fish)f.t+=dt;this.fish=this.fish.filter(f=>f.t<3.4)
   if((this.nextFlock-=dt)<=0){const dir=r()<.5?1:-1;this.flocks.push({dir,x:dir>0?-40:892,y:r.span(300,385),v:r.span(17,28),n:Array.from({length:r.whole(3,8)},(_,i)=>[i*-13*dir+r.span(-4,4),(i%2?1:-1)*i*3.5+r.span(-3,3),r.span(0,6),r.span(.7,1.1)])});this.nextFlock=r.span(28,80)*(w.night>.7?2:1)}
   for(const f of this.flocks)f.x+=f.dir*f.v*dt;this.flocks=this.flocks.filter(f=>f.x>-200&&f.x<1050)
-  for(const o of this.clouds){o.x+=o.v*dt;if(o.x>1000)o.x=-300;if(o.x<-320)o.x=990}
+  this.breeze=1+.22*sin(this.t*.13+this.sweep[2])+.14*sin(this.t*.37);const air=this.wind*this.breeze*dt
+  for(const o of this.clouds){o.x+=o.v*air*CLOUD_DRIFT;const ww=420*o.s;if(this.wind>0?o.x>W+ww*.35:o.x<-ww*1.35){this.cloud(o);o.x=this.wind>0?-420*o.s*1.35-r.span(0,160):W+420*o.s*.35+r.span(0,160)}}
+  for(const o of this.wisps){o.x+=o.v*air*CLOUD_DRIFT;if(o.x>1410)o.x-=1880;if(o.x<-470)o.x+=1880}
+  for(const o of this.ripples){o.age+=dt;o.z+=CURRENT*o.z**1.5*dt;o.X+=.014*air;if(o.age>=o.n||o.z>1.02)this.ripple(o)}
   // Lights are people. Each lamp and pane has its own hour and habits.
   const dark=1-this.clock.daylight
   for(const o of this.windows){if((o.at-=dt)<=0){o.want=dark>o.dusk&&r()>o.bias?1:0;o.at=r.span(5,46)}if(dark<o.dusk)o.want=0;o.on+=(o.want-o.on)*min(1,dt*5)}
@@ -205,11 +232,7 @@ export class LanternScene{
   const night=w.night
   if(night>.02){c.fillStyle='#ffdca4';for(const s of this.stars){const fade=1-smooth(150,320,s.y);c.globalAlpha=night*fade*(.45+.55*sin(t/s.n+s.o)**2);c.fillRect(s.x,s.y,s.s,s.s*1.15)}c.globalAlpha=1}
   this.heavens(c)
-  // Strokes of high cloud breathe along their own direction.
-  const drift=sin(t*.021+this.sweep[2])*16
-  c.save();c.beginPath();c.rect(0,0,426,470);c.clip();c.globalAlpha=this.sweep[0]*mix(.62,.5,w.day);c.drawImage(this.strokes,drift-20,drift*.3-6,W+40,482);c.restore()
-  c.save();c.beginPath();c.rect(426,0,426,470);c.clip();c.globalAlpha=this.sweep[1]*mix(.62,.5,w.day);c.drawImage(this.strokes,-20-drift,drift*.3-6,W+40,482);c.restore()
-  for(const o of this.clouds){const ww=420*o.s,hh=110*o.s;c.globalAlpha=o.a*mix(.34,.72,1-night);c.save();c.translate(o.x,o.y);if(o.flip){c.translate(ww,0);c.scale(-1,1)}c.drawImage(this.masses,0,o.k*110,420,110,0,0,ww,hh);c.restore()}
+  this.weather(c)
   c.globalAlpha=1
   // Low mist over the far water, then the far bank with its own few lights.
   shape(c,rgb(this.bank),'M336 503V486L345 478 352 472H384L388 480H403L405 485 420 487 424 491 431 493 440 490 450 488 454 483 470 484 474 473H498L503 468 512 467 530 484V503Z')
@@ -217,7 +240,7 @@ export class LanternScene{
   for(const o of this.far){const a=smooth(o.dusk,o.dusk+.12,dark)*(o.bias>.27?.5:1);if(a>.02){c.globalAlpha=a*(.8+.2*sin(t*.9+o.o));c.fillStyle='#ffd27c';c.fillRect(o.q[0]-1.300,o.q[1]-2,2.6,3.8)}}c.globalAlpha=1
   c.strokeStyle=rgb(this.ink,.75);c.lineWidth=1.4;c.lineCap='round'
   for(const f of this.flocks){c.beginPath();for(const [dx,dy,o,s] of f.n){const x=f.x+dx,y=f.y+dy+2*sin(t*.7+o),a=sin(t*(5+s)+o)*3.2*s;c.moveTo(x-5.500*s,y-a);c.quadraticCurveTo(x-2*s,y-2.500*s,x,y);c.quadraticCurveTo(x+2*s,y-2.500*s,x+5.5*s,y-a)}c.stroke()}
-  c.drawImage(this.canal,0,498,W,590)
+  this.surface(c)
   this.glitter(c)
   const near=[];for(const b of this.boats){const q=this.place(b);if(q.y<518)this.boat(c,b,q);else near.push([b,q])}
   for(const m of this.walkers)this.stroll(c,m,dark)
@@ -243,25 +266,70 @@ export class LanternScene{
    c.globalAlpha=a*veil(x,y);const g=c.createRadialGradient(x+8,y+10,14,x+8,y+10,86);g.addColorStop(0,'rgba(250,220,170,.15)');g.addColorStop(1,'rgba(250,220,170,0)');c.fillStyle=g;c.fillRect(x-90,y-90,190,190)
    c.save();c.translate(x-441,y-75);shape(c,'#f6dcae','M462 33Q482 52 477 78 470 108 438 114 418 116 404 103 430 106 447 91 466 72 462 33Z');c.restore();c.globalAlpha=1}
  }
+ // Wind carries every cloud, and each cloud rolls: lobes rise at its tail, pass
+ // through the body and thin out ahead of it, never the same lobe twice.
+ weather(c){
+  const {t,w,wind}=this,thick=mix(.5,.78,1-w.night)
+  this.wisps.forEach((o,i)=>{c.globalAlpha=this.sweep[i%2]*mix(.62,.5,w.day)*(.86+.14*sin(t*.23+o.o));c.save();c.translate(o.x+215,o.y+4*sin(t*.11+o.o));c.scale((o.flip?-1:1)*(1+.05*sin(t*.17+o.o)),1+.05*sin(t*.21+o.o*2));c.drawImage(this.sweeps,o.k*430,0,430,300,-215,0,430,300);c.restore()})
+  for(const o of this.clouds){
+   const ww=420*o.s,hh=110*o.s,a=o.a*thick,q=decks[o.deck],puff=(k,x,y,sx,sy,flip,alpha)=>{if(alpha<.01||x+ww*.6<0||x-ww*.6>W)return;c.globalAlpha=alpha;c.save();c.translate(x,y);c.scale(flip?-sx:sx,sy);c.drawImage(this.masses,0,k*110,420,110,-ww/2,-hh/2,ww,hh);c.restore()}
+   const x=o.x+ww/2,y=o.y+hh/2+1.6*o.s*sin(t*.4+o.o)
+   puff(o.k,x,y,1+.07*sin(t*.31+o.o),1+.13*sin(t*.43+o.o*1.7),o.flip,a*(.8+.12*sin(t*.27+o.o*3)))
+   for(let j=0;j<q.lobes;j++){const n=t/o.turn+o.o+j/q.lobes,id=floor(n)*7+j,p=n-floor(n),size=.42+.3*hash(id,2);puff(floor(hash(id,1)*4),x+wind*mix(-.34,.38,p)*ww,y-hh*(.1+.2*sin(PI*p)*hash(id,3)),size*(.85+.3*p),size*(1.25-.35*p)*(.8+.35*sin(PI*p)),hash(id,4)<.5,a*.85*sin(PI*p)**1.2)}
+  }
+  c.globalAlpha=1
+ }
+ // The painted canal itself, sheared row by row as the swell runs under it. Whole
+ // device rows keep the seams shut. It lies still by the painted bow posts.
+ surface(c){
+  const {t,scale:u,top,canal,wind}=this,X=canal.width
+  c.drawImage(canal,0,498,W,590)
+  c.save();c.setTransform(1,0,0,1,0,0)
+  const end=min(this.view.height,round(952*u+top)),origin=498*u+top
+  for(let y=max(0,round(520*u+top));y<end;){
+   const z=((y-top)/u-FAR)/REACH,h=min(end-y,max(2,round((2.2+4*z)*u))),s=2/Math.sqrt(z),still=smooth(0,.14,z)*(1-smooth(.79,.875,z)),size=z**1.2*still*u
+   const dx=(5.5*sin(17*s+2.3*t)+3.5*sin(7.300*s+1.37*t+wind*1.1))*size,dy=(3.4*sin(26*s+3.2*t)+1.8*sin(15*s+2.6*t+1.3))*size,pad=10*size
+   c.drawImage(canal,0,clamp(y-origin+dy,0,canal.height-h),X,h,dx-pad,y,X+2*pad,h);y+=h}
+  c.restore()
+  // Clouds lie in the open water too, upside down and pulled about.
+  const lit=mix(.2,.3,this.w.day)
+  for(const o of this.clouds){if(!o.deck)continue;const ww=420*o.s,hh=110*o.s,y=FAR+(FAR-o.y)*.86-hh/2;c.globalAlpha=o.a*lit;for(let i=0;i<6;i++){const z=clamp((y+i*hh/6-FAR)/REACH,.05,1);c.save();c.translate(o.x+ww/2+8*z*sin(9/Math.sqrt(z)+1.7*t+o.o),y+i*hh/6);c.scale(o.flip?-1:1,-1);c.drawImage(this.masses,0,o.k*110+(5-i)*110/6,420,110/6,-ww/2,-hh/6,ww,hh/6);c.restore()}}
+  c.globalAlpha=1
+ }
  glitter(c){
   const {orb,t,w}=this;if(!orb)return
   const low=orb.low,power=orb.k*(orb.k===1?mix(.25,1,low):.5*w.night+.15);if(power<.05)return
-  c.fillStyle=rgb(orb.color);const x0=mix(orb.x,434,.35)
-  for(let i=0;i<26;i++){const k=(i+.5)/26,y=510+k*k*430,n=t*(.5+(i%5)*.13)+i*2.4,ww=(8+k*66)*(.5+.5*sin(n)**2)*mix(.6,1,low);c.globalAlpha=power*(1-k)**.8*(.35+.4*sin(n*1.3)**2);c.beginPath();touch(c,x0+(434-x0)*k*.6+sin(i*7.1)*k*34+3*sin(n),y,ww,1+k*3.4,sin(i)*.8);c.fill()}
+  c.fillStyle=rgb(orb.color);const x0=mix(orb.x,434,.35),run=t*.85,lap=floor(run),part=run-lap
+  // Each glint keeps its own shape as the current brings it down the canal.
+  for(let j=0;j<28;j++){const i=j-lap,k=(j+part)/28,y=510+k*k*430,n=t*(.9+hash(i,1)*.5)+i*2.4,h=swell(x0,max(.03,(y-FAR)/REACH),t),ww=(8+k*66)*(.35+.4*sin(n)**2+.25*max(0,h))*mix(.6,1,low);c.globalAlpha=power*smooth(0,.08,k)*(1-k)**.8*(.3+.3*sin(n*1.3)**2+.2*max(0,h));c.beginPath();touch(c,x0+(434-x0)*k*.6+sin(i*7.1)*k*36+(3+9*k)*sin(n*.8+h),y,ww,1+k*3.4,sin(i)*.8);c.fill()}
   c.globalAlpha=1
  }
  water(c,dark){
-  const {t}=this
-  for(const d of [0,1]){c.fillStyle=rgb(d?this.dip:this.dash);for(const o of this.ripples){if(+o.d!==d)continue;const k=((t+o.o)%o.n)/o.n,a=sin(PI*k);c.globalAlpha=a*(d?.36:.3)*mix(.6,1,o.z);c.beginPath();touch(c,o.x+(k-.5)*16*o.z,o.y,o.w*mix(.45,1.4,o.z)*(.7+.3*a),mix(.8,2.300,o.z),.5);c.fill()}}
+  const {t,wind,w}=this
+  // Strokes are gathered by strength, so a hundred of them cost some twenty fills.
+  const pots=this.pots||=Array.from({length:30},()=>[]);for(const p of pots)p.length=0
+  const lay=(set,a,x,y,ww,hh,lean)=>{const edge=smooth(1,9,y-shore(x+(x<434?-ww:ww)));a*=edge;if(a<.03)return;pots[set*10+min(9,floor(a*18))].push(x,y,ww,hh,lean)}
+  for(const o of this.ripples){
+   const {z}=o,x=434+o.X*reachAt(z)+3*z*sin(t*.9+o.w),h=swell(x,z,t),a=sin(PI*clamp(o.age/o.n))*gust(x,z,t,wind)*mix(.6,1,z),y=FAR+REACH*z-2.4*h*z,ww=o.w*mix(.3,1.45,z)*(.62+.34*abs(h))
+   lay(h>0?0:1,a*min(1,abs(h)*1.1)*(h>0?.56:.44),x,y,ww,mix(.7,2.500,z)*(.75+.25*abs(h)),.5*wind)
+   if(h>1.05&&o.w>17)lay(2,a*(h-1.05)*1.9*(.35+.65*w.day+.5*w.dusk+.5*w.dawn),x+ww*.2,y-1.4*z,ww*.34,mix(.6,1.6,z),.3*wind)}
+  // Crests run ahead of the current in short broken lines, a few to a train.
+  const base=3.2*t-PI/2
+  for(let m=ceil((base+52)/TAU),stop=(base+26*6)/TAU;m<stop;m++){
+   const s=(m*TAU-base)/26,z=4/(s*s),y=FAR+REACH*z
+   for(let j=0;j<2;j++){const x=434+(hash(m,j)*2-1)*reachAt(z)*.94+wind*9*sin(t*.35+m),pack=.5+.5*sin(m*1.9+j*2.300+t*.31);lay(0,.46*pack*gust(x,z,t,wind)*smooth(.1,.24,z)*(1-smooth(.92,1,z)),x,y+3*z*sin(t*1.1+m*2+j),(26+64*hash(m,j+5))*mix(.35,1.2,z)*(.7+.3*pack),mix(.7,2.200,z),(hash(m,j+9)-.5)*3*z)}
+  }
+  const tone=[rgb(this.dash),rgb(this.dip),rgb(this.dash.map(v=>mix(v,255,.55)))]
+  pots.forEach((p,i)=>{if(!p.length)return;c.fillStyle=tone[floor(i/10)];c.globalAlpha=(i%10+.5)/18;c.beginPath();for(let k=0;k<p.length;k+=5)touch(c,p[k],p[k+1],p[k+2],p[k+3],p[k+4]);c.fill()})
   // Lamplight breaks into strokes. Wider in the middle, loose at the end.
   for(const o of this.lamps){const [x,,wide,a,b]=o.q,on=this.glow(o,dark);if(on<.02)continue
-   const n=round(clamp((b-a)/11,5,19));for(let i=0;i<n;i++){const k=(i+.35)/n,v=t*(.8+(i%4)*.21)+i*1.9+o.o,body=sin(PI*min(1,k*1.25+.12))**.7,ww=wide*.5*body*(.68+.4*sin(v)**2)+1.5;c.globalAlpha=on*(k<.55?.95:mix(.95,.2,(k-.55)/.45))*(.78+.22*sin(v*.7));c.fillStyle=i%3===1&&k<.6?'#ffe09a':'#f8bd58';c.beginPath();touch(c,x+sin(v*.6+i)*wide*.07,mix(a,b,k)+sin(v*.4)*1.2,ww,mix(1.3,4.700,min(1,wide/36))*(1-.5*k)*(.75+.35*sin(i*2.3)**2),sin(i*3+t*.2)*.9);c.fill()}}
-  for(const o of this.windows)if(o.on>.05&&o.q[1]>425){const x=(o.q[0]+o.q[2])/2,y0=x<426?mix(590,520,x/230):mix(520,590,(x-630)/222);c.fillStyle='#e9a24a';for(let i=0;i<6;i++){const v=t*.8+i*2+x;c.globalAlpha=o.on*.6*(1-i/6)*(.6+.4*sin(v));c.beginPath();touch(c,x+sin(v)*1.2,y0+12+i*15,4.5*(.6+.4*sin(v*1.2)**2)+1,1.5);c.fill()}}
+   const n=round(clamp((b-a)/11,5,19));for(let i=0;i<n;i++){const k=(i+.35)/n,v=t*(.8+(i%4)*.21)+i*1.9+o.o,body=sin(PI*min(1,k*1.25+.12))**.7,ww=wide*.5*body*(.68+.4*sin(v)**2)+1.5;c.globalAlpha=on*(k<.55?.95:mix(.95,.2,(k-.55)/.45))*(.78+.22*sin(v*.7));c.fillStyle=i%3===1&&k<.6?'#ffe09a':'#f8bd58';c.beginPath();touch(c,x+(sin(k*8.5-t*2.3+o.o)*.17+sin(k*3.7-t*1.1)*.1+sin(v*.6+i)*.05)*wide*(.35+k),mix(a,b,k)+sin(k*11-t*2.6)*2.2*(.4+k),ww,mix(1.3,4.700,min(1,wide/36))*(1-.5*k)*(.75+.35*sin(i*2.3)**2),sin(i*3+t*.2)*.9);c.fill()}}
+  for(const o of this.windows)if(o.on>.05&&o.q[1]>425){const x=(o.q[0]+o.q[2])/2,y0=x<426?mix(590,520,x/230):mix(520,590,(x-630)/222);c.fillStyle='#e9a24a';for(let i=0;i<6;i++){const v=t*.8+i*2+x;c.globalAlpha=o.on*.6*(1-i/6)*(.6+.4*sin(v));c.beginPath();touch(c,x+2.6*sin(i*1.1-t*2.1+x),y0+12+i*15+1.5*sin(i*.9-t*2.4),4.5*(.6+.4*sin(v*1.2)**2)+1,1.5);c.fill()}}
   c.globalAlpha=1
  }
  glow(o,dark){return smooth(o.dusk,o.dusk+.1,dark)*(.94+.06*sin(this.t*2.1+o.o)*sin(this.t*.77+o.o*2))}
  hang(c,o,dark){
-  const [x,y,wide]=o.q,s=wide/41,on=this.glow(o,dark),a=(sin(this.t*TAU/o.n+o.o)*.022+sin(this.t*.31+o.o)*.012)*(this.lively?1:0)
+  const [x,y,wide]=o.q,s=wide/41,on=this.glow(o,dark),a=(sin(this.t*TAU/o.n+o.o)*.03+sin(this.t*.31+o.o)*.014-this.wind*(this.breeze-1)*.05)*(this.lively?1:0)
   if(on>.02){const r=wide*2.5,g=c.createRadialGradient(x,y+50*s,wide*.2,x,y+50*s,r);g.addColorStop(0,`rgba(255,186,92,${.34*on})`);g.addColorStop(1,'rgba(255,186,92,0)');c.fillStyle=g;c.fillRect(x-r,y+50*s-r,r*2,r*2)}
   c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.drawImage(this.unlit,-26,-2,54,156);if(on>.01){c.globalAlpha=on;c.drawImage(this.p.lamp,-26,-2,54,156)}c.restore();c.globalAlpha=1
  }
@@ -275,12 +343,12 @@ export class LanternScene{
  boat(c,b,q,dark=0){
   if(b.late){const x=b.art.getContext('2d');x.save();x.globalCompositeOperation='destination-over';for(const [who,cx,cy,h] of b.crew)this.sit(x,who,cx,cy,h);x.restore();b.late=false;b.tinted=null}
   if(!b.tinted){const k=b.tinted=b.tint||=fresh(b.art.width,b.art.height),x=k.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,k.width,k.height);x.drawImage(b.art,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgb(this.ink,this.boatShade);x.fillRect(0,0,999,999)}
-  const {t}=this,{x,y,s,f}=q,bob=sin(t*1.1+b.o)*1.6*s,roll=sin(t*.8+b.o)*.014
+  const {t}=this,{x,y,s,f}=q,bob=(sin(t*1.35+b.o)*2.3+sin(t*.83+b.o*2)*1.2)*s,roll=sin(t*1.05+b.o+.7)*.026+sin(t*.61+b.o)*.01
   // The wake spreads and thins as the water forgets.
-  c.fillStyle=rgb(this.dash);b.trail.forEach((v,i)=>{const age=(i+1)/13,open=(3+i*3.4)*v.s;c.globalAlpha=.5*(1-age);c.beginPath();for(const side of [-1,1])touch(c,v.x-v.f*4*i*v.s*.3,v.y+side*open*.62+1.500*sin(t*1.7+i),(9+i*2.200)*v.s,1.5*v.s+.25,side*.8);c.fill()})
-  c.globalAlpha=.8;c.beginPath();touch(c,x+f*84*s,y+4*s,20*s,2*s,1);touch(c,x-f*20*s,y+7*s,64*s,1.500*s,-.5);c.fill()
+  c.fillStyle=rgb(this.dash);b.trail.forEach((v,i)=>{const old=t-v.t,age=old/WAKE;if(age>=1)return;const open=(3+old*4.6)*v.s;c.globalAlpha=.62*(1-age)**1.3*smooth(0,.5,old);c.beginPath();for(const side of [-1,1])touch(c,v.x-v.f*old*1.4*v.s,v.y+old*.5*v.s+side*open*.62+1.8*v.s*sin(t*2.1-old*1.3),(10+old*2.5)*v.s*(.85+.15*sin(t*1.6+v.t)),1.7*v.s+.25,side*(.8+old*.12));c.fill()})
+  c.globalAlpha=.8;c.beginPath();touch(c,x+f*(84+2*sin(t*2.2+b.o))*s,y+4*s,(20+5*sin(t*2.7+b.o))*s,2.3*s,1);touch(c,x-f*20*s,y+7*s,64*s,1.500*s,-.5);c.fill()
   // Its reflection is painted in broken bands.
-  for(let i=0;i<6;i++){const sh=30,sy=176-i*sh-sh,off=sin(t*1.5+i*1.1+b.o)*(1+i)*1.1*s;c.save();c.translate(x+off,y+6*s+i*8.500*s);c.scale(f*s,s);c.globalAlpha=.3*(1-i/6.500);c.scale(1,-1);c.drawImage(b.tinted,0,sy,500,sh,-125,-8,250,8);c.restore()}
+  for(let i=0;i<6;i++){const sh=30,sy=176-i*sh-sh,off=sin(t*2.1-i*.95+b.o)*(1+i)*1.7*s;c.save();c.translate(x+off,y+6*s+i*8.500*s-bob*.5);c.scale(f*s,s);c.globalAlpha=.3*(1-i/6.500);c.scale(1,-1);c.drawImage(b.tinted,0,sy,500,sh,-125,-8,250,8);c.restore()}
   c.globalAlpha=1;c.save();c.translate(x,y+bob);c.scale(f*s,s);c.rotate(roll);c.drawImage(b.tinted,-125,-88,250,100)
   const on=smooth(.3,.5,dark);if(on>.02){const lx=b.lamp[0]-125,ly=b.lamp[1]-88,g=c.createRadialGradient(lx,ly,2,lx,ly,42);g.addColorStop(0,`rgba(255,196,104,${.6*on})`);g.addColorStop(1,'rgba(255,196,104,0)');c.fillStyle=g;c.fillRect(lx-42,ly-42,84,84);c.globalAlpha=on;shape(c,'#f4ad48',`M${lx-5} ${ly-7}H${lx+5}L${lx+7} ${ly-4}V${ly+5}L${lx+5} ${ly+8}H${lx-5}L${lx-7} ${ly+5}V${ly-4}Z`);c.fillStyle='#ffe09a';c.fillRect(lx-3,ly-4,6,9)}
   c.restore()

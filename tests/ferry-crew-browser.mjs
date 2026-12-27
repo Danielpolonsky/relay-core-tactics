@@ -43,7 +43,9 @@ if(wants('advance')){
   await g.open(build({us:[['rook',0,0]],them:[['nib',-1,0,{health:1}]],basic:'jab'}));await alive(g,'advance')
   const seen=await g.page.evaluate(async()=>{
    const a=QACREW.actors.get('S:rook'),home=a.puppet.pos.slice(),far=()=>Math.hypot(a.puppet.pos[0]-home[0],a.puppet.pos[1]-home[1]),end=performance.now()+9000;let struck=null
-   QA.step();while(performance.now()<end){if(struck==null&&QACREW.leaving.some(b=>b.fell))struck=far();if(struck!=null&&far()>20)return {struck,moved:far()};await new Promise(requestAnimationFrame)}
+   // Read at the instant the rival falls: on a busy machine one frame can hold the blow and the first steps.
+   const foe=QACREW.actors.get('N:nib');let fell=foe.fell;Object.defineProperty(foe,'fell',{get:()=>fell,set(v){if(v&&struck==null)struck=far();fell=v}})
+   QA.step();while(performance.now()<end){if(struck!=null&&far()>20)return {struck,moved:far()};await new Promise(requestAnimationFrame)}
    return {struck,moved:far()}
   })
   assert.ok(seen.struck!=null&&seen.struck<3,'the blow lands before the walk: '+JSON.stringify(seen));assert.ok(seen.moved>20,'then the hex is taken')

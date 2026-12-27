@@ -77,6 +77,16 @@ function rememberFirstVisit(choice){firstVisitChoice=choice;try{localStorage.set
 let textOpen=false,firstBuildHex=null,cycleMode=false;
 let settings={threat:false,coach:0,sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false},custom=null;
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};}catch{}
+// Guest deck choices and other preferences can change in different tabs.
+// Merge only the group being saved, without refreshing this tab's deck ownership.
+function writeSettings(changes){
+ try{
+  const raw=localStorage.getItem(SETTINGS);
+  let stored;
+  try{stored=JSON.parse(raw);}catch{}
+  localStorage.setItem(SETTINGS,JSON.stringify({...stored,...changes}));
+ }catch{}
+}
 let savedDecks=[],selectedDecks,guestDecksUnreadable=false,guestDeckBytes;
 const GUEST_LIST='relay.decks.v3',GUEST_CHOICE='relay.activeDeck.v1',GUEST_RECOVERY='relay.decks.recovery.v1';
 // When an edit changes more than one key, the recipe list is the commit
@@ -166,7 +176,7 @@ function collectionState(id,view=undefined){
 }
 const lockChip=s=>s==='locked'?'<span class="gallery-lock-chip gallery-mystery-lock" aria-hidden="true"><svg viewBox="0 0 58 62"><path d="M12 21V14a17 17 0 0 1 34 0v7" fill="none" stroke="#231c10" stroke-width="12"/><path d="M12 21V14a17 17 0 0 1 34 0v7" fill="none" stroke="#ffdb81" stroke-width="6"/><rect x="2" y="21" width="54" height="39" rx="11" fill="#edaa36" stroke="#3c2913" stroke-width="3"/><rect x="6" y="25" width="46" height="31" rx="8" fill="none" stroke="#ffeb9f" stroke-width="2"/><path d="M29 30a6 6 0 0 0-3 11l-2 8h10l-2-8a6 6 0 0 0-3-11z" fill="#452610"/></svg></span>':s==='faction-locked'?'<span class="gallery-lock-chip">Faction locked</span>':'';
 
-const collectionDecks=()=>{const p=collectionPolicy();if(!p)return [];const base=p.filter(allDecks()),starter=p.defaultDeck(setupObjective);return starter&&!base.some(d=>d.id===starter.id)?[starter,...base]:base;};
+const collectionDecks=()=>{const p=collectionPolicy();if(!p)return [];const base=p.filter(allDecks()),starter=pinnedDeck(p,setupObjective)||p.defaultDeck(setupObjective);return starter&&!base.some(d=>d.id===starter.id)?[starter,...base]:base;};
 const canEarn=d=>!!collectionUI?.authoritative&&!!d&&!!collectionPolicy()?.canPlay(d)&&[...d.characters,...d.commonCards].every(id=>collectionUI.snapshot().items[id]);
 const collectionReady=()=>fixedStatOnly()||!!collectionUI&&(!collectionUI.campaign().needsStarter||collectionDecks().some(canEarn));
 function campaignLink(view=''){if(!account.signedIn){openSignIn(true);return;}if(!collectionUI){toast(collectionError||'Collection is not ready. Retry when available.');return;}collectionUI.toCampaign(view);}
@@ -207,13 +217,10 @@ function scopeCollectionLocal(verified){
   savedLocal('relay.decks.v3',savedDecks);
   savedLocal('relay.activeDeck.v1',selectedDecks);
  }
+ bindPractice(scopedKey(SAVE));
  try{
   const priorScope=localStorage.getItem(scopedKey(CUSTOM));custom=priorScope?JSON.parse(priorScope):(collectionUI.scope==='guest'?custom:null);
   if(custom&&!savedDecks.some(x=>x.id===custom.id)&&collectionUI.scope!=='guest')custom=null;
-  const match=localStorage.getItem(scopedKey(SAVE));
-  practiceKey=scopedKey(SAVE);practiceBytes=match;
-  if(match){const v=JSON.parse(match);E.invariants(v.state);if(v.version===1&&(!v.initial.cabinetOwner||v.initial.cabinetOwner===collectionUI.scope))savedGame=v;}
-  else if(collectionUI.scope!=='guest'||savedGame?.initial?.cabinetOwner&&savedGame.initial.cabinetOwner!==collectionUI.scope)savedGame=null;
  }catch(e){collectionError='Stored collection data could not be read safely.';}
 }
 let campaignCabinet=null,campaignRun=null,campaignPending=false,campaignOutcome=null;
@@ -639,11 +646,27 @@ const spotlight=new Lantern({next:()=>lessonInput('next'),pause:tutorialMenu,hin
 }});
 // Compare with the exact bytes loaded by this page. A frozen practice tab
 // must never replace a later save, including a rematch or an undo.
-let practiceKey=SAVE,practiceBytes=null;
-let savedGame=null;try{practiceBytes=localStorage.getItem(SAVE);const save=JSON.parse(practiceBytes||'null');if(save?.version===1&&E.compatibleContent(save.state)){E.invariants(save.state);savedGame=save;}}catch{}
-const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:()=>storyHTML(arenaSettled,true),topExtra:()=>dailyHTML(),
+let practiceKey=SAVE,practiceBytes,savedGame=null;
+function bindPractice(key){
+ // Never carry the previous board or its write permission into another slot.
+ // Only a genuinely missing record (null) permits a first save.
+ practiceKey=key;practiceBytes=undefined;savedGame=null;restored=false;
+ if(!key)return;
+ try{
+  const bytes=localStorage.getItem(key);
+  if(bytes===null){practiceBytes=null;return;}
+  const v=JSON.parse(bytes);
+  if(v?.version!==1||!Array.isArray(v.log)||!E.compatibleContent(v.state)||
+     v.initial?.contentHash!==v.state.contentHash||v.initial.mapId!==v.state.mapId||
+     [v.initial,v.state].some(s=>s.cabinetOwner!=null&&s.cabinetOwner!==collectionUI?.scope))return;
+  E.invariants(v.state);E.invariants(v.initial);
+  savedGame=v;practiceBytes=bytes;
+ }catch{if(collectionUI)collectionError='Stored collection data could not be read safely.';}
+}
+bindPractice(SAVE);
+const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved,true),topExtra:()=>dailyHTML(),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
-function resumeArenaMatch(saved){handView=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
+function resumeArenaMatch(saved){arenaSettled=null;handView=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
 const worker=guardedBotWorker(()=>new Worker('bot-worker.js',{type:'module'}),{fallback:s=>emergencyBotOrder(s,E)});
 let workerFailed=false;
@@ -1036,7 +1059,7 @@ const COACH=[
  'Out of energy or ideas? Press <b>End turn</b>. Next turn you get +1 energy (up to 6) and draw back to 5 cards.',
  'Last tip: <b>◎ Enemy reach</b> shades every hex the rival could hit next turn. Tap any enemy to inspect it. Good luck!'
 ];
-function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(typeof tutorialReturn!=='undefined'&&tutorialReturn?{...settings,threat:tutorialReturn.threat}:settings));}catch{}}
+function saveSettings(){const {activeDeck,...prefs}=settings;if(typeof tutorialReturn!=='undefined'&&tutorialReturn)prefs.threat=tutorialReturn.threat;writeSettings(prefs);}
 function coachStep(n){if(starterTrial||state.boardTest)return;if((settings.coach??0)===n){settings.coach=n+1;saveSettings();}}
 function renderCoach(){if(tutorial||!School.enabled()||onlineEnabled||scene||replay){$('#coach').hidden=true;return;}const host=$('#coach'),i=settings.coach??0;const fits=[!hasSelection(),mode==='step'&&!!actorId,!hasSelection()||!!selectedCard,!hasSelection(),!hasSelection()][i];const show=!starterTrial&&!state.boardTest&&i<COACH.length&&fits&&!tutorial&&!scene&&!replay&&humanTurn()&&state.phase==='actions';host.hidden=!show;if(show){host.innerHTML='<b>Tip '+(i+1)+'/'+COACH.length+'</b> · '+COACH[i]+'<button aria-label="Hide tips" title="Hide tips">×</button>';host.querySelector('button').onclick=()=>{settings.coach=99;saveSettings();renderCoach();};}}
 // Beginner tips share the one guidance line instead of opening another panel.
@@ -1252,7 +1275,7 @@ function banner(text){
  if(/YOUR|SOUTH/.test(text))sound('turn');else if(/RIVAL|NORTH/.test(text))sound('rival')
 }
 
-function applySettings(){if(audio||navigator.userActivation?.hasBeenActive||!settings.music)syncMusic();$('#help').innerHTML=icon('help');$('#menu').innerHTML=icon('menu');$('#threat-toggle').innerHTML=icon('eye')+'<span class="tt-label">Enemy reach</span>';$('#threat-toggle').setAttribute('aria-label','Enemy reach');$('#undo').innerHTML=icon('undo')+'Undo';$('#end-turn').innerHTML='End<i class="et-word"> turn</i> <span>'+icon('next')+'</span>';$('#end-turn').setAttribute('aria-label','End turn');document.body.classList.toggle('reduced-motion',!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('high-contrast',settings.contrast);$('#sound').innerHTML=icon(settings.sound?'sound':'mute');$('#sound').style.opacity=settings.sound?'1':'.45';$('#sound').title=`Sound is ${settings.sound?'on':'off'}`;$('#sound').setAttribute('aria-pressed',String(settings.sound));try{localStorage.setItem(SETTINGS,JSON.stringify(settings));}catch{}}
+function applySettings(){if(audio||navigator.userActivation?.hasBeenActive||!settings.music)syncMusic();$('#help').innerHTML=icon('help');$('#menu').innerHTML=icon('menu');$('#threat-toggle').innerHTML=icon('eye')+'<span class="tt-label">Enemy reach</span>';$('#threat-toggle').setAttribute('aria-label','Enemy reach');$('#undo').innerHTML=icon('undo')+'Undo';$('#end-turn').innerHTML='End<i class="et-word"> turn</i> <span>'+icon('next')+'</span>';$('#end-turn').setAttribute('aria-label','End turn');document.body.classList.toggle('reduced-motion',!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('high-contrast',settings.contrast);$('#sound').innerHTML=icon(settings.sound?'sound':'mute');$('#sound').style.opacity=settings.sound?'1':'.45';$('#sound').title=`Sound is ${settings.sound?'on':'off'}`;$('#sound').setAttribute('aria-pressed',String(settings.sound));saveSettings();}
 // Only report a saved local battle after its current position reached storage.
 const localSaveProblems={
  changed:{status:'Save changed',note:'The saved battle changed in another tab. This position has not been saved.'},
@@ -1305,7 +1328,7 @@ async function recoverPractice(){
 function savePractice(){
  const status=$('#save-status');
  try{
-  if(practiceKey!==scopedKey(SAVE)||(!collectionUI&&!fixedStatOnly()))throw Error('Save unavailable');
+  if(practiceBytes===undefined||practiceKey!==scopedKey(SAVE)||(!collectionUI&&!fixedStatOnly()))throw Error('Save unavailable');
   if(localStorage.getItem(practiceKey)!==practiceBytes){status.textContent='SAVE CHANGED · RELOAD';return 'changed';}
   const current=structuredClone({version:1,state,initial,log}),bytes=JSON.stringify(current);
   if(bytes!==practiceBytes)localStorage.setItem(practiceKey,bytes);
@@ -1825,6 +1848,55 @@ function highlight(){const targets=new Set(actorId?available.flatMap(actionFocus
  // A sole legal action may already be preselected before the player taps.
  if(focused||firstBuildHex||available.length>1)for(const key of chosen)marks.set(key,'amber');
  if(Field.enabled()){Field.highlight(marks,state,xy);Living.sync(state,xy,entryActive);Combat.watch()}else Pond.signals(marks);
+ showForecast();
+}
+// What the aimed order would do to the one unit or building under the pointer,
+// a pressed finger, keyboard focus or a dragged order. Reading never selects,
+// sends or changes anything. Every redraw asks again, so a cancelled, spent or
+// refused order takes its forecast with it.
+let aimed={by:'',key:null,orders:null};
+function aimAt(by,key,orders=null){
+ if(!key&&aimed.by!==by)return;
+ aimed={by:key?by:'',key:key||null,orders};showForecast();
+}
+function showForecast(){
+ const {key,orders:dragged}=aimed;let next=null;
+ if(key&&Field.enabled()&&humanTurn()&&!tutorial?.step){
+  const target=E.combatants(state).find(u=>u.position&&E.key(u.position)===key),aiming=hasSelection()&&(actorId||selectedBuilding)&&!firstBuildHex;
+  const orders=!target?[]:dragged||(aiming?available.filter(a=>actionFocus(a).some(p=>E.key(p)===key)):[]);
+  // Two possible actors, an evolution or a puzzle's second target still need a choice.
+  const open=a=>state.collectionRules&&BE.isVariant(a)||scene&&(a.recipientId||a.targetIds?.length>1);
+  const row=orders.length&&new Set(orders.map(a=>a.actorId||a.buildingId)).size===1?Field.outcome({E,state,orders,target,skip:open}):null;
+  const token=id=>(state.buildings?.[id]?'building-':'unit-')+id;
+  if(row)next={id:token(target.id),actor:token(orders[0].actorId||orders[0].buildingId),row,rival:target.team!==viewTeam(),badge:badgeIcon,dragged:!!dragged};
+ }
+ Field.forecast(next);
+}
+function installForecast(){
+ const board=$('#board');let finger=null,lifted=0;
+ const keyOf=el=>{
+  const hex=el.closest?.('[data-hex]');if(hex)return hex.dataset.hex;
+  const g=el.closest?.('#tokens .unit,#building-tokens .building'),p=g&&(g.dataset.buildingId?state.buildings?.[g.dataset.buildingId]:state.units[g.id.slice(5)])?.position;
+  return p?E.key(p):null;
+ };
+ const point=key=>{clearTimeout(lifted);if(key!==aimed.key||aimed.by!=='point')aimAt('point',key);};
+ const drop=()=>{finger=null;point(null);};
+ board.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')point(keyOf(e.target));});
+ board.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')point(null);});
+ window.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch')return;
+  if(!e.isPrimary){drop();return;}
+  finger={id:e.pointerId,x:e.clientX,y:e.clientY};point(e.target.closest?.('#board')?keyOf(e.target):null);
+ },true);
+ // The same ten pixels that stop a tap or a hold also end its forecast.
+ window.addEventListener('pointermove',e=>{if(finger?.id===e.pointerId&&Math.hypot(e.clientX-finger.x,e.clientY-finger.y)>10)drop();},{capture:true,passive:true});
+ // Keep it for the tap that arrives just after the finger lifts.
+ window.addEventListener('pointerup',e=>{if(finger?.id===e.pointerId){finger=null;clearTimeout(lifted);lifted=setTimeout(()=>point(null),120);}},true);
+ window.addEventListener('pointercancel',drop,true);
+ window.addEventListener('blur',drop);window.addEventListener('pagehide',drop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)drop();});
+ board.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))aimAt('keys',keyOf(e.target));});
+ board.addEventListener('focusout',()=>aimAt('keys',null));
 }
 // Phones: the selected card/unit panel never scrolls. Shrink its text step by step until everything fits.
 function fitSelected(){const el=$('#selected-details');if(!el)return;el.style.removeProperty('--sel-fs');el.classList.remove('squeeze');
@@ -1998,6 +2070,8 @@ function syncBattleAccess(open=modalOpen){
  const blocked=open||rotationBlocksPlay;
  $('#app').inert=blocked||entryActive();
  $('#rival-skip').inert=blocked;
+ // A sheet over the board ends the forecast. Closing it asks again.
+ showForecast();
 }
 function modal(html,className=''){spotlight.hide();const rushButton=$('#rival-skip');if(rushButton)rushButton.hidden=true;if(screenRelease){const release=screenRelease;screenRelease=null;try{release();}catch{}}clearTurnNote();if(/(?:regal-detail-popup|painted-popup)/.test(html)){clearTimeout(toast.timer);$('#toast').classList.remove('show');}if(entryActive())cancelEntry();if(!swappingLanding)landingPages.clear();const wasModal=modalOpen;const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}if(!wasModal||document.body.classList.contains('board-focus'))setBoardFocus(false);modalResizeObserver?.disconnect();syncBattleAccess(true);ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';$('#modal-root').innerHTML=`<div class="overlay"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(!wasModal&&state.mode==='local')renderHand();const dialog=$('#modal-root .modal');
  themeDialog(dialog,dialog.querySelector('[data-cohesive-home]')?E.factionOf(activeDeck()):null);
@@ -2175,6 +2249,30 @@ function starterNews(deck,options){
  return '<aside class="fc-new-lineup"><p><b>'+title+' is available.</b> '+tip+' Your deck is unchanged.</p>'+
   '<button type="button" data-review-lineup="'+id+'">View deck</button><button type="button" data-hide-lineup>Dismiss</button></aside>';
 }
+// A generated collection deck ("owned_<mode>_<faction>") has no stored recipe: the policy derives
+// it again from whatever is owned now. Keep the recipe the player actually chose with Use so a
+// later reward cannot swap its crew or cards. The pin is honoured only while that same ID is the
+// selected deck and the exact recipe still passes ownership; it never grants or adds a card.
+const DECK_PIN='relay.generatedDeck.v1',generatedDeckId=(id,mode)=>mode==='heist'&&typeof id==='string'&&id.startsWith('owned_heist_');
+function readDeckPins(){try{const v=JSON.parse(localStorage.getItem(scopedKey(DECK_PIN)));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+function pinnedDeck(p,mode){
+ const id=selectedDecks?.[mode];if(!collectionUI||!generatedDeckId(id,mode))return null;
+ const pin=readDeckPins()[mode],ids=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
+ if(pin?.id===id&&typeof pin.faction==='string'&&id==='owned_heist_'+pin.faction&&ids(pin.characters)&&ids(pin.commonCards)){
+  const d={id,name:typeof pin.name==='string'?pin.name.slice(0,60):'Starter',faction:pin.faction,characters:[...pin.characters],commonCards:[...pin.commonCards]};
+  try{return p.canPlay(d,{objective:mode})&&E.factionOf(d)===pin.faction?d:null;}catch{return null;}
+ }
+ // Chosen before recipes were kept (or on another device): keep the lineup shown now.
+ const d=p.defaultDeck(mode);if(d?.id===id)pinGeneratedDeck(mode,d);
+ return null;
+}
+function pinGeneratedDeck(mode,d){
+ if(mode!=='heist'||!collectionUI||syncState==='blocked'||account.signedIn&&!account.isCurrent())return;
+ const pins=readDeckPins();
+ if(d)pins[mode]={id:d.id,name:d.name,faction:d.faction,characters:[...d.characters],commonCards:[...d.commonCards]};
+ else if(pins[mode])delete pins[mode];else return;
+ savedLocal(DECK_PIN,pins);
+}
 function activeDeck(exclude){const owned=collectionDecks(),list=(owned.length?owned:allDecks()).filter(d=>d.id!==exclude),id=selectedDecks?.[setupObjective];const starter=owned.length&&collectionPolicy()?.defaultDeck(setupObjective);return list.find(d=>d.id===id)||list.find(d=>d.id===starter?.id)||list.find(d=>d.recommended)||list.find(d=>d.id===(setupObjective==='assault'?'assault_circuit_foundry':'first_crew'))||list[0];}
 function setActiveDeck(id){if(!currentDeckOwner())return;if(!collectionPolicy()?.canPlay(allDecks().find(d=>d.id===id)||collectionDecks().find(d=>d.id===id))){toast('Unlock this deck in Campaign before choosing it.');return false;}if(!storeDecks(savedDecks,setupObjective,id))return false;syncAccount();return true;}
 // A stale guest tab must never replace another tab's newer recipes.
@@ -2215,6 +2313,8 @@ function storeGuestDecks(next,active,nextCustom){
 }
 function storeDecks(next,mode,id,restoreId,nextCustom=custom){
  const active=mode?{...selectedDecks,[mode]:id}:selectedDecks;
+ // Resolve the chosen generated recipe before the selection changes.
+ const generated=mode&&generatedDeckId(id,mode)&&mode===setupObjective&&!next.some(d=>d.id===id)?collectionDecks().find(d=>d.id===id):null;
  const saved=account.signedIn?
   account.storeLocalEdit(active,restoreId,()=>savedLocal('relay.decks.v3',next)):
   storeGuestDecks(next,active,nextCustom);
@@ -2228,7 +2328,8 @@ function storeDecks(next,mode,id,restoreId,nextCustom=custom){
   if(lastDeletedDeck?.mode===mode)lastDeletedDeck.selected=false;
   selectedDecks=active;
   if(account.signedIn)savedLocal('relay.activeDeck.v1',selectedDecks);
-  else{settings.activeDeck=selectedDecks;saveSettings();}
+  else{settings.activeDeck=selectedDecks;writeSettings({activeDeck:selectedDecks});}
+  pinGeneratedDeck(mode,generated);
  }
  return true;
 }
@@ -2742,6 +2843,7 @@ function unitInfo(c,from='factions',full=false){
 function quickBattle(){if(account.signedIn&&!standalonePractice){if(!requireCollection())return;if(collectionUI?.authoritative){if(setupObjective!=='assault'){toast('Earned progression uses General Assault. Core Heist is available in practice.');setupObjective='assault';}return startAuthoritativeBattle('solo',activeDeck().id);}}if(!requireCollection())return;const d=activeDeck();if(!fixedStatOnly()&&!canEarn(d)){toast('This mode needs an owned deck. Open Practice or Campaign.');return setup('',{practice:true});}const fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
 function resumeMatch(){
+ if(!savedGame)return;
  if(savedGame?.initial?.cabinetOwner&&savedGame.initial.cabinetOwner!==collectionUI?.scope){toast('This match belongs to another collection.');return;}
  ({state,initial,log}=structuredClone(savedGame));
  restored=true;setupObjective=E.isAssault(state)?'assault':'heist';
@@ -3244,7 +3346,13 @@ function replayStep(i){
  }
  if(forward){
   const a=replay.commands[i-1];animK=1;
-  animateCommand(a,previous,state,null);if(a.type==='deploy'&&settings.motion&&!document.body.classList.contains('reduced-motion'))deployFx(a);
+  if(settings.motion&&!document.body.classList.contains('reduced-motion')){
+   animateCommand(a,previous,state,null);if(a.type==='deploy')deployFx(a);
+  }else{
+   followWalk(a,previous,state)?.reach(Infinity);
+   // Show static numbers without the live command's audio or bank announcement.
+   if(Combat.enabled())Combat.tally(state.events,e=>{const p=e.position||E.entity(state,e.unitId)?.position;return p&&xy(p);});
+  }
  }
 }
 function leaveReplay(){if(!replay)return;Action.reset();Combat.reset();Pond.clear();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();const outcome=replay.outcome;
@@ -3371,8 +3479,8 @@ function dragPlan(el){
  for(const p of cells)if(at(p).length||owner(p)){
   const key=E.key(p);sites.set(key,rivals.has(key)?'coral':'aqua')
  }
- return {art,cells,allowed:p=>sites.has(E.key(p)),preview:key=>Field.dragColors(sites,key),
-  clearPreview:()=>Field.dragColors(null,null),drop(p){
+ return {art,cells,allowed:p=>sites.has(E.key(p)),preview:key=>{Field.dragColors(sites,key);aimAt('drag',key,key&&sites.has(key)&&!deploy?legal.filter(a=>actionFocus(a).some(v=>E.key(v)===key)):null)},
+  clearPreview:()=>{Field.dragColors(null,null);aimAt('drag',null)},drop(p){
   if(!humanTurn()||state!==before||state.activeTeam!==side)return;
   const options=at(p);
   if(!options.length&&!owner(p)){
@@ -3669,7 +3777,7 @@ function openHelpHub(){
 }
 
 
-$('#footer-status').textContent='RELAY · COLLECTION PLAY';dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis===rotationBlocksPlay)return;rotationBlocksPlay=vis;$('#modal-root').inert=vis;syncBattleAccess();if(vis)$('#rotate-continue')?.focus({preventScroll:true});};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();
+$('#footer-status').textContent='RELAY · COLLECTION PLAY';installForecast();dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis===rotationBlocksPlay)return;rotationBlocksPlay=vis;$('#modal-root').inert=vis;syncBattleAccess();if(vis)$('#rotate-continue')?.focus({preventScroll:true});};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();
 const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');
 await Promise.all([menuPaintsReady,document.fonts?.load(Field.enabled()?'16px Space':'700 16px RelayDeckHand').catch(()=>{})]);
 const gameQuery=new URLSearchParams(location.search);
@@ -3679,7 +3787,7 @@ const trialRequested=!inviteCode&&gameQuery.has('starter-trial');
  const api=await session.openAccountCollectionUI({account});
  collectionUI=api;collectionUI.subscribe(()=>{policyMemo=null;levelOwner=null;levelProfile=null;landingPages.clear();applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());});applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());crewMount=crew.mountCrew;spellMount=spell.mountSpellDetail;scopeCollectionLocal(verified);$('#footer-status').textContent='COLLECTION · SYNCED TO ACCOUNT';
  }else $('#footer-status').textContent='FIXED-STAT PRACTICE · SIGN IN TO EARN REWARDS';
- }catch(err){collectionUI=null;if(account.signedIn){savedDecks=[];custom=null;savedGame=null;}collectionError=err.message;$('#footer-status').textContent='COLLECTION UNAVAILABLE · FIXED-STAT PRACTICE';}
+ }catch(err){collectionUI=null;if(account.signedIn){savedDecks=[];custom=null;bindPractice(null);}collectionError=err.message;$('#footer-status').textContent='COLLECTION UNAVAILABLE · FIXED-STAT PRACTICE';}
  if(collectionUI){const reconcile=()=>{const rev=collectionUI?.snapshot().revision;if($('.modal.home')&&landingKey())refreshCollection()?.then(after=>{if(after.revision!==rev&&landingKey())welcome(homeTab);}).catch(e=>toast(e.message));};addEventListener('pageshow',reconcile);addEventListener('focus',reconcile);}
 
 const trainingReady=School.attach(account)

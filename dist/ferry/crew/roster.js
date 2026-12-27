@@ -2,7 +2,7 @@
 // crew walk stance near far fall arrive pastime tempo heft pace
 // Tempo is how quickly they breathe, heft stretches or tightens every
 // performance, and pace is how fast they cross the board, in board units a second.
-import {gaits,idles,strikes,vary,beatOf} from './moves.js'
+import {gaits,idles,strikes,vary,facing,beatOf} from './moves.js'
 import {approved,cards,hits,deaths,spawns,fidgets,readies,plunge,emerge} from './acts.js'
 import {patch,vesper,pip,rimeguard,flint} from './clips.js'
 import {anatomy} from '../field.js'
@@ -79,6 +79,20 @@ const special={
  squall:swap(strikes.gust,[[.05,'gather'],[.49,'cast']],{along:[0,0,.36,-.1,.5,.06,1.3,0],y:[0,0,.36,44,.5,30,.8,8,1.3,0]}),
  draw:flint.clips.attack
 }
+// Seen from the front, whatever is held passes over the face. Shields and round things
+// go up beside the head; King Briar's sword, drawn point down, turns up past the crown.
+const bulky=new Set(['tower','aegis','buckler','lens','cannon','bomb','nut','claw','fist','fang'])
+const aside={
+ raise:{'arm.r':[0,0,.2,30,.42,-86,.66,-90,.88,-32,1.12,-6,1.4,0],'arm.s':[0,1,.42,1.56,.66,1.56,.9,1.08,1.4,1],'gear.r':[0,0,.2,-22,.42,84,.66,94,.9,36,1.12,6,1.4,0]},
+ slam:{'arm.r':[0,0,.2,30,.42,-88,.54,-92,.665,14,.9,8,1.1,0,1.36,0],'arm.s':[0,1,.44,1.56,.55,1.56,.66,1.44,.9,1.3,1.1,1,1.36,1],'gear.r':[0,0,.2,-20,.42,72,.54,80,.665,84,.9,84,1.12,10,1.36,0]}
+}
+const blade={
+ raise:{'arm.r':[0,0,.2,30,.42,-42,.66,-45,.88,-24,1.12,-6,1.4,0],'gear.r':[0,0,.2,-22,.42,96,.66,98,.9,46,1.12,8,1.4,0]},
+ slam:{'arm.r':[0,0,.2,30,.42,-46,.54,-50,.665,14,.9,8,1.1,0,1.36,0],'gear.r':[0,0,.2,-20,.42,92,.54,92,.665,84,.9,84,1.12,10,1.36,0]}
+}
+// From behind, a landing would throw his long brush out flat: there he holds it in.
+const tucked=(c,front)=>facing(vary(c,{add:{'tail.curl':[0,0,.32*c.length,-20,.55*c.length,16,c.length,0],'tail.hold':[0,0,.2*c.length,1,.8*c.length,1,c.length,0]}}),{...front,'tail.hold':()=>0,'tail.curl':c.tracks.find(([k])=>k==='tail.curl')[1]})
+const briar={raise:tucked(cards.edict,blade.raise),slam:tucked(cards.toll,blade.slam)}
 const crouch={ // a coil before a run, and the skid at the far end of it
  bloom:[{length:.36,idle:.3,events:[[.04,'gather'],[.3,'leap']]},vary(readies.drift,{time:.9})]
 }
@@ -107,12 +121,14 @@ export function cast(id){
    royal?{raise:cards.edict,lob:special[r.far]||strikes[r.far],...id==='matriarch'?{sweep:cards.gown,slam:cards.bloom,guard:cards.mantle,whirl:cards.gown,pull:cards.reel}:id==='wintermere'?{sweep:special.squall,slam:cards.toll,guard:cards.ward,whirl:cards.pirouette,pull:cards.edict}:{sweep:cards.pirouette,slam:cards.toll,guard:cards.ward,whirl:cards.pirouette,pull:cards.haul},dash:cards.dash,finish:readies.reign}:
    {raise:cards.lift,sweep:cards.whirl,slam:cards.slam,guard:cards.guard,whirl:cards.whirl,lob:r.far==='hurl'||r.far==='shoot'||r.far==='whip'?strikes[r.far]:strikes.cast,pull:cards.pull,dash:cards.dash,finish:pip.clips.finish}
   if(bow)Object.assign(card,{raise:vary(cards.lift,{amp:.82}),sweep:cards.whirl,slam:flint.clips.card,guard:cards.guard,lob:flint.clips.card,pull:flint.clips.card,finish:flint.clips.ready})
+  if(id==='kingbriar')Object.assign(card,briar)
+  else if(!bloom&&!royal&&bulky.has(s))for(const k in aside)card[k]=facing(card[k],aside[k])
   const clips={near,far,strike:near,shot:s==='cannon'?b(cards.volley):far,
    hit:b(bow?flint.clips.hit:bloom?hits.recoil:royal?hits.regal:heavy?hits.absorb:hits.stagger),
    die:b(bow?flint.clips.die:deaths[r.fall]),spawn:b(bow?flint.clips.spawn:spawns[r.arrive]),fidget:b(bow?flint.clips.fidget:fidgets[r.pastime]),
    ready:b(bow?flint.clips.ready:bloom?readies.drift:royal?readies.reign:readies.stand),plunge,emerge}
   for(const k in card)clips[k]=b(card[k])
-  if(royal)clips.royal=b(cards.edict)
+  if(royal)clips.royal=b(card.raise)
   lib={idle:bow?flint.idle:idles[r.stance](o),gait:bow?gaits.archer:gaits[r.walk],pace:r.pace*1.05,clips}
  }else return null
  // The stand-in for a missing cue is a third of the way in: never nothing.

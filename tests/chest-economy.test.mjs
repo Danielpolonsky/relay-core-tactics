@@ -121,3 +121,47 @@ test('General mastery XP cap receipt reports actual delta, not illustrative +25;
  const p=profile('robots'),g=p.generals.mechanarch,gmax=catalog.rules.generalXPThresholds.at(-1);g.xp=gmax-1;g.level=14;
  const before=structuredClone(p.generals.matriarch);const x=tx(p,proof());assert.equal(x.receipt.generalXP.xpGranted,1);assert.equal(x.profile.generals.mechanarch.xp,gmax);assert.equal(x.profile.generals.mechanarch.level,15);assert.deepEqual(x.profile.generals.matriarch,before);
 });
+test('a qualified Arena win after either daily cap advances without payout and defers the one-time bonus',()=>{
+ for(const [cap,reason] of [['maxSoloStagePerDay','solo-stage-cap'],['maxRewardedMatchesPerDay','daily-match-cap']]){
+  const policy=testPolicy({maxSoloStagePerDay:5,[cap]:3});
+  const arena=over=>proof('robots',{kind:'arena',opponentAccount:null,stageId:'fence-runners',opponentFaction:'squirrels',...over});
+  let p=profile('robots');
+  for(let i=0;i<3;i++){
+   const loss=tx(p,arena({winner:'N'}),policy);
+   assert(loss.receipt.eligible);p=loss.profile;
+  }
+  assert.deepEqual(p.stageClears,[]);
+  for(const invalid of [{winner:null},{participationActions:0},{contested:false},{resultReason:'concession'}]){
+   const rejected=tx(p,arena(invalid),policy);
+   assert.deepEqual(rejected.profile.stageClears,[]);
+  }
+  const win=arena(),capped=tx(p,win,policy);
+  assert.equal(capped.receipt.reason,reason);
+  assert.deepEqual(capped.profile.stageClears,['fence-runners']);
+  assert.equal(capped.receipt.stageCleared,true);
+  assert.equal(capped.receipt.chestId,null);
+  assert.equal(capped.receipt.generalXP.xpGranted,0);
+  assert.equal(capped.receipt.research.pointsEarned,0);
+  for(const key of ['pending','verifiedWins','generals','items'])assert.deepEqual(capped.profile[key],p[key]);
+  for(const key of ['soloStages','rewardDays','chests'])assert.deepEqual(capped.profile.chestLedger[key],p.chestLedger[key]);
+  assert.deepEqual(tx(capped.profile,win,policy),capped);
+  const again=tx(capped.profile,arena(),policy);
+  assert.deepEqual(again.profile.stageClears,['fence-runners']);
+  assert(!again.receipt.stageCleared);
+  const tomorrow=()=>arena({startedAt:day+86280000,endedAt:day+86400000});
+  const paid=tx(again.profile,tomorrow(),policy);
+  assert.equal(paid.receipt.generalXP.xpGranted,catalog.rules.generalXPWin+catalog.rules.generalXPFirstClear);
+  assert.ok(paid.profile.pending['clear:fence-runners']);
+  assert.deepEqual(paid.profile.stageClears,['fence-runners']);
+  const replay=tx(paid.profile,win,policy);
+  assert.deepEqual(replay.receipt,capped.receipt);
+  assert.deepEqual(replay.profile,paid.profile);
+  const repeat=tx(paid.profile,tomorrow(),policy);
+  assert.equal(repeat.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
+  assert.deepEqual(repeat.profile.pending,paid.profile.pending);
+  const legacy=profile('robots');legacy.stageClears.push('fence-runners');
+  const old=tx(legacy,tomorrow(),policy);
+  assert.equal(old.receipt.firstClear,false);
+  assert.deepEqual(old.profile.pending,legacy.pending);
+ }
+});

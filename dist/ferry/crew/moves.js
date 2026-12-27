@@ -5,7 +5,7 @@
 // The near arm rests 54 degrees below forward, so -54 points it ahead and -140
 // lifts it overhead. A held shaft rests upright: on the page it stands at
 // arm.r + gear.r - 90.
-import {clip,neutral,clamp,sin,cos,abs,PI,smooth} from './puppet.js'
+import {clip,track,neutral,clamp,sin,cos,abs,PI,smooth} from './puppet.js'
 import {glance,step,vesper,pip} from './clips.js'
 const tau=PI*2
 
@@ -13,9 +13,13 @@ const tau=PI*2
 const whole=/^(spin|rot|pivot|grip|aim|torso\.aim|arrow\.|bow\.)|\.v$/
 export function vary(c,{time=1,amp=1,add,drop=[],idle}={}){
  const span=v=>v&&v.map(t=>typeof t==='number'?t*time:t),extra=add?clip(c.length,add).tracks:[],names=new Set([...drop,...extra.map(t=>t[0])])
+ const turn=([k,f])=>{const n=neutral(k),a=whole.test(k)||k.endsWith('.r')&&abs(f(c.length))>=360?1:amp;return [k,t=>n+(f(t/time)-n)*a]}
  return {...c,beat:undefined,length:c.length*time,idle:idle??c.idle,events:c.events.map(([t,k])=>[t*time,k]),melt:span(c.melt),form:span(c.form),ice:span(c.ice),sink:span(c.sink),water:c.water&&c.water*time,trail:span(c.trail),
-  tracks:[...c.tracks.filter(([k])=>!names.has(k)),...extra].map(([k,f])=>{const n=neutral(k),a=whole.test(k)||k.endsWith('.r')&&abs(f(c.length))>=360?1:amp;return [k,t=>n+(f(t/time)-n)*a]})}
+  tracks:[...c.tracks.filter(([k])=>!names.has(k)),...extra].map(turn),...c.front&&{front:Object.fromEntries(Object.entries(c.front).map(turn))}}
 }
+// The same performance with other values where the front is what shows. Keys run on
+// the clock of the drawn-out original, so they fit however long this copy lasts.
+export const facing=(c,front)=>({...c,front:Object.fromEntries(Object.entries(front).map(([k,v])=>{if(typeof v==='function')return [k,v];const f=track(v),s=v.at(-2)/c.length;return [k,t=>f(t*s)]}))})
 // The instant a blow lands or a shot leaves, which the battle clock counts on.
 export const beatOf=c=>c.events.find(e=>e[1]==='hit'||e[1]==='cast')?.[0]??c.length*.4
 
@@ -56,13 +60,14 @@ const tread=(add,d,w,[dx,dy],{stride,lift,bob,sway,lean,roll,arms=0,hop=0,hold=1
  add('arm.r',-arms*sin(u*tau+.2)*w);add('off.r',-arms*sin(u*tau+.2)*w);return u
 }
 // Seen from behind, a brush lifts clear of the running feet; from the front it
-// streams out behind the runner, so it never stands up like a hat.
-const brush=(add,w,dx,beat,p)=>{
+// streams out behind the runner, still curled, so it never stands up like a hat.
+const brush=(add,w,dx,beat,p,curl=40)=>{
  if(p?.view==='back')return add('tail.curl',(-84+12*beat)*w)
- const back=clamp(dx*1.7,-1,1);add('tail.r',(4*beat-58*back)*w);add('tail.curl',(4*back+11*beat)*w)
+ const back=clamp(dx*1.7,-1,1);add('tail.r',(4*beat-58*back)*w);add('tail.curl',(curl*back+11*beat)*w)
 }
 const tramp=o=>(add,d,w,c,p)=>{const u=tread(add,d,w,c,o);add('gear.r',(o.arms*.55*sin(u*tau+.2)+4*cos(u*tau*2-1.2))*w);add('wind',.7*w);brush(add,w,c[0],sin(u*tau*2),p)}
-const bound=(add,d,w,c,p)=>{pip.gait(add,d,w,c,p);add('gear.r',30*sin(PI*(((d/146)%1+1)%1))*w)}
+// Pip's bounding run with something in hand; from the front the brush trails like the others.
+const bound=(add,d,w,c,p)=>{const front=p?.view!=='back';pip.gait((k,v)=>front&&k==='tail.curl'||add(k,v),d,w,c,p);add('gear.r',30*sin(PI*(((d/146)%1+1)%1))*w);if(front)brush(add,w,c[0]*1.3,-cos(d/146*tau),p)}
 // Long pushes on alternate edges; the free leg trails and the body banks.
 const skate=o=>(add,d,w,[dx,dy])=>{
  const u=((d/o.stride)%1+1)%1,push=v=>{v=((v%1)+1)%1;return v<.5?[.6-2.2*v,0]:[-.5+1.1*smooth((v-.5)*2),sin(PI*(v-.5)*2)*17]},a=push(u),b=push(u+.5),bank=sin(u*tau)
@@ -73,7 +78,7 @@ const skate=o=>(add,d,w,[dx,dy])=>{
 const fly=o=>(add,d,w,[dx])=>{const u=d/o.stride,f=flap(u*2),g=flap(u*2-.12);add('y',(20+9*g)*w);add('torso.r',(17*dx+3*sin(u*tau))*w);add('wingL.r',(34*f-8)*w);add('wingR.r',-(34*f-8)*w);add('wingL.s',.12*w);add('wingR.s',.12*w);add('fn.x',-16*dx*w);add('ff.x',-24*dx*w);add('fn.y',-4*w);add('ff.y',8*w);add('arm.r',22*dx*w);add('head.r',-9*dx*w);add('bend',10*dx*w);add('wind',1.5*w)}
 const swim=o=>(add,d,w,c,p)=>{vesper.gait(add,d*292/o.stride,w,c,p);add('gear.x',-13*c[0]*w);add('gear.r',-16*c[0]*w);add('cap.r',-5*c[0]*w)}
 // Someone important, on foot: small arms, a heavy hem, nothing hurried.
-const pace=o=>(add,d,w,c,p)=>{const u=tread(add,d,w,c,o),[dx]=c;add('hem.curl',(-14*dx+7*sin(u*tau*2))*w);add('cape.curl',(-13*dx+5*sin(u*tau*2-.6))*w);add('gear.r',(6*sin(u*tau*2+.4)-3*dx)*w);add('wingL.r',(10+5*sin(u*tau*2))*w);add('wingR.r',-(10+5*sin(u*tau*2))*w);add('wind',.9*w);brush(add,w*.5,dx,sin(u*tau*2),p)}
+const pace=o=>(add,d,w,c,p)=>{const u=tread(add,d,w,c,o),[dx]=c;add('hem.curl',(-14*dx+7*sin(u*tau*2))*w);add('cape.curl',(-13*dx+5*sin(u*tau*2-.6))*w);add('gear.r',(6*sin(u*tau*2+.4)-3*dx)*w);add('wingL.r',(10+5*sin(u*tau*2))*w);add('wingR.r',-(10+5*sin(u*tau*2))*w);add('wind',.9*w);brush(add,w*.5,dx,sin(u*tau*2),p,4)}
 const glide=o=>(add,d,w,[dx])=>{const u=d/o.stride,b=sin(u*tau),a=step(u,o.reach||0,o.lift||0),q=step(u+.5,o.reach||0,o.lift||0)
  add('y',(o.height+5*cos(u*tau*2))*w);add('torso.r',(13*dx+4*b)*w);add('torso.x',8*b*w);add('bend',6*dx*w);add('head.r',(-9*dx-3*b)*w);add('hem.curl',(-26*dx+9*b)*w);add('finL.curl',(-16*dx+12*b)*w);add('finR.curl',(-16*dx-12*b)*w);add('cape.curl',-22*dx*w);add('arm.r',9*b*w);add('off.r',-10*b*w);add('gear.r',(5*cos(u*tau)-4*dx)*w);add('wingL.r',(16+12*b)*w);add('wingR.r',-(16+12*b)*w);add('wind',1.1*w)
  add('fn.x',a[0]*dx*w);add('fn.y',a[1]*w);add('ff.x',q[0]*dx*w);add('ff.y',q[1]*w)}

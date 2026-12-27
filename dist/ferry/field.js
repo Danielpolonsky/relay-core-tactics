@@ -219,6 +219,8 @@ function draw({state,cells,map,xy,viewTeam,homeOf,assault}){
  board.dataset.fieldCenter=String(y)
  board.dataset.fieldBox=[x-width*.5,y-height*.94,width,height*1.53].join(' ')
  board.dataset.field=String(i)
+ // The rules' own map, even when a test battle borrows another landscape.
+ board.dataset.map=state.mapId
  board.setAttribute('aria-label',`${names[i]} · ${cells.length} hex battle board`)
  board.querySelector('#island').innerHTML=landscape(i,x,y)
  observeFrame(board)
@@ -279,7 +281,8 @@ export function boardKey(points){
  const badge=disc('#133d49',0,4,13)+'<text fill="#fff7e6" font-family="Space,sans-serif" font-size="17" text-anchor="middle" y="10">5</text>'+path('#235675','M6-18H20V-10Q20-4 13-1Q6-4 6-10Z','stroke="#cdf1f6" stroke-width="1.6"')
  const hatch=tile('#c490a2',.72,'#834d63')+'<path d="M-16 2L-2-17 M-11 12L10-15 M-2 17L16-7 M8 14L16 4" stroke="#884e66" stroke-width="2.3"/>'
  const wire='<path d="M-19-5H19" stroke="#5e4937" stroke-width="6"/><path d="M-19-5H19" stroke="#f4c443" stroke-width="3"/><path d="M-19 6H19" stroke="#617477" stroke-width="3" stroke-dasharray="5 3"/>'
- return line('Available space',wash('#f1fff8',.34),'A pale hex marks a legal move, deployment or ability target.')+
+ const snow=getBoard()?.dataset.map==='narrows'
+ return line('Available space',snow?tile('#eddec9',1)+path('#5f9c93',hex(18.4),'fill-opacity=".46"'):wash('#f1fff8',.34),`A ${snow?'sea-green':'pale'} hex marks a legal move, deployment or ability target.`)+
   line('Enemy target',wash('#f4553d',.86),'Choose a coral target to attack. A coral hex during Move shows a rival in Attack range.')+
   line('Selected space',wash('#fff',.8),'White marks the acting unit or chosen target.')+
   line('Planned path',wash('#cdb6ff',.86),'Pale violet hexes show the path a unit is about to walk.')+
@@ -427,7 +430,7 @@ function settleStamps(){
   items.forEach((item,i)=>queue.push({item,slot:ink.children[i],position:set.position,figure}))
  }
  for(const old of Array.from(layer.children)){
-  if(!active.has(old)){old.remove();changed=true}
+  if(!active.has(old)&&old.id!=='ff-forecast'){old.remove();changed=true}
  }
  if(!changed)return
  // A crowded hex needs a little breathing room around the silhouette. Only
@@ -498,10 +501,14 @@ function settleStamps(){
    if(penalty<cost){cost=penalty;best={cx,cy,rx,ry}}
    if(cost<.0001)break
   }
+  best.id=figure.node.id
   placed.push(best)
   const offset=`translate(${(best.cx-position.e).toFixed(2)} ${((best.cy-position.f)/scale).toFixed(2)}) scale(${size})`
   if(slot.getAttribute('transform')!==offset)slot.setAttribute('transform',offset)
  }
+ layer.placed=placed
+ layer.figures=figures.map(({node,position:p,near})=>({id:node.id,x:p.e,y:p.f,big:(stampSets.get(node).general?1.15:1)*[1,.89,.81][Math.min(2,near)],building:node.classList.contains('building')}))
+ if(reading)paintForecast()
 }
 function followMotion(g){
  const holder=stampSets.get(g)?.holder
@@ -564,6 +571,9 @@ function unit(g,{u,front,left,right,showDots,mvReady,jbReady,carrier,badgeIcon})
   [mvReady,jbReady].map((ready,i)=>disc(ready?'#fee289':'#496669',i*10-5,0,3.4)).join('')):''
  const core=carrier?stamp('core',0,-53,22,26,path('#f3b547','M0-12l10 6v12l-10 6-10-6v-12Z','stroke="#102225" stroke-width="2"')+disc('#fff3bb',0,0,4)):''
  printStamps(g,[health(u,rival),pips,...badges,core])
+ const set=stampSets.get(g)
+ set.general=!!u.isGeneral
+ set.holder.classList.toggle('ff-general',set.general)
  g.dataset.fieldUnit=mark
  return true
 }
@@ -1049,6 +1059,128 @@ function building(g,{b,active,on,rival,badgeIcon}){
   stamp('status',0,-41,70,18,'<rect x="-35" y="-9" width="70" height="18" rx="4" fill="#173641"/><text y="4" text-anchor="middle" fill="#ffe39e" font-size="11" font-weight="700">BUILDING<title>CONSTRUCTING</title></text>')
  printStamps(g,[health(b,rival),progress])
  return true
+}
+// ---- What the aimed order would do -----------------------------------------
+// One plate for the one unit or building being aimed at. The figures come from
+// the same engine call that resolves the tap. Everybody keeps their real marks.
+const sizeOf=u=>({hp:u?.health||0,shield:u?.shield||0,chill:u?.chill||0,spores:u?.spores||0,power:u?.power||0})
+// Mirrors the choice pickHex makes when several orders share a hex.
+export const firstOrder=list=>[...list].sort((a,b)=>(a.path?.length||0)-(b.path?.length||0)||(b.targetIds?.length||0)-(a.targetIds?.length||0))[0]
+// An order that still needs a second choice has no single answer, so no plate.
+export function outcome({E,state,orders,target,skip}){
+ if(!target?.position||!orders?.length||orders.some(o=>o.hexes||o.type==='deploy'||skip?.(o)))return null
+ let next
+ try{next=E.apply(state,firstOrder(orders),{record:false})}catch{return null}
+ const v=E.entity(next,target.id),gone=!v?.position,crew=!target.isBuilding
+ const from=sizeOf(target),to=sizeOf(gone?null:v)
+ const row={from,to,ko:gone,building:!crew,
+  freeze:!gone&&crew&&E.frozen(next,v)&&!E.frozen(state,target),
+  thaw:!gone&&crew&&E.frozen(state,target)&&!E.frozen(next,v),
+  moved:!gone&&!E.eq(target.position,v.position)}
+ return row.ko||row.freeze||row.thaw||row.moved||Object.keys(from).some(k=>from[k]!==to[k])?row:null
+}
+// Drawn around 0,0. `rise` is how far the small extra marks stand above the plate.
+export function forecastInk(row,rival,badge){
+ const {from:a,to:b}=row,hurt=b.hp<a.hp||b.shield<a.shield
+ const fill=row.ko?'#7d1f18':hurt?'#a8351f':'#1d6162'
+ const say=(x,y,t,size,tone='#fff7e6')=>`<text class="ff-number" x="${x}" y="${y}" text-anchor="middle" style="font-size:${size}px!important;fill:${tone}!important">${t}</text>`
+ const arrow='<path d="M-4-5L3.5 0-4 5Z" fill="#ffe6b4"/>'
+ const plate=w=>{
+  const x=w/2,edge='stroke="#ffcf79" stroke-width="2.2" stroke-linejoin="round"'
+  return rival?`<path d="M${7-x}-15H${x-7}L${x} 0L${x-7} 15H${7-x}L${-x} 0Z" fill="${fill}" ${edge}/>`:
+   `<rect x="${-x}" y="-15" width="${w}" height="30" rx="15" fill="${fill}" ${edge}/>`
+ }
+ const crest=(n,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10-9Q0-13 10-9Q10 6 0 12Q-10 6-10-9Z" fill="#235675" stroke="#cdf1f6" stroke-width="1.6"/>${say(0,5,n,15)}</g>`
+ const signed=n=>(n>0?'+':'−')+Math.abs(n)
+ if(row.ko){
+  const end=row.building?0:'KO'
+  return {w:76,rise:0,fill,art:plate(76)+say(-21,6.4,a.hp,18,'#f3d9bd')+group('translate(-4 0)',arrow)+say(17,6.4,end,18,'#ffcf79')}
+ }
+ const extra=[]
+ if(row.freeze)extra.push((x,y)=>group(`translate(${x} ${y}) scale(.76)`,snowflake))
+ else if(b.chill!==a.chill)extra.push((x,y)=>badge(x,y,'chill',signed(b.chill-a.chill)))
+ if(b.spores!==a.spores)extra.push((x,y)=>badge(x,y,'spore',signed(b.spores-a.spores)))
+ if(b.power!==a.power)extra.push((x,y)=>badge(x,y,'power',signed(b.power-a.power)))
+ if(row.thaw)extra.push((x,y)=>badge(x,y,'warm'))
+ let w=68,art
+ if(b.hp!==a.hp){
+  const wide=a.hp>9||b.hp>9
+  w=wide?78:68
+  art=plate(w)+say(wide?-21:-17,6,a.hp,17,'#f3d9bd')+arrow+say(wide?20:17,7.4,b.hp,22)
+  if(b.shield!==a.shield)extra.unshift((x,y)=>crest(b.shield,x,y,.92))
+ }else if(b.shield!==a.shield)art=plate(w)+crest(a.shield,-17,-1,.84)+arrow+crest(b.shield,18,-1,1)
+ else if(extra.length){w=46;art=plate(w)+extra.shift()(0,0)}
+ // It only changes place.
+ else{w=50;art=plate(w)+'<path d="M-14 0H8M2-6L10 0 2 6" fill="none" stroke="#ffe6b4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'}
+ const marks=extra.slice(0,2)
+ return {w,rise:marks.length?18:0,fill,art:art+marks.map((ink,i)=>ink(w/2-12-i*26,-21)).join('')}
+}
+const covers=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]))
+const faceOf=(f,sy)=>f.building?null:[f.x-20*f.big,f.y-60*sy*f.big,f.x+20*f.big,f.y-24*sy*f.big]
+const bodyOf=(f,sy)=>f.building?[f.x-34,f.y-52*sy,f.x+34,f.y+18*sy]:[f.x-27*f.big,f.y-60*sy*f.big,f.x+27*f.big,f.y+14*sy]
+// Near the target, off every face and off every mark. `faces` reports how much
+// of a face is still covered: zero whenever the board leaves any clear spot.
+// In a crush a smaller plate close by beats a full-size one far away.
+export function placeForecast(scene){
+ let best=null
+ for(const size of [1,.9,.8].map(n=>n*(scene.size||1))){
+  const spot=spotFor({...scene,size})
+  if(spot&&!spot.faces&&Math.hypot(spot.dx,spot.dy)<=112)return spot
+  if(spot&&(!best||spot.faces<best.faces))best=spot
+ }
+ return best
+}
+function spotFor({target,actor,figures,marks=[],w,rise=0,size=1,sy=1,bounds,avoid=[]}){
+ let best=null
+ const heads=figures.map(f=>[f,faceOf(f,sy)]).filter(([,b])=>b),bodies=figures.map(f=>[f,bodyOf(f,sy)])
+ const rx=w*size/2+2,up=(17+rise)*size*sy,down=17*size*sy
+ for(const dy of [-84,-96,-70,-46,-20,14,36,50,-104,-118,-132,-146,-160,64,78])for(const dx of [0,-16,16,-30,30,-48,48,-64,64,-80,80,-96,96,-112,112,-130,130,-150,150]){
+  const x=target.x+dx,y=target.y+dy*sy,box=[x-rx,y-up,x+rx,y+down]
+  if(box[0]<bounds[0]||box[1]<bounds[1]||box[2]>bounds[2]||box[3]>bounds[3])continue
+  let faces=0,cost=Math.hypot(dx,dy)*.6+(dy>0?45:dy>-60?25:0)
+  for(const [f,b] of heads){const n=covers(box,b);faces+=n;cost+=n*(f===target||f===actor?1000:300)}
+  for(const [f,b] of bodies)cost+=covers(box,b)*(f===target?2:f===actor?40:1.2)
+  for(const m of marks)cost+=covers(box,[m.cx-m.rx,m.cy-m.ry,m.cx+m.rx,m.cy+m.ry])*(m.id===target.id?60:20)
+  for(const a of avoid)cost+=covers(box,a)*400
+  if(!best||cost<best.cost)best={x,y,dx,dy,cost,faces,box,size}
+ }
+ return best
+}
+let reading=null
+// Pass nothing to clear it.
+export function forecast(next=null){
+ if(!next&&!reading)return
+ reading=next;paintForecast()
+}
+function paintForecast(){
+ const layer=document.getElementById('ff-readings'),board=getBoard()
+ let g=document.getElementById('ff-forecast')
+ const all=reading&&layer?.figures||[],target=all.find(f=>f.id===reading?.id)
+ if(!target){g?.remove();return}
+ const v=board.viewBox.baseVal,sy=layer.scale,size=layer.hpScale,bounds=[v.x+4,v.y+4,v.x+v.width-4,v.y+v.height-4]
+ // Enlarged, only part of the board is on screen. Keep the plate in that part.
+ const view=document.body.classList.contains('board-focus')&&board.closest('.board-wrap')?.getBoundingClientRect(),m=board.getScreenCTM()
+ if(view&&m?.a&&m.d){
+  bounds[0]=Math.max(bounds[0],(view.left-m.e)/m.a+4);bounds[1]=Math.max(bounds[1],(view.top-m.f)/m.d+4)
+  bounds[2]=Math.min(bounds[2],(view.right-m.e)/m.a-4);bounds[3]=Math.min(bounds[3],(view.bottom-m.f)/m.d-4)
+ }
+ // A dragged card floats above the finger, 64 by 94 CSS pixels.
+ const px=reading.dragged?width/(board.getBoundingClientRect().width||width):0
+ const avoid=px?[[target.x-50*px,target.y-122*px,target.x+50*px,target.y]]:[]
+ // An open guide tip lies over the lower board.
+ const tip=document.getElementById('ferry-guide')?.getBoundingClientRect()
+ if(tip?.width&&m?.a&&m.d)avoid.push([(tip.left-m.e)/m.a,(tip.top-m.f)/m.d,(tip.right-m.e)/m.a,(tip.bottom-m.f)/m.d])
+ const {w,rise,fill,art}=forecastInk(reading.row,reading.rival,reading.badge)
+ const spot=placeForecast({target,actor:all.find(f=>f.id===reading.actor),figures:all,marks:layer.placed,w,rise,size,sy,bounds,avoid})
+ if(!spot){g?.remove();return}
+ // A small notch points back at the one it describes.
+ const angle=Math.atan2(target.y-26*sy-spot.y,target.x-spot.x),below=Math.sin(angle)>=0,s=below?1:-1
+ const nx=Math.max(12-w/2,Math.min(w/2-(rise&&!below?36:12),Math.cos(angle)*w/2))
+ if(!g){g=svgGroup();g.id='ff-forecast'}
+ g.dataset.target=reading.id
+ g.setAttribute('transform',`translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)}) scale(${spot.size} ${spot.size*sy})`)
+ g.innerHTML=`<path d="M${nx-7} ${13*s}L${nx} ${21*s}L${nx+7} ${13*s}Z" fill="${fill}" stroke="#ffcf79" stroke-width="1.6" stroke-linejoin="round"/>${art}`
+ if(layer.lastElementChild!==g)layer.append(g)
 }
 // The cut pieces of one drawing, for the jointed crew in crew/cast.js.
 export const palette={ink,paper,sand,rust,mint,brass,cream,moss,ocean,frost,wine,night,blue,plum}

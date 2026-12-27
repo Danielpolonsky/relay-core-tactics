@@ -26,7 +26,12 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
    this.plane=this.closest('[data-cohesive-home]')||this.closest('.lr-stage')?.parentElement||this
    this.seen=true
    this.elapsed=0
-   this.king=mount(this.actor,0)
+   const interactive=!!this.closest('[data-lantern-home]')
+   if(interactive){
+    this.closest('.lr-stage')?.removeAttribute('aria-hidden')
+    for(const el of [this.view,this.bow])el.setAttribute('aria-hidden','true')
+   }
+   this.king=mount(this.actor,0,{interactive,calm:()=>this.still()})
    this.eye=new IntersectionObserver(e=>{this.seen=e.at(-1).isIntersecting;this.sync()});this.eye.observe(this)
    this.size=new ResizeObserver(()=>this.fit());this.size.observe(this)
    this.watch=new MutationObserver(this.sync);this.watch.observe(document.body,{attributes:true,attributeFilter:['class']})

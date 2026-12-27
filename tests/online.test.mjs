@@ -27,6 +27,36 @@ test('competing requests from two tabs cannot both consume a turn',async()=>{con
 test('old revisions return a conflict rather than overwrite a newer board',async()=>{const x=await setup();await x.call(S,{op:'command',revision:3,requestId:'current-request-01',command:{type:'end'}});assert.equal((await x.call(N,{op:'command',revision:3,requestId:'stale-request-001',command:{type:'end'}})).status,409);assert.equal(x.room.revision,4);});
 test('concession belongs to the requesting seat even when it is not their turn',async()=>{const x=await setup();const r=await x.call(N,{op:'command',revision:3,requestId:'concession-guest-1',command:{type:'concede'}});assert.equal(r.data.phase,'ended');assert.equal(r.data.state.winner,'S');assert.equal(r.data.state.resultReason,'concession');});
 test('concession remains valid while a reconnecting browser is one board update behind',async()=>{const x=await setup();await x.call(S,{op:'command',revision:3,requestId:'advance-before-concede',command:{type:'end'}});const r=await x.call(N,{op:'command',revision:3,requestId:'stale-concession-01',command:{type:'concede'}});assert.equal(r.status,200);assert.equal(r.data.state.winner,'S');assert.equal(r.data.revision,5);});
+for(const objective of ['assault','heist'])for(const stale of [false,true])for(const seat of ['S','N']){
+ test(`friend ${objective} ${seat} concedes at ${stale?'stale':'current'} revision, dropped reply retries with exact replay`,async()=>{
+  const x=await setup({objective}),initial=structuredClone(x.room.state);
+  assert.equal(initial.activeTeam,'S');
+  const end={op:'command',revision:x.room.revision,requestId:'advance-to-north-turn',command:{type:'end'}};
+  assert.equal((await x.call(S,end)).status,200);
+  assert.equal(x.room.state.activeTeam,'N');
+  const token=seat==='S'?S:N;
+  const body={op:'command',revision:stale?end.revision:x.room.revision,requestId:'concede-dropped-reply',command:{type:'concede'}};
+  const post=()=>new Request(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...body,roomId:x.roomId})});
+  // The write succeeded but the sender lost the response. Reconnect to a new handler.
+  await x.handler(post());
+  const saved=structuredClone(x.store.entries.get('rooms/'+x.roomId));
+  const retry=await createRoomsHandler(x.store)(post());
+  assert.equal(retry.status,200);
+  assert.deepEqual(x.store.entries.get('rooms/'+x.roomId),saved);
+  assert.equal(x.room.revision,end.revision+2);
+  const state=x.room.state;
+  assert.deepEqual(state.history,[end.command,{type:'concede',team:seat}]);
+  const replay=state.history.reduce((s,command)=>E.apply(s,command),initial);
+  assert.equal(replay.activeTeam,'N');
+  for(const result of [state,(await retry.json()).state,(await x.call(seat==='S'?N:S)).data.state]){
+   assert.equal(result.phase,'ended');
+   assert.equal(result.winner,E.other(seat));
+   assert.equal(result.resultReason,'concession');
+   assert.equal(result.activeTeam,replay.activeTeam);
+  }
+  assert.deepEqual(state,JSON.parse(JSON.stringify(replay)));
+ });
+}
 test('players only receive their own hand; deck order, RNG, tokens and opponent deck stay private',async()=>{const x=await setup();const r=(await x.call(S)).data;assert.equal(r.state.players.S.hand.length,5);assert.equal(r.state.players.N.hand.length,5);assert(r.state.players.N.hand.every(id=>id.includes('hidden')));assert.equal(r.players.N.deck,undefined);assert.deepEqual(r.state.history,[]);assert.notDeepEqual(r.state.rngByTeam,x.room.state.rngByTeam);const text=JSON.stringify(r);for(const id of [...x.room.state.players.N.hand,...x.room.state.players.N.drawPile,...x.room.state.players.S.drawPile])assert(!Object.hasOwn(r.state.cardInstances,id));assert(!text.includes(x.room.players.S.tokenHash));assert(!text.includes(S));});
 test('redacted state supports reserve deployments and legal own previews',async()=>{const x=await setup();const s=(await x.call(S)).data.state,actions=E.legalActions(s,{mode:'deploy'});assert(actions.length>0);assert.doesNotThrow(()=>E.apply(s,actions[0],{record:false}));assert.equal(E.alive(s).length,2);});
 

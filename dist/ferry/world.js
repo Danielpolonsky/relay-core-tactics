@@ -1,12 +1,11 @@
 import {themeProgress} from './progression.js'
-import {mark, crossing, emblem, dockFace, rally, territory} from './harbor.js'
-import {crewPortrait} from './field.js'
+import {mark, crossing, emblem, dockFace, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
 const factions={
-  robots:['The Circuit','Mechanarch','mechanarch','Machine & current'],
-  aliens:['The Bloom','Matriarch','matriarch','Spores & swarms'],
-  squirrels:['The Bramblefolk','King Briar','kingbriar','Roots & ambush'],
-  frost:['The Rimebound','Wintermere','wintermere','Frost & control']
+  robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
+  aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],
+  squirrels:['The Bramblefolk','King Briar','kingbriar','Strike together'],
+  frost:['The Rimebound','Wintermere','wintermere','Freeze & shatter']
 }
 const ticket=`<svg aria-hidden="true" class="quay-ticket" viewBox="0 0 118 48" preserveAspectRatio="none">
  <path d="M1 4L8 1H110L117 4 114 38 106 44 58 47 10 44 4 38Z" fill="#14242e"/>
@@ -71,15 +70,77 @@ export function learnLanding({settingsHTML}){
  ${[['tutorial','Guided first match'],['rules','How to play'],['factions','Factions'],['keywords','Glossary'],['puzzles','Tactical puzzles']].map(([id,label])=>`<button type="button" data-learn="${id}" class="port-command ${id==='tutorial'?'port-primary':''}">${id==='tutorial'?rally(label):ticket+emblem(id)+label}</button>`).join('')}</section>
  </div>`
 }
+// Factions landing, "four windows": a street wall, one arched window per house with its general,
+// and a shop sign cut to the faction's own shape for the words. Both controls stay real buttons.
+const houseTone={robots:'#1c5f63',aliens:'#953725',squirrels:'#914b21',frost:'#2f5d80'}
+const houseEdge={robots:'#8fd0c0',aliens:'#ffbf92',squirrels:'#ffd48c',frost:'#c5e9f0'}
+// Painted street behind each window: [land sheet, crop x, y, width, height, mirrored]. Sheets are the board lands already cached offline.
+const houseView={robots:[0,330,60,694,700,1],aliens:[2,0,0,560,560,0],squirrels:[3,90,0,630,620,0],frost:[1,260,0,700,690,0]}
+// General seen from behind, cut from the cast sheet e0.png: [x, y, width, height on the sheet, width drawn in the 174-wide window]
+const houseFigure={robots:[35,669,242,273,133],aliens:[337,693,298,250,150],squirrels:[651,692,279,249,146],frost:[977,681,270,261,152]}
+const signShape={
+ robots:'M8 0H166V8H174V76H166V84H8V76H0V8H8Z',
+ aliens:'M0 30Q10 -6 87 -6Q164 -6 174 30Q175 78 152 82Q130 90 87 87Q44 90 22 82Q-1 78 0 30Z',
+ squirrels:'M3 7L30 1 80 4 128 -1 172 5 175 30 171 52 174 78 140 84 92 81 40 86 1 80 4 56 -1 30Z',
+ frost:'M16 0H158L174 18V58L154 82 130 79 116 90 95 80 73 91 44 79 20 84 0 58V18Z'
+}
+const signDetail={
+ robots:[[13,7],[161,7],[13,77],[161,77]].map(([x,y])=>`<circle cx="${x+.8}" cy="${y+1.6}" r="2.6" fill="#120c14" opacity=".5"/><circle cx="${x}" cy="${y}" r="2.6" fill="#c98a3f"/><circle cx="${x-.8}" cy="${y-.8}" r="1.1" fill="#ffe6a8"/>`).join(''),
+ aliens:'',
+ squirrels:[18,41,66].map(g=>`<path d="M0 ${g}q50 -5 90 1t90 -2" fill="none" stroke="#552410" stroke-width="1.2" opacity=".27"/>`).join(''),
+ frost:'<path d="M0 18L40 92M174 18L114 92M158 0L134 92" fill="none" stroke="#bfe2ea" stroke-width="1.1" opacity=".23"/>'
+}
+function houseSign(id){
+ return `<svg aria-hidden="true" class="fac-sign-board" viewBox="0 0 174 92" preserveAspectRatio="none" focusable="false">
+ <defs><linearGradient id="fac-sheen-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8" stop-opacity=".22"/><stop offset=".3" stop-color="#fff0c8" stop-opacity="0"/><stop offset="1" stop-color="#0b0712" stop-opacity=".32"/></linearGradient>
+ <clipPath id="fac-cut-${id}"><path d="${signShape[id]}"/></clipPath></defs>
+ <path d="${signShape[id]}" fill="#0b0f18" opacity=".5" transform="translate(0 5)"/>
+ <path d="${signShape[id]}" fill="${houseTone[id]}"/>
+ <g clip-path="url(#fac-cut-${id})"><rect x="-2" y="-8" width="178" height="100" fill="url(#fac-sheen-${id})"/>${id==='robots'?'':signDetail[id]}</g>
+ <path d="${signShape[id]}" fill="none" stroke="${houseEdge[id]}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${id==='robots'?signDetail[id]:''}
+ <g fill="#ffda91" aria-hidden="true">
+  <path d="M23 16Q38 14.1 54 15L60 16L54 17Q38 17.9 23 16ZM151 16Q136 14.1 120 15L114 16L120 17Q136 17.9 151 16Z"/>
+  <path d="M59 16l4 -2.6 4 2.6 -4 2.6ZM115 16l-4 -2.6 -4 2.6 4 2.6Z"/>
+ </g>
+ </svg>`
+}
+function houseWindow(id){
+ const [sheet,vx,vy,vw,vh,mirror]=houseView[id],[fx,fy,fw,fh,width]=houseFigure[id],height=+(width*fh/fw).toFixed(1),tone=houseTone[id]
+ return `<svg aria-hidden="true" class="fac-window-art" viewBox="-3 -3 180 222" focusable="false">
+ <defs><clipPath id="fac-arch-${id}"><path d="M8 212V87A79 79 0 0 1 166 87V212Z"/></clipPath>
+ <linearGradient id="fac-dusk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tone}" stop-opacity=".1"/><stop offset=".55" stop-color="${tone}" stop-opacity=".3"/><stop offset="1" stop-color="#120c18" stop-opacity=".62"/></linearGradient>
+ <radialGradient id="fac-glow-${id}"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient></defs>
+ <path d="M0 212V87A87 87 0 0 1 174 87V212Z" fill="#0b0f18" opacity=".45" transform="translate(0 5)"/>
+ <path d="M0 212V87A87 87 0 0 1 174 87V212Z" fill="#2b2030" stroke="#c98f4e" stroke-width="1.5" stroke-opacity=".9"/>
+ <g clip-path="url(#fac-arch-${id})"><g${mirror?' transform="translate(174 0) scale(-1 1)"':''}><svg x="5" y="2" width="164" height="212" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="none"><image href="ferry/land${sheet}.png" width="1024" height="1536"/></svg></g>
+ <rect width="174" height="214" fill="url(#fac-dusk-${id})"/><ellipse cx="87" cy="110" rx="86" ry="90" fill="url(#fac-glow-${id})"/>
+ <svg class="fac-figure" x="${87-width/2}" y="${+(212-height).toFixed(1)}" width="${width}" height="${height}" viewBox="${fx} ${fy} ${fw} ${fh}" preserveAspectRatio="none"><image href="ferry/e0.png" width="1619" height="971"/></svg></g>
+ <path d="M8 212V87A79 79 0 0 1 166 87V212Z" fill="none" stroke="#140d18" stroke-width="2.4"/>
+ </svg>`
+}
+const lamp=(x,k)=>`<g transform="translate(${x} 38) scale(${k})"><circle cy="15" r="62" fill="url(#fac-lamp-halo)"/><path d="M0 -8V-1" stroke="#3b2430" stroke-width="1.8"/><path d="M-7 -2H7L9 3H-9Z" fill="#8c3a28"/><path d="M-9 3H9Q15 14 9 26H-9Q-15 14 -9 3Z" fill="url(#fac-lamp-glass)"/><path d="M-3.4 3Q-6 14 -3.4 26M3.4 3Q6 14 3.4 26M-12 10H12M-12 19H12" fill="none" stroke="#b8622d" stroke-width=".9" opacity=".75"/><path d="M-9 26H9L6.5 30H-6.5Z" fill="#8c3a28"/><path d="M0 30V39M-2 33V38M2 33V38" stroke="#d9843f" stroke-width="1.4"/></g>`
+const streetMast=`<svg aria-hidden="true" class="fac-mast-art" viewBox="0 0 390 100" focusable="false">
+ <defs><radialGradient id="fac-lamp-halo"><stop offset="0" stop-color="#ffc367" stop-opacity=".55"/><stop offset=".35" stop-color="#ff9d45" stop-opacity=".2"/><stop offset="1" stop-color="#ff9d45" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fac-lamp-glass" cx="0" cy="14" r="17" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6cf"/><stop offset=".55" stop-color="#ffd07a"/><stop offset="1" stop-color="#e58a3c"/></radialGradient></defs>
+ <path d="M-6 8Q195 26 396 8" fill="none" stroke="#5f3a2c" stroke-width="4.4"/><path d="M-6 8Q195 26 396 8" fill="none" stroke="#c99757" stroke-width="3"/><path d="M-6 8Q195 26 396 8" fill="none" stroke="#5f3a2c" stroke-width="2.85" stroke-dasharray="1 3.75" opacity=".55"/>
+ <path d="M112 17V34M278 17V34" fill="none" stroke="#c99757" stroke-width="3"/>
+ <path d="M84 28H306Q314 28 316 36L326 58 316 80Q314 88 306 88H84Q76 88 74 80L64 58 74 36Q76 28 84 28Z" fill="#0b0f18" opacity=".5" transform="translate(0 5)"/>
+ <path d="M84 28H306Q314 28 316 36L326 58 316 80Q314 88 306 88H84Q76 88 74 80L64 58 74 36Q76 28 84 28Z" fill="#a63f28"/>
+ <path d="M86 33H304Q310 33 312 38L320 58 312 78Q310 83 304 83H86Q80 83 78 78L70 58 78 38Q80 33 86 33Z" fill="none" stroke="#f1b75b" stroke-width="1.6"/>
+ <g fill="#f8c574"><path d="M79 58Q89 57 94 52Q94 57 106 58Q94 59 94 64Q89 59 79 58ZM311 58Q301 57 296 52Q296 57 284 58Q296 59 296 64Q301 59 311 58Z"/>
+ <path d="M101 52L106 49L104 54ZM289 52L284 49L286 54Z"/></g>
+ ${lamp(34,.95)}${lamp(356,.95)}
+ </svg>`
 export function factionLanding(){
- return `<div class="home-art-plane port-factions" data-approved-secondary="factions">
- <h1>Factions</h1>
- ${Object.entries(factions).map(([id,[faction,name,leader,ability]],index)=>`
+ return `<div class="home-art-plane port-factions fac-windows" data-approved-secondary="factions">
+ <header class="fac-mast">${streetMast}<h1>Factions</h1></header>
+ <div class="fac-street">
+ ${Object.entries(factions).map(([id,[faction,name,leader,ability]])=>`
  <section class="port-house" data-clan="${id}">
- ${territory(id)}
- <button data-open-faction="${id}" aria-label="${faction}"><small>0${index+1} &nbsp; ◆ &nbsp; ${ability}</small><strong>${faction}</strong><span>View crew &nbsp;›</span></button>
- <button data-unit-info="${leader}" aria-label="${name}, general. Open details">${crewPortrait(leader,true)}<b>${name}</b></button>
+ <button type="button" class="fac-sign" data-open-faction="${id}" aria-label="${faction}">${houseSign(id)}<small><i>The</i></small><strong>${faction.replace(/^The /,'')}</strong><span>${ability.replace('&','&amp;')}</span></button>
+ <button type="button" class="fac-window" data-unit-info="${leader}" aria-label="${name}, general. Open details">${houseWindow(id)}<b>${name}</b></button>
  </section>`).join('')}
+ </div>
  </div>`
 }
 // A continuous strip of painted coast anchors utility pages to the same

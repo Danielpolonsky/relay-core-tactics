@@ -102,7 +102,8 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
     requireThat(command.type==='concede'||room.state.activeTeam===seat,403,'It is your friend’s turn.');
     if(command.type==='concede'){requireThat(!command.team||command.team===seat,403,'May only concede your own seat.');command={...command,team:seat};}
     requireThat(room.state.history.length<1024||command.type==='concede',409,'Match history limit reached. Start a new room.');
-    try{const before=structuredClone(room.state);if(command.type==='concede')before.activeTeam=seat;room.state=E.apply(before,command);E.invariants(room.state);}catch(error){fail(400,error.message);}
+    // A concession names its owner in history. Preserve the turn so replay ends on the same seat.
+    try{room.state=E.apply(room.state,command);E.invariants(room.state);}catch(error){fail(400,error.message);}
     room.phase=room.state.phase==='ended'?'ended':'playing';room.receipts.push(seat+':'+body.requestId);room.receipts=room.receipts.slice(-200);
    }else requireThat(op==='join',400,'Unknown room action.');
    room.revision++;room.expiresAt=now()+TTL;

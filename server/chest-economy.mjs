@@ -169,6 +169,15 @@ function validateProof(proof,c){
  const isAccount=x=>typeof x==='string'&&/^[a-z0-9_-]{3,20}$/.test(x);
  need(obj(proof)&&isAccount(proof.account)&&(proof.kind==='ranked'?isAccount(proof.opponentAccount)&&proof.opponentAccount!==proof.account:proof.opponentAccount===null)&&(proof.kind==='ranked-ai'?rankedAiIdentity(proof.opponentBotId):proof.opponentBotId==null)&&safeKey(proof.matchId)&&typeof proof.proofHash==='string'&&/^[a-f0-9]{64}$/.test(proof.proofHash)&&MODES.has(proof.kind)&&['S','N'].includes(proof.seat)&&['S','N',null].includes(proof.winner)&&nat(proof.startedAt)&&nat(proof.endedAt)&&proof.endedAt<=8640000000000000&&proof.endedAt>=proof.startedAt&&CHEST_TYPES[proof.faction]&&c.byId[proof.generalId]?.kind==='general'&&c.byId[proof.generalId].faction===proof.faction&&nat(proof.participationActions)&&nat(proof.opponentParticipationActions),'Invalid verified match receipt');
 }
+function hasUnpaidClear(ledger,stageId){
+ let deferred=false;
+ for(const r of Object.values(ledger.settled)){
+  if(r.kind!=='arena'||r.stageId!==stageId||r.result!=='win')continue;
+  if(r.firstClear)return false;
+  if(r.stageCleared&&!r.eligible)deferred=true;
+ }
+ return deferred;
+}
 // Not a public API: accepts only the result of the canonical server journal.
 // Caller must load it server-side, never deserialize a match proof from HTTP.
 export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
@@ -181,6 +190,12 @@ export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
  if(own(s.receipts,proof.matchId))e={...e,eligible:false,reason:'already-settled-previously'};
  if(e.eligible&&!e.won&&(proof.completedPlayerTurns<c.rules.minimumLossTurns||proof.participationActions<c.rules.minimumLossActions||!proof.contested))e={...e,eligible:false,reason:'nonqualifying-loss'};
  const rankEligible=e.eligible;
+ // Route access depends on winning a qualified match, even after a payout cap.
+ // This runs after participation and legacy receipt checks and inside the same
+ // atomic settlement. Record the transition only once for this rival.
+ const arenaWin=e.eligible&&e.won&&proof.kind==='arena'&&safeKey(proof.stageId);
+ const stageCleared=arenaWin&&!s.stageClears.includes(proof.stageId);
+ if(stageCleared)s.stageClears.push(proof.stageId);
  const ai=proof.kind==='ranked-ai',aiPair=ai?bucket(day,proof.opponentBotId):null;
  g.rankedAiDays??={};g.rankedAiBots??={};
  const pair=proof.kind==='ranked'?bucket(day,proof.opponentAccount):null,stage=proof.kind==='ranked'||ai?null:bucket(day,proof.kind,proof.stageId||proof.opponentFaction||'solo');
@@ -196,12 +211,11 @@ export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
   if(stage)g.soloStages[stage]=add(g.soloStages[stage]||0,1);
   if(e.won)s.verifiedWins=add(s.verifiedWins,1);
   if(e.won&&proof.kind==='campaign')g.campaignClears[proof.stageId]=true;
-  // A genuine server-authorized Arena stage may earn the existing first-clear
-  // General XP bonus once. Campaign faction unlock and Arena trophy routing are
-  // separate server transactions, intentionally not fabricated here.
-  const firstClear=proof.kind==='arena'&&e.won&&safeKey(proof.stageId)&&!s.stageClears.includes(proof.stageId);
+  // Preserve a capped player's one-time bonus for the next eligible victory.
+  // Only an explicit, unpaid clear can defer it. Existing saves with a prior
+  // stage clear and no modern receipt must never be paid a second time.
+  const firstClear=arenaWin&&(stageCleared||hasUnpaidClear(g,proof.stageId));
   if(firstClear){
-   s.stageClears.push(proof.stageId);
    // Same first-clear partial recruitment choice as the existing Arena path,
    // using the actual opposing faction. Historical pending grants are retained.
    const choices=c.playable.filter(k=>c.byId[k].kind==='crew'&&c.byId[k].faction===proof.opponentFaction).sort((a,b)=>Number(!!s.items[a])-Number(!!s.items[b])||TIERS.indexOf(c.byId[a].rarity)-TIERS.indexOf(c.byId[b].rarity)||a.localeCompare(b,'en')).slice(0,3).map(id=>({id,count:1}));
@@ -224,6 +238,7 @@ export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
   }
   receipt=receiptFor(s,proof,p,e,{generalXP:experience,research:r.receipt,firstClear,chestId:chest?.id??null,chestReason});
  }else receipt=receiptFor(s,proof,p,e,{generalXP:zeroXp(proof),research:zeroResearch(s,c),firstClear:false,chestId:null,chestReason:e.reason});
+ if(stageCleared)receipt.stageCleared=true;
  // Rank credit follows canonical participation (not the daily chest/XP
  // cap) and has its own per-opponent positive-win limit. Any completed
  // ranked loss may cost trophies; intentionally conceding cannot dodge it.

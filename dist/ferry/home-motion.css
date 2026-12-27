@@ -200,26 +200,6 @@
    inset:0!important; width:100%!important; height:100%!important; z-index:-1!important;
  }
  .ferry-ui .port-study .quay-rally > g { display:none!important }
- .ferry-ui .port-factions .port-house {
-   background:var(--house)!important; border:0!important;
-   clip-path:polygon(0 0,100% 0,99% 90%,73% 97%,51% 100%,27% 98%,1% 91%);
- }
- .ferry-ui .port-house .quay-land {
-   display:block!important; width:100%!important; height:100%!important;
-   position:absolute!important; inset:0!important; pointer-events:none!important; z-index:-1!important;
- }
- .ferry-ui .port-house button[data-open-faction] {
-   padding-left:5cqw!important; text-shadow:0 2px #232032!important;
- }
- .ferry-ui #modal-root .port-house button[data-open-faction] :is(small,span),
- .ferry-ui #modal-root .port-house button[data-unit-info] b {
-   font-family:var(--read)!important;
- }
- .ferry-ui .port-house [data-unit-info] b {
-   color:#ffdda0!important; background:#202535!important;
-   padding:.23em 1em .38em!important;
-   clip-path:polygon(0 0,100% 0,95% 48%,100% 95%,52% 100%,0 96%,5% 50%);
- }
  @media(max-height:700px){
    .ferry-ui .harbor-scene { --harbor-drop:max(0px,30cqw - 25cqh) }
    .ferry-ui [data-cohesive-home] .harbor-title { font-size:min(12.6cqw,6.1dvh)!important }

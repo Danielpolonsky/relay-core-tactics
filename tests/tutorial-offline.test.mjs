@@ -14,8 +14,14 @@ test('the offline Playbill keeps its full art, lesson data and game catalogs wit
  const start=html.indexOf('})({',html.indexOf('<script>(function unpack('));
  const end=html.indexOf(')</script>',start);
  assert.ok(start>0&&end>start);
- const [media]=JSON.parse('['+html.slice(start+3,end)+']');
+ const [media,styles]=JSON.parse('['+html.slice(start+3,end)+']');
  const original=name=>readFileSync(new URL('../dist/'+name,import.meta.url));
+ const css=styles.map(parts=>parts.join('!important')).join('\n');
+ assert.ok(css.includes('!important'));
+ for(const [,path] of css.matchAll(/relay-media:([\w./-]+)/g))assert.ok(media[path],path);
+ const font=original('fonts/grandstander-bold.ttf').toString('base64');
+ assert.equal(Object.values(media).filter(([,bytes])=>bytes===font).length,1);
+ assert.deepEqual(media['ferry/lantern-king.webp'],['image/webp',original('ferry/lantern-king.webp').toString('base64')]);
  for(const name of ['lessons.json','content.json','campaign/catalog.private.json']){
   assert.deepEqual(media[name],['application/json',JSON.parse(original(name))],name);
  }

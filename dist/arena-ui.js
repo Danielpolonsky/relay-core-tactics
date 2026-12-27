@@ -1,11 +1,14 @@
 import * as A from './arena.js';
-import {saveSoloRecord} from './extras.js';
+import {RECORD_KEY,saveSoloRecord} from './extras.js';
 import {localSaveId} from './local-save-id.js';
 import {crewPortrait,fieldVignette} from './ferry/field.js';
 
 export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck,resultExtra,topExtra,onRecord}){
  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let progress=A.emptyProgress(),match=null,progressError=false,matchError=false,staleMatch=false;
+ // The shared record is a separate write. Its failure belongs to one run and
+ // must neither hide nor clear a progress or checkpoint failure.
+ let recordError=null,settlement=null;
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
  let progressBytes,matchBytes,active=null;
  function readProgress(){
@@ -40,12 +43,26 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
  refreshMatch();
  function getSummary(){refreshMatch();return {...A.summary(readProgress()),hasSavedMatch:!!match&&match.state.phase!=='ended'};}
  function notify(){window.dispatchEvent(new CustomEvent('relay:arena-progress',{detail:getSummary()}));}
- const note=()=>progressError||matchError?'<p class="arena-storage" role="status">Arena progress not saved. Keep playing in this tab.</p>':'';
+ const recordFailed=()=>!!recordError&&match?.state.arenaRun.runId===recordError;
+ const note=()=>(progressError||matchError?'<p class="arena-storage">Arena progress not saved. Keep playing in this tab.</p>':'')
+  +(recordFailed()?'<p class="arena-storage">Local record not saved. Open Arena progress to retry.</p>':'');
+ // The record write can finish after its page is drawn.
+ function refreshNote(){const host=$('[data-arena-notes]');if(host)host.innerHTML=note();}
+ function recordSaved(runId,saved){
+  if(saved){if(recordError===runId)recordError=null;onRecord?.(saved);}
+  else{
+   // Another attempt or tab may already have stored this receipt.
+   const stored=read(RECORD_KEY);
+   if(stored?.lastArenaRun!==runId&&!stored?.settled?.includes?.(runId))recordError=runId;
+   else if(recordError===runId)recordError=null;
+  }
+  refreshNote();
+ }
  const close=()=>'<button class="icon-btn close-modal" data-arena-close aria-label="Close arena">×</button>';
  function show(html){
   // Protect proper names from the rules glossary. For example, the pass in
   // "Winter Pass" is a place, not the action to end a turn.
-  modal(close()+'<div class="trail-page">'+html+note()+'</div>','arena-page');
+  modal(close()+'<div class="trail-page">'+html+'<div data-arena-notes role="status">'+note()+'</div></div>','arena-page');
   $('[data-arena-close]').onclick=closeModal;
  }
  const mapFor=zone=>zone.opponents[0].mapId;
@@ -147,10 +164,10 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
    try{settled=saveSoloRecord(localStorage,state,state.arenaRun.runId);}catch{}
    pending=!!settled?.pending;
    recorded=!!settled&&!pending;
-   if(pending)settled.pending.then(saved=>{
-    if(saved)onRecord?.(saved);else progressError=true;
-   });
-   if(recorded)onRecord?.(settled);
+   settlement=settled||null;
+   const {runId}=state.arenaRun;
+   if(pending)settled.pending.then(saved=>recordSaved(runId,saved));
+   else recordSaved(runId,settled);
   }
   const result=A.settle(readProgress(),state.arenaRun,{winner:state.winner,rounds:Math.ceil(state.globalTurn/2)});
   if(result.changed){
@@ -162,10 +179,11 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
   // the run ID in durable progress before retiring its only saved board.
   const ids=read(A.PROGRESS_KEY)?.settledRuns;
   if(!Array.isArray(ids)||!ids.includes(state.arenaRun.runId)){progressError=true;return null;}
-  if(!recorded){if(!pending)progressError=true;return null;}
+  if(!recorded)return null;
   return result;
  }
  function settleCurrent(){
+  settlement=null;
   const s=snapshot();
   if(!isArena(s.state)||s.state.phase!=='ended'||s.tutorial||s.scene||s.replay)return null;
   saveMatch(s);
@@ -230,7 +248,7 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
   show(`<div class="arena-result-title">${header(o.mapId,'Arena '+zn+' · '+(won?'Victory':draw?'Draw':'Defeat'),caption,won?E.general(s.state,'S').characterId:o.portrait)}<p>${reason}</p></div>
    <div class="arena-result-stat"><div><b>${E.general(s.state,'S').health} – ${E.general(s.state,'N').health}</b><small>General health</small></div><div><b>${Math.ceil(s.state.globalTurn/2)}</b><small>Rounds</small></div><div><b>${zs.cleared} / ${zs.total}</b><small>Encounters cleared</small></div></div>
    ${won?`<div class="arena-reward" data-user-text><span aria-hidden="true">${glyph('won')}</span><div><b>${zs.complete?(nextZone&&nextZone!==zone?'Arena '+(zn+1)+' · '+nextZone.name:zone.badge):next?'Next up · '+next.name:'Encounter cleared'}</b><p>${zs.complete?'All '+zs.total+' rivals defeated. '+zone.badge+' badge saved here.':o.winTip}</p></div></div>`:`<div class="arena-tip"><b>Try this next time</b>${o.tip}</div><p class="arena-note">${p.totalCleared?'Your '+p.totalCleared+' cleared encounter'+(p.totalCleared===1?' is':'s are')+' kept.':'Unlimited retries.'} No cards/progress lost.</p>`}
-   ${resultExtra?.()||''}<button id="arena-next" class="primary arena-battle">${won&&zs.complete&&nextZone&&nextZone!==zone?'Open '+nextZone.name+' →':won&&next&&cleared?'Meet '+next.name+' →':won&&p.complete?'View champion path →':'Choose deck &amp; retry'}</button><div class="arena-footer"><button id="arena-progress" class="secondary">Arena progress</button><button id="arena-replay" class="secondary">Watch replay</button></div>`);
+   ${resultExtra?.(settlement)||''}<button id="arena-next" class="primary arena-battle">${won&&zs.complete&&nextZone&&nextZone!==zone?'Open '+nextZone.name+' →':won&&next&&cleared?'Meet '+next.name+' →':won&&p.complete?'View champion path →':'Choose deck &amp; retry'}</button><div class="arena-footer"><button id="arena-progress" class="secondary">Arena progress</button><button id="arena-replay" class="secondary">Watch replay</button></div>`);
   $('#arena-next').onclick=()=>won&&zs.complete&&nextZone&&nextZone!==zone?open():won&&next&&cleared?brief(next.id):won&&p.complete?open():brief(run.stageId);$('#arena-progress').onclick=open;$('#arena-replay').onclick=watchReplay;return true;
  }
  // A delegated hook works with the current welcome and future independently built home pages.

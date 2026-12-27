@@ -30,6 +30,8 @@ body.ferry-ui #app :is(#board,#board-top) .cx-gone .ff-number.ff-wide{font-size:
 body.ferry-ui #app :is(#board,#board-top) .cx-num{font:700 25px/1 FerryField,sans-serif!important;letter-spacing:-.5px;fill:#fff2ce;stroke:#7d2a1e;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 body.ferry-ui #app :is(#board,#board-top) .cx-num.heal{stroke:#1d5a4b}
 body.ferry-ui #app :is(#board,#board-top) .cx-num.shield{stroke:#1d4964}
+body.ferry-ui #app :is(#board,#board-top) #ff-readings>.cx-quiet>.ff-stamps:not(.cx-held){opacity:.2}
+@media (prefers-reduced-motion:no-preference){body.ferry-ui:not(.reduced-motion) #app :is(#board,#board-top) #ff-readings>[data-actor]>.ff-stamps:not(.cx-held){transition:opacity .12s ease-out}}
 body.ferry-ui #app #board #tokens .unit.frozen[data-cx-cold=soon] .ff-token .unit-art{filter:none!important}
 body.ferry-ui #app #board #tokens .unit.frozen[data-cx-cold=soon]:not(.selected,.targetable,.ff-chosen) .ff-ring{stroke:none}
 body.ferry-ui #app #board #tokens .unit[data-cx-cold=still] .ff-token .unit-art{filter:saturate(.45) hue-rotate(180deg) brightness(1.34)!important}
@@ -75,9 +77,34 @@ let run=null,crew=null
 // Anyone they cannot play keeps the drawn figure and the poses in this file.
 const live=id=>!!crew?.has(id)
 const told=new WeakSet()
+// While a blow lands, crew with no part in it lower their marks, so a floating
+// "−3" beside a neighbour's 6 never reads as −36. Both generals keep theirs.
+const NUMBER_LIFE=900
+let epoch=0,hushTimer=0
+const hitNumbers=new Set()
+// Everyone an order touches: who struck, who was struck, whose marks it changes.
+// Null when nobody loses anything, because then there is no hit to make room for.
+export function involved(events,...also){
+ if(!events.some(e=>e.type==='damage'&&e.amount))return null
+ const ids=new Set(also.filter(Boolean))
+ for(const e of events)if(['damage','heal','ko','buildingDestroyed','shieldBroken','shieldRemoved','shatter'].includes(e.type)||MARKS[e.type])for(const id of [e.unitId,e.sourceId])if(id)ids.add(id)
+ return ids
+}
+function hush(ids){
+ for(const h of document.querySelectorAll('#ff-readings>[data-actor]'))
+  h.classList.toggle('cx-quiet',!h.classList.contains('ff-general')&&!ids.has(h.dataset.actor.replace(/^(unit|building)-/,'')))
+}
+// Restoring the labels and removing the numbers must share a frame. The
+// animation clock and a wall timer can finish in either order on a slow phone.
+function unhush(keepNumbers=false){
+ if(!keepNumbers)for(const n of hitNumbers)n.remove()
+ hitNumbers.clear()
+ clearTimeout(hushTimer);hushTimer=0
+ if(globalThis.document)for(const h of document.querySelectorAll('#ff-readings>.cx-quiet'))h.classList.remove('cx-quiet')
+}
 export const tells=events=>told.has(events)
 export function reset(keepNumbers=false){
- const r=run;run=null
+ const r=run;run=null;epoch++;unhush(keepNumbers)
  if(r){
   for(const cue of r.cues)cue.cancel()
   for(const a of r.anims)a.cancel()
@@ -329,16 +356,58 @@ const MARKS={
 }
 const SOUNDS={shield:'shield',chill:'chill',freeze:'freeze',thaw:'thaw',shatter:'shatter',heal:'heal',evolve:'evolve',build:'build',buildingDestroyed:'ko',ko:'ko'}
 
+// A floating number keeps clear of every mark that stays lit during the blow (the
+// attacker's, the target's and both generals') and of numbers already in the air.
+// Nearest clear spot wins; marks never move.
+const NUMBER_SPOTS=[[0,0],[0,-10],[0,-19],[-11,0],[11,0],[-12,-11],[12,-11],[0,-28],[-20,-6],[20,-6],[-20,-20],[20,-20],[0,-38],[-28,-12],[28,-12],[0,11]]
+// Sideways air between a number and a lit mark, in board units: about 7 px on a 390 px phone.
+const NUMBER_AIR=12
+export function clearNumber(spot,marks=[],chars=2,bounds=null){
+ const rx=7*chars+4
+ let best=null
+ for(const [dx,dy] of NUMBER_SPOTS){
+  const x=spot.x+dx,y=spot.y+dy,box=[x-rx,y-21,x+rx,y+4]
+  if(bounds&&(dx||dy)&&(box[0]<bounds[0]||box[1]<bounds[1]||box[2]>bounds[2]||box[3]>bounds[3]))continue
+  let over=0
+  for(const m of marks){
+   const ax=m.number?2:NUMBER_AIR,ay=m.number?0:2
+   const w=Math.min(box[2],m.cx+m.rx+ax)-Math.max(box[0],m.cx-m.rx-ax),h=Math.min(box[3],m.cy+m.ry+ay)-Math.max(box[1],m.cy-m.ry-ay)
+   if(w>0&&h>0)over+=w*h
+  }
+  if(!best||over<best.over)best={x,y,over}
+  if(!over)break
+ }
+ return best
+}
+// Ask who takes part, not which marks look faded: the number and the hush share
+// one beat, and either may run first.
+export function litMarks(placed,party,generals){
+ return party?placed.filter(m=>generals.has(m.id)||party.has(m.id.replace(/^(unit|building)-/,''))):placed
+}
+function inTheWay(host,party){
+ const layer=document.getElementById('ff-readings')
+ const generals=new Set([...layer?.querySelectorAll(':scope>.ff-general')||[]].map(h=>h.dataset.actor))
+ return [...litMarks(layer?.placed||[],party,generals),...[...host.querySelectorAll('.cx-num')].map(n=>n.ink).filter(Boolean)]
+}
+// The ink of a placed number, a hair under one 24-unit row, so stacked blows keep their rows.
+export const numberInk=(q,chars)=>({cx:q.x,cy:q.y-8.5,rx:7*chars+4,ry:11,number:true})
 // Numbers live with the existing text effects. Without motion they simply appear.
 export function tally(events,place,delay=0){
  const host=document.getElementById('effects'),stack=new Map()
- const show=()=>{for(const e of events){
+ // Without choreography the numbers keep their own time. An order in play hushes once, for all its blows.
+ const party=run?null:involved(events),mine=epoch
+ const show=()=>{if(party&&mine===epoch){clearTimeout(hushTimer);hush(party);hushTimer=setTimeout(unhush,NUMBER_LIFE)}const lit=inTheWay(host,run?run.party:party);for(const e of events){
   if(!['damage','heal','shield'].includes(e.type)||!e.amount)continue
   const p=place(e);if(!p)continue
   const id=`${Math.round(p.x)},${Math.round(p.y)}`,row=stack.get(id)||0;stack.set(id,row+1)
-  const text=make('text',{x:p.x,y:p.y-47-row*24,'text-anchor':'middle',class:`cx-num ${e.type==='damage'&&e.absorbed>=e.amount?'shield':e.type}`,'aria-hidden':'true'})
-  text.textContent=e.type==='damage'?`−${e.amount}`:`+${e.amount}`
-  host.append(text);setTimeout(()=>text.remove(),900)
+  const label=e.type==='damage'?`−${e.amount}`:`+${e.amount}`,v=host.ownerSVGElement?.viewBox?.baseVal
+  const q=clearNumber({x:p.x,y:p.y-47-row*24},lit,label.length,v&&v.width?[v.x+2,v.y+2,v.x+v.width-2,v.y+v.height-2]:null)
+  const text=make('text',{x:q.x,y:q.y,'text-anchor':'middle',class:`cx-num ${e.type==='damage'&&e.absorbed>=e.amount?'shield':e.type}`,'aria-hidden':'true'})
+  text.textContent=label
+  text.ink=numberInk(q,label.length);lit.push(text.ink)
+  host.append(text)
+  if(mine===epoch&&(party||run?.party))hitNumbers.add(text)
+  setTimeout(()=>{hitNumbers.delete(text);text.remove()},NUMBER_LIFE)
   if(!still())text.animate([{opacity:0,transform:'translateY(7px)',easing:SETTLE},{opacity:1,transform:'none',offset:.14},{opacity:1,transform:'none',offset:.72,easing:EXIT},{opacity:0,transform:'translateY(-7px)'}],{duration:860,fill:'both'})
  }}
  if(delay>0){if(run)at(delay,show);else setTimeout(show,delay)}else show()
@@ -509,6 +578,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const ev=next.events||[],was=id=>E.entity(prev,id),now=id=>E.entity(next,id)
  const dom=id=>(was(id)||now(id))?.isBuilding?'building-'+id:'unit-'+id
  const root=id=>document.getElementById(dom(id)),style=plan?.move.style,type=command.type,main=plan?.uid||command.actorId
+ run.party=involved(ev,main)
  const performs=live(main),motive=type==='play'||type==='basic'&&command.action!=='jab'?{gesture:plan?.move.gesture,prop:plan?.move.prop}:{}
  let t=type==='play'?(performs?card?100:0:card?TIME.card:60)*K:0
  if(type==='play'){
@@ -709,6 +779,12 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  for(const e of own){const p=seat(e.unitId,e);if(p&&now(e.unitId)?.position)live(e.unitId)?crew.hit(e.unitId,xy(p),when(e.unitId),{x:0,y:0},{by:now(e.unitId).characterId}):wound(root(e.unitId),{x:0,y:-1},when(e.unitId))}
  tally(own,e=>{const p=seat(e.unitId,e);return p&&xy(p)},first)
  let end=Math.max(first,...contact.values(),...[...all.values()].flat())
+ // One hush from the first blow until the last number is gone, never one per blow.
+ const party=run.party
+ if(party){
+  at(Math.min(...ev.filter(e=>e.type==='damage'&&e.amount).map(e=>when(e.unitId))),()=>hush(party))
+  at(end+NUMBER_LIFE,unhush)
+ }
 
  // 5. Hold the old marks, looks and figures until those moments.
  for(const [id,old] of past.marks)hold(id,old,when(id.replace(/^(unit|building)-/,'')))

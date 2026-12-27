@@ -44,9 +44,9 @@ function unpack(resources,styles,modules,entry,workerIndex){
   return text.replace(/relay-media:([\w./-]+)/g,(_,name)=>files[name])
    .replace(/relay-module:(\d+)/g,(_,i)=>urls[i]);
  }
- for(const css of styles){
+ for(const parts of styles){
   const style=document.createElement('style');
-  style.textContent=resolve(css);
+  style.textContent=resolve(parts.join('!important'));
   document.head.append(style);
  }
  // Chromium rejects module workers at blob: URLs on opaque file: origins.
@@ -77,7 +77,7 @@ function unpack(resources,styles,modules,entry,workerIndex){
 }
 
 export function buildStandalone(destination){
- const resources=Object.create(null),styles=[],modules=[];
+ const resources=Object.create(null),styles=[],modules=[],fonts=new Map();
  function media(name){
   if(!resources[name]){
    const type=types[path.extname(name)];
@@ -88,11 +88,22 @@ export function buildStandalone(destination){
     const data=JSON.parse(read(name));
     if(JSON.stringify(data).includes('"__proto__":'))throw Error('Unsafe embedded catalog key');
     resources[name]=[type,data];
-   }else resources[name]=[type,fs.readFileSync(local(name)).toString('base64')];
+   }else{
+    const data=fs.readFileSync(local(name)).toString('base64');
+    // The deck catalog and game can use the same font under different paths.
+    // Point both stylesheet references at one resource only if the bytes match.
+    if(type==='font/ttf'){
+     if(fonts.has(data))return 'relay-media:'+fonts.get(data);
+     fonts.set(data,name);
+    }
+    resources[name]=[type,data];
+   }
   }
   return 'relay-media:'+name;
  }
  function style(css,base='.'){
+  // Store the repeated priority marker as a JSON list boundary. Joining it
+  // back at load time preserves even quoted strings and comments verbatim.
   styles.push(css.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")]*))\s*\)/gi,(original,double,single,bare)=>{
    const value=(double??single??bare).trim();
    if(value.startsWith('data:')||value.startsWith('#'))return original;
@@ -100,7 +111,7 @@ export function buildStandalone(destination){
    // Retain the cascade and geometry even for the inactive skins. Empty URLs
    // cannot request a sibling file or accidentally resolve to the HTML page.
    return included(name)?'url("'+media(name)+'")':'url("")';
-  }));
+  }).split('!important'));
   return '';
  }
  const source=read('index.html');
@@ -122,6 +133,7 @@ export function buildStandalone(destination){
    code=code.replaceAll('import.meta.url',base);
   }
   if(name==='ferry/field.js')code=code.replaceAll('ferry/land${i}.png',"${RELAY_MEDIA['ferry/land'+i+'.png']}");
+  if(name==='ferry/world.js')code=code.replaceAll('ferry/land${sheet}.png',"${RELAY_MEDIA['ferry/land'+sheet+'.png']}");
   if(name==='menu-paints.js')code=code.replace("const url=new URL(src,base).href","const url=RELAY_MEDIA[src]||new URL(src,base).href");
   code=code.replace(/(?:\.\/)?((?:ferry|lagoon|foliage|garden)\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png))/g,(original,f)=>included(f)?media(f):original);
   return code;

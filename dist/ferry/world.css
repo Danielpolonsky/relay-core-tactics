@@ -122,23 +122,6 @@
  .ferry-ui .port-choices #first-tutorial-start{--fabric:#b74828;font-size:clamp(22px,6cqw,30px)!important}
  .ferry-ui .port-study{padding:0 4cqw 2.4dvh!important}
  .ferry-ui .port-study button:not(.port-primary){grid-column:span 1!important;font-size:clamp(13px,3.9cqw,21px)!important}
- .ferry-ui .port-factions{padding:1.5dvh 3cqw 2.5dvh!important;gap:1.5dvh!important;background:#292332!important}
- .ferry-ui .port-factions h1{margin:0 0 .15em!important}
- .ferry-ui .port-house{flex:1 1 0;display:flex;position:relative;min-height:0;isolation:isolate;overflow:hidden;--house:#125055;--flare:#488484;
-   background:linear-gradient(111deg,var(--house) 20%,var(--flare) 86%,var(--house) 86.3%);
-   border-top:2px solid var(--ochre);border-bottom:1px solid #a87448;border-radius:1% 2% 9% 4%/1px 1px 12px 6px}
- .ferry-ui .port-house[data-clan=aliens]{--house:#732f2b;--flare:#c06441}
- .ferry-ui .port-house[data-clan=squirrels]{--house:#533842;--flare:#a35637}
- .ferry-ui .port-house[data-clan=frost]{--house:#213b56;--flare:#5089a3}
- .ferry-ui .port-house button{display:flex!important;flex-direction:column!important;justify-content:center!important;position:relative!important;
-  align-items:start!important;gap:1dvh!important;flex:auto!important;padding:0 0 0 4cqw!important;height:100%!important;
-  margin:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left!important;text-shadow:none!important;color:var(--chalk)!important}
- .ferry-ui .port-house small,.ferry-ui .port-house b{font:clamp(10px,2.9cqw,15px)/1.1 Space,sans-serif!important;color:var(--ochre)!important}
- .ferry-ui .port-house strong{font:700 clamp(16px,5.4cqw,29px)/1.1 var(--book)!important}
- .ferry-ui .port-house span{font:clamp(12px,3.6cqw,18px)/1.1 var(--read)!important}
- .ferry-ui .port-house [data-unit-info]{width:38%!important;flex:none!important;padding:0 2cqw!important;align-items:center!important;gap:0!important}
- .ferry-ui .port-house [data-unit-info] svg{position:relative!important;display:block!important;width:100%!important;height:74%!important}
- .ferry-ui .port-house b{color:var(--chalk)!important;background:var(--ink);padding:3px .8em;border-radius:2px}
  .ferry-ui .home-art-plane :is(.art-settings,.secondary-settings){position:absolute!important;inset:0!important;display:block!important;z-index:24!important;pointer-events:none!important}
  .ferry-ui .home-art-plane :is(.art-settings,.secondary-settings) summary,.ferry-ui .home-art-plane #home-account-entry{
    display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;z-index:21!important;inset:8px 3cqw auto auto!important;
@@ -169,8 +152,6 @@
  .ferry-ui:not(.reduced-motion) .port-birds{animation:port-birds 13s ease-in-out infinite alternate}
  .ferry-ui:not(.reduced-motion) .port-skiff{animation:port-boat 6.6s ease-in-out infinite}
  .ferry-ui:not(.reduced-motion) .port-lantern{animation:port-flame 2.6s ease-in-out infinite}
- .ferry-ui:not(.reduced-motion) .port-house{background-size:121% 108%;animation:port-wind 11s ease-in-out infinite}
- .ferry-ui:not(.reduced-motion) .port-house:nth-child(odd){animation-delay:-4s}
  .ferry-ui:not(.reduced-motion) :is(.port-panel,.port-study,.port-choices,.port-sheet){animation:port-reveal .22s cubic-bezier(.2,.8,.2,1) both!important}
  }
  @media(max-height:535px){
@@ -234,5 +215,81 @@
   .ferry-ui .playbill .bill-new{grid-area:2/2!important;position:relative!important;top:calc(4*var(--bill-u))!important;align-self:start!important}
   .ferry-ui .playbill .bill-words{grid-area:3/2!important;padding:calc(12*var(--bill-u)) 0 0!important}
   .ferry-ui .playbill .bill-actions{width:calc(326*var(--bill-u))!important}
+ }
+}
+/* Factions landing, "four windows". Every rule is scoped to .port-factions.fac-windows.
+   It sits in the first cascade layer so its declarations outrank older menu button rules. */
+@layer lanternHome{
+ .ferry-ui #modal-root .port-factions.fac-windows{
+  padding:0!important;gap:0!important;
+  background:#4a3a50 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22264%22 height=%22120%22 viewBox=%220 0 264 120%22%3E%3Crect x=%22-65%22 y=%221%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.08%22/%3E%3Crect x=%221%22 y=%221%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.09%22/%3E%3Crect x=%2267%22 y=%221%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.09%22/%3E%3Crect x=%22133%22 y=%221%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.09%22/%3E%3Crect x=%22199%22 y=%221%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.08%22/%3E%3Cpath d=%22M0 0H264%22 stroke=%22%23241a2b%22 stroke-width=%221.6%22 opacity=%22.55%22/%3E%3Crect x=%22-32%22 y=%2231%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.04%22/%3E%3Crect x=%2234%22 y=%2231%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.07%22/%3E%3Crect x=%22100%22 y=%2231%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.05%22/%3E%3Crect x=%22166%22 y=%2231%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.03%22/%3E%3Crect x=%22232%22 y=%2231%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.04%22/%3E%3Cpath d=%22M0 30H264%22 stroke=%22%23241a2b%22 stroke-width=%221.6%22 opacity=%22.55%22/%3E%3Crect x=%22-65%22 y=%2261%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.07%22/%3E%3Crect x=%221%22 y=%2261%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.02%22/%3E%3Crect x=%2267%22 y=%2261%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.02%22/%3E%3Crect x=%22133%22 y=%2261%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.02%22/%3E%3Crect x=%22199%22 y=%2261%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.07%22/%3E%3Cpath d=%22M0 60H264%22 stroke=%22%23241a2b%22 stroke-width=%221.6%22 opacity=%22.55%22/%3E%3Crect x=%22-32%22 y=%2291%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.10%22/%3E%3Crect x=%2234%22 y=%2291%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.01%22/%3E%3Crect x=%22100%22 y=%2291%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%2308050c%22 opacity=%220.02%22/%3E%3Crect x=%22166%22 y=%2291%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.04%22/%3E%3Crect x=%22232%22 y=%2291%22 width=%2264%22 height=%2228%22 rx=%223%22 fill=%22%23ffe0b0%22 opacity=%220.10%22/%3E%3Cpath d=%22M0 90H264%22 stroke=%22%23241a2b%22 stroke-width=%221.6%22 opacity=%22.55%22/%3E%3C/svg%3E") 50% 0/min(67.7vw,40dvh) auto!important;
+ }
+ .ferry-ui #modal-root .fac-windows .fac-mast{
+  position:relative!important;flex:0 0 auto!important;display:block!important;width:100%!important;
+  aspect-ratio:390/100;max-height:15dvh;margin:0!important;padding:0!important;container-type:size;z-index:1;pointer-events:none
+ }
+ .ferry-ui #modal-root .fac-windows .fac-mast-art{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+ .ferry-ui #modal-root .port-factions.fac-windows .fac-mast h1{
+  position:absolute!important;display:block!important;inset:40.4cqh 0 auto 0!important;margin:0!important;padding:0!important;
+  font:790 42cqh/1 "Lantern serif",Georgia,"Times New Roman",serif!important;letter-spacing:.004em!important;text-align:center!important;white-space:nowrap!important;
+  color:#fdebc6!important;-webkit-text-stroke:.03em #4b1418;paint-order:stroke fill;
+  text-shadow:.013em .019em 0 #4b1418,.026em .038em 0 #4b1418,.04em .057em 0 #4b1418,.053em .076em 0 #4b1418!important
+ }
+ .ferry-ui #modal-root .fac-windows .fac-street{
+  flex:1 1 0!important;min-height:0!important;width:100%!important;container-type:size;
+  display:grid!important;grid-template-columns:repeat(2,max-content)!important;justify-content:center!important;align-content:space-evenly!important;
+  margin:0!important;padding:0!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house{
+  position:relative!important;display:block!important;width:min(44.6cqw,27.2cqh)!important;aspect-ratio:174/300;
+  margin:0 1.28cqw!important;padding:0!important;container-type:inline-size;
+  background:none!important;border:0!important;border-radius:0!important;clip-path:none!important;overflow:visible!important;animation:none!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house button{
+  position:absolute!important;display:block!important;left:0!important;width:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;
+  margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  color:#fdebc6!important;text-align:center!important;text-shadow:none!important;transform:none!important;filter:none!important;
+  cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent;touch-action:manipulation
+ }
+ .ferry-ui #modal-root .fac-windows .port-house .fac-window{top:0!important;height:122.989cqw!important;border-radius:50.000cqw 50.000cqw 0 0!important;z-index:1}
+ .ferry-ui #modal-root .fac-windows .port-house .fac-window-art{
+  position:absolute!important;display:block!important;left:-1.724cqw!important;top:-1.724cqw!important;width:103.448cqw!important;height:127.586cqw!important;
+  overflow:visible!important;pointer-events:none
+ }
+ .ferry-ui #modal-root .fac-windows .port-house .fac-window b{
+  position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;
+  clip-path:none!important;white-space:nowrap!important;background:none!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign{top:118.391cqw!important;height:52.874cqw!important;z-index:2}
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign-board{
+  position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important;z-index:-1;pointer-events:none
+ }
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign small{
+  position:absolute!important;display:block!important;inset:5.95cqw 0 auto 0!important;margin:0!important;padding:0 0 0 .18em!important;
+  font:750 7.3cqw/1 "Lantern serif",Georgia,serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#ffdf9e!important;
+  white-space:nowrap!important;text-shadow:0 .07em .08em #25121c99!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign small i{font:inherit!important;font-style:normal!important;color:inherit!important}
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign strong{
+  --fs:34;position:absolute!important;display:block!important;inset:calc((54 - .735*var(--fs))*.5747cqw) 0 auto 0!important;margin:0!important;padding:0!important;
+  font:780 calc(var(--fs)*.5747cqw)/1 "Lantern serif",Georgia,"Times New Roman",serif!important;letter-spacing:.008em!important;white-space:nowrap!important;
+  color:#fff4d1!important;-webkit-text-stroke:.057em #351c26;paint-order:stroke fill;
+  text-shadow:0 .043em 0 #c98748,.018em .088em 0 #341b21,.027em .11em .065em #1e101c85!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house[data-clan=squirrels] .fac-sign strong{--fs:24.5}
+ .ferry-ui #modal-root .fac-windows .port-house[data-clan=frost] .fac-sign strong{--fs:26}
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign span{
+  position:absolute!important;display:block!important;inset:35.6cqw 0 auto 0!important;margin:0!important;padding:0!important;
+  font:italic 540 9.05cqw/1 "Lantern serif",Georgia,serif!important;letter-spacing:.012em!important;white-space:nowrap!important;color:#fff2cd!important;
+  text-shadow:0 .08em .06em #32181b99!important
+ }
+ .ferry-ui #modal-root .fac-windows .port-house button:focus-visible{outline:3px solid #fff1bd!important;outline-offset:2px!important}
+ .ferry-ui #modal-root .fac-windows .port-house .fac-sign:focus-visible{border-radius:5.747cqw!important}
+ .ferry-ui #modal-root .fac-windows .port-house button:active{filter:brightness(.9)!important}
+ @media (hover:hover){
+  .ferry-ui #modal-root .fac-windows .port-house button:hover{filter:brightness(1.07)!important}
+ }
+ @media (forced-colors:active){
+  .ferry-ui #modal-root .fac-windows .port-house button{border:1px solid ButtonText!important}
  }
 }

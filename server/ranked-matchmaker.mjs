@@ -6,8 +6,10 @@ import {copy,safeKey} from '../dist/progression/catalog.js';
 import {accountKey,matchIdFor,RANKED_IDLE_MS} from './reward-match-journal.mjs';
 import {check,fail,nat} from './collection-lifecycle.mjs';
 import {RECORD_BYTE_BUDGET,recordBytes} from './battle-command-schema.mjs';
+import {rankedArena} from './release-economy.mjs';
 import {rankedBattleMap} from './ranked-ai.mjs';
 export const RANKED_AI_FALLBACK_MS=25_000;
+const OPPONENT_READS=24;
 const KEY='ranked-queue/v1',QUEUE_LEASE=120_000,EXPAND_AFTER=12_000,DEFAULT_LIMIT=512,
  RANK_IDLE=RANKED_IDLE_MS,SOLO_IDLE=24*60*60_000,RESULT_RETENTION=7*24*60*60_000;
 const owned=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
@@ -70,20 +72,39 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   const myArena=rankedArenaForProfile(p);
   // Entering a new arena while queued must never preserve an obsolete cap.
   if(me.arenaId!==myArena.id){delete q.entries[owner];return null;}
-  const pool=Object.entries(q.entries).filter(([id,x])=>id!==owner&&x.status==='queued'&&x.expiresAt>at&&
-   (x.arenaId===me.arenaId||at-Math.min(x.queuedAt,me.queuedAt)>=EXPAND_AFTER)).sort((a,b)=>
-    Number(a[1].arenaId!==me.arenaId)-Number(b[1].arenaId!==me.arenaId)||a[1].queuedAt-b[1].queuedAt||a[0].localeCompare(b[0]));
-  for(const [other,x] of pool.slice(0,24)){
-   if(pairCount(p,other,at)>=limit)continue;
+  // Filter on the bounded queue snapshot before spending any collection
+  // reads. An arena ID is only a hint until the opponent is revalidated.
+  // A pair already at its limit cannot regain eligibility until UTC reset.
+  // Keep that small exclusion list private to the queue, never the ticket.
+  const today=day(at),prefix=today+':',blocked=new Set();
+  for(const ledger of [p.ranked?.pairWins,p.chestLedger?.rankedPairs]){
+   for(const [key,n] of Object.entries(ledger??{}))if(n>=limit&&key.startsWith(prefix))blocked.add(key.slice(prefix.length));
+  }
+  if(blocked.size)me.exclusions={day:today,accounts:[...blocked]};
+  else delete me.exclusions;
+  const pool=[];
+  for(const [id,x] of Object.entries(q.entries)){
+   if(id===owner||x.status!=='queued'||x.expiresAt<=at||blocked.has(id))continue;
+   if(x.exclusions?.day===today&&x.exclusions.accounts.includes(owner))continue;
+   if(x.arenaId!==me.arenaId){
+    if(at-Math.min(x.queuedAt,me.queuedAt)<EXPAND_AFTER)continue;
+    const cap=rankedArena(x.arenaId)?.cap;
+    if(!cap||Math.max(myArena.cap,cap)>Math.min(myArena.cap,cap)*2)continue;
+   }
+   pool.push([id,x]);
+  }
+  pool.sort((a,b)=>Number(a[1].arenaId!==me.arenaId)-Number(b[1].arenaId!==me.arenaId)||
+   a[1].queuedAt-b[1].queuedAt||a[0].localeCompare(b[0]));
+  // A missing collection, changed arena or uncached reverse daily limit
+  // may only be detected on read. Continue from the next account on a later poll, even
+  // after a restart. Ordinary searches need no cursor or extra queue writes.
+  const start=Math.max(0,pool.findIndex(([id])=>id===me.scanNext));
+  for(let i=0;i<Math.min(pool.length,OPPONENT_READS);i++){
+   const [other,x]=pool[(start+i)%pool.length];
    const op=await collections.loadAccountCollection(other);if(!op)continue;
    const theirArena=rankedArenaForProfile(op);
    if(theirArena.id!==x.arenaId||pairCount(op,owner,at)>=limit)continue;
    const capArena=rankMatchArena(myArena.id,theirArena.id);
-   // Equal caps preferred: widen to nearby arenas only, never pair brand-new
-   // players against max-level accounts merely because the queue is empty.
-   // rankMatchArena returns the lower cap; difference across multiple tier
-   // transitions is excluded by the cap ratio.
-   if(myArena.id!==theirArena.id&&Math.max(myArena.cap,theirArena.cap)>Math.min(myArena.cap,theirArena.cap)*2)continue;
    // Independent, server-only draws. The board stays in the same immutable
    // reservation as the seat assignment across retries and reconnects.
    const flipped=coin(2)===1,s=flipped?other:owner,n=flipped?owner:other,players={S:q.entries[s],N:q.entries[n]};
@@ -100,6 +121,8 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    return reserve(q,at,[owner],{kind:'ranked-ai',arenaId:myArena.id,botOpponentId:ai.botOpponentId,
     accounts:{S:owner,N:null},decks:{S:me.deck,N:ai.deck},names:{S:me.name,N:ai.name},mapId:ai.mapId,difficulty:ai.difficulty});
   }
+  if(pool.length>OPPONENT_READS)me.scanNext=pool[(start+OPPONENT_READS)%pool.length][0];
+  else delete me.scanNext;
   return copy(me);
  }
  async function queue(owner,{deck,name,arenaId}){
@@ -108,7 +131,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    const old=owned(q.entries,owner);
    if(old&&old.status!=='queued'){check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return copy(old);}
    check(old||Object.keys(q.entries).length<maxEntries,503,'Matchmaking is full. Retry shortly.');
-   put(q.entries,owner,{status:'queued',deck:copy(deck),name,arenaId,
+   put(q.entries,owner,{status:'queued',deck:copy(deck),name,arenaId,scanNext:old?.scanNext,
     queuedAt:old?.queuedAt??at,expiresAt:at+QUEUE_LEASE,updatedAt:at});
    return seek(q,owner,at);
   });

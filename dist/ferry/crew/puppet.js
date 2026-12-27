@@ -151,7 +151,8 @@ export class Puppet{
   this.idleW+=(rest-this.idleW)*(1-exp(-dt*9))
   this.lib.idle(add,t,this.idleW*(1-.75*this.gait),this)
   if(this.gait>.004){const c=this.course||[1,0];this.lib.gait(add,this.phase,this.gait,[c[0]*this.flip,c[1]],this)}
-  if(this.clip)for(const [k,f] of this.clip.tracks)add(k,f(this.at)-neutral(k))
+  // A clip may carry other values for the front, where a prop is painted over the face.
+  if(this.clip){const front=this.view==='front'&&this.clip.front;for(const [k,f] of this.clip.tracks)add(k,(front&&front[k]||f)(this.at)-neutral(k))}
   if(!this.clip&&!m&&this.idling!==false){this.fidget-=dt;if(this.fidget<0){this.fidget=7+Math.random()*11;if(this.lib.clips.fidget)this.play('fidget')}}
   // Inertial blend: carry pose and speed across every change of clip.
   if(this.melt){
@@ -228,17 +229,17 @@ export class Puppet{
    if(dt>0){
     const v=[(A[0]-o.prev[0])/dt,(A[1]-o.prev[1])/dt],k=1-exp(-dt*40),nv=[mix(o.v[0],v[0],k),mix(o.v[1],v[1],k)]
     const ac=[clamp((nv[0]-o.v[0])/dt,-9000,9000),clamp((nv[1]-o.v[1])/dt,-9000,9000)];o.v=nv;o.prev=A
-    const steps=max(1,Math.ceil(dt/.0042)),h=dt/steps,bone=R[o.L.bone],curl=g(c.name+'.curl')*RAD,gust=1+g('wind'),t=this.time,flare=abs(this.speed.spin||0)*2.4+(this.turn?2.2:0)
+    const steps=max(1,Math.ceil(dt/.0042)),h=dt/steps,bone=R[o.L.bone],curl=g(c.name+'.curl')*RAD,gust=1+g('wind'),grip=1+g(c.name+'.hold'),t=this.time,flare=abs(this.speed.spin||0)*2.4+(this.turn?2.2:0)
     for(let s=0;s<steps;s++)for(let i=0;i<o.phi.length;i++){
      const rest=c.angle[i]-(i?c.angle[i-1]:0),wave=c.ripple*.012*c.wind*gust*sin(t*(2.1+c.ripple*.12)-i*1.05+this.seed)
      const goal=(i?o.phi[i-1]:bone)+rest+curl/o.phi.length+wave
      const dx=cos(o.phi[i]),dy=sin(o.phi[i]),tip=(i+1)/o.phi.length
-     const push=(dx*-nv[1]-dy*-nv[0])*.05*c.give*(.5+.5*tip)*c.stiff/60,jolt=(dx*-ac[1]-dy*-ac[0])*.0052*c.give
+     const push=(dx*-nv[1]-dy*-nv[0])*.05*c.give*(.5+.5*tip)*c.stiff/60/grip,jolt=(dx*-ac[1]-dy*-ac[0])*.0052*c.give/grip
      const out=flare?(dx*0-dy*(dx>0?1:-1))*flare*flare*2.2*c.give*c.wind*(.4+.6*tip):0
-     o.w[i]+=((goal-o.phi[i])*c.stiff*1.7*(1+.5*(i===0))-o.w[i]*c.damp+push+jolt+out)*h
+     o.w[i]+=((goal-o.phi[i])*c.stiff*1.7*(1+.5*(i===0))-o.w[i]*c.damp*grip+push+jolt+out)*h
      o.w[i]=clamp(o.w[i],-26,26);o.phi[i]+=o.w[i]*h
      // Paper cloth folds, it does not wind around itself.
-     const bendy=o.phi[i]-goal;if(abs(bendy)>1.15){o.phi[i]=goal+sign(bendy)*1.15;o.w[i]*=.4}
+     const bendy=o.phi[i]-goal,most=c.bend||1.15;if(abs(bendy)>most){o.phi[i]=goal+sign(bendy)*most;o.w[i]*=.4}
     }
    }
    const sill=c.floor&&!g('rot')?c.floor+max(0,g('y')):0

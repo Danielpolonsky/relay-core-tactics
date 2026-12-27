@@ -72,3 +72,39 @@ test('walking feet hold the ground, and a spinning blow faces its target when it
   for(const name of ['near','strike']){const c=lib.clips[name],spin=c.tracks.find(t=>t[0]==='spin')?.[1](c.beat)||0;assert.ok(Math.cos(spin*2*Math.PI)>.8,`${id} ${name} lands turned away`)}
  }
 })
+test('from the front, raised props clear the face and Grove tails trail the run',()=>{
+ const peak=(c,k,t)=>c.front[k](t*c.length)
+ for(const id of ['rook','bastion','bramble','oak','glaze','coil','loom','fuse','spark','scout','hazel','kingnut','scrapper','maple','icicle','hoarfang'])for(const name of ['raise','slam']){
+  const c=cast(id).clips[name];assert.ok(c.front,`${id} ${name} has no front view of its own`)
+  // Beside the head, not over it: the back view still goes right overhead.
+  const back=c.tracks.find(([k])=>k==='arm.r')[1](.35*c.length);assert.ok(peak(c,'arm.r',.35)>back+30,`${id} ${name} covers the face`)
+  for(const k in c.front)for(let t=0;t<=c.length;t+=.02)assert.ok(Number.isFinite(c.front[k](t)))
+ }
+ // His sword is drawn point down, so its turn runs against the arm's until it stands upright.
+ for(const name of ['raise','slam','royal']){const c=cast('kingbriar').clips[name],turn=peak(c,'arm.r',.35)-peak(c,'gear.r',.35);assert.ok(turn<-105&&turn>-190,`King Briar's ${name} blade points ${turn}`)}
+ for(const id of [...roster.keys()].filter(id=>roster.get(id).walk==='bound')){const o={};cast(id).gait((k,v)=>o[k]=(o[k]||0)+v,300,1,[1,0],{view:'front'});assert.ok(o['tail.r']<-45,id+' runs behind its own tail')}
+ for(const id of ['patch','vesper','pip','rimeguard','flint'])for(const [n,c] of Object.entries(cast(id).clips))assert.ok(!c.front,`${id} ${n} must stay as approved`)
+})
+// Runs the real cloth. 240 is just over the ears; the fault reached 280 to 326. A tail that unrolls straight up behind the head reads as a hat.
+test('seen from the front, a Grove tail never stands up like a cone on a stop, a turn back or a blow',async()=>{
+ const was=globalThis.document;let boxes=[]
+ globalThis.document={body:{append(){}},createElementNS:()=>({setAttribute(){},style:{},isConnected:true,replaceChildren(){},get children(){return boxes},set innerHTML(h){boxes=Array.from({length:h.split('<g>').length-1},()=>({getBBox:()=>({x:0,y:0,width:100,height:100})}))}})}
+ try{
+  const {sheet}=await import('../dist/ferry/crew/cast.js'),{Puppet}=await import('../dist/ferry/crew/puppet.js')
+  const grove=[...roster.keys()].filter(id=>{const t=id!=='kingbriar'&&plan(id,true)?.layers.find(L=>L.name==='tail');return t&&!APPROVED[id]});assert.equal(grove.length,13)
+  for(const id of grove){
+   const rigs=sheet(id,1).views,lib=cast(id)
+   const acts={slam:['slam'],pull:['pull'],near:['near'],raise:['raise'],stop:[[.5,.866,1]],across:[[1,0,1]],far:[[.5,.866,3]],back:[[1,0,1],[-1,0,1]]}
+   for(const [name,steps] of Object.entries(acts)){
+    const p=new Puppet(id,rigs,lib,{home:'front',seed:3});p.scale=.252;p.idling=false;p.aim=[1,0];for(let i=0;i<40;i++)p.update(1/60)
+    let run=0,longest=0,top=0
+    const watch=s=>{for(let i=0;i<s*60;i++){p.update(1/60);if(p.view!=='front')continue
+     const o=p.chains.front.find(o=>o.c.name==='tail'),r=o.q[0],e=o.q.at(-1),up=r[1]-Math.min(...o.q.map(q=>q[1])),straight=Math.hypot(e[0]-r[0],e[1]-r[1])/o.c.len.reduce((a,b)=>a+b)
+     top=Math.max(top,up);run=up>240&&straight>.6?run+1:0;longest=Math.max(longest,run)}}
+    for(const s of steps){
+     if(typeof s==='string'){p.play(s);watch(lib.clips[s].length+.6);continue}
+     const [dx,dy,n]=s,[x,y]=p.pos,time=66*n/lib.pace+.16;p.move={t:0,time,length:66*n/.252,face:true,ease:u=>u<.2?u*u/.32:u>.8?1-(1-u)**2/.32:(u-.1)/.8,point:d=>({x:x+d*.252*dx,y:y+d*.252*dy,dir:[dx,dy]}),done(){}};watch(time+(s===steps.at(-1)?.8:0))}
+    assert.ok(longest<=5,`${id} ${name}: tail stands up for ${longest} frames`);assert.ok(top<(name==='slam'?280:252),`${id} ${name}: tail reaches ${top|0}`)
+   }}
+ }finally{globalThis.document=was}
+})

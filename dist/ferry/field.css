@@ -17,6 +17,9 @@ body.ferry-ui #app #board #tiles .hex-wrap[data-signal=violet] .ff-cell{fill:url
    area is a separate path above and never changes size. */
 body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],[data-signal=coral],[data-signal=amber],[data-walk],.available,.chosen,.origin,.ff-focus,.ff-drop,.ff-over) .ff-cell{stroke:none;transform:scale(.965)}
 body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:#f1fff8;fill-opacity:.34}
+/* Pale on snow disappears, so The Narrows alone takes a darker wash. :where adds
+   no weight: every meaning below still paints over it. */
+body.ferry-ui #app #board:where([data-map=narrows]) #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:#5f9c93;fill-opacity:.46}
 body.ferry-ui #app #board #tiles .hex-wrap[data-signal=coral] .ff-cell{fill:#f4553d;fill-opacity:.86}
 body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=amber],.chosen,.origin,.ff-over) .ff-cell{fill:#fff;fill-opacity:.8}
 body.ferry-ui #app #board #tiles .hex-wrap.ff-focus .ff-cell{fill:#fff;fill-opacity:.62}
