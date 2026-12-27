@@ -24,21 +24,21 @@ const ticket=`<svg aria-hidden="true" class="quay-ticket" viewBox="0 0 118 48" p
  <path d="M5 5L110 3 113 7 90 6 8 7 7 16ZM7 32L15 38 47 40 16 40ZM70 40L104 37 111 30 109 36 104 40Z" fill="#eab276" opacity=".45"/>
  <path d="M1 3L12 1 2 10ZM117 3L106 1 116 10ZM52 43L59 40 66 43 59 46Z" fill="#ecc084"/>
  </svg>`
-const welcomeHelp='Deploy your crew, play action cards and find the winning hit.'
+const welcomeHelp='Learn to move, attack and win in four training battles.'
 export const welcomePortalHTML=()=>`<div class="port-landing">
  ${crossing('mechanarch',2)}${wordmark}
  <div class="port-choices"><h2 id="welcome-portal-title">Your first battle</h2>
  <p id="welcome-portal-description"><span class="quay-reading">${welcomeHelp}</span></p>
  <span class="sr-only" hidden id="welcome-portal-summary">${welcomeHelp}</span>
- <button id="first-tutorial-start" class="port-command port-primary" type="button">${rally('Play tutorial')}</button>
- <button id="first-tutorial-skip" class="port-command" type="button" data-close>Skip for now</button>
+ <button id="first-tutorial-start" class="port-command port-primary" type="button">${rally('Start training')}</button>
+ <button id="first-tutorial-skip" class="port-command" type="button">Skip training</button>
  <small>Replay any battle in Settings → Help &amp; Tutorials.</small></div></div>`
 export function bindWelcomePortal(dialog,{choose,reduced}){
  // The visible sentence includes interactive glossary buttons. Keep the spoken summary plain.
  dialog.setAttribute('aria-describedby','welcome-portal-summary')
  dialog.tabIndex=-1
  dialog.focus({preventScroll:true})
- for(const button of dialog.querySelectorAll('button')){
+ for(const button of dialog.querySelectorAll('#first-tutorial-start, #first-tutorial-skip')){
   button.onclick=async()=>{
    if(dialog.hasAttribute('aria-busy'))return
    dialog.setAttribute('aria-busy','true')

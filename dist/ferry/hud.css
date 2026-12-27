@@ -48,7 +48,7 @@
  }
  .ferry-ui #app .ferry-hit>*{visibility:hidden!important;pointer-events:none!important}
  .ferry-ui #app .ferry-hit:focus-visible{outline:2px solid #ffebac!important;outline-offset:-2px!important}
- .ferry-ui #app .ferry-hit:not(:disabled):active{background:#ffefb427!important}
+ .ferry-ui #app .ferry-hit:not(:disabled):active{background:#fff1b946!important;box-shadow:inset 0 0 0 2px #ffdf91b3!important}
  .ferry-ui #app button:disabled{cursor:default!important}
  .ferry-ui #app .ferry-hit[hidden],.ferry-ui #app :is(#hand,#return-status,#ferry-notice)[hidden]{display:none!important}
  .ferry-ui #menu{--fl:44%;--fw:12%;--ft:0px;--fh:12cqw}
@@ -140,7 +140,9 @@
  .ferry-ui #app #own-chip{left:unset!important;right:23%!important}
  .ferry-ui #app :is(#own-chip,#rival-chip)[data-value="0"]{display:none!important}
  .ferry-ui #app .ferry-paint .unavailable{filter:grayscale(.94) brightness(.77)!important}
- .ferry-ui #app .ferry-paint .chosen{filter:brightness(1.14) drop-shadow(0 0 2px #ffd479)!important}
+ .ferry-ui #app .ferry-paint .chosen:not(.unavailable){filter:drop-shadow(0 0 1px #fffbd1) drop-shadow(0 0 4px #ffb52e)!important}
+ .ferry-ui #app .ferry-paint .f-command.chosen:not(.unavailable) .cmd>g>path:first-of-type{fill:#ffca60;stroke:#fff4b8;stroke-width:2px}
+ .ferry-ui :is(#ferry-lesson button,.port-command,.modal-actions button,.rp-sign):not(:disabled):active{filter:brightness(1.2)!important}
  .ferry-ui #app #action-options:not(:empty),.ferry-ui.f-building:not(.f-confirm) #app #selected-details{bottom:69cqw!important}
  .ferry-ui.f-slip #app #action-options:not(:empty),.ferry-ui.f-confirm #app #action-options:not(:empty){bottom:73cqw!important}
  @media(prefers-reduced-motion:no-preference) {

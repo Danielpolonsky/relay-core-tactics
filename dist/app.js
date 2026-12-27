@@ -320,14 +320,30 @@ function openPlayEntry(){
  modal(closeButton()+`<header class="chapter-heading"><img class="chapter-crest" src="${menuPaintURL('first-chapter-assets/crest.webp')}" alt=""><span class="chapter-kicker">First chapter</span><h2>Begin your journey</h2></header><div class="chapter-paths"><button class="chapter-choice chapter-campaign" id="play-create" type="button"><img src="${menuPaintURL('first-chapter-assets/campaign.webp')}" alt=""><span class="chapter-label"><strong>Start Campaign</strong><small>Create an account<br>Unlock factions &amp; earn cards</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><div class="chapter-divider"><i></i><span>Other paths</span><i></i></div><button class="chapter-choice" id="play-signin" type="button"><img src="${menuPaintURL('first-chapter-assets/signin.webp')}" alt=""><span class="chapter-label"><strong>Sign in</strong><small>Continue your collection</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button class="chapter-choice" id="play-practice" type="button"><img src="${menuPaintURL('first-chapter-assets/practice.webp')}" alt=""><span class="chapter-label"><strong>Practice</strong><small>No account needed</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet'+(chapterPainted?' chapter-paints-ready':''));
  returnHome=true;wireClose();$('#play-create').onclick=()=>openSignIn(true);$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true,quick:true});
 }
-async function offerFirstTutorial(continueEntry,rememberRoute=false){
- rememberFirstVisit('pending');
- modal(welcomePortalHTML(),'first-tutorial-sheet welcome-portal-sheet');
- bindWelcomePortal($('.welcome-portal-sheet'),{reduced:()=>!settings.motion,choose:async choice=>{
-  if(choice==='tutorial'){firstTutorialReturn=rememberRoute?continueEntry:null;startTutorial('core');}
-  else {School.mark('skip:invitation');await continueEntry();}
-  rememberFirstVisit(choice);
- }});
+function offerFirstTutorial(continueEntry){
+ rememberFirstVisit('pending')
+ modal(welcomePortalHTML(),'first-tutorial-sheet welcome-portal-sheet')
+ bindWelcomePortal($('.welcome-portal-sheet'),{reduced:()=>!settings.motion,choose:choice=>{
+  if(choice==='tutorial')beginOnboarding(continueEntry)
+  else {rememberFirstVisit('skip');School.mark('skip:invitation');void continueEntry()}
+ }})
+}
+function beginOnboarding(continueEntry){
+ firstTutorialReturn=continueEntry
+ rememberFirstVisit('tutorial')
+ const saved=readTutorial()
+ const n=saved&&!School.completed(saved.n)?saved.n:firstUnfinishedBattle()
+ startTutorial(n,readTutorial(n))
+}
+function confirmSkipTraining(back){
+ modal('<h2>Skip training?</h2><p>You can pick up where you left off in Settings under Help &amp; Tutorials.</p><div class="modal-actions"><button class="primary" id="keep-training" data-close>Keep training</button><button class="secondary" id="skip-training">Skip training</button></div>')
+ $('#keep-training').onclick=back
+ $('#skip-training').onclick=skipTraining
+}
+function skipTraining(){
+ School.mark('skip:'+tutorial.n)
+ rememberFirstVisit('skip')
+ exitTutorial()
 }
 function returnFromFirstTutorial(){
  if(!firstTutorialReturn)return false;
@@ -731,6 +747,7 @@ function deployLabel(label,cost){
  return esc(label)+'<span class="deploy-price" aria-hidden="true">'+cost+'</span>'
 }
 function selectDeploy(id){const u=state.units[id];if(!u)return;if(mode==='deploy'&&actorId===id){clearSelection();render();return;}
+ if(hasSelection()&&humanTurn()&&(u.team!==state.activeTeam||!E.canDeploy(state,u)))dismissOrder();
  if(!humanTurn()||u.team!==state.activeTeam){toast(reserveReason(u,humanTurn()));return;}if(!E.canDeploy(state,u)){toast(CH[u.characterId].name+': '+reserveReason(u,true));return;}
  clearSelection();mode='deploy';actorId=id;recompute();const hexes=available.map(a=>a.hex);if(hexes.length===1&&!tutorial)selectedAction=available[0];render();}
 function deployFx(command){if(Combat.tells(state.events))return;setTimeout(()=>sound('deploy'),settings.motion?330:0);if(!settings.motion||document.body.classList.contains('reduced-motion'))return;const u=state.units[command.unitId];if(!u?.position)return;const {x,y}=xy(u.position),el=document.getElementById('unit-'+u.id),again=u.deployments>1;
@@ -1486,16 +1503,34 @@ function confirmConcede(yes){modal(`<div class="sheet-heading"><h2>Concede this 
 function selectionHome(){return selectedCard?'#hand [data-card="'+selectedCard+'"]':mode==='deploy'&&actorId?'[data-deploy-pick="'+actorId+'"]':selectedBuilding?'[id="building-'+selectedBuilding+'"]':actorId?'[id="unit-'+actorId+'"]':null;}
 function refocus(sel){requestAnimationFrame(()=>requestAnimationFrame(()=>{const now=document.activeElement;if(now&&now!==document.body)return;const t=sel&&$(sel);(t&&t.getClientRects().length?t:$('#end-turn'))?.focus({preventScroll:true});}));}
 function focusDrawn(t,before){requestAnimationFrame(()=>requestAnimationFrame(()=>{const fresh=state.players[t].hand.find(x=>!before.includes(x));($(fresh?'#hand [data-card="'+fresh+'"]':'#hand [data-card]')||$('#hand [data-card]'))?.focus({preventScroll:true});}));}
-function selectCard(id){if(!humanTurn())return;dropChoice=null;if(cycleMode){cycleMode=false;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}firstBuildHex=null;selectedBuilding=null;selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+function selectCard(id){if(!humanTurn())return;if(selectedCard===id&&!cycleMode){dismissOrder();return;}dropChoice=null;if(cycleMode){cycleMode=false;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}firstBuildHex=null;selectedBuilding=null;selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+// Keep the unit ready for another order, but drop every pending target.
+function dismissOrder(){
+ cycleMode=false
+ clearSelection(actorId)
+ dismissActionHelp()
+ render()
+}
+function outsideOrder(e){
+ if(modalOpen||!humanTurn()||(!hasSelection()&&!cycleMode))return
+ // These controls resolve the current order or select a new one themselves.
+ if(e.target.closest?.('[data-hex],#tokens .unit,#building-tokens .building,[data-card],[data-deploy-pick],[data-basic],[data-actor],[data-option],#general-command,#thaw-command,#confirm,#cancel,#cycle,#cycle-side,#cycle-selected,#ferry-outcome,#action-options'))return
+ dismissOrder()
+}
+document.addEventListener('click',outsideOrder,true)
+// Disabled buttons do not dispatch clicks on mobile or desktop.
+document.addEventListener('pointerup',e=>{
+ if(e.isPrimary&&e.button===0&&!modalOpen&&(hasSelection()||cycleMode)&&humanTurn()&&e.target.closest?.('#app button:disabled'))dismissOrder()
+},true)
 function selectBasic(action,id=null){
  if(!humanTurn())return;
  const previous=id||actorId,u=state.units[previous];
  if(action!=='handoff'&&(!u?.position||u.team!==state.activeTeam))return;
- if(!id&&mode===action&&actorId)return;
+ if(!id&&mode===action&&actorId){dismissOrder();return;}
  clearSelection(previous);mode=action;
  if(action==='handoff'&&state.core.mode==='carried'&&state.units[state.core.carrierId].team===state.activeTeam)actorId=state.core.carrierId;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectThaw(){if(!humanTurn())return;const chosen=state.units[actorId];clearSelection();mode='thaw';actorId=chosen&&chosen.team===state.activeTeam&&E.cold(state,chosen)?chosen.id:null;recompute();if(actorId&&available.length===1&&!available[0].hexes)selectedAction=available[0];finishSelection();}
-function selectGeneral(){if(!humanTurn())return;if(mode==='general'&&!tutorial&&phoneMQ.matches){clearSelection();render();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(available.length===1)selectedAction=available[0];finishSelection();}
+function selectGeneral(){if(!humanTurn())return;if(mode==='general'){dismissOrder();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(available.length===1)selectedAction=available[0];finishSelection();}
 function chooseActor(id){
  if(dropChoice&&dropChoice.card===selectedCard){
   if(!dropChoice.actors.includes(id)){toast('Choose a highlighted crew member.');return}
@@ -1507,9 +1542,15 @@ function pickUnit(id){const u=state.units[id];
  if(hasSelection()&&u?.position&&actorId===id&&humanTurn()&&!available.some(a=>actionFocus(a).some(p=>E.eq(p,u.position)))){
   clearSelection();render();return
  }
- if(selectedBuilding&&['fire','travel','repair','dismantle'].includes(mode)&&u?.team===state.activeTeam){if(['travel','repair'].includes(mode)&&!u.isGeneral)chooseActor(id);else toast('Choose a highlighted enemy or a building action.');return;}if(!u?.position)return;if(!humanTurn()){if(!busy)inspect(id);return;}if(!hasSelection()){if(u.team===state.activeTeam)selectBasic('step',id);else inspect(id);return;}if(!actorId&&u.team===state.activeTeam){chooseActor(id);return;}const targetActions=available.filter(a=>actionFocus(a).some(p=>E.eq(p,u.position)));if(targetActions.length){pickHex(u.position);return;}if(selectedCard&&cardDef(selectedCard).kind==='signature'&&u.team===state.activeTeam&&cardDef(selectedCard).actor!==u.characterId){toast(cardDef(selectedCard).name+' belongs to '+CH[cardDef(selectedCard).actor].name+' only.');return;}if(u.team===state.activeTeam&&(mode!=='printed'&&mode!=='general'||cardDef(selectedCard)?.actor==='anyFriendly'))chooseActor(id);else toast(mode==='printed'&&u.isGeneral&&u.team!==state.activeTeam&&actorId&&E.dist(state.units[actorId].position,u.position)>2?'Target the general from within 2 hexes.':mode==='printed'&&u.isGeneral&&cardDef(selectedCard)?.effect.handler==='heal'?'General damage is permanent. Healing restores crew.':selectionBlockReason()||(mode==='step'?'Hex occupied. Choose a highlighted free hex.':'Invalid target. Choose a highlighted target.'));}
+ if(selectedBuilding&&['fire','travel','repair','dismantle'].includes(mode)&&u?.team===state.activeTeam){if(['travel','repair'].includes(mode)&&!u.isGeneral)chooseActor(id);else toast('Choose a highlighted enemy or a building action.');return;}if(!u?.position)return;if(!humanTurn()){if(!busy)inspect(id);return;}if(!hasSelection()){if(u.team===state.activeTeam)selectBasic('step',id);else inspect(id);return;}if(!actorId&&u.team===state.activeTeam){chooseActor(id);return;}const targetActions=available.filter(a=>actionFocus(a).some(p=>E.eq(p,u.position)));if(targetActions.length){pickHex(u.position);return;}
+ if(mode==='step'||mode==='jab'){
+  if(u.team===state.activeTeam){clearSelection(id);render()}
+  else dismissOrder()
+  return
+ }
+ if(selectedCard&&cardDef(selectedCard).kind==='signature'&&u.team===state.activeTeam&&cardDef(selectedCard).actor!==u.characterId){toast(cardDef(selectedCard).name+' belongs to '+CH[cardDef(selectedCard).actor].name+' only.');return;}if(u.team===state.activeTeam&&(mode!=='printed'&&mode!=='general'||cardDef(selectedCard)?.actor==='anyFriendly'))chooseActor(id);else toast(mode==='printed'&&u.isGeneral&&u.team!==state.activeTeam&&actorId&&E.dist(state.units[actorId].position,u.position)>2?'Target the general from within 2 hexes.':mode==='printed'&&u.isGeneral&&cardDef(selectedCard)?.effect.handler==='heal'?'General damage is permanent. Healing restores crew.':selectionBlockReason()||(mode==='step'?'Hex occupied. Choose a highlighted free hex.':'Invalid target. Choose a highlighted target.'));}
 
-function pickHex(p){if(!hasSelection()||!humanTurn())return;if(!actorId){const u=E.at(state,p);if(u?.team===state.activeTeam)chooseActor(u.id);else toast('Choose your unit first.');return;}const actions=available.filter(a=>actionFocus(a).some(v=>E.eq(v,p)));if(!actions.length){toast(selectionBlockReason()||(mode==='step'?(actorId&&state.units[actorId]?.isGeneral?'General: Move 1 within home zone.':'This unit can move up to '+E.moveRange(state,state.units[actorId])+' hexes. Choose a highlighted free destination.'):'Choose a highlighted hex or another order.'));return;}
+function pickHex(p){if(!hasSelection()||!humanTurn())return;if(!actorId){const u=E.at(state,p);if(u?.team===state.activeTeam)chooseActor(u.id);else dismissOrder();return;}const actions=available.filter(a=>actionFocus(a).some(v=>E.eq(v,p)));if(!actions.length){dismissOrder();return}
  if(scene&&selectedCard&&!firstBuildHex&&actions.some(a=>a.recipientId||a.targetIds?.length>1)){
   firstBuildHex={...p};selectedAction=null;focused=null;render();
   $('#instruction').textContent=actions.some(a=>a.recipientId)?'Choose the ally who receives the shield.':'Choose the second enemy to mark.';
@@ -2957,13 +2998,19 @@ function readTutorial(n){
  const p=School.checkpoint(n)
  return p?.v===1&&Number.isInteger(p.n)&&p.n>=1&&p.n<=4&&Array.isArray(p.events)?p:null
 }
+// Only the tab still playing a manual replay should resume it on reload.
+const trainingTab='relay.training.active:'+(account.signedIn?account.name.toLowerCase():'guest:')
+function setTrainingTab(n){
+ try{if(n)sessionStorage.setItem(trainingTab,String(n));else sessionStorage.removeItem(trainingTab)}catch{}
+}
 function saveTutorial(){
  if(!tutorial||tutorial.completed||state.phase==='ended')return
  const {n,seed,events}=tutorial
  School.saveRun(n,{v:1,n,seed,events,handView,threat:settings.threat})
 }
+function firstUnfinishedBattle(){return [1,2,3,4].find(n=>!School.completed(n))||1}
 function nextTrainingBattle(){
- return readTutorial()?.n||[1,2,3,4].find(n=>!School.completed(n))||1
+ return readTutorial()?.n||firstUnfinishedBattle()
 }
 function tutorialIntro(n){
  if(!Number.isInteger(n))n=undefined
@@ -2993,7 +3040,10 @@ function startTutorial(n=1,progress=null){
  }catch{
   modal('<h2>Lesson changed</h2><p>This checkpoint uses different rules. Your other battles are safe.</p><div class="modal-actions"><button class="primary" id="retry-training">Restart this battle</button><button class="secondary" id="training-home">Back home</button></div>')
   $('#retry-training').onclick=()=>startTutorial(n)
-  $('#training-home').onclick=()=>welcome('battle')
+  if(firstTutorialReturn){
+   $('#training-home').textContent='Skip training'
+   $('#training-home').onclick=()=>{rememberFirstVisit('skip');School.mark('skip:'+n);returnFromFirstTutorial()}
+  }else $('#training-home').onclick=()=>welcome('battle')
   return
  }
  if(!tutorial){
@@ -3002,6 +3052,7 @@ function startTutorial(n=1,progress=null){
  }
  ticket++;clearTimeout(botTimer);busy=false;lastUndo=null;scene=null;replay=null;setupObjective='assault';cycleMode=false
  Combat.reset();hideCaption();hideRecap();recap=null
+ setTrainingTab(firstTutorialReturn?null:n)
  tutorial={n,step:run.step,seed:progress?.seed??run.seed,events:history,hint:0}
  state=run.s;initial=opening;log=messages
  handView=progress?.handView==='actions'?'actions':'crew';handViewTeam='S';handViewByTeam={S:handView}
@@ -3009,6 +3060,8 @@ function startTutorial(n=1,progress=null){
  clearSelection(['strike','engage','forward'].includes(run.step)?stage()?.actorId:null);drawTiles();closeModal();saveTutorial()
 }
 function exitTutorial(){
+ if(firstTutorialReturn&&firstVisitChoice==='tutorial')return tutorialMenu()
+ setTrainingTab(null)
  saveTutorial();spotlight.hide();tutorial=null;cycleMode=false;ticket++;clearTimeout(botTimer);busy=false;lastUndo=null
  if(tutorialReturn){
   settings.threat=tutorialReturn.threat
@@ -3021,13 +3074,14 @@ function exitTutorial(){
 }
 function tutorialMenu(){
  spotlight.hide()
- showRopePause({kind:'Lesson',status:battles[tutorial.n-1],resumeId:'return-tutorial',resumeLabel:'Resume battle',menuId:'exit-tutorial',menuLabel:'Save & exit',canConcede:false,
- extra:'<button class="secondary" id="training-rules">Battle rules</button><button class="secondary" id="skip-training">Skip training</button>'+(tutorial.step?'':'<button class="secondary" id="training-concede">Concede battle</button>')})
+ showRopePause({kind:'Lesson',status:battles[tutorial.n-1],resumeId:'return-tutorial',resumeLabel:'Resume battle',menuId:firstTutorialReturn?'ask-skip-training':'exit-tutorial',menuLabel:firstTutorialReturn?'Skip training':'Save & exit',canConcede:false,
+ extra:'<button class="secondary" id="training-rules">Battle rules</button>'+(firstTutorialReturn?'':'<button class="secondary" id="skip-training">Skip training</button>')+(tutorial.step?'':'<button class="secondary" id="training-concede">Concede battle</button>')})
  $('#return-tutorial').onclick=closeModal
  $('#restart-tutorial').onclick=()=>startTutorial(tutorial.n)
- $('#exit-tutorial').onclick=exitTutorial
+ if(firstTutorialReturn)$('#ask-skip-training').onclick=()=>confirmSkipTraining(closeModal)
+ else $('#exit-tutorial').onclick=exitTutorial
  $('#training-rules').onclick=()=>help('basics',tutorialMenu)
- $('#skip-training').onclick=()=>{School.mark('skip:'+tutorial.n);rememberFirstVisit('skip');exitTutorial()}
+ if($('#skip-training'))$('#skip-training').onclick=skipTraining
  if($('#training-concede'))$('#training-concede').onclick=()=>confirmConcede(()=>{closeModal();commit({type:'concede',team:'S'},true)})
 }
 function stepEvent(event){
@@ -3085,22 +3139,27 @@ function renderTutorial(){
 }
 function finishTutorial(){
  const {n}=tutorial,win=state.winner==='S'
- tutorial.completed=true;spotlight.hide();School.saveRun(n,null)
+ tutorial.completed=true;spotlight.hide();setTrainingTab(null);School.saveRun(n,null)
  if(win){
   School.mark('battle:'+n)
   if(n===4){settings.tutorialComplete=true;saveSettings();rememberFirstVisit('completed')}
  }
+ const gated=firstTutorialReturn&&firstVisitChoice==='tutorial'
  const title=win?(n===4?'Training complete':'Victory!'):state.winner?'Defeat':'Draw'
  modal(`<div class="eyebrow">${n} / 4 · ${battles[n-1]}</div><h2 class="reward-title">${title}</h2>
- <p class="result-reason">${win?(n===4?'You won a full battle on your own.':'The enemy general has fallen.'):'Try again or return to a previous lesson.'}</p>
+ <p class="result-reason">${win?(n===4?'You won a full battle on your own.':'The enemy general has fallen.'):gated?'Try again to continue training.':'Try again or return to a previous lesson.'}</p>
  ${state.winner?celebrate(state.winner,win):''}<div class="rs-side"><div class="modal-actions">
  ${win&&n<4?'<button id="next-training" class="primary">'+battles[n]+' →</button>':''}
  ${!win?'<button id="retry-training" class="primary">Try again</button>':''}
- <button id="tutorial-done" class="${win&&n===4?'primary':'secondary'}">Continue to game</button>
- <button id="review-training" class="secondary">Review a lesson</button></div></div>`,
+ ${gated?'<button id="ask-skip-training" class="secondary">Skip training</button>':
+ '<button id="tutorial-done" class="'+(win&&n===4?'primary':'secondary')+'">Continue to game</button><button id="review-training" class="secondary">Review a lesson</button>'}</div></div>`,
  'result match-sheet result-sheet standard-sheet reward-page outcome-'+(win?'win':'loss'))
- if($('#next-training'))$('#next-training').onclick=()=>tutorialIntro(n+1)
+ if($('#next-training'))$('#next-training').onclick=()=>gated?startTutorial(n+1,readTutorial(n+1)):tutorialIntro(n+1)
  if($('#retry-training'))$('#retry-training').onclick=()=>startTutorial(n)
+ if(gated){
+  $('#ask-skip-training').onclick=()=>confirmSkipTraining(finishTutorial)
+  return
+ }
  $('#tutorial-done').onclick=exitTutorial
  $('#review-training').onclick=()=>{firstTutorialReturn=null;exitTutorial();openHelpHub()}
 }
@@ -3149,13 +3208,20 @@ const trainingReady=School.attach(account)
 Guides.install({enabled:School.enabled,seen:School.seen,mark:School.mark,startLesson,openHelp:openHelpHub,
  openScreen:id=>{if(['robots','aliens','squirrels','frost'].includes(id))return navigateWelcome('factions',{realm:id});const open={home:()=>welcome('battle'),decks:()=>welcome('decks'),custom:()=>{returnHome=true;setup(activeDeck().id)},arenas:openArenas,friends:()=>onlineIntro(),account:()=>welcome('account'),builder:()=>{returnHome=true;builderFrom='home';crewBuilder()}};open[id]?.()},
  finishLesson:()=>{scene=null;welcome('battle')},suppress:()=>!!(tutorial||replay||onlineEnabled||!firstVisitChoice&&!previousVisit||$('.welcome-portal-sheet'))})
-if(trialRequested)await beginStarterTrial(gameQuery.get('starter-trial'),gameQuery.get('play')==='ranked');
+// A settings write or a checkpoint is not permission to leave onboarding.
+// Grandfather players of the retired tutorial who have no current training run.
+let legacyVisit=false
+try{legacyVisit=firstVisitChoice==='tutorial'&&!!localStorage.getItem('relay.tutorial.v2')&&!readTutorial()&&!School.completed(1)}catch{}
+const onboarding=!account.signedIn&&!settings.tutorialComplete&&!School.completed(4)&&(
+ firstVisitChoice==='pending'||firstVisitChoice==='tutorial'&&!legacyVisit||
+ !firstVisitChoice&&!previousVisit&&!savedGame&&!custom&&!savedDecks.length)
+if(!onboarding&&trialRequested)await beginStarterTrial(gameQuery.get('starter-trial'),gameQuery.get('play')==='ranked');
 else if(!inviteCode&&gameQuery.get('onboarding')==='1'&&collectionUI&&(collectionUI.campaign().needsStarter||gameQuery.get('entry')==='campaign')){location.replace('./campaign/'+(gameQuery.get('play')==='ranked'?'?play=ranked':''));}
-else if(!inviteCode&&gameQuery.get('campaign')==='battle')await resumeAuthoritativeBattle({expected:'campaign'});
-else if(!inviteCode&&gameQuery.get('board-test')==='1')startBoardTest();
+else if(!onboarding&&!inviteCode&&gameQuery.get('campaign')==='battle')await resumeAuthoritativeBattle({expected:'campaign'});
+else if(!onboarding&&!inviteCode&&gameQuery.get('board-test')==='1')startBoardTest();
 else{
  drawTiles();render();
- if(!inviteCode){
+ if(!onboarding&&!inviteCode){
   // Prepare and bind every first tab in one non-yielding startup pass. The host
   // cannot be seen, tapped or measured as an active screen during preparation.
   // No simulated clicks, game actions or asynchronous route commits are involved.
@@ -3165,27 +3231,54 @@ else{
    welcome(tab);landingPages.set(tab,root.firstElementChild);root.replaceChildren();
   }}finally{preparingLanding=false;root.hidden=false;root.style.removeProperty('display');}
   try{const dest=gameQuery.get('tab');welcome(['decks','factions','account'].includes(dest)?dest:'battle')}finally{swappingLanding=false;}
- }else welcome();
+ }else if(!onboarding)welcome();
  // Fresh visitors decide once, before any requested ranked or friend entry.
  // A pending decision survives reloads; established players retain their normal route.
  const initialTab=['decks','factions','account'].includes(gameQuery.get('tab'))?gameQuery.get('tab'):'battle';
- const enterRequestedRoute=async()=>{if($('.first-tutorial-sheet')||tutorial===null&&!$('.modal.home'))welcome(initialTab);
+ const enterRequestedRoute=async()=>{if(!$('.modal.home'))welcome(initialTab);
   if(inviteCode)onlineIntro(inviteCode);
   else if(gameQuery.get('entry')==='campaign'&&gameQuery.get('play')!=='ranked'){if(account.signedIn)campaignLink();else openPlayEntry();}
   else if(gameQuery.get('play')==='ranked'&&!standalonePractice){if(collectionUI?.ranked()?.status==='matched'||collectionUI?.ranked()?.status==='queued')await resumeAuthoritativeBattle({expected:'ranked'});else openRanked();}
  };
- const needsFirstTutorial=(firstVisitChoice==='pending'||!firstVisitChoice&&!previousVisit)&&!account.signedIn&&!savedGame&&!settings.tutorialComplete&&!readTutorial()&&!custom&&!savedDecks.length;
- if(gameQuery.get('entry')==='tutorial'&&!inviteCode&&!gameQuery.has('play')){
-  if(needsFirstTutorial)rememberFirstVisit('tutorial');
-  // On another device, load an account's existing run before creating a new one.
-  if(account.signedIn)await trainingReady;
-  tutorialIntro();
+ const direct=gameQuery.get('entry')==='tutorial'&&!inviteCode&&!gameQuery.has('play')
+ let activeLesson
+ try{activeLesson=Number(sessionStorage.getItem(trainingTab))}catch{}
+ if(onboarding){
+  if(firstVisitChoice==='tutorial'||direct)beginOnboarding(enterRequestedRoute)
+  else offerFirstTutorial(enterRequestedRoute)
+ }else if(direct||activeLesson&&!inviteCode&&!gameQuery.has('play')&&!gameQuery.has('entry')){
+  if(account.signedIn)await trainingReady
+  const progress=activeLesson&&readTutorial(activeLesson)
+  if(progress)startTutorial(progress.n,progress)
+  else if(direct)tutorialIntro()
+  else await enterRequestedRoute()
  }
- else if(needsFirstTutorial)await offerFirstTutorial(enterRequestedRoute,!!inviteCode||gameQuery.get('play')==='ranked'||gameQuery.get('entry')==='campaign');
  else await enterRequestedRoute();
 }
 // Do not expose a partial raw board on a route reload: wait briefly for the actual played atlases.
 if(gameQuery.get('campaign')==='battle'&&canonicalView?.room?.phase==='playing'&&!modalOpen){const assets=[...new Set(Array.from(document.querySelectorAll('#board image[href]')).map(e=>e.getAttribute('href')).filter(v=>v&&!v.startsWith('#')))];await Promise.race([Promise.allSettled(assets.map(src=>{const i=new Image();i.src=src;return i.decode?.()??Promise.resolve();})),new Promise(ok=>setTimeout(ok,2800))]);}
+// Another tab can advance the same guest battle while this page is frozen.
+function refreshOnboarding(){
+ if(document.hidden)return
+ if($('.first-tutorial-sheet')){
+  // This tab may have been opened before the player started in another tab.
+  if(readTutorial())try{
+   if(localStorage.getItem(FIRST_VISIT_TUTORIAL)==='tutorial')location.reload()
+  }catch{}
+  return
+ }
+ if(!firstTutorialReturn||!tutorial||tutorial.completed||state.phase==='ended')return
+ const latest=readTutorial(tutorial.n)
+ if(School.completed(tutorial.n)){
+  if(!School.completed(4)){const n=firstUnfinishedBattle();startTutorial(n,readTutorial(n))}
+  else {rememberFirstVisit('completed');exitTutorial()}
+ }else if(latest&&(latest.seed!==tutorial.seed||JSON.stringify(latest.events)!==JSON.stringify(tutorial.events))){
+  startTutorial(latest.n,latest)
+ }
+}
+document.addEventListener('visibilitychange',refreshOnboarding)
+window.addEventListener('pageshow',refreshOnboarding)
+window.addEventListener('focus',refreshOnboarding)
 $('#relay-boot')?.remove();
 entryAfterBoot?.();entryAfterBoot=null;
 // These are background detail upgrades, not prerequisites for a tap.
@@ -3220,7 +3313,7 @@ function inspectBuilding(id){
  owner:b.team===viewTeam()?'Your structure':'Rival structure',extra:'<p>'+(!E.buildingActive(state,b)?'Under construction · activates next own turn':d.faction==='robots'?(E.powered(state,b)?'Active · powered':'Active · disconnected'):'Active')+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Structure rules</button>'}),'painted-inspector field-inspector');wireClose();$('[data-field-codex]').onclick=()=>inspectStructureJournal(id);
 }
 function inspectStructureJournal(id){const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+buildingArt(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div class="book-stat health"><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div class="book-stat '+(d.faction==='robots'?'energy':'shield')+'"><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();$('[data-close]').onclick=()=>inspectBuilding(id);}
-function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}
+function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){if(humanTurn()&&hasSelection()){dismissOrder();return}inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}
 function renderBuildings(){let layer=$('#building-tokens');if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='building-tokens';$('#tokens').before(layer);}const list=E.structures(state),ids=new Set(list.map(b=>'building-'+b.id));for(const el of [...layer.children])if(!ids.has(el.id))el.remove();
  for(const b of list){const d=CH[b.characterId],p=xy(b.position),active=E.buildingActive(state,b),on=active&&d.faction==='robots'&&E.powered(state,b),target=available.some(a=>actionFocus(a).some(v=>E.eq(v,b.position))),T=TEAM[b.team],w=d.name.length*6.4+18;let g=document.getElementById('building-'+b.id),fresh=false;if(!g){fresh=true;g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='building-'+b.id;g.dataset.buildingId=b.id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.onclick=e=>{e.stopPropagation();pickBuilding(b.id);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickBuilding(b.id);}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspectBuilding(b.id);}};g.setAttribute('aria-keyshortcuts','I');g.setAttribute('aria-description','Press I for full details');layer.append(g);}
   g.setAttribute('class',`building ${active?'':'constructing'} ${target?'targetable':''}`);g.style.transform=`translate(${p.x}px,${p.y}px)`;g.setAttribute('aria-label',`${b.team===viewTeam()?'Your':'Rival'} ${d.name}, ${b.health} health, ${active?'active':'under construction'}`);

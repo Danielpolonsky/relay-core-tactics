@@ -27,7 +27,7 @@ const n=({second:2,third:3})[mode]||4;
  async function enter(){
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForSelector('#ferry-lesson:not([hidden])',{timeout:35000});
-  for(const selector of ['#lesson-pause','#exit-tutorial','.art-settings summary','#learn','[data-training="'+n+'"]'])await tap(selector);
+  for(const selector of ['#lesson-pause','#ask-skip-training','#skip-training','.art-settings summary','#learn','[data-training="'+n+'"]'])await tap(selector);
  }
  async function guide(){
   const step=()=>page.locator('#ferry-lesson').evaluate(e=>e.hidden?null:e.dataset.step);

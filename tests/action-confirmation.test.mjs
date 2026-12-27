@@ -5,7 +5,7 @@ import * as E from '../dist/engine.js';
 E.configure(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url),'utf8')));
 const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const defaults=source.split('\n').find(l=>l.startsWith('let settings='));
-const functions=['selfActionSelected','finishSelection','actionFocus','pickHex'];
+const functions=['selfActionSelected','finishSelection','actionFocus','clearSelection','dismissOrder','pickHex'];
 // Include the full selection handlers, including multi-line puzzle targeting.
 const ui=functions.map(name=>{
  const start=source.indexOf('function '+name+'(');
@@ -20,6 +20,8 @@ function controls(state,options={}){
  ${defaults}
  settings={...settings,...options.settings};
  let tutorial=options.tutorial||null,scene=options.scene||null,modalOpen=false,replay=null;
+ let cycleMode=false,dropChoice=null,selectedBuilding=null;
+ const dismissActionHelp=()=>{};
  let actorId=options.actorId||null,mode=options.mode||'step',selectedCard=options.cardId||null,selectedAction=null,firstBuildHex=null,focused=null;
  const cardDef=id=>E.CA[state.cardInstances[id]?.definitionId],hasSelection=()=>!!selectedCard||mode!=='printed',humanTurn=()=>state.phase==='actions';
  let available=E.legalActions(state,{mode,actorId,cardId:selectedCard}),commits=0,renders=0,toasts=0;
@@ -27,7 +29,7 @@ function controls(state,options={}){
  function commit(action){state=E.apply(state,action);E.invariants(state);commits++;selectedAction=null;available=[];}
  `+ui+`
  return {tap:pickHex,finish:finishSelection,preview:a=>{selectedAction=a;},setConfirm:v=>{settings.confirmActions=v;},
- snapshot:()=>({state,commits,renders,toasts,selectedAction,firstBuildHex,available})};
+ snapshot:()=>({mode,actorId,state,commits,renders,toasts,selectedAction,firstBuildHex,available})};
  `)(E,state,options);
 }
 function movement(options={}){
@@ -64,9 +66,12 @@ test('Direct mode applies the first valid movement target exactly once',()=>{
  assert.equal(after.commits,1);assert.ok(E.eq(after.state.units[a.actorId].position,p));
  assert.equal(after.state.players.S.energy,before.state.players.S.energy-1);
 });
-test('Invalid targets never submit a direct order',()=>{
- const h=movement({settings:{confirmActions:false}}),before=h.snapshot().state;h.tap({q:99,r:99});
- assert.equal(h.snapshot().commits,0);assert.equal(h.snapshot().toasts,1);assert.deepEqual(h.snapshot().state,before);
+test('Invalid targets cancel a pending order, keeping the unit ready and spending no energy',()=>{
+ const h=movement({settings:{confirmActions:false}}),before=h.snapshot(),a=before.available[0]
+ h.preview(a);h.tap({q:99,r:99});h.tap(a.path.at(-1))
+ const after=h.snapshot()
+ assert.equal(after.commits,0);assert.equal(after.mode,'printed');assert.equal(after.actorId,before.actorId)
+ assert.deepEqual(after.available,[]);assert.equal(after.selectedAction,null);assert.deepEqual(after.state,before.state)
 });
 test('The spotlight tutorial applies a target exactly once without a confirm step',()=>{
  const h=movement({settings:{confirmActions:true},tutorial:{}}),a=h.snapshot().available[0];

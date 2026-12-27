@@ -25,7 +25,8 @@ const root=document.querySelector('#app');
 try{
  if(!account.signedIn){
   let fresh=false;
-  try{fresh=!localStorage.getItem('relay.first-visit-tutorial.v1')&&!localStorage.getItem('relay.settings.v1');}catch{}
+  try{const visit=localStorage.getItem('relay.first-visit-tutorial.v1')
+   fresh=visit==='pending'||visit==='tutorial'||!visit&&!localStorage.getItem('relay.settings.v1');}catch{}
   if(fresh)location.replace('../?entry=campaign'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':''));
   root.innerHTML=`<div class="body campaign-signin">
    <section class="paper">

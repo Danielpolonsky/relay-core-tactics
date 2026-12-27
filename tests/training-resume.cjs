@@ -2,7 +2,7 @@
 // fixture is a previous version's legal, unfinished tutorial and settings.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs');
-const base='http://127.0.0.1:4173/',direct=base+'?entry=tutorial';
+const base='http://127.0.0.1:4173/';
 const storage='relay.school.1:guest:',legacyKey='relay.tutorial.v2',visit='relay.first-visit-tutorial.v1';
 const sizes={1:[320,568],2:[375,812],3:[430,932],legacy:[360,640],skip:[400,852]};
 const first={1:'objective',2:'reserve',3:'scout'};
@@ -49,8 +49,7 @@ async function check(browser,which){
    assert.deepEqual(await run(),saved);
    await help(n);
   }else await p.reload(options);
-  await p.waitForSelector(resumeSelector,{timeout:45000});
-  await tap(resumeSelector);
+  if(viaHome){await p.waitForSelector(resumeSelector,{timeout:45000});await tap(resumeSelector);}
   await wait(key);
   if(inspector)await p.waitForSelector(inspect);
   await snap(key+(viaHome?'-home':'-reload'));
@@ -86,9 +85,10 @@ async function check(browser,which){
    if(old)assert.equal(await local(legacyKey),old);
    log('returning home, manual replay, prior state preserved');
   }else{
-   await p.goto(direct,options);
+   await p.goto(base,options);
+   await tap('#first-tutorial-skip');await p.waitForSelector(home);await help(n);
    await p.waitForSelector(panel+':not([hidden])',{timeout:45000});
-   if(n!==1){await pause();await tap('#exit-tutorial');await help(n);}
+
    await wait(first[n]);
    if(n===1){
     await next('protect');await next('kiro');await hold(tapUnit('S:zip'));

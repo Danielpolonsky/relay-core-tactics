@@ -28,7 +28,7 @@ const address=offline?require('node:url').pathToFileURL(require('node:path').res
 await p.goto(address+'?entry=tutorial',{waitUntil:'domcontentloaded',timeout:60000})
 await p.waitForSelector('#ferry-lesson:not([hidden])',{timeout:22000})
 if(n!==1){
- await tap('#lesson-pause');await tap('#exit-tutorial');await p.waitForTimeout(400);await snap('home')
+ await tap('#lesson-pause');await tap('#ask-skip-training');await tap('#skip-training');await p.waitForTimeout(400);await snap('home')
  await tap('.art-settings summary');await snap('settings');await tap('#learn');await snap('hub')
  if(!n)return
  await tap('[data-training="'+n+'"]')
@@ -80,9 +80,12 @@ for(let i=0;i<50;i++){
 assert.equal(last,'done')
 if(n===1){
  await p.waitForSelector('#next-training',{timeout:12000})
+ assert.equal(await p.locator('#tutorial-done,#review-training').count(),0)
+ await tap('#ask-skip-training');await tap('#keep-training')
+ await p.waitForSelector('#next-training')
  await p.reload({waitUntil:'domcontentloaded',timeout:60000})
  await p.waitForSelector('#ferry-lesson[data-step="reserve"]',{timeout:30000})
- await tap('#lesson-pause');await tap('#exit-tutorial')
+ await tap('#lesson-pause');await tap('#ask-skip-training');await tap('#skip-training')
  await tap('.art-settings summary');await tap('#learn')
  await tap('#all-training');await tap('#continue-tutorial')
  await p.waitForSelector('#ferry-lesson[data-step="reserve"]')

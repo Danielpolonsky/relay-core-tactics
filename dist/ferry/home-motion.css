@@ -79,7 +79,7 @@
  }
  .ferry-ui .port-choices #first-tutorial-start span { font:inherit!important; color:inherit!important }
  .ferry-ui .port-choices #first-tutorial-skip {
-   margin:0 10cqw!important; height:clamp(44px,5.9dvh,58px)!important;
+   margin:0 16cqw!important; height:clamp(44px,5.4dvh,52px)!important;
    font-size:clamp(16px,4.3cqw,24px)!important; border-radius:3px 3px 5% 6% / 2px 2px 12% 13%!important;
  }
  .ferry-ui .port-panel .quay-mode {
