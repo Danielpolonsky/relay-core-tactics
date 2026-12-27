@@ -173,13 +173,28 @@ export function edgeBotOrder(s,{diagnostics}={}){
    }
   }
  }
- ar.sort((x,y)=>y.score-x.score); // stable insertion order is deterministic
+ // Reserve early probes for direct finishes and answers to a visible
+ // lethal jab. Estimates only order probes. The reducer verifies the result.
+ const own=E.general(s,team),danger=new Set();
+ if(own?.position&&limit>=EDGE_BOT_PROBES.standard){
+  for(const t of foes)if(!t.isBuilding&&E.jabPower(t)>=own.health+own.shield&&visible(t,own,E.jabRange(t)))danger.add(t.id);
+  for(const candidate of ar){
+   const {a}=candidate,t=s.units[a.targetId],actor=s.units[a.actorId];
+   if(!t||t.team===team||(!t.isGeneral&&!danger.has(t.id)))continue;
+   const e=a.type==='play'?E.matchCardDefinition(s,a.cardId)?.effect:null;
+   const flank=e?.flankBonus&&ours.some(u=>u!==actor&&E.dist(u.position,t.position)===1);
+   const power=a.action==='jab'?E.jabPower(actor):e?.handler==='damage'?
+    e.damage+(flank?e.flankBonus:0)+(t.mark?e.markedDamage||0:0):0;
+   if(power>=t.health+t.shield)candidate.priority=t.isGeneral?2:1;
+  }
+ }
+ ar.sort((x,y)=>(y.priority||0)-(x.priority||0)||y.score-x.score); // stable insertion order is deterministic
  const seen=new Set();let probes=0,best=null,bestValue=-Infinity;
  // Very Easy selects the first purposeful legal move. Higher difficulties
  // compare more actual consequences, prioritizing lethal and sound moves.
  for(const {a,score} of ar){
   if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);probes++;
-  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45;if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
+  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45+(danger.has(a.targetId)&&!n.units[a.targetId]?.position?100:0);if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
    if(v>bestValue){best=a;bestValue=v;}if(s.difficulty==='very-easy'&&best)break;
   }catch{}
  }
