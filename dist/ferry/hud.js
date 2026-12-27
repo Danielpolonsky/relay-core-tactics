@@ -49,7 +49,7 @@ function decision(s,a,ability,describe,name){
  }
  const title=a.type==='deploy'?(s.units[a.unitId]?.deployments?'Redeploy':'Deploy'):
    a.type==='thaw'?'Thaw':a.type==='general'?ability?.name:
-   a.type==='basic'?({step:'Move',jab:'Jab',handoff:'Pass'})[a.action]:
+   a.type==='basic'?({step:'Move',jab:'Attack',handoff:'Pass'})[a.action]:
    a.cardId?E.CA[s.cardInstances[a.cardId]?.definitionId]?.name:a.action||'Order'
  const who=a.type==='deploy'?name(a.unitId):target||name(a.actorId)||title
  const impact=clean($('#preview .preview-change')?.textContent).replace(who+': ','').replaceAll(' · ',' ')
@@ -212,9 +212,9 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  $('#ferry-rules').hidden=paid||!!option||!!replay||!!tutorial
  const actor=s.units[actorId]
  const cost=!selected?0:mode==='deploy'&&actor?E.deployCost(s,actor):mode==='general'?ability?.energy:cardCost??(mode?1:0)
- const can=kind=>human&&energy>=1&&!actor?.frozen&&E.legalActions(s,{mode:kind,actorId:actor?.position?actor.id:null}).length>0
- const basic={step:can('step'),jab:can('jab')}
- const cycle=!$('#cycle-side').hidden&&!selected&&!tutorial?(cycleMode?'Pick card':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
+ // The painted controls and native hit targets must agree, including an empty selection.
+ const basic={step:!$('[data-basic="step"]').disabled,jab:!$('[data-basic="jab"]').disabled}
+ const cycle=!$('#cycle-side').hidden&&!selected?(cycleMode?'Pick card':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
  const canThaw=actor&&['step','jab','handoff'].includes(mode)&&E.cold(s,actor)&&actor.team===view
  const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option&&!tutorial
  const round=Math.max(1,Math.ceil(s.globalTurn/2))

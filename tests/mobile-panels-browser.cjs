@@ -45,7 +45,7 @@ const url=process.env.RELAY_TEST_URL||(offline?pathToFileURL(path.join(__dirname
   const r=await text.boundingBox();await text.click({position:{x:r.width-3,y:r.height-3}});assert.ok((await text.getAttribute('class')).includes('open'),'Description expands when tapping more');await bounded(page);
  }
  try{for(const viewport of [{width:320,height:568},{width:360,height:640},{width:390,height:844}]){
-  let training=T.makeTutorial();for(let i=0;i<=4;i++)training=T.applyTutorial(training,i,T.tutorialCommand(training,i));
+  let training=T.makeTrack('buildings');training=T.applyTutorial(training,'build',T.tutorialCommand(training,'build'));
   const pylon=E.structures(training,'S')[0];
   // A completed-order checkpoint opens a bounded inspection dialog.
   let {ctx,page}=await open(viewport,training,{step:0,waiting:true});

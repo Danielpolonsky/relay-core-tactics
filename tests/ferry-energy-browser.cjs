@@ -113,24 +113,32 @@ async function main(){
     console.log(id,readout.count)
    }
    const finish=async(name,cost)=>{
-    if(confirmActions){
-     await p.locator('#confirm').waitFor()
-     await check(name+'-confirm')
-     await tap('#confirm')
-    }
+    assert.equal(await p.locator('#confirm').isVisible(),false,name+' applies directly even with legacy preferences')
     amount-=cost
     await check(name)
     await p.waitForFunction(()=>!document.querySelector('#cx-ink *,#cx-water *,.cx-held,.cx-num'))
    }
-   const move=async()=>{
-    await tap('[data-hex="0,1"]');await tap('[data-basic=step]');await tap('[data-hex].available')
+   const move=async(keep=false)=>{
+    if(!keep)await tap('[data-hex="0,1"]')
+    assert.equal(await p.locator('[data-basic=step]').isEnabled(),true)
+    await tap('[data-basic=step]');await tap('[data-hex].available')
     await finish('move',1)
    }
    await check('start')
+   const basics=async() => p.locator('[data-basic=step],[data-basic=jab]').evaluateAll(els=>els.map(e=>e.disabled))
+   assert.deepEqual(await basics(),[true,true],key+' select first')
+   assert.match(await p.locator('#ferry-dock').textContent(),/Attack/)
+   await tap('[data-hex="-1,2"]')
+   await tap('[data-hex="0,1"]')
+   assert.deepEqual(await basics(),[false,false],key+' switch active crew')
+   await tap('[data-hex="0,1"]')
+   assert.deepEqual(await basics(),[true,true],key+' deselection')
    await tap('[data-hex="0,1"]');await tap('[data-basic=jab]')
    await check('target')
    await tap('[data-hex="1,0"]');await finish('jab',1)
-   await move()
+   assert.deepEqual(await basics(),[false,true],key+' Attack spent, same crew can move')
+   await move(true)
+   assert.deepEqual(await basics(),[true,true],key+' both spent')
    await tap('#undo');amount++;await check('undo')
    if(!opening){
     const ability=E.CH[E.general(save.state,'S').characterId].ability
@@ -152,6 +160,7 @@ async function main(){
    await tap('#end-turn')
    await p.waitForFunction(turn=>JSON.parse(localStorage.getItem('relay.match.v7')).state.globalTurn>=turn+2,save.state.globalTurn)
    await check('refill',Math.min(6,full+1))
+   assert.deepEqual(await basics(),[true,true],key+' new turn resets selection')
    const history=await p.evaluate(()=>window.meterHistory)
    assert.ok(history.some(row=>row.team==='N'),key+' observed rival turn')
    for(const row of history){

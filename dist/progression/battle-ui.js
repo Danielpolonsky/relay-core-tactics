@@ -20,6 +20,13 @@ export function availableEvolutionOrders(E,s){
  if(!s.collectionRules||s.phase!=='actions')return[];
  return uniqueOrders([...battleOrders(E,s,{includeCycle:false}),...endOrders(E,s)]).filter(c=>isVariant(c));
 }
+export function displayCatalog(data){
+ const label=s=>s.replace(/\bZip\b/g,'Kiro').replace(/\bJab(s?)\b/g,'Attack$1').replace(/\ba Attack\b/g,'an Attack');
+ for(const row of data.rows)for(const milestone of row.milestones||[])for(const choice of milestone.choices||[]){
+  for(const field of ['name','summary','linkReason'])if(typeof choice[field]==='string')choice[field]=label(choice[field]);
+ }
+ return data;
+}
 export function indexCatalog(rows=[]){return Object.fromEntries(rows.flatMap(r=>(r.milestones||[]).flatMap(m=>(m.choices||[]).map(ch=>[ch.id,{...ch,itemId:r.id,level:m.level}]))));}
 const tagHooks={bown:'brambleOwned',brambleSpell:'brambleCommon',packOrder:'brambleOrder',supplyOrder:'brambleSupply',circuitVariant:'circuitFinal',circuitArea:'circuitArea',circuitSupport:'circuitSupport',railOrder:'rail',bloomField:'bloomField',burstOrder:'bloomBurst',colonySpell:'colonySpell',crossfire:'cross',empOrder:'emp',fieldRepair:'repair',formation:'formation',overload:'overload',purgeOrder:'purge',scramble:'scramble',shoveOrder:'shove',swapOrder:'swap'};
 const singleHooks={healSplit:'heal.splitBudget',pressureDressing:'heal.pressureGuard',returnVisit:'heal.returnVisit',evacHex:'heal.evacuate',medicalOriginId:'patch.fieldMedic',menderPatientId:'patch.reserveMenderOnMove',bankMender:'patch.nightShift',rubbleAdvance:'ram.rubbleAdvance'};
@@ -52,11 +59,11 @@ export function orderTitle(s,c,C,copy={}){
  if(c.type==='end')return 'End turn normally';
  if(c.type==='play')return 'Printed '+(C.cards.find(d=>d.id===defFor(s,c))?.name||'card');
  if(c.type==='general')return 'General command';
- return ({deploy:'Deploy',thaw:'Thaw',travel:'Travel',structure:capWords(c.action),basic:{step:'Move',jab:'Jab',handoff:'Pass core'}[c.action]})[c.type]||'Order';
+ return ({deploy:'Deploy',thaw:'Thaw',travel:'Travel',structure:capWords(c.action),basic:{step:'Move',jab:'Attack',handoff:'Pass core'}[c.action]})[c.type]||'Order';
 }
 export function orderGroup(s,c,C){
  const who=entity(s,c.actorId||c.unitId),d=who&&[...C.characters,...C.generals,...C.buildings].find(v=>v.id===who.characterId);
- return c.type==='end'?'End of turn':c.type==='play'?(d?.name||'Crew')+' · '+(C.cards.find(x=>x.id===defFor(s,c))?.name||'Card'):(d?.name||'Crew')+' · '+(STANDING_TYPES.includes(c.type)?'Standing orders':({basic:{step:'Move',jab:'Jab',handoff:'Pass'}[c.action],general:'General command',deploy:'Deployment',travel:'Travel',structure:capWords(c.action),thaw:'Thaw'})[c.type]||'Orders');
+ return c.type==='end'?'End of turn':c.type==='play'?(d?.name||'Crew')+' · '+(C.cards.find(x=>x.id===defFor(s,c))?.name||'Card'):(d?.name||'Crew')+' · '+(STANDING_TYPES.includes(c.type)?'Standing orders':({basic:{step:'Move',jab:'Attack',handoff:'Pass'}[c.action],general:'General command',deploy:'Deployment',travel:'Travel',structure:capWords(c.action),thaw:'Thaw'})[c.type]||'Orders');
 }
 export function drawChoice(c){
  if(c.bown?.k==='drawPick'&&[0,1].includes(c.bown.i))return{id:'sig_scout_signal.1.a',index:c.bown.i,kind:'draw'};
@@ -126,7 +133,7 @@ export function publicOutcome(E,s,c,C){
   if(v&&JSON.stringify(v.mark??null)!==JSON.stringify(u.mark??null))rows.push(fmt(u,v.mark?(u.mark?'Mark refreshed':'Marked'):'Mark cleared'));
   if(v&&(v.power||0)!==(u.power||0))rows.push(fmt(u,'Power '+(v.power||0)));
   if(v&&v.basicMoveTurn!==u.basicMoveTurn&&v.basicMoveTurn==null&&u.basicMoveTurn===s.globalTurn)rows.push(fmt(u,'Move readied'));
-  if(v&&v.basicJabTurn!==u.basicJabTurn&&v.basicJabTurn==null&&u.basicJabTurn===s.globalTurn)rows.push(fmt(u,'Jab readied'));
+  if(v&&v.basicJabTurn!==u.basicJabTurn&&v.basicJabTurn==null&&u.basicJabTurn===s.globalTurn)rows.push(fmt(u,'Attack readied'));
   if(v&&!!v.root!==!!u.root)rows.push(fmt(u,v.root?'Rooted':'Root cleared'));
   if(v&&!!v.frozen!==!!u.frozen)rows.push(fmt(u,v.frozen?'Frozen':'Thawed'));
  }
@@ -161,9 +168,9 @@ const fieldGroups=[
 // Explicit, readable reserved effects. These are observed game state, not
 // readiness claims: a corresponding legal action is still required.
 const ownGroups={
- bramble:{pipCoin:'Reserved Pip shield',burrowCoin:'Tunnel shield',tuckCoin:'Reserved shield',nibCache:'Cache pickup',willowCoin:'Trail shield',packBonus:'Reserved flank strike',angle:'Reserved attack angle',heldPierce:'Reserved armor pierce',dartJabStep:'Reserved Jab step',shotOrigin:'Reserved shot origin',trailGuard:'Guard against a push',tunnelParcel:'Tunnel supply',tunnelEnds:'Stored tunnel route',waypoint:'Waypoint',returnPath:'Return route',mapleHome:'Return route',burrowEntrance:'Tunnel entrance',dreyExit:'Decoy Drey exit',escort:'Named escort',flintSignal:'Named flank target',royalBonus:'Royal power',order:'Crew stance'},
+ bramble:{pipCoin:'Reserved Pip shield',burrowCoin:'Tunnel shield',tuckCoin:'Reserved shield',nibCache:'Cache pickup',willowCoin:'Trail shield',packBonus:'Reserved flank strike',angle:'Reserved attack angle',heldPierce:'Reserved armor pierce',dartJabStep:'Reserved Attack step',shotOrigin:'Reserved shot origin',trailGuard:'Guard against a push',tunnelParcel:'Tunnel supply',tunnelEnds:'Stored tunnel route',waypoint:'Waypoint',returnPath:'Return route',mapleHome:'Return route',burrowEntrance:'Tunnel entrance',dreyExit:'Decoy Drey exit',escort:'Named escort',flintSignal:'Named flank target',royalBonus:'Royal power',order:'Crew stance'},
  bcReceipts:{brace:'Reserved brace',mercyGuard:'Mercy guard',bandage:'Reserved heal',release:'Withheld dose',newShield:'Fresh shield transfer'},
- bown:{brace:'Reserved brace',canopy:'Canopy watch',runner:'Runner witness',armor:'Armor witness',follow:'Reserved follow',patient:'Patient witness',lastPack:'Pack witness',pocket:'Reserved pack effect',allocatedStep:'Allocated move',cross:'Reserved crossing',reserveJab:'Reserved Jab',reserveMove:'Reserved Move',retreat:'Reserved retreat',shed:'Marked relay',split:'Split movement',stop:'Stopping reservation',delayedHeal:'Delayed heal',ambush:'Prepaid ambush'},
+ bown:{brace:'Reserved brace',canopy:'Canopy watch',runner:'Runner witness',armor:'Armor witness',follow:'Reserved follow',patient:'Patient witness',lastPack:'Pack witness',pocket:'Reserved pack effect',allocatedStep:'Allocated move',cross:'Reserved crossing',reserveJab:'Reserved Attack',reserveMove:'Reserved Move',retreat:'Reserved retreat',shed:'Marked relay',split:'Split movement',stop:'Stopping reservation',delayedHeal:'Delayed heal',ambush:'Prepaid ambush'},
  cfo:{share:'Shared shield reserve',attacker:'Attack witness',counter:'Counterattack witness',armor:'Armor witness',departure:'Departure witness',runner:'Runner witness',cap:'Capacity reserve',rally:'Rally reserve'},
  cx:{broken:'Broken shield witness',thread:'Thread anchor',cell:'Stored shield',anchor:'Braced position',braceOne:'Brace reservation',braceSource:'Brace reservation',recipient:'Named recipient',lifeline:'Lifeline route',rubble:'Rubble route',plan:'Build plan',emergency:'Emergency build',splashPoint:'Splash point',attacker:'Attacker witness',banner:'Power banner',baton:'Baton reserve',buildingGuard:'Building ward',delayed:'Delayed effect',departure:'Departure witness',firstSpark:'First Spark reservation',fuse:'Delayed fuse',intent:'Circuit stance',pendingBlast:'Pending blast',powerWatch:'Power watch',rally:'Rally reserve',reflector:'Reflector',reserveHit:'Reserved hit',standFast:'Stand fast',storedSpark:'Stored spark',surge:'Surge reserve',survey:'Survey origin',tether:'Tether',toolkit:'Toolkit reserve'},
  rime:{beacon:'Rime beacon',bearer:'Shield bearer',brace:'Ice brace',chillTile:'Chill tile',cup:'Thaw cup',depart:'Departure witness',fang:'Fang reserve',feather:'Feather reserve',firstThaw:'First thaw',forecast:'Forecast',gauge:'Cold gauge',lane:'Reserved lane',lantern:'Lantern reserve',lastLane:'Lane witness',left:'Departure witness',mirror:'Mirrored reserve',oldFeather:'Feather reserve',order:'Rime stance',pounce:'Pounce reserve',preyStep:'Prey witness',print:'Footprint',protected:'Protected crew',quarry:'Quarry',refill:'Refill reserve',refreshRetreat:'Ready retreat',retreat:'Retreat reserve',route:'Reserved route',routeMark:'Marked route',selfLantern:'Own lantern',shieldCover:'Shield cover',shieldTile:'Shield tile',sidestep:'Sidestep reserve',sight:'Sight reserve',soft:'Softened reserve',thawTile:'Thaw tile',track:'Track witness',veil:'Veil reserve'},

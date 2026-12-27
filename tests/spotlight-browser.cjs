@@ -6,7 +6,7 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
  try{for(const [width,height] of [[1365,950],[390,844],[360,640],[320,568]]){
   const ctx=await browser.newContext({viewport:{width,height},hasTouch:width<=700,offline});
   await ctx.addInitScript(motion=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion,coach:99})),width===390);
-  const page=await ctx.newPage(),requests=[];page.on('pageerror',e=>errors.push(e.stack));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});await page.goto(url);
+  const page=await ctx.newPage(),requests=[];page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.stack));page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url());});await page.goto(url);
   await page.locator('#learn-tutorial').click();assert.equal(await page.locator('#tutorial-guide').getAttribute('data-phase'),'intro');
   let resumed=false,actions=0;
   const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.tutorial.v2')));
@@ -26,13 +26,37 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
    for(let n=0;n<100;n++){
     if(await page.locator('#tutorial-play').isVisible())break;
     await geometry();const phase=await page.locator('#tutorial-guide').getAttribute('data-phase'),saved=await progress();
+    assert.notEqual(phase,'confirm');assert.equal(await page.locator('#confirm').isVisible(),false);
     const before=JSON.stringify(saved);await page.mouse.click(2,2);assert.equal(JSON.stringify(await progress()),before,'Tapping faded background does not issue an order');
-    if(phase==='intro'||phase==='result'){
+    if(phase==='choice'){
+     const cards=page.locator('[data-lesson-card]');
+     const trade=saved.step===5;
+     assert.equal(await cards.count(),trade?4:5);
+     assert.equal(await page.locator('#spotlight-action').isVisible(),false);
+     const prompt=page.locator('#spotlight-prompt'),question=await prompt.innerText();
+     await tap(cards.first());
+     assert.notEqual(await prompt.innerText(),question);
+     assert.equal(JSON.stringify(await progress()),before,'A wrong card spends nothing');
+     const answer=page.locator('[data-lesson-card][aria-label^="'+(trade?'Capacitor':'Crossfire')+'"]');
+     if(width===390){
+      const r=await answer.boundingBox();
+      await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();
+      await page.locator('#modal-root [data-close]').first().waitFor();await page.mouse.up();
+      await page.locator('#modal-root [data-close]').first().click();
+      await page.locator('#tutorial-guide[data-phase="choice"]').waitFor();
+      assert.equal(JSON.stringify(await progress()),before,'Reading the card preserves the choice');
+     }
+     if(width===360){
+      await tap(page.locator('#tutorial-next'));
+      assert.equal(JSON.stringify(await progress()),before,'Hint does not play a card');
+      assert.equal(await page.locator('#tutorial-guide').getAttribute('data-phase'),'card');
+     }else await tap(answer);
+    }else if(phase==='intro'||phase==='result'){
      if(track==='core'&&phase==='result'&&saved.step===0&&!resumed){await page.reload();await page.locator('#learn-tutorial').click();await page.locator('#continue-tutorial').click();assert.equal(await page.locator('#tutorial-guide').getAttribute('data-phase'),'result');resumed=true;}
      await tap(page.locator('#tutorial-next'));
     }else{
      if(saved.step===0&&phase==='actor')await page.screenshot({path:path.join(artifacts,'spotlight-'+track+'-'+width+(offline?'-offline':'')+'.png')});
-     if(phase==='card'&&(await page.locator('#tutorial-guide').innerText()).includes('Deploy tray')){
+     if(track==='core'&&saved.step===0&&phase==='card'){
       heldReserve=true;const beforeHold=JSON.stringify(await progress()),target=page.locator('#spotlight-action'),r=await target.boundingBox();
       if(width<=700){const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:0}]});await page.locator('.field-inspector .fc-detail').waitFor();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
       else{await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.locator('.field-inspector .fc-detail').waitFor();await page.mouse.up();}
@@ -46,11 +70,15 @@ const offline=process.argv.includes('--offline'),url=offline?pathToFileURL(path.
    assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),null,'Training does not replace a real match save');
   }
   await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#tutorial-guide')));
-  await lesson('core');assert.ok(actions>=18,'The player chooses units, destinations and confirmations separately');assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.settings.v1')))).tutorialComplete,true);
+  await lesson('core');assert.ok(actions>=15&&actions<=22,'Concise core reaches victory');assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.settings.v1')))).tutorialComplete,true);
+  await tap(page.locator('#tutorial-guidebook'));
+  for(const tab of ['board','factions','keywords','basics'])await tap(page.locator('[data-help-tab='+tab+']'));
+  assert.match(await page.locator('.help-body').innerText(),/Crew and action cards/);
+  await tap(page.locator('#back-game'));
   await page.locator('#tutorial-buildings').click();await lesson('buildings');
   await page.locator('#tutorial-play').click();const match=await page.evaluate(()=>localStorage.getItem('relay.match.v7'));assert.equal(JSON.parse(match).state.difficulty,'easy');assert.equal(await page.locator('#tutorial-guide').isHidden(),true);await page.waitForFunction(()=>!document.querySelector('#app').inert);assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
-  await page.locator('#menu').click();await page.locator('.rp-preferences').press('Enter');await page.locator('#rules-menu').click();await page.locator('#guided-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#exit-tutorial').click();assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),match,'Exiting training preserves the existing match');
-  await page.locator('#menu').click();await page.locator('.rp-preferences').press('Enter');await page.locator('#rules-menu').click();await page.locator('#guided-tutorial').click();await page.locator('#continue-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#restart-tutorial').click();assert.equal((await progress()).step,0);
+  await page.locator('#menu').click();await page.locator('#modal-root .rp-preferences:visible').press('Enter');await page.locator('#modal-root #rules-menu:visible').click();await page.locator('#guided-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#exit-tutorial').click();assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),match,'Exiting training preserves the existing match');
+  await page.locator('#menu').click();await page.locator('#modal-root .rp-preferences:visible').press('Enter');await page.locator('#modal-root #rules-menu:visible').click();await page.locator('#guided-tutorial').click();await page.locator('#continue-tutorial').click();await tap(page.locator('#tutorial-pause'));await page.locator('#restart-tutorial').click();assert.equal((await progress()).step,0);
   if(offline)assert.deepEqual(requests,[]);await ctx.close();console.log(width+'×'+height+': spotlight micro-actions, dimmed background, regular board size, core victory, optional buildings, resume/restart, Easy match and save preservation passed'+(offline?' offline':'')+'.');
  }assert.deepEqual(errors,[]);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
