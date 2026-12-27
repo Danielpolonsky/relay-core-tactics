@@ -1,3 +1,4 @@
+import {dockActs,dockPainter} from './mechanarch.js'
 // Everything lives in the portrait's 100-unit space. No input targets, extra
 // image requests or changes to the board's animation clock.
 const {sin,cos,PI}=Math
@@ -259,17 +260,21 @@ function fishing({props,pose}){
 }
 
 const acts={juggle:[cascade,7.95],lookout:[lookout,7.4],fish:[fishing,9.02]}
-let queue=[],last
-function nextAct(){
+const queues=new Map()
+function nextAct(set){
+ const bag=queues.get(set)||{queue:[]}
+ let {queue,last}=bag
  if(!queue.length){
-  queue=Object.keys(acts)
+  queue=Object.keys(set)
   for(let i=queue.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1))
    ;[queue[i],queue[j]]=[queue[j],queue[i]]
   }
   if(queue.at(-1)===last)queue.unshift(queue.pop())
  }
- return last=queue.pop()
+ const name=queue.pop()
+ queues.set(set,{queue,last:name})
+ return name
 }
 
 // The home tab is sometimes detached and cached. Its own lifecycle owns the
@@ -281,6 +286,17 @@ if(globalThis.customElements&&!customElements.get('relay-pastimes')){
    const svg=this.querySelector('svg')
    const name=svg?.querySelector('[data-actor-art]')?.dataset.actorArt
    if(!Object.hasOwn(uniforms,name))return
+   if(!this.actor&&name==='mechanarch'){
+    const canvas=document.createElement('canvas')
+    canvas.width=1200;canvas.height=900
+    canvas.style.cssText='position:absolute;left:-50%;top:-39%;width:200%;height:150%;max-width:none;pointer-events:none'
+    this.append(canvas)
+    svg.style.display='none'
+    this.paint=dockPainter(canvas)
+    this.clock=0
+    this.actor={reset:()=>this.paint(null,0,this.clock)}
+    this.actor.reset()
+   }
    this.actor??=rig(svg,name)
    this.plane=this.closest('[data-cohesive-home]')||this.parentElement
    this.reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -308,15 +324,19 @@ if(globalThis.customElements&&!customElements.get('relay-pastimes')){
    if(this.reduced.matches||document.body.classList.contains('reduced-motion')){
     this.actor.reset()
     this.draw=null
+    this.wait=null
     delete this.dataset.pastime
     return
    }
    if(document.hidden||this.plane.querySelector('details[open]'))return
-   if(this.draw)this.frame=requestAnimationFrame(this.tick)
+   if(this.paint){
+    this.wait??=1.4+Math.random()*.7
+    this.frame=requestAnimationFrame(this.tick)
+   }else if(this.draw)this.frame=requestAnimationFrame(this.tick)
    else this.timer=setTimeout(this.start,1450+Math.random()*750)
   }
   start=()=>{
-   const name=nextAct()
+   const name=nextAct(acts)
    const [build,duration]=acts[name]
    this.dataset.pastime=name
    this.draw=build(this.actor)
@@ -325,6 +345,27 @@ if(globalThis.customElements&&!customElements.get('relay-pastimes')){
    this.frame=requestAnimationFrame(this.tick)
   }
   tick=now=>{
+   if(this.paint){
+    const delta=this.previous===null?0:Math.min(.06,(now-this.previous)/1000)
+    this.previous=now
+    this.clock+=delta
+    if(this.wait>0){
+     this.wait-=delta
+     if(this.wait<=0){
+      this.dataset.pastime=nextAct(dockActs)
+      this.time=0
+     }
+    }else{
+     this.time+=delta
+     if(this.time>=dockActs[this.dataset.pastime]){
+      delete this.dataset.pastime
+      this.wait=2.5+Math.random()*1.8
+     }
+    }
+    this.paint(this.dataset.pastime,this.time||0,this.clock)
+    this.frame=requestAnimationFrame(this.tick)
+    return
+   }
    if(this.previous!==null)this.time+=Math.min(.06,(now-this.previous)/1000)
    this.previous=now
    if(this.time<this.duration){

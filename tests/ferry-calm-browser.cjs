@@ -7,12 +7,12 @@ const path=require('node:path')
 const base=process.env.RELAY_CALM_URL||'http://127.0.0.1:4173/'
 const output=process.env.RELAY_CAPTURE
 
-function checkMotion(list,enabled,label){
+function checkMotion(list,enabled,label,painted=false){
  const names=[...new Set(list.map(a=>a[0]))].sort()
  console.log(label,names.join(', ')||'still')
  if(!enabled)return assert.deepEqual(names,[])
  const base=['bay-crossing','bay-flight','bay-glance','bay-glide','bay-light','bay-roll','bay-wash','bay-wave','bay-wind','bay-wings','harbor-breath','harbor-ebb']
- assert.deepEqual(names.filter(n=>!['bay-cloth','bay-grip'].includes(n)),base)
+ assert.deepEqual(names.filter(n=>!['bay-cloth','bay-grip'].includes(n)),painted?base.filter(n=>!['bay-glance','harbor-breath'].includes(n)):base)
  assert.equal(list.filter(a=>a[0]==='bay-glide').length,3)
  assert.equal(list.filter(a=>a[0]==='bay-wings').length,6)
  assert.equal(list.filter(a=>a[0]==='bay-wind').length,20)
@@ -58,18 +58,18 @@ async function check(browser,width,height,setting,system){
   await page.waitForTimeout(650)
   await snap('home')
   await checkAir('home')
-  checkMotion(await effects(),active,id+' home')
+  checkMotion(await effects(),active,id+' home',true)
   if(active){
    const [before,after]=await page.evaluate(async()=>{
     const harbor=document.querySelector('.harbor-scene')
-    const sample=()=>[...harbor.querySelectorAll('.port-birds,.quay-beam,.quay-ferry,.quay-rush,.port-tide,.port-figure>svg')].map(e=>getComputedStyle(e).transform)
+    const sample=()=>[...harbor.querySelectorAll('.port-birds,.quay-beam,.quay-ferry,.quay-rush,.port-tide')].map(e=>getComputedStyle(e).transform)
     const moving=harbor.getAnimations({subtree:true})
     const old=sample()
     moving.forEach(a=>{a.currentTime+=2500})
     await new Promise(requestAnimationFrame)
     return [old,sample()]
    })
-   assert.equal(before.length,25)
+   assert.equal(before.length,24)
    assert.ok(before.every((x,i)=>x!==after[i]),'Every harbor layer advances')
   }
   await tap('.art-settings summary')
@@ -88,7 +88,7 @@ async function check(browser,width,height,setting,system){
   await toggle.tap()
   await page.locator('[data-close]').first().tap()
   await tap('.log-dismiss')
-  checkMotion(await effects(),!setting&&system==='no-preference',id+' toggled')
+  checkMotion(await effects(),!setting&&system==='no-preference',id+' toggled',true)
   await tap('.art-settings summary')
   await tap('#home-difficulty')
   await snap('bot')
