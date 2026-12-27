@@ -398,7 +398,7 @@ export function install(options){
   if(event.target.closest('.art-settings summary')&&active?.id==='home'){api.mark('skip:screen:home');close()}
   if(active&&!active.automatic&&active.type!=='tip'&&!play?.won&&!event.target.closest('.ferry-bell'))close();
   if(active?.type==='tip')close();
-  if(active?.type==='page'&&active.rows[active.n][2]==='card'&&event.target.closest('.dc-card'))finish();
+  if(active?.type==='page'&&active.rows[active.n][2]==='card'&&event.target.closest('.dc-card,.dl-order'))finish();
   if(event.target.closest('[data-objective="heist"]'))queueMicrotask(offer);
  },{capture:true,signal});
  document.addEventListener('change',event=>{

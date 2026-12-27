@@ -189,3 +189,56 @@ test('stale saves require explicit boolean confirmation to replace newer decks',
  assert.equal((await call(null,token)).data.decks.length,1);
  assert.equal((await call({...stale,force:true},token)).status,200);
 });
+
+test('legacy training clients can extend a restarted lesson without resurrecting a cleared attempt',async()=>{
+ const {call}=setup()
+ const a=await call({op:'signup',username:'Mixed_Training',password:'only for QA',decks:[],activeDeck:{}})
+ const op='training',token=a.data.token
+ const read=async()=> (await call({op},token)).data
+ const save=async(run,seen=[],version=null)=>{
+  const r=await call({op,version:version??(await read()).version,training:{seen,runs:{1:run},enabled:true,resetAt:0,preferenceAt:0}},token)
+  assert.equal(r.status,200)
+  return read()
+ }
+ // First Strike, seed 21, through Zip's step and jab.
+ const events=[{"type":"next","id":"S:volt"},{"type":"next","id":"S:volt"},{"type":"inspect","id":"S:zip"},{"type":"next","id":"S:volt"},{"type":"next","id":"S:volt"},{"type":"next","id":"S:volt"},{"type":"next","id":"S:volt"},{"type":"basic","action":"step","actorId":"S:zip","path":[{"q":1,"r":-2},{"q":2,"r":-3}]},{"type":"next","id":"S:volt"},{"type":"basic","action":"jab","actorId":"S:zip","targetId":"N:matriarch"}]
+ const checkpoint=(count,seed=21)=>({n:1,v:1,seed,events:events.slice(0,count)})
+ const start={round:1,at:20,data:checkpoint(8)}
+ const restarted=await save(start)
+ // Make each competing line longer than the saved prefix so the length
+ // check alone cannot accidentally make the seed or history checks pass.
+ // Both paths are legal. One lands Zip on (1,-3) instead of (2,-3).
+ const divergent=structuredClone(checkpoint(10))
+ divergent.events[7].path[1].q=1
+ for(const run of [
+  {at:31,data:checkpoint(10,22)},
+  {at:32,data:divergent},
+  {at:33,round:0,data:checkpoint(10)},
+  {at:20,data:checkpoint(10)},
+  {at:19,data:checkpoint(10)}
+ ]){
+  assert.deepEqual(await save(run),restarted,'only a later legacy continuation may inherit the current attempt')
+ }
+ const continued=await save({at:30,data:checkpoint(10)})
+ assert.deepEqual(continued.training.runs[1],{round:1,at:30,data:checkpoint(10)})
+ for(const data of [checkpoint(8),checkpoint(10),null]){
+  const rejected=await save({at:40,data})
+  assert.deepEqual(rejected,continued,'an obsolete device must not roll back progress or churn revisions')
+ }
+ // A first win can belong to another device's pre-restart lesson.
+ // Keep its credit, but require an advanced round to clear this progress.
+ const ambiguous=await save({at:50,data:null},['battle:1'])
+ assert.deepEqual(ambiguous.training.seen,['battle:1'])
+ assert.deepEqual(ambiguous.training.runs,continued.training.runs)
+ assert.deepEqual(await save({at:55,round:1,data:null},['battle:1']),ambiguous)
+ assert.deepEqual(await save({at:60,data:null},['battle:1']),ambiguous)
+ const win=await save({at:65,round:2,data:null},['battle:1'])
+ assert.deepEqual(win.training.runs[1],{round:2,at:65,data:null})
+ const stale=await save({at:1000,data:checkpoint(10)})
+ assert.deepEqual(stale,win,'later offline orders cannot undo a completed attempt')
+ const replay=await save({round:2,at:66,data:checkpoint(1,22)},['battle:1'])
+ assert.equal(replay.training.runs[1].data.seed,22,'a new client can still deliberately replay the battle')
+ assert.deepEqual(await save({round:1,at:2000,data:checkpoint(10,22)}),replay,'explicitly obsolete attempts cannot override a replay')
+ assert.deepEqual(await save({at:2001,data:null},['battle:1']),replay,'a previous completion is not proof of a new win')
+ assert.equal((await call({op,version:win.version,training:win.training},token)).status,409)
+})

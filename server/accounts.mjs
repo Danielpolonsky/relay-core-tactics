@@ -42,6 +42,33 @@ export function cleanDecks(list){
 const cleanActive=a=>({assault:typeof a?.assault==='string'?a.assault.slice(0,60):null,heist:typeof a?.heist==='string'?a.heist.slice(0,60):null});
 const profileOf=u=>({username:u.username,displayName:u.username,decks:u.profile.decks,activeDeck:u.profile.activeDeck,revision:u.revision,createdAt:u.createdAt,recoveryEnabled:!!u.recovery?.hash,googleOnly:!!u.googleSubjectHash});
 
+// Older builds discard the attempt counter when they write a checkpoint.
+// Restore it only for a strict continuation, never for an offline branch
+// that happens to carry a newer wall clock. A clear is a hard boundary.
+function reconcileTraining(previous,next){
+ if(!previous)return next
+ for(const [id,current] of Object.entries(previous.runs||{})){
+  const incoming=next.runs[id]
+  if(!current.round||(incoming?.round??0)>current.round)continue
+  // Restart and completion both advance the counter. A clear at the
+  // same round ended the preceding attempt, even with a later clock.
+  // Older clients send no seed or orders at all on a win. Keep the mark
+  // independently below, without inferring which attempt they finished.
+  if(incoming?.round===current.round&&(!current.data||incoming.data))continue
+  next.runs[id]=current
+  if(!current.data||!incoming?.data||incoming.round!==undefined||incoming.at<=current.at)continue
+  const before=current.data,after=incoming.data
+  if(before.seed===after.seed&&before.events.length>0&&after.events.length>before.events.length&&
+   JSON.stringify(after.events.slice(0,before.events.length))===JSON.stringify(before.events)){
+   next.runs[id]={...incoming,round:current.round}
+  }
+ }
+ // A stale tab cannot erase completion marks. Tip resets remain independent.
+ for(const key of previous.seen||[])if(/^battle:[1-4]$/.test(key)&&!next.seen.includes(key))next.seen.push(key)
+ requireThat(next.seen.length<=1024,400,'Invalid training record.')
+ return next
+}
+
 export function createAccountsHandler(store,{now=()=>Date.now(),random=randomBytes,signupLimit=SIGNUPS_PER_HOUR}={}){
  const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
  const load=async name=>{const e=await store.getWithMetadata(userKey(name),{type:'json'});return e?.data?{user:e.data,etag:e.etag}:null;};
@@ -155,7 +182,9 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
       (r.viewAt===undefined||Number.isSafeInteger(r.viewAt)&&r.viewAt>=0)&&(r.data===null||r.data?.n===+id&&r.data.v===1&&
       Number.isInteger(r.data.seed)&&Array.isArray(r.data.events)&&r.data.events.length<=600&&
       r.data.events.every(e=>e&&typeof e.type==='string'&&e.type.length<=24))),400,'Invalid training record.');
-    user.training={seen,runs,enabled,resetAt,preferenceAt};user.trainingVersion=version+1;
+    const training=reconcileTraining(user.training,{seen,runs,enabled,resetAt,preferenceAt})
+    if(JSON.stringify(training)===JSON.stringify(user.training))return response({version})
+    user.training=training;user.trainingVersion=version+1;
     if(!await write(user,etag))return response({conflict:true},409);
     return response({version:user.trainingVersion});
    }

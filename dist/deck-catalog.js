@@ -1,4 +1,5 @@
-import { collectionFace, collectionHeader, ferryCollection } from './ferry/collection.js'
+import { collectionFace, ferryCollection } from './ferry/collection.js'
+import { renderDeckHouse, bindDeckHouse } from './ferry/deck-house.js'
 const priority=['cmd_dash','sig_patch_up','sig_willow_trail','sig_rimeguard_shell','cmd_strike','cmd_shove','cmd_swap','cmd_guard','cmd_mark','cmd_bolt','cmd_repair','cmd_jam'];
 const paint=new Set(['cmd_dash','cmd_repair','cmd_bolt','cmd_cleanse','cmd_guard','cmd_mark','cmd_shove','cmd_strike','cmd_swap','cmd_jam','sig_patch_up','sig_rimeguard_shell','sig_willow_trail','sig_eclipse_nova']);
 const factions=[['all','All Factions'],['neutral','Neutral'],['robots','The Circuit'],['aliens','The Bloom'],['squirrels','The Bramblefolk'],['frost','The Rimebound']];
@@ -29,7 +30,7 @@ export function renderCatalogProgress(v){
     html:'<span class="dc-progression" data-progress-status="'+escape(v.status)+'"'+(unlocked&&('Lv '+v.level+state).length>9?' data-dense-label':'')+' aria-hidden="true"><b>'+(!unlocked?'Locked':'Lv '+escape(v.level))+'</b>'+(unlocked?'<span>'+escape(state)+'</span>':'')+marker+'</span>'};
 }
 
-export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>'',progressionView=null,collectionState=null}) {
+export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>'',progressionView=null,collectionState=null,house=null}) {
   const cardsArr=Array.isArray(cards)?cards:Object.values(cards||{});
   const F=d=>{const id=factionOfDef(d)||d.faction||'neutral';return factions.some(([k])=>k===id)?id:'neutral'};
   const placed=priority.map(id=>cardsArr.find(d=>d.id===id)).filter(Boolean);
@@ -51,20 +52,13 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
     const content=ferry?collectionFace(d,d.energy,mystery):painted?'<img class="dc-painted-card" loading="lazy" decoding="async" alt="" width="330" height="490" src="'+escape(base&&base!==painted?base:full)+'"'+(base&&base!==painted?' data-full-face="'+escape(full)+'"':'')+'>':null;
     return '<button type="button" class="dc-card'+(painted?' dc-entire-paint':'')+(progress?' dc-progressed':'')+'" data-collection-state="'+escape(state)+'" data-def-info="'+escape(d.id)+'" data-catalog-faction="'+faction+'" data-relay-rarity="'+escape(tier)+'" '+(!copies&&rememberedFaction!=='all'&&rememberedFaction!==faction?'hidden ':'')+'aria-label="'+aria+(copies>1?', '+copies+' copies':'')+'">'+(content||('<span class="dc-art" aria-hidden="true">'+aperture+'</span><span class="dc-energy" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M9 0 1 12h6l-2 10 10-13H9l3-9Z"/></svg>'+escape(d.energy)+'</span><span class="dc-seal" aria-hidden="true"><svg viewBox="0 0 16 16">'+(marks[tier]||marks.common)+'</svg></span><span class="dc-name" aria-hidden="true">'+escape(d.name)+'</span>'))+(copies>1?'<span class="dc-copies">×'+copies+'</span>':'')+(duplicate&&!mystery?'<span class="dc-type-label" aria-hidden="true" data-card-type="'+(d.effect?.handler==='build'?'building':'spell')+'">'+(d.effect?.handler==='build'?'Building':'Spell')+'</span>':'')+(progress?.html||'')+'</button>';
   };
-  // The browser's scroll anchor is the whole list, never a separate scroll
-  // pane per faction. The sticky title travels with its own section.
-  const markup=ferryCollection()?factions.slice(1).map(([id,label])=>{
-    const group=defs.filter(d=>F(d)===id);
-    if(!group.length)return '';
-    const filtered=rememberedFaction!=='all'&&rememberedFaction!==id;
-    const crew=id==='neutral'?'':'<button type="button" data-catalog-crew="'+id+'" aria-label="Browse '+label+' crew">Crew ↗</button>';
-    return '<section class="fc-realm" data-section-faction="'+id+'" aria-label="'+label+' orders"'+(filtered?' hidden':'')+'>'+
-      '<header data-user-text><h2>'+label+' orders</h2><small>'+group.length+'</small>'+crew+'</header>'+
-      '<div class="fc-stack">'+group.map(d=>tile(d)).join('')+'</div></section>';
-  }).join(''):defs.map(d=>tile(d)).join('');
+  if(ferryCollection())return renderDeckHouse({defs,F,tile,counts,factions,filter:rememberedFaction,tab:rememberedTab,activeName,activeId,activeFaction,activeIcon,
+    mystery:id=>(collectionState?.(id)||collectionPresentation(progressionView?.(id)||null,{practice:!progressionView}))==='locked',
+    stateLabel:collectionStateLabel,myDecksHTML,house});
+  const markup=defs.map(d=>tile(d)).join('');
   const myCards=Array.from(counts,([id,n])=>tile(defs.find(d=>d.id===id),n)).join('');
   const count=rememberedFaction==='all'?defs.length:defs.filter(d=>F(d)===rememberedFaction).length, factionLabel=factions.find(([key])=>key===rememberedFaction)[1].replace(/^The /,'');
-  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero">'+(ferryCollection()?collectionHeader():'')+'<h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+escape(factionLabel)+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite" '+'data-live-count'+'>'+count+' Cards'+'</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
+  return '<section class="relay-deck-catalog" aria-label="Decks" data-tab="'+rememberedTab+'"><header class="dc-hero"><h1 class="dc-sr-only">Decks</h1><button type="button" class="dc-back" aria-label="Back to Battle"></button></header><div class="dc-deck-strip"><div class="dc-active-name" data-user-text '+(activeName==='First Steps'&&activeFaction==='robots'?'data-first':'')+'><svg class="dc-faction-crest" viewBox="0 0 24 24" aria-hidden="true">'+activeIcon+'</svg><span>'+escape(activeName)+'</span></div><button type="button" class="dc-edit" data-sb-edit="'+escape(activeId)+'" aria-label="Edit '+escape(activeName)+'"><span class="dc-sr-only">Edit Deck</span></button></div><div class="dc-tabs" role="tablist" aria-label="Deck views"><button type="button" role="tab" id="relay-dc-mytab" aria-controls="relay-dc-my" data-catalog-tab="my">My Decks</button><button type="button" role="tab" id="relay-dc-catalogtab" aria-controls="relay-dc-cards" data-catalog-tab="catalog">Card Catalog</button></div><section class="dc-pane dc-catalog-pane" id="relay-dc-cards" aria-labelledby="relay-dc-catalogtab" role="tabpanel" '+(rememberedTab==='catalog'?'':'hidden')+'><div class="dc-filter"><label class="dc-select" data-user-text><b aria-hidden="true">'+escape(factionLabel)+'</b><span class="dc-sr-only">Filter cards by faction</span><select aria-label="Filter cards by faction">'+factions.map(([id,label])=>'<option value="'+id+'" '+(id===rememberedFaction?'selected':'')+'>'+label+'</option>').join('')+'</select><i aria-hidden="true"></i></label><output class="dc-count" aria-live="polite" '+'data-live-count'+'>'+count+' Cards'+'</output></div><div class="dc-scroll" tabindex="0" role="region" aria-label="Browse cards"><div class="dc-grid">'+markup+'</div><p class="dc-empty" hidden>No cards match this faction.</p></div></section><section class="dc-pane dc-legacy" id="relay-dc-my" aria-labelledby="relay-dc-mytab" role="tabpanel" '+(rememberedTab==='my'?'':'hidden')+'>'+myDecksHTML(myCards)+'</section></section>';
 }
 
 export function bindDecksCatalog(host,{initialTab,onHome=()=>{},onCrew=()=>{}}={}) {
@@ -96,6 +90,7 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{},onCrew=()=>{}}={
     // Reserve complete rows on compact initial shelves; the remaining strip is an explicit scroll hint.
     region.style.setProperty('--dc-shelf-window',Math.max(face+plate-join+2*pad,2*pad+rows*(face+plate-join)+(rows-1)*gap)+'px');
   };
+  bindDeckHouse(host);
   const observer=new ResizeObserver(()=>sizeShelf());
   observer.observe(region);
   const choose=(tab,focus=false)=>{
@@ -107,6 +102,7 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{},onCrew=()=>{}}={
     if(tab==='catalog'){sizeShelf();if(rememberedY)region.scrollTop=rememberedY;}
     else my.scrollTop=rememberedMyY;
   };
+  host.querySelectorAll('[data-turn-deck]').forEach(b=>b.addEventListener('click',()=>{rememberedMyY=0},true));
   my.addEventListener('scroll',()=>{if(!my.hidden&&my.isConnected)rememberedMyY=my.scrollTop},{passive:true});
   my.addEventListener('click',e=>{
     rememberedMyY=e.target.closest('[data-objective],[data-use-deck]')?0:my.scrollTop;
@@ -129,6 +125,7 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{},onCrew=()=>{}}={
     rememberedFaction=select.value;
     const output=host.querySelector('.dc-count'),factionLabel=select.selectedOptions[0].text.replace(/^The /,'');
     host.querySelector('.dc-select b').textContent=factionLabel;
+    host.querySelector('.dc-select').toggleAttribute('data-on',rememberedFaction!=='all');
     let count=0;
     entries.forEach(b=>{b.hidden=rememberedFaction!=='all'&&b.dataset.catalogFaction!==rememberedFaction;if(!b.hidden)count++});
     region.querySelectorAll('[data-section-faction]').forEach(group=>{

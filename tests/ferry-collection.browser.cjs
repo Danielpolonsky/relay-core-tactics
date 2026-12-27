@@ -12,13 +12,17 @@ async function checkDecks(p) {
   const query='.dc-catalog-pane .dc-card'
   const counts=await p.evaluate(async()=> (await (await fetch('/content.json')).json()).cards.length)
   assert.equal(await p.locator(query+' .ferry-card').count(),counts)
-  assert.equal(await p.locator('.fc-realm:not([hidden])').count(),5)
-  assert.equal(await first('.fc-realm > header').evaluate(el=>getComputedStyle(el).position),'sticky')
+  assert.equal(await p.locator('.dl-shelf:not([hidden]) .dc-card:first-child').count(),5)
+  const shelf=first('[data-shelf=neutral-orders]')
+  await shelf.locator('[data-shelf-all]').click()
+  assert.equal(await shelf.locator('.dl-board').evaluate(el=>getComputedStyle(el).position),'sticky')
+  assert.equal(await shelf.locator('[data-shelf-all]').getAttribute('aria-expanded'),'true')
+  await shelf.locator('[data-shelf-all]').click()
   assert.ok(await p.locator(query+' .ferry-card-name').evaluateAll(names=>
     names.every(el=>parseFloat(getComputedStyle(el).fontSize)>=11.99)),'Every catalog title should be at least 12px')
   const select=first('.dc-select select')
   await select.selectOption('frost')
-  assert.equal(await p.locator('.fc-realm:not([hidden])').count(),1)
+  assert.equal(await p.locator('.dl-shelf:not([hidden])').count(),2)
   const shown=await p.locator(query+':visible').evaluateAll(cards=>cards.map(el=>el.dataset.catalogFaction))
   assert.ok(shown.length>0&&shown.every(kind=>kind==='frost'))
   await select.selectOption('all')
@@ -26,7 +30,7 @@ async function checkDecks(p) {
   await first('.fc-detail[data-card-inspected="cmd_dash"] .ferry-card').waitFor()
   await click('#def-back')
   await click('#relay-dc-mytab')
-  await click('.dc-edit')
+  await click('.dl-edit-ledger')
   const footer=await first('.builder-footer').boundingBox()
   assert.ok(footer.y+footer.height<=p.viewportSize().height+.5,'Save deck footer must fit the viewport')
   const name=p.viewportSize().width<=390?'W'.repeat(32):'Ferry crew'
@@ -49,7 +53,11 @@ async function checkDecks(p) {
   await first('.dc-active-name').waitFor()
   const activeName=first('.dc-active-name span')
   assert.equal(await activeName.textContent(),name)
-  assert.ok(await activeName.evaluate(n=>n.offsetHeight<=2*parseFloat(getComputedStyle(n).lineHeight)+1),
+  assert.ok(await activeName.evaluate(n=>{
+    // Exclude the painted sign's descender padding from the two lines of text.
+    const c=getComputedStyle(n),h=n.getBoundingClientRect().height-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)
+    return c.webkitLineClamp==='2'&&c.overflow==='hidden'&&h<=2*parseFloat(c.lineHeight)+1
+  }),
     'Long active titles must be clamped to two lines')
   await p.getByText('Switch deck',{exact:false}).first().click()
   assert.equal(await p.locator('#toast.show').count(),0)
@@ -174,6 +182,8 @@ async function main(){
       p.on('pageerror',e=>errors.push(e.message))
       await p.route('**/*',r=>r.request().url().startsWith(origin)?r.fallback():r.abort())
       await p.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:true,tutorialComplete:true})))
+      // This suite exercises the underlying controls. The separate first-visit flow covers the guide.
+      await p.addInitScript(()=>localStorage.setItem('relay.school.1:guest:',JSON.stringify({enabled:false,seen:[]})))
       await checkDecks(p)
       await checkProgression(p)
       await checkChestRetry(p)

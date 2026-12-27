@@ -2231,6 +2231,8 @@ function arenaRow(){const s=window.RELAY_ARENA?.summary?.();if(!s)return '';retu
 // The arena's × returns to the home screen when the arena was opened from it.
 document.addEventListener('click',e=>{if(arenaFromHome&&e.target.closest?.('[data-arena-close]')){e.preventDefault();e.stopImmediatePropagation();arenaFromHome=false;welcome('battle');}},true);
 const deckSize=()=>setupObjective==='assault'?4:3;
+// Decks the arrows can step through: only lineups that are playable right now.
+const deckRing=()=>[...savedDecks,...collectionDecks()].filter((d,i,all)=>d.characters.length===deckSize()&&all.findIndex(x=>x.id===d.id)===i&&collectionPolicy()?.canPlay(d)).map(d=>({id:d.id,name:shortDeckName(d)}));
 // Owners can keep their practiced lineup and inspect a newly granted alternative
 // without switching to it. Only a deliberate Use action changes the active deck.
 function starterNews(deck,options){
@@ -2497,19 +2499,20 @@ const homeViews={
  decks(){const size=deckSize(),act=activeDeck(),mine=savedDecks.filter(d=>d.characters.length===size),presets=allDecks().filter(d=>!savedDecks.some(x=>x.id===d.id)).concat(collectionDecks().filter(d=>!allDecks().some(x=>x.id===d.id))),fid=E.factionOf(act),f=faction(fid),A=setupObjective==='assault',g=C.generals.find(x=>x.faction===fid),own=savedDecks.some(d=>d.id===act.id);
   const unlocked=!!collectionPolicy()?.canPlay(act);const counts=new Map();for(const id of unlocked?[...E.personalCards(act),...act.commonCards]:[])counts.set(id,(counts.get(id)||0)+1);const total=[...counts.values()].reduce((a,b)=>a+b,0);
   const unit=(id,gen)=>`<button class="sb-lu ${gen?'gen':''}" data-lineup-info="${id}"${rarityAttrs('unit',id)} aria-label="${esc(CH[id].name)}, ${rarityLabel('unit',id)} rarity${gen?', general':', deploy '+CH[id].deploymentCost+' energy'}. Open details">${collectionPortrait(id)}${gen?'':`<i aria-hidden="true">${CH[id].deploymentCost}</i>`}<b>${esc(CH[id].name)}</b>${rarityBadge('unit',id,true)}</button>`;
-  const myDecksHTML=myCards=>`${!unlocked?'<section class="sb-deckshow"><h3>Choose your starter</h3><p>Unlock your first faction through Campaign. Browse all cards in Card Catalog.</p><button class="primary" data-open-campaign>Open Campaign</button></section>':''}<section ${unlocked?'':'hidden'} class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
+  const myDecksHTML=(myCards,ledger=false)=>`${!unlocked?'<section class="sb-deckshow"><h3>Choose your starter</h3><p>Unlock your first faction through Campaign. Browse all cards in Card Catalog.</p><button class="primary" data-open-campaign>Open Campaign</button></section>':''}<section ${unlocked?'':'hidden'} class="sb-deckshow ${fid}" aria-label="Deck in use: ${esc(shortDeckName(act))}">
    ${modeSwitch()}
    <div class="sb-deck-quick"><a class="secondary sb-jump" href="#my-decks" data-jump="my-decks">Switch deck ↓</a><button class="secondary" id="new-deck-top">+ New deck</button></div>
    ${unlocked?starterNews(act,presets):''}
-   <div class="sb-lineup" role="group" aria-label="Crew">${act.characters.slice(0,Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}${A&&g?unit(g.id,true):''}${act.characters.slice(Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}</div>
+   ${ledger?'':`<div class="sb-lineup" role="group" aria-label="Crew">${act.characters.slice(0,Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}${A&&g?unit(g.id,true):''}${act.characters.slice(Math.ceil(act.characters.length/2)).map(id=>unit(id)).join('')}</div>
    <div class="sb-cards-head"><span class="sb-cards-label">${f.name} cards</span><span class="sb-cards-count">${total} / 14</span></div>
-   <div class="dc-grid my-card-grid">${myCards}</div><p class="sb-cards-note" data-user-text>${total} cards · ${counts.size} different${total>counts.size?' · ×2 = 2 copies':''}. Tap cards for full rules.</p>
+   <div class="dc-grid my-card-grid">${myCards}</div><p class="sb-cards-note" data-user-text>${total} cards · ${counts.size} different${total>counts.size?' · ×2 = 2 copies':''}. Tap cards for full rules.</p>`}
   </section>
   <h3 class="home-sub" id="my-decks" data-user-text>Your decks</h3>${lastDeletedDeck?'<button class="undo-local-deck" data-undo-deck>Undo deletion: '+esc(lastDeletedDeck.d.name)+'</button>':''}
   <div class="gd-list">${mine.map(d=>deckCard(d,act,true)).join('')}<button class="gd-new" id="new-deck" aria-label="New deck"></button></div>
   ${account.signedIn?'':`<button class="gd-sync" id="nudge-signin">Sign in to sync decks</button>`}
   <h3 class="home-sub" data-user-text>Starter decks</h3><div class="gd-filters" role="radiogroup" aria-label="Starter faction">${['all',...C.factions.map(f=>f.id)].map(id=>`<button role="radio" data-starter-filter="${id}" aria-checked="${starterFilter===id}">${id==='all'?'All':esc(faction(id).name.replace(/^The /,''))}</button>`).join('')}</div><div class="gd-list starters">${[...presets].sort((a,b)=>(b.id===act.id)-(a.id===act.id)||!!b.recommended-!!a.recommended).map(d=>deckCard(d,act,false)).join('')}</div>`;
-  return renderDecksCatalog({cards:C.cards,counts,activeName:unlocked?shortDeckName(act):'Choose a starter',activeId:unlocked?act.id:'choose-starter',progressionView:id=>collectionUI?.view(id),collectionState,activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,firstPaint:menuPaintURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML});
+  return renderDecksCatalog({cards:C.cards,counts,activeName:unlocked?shortDeckName(act):'Choose a starter',activeId:unlocked?act.id:'choose-starter',progressionView:id=>collectionUI?.view(id),collectionState,activeFaction:fid,factionOfDef,cardArt:(d,side,size)=>hasCardArt(d.id)?cardIllustration(d.id,size):cardArt(d,side,size),paintedCard:paintedURL,firstPaint:menuPaintURL,rarityMeta:id=>getRarityMeta('card',id),myDecksHTML,
+   house:{crew:C.characters,team:unlocked?act.characters.map(id=>CH[id]):[],general:unlocked&&A&&g?g:null,ring:deckRing(),crewState:id=>collectionState(id),crewRarity:id=>rarityLabel('unit',id)}});
  },
  account(){
   const signedProfile=collectionUI?.authoritative?collectionUI.snapshot():null,arenaView=collectionUI?.getArenaView?.()?.current,ownedFactions=collectionUI?.campaign?.()?.tracks?.filter(t=>t.owned).length??0;
@@ -2557,7 +2560,7 @@ function defSheet(id,back){const c=CA[id];if(!c)return;
 }
 function undoBar(msg,undo,until=Date.now()+10000,sig=null){undoBar.pending={msg,undo,until,sig};let b=$('#undo-bar');const host=$('#modal-root .modal')||document.body;if(!b||b.parentElement!==host){b?.remove();b=document.createElement('div');b.id='undo-bar';b.setAttribute('role','status');host.append(b);b.addEventListener('focusin',()=>clearTimeout(undoBar.t));b.addEventListener('focusout',()=>{clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{b.hidden=true;},6000);});}b.innerHTML=`<span>${esc(msg)}</span><button class="secondary" id="undo-bar-btn">Undo</button>`;b.hidden=false;clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{if(!b.contains(document.activeElement)){b.hidden=true;undoBar.pending=null;}},Math.max(0,until-Date.now()));$('#undo-bar-btn').onclick=()=>{b.hidden=true;clearTimeout(undoBar.t);undoBar.pending=null;undo();};}
 let wbFolded=true,wbOrigin=null;
-function chooseDifficulty(back){const cur=difficultyProfile(settings.difficulty).id;returnHome=true;modal(`${closeButton()}<div class="sheet-heading"><h2>Bot difficulty</h2></div><div class="diff-list" role="radiogroup" aria-label="Bot difficulty">${DIFFICULTIES.map(d=>`<button role="radio" class="diff-option ${d.id===cur?'active':''}" aria-checked="${d.id===cur}" data-diff="${d.id}"><b>${d.name}</b><small>${esc(d.description)}</small></button>`).join('')}</div>`,'match-sheet standard-sheet difficulty-sheet home-origin-sheet');$('[data-close]').onclick=back;$$('[data-diff]').forEach(el=>el.onclick=()=>{settings.difficulty=el.dataset.diff;saveSettings();back();});}
+function chooseDifficulty(back){const cur=difficultyProfile(settings.difficulty).id;returnHome=true;modal(`<header class="guide-head">${closeButton()}<h2>Bot difficulty</h2></header><div class="help-body"><div class="diff-list" role="radiogroup" aria-label="Bot difficulty">${DIFFICULTIES.map(d=>`<button role="radio" class="diff-option ${d.id===cur?'active':''}" aria-checked="${d.id===cur}" data-diff="${d.id}"><b>${d.name}</b><small>${esc(d.description)}</small></button>`).join('')}</div></div>`,'match-sheet standard-sheet difficulty-sheet home-origin-sheet guidebook option-sheet');$('[data-close]').onclick=back;$$('[data-diff]').forEach(el=>el.onclick=()=>{settings.difficulty=el.dataset.diff;saveSettings();back();});}
 // Keep the landing art and all four rosters inside the same garden shell.
 function realmHeader(c,canSwitch,team='S'){
  const id=c.faction, index=C.factions.findIndex(f=>f.id===id);
@@ -2641,7 +2644,9 @@ function realmCard(c,cost=c.deploymentCost,team='S'){return collectionFace(c,cos
   const rules=$('#realm-rules'),book=$('.gallery-help');
   if(unit){const panel=list.closest('.gallery'),title=list.querySelector('.gallery-stage h2'),label=panel.querySelector('.gallery-pinned-name');
    const syncName=()=>{const pin=rules.hidden&&title.getBoundingClientRect().top<list.getBoundingClientRect().top+9;panel.classList.toggle('pinned-crew-name',pin);label.hidden=!pin;};
-   list.addEventListener('scroll',syncName,{passive:true});new ResizeObserver(syncName).observe(list);requestAnimationFrame(syncName);
+   const observer=new ResizeObserver(syncName),frame=requestAnimationFrame(syncName);
+   list.addEventListener('scroll',syncName,{passive:true});observer.observe(list);
+   screenRelease=()=>{cancelAnimationFrame(frame);observer.disconnect();list.removeEventListener('scroll',syncName);};
   }
   const showRules=show=>{rules.hidden=!show;book.setAttribute('aria-expanded',String(show));};
   let beforeRules=0;
@@ -2688,7 +2693,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
  const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):factionLanding():()=>learnLanding({settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
- <div class="home-view home-${tab}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+'</div><p class="account-scroll-cue" hidden>Scroll for more account details</p>'+accountActionFooter():homeViews[tab]()}</div>
+ <div class="home-view home-${tab}${tab==='account'&&!account.signedIn&&account.online()?' guidebook':''}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+'</div><p class="account-scroll-cue" hidden>Scroll for more account details</p>'+accountActionFooter():homeViews[tab]()}</div>
  ${tab==="decks"||tab==="account"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
  const homePaint=$('#modal-root .home-menu-paint');if(homePaint&&!homePaint.closest('[data-menu-painted]'))homePaint.decode().then(()=>{homePaint.closest('.home-command-menu')?.setAttribute('data-menu-painted','');}).catch(()=>{});
  const landingBitmap=$('#modal-root .secondary-approved-bitmap');if(landingBitmap&&!landingBitmap?.getAttribute('src')?.startsWith('arena-environments/'))paintLanding(landingBitmap,!preparingLanding);
@@ -2699,7 +2704,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   }
  }
  wirePaintedSecondary($('#modal-root'));
- const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`${closeButton()}<h2>Game preferences</h2>${prefsHTML()}`,'match-sheet standard-sheet home-origin-sheet home-preferences-sheet');bindPrefs();$$('.home-preferences-sheet .toggle-line').forEach(row=>{const input=row.querySelector('input');if(!input)return;const state=document.createElement('span');state.className='preference-state';state.setAttribute('aria-hidden','true');const sync=()=>state.textContent=input.checked?'ON':'OFF';sync();input.addEventListener('change',sync);row.append(state);});$('[data-close]').onclick=back;};
+ const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`<header class="guide-head">${closeButton()}<h2>Game preferences</h2></header><div class="help-body">${prefsHTML()}</div>`,'match-sheet standard-sheet home-origin-sheet home-preferences-sheet guidebook option-sheet');bindPrefs();$$('.home-preferences-sheet .toggle-line').forEach(row=>{const input=row.querySelector('input');if(!input)return;const state=document.createElement('span');state.className='preference-state';state.setAttribute('aria-hidden','true');const sync=()=>state.textContent=input.checked?'ON':'OFF';sync();input.addEventListener('change',sync);row.append(state);});$('[data-close]').onclick=back;};
 
  if(!preparingLanding&&$('.sb-dc-name,.sb-porch')){fitDeckNames();fitHomePorch();document.fonts?.ready.then(()=>{fitDeckNames();fitHomePorch();});}
  const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
@@ -2797,6 +2802,10 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   };
   const find=id=>[...allDecks(),...collectionDecks()].find(d=>d.id===id);$$('[data-open-campaign]').forEach(b=>b.onclick=()=>campaignLink());
   $$('[data-use-deck]').forEach(el=>el.onclick=()=>{if(!requireCollection())return;if(!collectionPolicy()?.canPlay(find(el.dataset.useDeck))){toast('This deck is not unlocked for collection play.');if(!savedDecks.some(d=>d.id===el.dataset.useDeck))campaignLink();return;}if(setActiveDeck(el.dataset.useDeck))welcome('decks');});
+  $$('[data-turn-deck]').forEach(el=>el.onclick=()=>{
+   if(!requireCollection()||!setActiveDeck(el.dataset.turnDeck))return;
+   welcome('decks');$('[data-turn="'+el.dataset.turn+'"]')?.focus({preventScroll:true});
+  });
   $$('[data-edit-deck]').forEach(el=>el.onclick=()=>{returnHome=true;builderFrom='home';crewBuilder(structuredClone(find(el.dataset.editDeck)));});
   $$('[data-copy-deck]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.copyDeck);returnHome=true;builderFrom='home';crewBuilder({...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   if($('[data-undo-deck]'))$('[data-undo-deck]').onclick=undoDeckDeletion;
@@ -2820,7 +2829,10 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
  if(tab==='factions'){
   wireGallery(unit,restore);
   if(unit&&crewMount&&collectionUI&&$('[data-crew-progression]')){
-    const resume=crewResume?.crewId===unit.id?crewResume:null;crewResume=null;crewMount($('[data-crew-progression]'),collectionUI,{crewId:unit.id,onChanged:id=>{const face=$('.gallery-stage .ferry-face');if(face?.querySelector('.ferry-card')?.dataset.id===id)face.outerHTML=galleryFigure(unit,240);},initialTab:resume?.initialTab,initialMilestone:resume?.initialMilestone,onBack:()=>navigateWelcome('factions',{realm:openFaction,restore}),onCard:(id,ctx)=>{crewResume=ctx;openProgressionCard(id,{onBack:()=>welcome('factions',unit,restore),onCrew:cid=>unitInfo(CH[cid],'factions')});}});
+    const resume=crewResume?.crewId===unit.id?crewResume:null;crewResume=null;
+    const releaseGallery=screenRelease;
+    const releaseCrew=crewMount($('[data-crew-progression]'),collectionUI,{crewId:unit.id,onChanged:id=>{const face=$('.gallery-stage .ferry-face');if(face?.querySelector('.ferry-card')?.dataset.id===id)face.outerHTML=galleryFigure(unit,240);},initialTab:resume?.initialTab,initialMilestone:resume?.initialMilestone,onBack:()=>navigateWelcome('factions',{realm:openFaction,restore}),onCard:(id,ctx)=>{crewResume=ctx;openProgressionCard(id,{onBack:()=>welcome('factions',unit,restore),onCrew:cid=>unitInfo(CH[cid],'factions')});}});
+    screenRelease=()=>{releaseCrew?.();releaseGallery?.();};
   }
   $$('[data-open-faction]').forEach(el=>el.onclick=()=>navigateWelcome('factions',{realm:el.dataset.openFaction}));
   if(!$('.gallery'))$$('[data-unit-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.unitInfo]));
@@ -2831,7 +2843,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
 function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=>unitInfo(CH[cid],'decks')}={}){
  const c=CA[id];if(!c||!collectionUI||!spellMount)return;
  landingPages.clear();modal('<div class="progression-spell-host"></div>','welcome home progression-spell-page');
- spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>collectionFace(c,c.energy,collectionState(id)==='locked'),dockHTML:gardenDock('decks'),target:cardReach(c)?.long??'',onChanged:()=>{landingPages.clear();policyMemo=null;}});
+ screenRelease=spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>collectionFace(c,c.energy,collectionState(id)==='locked'),dockHTML:gardenDock('decks'),target:cardReach(c)?.long??'',onChanged:()=>{landingPages.clear();policyMemo=null;}});
 }
 function baseRegalCrew(c){return {id:c.id,title:c.name,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),priceLabel:c.isGeneral?c.maxHealth+' / '+c.maxHealth+' HP':c.deploymentCost+' energy to deploy',cost:c.isGeneral?undefined:c.deploymentCost,owner:factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:[['Move',c.moveSpeed],['Attack',c.basicAttack],['Range',c.jabRange],['Health',c.maxHealth]],extra:'<p>'+esc(c.isGeneral?'General':unitIdentity(c))+'</p>'};}
 function unitInfo(c,from='factions',full=false){
@@ -3206,12 +3218,12 @@ function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';cons
    ];
    return [step(A?'assault':'heist'),...(back===finishTutorial?essentials:[]),step('energy'),step('basicActions',HB.confirmationOff?.points||[]),step('cards'),step(paid?'paidDeployment':'preparedDeployment'),step(paid?'paidKnockouts':'preparedKnockouts',A?HB.assaultEnd?.points||[]:[]),step('pace')].filter(Boolean).map((x,i)=>{const pts=tidyPoints(x.points),more=pts.slice(2);return `<div class="how-step sb-step">${guideMedallion(!A&&!i?7:i,i+1)}<div><strong>${x.title}</strong>${ptsHTML(pts.slice(0,2))}${more.length?`<details class="sb-more"><summary>Read more <small>(${more.length})</small></summary>${ptsHTML(more)}</details>`:''}</div></div>`;}).join('');})()||[[A?'Defeat the rival general':'Bank two cores',A?'4 crew + 12-health general per side. <b>Health damage is permanent</b>. Enemy effects: source <b>within 2 hexes</b>. Generals stay in shaded home zones.':'Carry core to own extraction pad; no adjacent enemies. Survive rival’s reply to bank. Core: max 2 travel/turn. Carrier: +1 damage taken.'],['Spend energy','Start with <b>2 energy</b>; gain <b>1 more each own turn</b>, max 6. All actions cost energy. Unspent energy expires.'],['Basic actions — no card needed','Each crew: <b>Move</b> up to Move stat; <b>Attack</b> for attack damage within Range. Each: <b>1 energy, once per turn</b>. Tap unit → Move/Attack → highlighted target.'],['Cards are stronger orders','Cards with a <b>portrait</b>: personal, owner only. Faction/neutral: any crew. Refill hand to 5 at turn end. Cycle 1 card free per turn.'+(A?' Generals use their command instead of cards.':'')],['Deploy your crew',paid?'Crew start in reserve. Tap glowing crew card → aqua home lily. Pay shown shared energy; enter at full health. Reserves ↗ also shows costs/lives and deploys crew. Act immediately with energy left.':'Prepared position: crew already deployed.'],['Knockouts',(paid?'First knockout: pay deploy cost from next own turn. Second: permanently out. No free returns. ':'0 health: miss 3 own turns; return on the 4th. ')+(A?'Generals never return. After 64 turns, higher general health wins.':'')],['Take your time','No timer. Tap a legal target to act immediately.']].map(([h,p],i)=>`<div class="how-step"><span class="num">${i+1}</span><div><strong>${h}</strong><p>${p}</p></div></div>`).join(''),
   board:Field.boardKey?.(ptsHTML) || boardLegend(legendHex),
-  factions:'<div class="sb-folds">'+C.factions.map(f=>foldCard(f.name+' <small>· '+f.species+'</small>',factionIdentity(f),factionRules(f),{cls:'fx-faction',art:`<span class="fx-crew" aria-hidden="true"><i>${Field.crewPortrait(C.generals.find(g=>g.faction===f.id).id)}</i></span>`})).join('')+'</div>'+(A&&C.help?.buildings?`<div class="how-step sb-step">${guideMedallion(4)}<div><strong>${C.help.buildings.title||'Buildings'}</strong>${ptsHTML(C.help.buildings.points)}</div></div>`:A?`<div class="how-step"><span class="num">⌂</span><div><strong>Buildings</strong><p>Build on a free hex within 2 of caster; finishes next own turn start. Tap: Fire, Travel, Repair, Dismantle. Hold unit/building 0.5 seconds for info. Guns need power; never target generals. Limits: robots 4, others 2. Rimebound use spells instead.</p></div></div>`:''),
+  factions:'<div class="sb-folds">'+C.factions.map(f=>foldCard(f.name+' <small>'+f.species+'</small>',factionIdentity(f),factionRules(f),{cls:'fx-faction',art:`<span class="fx-crew" aria-hidden="true"><i>${Field.crewPortrait(C.generals.find(g=>g.faction===f.id).id)}</i></span>`})).join('')+'</div>'+(A&&C.help?.buildings?`<div class="how-step sb-step">${guideMedallion(4)}<div><strong>${C.help.buildings.title||'Buildings'}</strong>${ptsHTML(C.help.buildings.points)}</div></div>`:A?`<div class="how-step"><span class="num">⌂</span><div><strong>Buildings</strong><p>Build on a free hex within 2 of caster; finishes next own turn start. Tap: Fire, Travel, Repair, Dismantle. Hold unit/building 0.5 seconds for info. Guns need power; never target generals. Limits: robots 4, others 2. Rimebound use spells instead.</p></div></div>`:''),
   keywords:'<label class="glossary-search"><span>Find a term</span><input id="glossary-filter" type="search" placeholder="Search words and rules" autocomplete="off" aria-controls="glossary-list"></label><div class="glossary-empty" role="status" aria-live="polite"></div><section class="glossary-no-results" hidden><b>No matching entries</b><p>Try a shorter word, or return to every entry.</p><button type="button" id="clear-terms">Clear search</button></section><div class="glossary sb-folds" id="glossary-list">'+Object.values(GLOSSARY).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,p,meta])=>{const parts=String(p).split(/(?<=[.;])\s+(?=[A-Z0-9])/);return foldCard(h,meta?.short||parts[0],meta?.points||parts.slice(1),{cls:'gl-term',attrs:'data-term="'+esc(String(h).toLowerCase())+'"'});}).join('')+'</div>'
  };
  const heading=tab==='keywords'?paintedSign('terms','Glossary'):paintedSign('rules','How to play');
  modal(`<header class="guide-head"><button id="back-game" class="close-modal" data-close aria-label="Back to ${back===finishTutorial?'lesson':back?'settings':atHome?'home':'game'}"></button>${heading}</header>
- <div class="guide-mode">${A?'General Assault':'Core Heist'}</div><div class="help-tabs">${Object.entries(tabs).map(([k,v])=>`<button data-help-tab="${k}" class="${k===tab?'active':''}" ${k===tab?'aria-current="true"':''}>${v}</button>`).join('')}</div><div class="help-body">${body[tab]}</div><div class="help-more"><button id="guided-tutorial" class="text-link" aria-label="Guided match: your first match, step by step">Guided match</button><button id="practice" class="text-link" aria-label="Core Heist puzzles">Puzzles</button><button id="reset-tips" class="text-link" aria-label="Reset tips: show beginner tips again">Reset tips</button></div>`,'match-sheet match-help page-sheet sb-sheet guide-board'+(atHome?' home-origin-sheet':''));wireClose();wireFolds($('#modal-root'));$$('[data-help-tab]').forEach(el=>el.onclick=()=>help(el.dataset.helpTab,back));$('#back-game').onclick=back||(()=>atHome?welcome(homeTab):closeModal());if(back===finishTutorial||tutorial){
+ <div class="guide-mode">${A?'General Assault':'Core Heist'}</div><div class="help-tabs">${Object.entries(tabs).map(([k,v])=>`<button data-help-tab="${k}" class="${k===tab?'active':''}" ${k===tab?'aria-current="true"':''}>${v}</button>`).join('')}</div><div class="help-body">${body[tab]}</div><div class="help-more"><button id="guided-tutorial" class="text-link" aria-label="Guided match: your first match, step by step">Guided match</button><button id="practice" class="text-link" aria-label="Core Heist puzzles">Puzzles</button><button id="reset-tips" class="text-link" aria-label="Reset tips: show beginner tips again">Reset tips</button></div>`,'match-sheet match-help page-sheet sb-sheet guide-board guidebook'+(atHome?' home-origin-sheet':''));wireClose();wireFolds($('#modal-root'));$$('[data-help-tab]').forEach(el=>el.onclick=()=>help(el.dataset.helpTab,back));$('#back-game').onclick=back||(()=>atHome?welcome(homeTab):closeModal());if(back===finishTutorial||tutorial){
   const footer=$('.guide-board .help-more');
   footer.innerHTML='<button type="button" id="lesson-back" class="primary">Back to lesson</button>';
   $('#lesson-back').onclick=back||closeModal;
@@ -3239,7 +3251,7 @@ function lessonsMenu(){
  modal(`<header class="guide-head">${closeButton()}${paintedSign('puzzles','Tactical puzzles')}</header>
  <div class="guide-mode">Core Heist practice</div>
  <p class="lesson-mode-note">Bring the core home and bank it. Your match stays saved while you practice.</p>
- <div class="help-body">${lessonData.scenes.map((s,i)=>`<button class="lesson-row" data-lesson="${i}">${guideMedallion(art[i]??3,i+1)}<span><b>${s.name}</b><span class="lesson-tip">${hints[i]||lessonTips[i]}</span></span><i class="quest-arrow" aria-hidden="true"></i></button>`).join('')}</div>`,'match-sheet guide-board quest-board');
+ <div class="help-body">${lessonData.scenes.map((s,i)=>`<button class="lesson-row" data-lesson="${i}">${guideMedallion(art[i]??3,i+1)}<span><b>${s.name}</b><span class="lesson-tip">${hints[i]||lessonTips[i]}</span></span><i class="quest-arrow" aria-hidden="true"></i></button>`).join('')}</div>`,'match-sheet guide-board quest-board guidebook');
  wireClose();$$('[data-lesson]').forEach(el=>el.onclick=()=>startLesson(Number(el.dataset.lesson)));
 }
 function startLesson(i){save();restored=false;Guides.lessonStarted(i);sceneIndex=i;scene=lessonData.scenes[i];state=makeLesson(scene);initial=structuredClone(state);log=[];replay=null;lastUndo=null;clearSelection();drawTiles();closeModal();banner(scene.name);}
@@ -3432,7 +3444,22 @@ $('#thaw-command').onclick=selectThaw;$('#general-command').onclick=selectGenera
 document.addEventListener('keydown',e=>{if(!document.body.classList.contains('board-focus'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setBoardFocus(false);$('#board-zoom')?.focus({preventScroll:true});}else if(e.key==='Tab'){const items=[...$('.board-wrap').querySelectorAll('button:not([hidden]),[tabindex="0"]')].filter(x=>x.getBoundingClientRect().width&&getComputedStyle(x).display!=='none'),i=items.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus();}});
 let boardPan=null,boardDragged=false;$('#board').addEventListener('pointerdown',e=>{boardPan=document.body.classList.contains('board-focus')?{x:e.clientX,y:e.clientY}:null;boardDragged=false;},true);$('#board').addEventListener('pointermove',e=>{if(boardPan&&Math.hypot(e.clientX-boardPan.x,e.clientY-boardPan.y)>8)boardDragged=true;},true);$('#board').addEventListener('click',e=>{if(boardDragged){e.preventDefault();e.stopImmediatePropagation();}boardPan=null;boardDragged=false;},true);
 $('#board-zoom').onclick=()=>setBoardFocus(!document.body.classList.contains('board-focus'));$('#confirm').onclick=()=>{if(!selectedAction)return;if(state.collectionRules&&BE.isVariant(selectedAction)&&humanTurn()){showOrderSheet([selectedAction],'Choose evolution');return;}const a=selectedAction.unitId||selectedAction.actorId;commit(selectedAction);requestAnimationFrame(()=>requestAnimationFrame(()=>{const now=document.activeElement;if(!now||now===document.body)($(a?'[id="unit-'+a+'"]':'#end-turn')||$('#end-turn'))?.focus({preventScroll:true});}));};if($('#cycle-side'))$('#cycle-side').onclick=cycleTap;$('#undo').onclick=()=>{if(onlineEnabled||!lastUndo||!humanTurn())return;({state,log}=lastUndo);if(tutorial){tutorial.events.pop();saveTutorial()}lastUndo=null;Combat.reset();clearSelection();render();save();toast('Last command undone.','undo');};$('#cancel').onclick=()=>{const back=selectionHome();clearSelection();render();refocus(back);};$('#end-turn').onclick=chooseEndOrder;$('#rival-skip').onclick=()=>{botRush=true;renderSkip();if(botGo){clearTimeout(botTimer);botGo();}};$('#turn-recap').onclick=()=>{hideRecap();journal();};$('#cycle').onclick=()=>selectedCard&&commit({type:'cycle',cardId:selectedCard});if($('#cycle-selected'))$('#cycle-selected').onclick=()=>{if(!selectedCard)return;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:selectedCard});focusDrawn(t,before);};$('#help').onclick=help;$('#menu').onclick=menu;$('#home').onclick=menu;$('#sound').onclick=()=>{settings.sound=!settings.sound;applySettings();sound();};$('#journal-toggle').onclick=journal;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=$('.wb-sheet:not([hidden])');if(ws){ws.querySelector('.wb-sheet-close')?.click();return;}if(modalOpen&&$('[data-close]'))$('[data-close]').click();else if(!modalOpen){const back=selectionHome();clearSelection();render();refocus(back);}}if(e.key==='Enter'&&!modalOpen&&e.target===document.body&&selectedAction){if(state.collectionRules&&BE.isVariant(selectedAction))showOrderSheet([selectedAction],'Choose evolution');else commit(selectedAction);}if(modalOpen&&e.key==='Tab'&&!$('.wb-sheet:not([hidden])')){const focusable=$$('#modal-root :is(button:not(:disabled),select,input,textarea,[href],summary,[tabindex]:not([tabindex="-1"]))').filter(x=>x.getClientRects().length&&x.tabIndex>=0&&!x.closest('[hidden],[inert]'));if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1),i=focusable.indexOf(document.activeElement);if(i<0){e.preventDefault();(e.shiftKey?last:first).focus();}else if(e.shiftKey&&i===0){e.preventDefault();last.focus();}else if(!e.shiftKey&&i===focusable.length-1){e.preventDefault();first.focus();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=$('.wb-sheet:not([hidden])');if(ws){ws.querySelector('.wb-sheet-close')?.click();return;}if(modalOpen&&$('[data-close]'))$('[data-close]').click();else if(!modalOpen){const back=selectionHome();clearSelection();render();refocus(back);}}if(e.key==='Enter'&&!modalOpen&&e.target===document.body&&selectedAction){if(state.collectionRules&&BE.isVariant(selectedAction))showOrderSheet([selectedAction],'Choose evolution');else commit(selectedAction);}
+ if(modalOpen&&e.key==='Tab'&&!$('.wb-sheet:not([hidden])')){
+  // An open settings panel covers Home. Keep both tab directions inside
+  // the panel so the hidden dock and sign-in controls cannot take focus.
+  const panel=$('#modal-root :is(.art-settings,.secondary-settings)[open] .home-ill-menu-panel');
+  const scope=panel||$('#modal-root');
+  const focusable=[...scope.querySelectorAll('button,select,input,textarea,[href],summary,[tabindex]')]
+   .filter(x=>!x.matches(':disabled')&&x.getClientRects().length&&x.tabIndex>=0&&!x.closest('[hidden],[inert]'));
+  if(!focusable.length)return;
+  const index=focusable.indexOf(document.activeElement);
+  if(index<0||index===(e.shiftKey?0:focusable.length-1)){
+   e.preventDefault();
+   (e.shiftKey?focusable.at(-1):focusable[0]).focus();
+  }
+ }
+});
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 const warmDetailIntent=e=>{const a=e.target.closest?.('[data-def-info],[data-card-info],[data-slot-card],[data-peek],[data-lineup-info],[data-hero],[data-unit-info],[data-return-inspect],[data-crew],#tokens .unit,#building-tokens .building');if(!a)return;const d=a.dataset,id=d.defInfo||d.cardInfo||d.slotCard||d.peek||d.lineupInfo||d.hero||d.unitInfo||state.units[d.returnInspect||d.crew||a.id.replace(/^unit-/,'')]?.characterId||state.buildings?.[d.buildingId]?.characterId;warmRegalDetail(id);};document.addEventListener('pointerdown',warmDetailIntent,true);document.addEventListener('focusin',warmDetailIntent,true);
 // Card info, v2 (owner request: richer than plain lines). The card stands on a faction-lit stage with its cost hex and type
@@ -3751,20 +3778,26 @@ function finishTutorial(){
 }
 function openHelpHub(){
  const list=Object.entries(Guides.titles)
- const choices=(items)=>items.map(([id,label])=>'<button class="secondary" data-guide="'+esc(id)+'">'+esc(label)+'</button>').join('')
- const demos=([id])=>/heist|robots|aliens|squirrels|frost|faction:/i.test(id)
- modal(`${closeButton()}<div class="eyebrow" data-user-text>FIELD GUIDE</div><h2>Help &amp; Tutorials</h2>
- <div class="school-list"><button class="primary" id="all-training">${readTutorial()||nextTrainingBattle()>1?`Continue training &middot; ${battles[nextTrainingBattle()-1]}`:'Play all four battles'}</button>
- ${battles.map((name,i)=>'<button class="secondary" data-training="'+(i+1)+'">'+(i+1)+' · '+name+(readTutorial(i+1)?' · Resume':School.completed(i+1)?' ✓':'')+'</button>').join('')}
+ const general=id=>C.generals.find(g=>g.faction===id)
+ const choices=(items)=>items.map(([id,label])=>`<button class="secondary${general(id)?' gb-crew':''}" data-guide="${esc(id)}">${general(id)?`<span class="guide-medal" aria-hidden="true">${Field.crewPortrait(general(id).id)}</span>`:''}<span>${esc(label)}</span></button>`).join('')
+ const heist=([id])=>id.startsWith('heist'),faction=([id])=>!!general(id)
+ const battle=(name,i)=>{
+  const status=readTutorial(i+1)?'Resume':School.completed(i+1)?'Complete':''
+  return `<button class="secondary gb-battle" data-training="${i+1}" aria-label="Battle ${i+1}: ${name}${status?', '+status.toLowerCase():''}"><b class="gb-number">${i+1}</b><span>${name}${status?`<small>${status}</small>`:''}</span></button>`
+ }
+ modal(`<header class="guide-head">${closeButton()}<h2>Help &amp; Tutorials</h2></header><div class="guide-mode" data-user-text>Field guide</div>
+ <div class="help-body school-list" data-user-text><button class="primary" id="all-training"><span>${readTutorial()||nextTrainingBattle()>1?`Continue training &middot; ${battles[nextTrainingBattle()-1]}`:'Play all four battles'}</span></button>
+ <div class="gb-pairs">${battles.map(battle).join('')}</div>
  <h3>Rules &amp; practice</h3>
- <button class="secondary" id="training-rules">Battle controls &amp; rules</button>
- <button class="secondary" id="training-glossary">Search the glossary</button>
- <button class="secondary" id="training-puzzles">Tactical puzzles</button>
- ${choices(list.filter(demos))}
- <h3>Replay a screen guide</h3>${choices(list.filter(x=>!demos(x)))}
+ <div class="gb-tiles"><button class="secondary" id="training-rules">${guideMedallion(0)}<span>Battle controls &amp; rules</span></button>
+ <button class="secondary" id="training-glossary">${guideMedallion(1)}<span>Search the glossary</span></button>
+ <button class="secondary" id="training-puzzles">${guideMedallion(3)}<span>Tactical puzzles</span></button></div>
+ <h3>Meet the factions</h3><div class="gb-pairs">${choices(list.filter(faction))}</div>
+ <h3>Core Heist</h3><div class="gb-pairs">${choices(list.filter(heist))}</div>
+ <h3>Replay a screen guide</h3><div class="gb-pairs">${choices(list.filter(x=>!faction(x)&&!heist(x)))}</div>
  <h3>Beginner tips</h3>
- <button class="secondary" id="toggle-guides">Tips · ${School.enabled()?'On':'Off'}</button>
- <button class="secondary" id="reset-guides">Reset beginner tips</button></div>`,'school-hub match-sheet standard-sheet')
+ <div class="gb-pairs gb-tips"><button class="secondary" id="toggle-guides">Tips · ${School.enabled()?'On':'Off'}</button>
+ <button class="secondary" id="reset-guides">Reset beginner tips</button></div></div>`,'school-hub match-sheet guidebook')
  $('[data-close]').onclick=()=>welcome('battle')
  $('#all-training').onclick=()=>tutorialIntro()
  $$('[data-training]').forEach(b=>b.onclick=()=>tutorialIntro(+b.dataset.training))

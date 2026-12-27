@@ -97,8 +97,12 @@ export function saveRun(n,data,base,won=false){
  }
  return commit(record)
 }
-function mergeRun(left,right){
+function mergeRun(left,right,signedSync){
  if(roundOf(left)!==roundOf(right))return roundOf(left)>roundOf(right)?left:right
+ // A clear increments the round. An active run with the same positive
+ // round is a concurrent restart or a replay after that clear. Keep it
+ // even if the device finishing the previous attempt has a faster clock.
+ if(signedSync&&roundOf(left)>0&&!!left.data!==!!right.data)return left.data?left:right
  const [best,other]=(left?.at||0)>(right?.at||0)?[left,right]:[right,left]
  if(Array.isArray(best?.data?.events)&&Array.isArray(other?.data?.events)&&best.data.seed===other.data.seed){
   // A lagging offline tab can play a shorter prefix at a later time.
@@ -110,13 +114,13 @@ function mergeRun(left,right){
  }
  return best
 }
-function merge(a,b){
+function merge(a,b,signedSync=false){
  const resetAt=Math.max(a.resetAt||0,b.resetAt||0)
  const keys=d=>(d.seen||[]).filter(k=>(d.resetAt||0)>=resetAt||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(k))
  // Preserve the remote order when both devices have seen the same tips.
  const seen=[...new Set([...keys(b),...keys(a)])],runs={}
  for(const n of [1,2,3,4]){
-  const best=mergeRun(a.runs?.[n],b.runs?.[n])
+  const best=mergeRun(a.runs?.[n],b.runs?.[n],signedSync)
   if(best)runs[n]=best
  }
  const prefs=(a.preferenceAt||0)>(b.preferenceAt||0)?a:b
@@ -144,7 +148,7 @@ export async function sync(){
   if(remote.status!==200||account!==client||key!==boundOwner||ownerChanged()||!remote.data.training)return
   const local=read(key,null)
   if(!local)return
-  const combined=merge(local,remote.data.training)
+  const combined=merge(local,remote.data.training,true)
   if(!write(combined,key)){retrySync=true;return}
   retrySync=false
   // Oversized replays stay local. Never sacrifice another battle's progress.

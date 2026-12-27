@@ -3,6 +3,7 @@
 // recursively expanding data: URLs and creating a second copy of the engine.
 import fs from 'node:fs';
 import path from 'node:path';
+import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {moduleEncoder} from './tools/standalone-engine-modules.mjs';
 
@@ -44,9 +45,9 @@ function unpack(resources,styles,modules,entry,workerIndex){
   return text.replace(/relay-media:([\w./-]+)/g,(_,name)=>files[name])
    .replace(/relay-module:(\d+)/g,(_,i)=>urls[i]);
  }
- for(const parts of styles){
+ for(const sheet of styles.sheets){
   const style=document.createElement('style');
-  style.textContent=resolve(parts.join('!important'));
+  style.textContent=resolve(sheet.replace(/~([~0-9])/g,(_,i)=>i==='~'?'~':styles.tokens[i]));
   document.head.append(style);
  }
  // Chromium rejects module workers at blob: URLs on opaque file: origins.
@@ -76,7 +77,37 @@ function unpack(resources,styles,modules,entry,workerIndex){
  document.head.append(script);
 }
 
-export function buildStandalone(destination){
+// Review files can be embedded with an opaque origin, no storage and no
+// resolvable document base. Keep their practice entirely within this page.
+// Do not replace native browser properties or touch an existing guest save.
+function temporaryStores(){
+ function store(){
+  const data=new Map();
+  return {
+   get length(){return data.size;},
+   key:i=>[...data.keys()][i]??null,
+   getItem:k=>data.get(String(k))??null,
+   setItem:(k,v)=>{data.set(String(k),String(v));},
+   removeItem:k=>{data.delete(String(k));},
+   clear:()=>data.clear()
+  };
+ }
+ globalThis.relayPreviewLocal=store();
+ globalThis.relayPreviewSession=store();
+}
+const temporaryHead=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline' blob:; img-src blob: data:; font-src blob: data:; media-src blob: data:; connect-src blob: data:; worker-src blob:; base-uri 'none'; form-action 'none'"><script>(${temporaryStores.toString()})()</script>`;
+const temporaryCopy=text=>text.replaceAll('Match saves automatically on this device.','Reloading clears this practice match.')
+ .replaceAll('Saved on this device','Saved until reload').replaceAll('on this device','in this preview')
+ .replaceAll('● SAVED','● TEMP');
+function temporaryModule(code){
+ return temporaryCopy(code)
+  .replace(/\blocalStorage\b/g,'relayPreviewLocal')
+  .replace(/\bsessionStorage\b/g,'relayPreviewSession')
+  .replace(/\b(?:window|globalThis)\.indexedDB\b/g,'undefined')
+  .replaceAll('document.baseURI',"'file:///relay-guest/'");
+}
+
+export function buildStandalone(destination,{temporary=false}={}){
  const resources=Object.create(null),styles=[],modules=[],fonts=new Map();
  function media(name){
   if(!resources[name]){
@@ -102,8 +133,6 @@ export function buildStandalone(destination){
   return 'relay-media:'+name;
  }
  function style(css,base='.'){
-  // Store the repeated priority marker as a JSON list boundary. Joining it
-  // back at load time preserves even quoted strings and comments verbatim.
   styles.push(css.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")]*))\s*\)/gi,(original,double,single,bare)=>{
    const value=(double??single??bare).trim();
    if(value.startsWith('data:')||value.startsWith('#'))return original;
@@ -111,7 +140,7 @@ export function buildStandalone(destination){
    // Retain the cascade and geometry even for the inactive skins. Empty URLs
    // cannot request a sibling file or accidentally resolve to the HTML page.
    return included(name)?'url("'+media(name)+'")':'url("")';
-  }).split('!important'));
+  }));
   return '';
  }
  const source=read('index.html');
@@ -136,7 +165,7 @@ export function buildStandalone(destination){
   if(name==='ferry/world.js')code=code.replaceAll('ferry/land${sheet}.png',"${RELAY_MEDIA['ferry/land'+sheet+'.png']}");
   if(name==='menu-paints.js')code=code.replace("const url=new URL(src,base).href","const url=RELAY_MEDIA[src]||new URL(src,base).href");
   code=code.replace(/(?:\.\/)?((?:ferry|lagoon|foliage|garden)\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png))/g,(original,f)=>included(f)?media(f):original);
-  return code;
+  return temporary?temporaryModule(code):code;
  },code=>'relay-module:'+(modules.push(code)-1));
  const worker=embed('bot-worker.js'),app=embed('app.js');
  let html=source
@@ -146,7 +175,18 @@ export function buildStandalone(destination){
   .replaceAll('"icon.svg"','"data:image/svg+xml;base64,'+Buffer.from(read('icon.svg')).toString('base64')+'"')
   .replace('<script type="module" src="app.js"></script>','');
  if(/<link rel="stylesheet"|<script[^>]*\ssrc=/.test(html)||!styles.length)throw Error('Unresolved standalone entry point');
- const script='<script>('+unpack.toString()+')('+[resources,styles,modules,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
+ if(temporary){
+  // Never run a second bootstrap that might open the host's real storage.
+  const prefix='<head><meta charset="utf-8">';
+  if(!html.includes(prefix)||/<script\b/i.test(html))throw Error('Unexpected guest preview shell');
+  if(modules.some(code=>/\b(?:localStorage|sessionStorage|indexedDB)\b/.test(code)))throw Error('Unresolved preview storage');
+  html=temporaryCopy(html).replace(prefix,()=>prefix+temporaryHead);
+ }
+ // Lossless CSS packing for the offline size limit. Escape literal tildes first
+ // so selectors and quoted text survive without requiring a decompression API.
+ const tokens=['!important','#modal-root','background','display:','border-radius:','box-shadow:','font-size:','position:','linear-gradient(','transform:'];
+ const sheets=styles.map(css=>tokens.reduce((out,t,i)=>out.replaceAll(t,'~'+i),css.replaceAll('~','~~')));
+ const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets},modules,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');
  for(const f of fs.readdirSync(local('fonts')).filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';
  fs.mkdirSync(path.dirname(destination),{recursive:true});
@@ -155,7 +195,9 @@ export function buildStandalone(destination){
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const destination=process.argv[2]||path.join(import.meta.dirname,'RELAY.html');
- const {bytes,modules,resources}=buildStandalone(destination);
+ const {values,positionals}=parseArgs({allowPositionals:true,options:{temporary:{type:'boolean'}}});
+ if(positionals.length>1||values.temporary&&!positionals[0])throw Error('Usage: node build-standalone.mjs [--temporary] OUTPUT.html');
+ const destination=positionals[0]||path.join(import.meta.dirname,'RELAY.html');
+ const {bytes,modules,resources}=buildStandalone(destination,values);
  console.log('Created standalone game:',destination,Math.round(bytes/1024)+' KB,',modules,'modules,',resources,'resources');
 }

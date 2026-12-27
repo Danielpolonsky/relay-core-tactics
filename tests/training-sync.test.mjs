@@ -173,3 +173,23 @@ test('Undo survives sync with the previous longer order list on another device',
  assert.deepEqual(school.checkpoint(4),shorter);
  assert.equal(written[0].training.runs[4].round,1);
 });
+
+for(const offlineWin of [false,true])test('Win and concurrent Restart both survive when '+(offlineWin?'win':'restart')+' syncs last',async t=>{
+ const progress={n:1,v:1,seed:22,events:[{type:'next'}]}
+ const win={seen:['battle:1'],runs:{1:{at:200,round:1,data:null}}}
+ const restart={runs:{1:{at:100,round:1,data:progress}}}
+ const {school,written}=await session(t,offlineWin?win:restart,offlineWin?restart:win)
+ assert.equal(school.completed(1),true)
+ assert.deepEqual(school.checkpoint(1),progress)
+ await school.sync()
+ assert.equal(written.length,1)
+ assert.deepEqual(written[0].training.runs,restart.runs)
+ // Finishing this attempt still clears the saved orders, even on a replay.
+ assert.equal(school.saveRun(1,null,school.baseOf(progress),true),true)
+ await school.sync()
+ await school.sync()
+ assert.equal(written.length,2)
+ assert.equal(written[1].training.runs[1].round,2)
+ assert.equal(school.checkpoint(1),null)
+ assert.equal(school.completed(1),true)
+})

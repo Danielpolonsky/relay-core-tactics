@@ -175,12 +175,14 @@ function harborSettings(panel){
  const menu=panel.closest('details')
  const title=panel.querySelector('.guide-sign,h2')
  if(!menu||!title)return
- panel.classList.add('log-settings')
+ panel.classList.add('log-settings','guidebook')
  const head=document.createElement('header')
  head.className='log-cap'
  head.innerHTML=headland+'<button type="button" class="log-dismiss" aria-label="Close settings">×</button>'
  title.replaceWith(head)
  head.prepend(title)
+ // Only a scrolled list needs paper behind the title.
+ panel.addEventListener('scroll',()=>head.classList.toggle('scrolled',panel.scrollTop>2),{passive:true})
  head.querySelector('button').onclick=()=>{
    menu.open=false
    menu.querySelector('summary').focus({preventScroll:true})
@@ -207,7 +209,7 @@ function harborSettings(panel){
 export function themeDialog(dialog,active){
  for(const panel of dialog.querySelectorAll('.home-ill-menu-panel'))harborSettings(panel)
  const plane=dialog.querySelector('[data-cohesive-home]')
- for (const el of dialog.querySelectorAll('#home-sound'))el.innerHTML=mark(el.id==='learn'?'help':(el.getAttribute('aria-label')||'').includes('off')?'sound':'mute')
+ for (const el of dialog.querySelectorAll('#home-sound,.home-top:has(+.home-account) #learn'))el.innerHTML=mark(el.id==='learn'?'help':(el.getAttribute('aria-label')||'').includes('off')?'sound':'mute')
  for (const el of dialog.querySelectorAll('.chapter-choice'))el.insertAdjacentHTML('afterbegin',mark(el.id==='play-create'?'campaign':el.id==='play-signin'?'friend':'battle'))
  if(plane){
    dressLanternHome(plane)

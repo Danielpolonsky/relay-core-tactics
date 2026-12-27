@@ -3,7 +3,9 @@ const {playwright:{chromium},browserLaunchOptions}=require('./browser-runtime.cj
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const assert=require('node:assert/strict')
-const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
+// Accept a fresh standalone file without replacing an existing release.
+const file=process.argv[2]||path.resolve(__dirname,'../release/RELAY.html')
+const url=pathToFileURL(path.resolve(file)).href
 ;(async()=>{
  const b=await chromium.launch(browserLaunchOptions())
  try{
@@ -19,7 +21,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
    await p.goto(url)
    await tap('#first-tutorial-skip')
    await decks()
-   await tap('.dc-edit')
+   await tap('.dc-edit:visible')
    await p.fill('#deck-name','North Gate')
    await tap('#save-crew')
    const state=()=>p.evaluate(()=>['relay.decks.v3','relay.crew.v1','relay.settings.v1','relay.activeDeck.v1'].map(k=>JSON.parse(localStorage.getItem(k))))
@@ -75,7 +77,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
    console.log('PASS',width,height,'final deletion survives offline reload without legacy copy')
    if(width===375){
     // A keeps the Assault editor open while B creates a Heist deck.
-    await tap('.dc-edit')
+    await tap('.dc-edit:visible')
     await p.fill('#deck-name','Stale Assault')
     const q=await c.newPage()
     q.on('pageerror',e=>errors.push(e.message))
@@ -87,7 +89,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
     await second('[data-home-tab=decks]')
     await second('#relay-dc-mytab')
     await second('[data-objective=heist]')
-    await second('.dc-edit')
+    await second('.dc-edit:visible')
     await q.fill('#deck-name','Second tab Heist')
     await second('#save-crew')
     await q.locator('.dc-active-name span').first().waitFor()
@@ -102,7 +104,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
     await p.locator('#toast.show').filter({hasText:'another tab'}).waitFor()
     await p.reload()
     await decks()
-    await tap('.dc-edit')
+    await tap('.dc-edit:visible')
     await p.fill('#deck-name','Fresh Assault')
     await tap('#save-crew')
     await p.locator('.dc-active-name span').first().waitFor()
@@ -114,7 +116,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../release/RELAY.html')).href
     // If the list fails and storage stays read-only, reload must
     // still show the prior selection until the device accepts writes.
     await tap('[data-objective=heist]')
-    await tap('.dc-edit')
+    await tap('.dc-edit:visible')
     await p.fill('#deck-name','Uncommitted Heist')
     await p.addInitScript(()=>{
      const set=Storage.prototype.setItem

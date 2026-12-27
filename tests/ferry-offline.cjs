@@ -12,7 +12,9 @@ async function run(browser,file){
  context.on('requestfailed',r=>errors.push(r.url().slice(-120)+' '+r.failure()?.errorText));
  const page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
- page.setDefaultTimeout(45000);
+ page.setDefaultTimeout(20000);
+ // First-visit tips return above the catalog after leaving an inspector.
+ await page.addLocatorHandler(page.locator('#ferry-guide:not([hidden]) [data-fg-close]').first(),button=>button.click());
  // Observe worker responses without replacing the worker or its strategy.
  await page.addInitScript(()=>{
   // Safari and Chromium do not expose randomUUID on plain Wi-Fi HTTP.
@@ -30,15 +32,15 @@ async function run(browser,file){
   };
  });
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
- await page.click('#first-tutorial-skip');
+ await page.click('#first-tutorial-skip',{timeout:45000});
  assert.ok(await page.evaluate(()=>window.RELAY_STANDALONE&&!navigator.onLine));
  await page.click('[data-home-tab=decks]');
- await page.waitForSelector('.dc-card');
+ await page.waitForSelector('.dc-catalog-pane [data-def-info=cmd_dash]');
  await page.click('.dc-catalog-pane [data-def-info=cmd_dash]');
  await page.waitForSelector('.fc-detail[data-card-inspected="cmd_dash"] .ferry-card');
  await page.click('#def-back');
  await page.click('#relay-dc-mytab');
- await page.click('.dc-edit');
+ await page.click('.dc-edit:visible');
  await page.fill('#deck-name','Sunrise crew');
  await page.click('#save-crew');
  await page.waitForSelector('.dc-active-name span');
@@ -55,6 +57,7 @@ async function run(browser,file){
  await page.click('#learn');
  await page.waitForSelector('[data-training="4"]');
  await page.click('.school-hub [data-close]');
+ await page.click('#home-more');
  await page.click('#home-arenas');
  await page.waitForSelector('#arena-practice svg');
  assert.equal(await page.locator('#arena-ladder').count(),0,'ranked play needs the hosted game');
@@ -68,10 +71,12 @@ async function run(browser,file){
  await page.click('#arena-battle');
  await page.waitForSelector('#tokens .ff-token');
  await page.reload({waitUntil:'domcontentloaded',timeout:100000});
+ await page.click('#home-more');
  await page.click('#home-arenas');
  await page.click('#arena-practice');
  await page.waitForSelector('#arena-resume');
  await page.click('#arena-home');
+ await page.click('#home-more');
  await page.click('#quick-play');
  await page.waitForSelector('#start-match');
  assert.equal(await page.inputValue('#collection-mode'),'practice');

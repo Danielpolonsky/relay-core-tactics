@@ -20,10 +20,10 @@ export const screens={
  ['[data-go="mastery"]','Mastery is an optional third challenge for factions you own.']
  ],
  decks:[
- ['.dc-deck-strip','Your active deck goes into battle. Switch it under My Decks.'],
+ ['.dc-deck-strip','Your active deck goes into battle. To switch, open My decks and use the arrows.'],
  ['.dc-tabs','Crew fight on the board. Actions are the cards they play. Personal cards follow their owners.'],
  ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Locked cards need discovery or their faction. Campaign and chests can unlock cards.'],
- ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"]','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
+ ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"],.dl-order','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
  ],
  cards:[
  ['.cp-statline,.sp-upgrade-footer,.painted-popup','Extra copies pay for upgrades. Costs depend on rarity. Cards reach level 15.'],

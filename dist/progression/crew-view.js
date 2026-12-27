@@ -76,7 +76,17 @@ function header(c,v,api,busy){
  </section>`;
 }
 function tabs(tab,busy,general=false){if(general)return `<div class="cp-tabs cp-general-tabs" role="tablist" aria-label="General progression">${['upgrade','evolution'].map(k=>`<button type="button" class="cp-tab" role="tab" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" ${disabled(busy)}>${k==='upgrade'?'Training':'Evolution'}</button>`).join('')}</div>`;return `<div class="cp-tabs" role="tablist" aria-label="Crew progression" data-current="${tab}">${TABS.map(k=>`<button class="cp-tab" role="tab" type="button" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" tabindex="${k===tab?0:-1}"${disabled(busy)}><span class="cp-sr">${cap(k)}</span></button>`).join('')}</div>`;}
-function nextChange(row,g,level){const base=row.grows?.find(x=>x.path===g.path);return base?.values?.findIndex((x,i)=>i>=level&&x!==g.current)+1||null;}
+function nextCrewBenefit(row,v){
+ // As on spell cards, prefer the evolution if both benefits arrive together.
+ const milestone=v.milestones.find(m=>m.level>v.level&&!m.selectedId);
+ let stat=Infinity;
+ for(const g of row.grows){
+  const index=g.values.findIndex((value,i)=>i>=v.level&&value!==g.values[v.level-1]);
+  if(index>=0)stat=Math.min(stat,index+1);
+ }
+ if(milestone&&milestone.level<=stat)return 'Next evolution at Lv '+milestone.level+'.';
+ return Number.isFinite(stat)?'Next stat increase at Lv '+stat+'.':'';
+}
 function growthIcon(g){if(g.path==='maxHealth')return 'heart';if(g.path.includes('shield')||g.path.includes('reduction'))return 'exact-shield';if(g.path==='basicAttack'||g.path.includes('Damage'))return 'attack';return 'star';}
 function growthLabel(g){return g.path==='passive.shield'?'Shield':g.label||g.path;}
 export function upgradeState(v){
@@ -86,16 +96,18 @@ export function upgradeState(v){
 }
 function upgradePanel(c,row,v,api,busy){
  const u=upgradeState(v),owned=v.level>0,atMax=v.status==='max',title=atMax?'Max Level':owned?'Level '+v.level:'Not unlocked';
- const changes=(v.growth||[]).filter(g=>g.next!==null&&g.current!==g.next),preview=changes.length?changes:(v.growth||[]).filter(g=>g.next!==null);
+ const changes=(v.growth||[]).filter(g=>g.next!=null&&g.current!==g.next);
  const lv=owned&&!atMax?`<div class="cp-level-preview"><b class="cp-ink-line" aria-label="Lv ${v.level}">${levelInk(v.level,true)}</b>${img('exact-arrow')}<b class="cp-ink-line" aria-label="Lv ${v.level+1}">${levelInk(v.level+1,true)}</b></div>`:`<div class="cp-level-preview"><b>${esc(title)}</b></div>`;
- const values=owned?(atMax?(v.growth||[]).map(g=>`<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b></div>`).join(''):preview.map(g=>{
-  const future=nextChange(row,g,v.level);return `<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}${g.current===g.next&&future>v.level+1?`<small>Next increase Lv ${future}</small>`:''}</span><b class="cp-ink-line">${numerals(g.current,16)}</b>${img('exact-arrow')}<b class="cp-ink-line">${numerals(g.next,16)}</b></div>`;
+ const values=owned?(atMax?(v.growth||[]).map(g=>`<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b></div>`).join(''):changes.map(g=>{
+  return `<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b>${img('exact-arrow')}<b class="cp-ink-line">${numerals(g.next,16)}</b></div>`;
  }).join('')):`<p class="cp-note">Collect ${esc(c.name)} copies to unlock this crew. Pinned research can award crew copies.</p>`;
  const campaign=api.campaign()?.tracks?.find(t=>t.faction===c.faction);
  const gate=v.requirements?.length?`<p class="cp-note">${v.requirements.map(g=>esc(api.catalog.byId[g.id]?.name||g.id)+' Lv '+g.level).join(' · ')} needed.</p>`:'';
  const missing=owned&&!atMax&&u.missing?(u.wild?`<p class="cp-note">Use ${u.wild} faction wildcard copies with ${Math.min(v.copiesOwned,u.cost)} owned copies.</p>`:`<p class="cp-note">Need ${u.missing} more ${u.missing===1?'copy':'copies'}.</p>`):'';
+ const available=owned&&v.milestones.some(m=>!m.selectedId&&m.ready);
+ const cue=available?'<p class="cp-note" data-user-text><b>Evolution available now.</b></p>':'';
  const ownMsg=owned&&campaign&&!campaign.owned?`<p class="cp-note">Faction starter deck is still locked in Campaign.</p>`:'';
- return `<div class="cp-upgrade">${lv}${levelFrameHint(v.level)}<div class="cp-growlist">${values||'<p class="cp-note">No numerical change for this level. Evolution milestones remain separate.</p>'}</div>${gate||missing||ownMsg}
+ return `<div class="cp-upgrade">${lv}${levelFrameHint(v.level)}<div class="cp-growlist">${cue}${values||(atMax?'':'<p class="cp-note" data-user-text>No stat change. '+esc(nextCrewBenefit(row,v))+'</p>')}</div>${gate||missing||ownMsg}
  <div class="cp-action-line">${owned?button(atMax?'Max Level':u.wild?'Upgrade · '+u.wild+' wildcards':'Upgrade','upgrade',busy||!u.ready):button('Find copies','campaign',busy)}</div></div>`;
 }
 const artSig=new Set('build_acorn_cache build_arc_turret build_charge_generator build_mycel_root build_phase_gate build_relay_pylon build_spore_organ build_tunnel_entrance cmd_bolt cmd_cleanse cmd_dash cmd_guard cmd_jam cmd_mark cmd_repair cmd_shove cmd_strike cmd_swap fac_barrage fac_bloom fac_cache fac_discharge fac_exchange fac_forage fac_grid fac_miasma fac_overcharge fac_picnic fac_pincer fac_rail fac_rally fac_reboot fac_rime_flashfreeze fac_rime_frostbite fac_rime_icebolt fac_rime_shatter fac_rime_shelter fac_rime_slide fac_rime_snowdrift fac_rime_whiteout fac_rupture fac_seed fac_tendrils fac_vent sig_architect_siege sig_backstep sig_bastion_battery sig_bastion_siege sig_brace sig_bramble_stampede sig_bramble_wall sig_brood_chorus sig_brood_pool sig_burrow_trap sig_burrow_tunnel sig_consume_signal sig_drift_froststep sig_drift_skate sig_eclipse_dark sig_eclipse_nova sig_flint_bomb sig_flint_slingshot sig_flurry_pounce sig_flurry_snowball sig_glaze_compress sig_glaze_polish sig_grafter_husk sig_grapple sig_hail_hailstone sig_hail_storm sig_hazel_feast sig_hazel_harvest sig_hoarfang_fang sig_hoarfang_howl sig_icicle_cut sig_icicle_pierce sig_intercept sig_kingnut_crown sig_kingnut_decree sig_leech_drain sig_leech_harvest sig_link_line sig_lunge sig_maple_pantry sig_maple_trade sig_maw_bite sig_maw_tug sig_meltwick_glow sig_meltwick_trail sig_molt_adapt sig_molt_shed sig_mycel_grow sig_mycel_web sig_nexus_awakening sig_nexus_fold sig_nib_cache sig_nib_volley sig_oak_ram sig_oak_shelter sig_oracle_doom sig_oracle_vision sig_patch_up sig_permafrost_avalanche sig_permafrost_fist sig_pip_pocket sig_pip_scamper sig_primer sig_prism_ray sig_prism_shell sig_pulse sig_reel_in sig_relay_gate sig_relay_orders sig_repulsor sig_ricochet sig_rimeguard_shell sig_rimeguard_shelter sig_scatterburst sig_scout_ambush sig_scout_signal sig_siphon sig_sleet_feather sig_sleet_read sig_slipstream sig_snatch sig_snowcap_blanket sig_snowcap_cocoa sig_tag sig_thorn_barb sig_thorn_snare sig_tuck_ransom sig_tuck_rob sig_vesper_bloom sig_vesper_seed sig_volt_arc sig_volt_capacitor sig_waykeeper_decoy sig_whiteout_deepfreeze sig_whiteout_veil sig_willow_rally sig_willow_trail sig_wisp_rift sig_wisp_veil tricks war'.split(' '));

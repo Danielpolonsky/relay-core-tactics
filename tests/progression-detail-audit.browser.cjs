@@ -35,10 +35,12 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  const go=async(p,url='/')=>{await p.goto(origin+url);await p.waitForSelector('#battle',{timeout:60000});};
 
  const store=cloudflareStore(db,'progression');
- const fixture=async(p)=>{const a=await profile(p),k='collections/'+a.owner,old=await store.getWithMetadata(k),data=structuredClone(old.data);
-  data.profile.generals.mechanarch.level=4;data.profile.generals.mechanarch.xp=c.rules.generalXPThresholds[3];
-  data.profile.items.cmd_dash.level=2;data.profile.items.cmd_dash.copies=c.rules.costs.common[1]+c.rules.costs.common[2];
-  data.profile.revision++;const {validateCollection}=await import('../dist/progression/collection.js');validateCollection(data.profile,c);
+ const fixture=async(p,mutate)=>{
+  const a=await profile(p),k='collections/'+a.owner,old=await store.getWithMetadata(k),data=structuredClone(old.data);
+  mutate(data.profile);
+  data.profile.revision++;
+  const {validateCollection}=await import('../dist/progression/collection.js');
+  validateCollection(data.profile,c);
   assert((await store.set(k,JSON.stringify(data),{onlyIfMatch:old.etag})).modified);
  };
  async function login(p,name,create){
@@ -67,7 +69,27 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  try{
   for(const [w,hgt] of sizes){
    const {p,ctx}=await open(w,hgt);const name='auditdetail'+w;await login(p,name,true);
-   await fixture(p);await p.reload();await p.waitForSelector('#ranked-start');await p.click('#ranked-back');
+   await fixture(p,state=>{
+    Object.assign(state.generals.mechanarch,{level:4,xp:c.rules.generalXPThresholds[3]});
+    Object.assign(state.items.cmd_dash,{level:2,copies:c.rules.costs.common[1]+c.rules.costs.common[2]});
+   });
+   await p.reload();await p.waitForSelector('#ranked-start');await p.click('#ranked-back');
+   // Each open crew panel listens for compact layout changes. Returning to
+   // the roster, another unit, or Decks must release the old listener.
+   await p.evaluate(()=>{
+    const listeners=new Set(),proto=MediaQueryList.prototype;
+    const {addEventListener:add,removeEventListener:remove}=proto;
+    proto.addEventListener=function(type,fn,...rest){
+     if(type==='change'&&this.media==='(max-height: 650px)')listeners.add(fn);
+     return add.call(this,type,fn,...rest);
+    };
+    proto.removeEventListener=function(type,fn,...rest){
+     if(type==='change'&&this.media==='(max-height: 650px)')listeners.delete(fn);
+     return remove.call(this,type,fn,...rest);
+    };
+    window.countCrewListeners=()=>listeners.size;
+   });
+   const checkListeners=async count=>assert.equal(await p.evaluate(()=>window.countCrewListeners()),count,'active crew layout listeners');
    const before=await profile(p);
    await crew(p,'mechanarch');await p.waitForSelector('.cp-general-training');assert.match(await p.locator('.cp-general-summary').innerText(),/Level 4/);assert.match(await p.locator('.cp-general-summary').innerText(),/XP to Lv 5/);
    assert.equal(await p.locator('[data-cp-tab="research"]').count(),0);assert.equal(await p.locator('[data-cp-action="upgrade"]').count(),0);
@@ -76,9 +98,11 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    await p.locator('[data-cp-choice="mechanarch.1.a"]').scrollIntoViewIfNeeded();await p.click('[data-cp-choice="mechanarch.1.a"]');await SS(p,w+'-general-evolution');await p.click('[data-cp-action="evolve"]');
    await p.waitForFunction(async()=>{const t=JSON.parse(localStorage.getItem('relay.account.v1')).token;const a=await(await fetch('/api/progression',{headers:{Authorization:'Bearer '+t}})).json();return a.profile.generals.mechanarch.unlockedEvolutions.includes('mechanarch.1.a');});
    const after=await profile(p);assert.equal(after.profile.generals.mechanarch.xp,before.profile.generals.mechanarch.xp);assert.equal(after.profile.generals.mechanarch.level,4);evidence.push(w+' real General evolution CAS; XP not spent');
-   await p.click('.gallery-back');await p.locator('[data-unit-info="patch"]:visible').first().click();await p.waitForSelector('[data-crew-view="patch"]');await complete(p,'.cp-passive-copy p');await SS(p,w+'-patch-upgrade');await p.click('[data-cp-tab="evolution"]');await p.locator('.cp-branches').scrollIntoViewIfNeeded();for(const r of await p.locator('.cp-branch-text').all()){const g=await r.evaluate(e=>({h:e.clientHeight,sh:e.scrollHeight,txt:e.innerText}));assert(g.h+2>=g.sh,JSON.stringify(g));assert(g.txt.includes('Read full rule'));}
+   await checkListeners(1);
+   await p.click('.gallery-back');await checkListeners(0);await p.locator('[data-unit-info="patch"]:visible').first().click();await p.waitForSelector('[data-crew-view="patch"]');await complete(p,'.cp-passive-copy p');await SS(p,w+'-patch-upgrade');await p.click('[data-cp-tab="evolution"]');await p.locator('.cp-branches').scrollIntoViewIfNeeded();for(const r of await p.locator('.cp-branch-text').all()){const g=await r.evaluate(e=>({h:e.clientHeight,sh:e.scrollHeight,txt:e.innerText}));assert(g.h+2>=g.sh,JSON.stringify(g));assert(g.txt.includes('Read full rule'));}
    await SS(p,w+'-patch-evolution');await p.click('[data-cp-detail="patch.1.a"]');assert.match(await p.locator('.cp-expanded').innerText(),/Ordinary 3-hex reach and LOS apply/);await SS(p,w+'-patch-full-rule');await p.click('[data-cp-action="close-details"]');
-   await deck(p);await p.click('[data-def-info="cmd_dash"]');await p.waitForSelector('.sp-plateau');assert.match(await p.locator('.sp-plateau').innerText(),/Next evolution at Lv 4/);assert.equal(await p.locator('.sp-stat-row').count(),0);await SS(p,w+'-dash-plateau');
+   await checkListeners(1);
+   await deck(p);await checkListeners(0);await p.click('[data-def-info="cmd_dash"]');await p.waitForSelector('.sp-plateau');assert.match(await p.locator('.sp-plateau').innerText(),/Next evolution at Lv 4/);assert.equal(await p.locator('.sp-stat-row').count(),0);await SS(p,w+'-dash-plateau');
    await p.click('[data-sp-tab="evolution"]');await branches(p,'.sp-branch-art','cmd_dash');await SS(p,w+'-dash-evolution');await p.click('[data-sp-choice="cmd_dash.1.b"]');await p.click('[data-sp-read-rule]');assert.match(await p.locator('.sp-rule-detail').innerText(),/last vacated hex/);await SS(p,w+'-dash-full-rule');await p.click('[data-sp-close-rule]');
    for(let j=0;j<4;j++){
     assert(await p.locator('.sp-header-art').evaluate(e=>e.complete&&e.naturalWidth>0));
@@ -129,8 +153,64 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    assert.deepEqual(final.wildcards,before.profile.wildcards);
    assert.equal(final.revision,before.profile.revision+4);
    evidence.push(w+' Dash Lv2 to Lv4 and Breadcrumb retained after reload, no wildcard spend');
+   // A previously earned choice can be available with no copies left.
+   const current=p.locator('.cp-growlist').getByText('Evolution available now.',{exact:true});
+   await fixture(p,state=>Object.assign(state.items.patch,{level:7,copies:0}));
+   await p.reload();
+   await p.click('#ranked-back');
+   await crew(p,'patch');
+   await current.scrollIntoViewIfNeeded();
+   assert.equal(await current.isVisible(),true);
+   await complete(p,'.cp-growlist .cp-note');
+   assert.match(await p.locator('.cp-growlist').innerText(),/Next evolution at Lv 8/);
+   await SS(p,w+'-patch-earned');
+   await p.tap('[data-cp-tab="evolution"]');
+   const equip=p.locator('[data-cp-action="evolve"]');
+   await p.tap('[data-cp-choice="patch.1.a"]');
+   assert.equal(await equip.isDisabled(),true);
+   await p.tap('[data-cp-choice="patch.1.b"]');
+   await equip.tap();
+   await p.locator('.cp-evo-state').filter({hasText:'Equipped'}).waitFor();
+   await p.tap('[data-cp-tab="upgrade"]');
+   assert.equal(await current.count(),0);
+   assert.match(await p.locator('.cp-growlist').innerText(),/Next evolution at Lv 8/);
+   const equipped=(await profile(p)).profile;
+   assert.deepEqual(equipped.items.patch.unlockedEvolutions,['patch.1.b']);
+   assert.equal(equipped.items.patch.copies,0);
+   assert.deepEqual(equipped.wildcards,final.wildcards);
+   evidence.push(w+' earned Pocket Splint, linked Field Medic stayed locked, cue cleared after equip');
+   // Use the last real copy price and the actual upgrade button. The
+   // initial level and copies are the only edits to this local fixture.
+   const cap=c.rules.maxLevel,copies=c.rules.costs[c.byId.patch.rarity][cap-2];
+   await fixture(p,state=>Object.assign(state.items.patch,{level:cap-1,copies}));
+   await p.reload();
+   await p.click('#ranked-back');
+   await crew(p,'patch');
+   const upgrade=p.locator('[data-cp-action="upgrade"]');
+   await upgrade.scrollIntoViewIfNeeded();
+   assert.equal(await upgrade.isEnabled(),true);
+   await complete(p,'.cp-growlist .cp-note');
+   assert.match(await p.locator('.cp-growlist').innerText(),/Next evolution at Lv 15/);
+   assert.equal(await current.isVisible(),true);
+   await SS(p,w+'-patch-eligible');
+   await upgrade.tap();
+   await p.locator('[data-cp-action="upgrade"]:disabled').filter({hasText:'Max Level'}).waitFor();
+   await upgrade.scrollIntoViewIfNeeded();
+   await SS(p,w+'-patch-max');
+   const max=(await profile(p)).profile;
+   const latest=structuredClone(equipped.items);
+   Object.assign(latest.patch,{level:cap,copies:0});
+   assert.deepEqual(max.items,latest);
+   assert.deepEqual(max.wildcards,final.wildcards);
+   assert.equal(max.revision,equipped.revision+2);
+   await p.reload();
+   await p.click('#ranked-back');
+   await crew(p,'patch');
+   assert.equal(await upgrade.isDisabled(),true);
+   assert.equal((await profile(p)).profile.revision,max.revision);
+   evidence.push(w+' Patch reached Lv '+cap+' once using '+copies+' copies and stayed capped after reload');
    await ctx.close();console.log('PASS',w,hgt);
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);fs.writeFileSync(path.join(out,'detail-proof.json'),JSON.stringify({fixture:'Only isolated authority DB: General XP at Lv4 and Dash Lv2 copies. No production changes.',evidence,errors,failed,viewports:sizes.length},null,2));console.log('PASS detail audit',evidence);
+  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);fs.writeFileSync(path.join(out,'detail-proof.json'),JSON.stringify({fixture:'Only isolated authority DB: General XP at Lv4 , Dash Lv2 copies and final Patch upgrade. No production changes.',evidence,errors,failed,viewports:sizes.length},null,2));console.log('PASS detail audit',evidence);
  }finally{await browser.close();}
 })();

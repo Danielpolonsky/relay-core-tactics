@@ -151,7 +151,7 @@ async function deckCapacity(p,services){
   const decks=async()=>{
     await p.goto(accountURL.replace('account','decks'),{waitUntil:'domcontentloaded'})
     await tap('#relay-dc-mytab')
-    await p.locator('.dc-edit').first().waitFor()
+    await p.locator('.dc-edit:visible').first().waitFor()
   }
   async function act(selector,status=200){
     const [r]=await Promise.all([p.waitForResponse(r=>save(r)&&r.status()!==409),tap(selector)])
@@ -176,7 +176,7 @@ async function deckCapacity(p,services){
     return selected
   }
   await decks()
-  await tap('.dc-edit')
+  await tap('.dc-edit:visible')
   await p.locator('#deck-name').fill('Starter Crew')
   const first=await act('#save-crew')
   const list=Array.from({length:40},(_,i)=>({...first.decks[0],id:'slot-'+i,name:'Deck '+i}))
@@ -302,7 +302,7 @@ async function deckScope(p){
   async function decks(){
     await p.goto(accountURL.replace('account','decks'),{waitUntil:'domcontentloaded'})
     await tap('#relay-dc-mytab')
-    await p.locator('.dc-edit').first().waitFor()
+    await p.locator('.dc-edit:visible').first().waitFor()
   }
   async function mode(m){
     const selector='[data-objective="'+m+'"]'
@@ -321,7 +321,7 @@ async function deckScope(p){
     await decks()
     for(const [key,title] of [['assault','Assault'],['heist','Heist']]){
       await mode(key)
-      await tap('.dc-edit')
+      await tap('.dc-edit:visible')
       await p.locator('#deck-name').fill(label+' '+title)
       await tap('#save-crew')
       await p.locator('.dc-active-name span').first().waitFor()
@@ -386,7 +386,7 @@ async function deckScope(p){
   // Revoke only this fixture's server session. The expired save must be
   // recoverable without ever writing the account's list into guest storage.
   await mode('assault')
-  await tap('.dc-edit')
+  await tap('.dc-edit:visible')
   await p.locator('#deck-name').fill('Pending at expiry')
   await profile(p,{op:'logout'})
   const lost=p.waitForResponse(r=>r.url().endsWith('/relay-accounts')&&
@@ -403,7 +403,7 @@ async function deckScope(p){
   await tap('[data-home-tab=decks]')
   await tap('#relay-dc-mytab')
   await verify('Guest',guest)
-  await tap('.dc-edit')
+  await tap('.dc-edit:visible')
   await p.locator('#deck-name').fill('Revised guest')
   await tap('#save-crew')
   await p.locator('.dc-active-name span').first().waitFor()

@@ -120,3 +120,364 @@
   :is(#ferry-lesson [role=status],#ferry-guide p){font-size:clamp(14px,3.9vw,16px)!important;line-height:1.3!important}
  }
 }
+
+/* Field Guide pages: Help & Tutorials, How to play, Glossary, Tactical puzzles.
+   One painted sheet on the tutorial's wall. Everything hangs from .guidebook, in the
+   first layer, so older sheet skins stay untouched and never show through here. */
+@layer lanternHome.guidebook{
+ #modal-root .overlay:has(>.guidebook){
+  display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
+  background:#2b2130 url(ferry/playbill-wall.webp) center/100% 100% no-repeat!important;overflow:hidden!important
+ }
+ .guidebook{
+  --gb-ink:#211c2a;--gb-soft:#4a3036;--gb-teal:#1c4a51;--gb-link:#1a5558;--gb-red:#ab4229;--gb-cream:#fbe8c4;--gb-gold:#dba45f;--gb-rule:#b7865599;
+  --gb-sign:"Bill serif",Georgia,serif;--g:1px;
+ }
+ .guidebook.modal{
+  display:flex!important;flex-direction:column!important;position:relative!important;inset:auto!important;box-sizing:border-box!important;
+  width:min(100%,580px)!important;max-width:none!important;height:min(100%,940px)!important;max-height:none!important;min-height:0!important;margin:0!important;
+  padding:calc(37*var(--g)) calc(31*var(--g)) calc(55*var(--g))!important;overflow:hidden!important;
+  color:var(--gb-soft)!important;text-align:left!important;font:500 15.5px/1.42 var(--read)!important;letter-spacing:0!important;text-shadow:none!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;clip-path:none!important;filter:none!important;
+  border:0 solid transparent!important;
+  border-image:url(ferry/playbill-paper.webp) 76 80 108 80 fill/38px 40px 54px/4px 6px 14px stretch!important
+ }
+ .guidebook .inner-paper-scroll{display:contents!important}
+ .guidebook :where(header,h2,h3,p,div,section,button,strong,b,small,span,i,label,input,details,summary):where(:not(.sr-only,.inner-paper-scroll,.kw,.kw *,.kw-flow)){all:revert!important;box-sizing:border-box!important}
+ .guidebook:not(#g)::before,.guidebook :where(header,h2,h3,p,div,section,button,strong,b,small,span,i,label,details,summary):where(:not(.kw))::before,
+ .guidebook:not(#g)::after,.guidebook :where(header,h2,h3,p,div,section,button,strong,b,small,span,i,label,details,summary):where(:not(.kw))::after{all:revert!important;content:none!important}
+ .guidebook .log-headland{display:none!important}
+ .guidebook button{
+  margin:0!important;padding:0!important;border:0!important;background:none!important;color:var(--gb-ink)!important;min-width:0!important;min-height:46px!important;
+  font:640 17px/1.15 var(--gb-sign)!important;text-align:left!important;cursor:pointer!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent
+ }
+ .guidebook :is(button,input,summary):focus-visible{outline:3px solid #b35a22!important;outline-offset:1px!important}
+ .guidebook button:not(:disabled):active{filter:brightness(1.12)!important}
+ .guidebook :is(.kw,.kw-flow){font:inherit!important}
+ .guidebook :is(.kw,.kw-flow){letter-spacing:inherit!important}
+ .guidebook .kw-flow{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+ .guidebook .kw{color:var(--gb-link)!important;-webkit-text-fill-color:currentColor!important}
+ .guidebook :is(strong,b,.guide-mode) .kw{color:inherit!important;font:inherit!important}
+
+ /* Sign: title, a printed rule, then the page's mode in small capitals. */
+ .guidebook .guide-head{display:block!important;flex:none!important}
+ .guidebook :is(.guide-head,.log-cap,.home-head) h2{
+  margin:0!important;padding:0 calc(26*var(--g)) 19px!important;text-align:center!important;color:var(--gb-ink)!important;
+  font:700 clamp(25px,8.1vw,34px)/1.05 var(--gb-sign)!important;letter-spacing:-.01em!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='262' height='12'%3E%3Cpath stroke='%23211c2a' stroke-width='1.3' stroke-linecap='round' d='M2 6H90M172 6H260'/%3E%3Cpath fill='%23ab4229' d='M131 0L136 6 131 12 126 6Z'/%3E%3Cpath fill='%23211c2a' d='M112 3L115 6 112 9 109 6ZM150 3L153 6 150 9 147 6Z'/%3E%3C/svg%3E") center bottom/min(262px,92%) 12px no-repeat!important
+ }
+ .guidebook .guide-mode{
+  flex:none!important;margin:7px 0 10px!important;text-align:center!important;color:var(--gb-link)!important;
+  font:700 12.5px/1.2 Space,sans-serif!important;letter-spacing:.2em!important;text-transform:uppercase!important
+ }
+ /* The close button takes the place of the corner stud. */
+ .guidebook .guide-head .close-modal{
+  position:absolute!important;z-index:3!important;top:calc(-2*var(--g) + 1px)!important;right:1px!important;width:46px!important;height:46px!important;
+  border:2px solid var(--gb-gold)!important;border-radius:50%!important;font-size:0!important;box-shadow:0 0 0 2px #2b2130,0 3px 5px #0006!important;
+  background:#2b2130 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%23fbe8c4' stroke-width='2.4' stroke-linecap='round' d='M3 3L13 13M13 3L3 13'/%3E%3C/svg%3E") center/17px no-repeat!important
+ }
+
+ /* Scrolling page */
+ .guidebook .help-body{
+  display:block!important;flex:1 1 0!important;min-height:0!important;margin:0 -5px!important;padding:3px 5px 20px!important;
+  overflow:hidden auto!important;overscroll-behavior:contain!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch
+ }
+ .guidebook .help-body.log-has-more{mask-image:linear-gradient(#000 calc(100% - 30px),transparent)!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent)!important}
+ .guidebook:not(#g):has(.log-has-more)::after{
+  content:""!important;position:absolute!important;left:50%!important;bottom:calc(41*var(--g))!important;width:8px!important;height:8px!important;margin-left:-4px!important;
+  border:solid var(--gb-red)!important;border-width:0 2.5px 2.5px 0!important;transform:rotate(45deg)!important;pointer-events:none!important
+ }
+ .guidebook h3{display:flex!important;align-items:center!important;gap:12px!important;margin:24px 0 8px!important;color:var(--gb-ink)!important;font:700 20px/1.15 var(--gb-sign)!important}
+ .guidebook:not(#g) h3::after{content:""!important;flex:1!important;height:1px!important;background:var(--gb-gold)!important}
+
+ /* Cloth: red begins a battle, teal turns the page. */
+ .guidebook :is(.help-tabs,.help-more)>button,.guidebook .lesson-row,.guidebook #clear-terms{
+  color:var(--gb-cream)!important;background:var(--gb-teal)!important;border-top:2px solid var(--gb-gold)!important;border-radius:2px 2px 5px 5px!important;
+  box-shadow:inset 0 0 0 3px var(--gb-teal),inset 0 0 0 4px #dba45f80,0 2px 3px #3b221a66!important
+ }
+ .guidebook .help-tabs>.active,.guidebook .help-more>:is(#guided-tutorial,#lesson-back){
+  background:var(--gb-red)!important;box-shadow:inset 0 0 0 3px var(--gb-red),inset 0 0 0 4px #f0c07a99,0 2px 3px #3b221a66!important
+ }
+ .guidebook :is(.help-tabs,.help-more){display:flex!important;flex:none!important;gap:6px!important}
+ .guidebook :is(.help-tabs,.help-more)>button{flex:1 1 auto!important;padding:0 5px!important;text-align:center!important;font-size:clamp(14px,4.1vw,17px)!important;white-space:nowrap!important}
+ .guidebook .help-tabs{margin-bottom:5px!important}
+ .guidebook .help-more{padding-top:9px!important;border-top:1px solid var(--gb-rule)!important}
+ .guidebook .help-more>#reset-tips,.guidebook .gb-tips>button{
+  color:var(--gb-ink)!important;background:#fff3d3b3!important;border:1.5px solid #9a6a3f!important;border-radius:3px!important;box-shadow:none!important;text-align:center!important
+ }
+
+ /* Medals hold the existing crew portraits. */
+ .guidebook .guide-medal{
+  display:block!important;position:relative!important;width:54px!important;height:54px!important;border:2px solid var(--gb-gold)!important;border-radius:50%!important;
+  background:var(--gb-teal)!important;box-shadow:0 0 0 1.5px #6b3a2a!important
+ }
+ .guidebook .guide-medal>svg{display:block!important;position:static!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;overflow:hidden!important}
+ .guidebook :is(.guide-medal>b,.gb-number){
+  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;border:1.5px solid #f4c379!important;border-radius:50%!important;
+  color:#fff0ce!important;background:var(--gb-red)!important;font:700 13px/1 Space,sans-serif!important
+ }
+ .guidebook .guide-medal>b{position:absolute!important;left:-6px!important;bottom:-5px!important}
+
+ /* Help & Tutorials */
+ .guidebook #all-training{
+  display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;isolation:isolate!important;
+  width:min(100% - 14px,420px)!important;min-height:66px!important;margin:5px auto 17px!important;padding:6px 26px 4px!important;
+  color:var(--gb-cream)!important;font-size:clamp(20px,6vw,25px)!important;font-weight:740!important;text-align:center!important;text-shadow:1px 2px #5d1d1a!important
+ }
+ .guidebook:not(#g) #all-training::before{content:""!important;position:absolute!important;z-index:-1!important;inset:-9px -10px -18px!important;background:url(ferry/playbill-start.webp) 0 0/100% 100% no-repeat!important}
+ .guidebook .gb-pairs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!important}
+ .guidebook .gb-pairs>button{display:flex!important;align-items:center!important;gap:8px!important;padding:6px 1px!important;font-size:16.5px!important;border-bottom:1px solid var(--gb-rule)!important}
+ .guidebook .gb-pairs .guide-medal{flex:none!important;width:46px!important;height:46px!important}
+ .guidebook .gb-pairs .gb-number{flex:none!important}
+ .guidebook .gb-battle{min-height:52px!important}
+ .guidebook .gb-battle small{display:block!important;margin-top:3px!important;color:var(--gb-link)!important;font:600 13px/1 var(--read)!important}
+ .guidebook .gb-tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ .guidebook .gb-tiles>button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;padding:11px 5px 10px!important;
+  text-align:center!important;font-size:clamp(14.5px,4vw,16.5px)!important;background:#fff3d3b3!important;border:1px solid var(--gb-gold)!important;border-radius:3px!important;box-shadow:0 2px 3px #6b3a2a40!important
+ }
+ .guidebook .gb-tips{gap:9px!important}
+ .guidebook .gb-tips>button{justify-content:center!important;padding:6px!important;font-size:16px!important}
+
+ /* Rules, board legend and factions */
+ .guidebook :is(.how-step,.legend-row,.fx-faction){
+  display:grid!important;grid-template-columns:54px minmax(0,1fr)!important;column-gap:15px!important;align-items:start!important;padding:16px 1px!important;border-bottom:1px solid var(--gb-rule)!important
+ }
+ .guidebook .help-body>:is(.how-step,.legend-row):last-child,.guidebook .sb-folds:last-child>:last-child{border-bottom:0!important}
+ .guidebook :is(.how-step>div>strong,.legend-row>span>b){display:block!important;margin:0 0 5px!important;color:var(--gb-ink)!important;font:700 19.5px/1.15 var(--gb-sign)!important}
+ .guidebook .sb-pts{margin:0!important}
+ .guidebook .sb-pt{display:block!important}
+ .guidebook .sb-pt+.sb-pt{margin-top:5px!important}
+ .guidebook .legend-row>svg{display:block!important;width:54px!important;height:54px!important;margin:0!important}
+ .guidebook .sb-more>summary{
+  display:flex!important;align-items:center!important;gap:7px!important;width:max-content!important;min-height:44px!important;margin-bottom:-10px!important;
+  color:var(--gb-link)!important;font:700 15px/1 var(--read)!important;cursor:pointer!important;list-style:none!important
+ }
+ .guidebook .sb-more[open]>summary{margin-bottom:0!important}
+ .guidebook .sb-more>summary::-webkit-details-marker{display:none!important}
+ .guidebook .sb-more small{font:inherit!important}
+ .guidebook:not(#g) .sb-more>summary::after,.guidebook:not(#g) .sb-chev::after{
+  content:""!important;flex:none!important;display:block!important;width:8px!important;height:8px!important;margin:-4px 3px 0!important;border:solid var(--gb-red)!important;border-width:0 2.2px 2.2px 0!important;transform:rotate(45deg)!important
+ }
+ .guidebook:not(#g) :is(.sb-more[open]>summary,[aria-expanded=true]>.sb-chev)::after{margin-top:4px!important;transform:rotate(225deg)!important}
+ .guidebook .fx-crew,.guidebook .fx-crew>i{display:block!important}
+ .guidebook .fx-crew svg{display:block!important;width:54px!important;height:58px!important}
+ .guidebook .sb-fold-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;min-height:44px!important;margin:-9px 0 -5px!important;color:var(--gb-ink)!important;opacity:1!important
+ }
+ .guidebook .sb-fold-head:disabled{cursor:default!important}
+ .guidebook .sb-fold-head strong{font:700 19.5px/1.15 var(--gb-sign)!important}
+ .guidebook .sb-fold-head small{color:var(--gb-link)!important;font:600 14px/1.1 var(--read)!important}
+ .guidebook .fx-faction .sb-fold-head{margin-bottom:0!important}
+ .guidebook .fx-faction small{display:block!important;margin:3px 0 4px!important}
+ .guidebook .sb-short{margin:0!important}
+ .guidebook .sb-fold-body{display:block!important;margin-top:9px!important;padding:2px 0 2px 12px!important;border-left:2px solid var(--gb-gold)!important}
+
+ /* Glossary */
+ .guidebook .glossary-search{display:block!important;position:sticky!important;z-index:2!important;top:-3px!important;padding:6px 0 9px!important;background:linear-gradient(#f5e0b0 82%,#f5e0b000)!important}
+ .guidebook .glossary-search>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+ .guidebook #glossary-filter{
+  display:block!important;width:100%!important;height:48px!important;margin:0!important;padding:0 14px!important;border:1.5px solid #9a6a3f!important;border-radius:3px!important;
+  color:var(--gb-ink)!important;background:#fff6dc!important;font:500 16px/1.2 var(--read)!important;box-shadow:inset 0 2px 3px #6b3a2a26!important;-webkit-appearance:none!important;appearance:none!important
+ }
+ .guidebook #glossary-filter::placeholder{color:#6b4c45!important;opacity:1!important}
+ .guidebook #glossary-filter::-webkit-search-cancel-button{
+  -webkit-appearance:none!important;width:22px!important;height:22px!important;cursor:pointer!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%23ab4229' stroke-width='2' stroke-linecap='round' d='M4 4L12 12M12 4L4 12'/%3E%3C/svg%3E") center/18px no-repeat!important
+ }
+ .guidebook .gl-term{display:block!important;padding:14px 1px 13px!important;border-bottom:1px solid var(--gb-rule)!important}
+ .guidebook .glossary-empty{color:var(--gb-link)!important;font:600 14px/1.3 var(--read)!important}
+ .guidebook .glossary-status-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+ .guidebook .glossary-no-results{padding:34px 0!important;text-align:center!important}
+ .guidebook .glossary-no-results b{color:var(--gb-ink)!important;font:700 20px/1.2 var(--gb-sign)!important}
+ .guidebook .glossary-no-results p{margin:7px 0 16px!important}
+ .guidebook #clear-terms{padding:0 22px!important}
+
+ /* Tactical puzzles */
+ .guidebook .lesson-mode-note{flex:none!important;margin:0 0 9px!important;text-align:center!important;text-wrap:balance}
+ .guidebook .lesson-row{display:grid!important;grid-template-columns:54px minmax(0,1fr) 12px!important;gap:13px!important;align-items:center!important;width:100%!important;min-height:82px!important;margin:0 0 8px!important;padding:11px 13px 11px 16px!important}
+ .guidebook .lesson-row>span:not(.guide-medal)>b{display:block!important;margin-bottom:4px!important;color:inherit!important;font:700 18.5px/1.15 var(--gb-sign)!important}
+ .guidebook .lesson-tip{display:block!important;color:#f3e3c4!important;font:500 14px/1.36 var(--read)!important}
+ .guidebook .lesson-row .guide-medal{background:#2c6a6c!important}
+ .guidebook:not(#g) .quest-arrow::after{content:""!important;display:block!important;width:9px!important;height:9px!important;border:solid var(--gb-gold)!important;border-width:2.5px 2.5px 0 0!important;transform:rotate(45deg)!important}
+
+ .guidebook:not(#g) [hidden]{display:none!important}
+ /* Small phones: the paper keeps its size and runs further off the edge. Scaling it shows seams. */
+ @media(max-width:359px){
+  .guidebook.modal{--g:.82px;border-image-outset:7px 10px 20px!important}
+  .guidebook .gb-pairs{column-gap:9px!important}
+  .guidebook .gb-pairs>button{gap:6px!important;font-size:15px!important}
+  .guidebook .gb-pairs>.gb-battle{font-size:14.5px!important}
+  .guidebook .gb-pairs .gb-number{width:21px!important;height:21px!important;font-size:12px!important}
+  .guidebook .gb-pairs .guide-medal{width:38px!important;height:38px!important}
+ }
+ @media(max-height:535px){
+  .guidebook.modal{width:min(100%,760px)!important;padding-top:33px!important;padding-bottom:48px!important}
+  .guidebook .guide-head h2{padding-bottom:0!important;font-size:23px!important;background:none!important}
+  .guidebook .guide-mode{margin:3px 0 6px!important}
+ }
+}
+
+/* Options: Settings, Game preferences, Bot difficulty and the sign-in page.
+   The same printed sheet as the Field Guide, sized to what it holds. */
+@layer lanternHome.guidebook{
+ .high-contrast .guidebook{--gb-soft:#211c2a;--gb-link:#0b3d42;--gb-rule:#6b3a2a}
+ .guidebook .log-title{display:block!important}
+
+ /* Preferences and difficulty float over the painted harbor, not the tutorial wall. */
+ #modal-root .overlay:has(>.option-sheet){background:linear-gradient(180deg,#0d30364a,#10162bb3),url(ferry/land0.png) center top/auto 100% no-repeat,#18313a!important}
+ .guidebook.option-sheet{height:auto!important;max-height:100%!important;width:min(100%,470px)!important}
+ .guidebook.option-sheet .help-body{flex:0 1 auto!important;margin-top:4px!important;padding-bottom:3px!important}
+ .guidebook .toggle-line{display:flex!important;align-items:center!important;gap:14px!important;min-height:66px!important;padding:9px 1px!important;border-bottom:1px solid var(--gb-rule)!important}
+ .guidebook .toggle-line:last-child{border-bottom:0!important}
+ .guidebook .toggle-line label{flex:1!important;min-width:0!important;color:var(--gb-ink)!important;font:700 18.5px/1.15 var(--gb-sign)!important;cursor:pointer!important}
+ .guidebook .toggle-line small{display:block!important;margin-top:4px!important;color:var(--gb-soft)!important;font:500 14.5px/1.35 var(--read)!important}
+ .guidebook .preference-state{display:none!important}
+ .guidebook .toggle-line input{
+  flex:none!important;width:56px!important;height:44px!important;margin:0!important;-webkit-appearance:none!important;appearance:none!important;border-radius:22px!important;cursor:pointer!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32'%3E%3Crect x='1.5' y='1.5' width='53' height='29' rx='14.5' fill='%23fff3d3' stroke='%236b3a2a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%236b3a2a'/%3E%3C/svg%3E") center/56px 32px no-repeat!important
+ }
+ .guidebook .toggle-line input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32'%3E%3Crect x='1.5' y='1.5' width='53' height='29' rx='14.5' fill='%231c4a51' stroke='%236b3a2a' stroke-width='2'/%3E%3Cpath fill='none' stroke='%23fbe8c4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M11 16.5L15.5 21 23 12'/%3E%3Ccircle cx='40' cy='16' r='10' fill='%23f0bd68'/%3E%3C/svg%3E")!important}
+ .guidebook:not(#g) .toggle-line input::before,.guidebook:not(#g) .toggle-line input::after{content:none!important}
+ .guidebook .diff-list{display:block!important}
+ .guidebook .diff-option{
+  display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;column-gap:13px!important;align-content:center!important;width:100%!important;min-height:66px!important;
+  padding:9px 11px!important;border-bottom:1px solid var(--gb-rule)!important
+ }
+ .guidebook .diff-option:last-child{border-bottom:0!important}
+ .guidebook:not(#g) .diff-option::before{
+  content:""!important;grid-row:1/3!important;align-self:center!important;width:22px!important;height:22px!important;box-sizing:border-box!important;border:2px solid #6b3a2a!important;border-radius:50%!important;background:#fff3d3!important
+ }
+ .guidebook .diff-option b{color:inherit!important;font:700 18.5px/1.15 var(--gb-sign)!important}
+ .guidebook .diff-option small{grid-column:2!important;margin-top:3px!important;color:var(--gb-soft)!important;font:500 14.5px/1.35 var(--read)!important}
+ .guidebook .diff-option[aria-checked=true]{
+  color:var(--gb-cream)!important;background:var(--gb-teal)!important;border:0!important;border-top:2px solid var(--gb-gold)!important;border-radius:2px 2px 5px 5px!important;
+  box-shadow:inset 0 0 0 3px var(--gb-teal),inset 0 0 0 4px #dba45f80,0 2px 3px #3b221a66!important
+ }
+ .guidebook .diff-option[aria-checked=true] small{color:#f3e3c4!important}
+ .guidebook:not(#g) .diff-option[aria-checked=true]::before{border-color:#f4c379!important;background:radial-gradient(circle,#f4c379 0 5px,#0000 5.8px)!important}
+
+ /* Shared cloth pair: battle mode, and sign in or create. */
+ .guidebook .mode-switch{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;flex:none!important;width:100%!important;margin:0!important}
+ .guidebook .mode-switch>button,.guidebook :is(#profile,#home-sound,.pw-toggle,#account-submit){
+  color:var(--gb-cream)!important;background:var(--gb-teal)!important;border-top:2px solid var(--gb-gold)!important;border-radius:2px 2px 5px 5px!important;opacity:1!important;
+  box-shadow:inset 0 0 0 3px var(--gb-teal),inset 0 0 0 4px #dba45f80,0 2px 3px #3b221a66!important
+ }
+ .guidebook .mode-switch>button{padding:0 6px!important;text-align:center!important;font-size:clamp(15px,4.2vw,17px)!important}
+ .guidebook .mode-switch>button[aria-checked=true],.guidebook #account-submit{
+  background:var(--gb-red)!important;box-shadow:inset 0 0 0 3px var(--gb-red),inset 0 0 0 4px #f0c07a99,0 2px 3px #3b221a66!important
+ }
+
+ /* Settings: the border holds the printed frame, so a long list scrolls inside it. */
+ #modal-root details[open] .log-settings.guidebook{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;position:absolute!important;inset:max(8px,env(safe-area-inset-top,0px)) 0 auto!important;
+  box-sizing:border-box!important;width:min(100%,470px)!important;max-width:none!important;height:auto!important;max-height:calc(100% - max(8px,env(safe-area-inset-top,0px)) - max(4px,env(safe-area-inset-bottom,0px)))!important;
+  margin:0 auto!important;padding:0!important;overflow:hidden auto!important;overscroll-behavior:contain!important;scrollbar-width:none!important;
+  color:var(--gb-soft)!important;background:none!important;box-shadow:none!important;border-radius:0!important;border:solid transparent!important;border-width:32px 30px 48px!important;
+  border-image:url(ferry/playbill-paper.webp) 76 80 108 80 fill/38px 40px 54px/4px 6px 14px stretch!important
+ }
+ .guidebook.log-settings>*{flex:none!important}
+ .guidebook .log-cap{display:block!important;order:-2!important;position:sticky!important;z-index:4!important;top:0!important;padding-top:4px!important}
+ .guidebook .log-cap.scrolled{background:linear-gradient(#e6d0a2 88%,#e6d0a200)!important}
+ .guidebook .log-cap .sr-only{all:revert!important}
+ .guidebook .log-dismiss{
+  position:absolute!important;top:0!important;right:0!important;width:46px!important;height:46px!important;border:2px solid var(--gb-gold)!important;border-radius:50%!important;font-size:0!important;
+  background:#2b2130 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%23fbe8c4' stroke-width='2.4' stroke-linecap='round' d='M3 3L13 13M13 3L3 13'/%3E%3C/svg%3E") center/17px no-repeat!important
+ }
+ .guidebook .home-ill-menu-controls{display:flex!important;gap:7px!important;margin:9px 0 10px!important}
+ .guidebook #profile{flex:1!important;min-height:50px!important;padding:5px 14px!important}
+ .guidebook #profile .avatar{display:none!important}
+ .guidebook #profile b{display:block!important;font:700 17px/1.15 var(--gb-sign)!important}
+ .guidebook #profile small{display:block!important;margin-top:2px!important;color:#f3e3c4!important;font:500 13.5px/1.2 var(--read)!important}
+ .guidebook #profile .st-short{display:none!important}
+ .guidebook #home-sound{display:grid!important;place-items:center!important;flex:none!important;width:54px!important}
+ .guidebook .log-rule{display:none!important}
+ .guidebook.log-settings .mode-switch{margin-bottom:5px!important}
+ .guidebook .log-option{
+  display:grid!important;grid-template-columns:36px minmax(0,1fr) 13px!important;column-gap:12px!important;align-items:center!important;width:100%!important;min-height:50px!important;padding:6px 1px!important;border-bottom:1px solid var(--gb-rule)!important
+ }
+ .guidebook .log-option>svg:first-child{
+  display:block!important;position:static!important;box-sizing:border-box!important;width:36px!important;height:36px!important;padding:5px!important;color:#f4c379!important;
+  background:var(--gb-teal)!important;border:1.5px solid var(--gb-gold)!important;border-radius:50%!important;box-shadow:0 0 0 1px #6b3a2a!important
+ }
+ .guidebook .log-option>svg:last-child{display:block!important;position:static!important;width:15px!important;height:15px!important;color:var(--gb-red)!important}
+ .guidebook .log-caption{display:block!important;min-width:0!important}
+ .guidebook .log-caption :is(span,small,.arena-row-text){display:block!important}
+ .guidebook .log-caption b{font:inherit!important}
+ .guidebook .log-caption small{margin-top:2px!important;color:var(--gb-soft)!important;font:500 13.5px/1.2 var(--read)!important}
+ .guidebook #home-difficulty .log-caption{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:space-between!important;gap:2px 8px!important}
+ .guidebook #home-difficulty b{color:var(--gb-link)!important;font:700 15px/1.2 var(--read)!important}
+ .guidebook #secondary-settings-trigger{order:10!important;border-bottom:0!important}
+ .guidebook .home-privacy-link,.guidebook .account-privacy a{
+  all:unset!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;cursor:pointer!important;
+  color:var(--gb-link)!important;-webkit-text-fill-color:currentColor!important;font:600 14px/1.2 var(--read)!important;text-decoration:underline!important;text-underline-offset:3px!important
+ }
+ .guidebook .home-privacy-link{order:20!important}
+ .guidebook :is(.home-privacy-link,.account-privacy a):focus-visible{outline:3px solid #b35a22!important;outline-offset:-2px!important}
+
+ /* Sign in, create, recover */
+ .home-top:has(+.guidebook) b{font-family:"Bill serif",Georgia,serif!important}
+ #modal-root .guidebook.home-account{
+  display:flex!important;flex-direction:column!important;box-sizing:border-box!important;flex:1 1 0!important;width:min(100%,520px)!important;min-height:0!important;margin:0 auto!important;padding:34px 31px 40px!important;overflow:hidden!important;
+  color:var(--gb-soft)!important;font:500 15px/1.4 var(--read)!important;background:none!important;box-shadow:none!important;border:0 solid transparent!important;border-radius:0!important;
+  border-image:url(ferry/playbill-paper.webp) 76 80 108 80 fill/38px 40px 54px/6px 6px 18px stretch!important
+ }
+ .guidebook .account-page-scroll{flex:1 1 0!important;min-height:0!important;margin:0 -5px!important;padding:2px 5px 10px!important;overflow:hidden auto!important;overscroll-behavior:contain!important;scrollbar-width:none!important}
+ .guidebook .account-card .mode-switch{margin:12px 0!important}
+ .guidebook .account-form{all:unset!important;display:block!important}
+ .guidebook .account-form label{display:block!important;margin-top:12px!important;color:var(--gb-ink)!important;font:600 15px/1.25 var(--read)!important}
+ .guidebook .account-form label small{color:var(--gb-soft)!important;font:500 13.5px/1.2 var(--read)!important}
+ .guidebook .account-form input{
+  display:block!important;width:100%!important;min-width:0!important;height:48px!important;margin:6px 0 0!important;padding:0 13px!important;border:1.5px solid #9a6a3f!important;border-radius:3px!important;
+  color:var(--gb-ink)!important;background:#fff6dc!important;font:500 16px/1.2 var(--read)!important;box-shadow:inset 0 2px 3px #6b3a2a26!important;-webkit-appearance:none!important;appearance:none!important
+ }
+ .guidebook .account-form input::placeholder{color:#6b4c45!important;opacity:1!important}
+ .guidebook .pw-wrap{display:flex!important;align-items:flex-end!important;gap:7px!important}
+ .guidebook .pw-toggle{flex:none!important;width:68px!important;min-height:48px!important;text-align:center!important;font-size:16px!important}
+ .guidebook .account-forgot{
+  display:block!important;min-height:44px!important;margin:5px auto 0!important;padding:0 12px!important;text-align:center!important;color:var(--gb-link)!important;font:600 15px/1.2 var(--read)!important;text-decoration:underline!important;text-underline-offset:3px!important
+ }
+ .guidebook .account-fine{margin:6px 0 0!important;text-align:center!important;text-wrap:balance}
+ .guidebook .account-warn{margin:12px 0 0!important;padding:2px 0 2px 12px!important;border-left:2px solid var(--gb-gold)!important}
+ .guidebook :is(.field-error,.account-error){display:block!important;margin:6px 0 0!important;color:#8f2417!important;font:600 14px/1.3 var(--read)!important}
+ .guidebook #acct-google{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;padding:0 12px!important;border:1px solid #747775!important;border-radius:4px!important;color:#1f1f1f!important;background:#fff!important;font:500 14px/1.15 Arial,Roboto,sans-serif!important
+ }
+ .guidebook #acct-google :is(span,svg){flex:none!important;font:inherit!important;color:inherit!important}
+ .guidebook #acct-google:disabled{color:#54433b!important;background:#f6e8c6!important;border-color:#b78655!important;cursor:default!important}
+ .guidebook .account-scroll-cue{flex:none!important;margin:0!important;padding:3px 0!important;text-align:center!important;color:var(--gb-link)!important;font:600 13px/1.2 var(--read)!important}
+ .guidebook .account-action-footer{flex:none!important;padding-top:9px!important;border-top:1px solid var(--gb-rule)!important}
+ .guidebook #account-submit{display:block!important;width:100%!important;min-height:52px!important;text-align:center!important;font-size:21px!important}
+ .guidebook .account-privacy{margin:0!important}
+ .guidebook.home-account[data-soft-keyboard]{padding:20px 31px 22px!important}
+ .guidebook.home-account[data-soft-keyboard] .account-privacy{display:none!important}
+
+ @media(max-width:359px){
+  .guidebook .log-cap h2{background-size:min(262px,64%) 12px!important}
+  .guidebook.option-sheet{padding-inline:25px!important}
+  #modal-root .guidebook.home-account{padding-inline:26px!important;border-image-outset:8px 10px 20px!important}
+  #modal-root details[open] .log-settings.guidebook{border-inline-width:25px!important;border-image-outset:7px 10px 20px!important}
+ }
+ @media(max-height:620px){
+  #modal-root details[open] .log-settings.guidebook{border-top-width:25px!important;border-bottom-width:36px!important}
+  .guidebook .log-option{min-height:45px!important;padding-block:4px!important}
+  .guidebook .log-cap h2,.guidebook .home-head h2{font-size:25px!important;padding-bottom:15px!important}
+  .guidebook .home-ill-menu-controls{margin:6px 0 8px!important}
+  .guidebook :is(.toggle-line,.diff-option){min-height:60px!important;padding-block:7px!important}
+  #modal-root .guidebook.home-account{padding-block:26px 28px!important}
+ }
+ /* Sideways phones: Home is a narrow, 560px tall column. While Settings is open it may leave that
+    column, so it is sized to the real screen and scrolls inside its own frame. */
+ @media(max-height:535px) and (orientation:landscape){
+  #modal-root .modal.home:has(.art-settings[open]),
+  #modal-root .home-shell:has(.art-settings[open]),
+  #modal-root .home-art-plane:has(>.art-settings[open]){overflow:visible!important}
+  #modal-root .art-settings[open] .log-settings.guidebook{
+   --gb-wide:min(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px),470px);
+   inset:8px auto auto 50%!important;width:var(--gb-wide)!important;margin:0 0 0 calc(var(--gb-wide)/-2)!important;
+   max-height:calc(100dvh - 14px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important
+  }
+ }
+ .guidebook:not(#g) :is(#g,[hidden]){display:none!important}
+}
