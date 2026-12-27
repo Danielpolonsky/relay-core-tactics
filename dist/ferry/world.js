@@ -1,23 +1,13 @@
 import {themeProgress} from './progression.js'
-import {mark, crossing, wordmark, emblem, dockFace, printMode, rally, territory} from './harbor.js'
+import {mark, crossing, wordmark, emblem, dockFace, rally, territory} from './harbor.js'
 import {crewPortrait} from './field.js'
+import {dressLanternHome} from './lantern-home.js'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Machine & current'],
   aliens:['The Bloom','Matriarch','matriarch','Spores & swarms'],
   squirrels:['The Bramblefolk','King Briar','kingbriar','Roots & ambush'],
   frost:['The Rimebound','Wintermere','wintermere','Frost & control']
 }
-const modes={
- 'home-ranked':['ranked','Ranked'], 'home-arenas':['arenas','Arenas'], 'campaign-trail':['campaign','Campaign'],
- 'home-chests':['chests','Chests'], 'play-friend':['friend','Friend'], 'quick-play':['custom','Custom']
-}
-const tether=`<svg class="quay-tether" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
- ${[0,1].map(i=>`<g transform="${i?'translate(400 0) scale(-1 1)':''}">
- <path d="M0 5Q35 27 86 19M0 10Q33 34 86 22" stroke="#cc975d" stroke-width="1.6" fill="none"/>
- <path d="M78 15H89V28H78Z" fill="#edbe73"/><path d="M81 16H86V27H81Z" fill="#934635"/>
- <g transform="translate(51 21)"><g class="quay-knot" style="animation-delay:-${i*2.1}s">
- <path d="M-8 -4L-6 16 0 11 6 16 8 -4Z" fill="#b7492d"/><path d="M0 -8L8 0 0 7 -8 0Z" fill="#ffda88"/><path d="M0 -5L4 0 0 4 -4 0Z" fill="#317375"/>
- </g></g></g>`).join('')}</svg>`
 const ticket=`<svg aria-hidden="true" class="quay-ticket" viewBox="0 0 118 48" preserveAspectRatio="none">
  <path d="M1 4L8 1H110L117 4 114 38 106 44 58 47 10 44 4 38Z" fill="#14242e"/>
  <path d="M1 3L8 1H110L117 3 114 35 106 41 58 44 10 41 4 35Z" fill="var(--ticket)" stroke="#c49661" stroke-width="1.25"/>
@@ -146,27 +136,7 @@ export function themeDialog(dialog,active){
  for (const el of dialog.querySelectorAll('#home-sound'))el.innerHTML=mark(el.id==='learn'?'help':(el.getAttribute('aria-label')||'').includes('off')?'sound':'mute')
  for (const el of dialog.querySelectorAll('.chapter-choice'))el.insertAdjacentHTML('afterbegin',mark(el.id==='play-create'?'campaign':el.id==='play-signin'?'friend':'battle'))
  if(plane){
-   const commander=factions[active]?.[2]||'mechanarch'
-   plane.insertAdjacentHTML('afterbegin',crossing(commander)+wordmark)
-   const panel=plane.querySelector('section.home-command-menu')
-   panel.classList.add('port-panel')
-   const play=panel.querySelector('#battle')
-   const resume=play.classList.contains('menu-resume')
-   play.classList.add('port-command','port-primary')
-   play.innerHTML=rally(resume?'Resume':'Battle')
-   const account=plane.querySelector('#home-account-entry')
-   account.insertAdjacentHTML('afterbegin',emblem('account'))
-   for(const [id,[icon,label]] of Object.entries(modes)){
-     const el=panel.querySelector('#'+id)
-     const utility=['friend','custom','tutorial'].includes(icon)
-     el.classList.add('port-command',utility?'quay-tool':'quay-mode')
-     el.innerHTML=utility?ticket+emblem(icon)+'<span>'+label+'</span>':printMode(icon,label)
-   }
-   const deck=panel.querySelector('#change-deck')
-   deck.classList.add('port-command')
-   deck.insertAdjacentHTML('afterbegin',tether+emblem('decks'))
-   deck.insertAdjacentHTML('beforeend',mark())
-   plane.querySelector('.art-settings summary').innerHTML=mark('settings')
+   dressLanternHome(plane)
  }
  const house=dialog.querySelector('.home-shell')
  if(house)house.dataset.harborTab=house.querySelector('.garden-dock')?.dataset.current||'account'

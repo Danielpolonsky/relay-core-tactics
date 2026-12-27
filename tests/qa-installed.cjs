@@ -5,7 +5,9 @@ const {execFileSync}=require('node:child_process')
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
-const base=process.argv.includes('--dock')?'62db366':'9df0038'
+// --playtest checks the exact public predecessor with an existing guest guide.
+const playtest=process.argv.includes('--playtest')
+const base=playtest?'aed3aab94184efabcfcb833093a50e86d5a269f4':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -181,11 +183,26 @@ async function run(){
   await page.locator('.deploy-card.ready').first().waitFor()
   const original=await save()
   assert(original)
+  // Save a second, independent record from this build. A match upgrade should
+  // leave the previous tutorial checkpoint intact as well as the match itself.
+  const schoolKey='relay.school.1:guest:'
+  const readSchool=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.runs?.[1]?.data,schoolKey)
+  if(playtest){
+   await page.evaluate(key=>{
+    const school=JSON.parse(localStorage.getItem(key))||{}
+    school.runs={1:{at:Date.now(),data:{v:1,n:1,seed:21,handView:'crew',
+     events:[{type:'next'},{type:'next'},{type:'inspect',id:'S:zip'}]}}}
+    localStorage.setItem(key,JSON.stringify(school))
+   },schoolKey)
+  }
+  const checkpoint=playtest&&await readSchool()
+  if(playtest)assert.equal(checkpoint.events.length,3)
   phase='broken'
   assert.equal(await update(),'redundant')
   assert(failedRequests>0)
   await offline()
   assert.equal(await save(),original)
+  if(playtest)assert.deepEqual(await readSchool(),checkpoint)
   console.log('Rejected incomplete install, resumed offline with exact prior save')
   await ctx.setOffline(false)
   await page.waitForFunction(()=>navigator.onLine)
@@ -236,6 +253,22 @@ async function run(){
   await unit.waitFor()
   assert.equal(await save(),played)
   console.log('Replayed deployment offline after upgrade and restored original match')
+  if(playtest){
+   assert.deepEqual(await readSchool(),checkpoint)
+   const lesson=await ctx.newPage()
+   lesson.on('pageerror',error=>errors.push(error.message))
+   lesson.setDefaultTimeout(30000)
+   const response=await lesson.goto(origin+'/?entry=tutorial',{waitUntil:'domcontentloaded'})
+   assert(response.fromServiceWorker())
+   await lesson.tap('#continue-tutorial')
+   await lesson.waitForSelector('#ferry-lesson[data-step="health"]:not([hidden])')
+   await lesson.waitForSelector('.fc-detail .fd-live .fc-stats')
+   await lesson.tap('#lesson-next')
+   await lesson.waitForSelector('#ferry-lesson[data-step="range"]:not([hidden])')
+   await lesson.close()
+   assert.equal(await save(),played)
+   console.log('Resumed old Kiro checkpoint offline, advanced one lesson, retained the match')
+  }
   phase='current'
   await ctx.setOffline(false)
   await page.reload({waitUntil:'domcontentloaded'})

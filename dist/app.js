@@ -1,6 +1,7 @@
 import {collectionFace,collectionPortrait,setCollectionLevels,collectionHeader,statGlyph} from './ferry/collection.js';
 import {inspectionHarbor} from './ferry/insignia.js';
 import {mark as harborMark} from './ferry/harbor.js';
+import {wireLanternHome} from './ferry/lantern-home.js';
 import * as Field from './ferry/field.js';
 import * as Combat from './ferry/combat.js';
 import * as Living from './ferry/crew/live.js';
@@ -2125,7 +2126,7 @@ function navigateWelcome(tab,{unit=null,restore=null,realm=null,keyboard=false,f
    paintLandingUpgrade(prepared);
   }else welcome(tab,unit,restore);
  }finally{swappingLanding=false;}
- if(keyboard)$('[data-home-tab="'+tab+'"]')?.focus({preventScroll:true});
+ if(keyboard)($('[data-home-tab="'+tab+'"]')||$('#battle'))?.focus({preventScroll:true});
  if(focus)$(focus)?.focus({preventScroll:true});
  upgradeMenuDetail(tab);
 }
@@ -2655,6 +2656,11 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   if($('#home-account-entry'))$('#home-account-entry').onclick=()=>welcome('account');if($('#home-chests'))$('#home-chests').onclick=()=>showChests();if($('#home-ranked'))$('#home-ranked').onclick=openRanked;
   if(!standalonePractice&&$('.home-art-plane')){applyArenaHomeTheme($('.home-art-plane'),{getArenaView:()=>collectionUI?.getArenaView?.()??{available:false,reason:'Sign in for arena progression.',canPractice:true},onOpenArena:openArenas,deckName:()=>!account.signedIn||collectionReady()&&collectionDecks().length?shortDeckName(activeDeck()):'Choose a starter'});}else if($('#home-arenas'))$('#home-arenas').onclick=openArenas;
   $('#change-deck').onclick=()=>navigateWelcome('decks');
+  wireLanternHome($('.home-shell'),{
+   decks:()=>account.signedIn&&!collectionReady()?[]:collectionDecks().filter(d=>d.characters.length===deckSize()),
+   active:activeDeck,choose:setActiveDeck,changed:()=>landingPages.clear(),help:openHelpHub,
+   describe:d=>({name:shortDeckName(d),faction:E.factionOf(d),factionName:faction(E.factionOf(d)).name})
+  });
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
   $('#battle').onclick=()=>{if(canResumeGuestPractice()){resumeMatch();return;}if(!account.signedIn&&!standalonePractice){openPlayEntry();return;}if(collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
   $('#play-friend').onclick=()=>onlineIntro();$('#quick-play').onclick=()=>{returnHome=true;setup(activeDeck().id);};$('#home-ai-opponents')?.addEventListener('click',()=>{const south=activeDeck();openBotOpponents({modal,robot,content,objective:setupObjective,onBack:()=>welcome('battle'),onLaunch:(p,opts)=>start(botMatchOptions(p,{south,...opts}))});});
