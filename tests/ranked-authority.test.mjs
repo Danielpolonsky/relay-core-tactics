@@ -5,6 +5,7 @@ import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import * as E from '../dist/engine.js';
+import {RankedRoom} from '../dist/ranked-online.js';
 import content from '../dist/content.json' with {type:'json'};
 import {createBot} from '../dist/bot.js';
 import {grantMissing,validateCollection} from '../dist/progression/collection.js';
@@ -360,3 +361,54 @@ test('AI loadout numbers use actual effective card levels and shared arena cap, 
  for(const u of Object.values(fstate.initial.units).filter(u=>!u.isGeneral))assert.equal(u.training.level,4);
  for(const card of Object.values(fstate.initial.cardInstances))assert.equal(card.training.level,4);
 });
+
+for(const [mode,stageId] of [['campaign','squirrels-stash-keepers'],['arena','fence-runners'],['solo',undefined]]){
+ test(mode+' preserves exactly one move across a client and database restart on either side of commit',async t=>{
+  const f=fixture(t),token=await owned(f,'RelayRetry');
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),entries=new Map();
+  const storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)};
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});
+  t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage;});
+  const account={session:{username:'relayretry',token},read(){return this.session;}};
+  let failure=null;
+  const attempts=[];
+  const open=()=>{
+   const client=new RankedRoom({account,request:async body=>{
+    if(body?.op==='command'){
+     attempts.push(structuredClone(body));
+     if(failure==='before')throw Error('request interrupted');
+    }
+    const r=body?await f.ranked(token,body):await f.request('/api/ranked?snapshot=1',token);
+    if(r.statusCode!==200)throw Object.assign(Error(r.error||'unexpected response'),{status:r.statusCode});
+    if(body?.op==='command'&&failure==='after')throw Error('reply interrupted');
+    return r;
+   }});
+   client.pollLater=()=>{};t.after(()=>client.stop());
+   return client;
+  };
+  let client=open();
+  await client.start({mode,stageId});
+  assert.equal(client.room.kind,mode);
+  const id=client.room.id,initial=await f.h.journal.serverSnapshot(id);
+  const deploy=E.legalActions(initial.state,{mode:'deploy'})[0];
+  assert.ok(deploy);assert.equal(deploy.type,'deploy');
+  for(const [when,command] of [['before',deploy],['after',{type:'end'}]]){
+   const revision=client.room.revision;
+   failure=when;
+   await assert.rejects(client.command(command),/retry/i);
+   assert.equal((await f.h.journal.serverSnapshot(id)).revision,revision+Number(when==='after'));
+   const pending=structuredClone(client.session.pending);
+   client.stop();f.restart();failure=null;
+   client=open();
+   assert.deepEqual(client.session.pending,pending);
+   await client.resume();
+   assert.deepEqual(attempts.splice(0),[pending,pending]);
+   assert.equal(client.room.id,id);assert.equal(client.room.revision,revision+1);
+   assert.equal(client.session.pending,null);assert.equal(storage.getItem(client.key),null);
+   const full=await f.h.journal.serverSnapshot(id);
+   assert.equal(full.state.history.length,revision+1);
+   assert.equal(full.state.history.at(-1).type,command.type);
+   assert.equal(full.state.activeTeam,when==='before'?'S':'N');
+  }
+ });
+}

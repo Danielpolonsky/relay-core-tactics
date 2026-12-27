@@ -30,6 +30,127 @@ test('Saved records are cleaned on load and keep a bounded list of settled match
  assert.equal(X.rank({wins:75}).name,'Garden Legend');assert.equal(X.rank({wins:75}).next,null);
 });
 
+function localRecordWriter(t,{navigator={},indexedDB}={}){
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'window');
+ Object.defineProperty(globalThis,'window',{value:{navigator,indexedDB},configurable:true});
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'window',previous);else delete globalThis.window;});
+ const entries=new Map();
+ const storage={
+  getItem:key=>entries.get(key)??null,
+  setItem:(key,value)=>entries.set(key,value),
+  removeItem:key=>entries.delete(key)
+ };
+ const state={winner:'S',globalTurn:7,players:{S:{faction:'robots'}},objective:'assault'};
+ async function save(id){
+  const result=X.saveSoloRecord(storage,state,id);
+  return result?.pending??result;
+ }
+ return {entries,storage,save};
+}
+
+test('Unavailable lock service and asynchronous database refusal still save a result once',async t=>{
+ let opens=0;
+ const navigator={locks:{async request(){throw new DOMException('Denied','SecurityError');}}};
+ const indexedDB={open(){
+  opens++;
+  const request={error:new Error('Unavailable')};
+  queueMicrotask(()=>request.onerror());
+  return request;
+ }};
+ const {entries,save}=localRecordWriter(t,{navigator,indexedDB});
+ entries.set(X.RECORD_KEY+'.writer','1:abandoned');
+ const [a,b]=await Promise.all([save('win-1'),save('win-1')]);
+ assert.equal(opens,2);
+ assert.deepEqual([a.changed,b.changed],[true,false]);
+ assert.deepEqual([...entries.keys()],[X.RECORD_KEY]);
+ assert.equal(JSON.parse(entries.get(X.RECORD_KEY)).wins,1);
+});
+
+test('A denied record write under the native lock is never retried outside the lock',async t=>{
+ const navigator={locks:{request:async(key,fn)=>fn()}};
+ const {storage,save,entries}=localRecordWriter(t,{navigator});
+ const put=storage.setItem;
+ let writes=0;
+ storage.setItem=(key,value)=>{
+  if(++writes===1)throw Error('Storage full');
+  put(key,value);
+ };
+ assert.equal(await save('won'),null);
+ assert.equal(writes,1);
+ assert.equal(entries.size,0);
+ assert.equal((await save('won')).record.wins,1);
+});
+
+test('Storage-only failure releases the writer slot and leaves the same result retryable',async t=>{
+ const {storage,save,entries}=localRecordWriter(t);
+ const put=storage.setItem;
+ storage.setItem=(key,value)=>{
+  if(key===X.RECORD_KEY)throw Error('Unavailable');
+  put(key,value);
+ };
+ assert.equal(await save('won'),null);
+ assert.equal(entries.size,0);
+ storage.setItem=put;
+ assert.equal((await save('won')).record.games,1);
+ assert.equal((await save('won')).changed,false);
+});
+
+test('A late competing write must be merged before the storage-only caller reports success',async t=>{
+ const {storage,save,entries}=localRecordWriter(t);
+ const put=storage.setItem;
+ let first=true;
+ storage.setItem=(key,value)=>{
+  put(key,value);
+  if(key===X.RECORD_KEY&&first){
+   first=false;
+   const rival=X.settleRecord(X.emptyRecord(),{id:'rival',outcome:'loss',faction:'aliens'}).record;
+   queueMicrotask(()=>put(key,JSON.stringify(rival)));
+  }
+ };
+ const result=await save('own');
+ assert.deepEqual(result.record.settled,['rival','own']);
+ assert.deepEqual(JSON.parse(entries.get(X.RECORD_KEY)),result.record);
+ assert.deepEqual([result.record.games,result.record.wins,result.record.losses],[2,1,1]);
+});
+
+test('Local replay advances once per order, rewinds within a segment and isolates separate matches',()=>{
+ const initial=E.createMatch({objective:'assault',seed:433,firstTeam:'S',deploymentMode:'paid'});
+ const original=structuredClone(initial),states=[initial];
+ for(let i=0;i<39;i++){
+  const s=states.at(-1),a=i<2?E.legalActions(s,{mode:'deploy'})[0]:null;
+  states.push(E.apply(s,a||{type:'end'}));
+ }
+ const commands=states.at(-1).history,orders=structuredClone(commands);
+ let calls=0;
+ const seek=X.replayCursor({apply:(s,a)=>{calls++;return E.apply(s,a);}},initial,commands);
+ for(let i=0;i<states.length;i++)assert.deepEqual(seek(i),states[i]);
+ assert.equal(calls,commands.length);
+ for(const i of [38,39,38,39])assert.deepEqual(seek(i),states[i]);
+ assert.equal(calls,commands.length);
+ for(const i of [5,9,24,2,0,39,11,1,16,38]){
+  const start=calls;
+  assert.deepEqual(seek(i),states[i]);
+  assert.ok(calls-start<=Math.ceil(commands.length/8));
+ }
+ const display=seek(20);
+ display.history[0].type='changed';
+ display.rngByTeam.S^=1;
+ assert.deepEqual(seek(20),states[20]);
+ assert.deepEqual(seek(21),states[21]);
+ const copy=structuredClone(commands),second=X.replayCursor(E,initial,copy);
+ copy.length=0;
+ assert.deepEqual(second(20),states[20]);
+ assert.throws(()=>seek(-1),RangeError);
+ assert.throws(()=>seek(1.2),RangeError);
+ assert.throws(()=>seek(states.length),RangeError);
+ const other=E.createMatch({objective:'assault',seed:937,firstTeam:'N'});
+ const empty=X.replayCursor(E,other,[]);
+ assert.deepEqual(empty(0),other);assert.throws(()=>empty(1),RangeError);
+ assert.deepEqual(seek(39),states[39]);
+ assert.deepEqual(initial,original);
+ assert.deepEqual(commands,orders);
+});
+
 test('The match story replays real commands and agrees with the finished state',()=>{
  let s=E.createMatch({objective:'assault',difficulty:'easy'});const initial=structuredClone(s);
  for(let i=0;i<500&&s.phase!=='ended';i++)s=E.apply(s,chooseAction(s,{difficulty:'very-easy'}));

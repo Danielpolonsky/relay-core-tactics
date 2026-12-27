@@ -12,6 +12,10 @@ export function normalizeRecord(value){
  r.fastestWin=Number.isSafeInteger(value.fastestWin)&&value.fastestWin>0?value.fastestWin:null;
  if(value.byFaction&&typeof value.byFaction==='object')for(const [id,f] of Object.entries(value.byFaction).slice(0,12))if(typeof id==='string'&&id.length<40&&f&&typeof f==='object')r.byFaction[id]={games:count(f.games),wins:count(f.wins)};
  const d=value.daily;if(d&&typeof d==='object'){r.daily={last:isDayKey(d.last)?d.last:null,streak:count(d.streak),best:count(d.best),wins:count(d.wins)};}
+ // Keep the latest Arena receipt while its saved board can still be reopened,
+ // even if many ordinary games have pushed it out of the bounded recent list.
+ if(typeof value.lastArenaRun==='string'&&value.lastArenaRun.length<100)r.lastArenaRun=value.lastArenaRun;
+ if(typeof value.lastPracticeId==='string'&&value.lastPracticeId.length<120)r.lastPracticeId=value.lastPracticeId;
  if(Array.isArray(value.settled))r.settled=[...new Set(value.settled.filter(id=>typeof id==='string'&&id.length<120))].slice(-60);
  return r;
 }
@@ -32,6 +36,128 @@ export function settleRecord(record,match){
  const after=rank(r);return {record:r,changed:true,outcome,dailyWin,rankUp:after.index>before.index?after.name:null,bestStreak:outcome==='win'&&r.streak>1&&r.streak===r.bestStreak};
 }
 
+// In browsers without Web Locks, a read-write transaction serializes this
+// callback across tabs. No profile or match data is stored in this database.
+function withRecordTransaction(factory,write){
+ return new Promise((resolve,reject)=>{
+  const open=factory.open('relay.solo-record-lock',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('mutex');
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const db=open.result;
+   try{
+    const tx=db.transaction('mutex','readwrite');
+    const request=tx.objectStore('mutex').get('writer');
+    request.onsuccess=()=>{try{resolve(write());}catch(error){reject(error);}};
+    tx.onabort=()=>reject(tx.error);
+   }catch(error){reject(error);}finally{db.close();}
+  };
+ });
+}
+
+// A privacy setting can leave localStorage writable while both lock APIs
+// are missing or denied. Queue this page's calls and let competing renderers
+// observe a short-lived claim before touching the shared totals. Storage has
+// no atomic compare-and-swap, so also confirm the receipt on a later turn.
+// An interrupted page must not block recovery indefinitely.
+const localWriters=new WeakMap();
+const claimMs=3000,waitMs=5000;
+const waitForStorage=()=>new Promise(done=>setTimeout(done,16+Math.floor(Math.random()*12)));
+function withStorageWriter(storage,key,write,confirmed){
+ const writerKey=key+'.writer';
+ async function claim(){
+  const deadline=Date.now()+waitMs;
+  while(Date.now()<deadline){
+   const now=Date.now(),expires=Number(storage.getItem(writerKey)?.split(':')[0]);
+   if(expires>now&&expires<=now+claimMs){await waitForStorage();continue;}
+   const token=(now+claimMs)+':'+Math.random();
+   storage.setItem(writerKey,token);
+   try{
+    await waitForStorage();
+    if(Date.now()>=now+claimMs||storage.getItem(writerKey)!==token)continue;
+    const result=write();
+    if(!result)return null;
+    await waitForStorage();
+    if(confirmed())return result;
+   }finally{
+    if(storage.getItem(writerKey)===token)storage.removeItem(writerKey);
+   }
+  }
+  return null;
+ }
+ const pending=(localWriters.get(storage)||Promise.resolve()).then(claim);
+ localWriters.set(storage,pending.catch(()=>null));
+ return pending;
+}
+
+async function coordinatedStorageWrite(storage,key,write,confirmed){
+ // Only fall through if coordination itself was unavailable. Never retry
+ // an actual failed write outside its lock.
+ let started=false;
+ const commit=()=>{started=true;return write();};
+ try{
+  const locks=window.navigator.locks;
+  if(locks)return await locks.request(key,commit);
+ }catch(error){if(started)throw error;}
+ try{
+  const factory=window.indexedDB;
+  if(factory)return await withRecordTransaction(factory,commit);
+ }catch(error){if(started)throw error;}
+ return withStorageWriter(storage,key,write,confirmed);
+}
+
+// Claim the pending slot before sending. Keep network waits outside the
+// lock, and never replay a failed write if a fallback loses ownership.
+export function claimOrder(key,write,confirmed){
+ if(!globalThis.window?.navigator){write();return;}
+ let attempted=false;
+ return coordinatedStorageWrite(localStorage,key,()=>{
+  if(attempted)return null;
+  attempted=true;return write();
+ },confirmed).then(saved=>{
+  if(!saved)throw Error('The saved move changed. Reconnect to check the match.');
+ });
+}
+
+export function soloRecordId(state,initial){
+ return state.arenaRun?.runId||[initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.difficulty,state.daily||''].join('-');
+}
+
+// Write the same result from the live board or a verified saved Arena board.
+// A failed write is retryable and never credits the in-memory profile alone.
+export function saveSoloRecord(storage,state,id){
+ const arena=state.arenaRun?.runId;
+ const receipt={id:String(id),outcome:state.winner==='S'?'win':state.winner==='N'?'loss':'draw',
+  faction:state.players.S.faction,rounds:Math.ceil(state.globalTurn/2),objective:state.objective,daily:state.daily};
+ function settle(bytes){
+  const record=normalizeRecord(JSON.parse(bytes));
+  if(arena?record.lastArenaRun===arena:record.lastPracticeId===receipt.id)return {record,changed:false};
+  const result=settleRecord(record,receipt);
+  if(result.changed){
+   if(arena)result.record.lastArenaRun=arena;
+   else result.record.lastPracticeId=receipt.id;
+  }
+  return result;
+ }
+ function write(){
+  for(let i=0;i<3;i++){
+   const bytes=storage.getItem(RECORD_KEY),result=settle(bytes);
+   if(!result.changed)return result;
+   if(storage.getItem(RECORD_KEY)!==bytes)continue;
+   storage.setItem(RECORD_KEY,JSON.stringify(result.record));
+   return result;
+  }
+  return null;
+ }
+ // A synchronous reread alone cannot serialize two different renderer processes.
+ // Keep the story available immediately but only publish totals after the lock.
+ if(!globalThis.window?.navigator)return write();
+ const preview=settle(storage.getItem(RECORD_KEY));
+ if(!preview.changed)return preview;
+ const pending=coordinatedStorageWrite(storage,RECORD_KEY,write,()=>!settle(storage.getItem(RECORD_KEY)).changed);
+ return {...preview,pending:pending.catch(()=>null)};
+}
+
 // Daily battle: one General Assault matchup per calendar day, identical on every device.
 // Built only from existing preset decks, maps and bot levels; no rule changes.
 export const isDayKey=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k);
@@ -44,6 +170,31 @@ export function daily(content,key){
 }
 // Today's daily is "won" once; the streak counts consecutive days won and lapses after a missed day.
 export function dailyStatus(record,key){const d=normalizeRecord(record).daily;return {won:d.last===key,streak:d.last===key||d.last===previousDay(key)?d.streak:0,best:d.best,wins:d.wins};}
+// A cursor belongs to one local replay. The reducer leaves its input intact,
+// so adjacent steps can reuse the displayed board. Keep the last step for
+// direction changes and at most seven intermediate boards for longer seeks.
+// Keep snapshots private even if the render path annotates a displayed board.
+export function replayCursor(E,initial,orders){
+ const commands=structuredClone(orders);
+ const stride=Math.ceil(commands.length/8)||1;
+ const checkpoints=[structuredClone(initial)];
+ let index=0,current=checkpoints[0],lastIndex=-1,last;
+ return target=>{
+  if(!Number.isInteger(target)||target<0||target>commands.length)throw new RangeError('Invalid replay position');
+  if(target===index)return structuredClone(current);
+  let slot=Math.min(Math.floor(target/stride),checkpoints.length-1);
+  let from=slot*stride,next=checkpoints[slot];
+  if(index>from&&index<=target){from=index;next=current;}
+  if(lastIndex>from&&lastIndex<=target){from=lastIndex;next=last;}
+  while(from<target){
+   next=E.apply(next,commands[from++]);
+   if(from%stride===0&&from<commands.length)checkpoints[from/stride]=next;
+  }
+  last=current;lastIndex=index;
+  current=next;index=target;
+  return structuredClone(current);
+ };
+}
 const teamOf=id=>String(id||'').slice(0,1);
 const blankUnit=()=>({damage:0,kos:0,taken:0,healed:0});
 const blankTeam=()=>({damage:0,kos:0,healing:0,cards:0,deploys:0,lost:0,generalDamage:0});

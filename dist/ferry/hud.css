@@ -226,6 +226,23 @@
  .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:39.5cqw;z-index:28!important}
  .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:max(50.8cqw,calc(39.5cqw + 44px))}
  .ferry-ui #app .ferry-hit:is(#threat-toggle,#cycle-side,#cycle-selected,#thaw-command,#ferry-reserves){min-width:44px!important}
+ /* At the shortest field ratio, row one starts just below 39cqw.
+    The field center moves down by 94/153 of any extra height. Keep
+    full targets where they fit, clear of the chips and playable hexes. */
+ .ferry-ui #app .ferry-hit:is(#cycle-side,#cycle-selected,#thaw-command),
+ .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{
+   --fh:max(10.25cqw,44px);
+   --ft:min(28.75cqw,calc(39cqw + max(0px,(100% - 204.1cqw)*94/153) - var(--fh)));
+   min-height:0!important;
+ }
+ /* On shorter phones the extra padding extends upwards. Give the
+    controls already occupying that space first claim on those taps. */
+ .ferry-ui #app :is(#threat-toggle,#ferry-reserves){z-index:26!important}
+ .ferry-ui #app :is(#own-chip,#rival-chip){z-index:27!important}
+ @container (width < 275px){
+  .ferry-ui #app .ferry-hit:is(#cycle-side,#cycle-selected,#thaw-command),
+  .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{--fh:10.25cqw}
+ }
  .ferry-ui #app .ferry-hit#menu{min-height:44px!important;min-width:44px!important;--fl:min(44%,calc(50% - 22px))}
  @media (prefers-reduced-motion:no-preference){
   .ferry-ui.f-slip:not(.reduced-motion) #app #selected-details .f-slip-title{animation:f-unfurl .17s ease-out!important}
@@ -248,6 +265,12 @@
    .ferry-ui.f-slip #app #selected-details .f-slip-title small{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
    .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:38.7cqw}
    .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:calc(38.7cqw + 44px)}
+   /* Reserve the space above the bottom actions for the command row.
+      Its upper edge must stay below the last playable hex. */
+   .ferry-ui #app .ferry-hit:is(#general-command,[data-basic=handoff]),
+   .ferry-ui.f-slip #app .ferry-hit#cancel{
+     min-height:0!important;--fh:min(max(13cqw,44px),calc(65.7cqw - var(--fb)));
+   }
    .ferry-ui #app #board-zoom:not([hidden]){width:44px!important;height:44px!important}
  }
 }
@@ -321,7 +344,7 @@
 /* Battle reports share the clear strip between the turn seal and first row. */
 @layer ferryLayout{
  .ferry-ui #app :is(#action-caption,#turn-recap):not([hidden]).show{
-  position:absolute!important;inset:23.4cqw 2% auto auto!important;display:flex!important;align-items:center!important;
+  position:absolute!important;inset:23.4cqw 2% auto auto!important;display:var(--report-display,flex)!important;align-items:center!important;
   justify-content:center!important;gap:1.15cqw!important;width:66%!important;max-width:none!important;
   padding:.7cqw 1.5cqw!important;height:auto!important;min-height:10cqw!important;max-height:none!important;
   box-sizing:border-box!important;opacity:1!important;transform:none!important;animation:none!important;
@@ -418,13 +441,31 @@
       reach past it on short phones, intercepting taps on the last hexes. */
    .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
    .ferry-ui:is(.f-confirm,.f-slip) #app .ferry-hit#cancel{
-     min-height:13.65cqw!important;--fh:13.65cqw;
+     min-height:13.5cqw!important;--fh:13.5cqw;
    }
-   .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:52.35cqw}
+   .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:52.2cqw}
  }
 }
 
 @layer ferryLayout {
+ /* Keep the journal button clear of Thaw and the player's faction counter.
+    The center lane has room for two portrait rows before the first hex. */
+ .ferry-ui:is(.f-thaw,:has(#own-chip:not([data-value="0"]))) #app #turn-recap.show:not([hidden]){
+   width:41%!important;right:27.5%!important;
+   padding:.5cqw .7cqw!important;gap:.65cqw!important;
+ }
+ .ferry-ui:is(.f-thaw,:has(#own-chip:not([data-value="0"]))) #app #turn-recap{
+   & .fc-log-label{min-width:0;max-width:14cqw;overflow-wrap:anywhere}
+   & .fc-log-label small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+   & .fc-event:has(span){display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25cqw;min-width:0}
+   & .fc-event:has(span) i{grid-row:span 2}
+   & .fc-event span{overflow:hidden;text-overflow:ellipsis}
+   &:has(.fc-event + .fc-event){
+     --report-display:grid;grid-template-rows:repeat(2,5.9cqw);grid-auto-flow:column;
+   }
+   & :is(.fc-log-label,.fc-open){grid-row:span 2}
+   & .fc-event i{width:5.9cqw;height:5.9cqw}
+ }
  .ferry-ui.f-thaw #app #action-caption.show:not([hidden]){
   width:40%!important;right:30%!important;top:25cqw!important
  }

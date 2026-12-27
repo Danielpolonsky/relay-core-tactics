@@ -79,6 +79,8 @@ async function play(browser,width,height,mission) {
    await tap('.selected-card-text [data-kw=damage]')
    await visible('#kw-pop')
    await tap('#kw-close')
+   assert.equal(await crossfire.getAttribute('aria-pressed'),'true','Reading a rule must keep the selected card')
+   assert.equal(await p.locator('.selected-card-text [data-kw=damage]').first().evaluate(el=>el===document.activeElement),true)
    await tap('#cancel')
    await tap('#general-command')
    await noOverflow('#selected-details')
@@ -109,37 +111,19 @@ async function play(browser,width,height,mission) {
     await tap('.fl-journal')
     await visible('.journal-turn')
    }else assert.equal(await p.locator('#ferry-ledger').isVisible(),false)
-  } else if(mission==='tutorial'){
-   await open()
-   await visible('#first-tutorial-start')
-   await boardAccess(false)
-   await tap('#first-tutorial-start')
-   await visible('#tutorial-guide')
-   // The lesson exposes one target at a time through the spotlight.
-   await boardAccess(false)
-   assert.equal(await p.locator('#tutorial-next').evaluate(el=>el.closest('[inert]')===null),true)
-   for(const lesson of ['core','buildings']){
-    if(lesson==='buildings')await tap('#tutorial-buildings')
-    let actions=0
-    while(!await p.locator('#tutorial-play').isVisible()&&actions<100){
-     await tap(await p.locator('#tutorial-next').isVisible()?'#tutorial-next':'#spotlight-action')
-     await p.waitForTimeout(140)
-     actions++
-    }
-    assert(actions>3&&actions<100,lesson+' steps '+actions)
-    await visible('#tutorial-play')
-    console.log(lesson,actions,'teaching steps')
-   }
-   await tap('#tutorial-play')
-   await visible('#app .ferry-card')
-   await boardAccess(true)
   } else {
    await open()
    await tap('#first-tutorial-skip')
    await visible('#battle')
    await boardAccess(false)
    assert.equal(await p.locator('.port-figure').count(),1)
-   for(const tab of ['learn','factions','decks','battle']){
+   // Help now lives under settings. The home bar has three destinations.
+   await tap('.art-settings summary')
+   await tap('#learn')
+   await visible('#all-training')
+   assert.equal(await p.locator('[data-training]').count(),4)
+   await tap('[data-close]')
+   for(const tab of ['factions','decks','battle']){
     await tap('[data-home-tab='+tab+']')
     await p.waitForSelector('[data-home-tab='+tab+']')
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,tab+' overflow')
@@ -175,6 +159,10 @@ async function play(browser,width,height,mission) {
  try{
   for(const size of [[320,568],[375,667],[400,852],[1365,768]])await play(browser,...size,'orders')
   await play(browser,390,844,'home')
-  await play(browser,375,812,'tutorial')
  }finally{await browser.close()}
+ // The current four interactive battles replace the two retired lessons.
+ // Use the full player journey, including tab return, win checks and reload.
+ require('node:child_process').execFileSync(process.execPath,[
+  require.resolve('./training-independent.cjs'),'journey','375','812'
+ ],{stdio:'inherit'})
 })().catch(error=>{console.error(error);process.exitCode=1})

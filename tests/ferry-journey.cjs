@@ -92,6 +92,10 @@ async function fresh(browser,services){
   await ctx.route('**/*',services.routeRequest)
   const p=await ctx.newPage()
   p.setDefaultTimeout(25000)
+  // First-visit guides can cover the stage selector. Dismiss through the
+  // same control a player uses, without modifying their onboarding record.
+  const dismiss=p.locator('#ferry-guide:not([hidden]) [data-fg-close]').first()
+  await p.addLocatorHandler(dismiss,async button=>button.tap())
   p.on('pageerror',e=>services.errors.push(e.message))
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'})
   return p
@@ -295,10 +299,10 @@ async function main(){
     await p.context().close()
     p=await fresh(browser,services)
     await click(p,'#first-tutorial-start')
-    await visible(p,'body.tutorial-active')
-    await click(p,'#tutorial-pause')
-    await click(p,'#exit-tutorial')
-    console.log('Tutorial started and exited. Signing in from clean storage')
+    await click(p,'#lesson-pause')
+    await click(p,'#ask-skip-training')
+    await click(p,'#skip-training')
+    console.log('Tutorial started and explicitly skipped. Signing in from clean storage')
     await account(p,false)
     await visible(p,'#battle')
     const restored=await api(p)

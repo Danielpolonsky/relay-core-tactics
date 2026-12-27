@@ -28,7 +28,7 @@ async function passwordHash(password,salt){return (await scrypt(password,Buffer.
 function same(a,b){const x=Buffer.from(a,'hex'),y=Buffer.from(b,'hex');return x.length===y.length&&timingSafeEqual(x,y);}
 // Only well-formed, legal decks are stored; unknown fields are dropped.
 export function cleanDecks(list){
- requireThat(Array.isArray(list),400,'Decks must be a list.');requireThat(list.length<=MAX_DECKS,400,'You can save up to '+MAX_DECKS+' decks.');
+ requireThat(Array.isArray(list),400,'Decks must be a list.');if(list.length>MAX_DECKS)throw Object.assign(new Error('You can save up to '+MAX_DECKS+' decks.'),{status:400,deckLimit:MAX_DECKS});
  const out=[],seen=new Set();
  for(const d of list){
   if(!d||typeof d!=='object'||typeof d.id!=='string'||!/^[\w-]{1,60}$/.test(d.id)||seen.has(d.id))continue;
@@ -59,11 +59,15 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
   fail(503,'Recovery service is busy. Please try again.');
  }
  const newSession=user=>{const secret=random(32).toString('hex'),t=now();user.sessions=[...(user.sessions||[]).filter(s=>s.expiresAt>t),{hash:sha(secret),createdAt:t,expiresAt:t+SESSION_TTL}].slice(-MAX_SESSIONS);return user.username.toLowerCase()+'.'+secret;};
- async function authed(request){
+ function sessionToken(request){
   const parsed=parseToken(request.headers.get('authorization')?.replace(/^Bearer /,''));requireThat(parsed,401,'Please sign in again.');
+  return parsed;
+ }
+ async function authed(request){
+  const parsed=sessionToken(request);
   const entry=await load(parsed.user);requireThat(entry,401,'Please sign in again.');
   const digest=sha(parsed.secret),session=(entry.user.sessions||[]).find(s=>s.expiresAt>now()&&same(s.hash,digest));requireThat(session,401,'Your sign-in expired. Please sign in again.');
-  return {...entry,session,digest};
+  return entry;
  }
  return async request=>{
   try{
@@ -113,7 +117,22 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
     requireThat(await write(user,etag),409,'Recovery collided with another change. Please sign in or try again.');
     return response({token,profile:profileOf(user)});
    }
-   const {user,etag,digest}=await authed(request);
+   if(body.op==='logout'){
+    // Require a well-formed token even for an idempotent logout. Return the
+    // same acknowledgement after removal or if that session is already gone.
+    const parsed=sessionToken(request),digest=sha(parsed.secret);
+    const acknowledged=()=>response({ok:true,loggedOut:true});
+    for(let attempt=0;attempt<4;attempt++){
+     // Reload on each conflict to preserve concurrent saves and other logins.
+     const entry=await load(parsed.user);
+     if(!entry)return acknowledged();
+     const {user,etag}=entry,sessions=user.sessions||[];
+     const remaining=sessions.filter(s=>!same(s.hash,digest));
+     if(remaining.length===sessions.length||await write({...user,sessions:remaining},etag))return acknowledged();
+    }
+    return response({error:'Account changed. Please try signing out again.'},409);
+   }
+   const {user,etag}=await authed(request);
    if(body.op==='generateRecovery'){
     // A stolen signed-in session alone is insufficient to replace a recovery key.
     requireThat(!user.googleSubjectHash,403,'This account uses Google sign-in. Manage recovery through Google.');
@@ -138,10 +157,9 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
     if(!await write(user,etag))return response({conflict:true},409);
     return response({version:user.trainingVersion});
    }
-   if(body.op==='logout'){user.sessions=user.sessions.filter(s=>!same(s.hash,digest));await write(user,etag);return response({ok:true});}
    if(body.op==='save'){
     requireThat(Number.isInteger(body.revision),400,'Invalid request.');
-    if(body.revision!==user.revision&&!body.force)return response({conflict:true,profile:profileOf(user)},409);
+    if(body.revision!==user.revision&&body.force!==true)return response({conflict:true,profile:profileOf(user)},409);
     // Legacy clients may send a display name; actual public identity is always the stored username.
     user.displayName=user.username;
     if(body.decks!==undefined)user.profile.decks=cleanDecks(body.decks);
@@ -151,6 +169,6 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
     return response({profile:profileOf(user)});
    }
    fail(400,'Unknown request.');
-  }catch(error){return response({error:error.status?error.message:'Something went wrong. Try again.'},error.status||500);}
+  }catch(error){return response({error:error.status?error.message:'Something went wrong. Try again.',deckLimit:error.deckLimit},error.status||500);}
  };
 }

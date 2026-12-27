@@ -8,21 +8,60 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:true})));
   page.on('pageerror',e=>errors.push(e.stack));await page.goto(offline?pathToFileURL(path.join(__dirname,'../release/RELAY.html')).href:url);
   async function tap(locator){if(width<=700)await locator.tap();else await locator.click();}
-  async function boldKeywords(selector){const styles=await page.locator(selector).evaluateAll(words=>words.map(word=>{const s=getComputedStyle(word);return {text:word.textContent,weight:Number(s.fontWeight),border:s.borderBottomWidth,decoration:s.textDecorationLine};}));assert.ok(styles.length,'Keyword styling is exercised');for(const style of styles){assert.ok(style.weight>=600,'Keywords stay bold: '+style.text);assert.equal(style.border,'0px','Keywords have no dotted border: '+style.text);assert.equal(style.decoration,'none','Keywords have no underline: '+style.text);}}
+  async function checkKeywords(selector,{book=false}={}){
+   const styles=await page.locator(selector).evaluateAll(words=>words.map(word=>{
+    const s=getComputedStyle(word);
+    return {text:word.textContent,weight:Number(s.fontWeight),color:s.color,body:getComputedStyle(word.parentElement).color,
+     border:s.borderBottomWidth,decoration:s.textDecorationLine,tab:word.tabIndex,popup:word.getAttribute('aria-haspopup')};
+   }));
+   assert.ok(styles.length,'Keyword styling is exercised');
+   for(const style of styles){
+    // Crew pages inherit their paragraph font and use a distinct ink for interactive terms.
+    if(book)assert.notEqual(style.color,style.body,'Crew keywords stand out: '+style.text);
+    else assert.ok(style.weight>=600,'Keywords stay bold: '+style.text);
+    assert.equal(style.tab,0,style.text);
+    assert.equal(style.popup,'dialog',style.text);
+    assert.equal(style.border,'0px','Keywords have no dotted border: '+style.text);
+    assert.equal(style.decoration,'none','Keywords have no underline: '+style.text);
+   }
+  }
   async function pop(title){await page.locator('#kw-pop:not([hidden])').waitFor();assert.equal(await page.locator('#kw-pop').getAttribute('role'),'dialog');const box=await page.locator('#kw-pop').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,'Explanation fits the viewport');if(title)assert.match(await page.locator('#kw-title').innerText(),title);}
   // The home Battle tab has no rules paragraph; the Factions tab's faction text carries the home keywords.
   await page.locator('[data-home-tab="factions"]').click();await page.locator('[data-open-faction="squirrels"]').click();await page.locator('.gallery-help').first().click();
-  await tap(page.locator('#realm-rules [data-kw]').first());await pop();
+  const guide=page.locator('#ferry-guide:visible'),guideText=await guide.innerText();
+  const realmTerm=page.locator('#realm-rules [data-kw]').first();
+  await tap(realmTerm);await pop();
   await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('.welcome').isVisible(),true);
-  await boldKeywords('#realm-rules [data-kw]');await page.locator('[data-faction-index]').click();await page.locator('[data-home-tab="battle"]').click();
-  await page.locator('#learn-tutorial').click();const progress=await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2'));
-  await tap(page.locator('#spotlight-prompt [data-kw="general"]').first());await pop(/General/);await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#kw-pop')));
-  await page.keyboard.press('Escape');assert.equal(await page.locator('#kw-pop').isHidden(),true);assert.equal(await page.locator('#tutorial-guide').isVisible(),true);assert.equal(await page.locator('#exit-tutorial').count(),0,'Escape closes the explanation, not the lesson');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('relay.tutorial.v2')),progress);await page.locator('#tutorial-pause').click();await page.locator('#exit-tutorial').click();
+  assert.equal(await guide.innerText(),guideText);
+  assert.ok(await realmTerm.evaluate(el=>el===document.activeElement));
+  await checkKeywords('#realm-rules [data-kw]');await page.locator('[data-faction-index]').click();await page.locator('[data-home-tab="battle"]').click();
+  const click=async sel=>page.locator(sel).first().click()
+  await click('.art-settings summary')
+  await click('#learn')
+  await click('[data-training="1"]')
+  await page.locator('#ferry-lesson[data-step="objective"]').waitFor()
+  const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.school.1:guest:')).runs[1])
+  const savedLesson=await progress()
+  assert.ok(savedLesson?.data)
+  await click('#lesson-pause')
+  await click('.rp-preferences')
+  await click('#training-rules')
+  const term=page.locator('.help-body [data-kw="general"]').first()
+  if(!await term.isVisible())await click('.help-body details:has([data-kw="general"]) summary')
+  await tap(term)
+  await pop(/General/)
+  await page.keyboard.press('Tab')
+  assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#kw-pop')))
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('#kw-pop').isHidden(),true)
+  assert.equal(await page.locator('#back-game').isVisible(),true,'Escape closes only the explanation')
+  assert.deepEqual(await progress(),savedLesson)
+  await click('#back-game')
+  await click('#exit-tutorial')
   await page.locator('#quick-play').click();await page.locator('#edit-crew').click();
   await page.locator('[data-tab="neutral"]').click();await tap(page.locator('.wb-lib [data-card-info="cmd_guard"]'));await tap(page.locator('#wb-sheet [data-kw="shield"]').first());await pop(/Shield/);await page.locator('#kw-close').click();await page.locator('.wb-sheet-close').click();
   await page.locator('[data-peek="bastion"]').click();await page.locator('[data-roster-codex]').click();
-  await boldKeywords('.crew-inspection .kw[data-kw]');
+  await checkKeywords('.crew-inspection .kw[data-kw]',{book:true});
   const armor=page.locator('.crew-inspection .book-entry').filter({hasText:'Armor'}).first();assert.match(await armor.textContent(),/Reduce the first enemy hit each turn by 1\./);
   assert.equal(await page.locator('.crew-inspection .book-entry [data-kw="charge"]').count(),0,'Removed resources have no explanations');
   await page.locator('#back-builder').click();await page.locator('[data-peek="sentinel"]').click();await page.locator('[data-roster-codex]').click();const powered=page.locator('.crew-inspection .book-entry').filter({hasText:'Powered armor'}).first();assert.match(await powered.textContent(),/gain 1 shield/i);
@@ -51,7 +90,7 @@ const offline=process.argv.includes('--offline'),url=process.env.RELAY_TEST_URL|
   await page.locator('#cancel').click();
   await page.locator('#menu').click();await page.locator('.rp-preferences').press('Enter');await page.locator('#rules-menu').click();const personal=page.locator('.help-body [data-kw="personal"]').first();if(!await personal.isVisible())await page.locator('.help-body details:has([data-kw="personal"]) summary').first().click();await tap(personal);await pop(/Personal/);await page.keyboard.press('Escape');assert.equal(await page.locator('#back-game').isVisible(),true);
   await page.locator('[data-help-tab="keywords"]').click();assert.equal(await page.locator('.glossary [data-kw="drive"],.glossary [data-kw="charge"],.glossary [data-kw="evolve"]').count(),0);
-  const rootWord=page.locator('.glossary [data-kw="root"]').first();if(!await rootWord.isVisible())await page.locator('.glossary .gl-term:has([data-kw="root"]) .sb-fold-head').first().click();await tap(rootWord);await pop(/Root/);assert.match(await page.locator('.kw-pop-body').innerText(),/Jab and nonmoving cards still work/);
+  const rootWord=page.locator('.glossary [data-kw="root"]').first();if(!await rootWord.isVisible())await page.locator('.glossary .gl-term:has([data-kw="root"]) .sb-fold-head').first().click();await tap(rootWord);await pop(/Root/);assert.match(await page.locator('.kw-pop-body').innerText(),/Attack and nonmoving cards still work/);
   await tap(page.locator('#kw-pop [data-kw="cleanse"]').first());await pop(/Cleanse/);await tap(page.locator('#kw-pop [data-kw="frozen"]').first());await pop(/Frozen/);await tap(page.locator('#kw-pop [data-kw="thaw"]').first());await pop(/Thaw/);
   await page.screenshot({path:path.join(artifacts,'keywords-'+width+(offline?'-offline':'')+'.png')});await page.locator('#kw-close').click();await page.locator('#back-game').click();
   assert.equal(await page.evaluate(()=>localStorage.getItem('relay.match.v7')),saved);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await ctx.close();

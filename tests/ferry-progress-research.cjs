@@ -56,13 +56,16 @@ async function main(){
    }
    return route.fulfill({path:file})
   })
-  await ctx.addInitScript(s=>{
+  await ctx.addInitScript(({origin,user:s})=>{
+   if(location.origin!==origin)return
    if(!localStorage.getItem('relay.account.v1'))localStorage.setItem('relay.account.v1',JSON.stringify(s))
    localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}))
-  },{token,username,displayName:username,revision:0,dirty:false})
+  },{origin,user:{token,username,displayName:username,revision:0,dirty:false}})
   page=await ctx.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(60000)
+  const dismiss=page.locator('#ferry-guide:not([hidden]) [data-fg-close]').first()
+  await page.addLocatorHandler(dismiss,button=>button.tap())
   const get=q=>page.locator(q).first(),click=q=>get(q).click()
   const shot=name=>page.screenshot({path:path.join(artifacts,'research-'+name+'.png')})
   await page.goto(origin+'/campaign/',{waitUntil:'domcontentloaded'})

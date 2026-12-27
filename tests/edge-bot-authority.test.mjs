@@ -20,6 +20,28 @@ const south=setGeneral(authoredDeck(d,'assault_robots_easy'));
 const base=chooseStarter(d,prepareAccountCollection(d),'robots');
 const starter=(level)=>{const p=structuredClone(base);if(level>1)p.items.patch.level=level;return p;};
 const ms=v=>Math.round(v*100)/100;
+test('Server bot prepares restored training once across probes without freezing the input',t=>{
+ const north=setGeneral(authoredDeck(d,'assault_robots_easy'));
+ const progression=composeMatch(c,{kind:'friend-equalized',south,north,equalLevel:3});
+ const initial=E.createMatch({south,north,progression,objective:'assault',deploymentMode:'paid',firstTeam:'N',difficulty:'standard'});
+ const expected=edgeBotOrder(initial);
+ const saved=JSON.stringify(initial),restored=JSON.parse(saved);
+ const training=new Set([...Object.values(restored.units),...Object.values(restored.cardInstances)].map(x=>x.training).filter(Boolean));
+ assert.ok(training.size>0);
+ const clone=globalThis.structuredClone,counts=new Map();
+ t.mock.method(globalThis,'structuredClone',(value,...args)=>{
+  if(training.has(value))counts.set(value,(counts.get(value)||0)+1);
+  return clone(value,...args);
+ });
+ const diagnostics={};
+ assert.deepEqual(edgeBotOrder(restored,{diagnostics}),expected);
+ assert.ok(diagnostics.probes>1);
+ assert.equal(JSON.stringify(restored),saved);
+ for(const record of training){
+  assert.equal(Object.isFrozen(record),false);
+  assert.ok((counts.get(record)||0)<=1,'repeatedly copied a restored training record');
+ }
+});
 test('Server routes and deployment ties rotate with the acting team on all five battlefields',()=>{
  function orderFor(team,mapId,deploy=false) {
  const s=E.createMatch({south,north:south,objective:'assault',mapId,deploymentMode:'paid',difficulty:'standard',firstTeam:team});

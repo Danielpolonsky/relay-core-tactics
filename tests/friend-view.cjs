@@ -13,11 +13,12 @@ async function assertOwnArmyBelow(page,{initial=false}={}){
  await page.waitForFunction(()=>!!document.querySelector('#board')?.dataset.cx);
  await waitForUnitsSettled(page);
  if(await page.locator('[data-plaque][aria-label^="Your"]').isVisible()&&await page.locator('[data-plaque][aria-label^="Rival"]').isVisible()){
-  const {own,rival}=await page.evaluate(()=>{
-   const box=label=>{const r=document.querySelector('[data-plaque][aria-label^="'+label+'"]').getBoundingClientRect();return {y:r.y,height:r.height};};
-   return {own:box('Your'),rival:box('Rival')};
+  const {own,rival,ferry}=await page.evaluate(()=>{
+   const box=label=>{const r=document.querySelector('[data-plaque][aria-label^="'+label+'"]').getBoundingClientRect();return {left:r.left,right:r.right,y:r.y,height:r.height};};
+   return {own:box('Your'),rival:box('Rival'),ferry:document.body.classList.contains('ferry-ui')};
   });
-  assert.ok(own.y>rival.y,'Your faction chip is at the bottom');
+  if(ferry)assert.ok(own.left>=rival.right,'Ferry shows your counter on the right and the rival on the left');
+  else assert.ok(own.y>rival.y,'Your faction chip is at the bottom');
   assert.ok(await page.locator('[data-plaque][aria-label^="Your"]').evaluate(el=>el.classList.contains('bottom')));
  }
  if(initial){

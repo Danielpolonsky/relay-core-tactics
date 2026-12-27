@@ -1,19 +1,46 @@
 import * as A from './arena.js';
+import {saveSoloRecord} from './extras.js';
 import {localSaveId} from './local-save-id.js';
 import {crewPortrait,fieldVignette} from './ferry/field.js';
 
-export function createArena({engine:E,content,modal,closeModal,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck,resultExtra,topExtra}){
+export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck,resultExtra,topExtra,onRecord}){
  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let progress=A.emptyProgress(),match=null,storageError=false,staleMatch=false;
+ let progress=A.emptyProgress(),match=null,progressError=false,matchError=false,staleMatch=false;
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
- function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{storageError=true;return false;}}
- function readProgress(){if(storageError)return progress;const value=read(A.PROGRESS_KEY);if(value)progress=A.normalizeProgress(value);return progress;}
+ let progressBytes,matchBytes,active=null;
+ function readProgress(){
+  try{
+   const bytes=localStorage.getItem(A.PROGRESS_KEY);
+   if(bytes!==progressBytes){progress=A.normalizeProgress(JSON.parse(bytes));progressBytes=bytes;}
+  }catch{progressError=true;}
+  return progress;
+ }
+ function saveProgress(value=progress){
+  try{
+   if(localStorage.getItem(A.PROGRESS_KEY)!==progressBytes){progressError=true;return false;}
+   const bytes=JSON.stringify(value);
+   localStorage.setItem(A.PROGRESS_KEY,bytes);
+   progressBytes=bytes;progressError=false;return true;
+  }catch{progressError=true;return false;}
+ }
  readProgress();
  function validMatch(value){try{return value?.version===1&&A.validRun(value.state?.arenaRun)&&value.state.arenaRun.runId===value.initial?.arenaRun?.runId&&E.compatibleContent(value.state)&&value.state.contentHash===value.initial.contentHash&&value.state.mapId===value.initial.mapId&&value.state.objective==='assault'&&value.state.mode==='solo'&&(E.invariants(value.state),E.invariants(value.initial),true);}catch{return false;}}
- const storedMatch=read(A.MATCH_KEY);if(validMatch(storedMatch))match=storedMatch;else staleMatch=!!storedMatch;
- function getSummary(){return {...A.summary(readProgress()),hasSavedMatch:!!match&&match.state.phase!=='ended'};}
+ // The menu follows storage. Only starting or resuming a battle may bind
+ // the active board to its saved bytes, even when two tabs share a run ID.
+ function refreshMatch(){
+  let bytes;
+  try{bytes=localStorage.getItem(A.MATCH_KEY);}catch{matchError=true;return false;}
+  if(bytes!==matchBytes){
+   let value;
+   try{value=JSON.parse(bytes);}catch{}
+   match=validMatch(value)?value:null;staleMatch=!!bytes&&!match;matchBytes=bytes;
+  }
+  return true;
+ }
+ refreshMatch();
+ function getSummary(){refreshMatch();return {...A.summary(readProgress()),hasSavedMatch:!!match&&match.state.phase!=='ended'};}
  function notify(){window.dispatchEvent(new CustomEvent('relay:arena-progress',{detail:getSummary()}));}
- const note=()=>storageError?'<p class="arena-storage" role="status">Arena progress not saved. Keep playing in this tab.</p>':'';
+ const note=()=>progressError||matchError?'<p class="arena-storage" role="status">Arena progress not saved. Keep playing in this tab.</p>':'';
  const close=()=>'<button class="icon-btn close-modal" data-arena-close aria-label="Close arena">×</button>';
  function show(html){
   // Protect proper names from the rules glossary. For example, the pass in
@@ -64,18 +91,92 @@ export function createArena({engine:E,content,modal,closeModal,home,launch,resum
  }
  function options(){const list=[...content.assaultPresets,...decks()].filter(d=>{try{E.validateDeck(E.completeDeck(d),{size:4});return true;}catch{return false;}});return [...new Map(list.map(d=>[d.id,d])).values()];}
  function chooseDeck(){
-  const list=options(),saved=storageError||read(A.PROGRESS_KEY)?.selectedDeckId;
+  const list=options(),saved=progressError||read(A.PROGRESS_KEY)?.selectedDeckId;
   return (saved&&list.find(d=>d.id===progress.selectedDeckId))||list.find(d=>d.id===activeDeck?.()?.id)||list[0];
  }
- function attachMatch(state,run){if(!run)return;if(!A.validRun(run)||A.stageStatus(readProgress(),run.stageId)==='locked')throw Error('Clear the previous opponent first.');state.arenaRun=structuredClone(run);}
+ function attachMatch(state,run){if(!run)return;if(!A.validRun(run)||A.stageStatus(readProgress(),run.stageId)==='locked')throw Error('Clear the previous opponent first.');state.arenaRun=structuredClone(run);active={runId:run.runId,bytes:matchBytes};}
  function isArena(state){return A.validRun(state?.arenaRun);}
- function saveMatch(value){if(!isArena(value.state))return false;match=structuredClone({version:1,state:value.state,initial:value.initial,log:value.log});write(A.MATCH_KEY,match);$('#save-status').textContent=storageError?'SAVE UNAVAILABLE':'● ARENA SAVED';return true;}
- function resumeFight(){if(!match)return;resume(structuredClone(match));if(match.state.phase==='ended')showResult();}
- function recordOutcome(state){const result=A.settle(readProgress(),state.arenaRun,{winner:state.winner,rounds:Math.ceil(state.globalTurn/2)});progress=result.progress;if(result.changed){write(A.PROGRESS_KEY,progress);notify();}return result;}
- function settleCurrent(){const s=snapshot();if(!isArena(s.state)||s.state.phase!=='ended'||s.tutorial||s.scene||s.replay)return null;const run=s.state.arenaRun,result=recordOutcome(s.state);saveMatch(s);return {s,run,result,o:A.opponent(run.stageId)};}
+ function ownsBoard(state){return active?.runId===state.arenaRun.runId&&active.bytes===matchBytes;}
+ // Ownership only authorizes a write attempt. A quota error can leave an
+ // older, playable checkpoint in that same slot while this tab shows a result.
+ function persisted(state){
+  try{return !!matchBytes&&JSON.stringify(JSON.parse(matchBytes).state)===JSON.stringify(state);}
+  catch{return false;}
+ }
+ function current(state){return refreshMatch()&&ownsBoard(state)&&persisted(state);}
+ function saveMatch(value,onFailure){
+  if(!isArena(value.state))return false;
+  // A rejected Arena save is still handled here. It must never fall through
+  // to the separate, regular Practice slot in app.js.
+  const status=$('#save-status'),readable=refreshMatch();
+  if(!ownsBoard(value.state)){
+   status.textContent='SAVE CHANGED · RELOAD';onFailure?.('changed');return true;
+  }
+  match=structuredClone({version:1,state:value.state,initial:value.initial,log:value.log,revision:match?.revision});
+  staleMatch=false;
+  if(readable)try{
+   // Undo can restore identical state. Give changed snapshots a new identity
+   // while leaving repeated visibility/pagehide saves byte-for-byte alone.
+   if(JSON.stringify(match)!==matchBytes){
+    match.revision=localSaveId();
+    const bytes=JSON.stringify(match);
+    if(localStorage.getItem(A.MATCH_KEY)!==matchBytes){
+     refreshMatch();status.textContent='SAVE CHANGED · RELOAD';onFailure?.('changed');return true;
+    }
+    localStorage.setItem(A.MATCH_KEY,bytes);active.bytes=matchBytes=bytes;
+   }
+   matchError=false;
+  }catch{matchError=true;}
+  status.textContent=matchError?'SAVE UNAVAILABLE':'● ARENA SAVED';
+  if(matchError)onFailure?.('unavailable');
+  return true;
+ }
+ function resumeFight(){
+  refreshMatch();
+  if(!match){open();return;}
+  active={runId:match.state.arenaRun.runId,bytes:matchBytes};
+  resume(structuredClone(match));if(match.state.phase==='ended')showResult();
+ }
+ function recordOutcome(state){
+  if(state.phase!=='ended'||!refreshMatch()||!persisted(state))return null;
+  // A failed first write may only have reached disk during showResult.
+  // Startup, reopening and replacement all retry both independent records.
+  let recorded=true,pending=false;
+  if(state.mode==='solo'&&!state.botOpponentId&&!state.boardTest&&!state.campaignRun){
+   let settled;
+   try{settled=saveSoloRecord(localStorage,state,state.arenaRun.runId);}catch{}
+   pending=!!settled?.pending;
+   recorded=!!settled&&!pending;
+   if(pending)settled.pending.then(saved=>{
+    if(saved)onRecord?.(saved);else progressError=true;
+   });
+   if(recorded)onRecord?.(settled);
+  }
+  const result=A.settle(readProgress(),state.arenaRun,{winner:state.winner,rounds:Math.ceil(state.globalTurn/2)});
+  if(result.changed){
+   // Keep the run eligible for retry if this smaller, second write failed.
+   if(!saveProgress(result.progress))return null;
+   progress=result.progress;notify();
+  }
+  // An unreadable or locked stage is not evidence of a prior clear. Confirm
+  // the run ID in durable progress before retiring its only saved board.
+  const ids=read(A.PROGRESS_KEY)?.settledRuns;
+  if(!Array.isArray(ids)||!ids.includes(state.arenaRun.runId)){progressError=true;return null;}
+  if(!recorded){if(!pending)progressError=true;return null;}
+  return result;
+ }
+ function settleCurrent(){
+  const s=snapshot();
+  if(!isArena(s.state)||s.state.phase!=='ended'||s.tutorial||s.scene||s.replay)return null;
+  saveMatch(s);
+  refreshMatch();
+  if(!ownsBoard(s.state))return {stale:true};
+  const run=s.state.arenaRun,result=recordOutcome(s.state);
+  return {s,run,result,o:A.opponent(run.stageId)};
+ }
  function open(){
   // Opening progress after a match has finished must also settle a dismissed result.
-  settleCurrent();if(match?.state.phase==='ended')recordOutcome(match.state);readProgress();const status=A.summary(progress),cur=A.ARENAS[status.arenaIndex],pending=match?.state.phase==='actions'?match:null;
+  settleCurrent();if(refreshMatch()&&match?.state.phase==='ended')recordOutcome(match.state);readProgress();const status=A.summary(progress),cur=A.ARENAS[status.arenaIndex],pending=match?.state.phase==='actions'?match:null;
   show(`${header(mapFor(cur),'Practice · Arena '+(status.arenaIndex+1)+' of '+status.arenaCount,cur.name)}
    ${route(status)}
    <div class="trail-caption"><b>${status.cleared} / ${status.total} rivals beaten</b><span>${status.totalCleared} / ${status.totalRivals} overall</span></div>
@@ -105,14 +206,26 @@ export function createArena({engine:E,content,modal,closeModal,home,launch,resum
    <div class="arena-footer"><button id="arena-back" class="secondary">Arena progress</button></div>`);
   const update=()=>{
    const d=list.find(d=>d.id===$('#arena-deck').value)||selected;
-   progress.selectedDeckId=d.id;write(A.PROGRESS_KEY,progress);
+   readProgress().selectedDeckId=d.id;saveProgress();
    $('#arena-team').innerHTML=lineup(d)+'<div class="arena-deck-detail">14 cards · 5-card hand · Fixed stats</div>';
   };
   $('#arena-deck').onchange=update;update();
-  $('#arena-back').onclick=open;$('#arena-battle').onclick=()=>{const d=list.find(d=>d.id===$('#arena-deck').value)||selected;if(match?.state.phase==='actions'){show(`${header(o.mapId,'Practice','Start a fresh battle?',o.portrait)}<p>This will replace your unfinished battle against ${A.opponent(match.state.arenaRun.stageId).name}. Your clears and regular match stay saved.</p><div class="arena-footer"><button id="arena-replace" class="primary">Replace battle</button><button id="arena-keep" class="secondary">Keep current battle</button></div>`);$('#arena-replace').onclick=()=>begin(o,d);$('#arena-keep').onclick=resumeFight;}else begin(o,d);};
+  $('#arena-back').onclick=open;$('#arena-battle').onclick=()=>{const d=list.find(d=>d.id===$('#arena-deck').value)||selected;refreshMatch();const expected=matchBytes;if(match?.state.phase==='actions'){show(`${header(o.mapId,'Practice','Start a fresh battle?',o.portrait)}<p>This will replace your unfinished battle against ${A.opponent(match.state.arenaRun.stageId).name}. Your clears and regular match stay saved.</p><div class="arena-footer"><button id="arena-replace" class="primary">Replace battle</button><button id="arena-keep" class="secondary">Keep current battle</button></div>`);$('#arena-replace').onclick=()=>begin(o,d,expected);$('#arena-keep').onclick=resumeFight;}else begin(o,d,expected);};
  }
- function begin(o,deck){try{E.validateDeck(E.completeDeck(deck),{size:4});const run={arenaId:A.ARENA_ID,stageId:o.id,runId:localSaveId(),deckId:deck.id};launch({objective:'assault',mode:'solo',firstTeam:'S',difficulty:o.difficulty,mapId:o.mapId,south:deck,north:A.opponentDeck(content,o.id),arenaRun:run});staleMatch=false;notify();}catch(error){toast(error.message);}}
- function showResult(){const settled=settleCurrent();if(!settled)return false;const {s,o,run}=settled,won=s.state.winner==='S',draw=s.state.winner===null,p=A.summary(progress),zone=A.arenaOf(o.id),zs=A.arenaStatus(progress,zone.id),zn=A.ARENAS.indexOf(zone)+1,next=A.ALL_OPPONENTS[A.ALL_OPPONENTS.indexOf(o)+1],nextZone=next?A.arenaOf(next.id):null,cleared=progress.completed.includes(o.id),reason=s.state.resultReason==='concession'?'You conceded this battle.':s.state.resultReason==='generalTurnCap'?'Turn limit: remaining general health decided.':s.state.resultReason==='crewExhausted'?'Crews permanently out: remaining general health decided.':won?'The rival general has fallen.':draw?'Both generals held their ground.':'Your general has fallen.';
+ function begin(o,deck,expected){
+  const readable=refreshMatch();
+  if(matchBytes!==expected){open();toast('Arena save changed. Check the latest battle.');return;}
+  // Never bind a replacement to unreadable bytes. A fresh tab with no
+  // known checkpoint can still play in memory while storage is disabled.
+  if(!readable&&matchBytes){toast('Arena save unavailable. Retry when storage returns.');return;}
+  if(readable&&match?.state.phase==='ended'){
+   // A rematch must not replace the only recoverable result before settlement.
+   const finished=match;
+   if(!persisted(finished.state))saveMatch(finished);
+   if(!recordOutcome(finished.state)){toast('Arena progress not saved. Retry before replacing this battle.');return;}
+  }
+  try{E.validateDeck(E.completeDeck(deck),{size:4});const run={arenaId:A.ARENA_ID,stageId:o.id,runId:localSaveId(),deckId:deck.id};launch({objective:'assault',mode:'solo',firstTeam:'S',difficulty:o.difficulty,mapId:o.mapId,south:deck,north:A.opponentDeck(content,o.id),arenaRun:run});staleMatch=false;notify();}catch(error){toast(error.message);}}
+ function showResult(){const settled=settleCurrent();if(!settled)return false;if(settled.stale){open();toast('Arena save changed. Check the latest battle.');return true;}const {s,o,run}=settled,won=s.state.winner==='S',draw=s.state.winner===null,p=A.summary(progress),zone=A.arenaOf(o.id),zs=A.arenaStatus(progress,zone.id),zn=A.ARENAS.indexOf(zone)+1,next=A.ALL_OPPONENTS[A.ALL_OPPONENTS.indexOf(o)+1],nextZone=next?A.arenaOf(next.id):null,cleared=progress.completed.includes(o.id),reason=s.state.resultReason==='concession'?'You conceded this battle.':s.state.resultReason==='generalTurnCap'?'Turn limit: remaining general health decided.':s.state.resultReason==='crewExhausted'?'Crews permanently out: remaining general health decided.':won?'The rival general has fallen.':draw?'Both generals held their ground.':'Your general has fallen.';
   const caption=won?(zs.complete?zone.badge:o.name+' cleared'):draw?'An even battle':'Regroup and try again';
   show(`<div class="arena-result-title">${header(o.mapId,'Arena '+zn+' · '+(won?'Victory':draw?'Draw':'Defeat'),caption,won?E.general(s.state,'S').characterId:o.portrait)}<p>${reason}</p></div>
    <div class="arena-result-stat"><div><b>${E.general(s.state,'S').health} – ${E.general(s.state,'N').health}</b><small>General health</small></div><div><b>${Math.ceil(s.state.globalTurn/2)}</b><small>Rounds</small></div><div><b>${zs.cleared} / ${zs.total}</b><small>Encounters cleared</small></div></div>
@@ -122,10 +235,16 @@ export function createArena({engine:E,content,modal,closeModal,home,launch,resum
  }
  // A delegated hook works with the current welcome and future independently built home pages.
  function entries(){const pause=$('#return-game');if(pause&&!$('#arena-pause-entry')){const button=document.createElement('button');button.id='arena-pause-entry';button.className='secondary';button.dataset.openArena='';button.textContent=isArena(snapshot().state)?'Arena progress':'Play Arena';const tray=pause.closest('.rope-pause')?.querySelector('.rp-more');if(tray)tray.append(button);else pause.after(button);}if(document.querySelector('[data-open-arena]'))return;const anchor=$('#quick-play');if(!anchor)return;const button=document.createElement('button');button.id='arena-entry';button.className='primary';button.dataset.openArena='';button.textContent='Play Arena →';anchor.before(button);}
- document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-arena]')){e.preventDefault();open();}});
+ document.addEventListener('click',e=>{
+  const entry=e.target.closest?.('[data-open-arena]');
+  if(!entry)return;
+  e.preventDefault();
+  if(entry.id==='arena-pause-entry'&&leaveAfterSave)leaveAfterSave(open);
+  else open();
+ });
  window.addEventListener('relay:open-arena',open);
  new MutationObserver(entries).observe(document.querySelector('#modal-root')||document.body,{childList:true,subtree:true});
  if(match?.state.phase==='ended')recordOutcome(match.state);
  window.RELAY_ARENA=Object.freeze({open,resume:resumeFight,summary:getSummary});
- return {open,attachMatch,isArena,saveMatch,showResult,summary:getSummary};
+ return {open,attachMatch,isArena,saveMatch,current,showResult,summary:getSummary};
 }

@@ -133,3 +133,133 @@ test('Opening deferral does not postpone resynchronization after a failed move',
  blocked=true;await r.poll();assert.equal(r.connectionState,'connected');
  assert.deepEqual(calls,['snapshot','advance','snapshot']);
 });
+
+function pendingStore(t){
+ const values=new Map(),storage={
+  getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)
+ };
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});
+ t.after(()=>{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;});
+ const open=request=>{
+  const r=new RankedRoom({account,request});r.pollLater=()=>{};
+  t.after(()=>r.stop());return r;
+ };
+ return {open,storage};
+}
+for(const status of [200,409])test('A delayed account '+status+' cannot erase the next saved order',async t=>{
+ const {open}=pendingStore(t),late=Promise.withResolvers();
+ const a=open(async body=>body?late.promise:matched(1,'S'));
+ await a.resume();
+ const first=a.command({type:'deploy'});
+ const b=open(async()=>matched(2,'S'));
+ await b.resume();
+ b.inject=async()=>{throw Error('offline')};
+ await assert.rejects(b.command({type:'end'}),/retry/);
+ const pending=structuredClone(b.session.pending);
+ if(status===200){late.resolve(matched(2,'S'));await first;}
+ else{late.reject(Object.assign(Error('conflict'),{status}));await assert.rejects(first,/conflict/);}
+ const calls=[],c=open(async body=>{if(body)calls.push(body);return matched(3)});
+ assert.deepEqual(c.session.pending,pending);
+ await c.resume();await b.poll();
+ assert.deepEqual(calls,[pending]);assert.equal(b.session.pending,null);
+ assert.equal(open().session.pending,null);
+});
+test('An account tab cannot replace an unseen pending move or remove it on leave',async t=>{
+ const {open}=pendingStore(t),sent=[];
+ const a=open(async body=>{if(body)sent.push(body.op);return matched(1,'S')});
+ const b=open(async body=>{if(body)throw Error('offline');return matched(1,'S')});
+ await a.resume();await b.resume();
+ await assert.rejects(b.command({type:'end'}),/retry/);
+ await assert.rejects(a.command({type:'deploy'}),/sync|pending/i);
+ await a.leave();
+ assert.deepEqual(sent,['leave']);assert.deepEqual(open().session.pending,b.session.pending);
+});
+test('Storage refusal does not send or queue an invisible account move',async t=>{
+ const {open,storage}=pendingStore(t),sent=[];
+ const r=open(async body=>{if(body)sent.push(body);return matched(1,'S')});
+ await r.resume();
+ storage.setItem=()=>{throw Error('denied')};
+ await assert.rejects(r.command({type:'end'}),/storage/i);
+ await r.poll();
+ assert.equal(r.session.pending,null);assert.deepEqual(sent,[]);
+});
+test('A delayed ranked concession cannot overwrite an order from a replacement match',async t=>{
+ const {open,storage}=pendingStore(t),late=Promise.withResolvers(),started=Promise.withResolvers();
+ let calls=0;
+ const a=open(async body=>{
+  if(!body&&calls){started.resolve();return late.promise;}
+  if(!body)return matched(1,'S');
+  calls++;throw Object.assign(Error('conflict'),{status:409});
+ });
+ await a.resume();const result=a.command({type:'concede'}).catch(e=>e);
+ await started.promise;
+ const pending={op:'command',requestId:'later',matchId:'second',revision:0,command:{type:'end'}};
+ storage.setItem(a.key,JSON.stringify({owner:a.owner,pending}));
+ late.resolve(matched(2));
+ assert.ok(await result instanceof Error);
+ assert.equal(calls,1);assert.deepEqual(open().session.pending,pending);
+});
+for(const entry of ['queue','resume','start'])test('A saved order from a finished game cannot stall '+entry,async t=>{
+ const {open}=pendingStore(t);
+ const a=open(async body=>{if(body)throw Error('offline');return matched(3,'S')});
+ await a.resume();await assert.rejects(a.command({type:'end'}),/retry/);
+ const calls=[],next=matched(0,'S');next.room.id='reward:'+'b'.repeat(40);
+ let queued=false;
+ const b=open(async body=>{
+  if(body)calls.push(body.op);
+  if(body?.op==='queue'){queued=true;return {status:'queued'};}
+  if(body?.op==='command'&&body.matchId!==next.room.id)throw Object.assign(Error('wrong match'),{status:403});
+  if(queued)queued=false;
+  return next;
+ });
+ if(entry==='start')await b.start({mode:'solo'});
+ else await b[entry]();
+ await b.poll();
+ assert.equal(b.running,true);assert.equal(b.latest.status,'matched');
+ assert.equal(b.session.pending,null);assert.equal(open().session.pending,null);
+ await b.command({type:'end'});
+ assert.deepEqual(calls,entry==='resume'?['command']:[entry,'command']);
+});
+test('A successful release of a finished game retires the matching offline order from another tab',async t=>{
+ const {open}=pendingStore(t);
+ const a=open(async body=>{if(body)throw Error('offline');return matched(3,'S')});
+ const over=matched(4);over.room.phase='ended';
+ const b=open(async body=>body?{status:'idle'}:over);
+ await a.resume();await b.resume();await assert.rejects(a.command({type:'end'}),/retry/);
+ await b.leave();
+ assert.equal(open().session.pending,null);
+});
+test('After a restarted deployment the connection unlocks the rest of the same turn',async t=>{
+ const {open}=pendingStore(t);
+ const a=open(async body=>{if(body)throw Error('offline');return matched(3,'S')});
+ await a.resume();await assert.rejects(a.command({type:'deploy'}),/retry/);
+ const b=open(async body=>matched(body?4:3,'S')),updates=[];
+ b.connection=status=>updates.push([status,b.sending,!!b.session.pending]);
+ await b.resume();
+ assert.equal(b.room.revision,4);
+ assert.deepEqual(updates.at(-1),['connected',false,false]);
+});
+test('A stale retry refused after a new assignment keeps the authenticated queue polling',async t=>{
+ const {open}=pendingStore(t);
+ let step='offline';
+ const a=open(async body=>{
+  if(body)throw step==='offline'?Error('offline'):Object.assign(Error('old assignment'),{status:403});
+  return step==='queue'?{status:'queued'}:matched(1,'S');
+ });
+ await a.resume();await assert.rejects(a.command({type:'deploy'}),/retry/);
+ step='queue';await a.poll();
+ assert.equal(a.latest.status,'queued');assert.equal(a.running,true);
+ step='matched';await a.poll();assert.equal(a.latest.status,'matched');
+});
+test('A revoked account remains stopped when the follow-up read is also denied',async t=>{
+ const {open}=pendingStore(t);
+ let revoked=false;
+ const a=open(async body=>{
+  if(revoked)throw Object.assign(Error('expired'),{status:403});
+  if(body)throw Error('offline');
+  return matched(1,'S');
+ });
+ await a.resume();await assert.rejects(a.command({type:'deploy'}),/retry/);
+ revoked=true;await a.poll();assert.equal(a.running,false);
+});

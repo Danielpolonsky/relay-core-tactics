@@ -116,7 +116,7 @@ export function buildStandalone(destination){
   }
   if(name==='ferry/field.js')code=code.replaceAll('ferry/land${i}.png',"${RELAY_MEDIA['ferry/land'+i+'.png']}");
   if(name==='menu-paints.js')code=code.replace("const url=new URL(src,base).href","const url=RELAY_MEDIA[src]||new URL(src,base).href");
-  code=code.replace(/(?:\.\/)?((?:ferry|lagoon|foliage|garden)\/[\w-]+\.(?:webp|png))/g,(original,f)=>included(f)?media(f):original);
+  code=code.replace(/(?:\.\/)?((?:ferry|lagoon|foliage|garden)\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png))/g,(original,f)=>included(f)?media(f):original);
   return code;
  },code=>'relay-module:'+(modules.push(code)-1));
  const worker=embed('bot-worker.js'),app=embed('app.js');

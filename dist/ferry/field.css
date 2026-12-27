@@ -5,9 +5,9 @@ body.ferry-ui #app #board:is([data-field]){
   isolation:isolate; background:#99b4a8!important; filter:none!important;
   --ff-target:#fbd788; --ff-mark:#982f27;
 }
-body.ferry-ui #app #board .ff-token{transform:scaleY(var(--ff-scale-y,.9365))}
+body.ferry-ui #app :is(#board,#board-top) .ff-token{transform:scaleY(var(--ff-scale-y,.9365))}
 body.ferry-ui #app #board #plaques{display:none!important}
-body.ferry-ui #app #board :is(#island,#threat,#route,#objective,#effects,.ff-token,.ff-cell,.ff-stamps,.ff-land){pointer-events:none!important}
+body.ferry-ui #app :is(#board,#board-top) :is(#island,#threat,#route,#objective,#effects,.ff-token,.ff-cell,.ff-stamps,.ff-land){pointer-events:none!important}
 body.ferry-ui #app #board #island{display:inline!important;opacity:1!important}
 body.ferry-ui #app #board #tiles .hex-wrap .hex{fill:transparent!important;stroke:none!important;filter:none!important;pointer-events:fill!important;cursor:pointer}
 body.ferry-ui #app #board #tiles .hex-wrap.blocked .hex{cursor:default}
@@ -23,15 +23,20 @@ body.ferry-ui #app #board #building-tokens .building .building-hit,
 body.ferry-ui #app #board #tokens .unit .unit-hit{fill:transparent!important;stroke:none!important;pointer-events:fill!important;cursor:pointer}
 body.ferry-ui #app #board #tokens .unit .ff-token .unit-art,body.ferry-ui #app #board #tokens .unit .board-skin image{filter:none!important;animation:none!important;opacity:1!important}
 body.ferry-ui #app #board #tokens .unit .ff-token .unit-art{display:inline!important;visibility:visible!important}
+/* The living crew stand on a sheet of glass over the board. Their drawn doubles
+   step out of sight, while rings, labels and hit areas stay where they are. */
+#crew-stage{position:absolute;z-index:1;pointer-events:none;contain:layout style}
+#crew-stage>*{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;pointer-events:none!important;overflow:visible}
+body.ferry-ui #app #board #tokens .unit:is(.crew-live,.crew-soon) .ff-token :is(.unit-art,.ff-reflection,.ff-contact,.ff-side,.ff-rim,.ff-swell){display:none!important}
 /* Scale the painted body at its feet, independent of idle and combat motion. */
 body.ferry-ui #app #board #tokens .unit[data-neighbours] .ff-token .ff-fit{transform-origin:0 7px!important;transform:scale(.89)!important}
 body.ferry-ui #app #board #tokens .unit[data-neighbours="2"] .ff-token .ff-fit{transform:scale(.81)!important}
 body.ferry-ui #app #board #tokens .unit[data-neighbours] .ff-reflection{opacity:.09}
 body.ferry-ui #app #board #tokens .unit.frozen .ff-token .unit-art{filter:saturate(.45) hue-rotate(180deg) brightness(1.34)!important}
-body.ferry-ui #app #board #ff-readings,body.ferry-ui #app #board #ff-readings *{pointer-events:none!important}
-body.ferry-ui #app #board #ff-readings .ff-number{fill:#fff7e6;stroke:none;font:700 18px/1 FerryField,sans-serif;letter-spacing:-.4px;text-shadow:none}
-body.ferry-ui #app #board #ff-readings .ff-number.ff-shield{font-size:14px}
-body.ferry-ui #app #board #ff-readings .ff-number.ff-wide{font-size:16px}
+body.ferry-ui #app :is(#board,#board-top) #ff-readings,body.ferry-ui #app :is(#board,#board-top) #ff-readings *{pointer-events:none!important}
+body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number{fill:#fff7e6;stroke:none;font:700 18px/1 FerryField,sans-serif;letter-spacing:-.4px;text-shadow:none}
+body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number.ff-shield{font-size:14px}
+body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number.ff-wide{font-size:16px}
 body.ferry-ui #app #board #tokens .ff-side{stroke-width:2.5;stroke-linecap:round;opacity:.83}
 body.ferry-ui #app #board #tokens .ff-reflection{opacity:.16;filter:brightness(.23);mask-image:linear-gradient(transparent,#000 74%);mask-clip:fill-box}
 body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) .ff-reflection{transform:translateY(8px) skewX(-52deg) scaleY(.36) translateY(-8px);opacity:.23}
@@ -91,7 +96,7 @@ body.ferry-ui #app #board[data-field="4"]{--ff-target:#ffe596;background:#173a4c
  body.ferry-ui:not(.reduced-motion) #board .ff-laundry{transform-origin:725px 268px;animation:ff-marsh 5.1s ease-in-out infinite alternate}
  body.ferry-ui:not(.reduced-motion) #board .ff-aurora{animation:ff-sky 12s ease-in-out infinite alternate}
  body.ferry-ui:not(.reduced-motion) #board .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
- body.ferry-ui:not(.reduced-motion) #board .ff-low .ff-hp{animation:ff-life 1.7s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) :is(#board,#board-top) .ff-low .ff-hp{animation:ff-life 1.7s ease-in-out infinite alternate}
 }
 body.ferry-ui.reduced-motion #board *,body.ferry-ui:has(#modal-root .modal) #board *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){body.ferry-ui #app #board *{animation:none!important;transition:none!important}}

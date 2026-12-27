@@ -8,7 +8,10 @@ const unit=id=>'[id="unit-'+id+'"] .unit-hit',hex=p=>'[data-hex="'+p.q+','+p.r+'
 const reserve=id=>'[data-deploy-pick="'+id+'"]',card=id=>'#hand [data-card="'+id+'"]';
 const runData=n=>JSON.parse(localStorage.getItem('relay.school.1:guest:')).runs[n]?.data;
 const mode=process.argv[2]||'all';
-const n=({second:2,third:3})[mode]||4;
+// 'journey' starts at the invitation and must win all four chapters in sequence.
+// RELAY_TEST_LOCAL_ROUTE=1 node tests/training-independent.cjs journey 390 844
+const journey=mode==='journey';
+let n=({journey:1,second:2,third:3})[mode]||4;
 (async()=>{
  const E=await import('../dist/engine.js'), {createTraining,advance}=await import('../dist/training.js'),{createBot}=await import('../dist/bot.js');
  E.configureClient(JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json'))));
@@ -16,15 +19,31 @@ const n=({second:2,third:3})[mode]||4;
  const width=Number(process.argv[3]||390),height=Number(process.argv[4]||844);
  const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:width<600,reducedMotion:'reduce',serviceWorkers:'block'});
  const page=await context.newPage(),errors=[];
+ const touch=journey?await context.newCDPSession(page):null;
+ if(journey)await context.route('**/*',route=>{
+  const req=route.request(),target=new URL(req.url());
+  if(target.origin===new URL(url).origin&&req.method()==='GET'&&!/^\/(api|\.netlify)\//.test(target.pathname))return route.fallback();
+  errors.push('Unexpected request: '+target.pathname);
+  return route.abort();
+ });
  page.on('pageerror',err=>errors.push(err.message));
- page.setDefaultTimeout(12000);
+ page.setDefaultTimeout(30000);
  const tap=async selector=>page.locator(selector).first().tap();
- const shot=async label=>page.screenshot({path:path.join(artifacts,'independent-'+mode+'-'+width+'-'+label+'.png')});
+ const shot=async label=>page.screenshot({path:path.join(artifacts,'independent-'+mode+'-'+width+'-'+(journey?n+'-':'')+label+'.png')});
  const shown=selector=>page.locator(selector).first().isVisible();
  const hand=async selector=>{if(!await shown(selector))await tap('#hand-view-toggle');};
  const read=()=>page.evaluate(runData,n);
- const result='#tutorial-done';
+ // Required onboarding hides Continue to game until the last win. Wait for
+ // losses as well so an actual defeat is distinguishable from a stuck lesson.
+ const result='#tutorial-done,#next-training,#retry-training';
+ const lesson=step=>'#ferry-lesson[data-step="'+step+'"]:not([hidden])';
  async function enter(){
+  if(journey){
+   await page.goto(new URL('/',url).href,{waitUntil:'domcontentloaded',timeout:90000});
+   await tap('#first-tutorial-start');
+   await page.waitForSelector(lesson('objective'));
+   return;
+  }
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForSelector('#ferry-lesson:not([hidden])',{timeout:35000});
   for(const selector of ['#lesson-pause','#ask-skip-training','#skip-training','.art-settings summary','#learn','[data-training="'+n+'"]'])await tap(selector);
@@ -35,12 +54,18 @@ const n=({second:2,third:3})[mode]||4;
    const area=page.locator(selector).first();
    await area.waitFor();
    const r=await area.boundingBox();
+   if(touch){
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+    await page.waitForTimeout(680);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    return;
+   }
    await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
    await page.mouse.down();await page.waitForTimeout(680);await page.mouse.up();
   };
   const available='[data-hex].available';
   const face=id=>'#hand [data-design="'+id+'"]';
-  const inspect={reserve:reserve('S:zip'),scout:reserve('S:zip'),enemy:unit('N:sleet'),ice:unit('S:ram'),formation:face('cmd_guard'),personal:face('sig_volt_capacitor')};
+  const inspect={kiro:unit('S:zip'),sentinel:unit('S:sentinel'),reserve:reserve('S:zip'),scout:reserve('S:zip'),enemy:unit('N:sleet'),ice:unit('S:ram'),formation:face('cmd_guard'),personal:face('sig_volt_capacitor')};
   for(let i=0;i<45;i++){
    const key=await step();
    if(!key)break;
@@ -62,16 +87,19 @@ const n=({second:2,third:3})[mode]||4;
     await tap(face(({cast:'cmd_guard',charge:'sig_volt_capacitor',build:'build_relay_pylon'})[key]));
     await tap(unit(key==='build'?'S:ram':'S:zip'));
     if(key==='build')await tap(available);
-   }else if(['forward','angle'].includes(key)){
+   }else if(['approach','forward','angle'].includes(key)){
     await tap(unit(key==='angle'?'S:ram':'S:zip'));
     await tap(key==='angle'?hex({q:-1,r:0}):available);
-   }else if(key==='engage'){await tap('[data-basic="jab"]');await tap(unit('N:ram'));}
+   }else if(['strike','engage','finish'].includes(key)){
+    if(key==='finish')await tap(unit('S:sentinel'));
+    await tap('[data-basic="jab"]');await tap(unit(key==='engage'?'N:ram':'N:matriarch'));
+   }
    else throw Error('Missing input '+key);
    await page.waitForFunction(id=>{const pane=document.querySelector('#ferry-lesson');return pane.hidden||pane.dataset.step!==id;},key);
    await page.waitForTimeout(170);
   }
   await page.waitForSelector('#ferry-lesson',{state:'hidden'});
-  await shot('independent');
+  if(n!==1)await shot('independent');
  }
  async function begin(){
   if(n!==4)await guide();
@@ -126,10 +154,10 @@ const n=({second:2,third:3})[mode]||4;
   }else if(a.type==='thaw'){
    await tap('#thaw-command');if(!await changed())await tap(unit(a.targetId));
   }else throw Error('Unsupported UI order '+JSON.stringify(a));
-  await page.waitForFunction(({count,n})=>{
+  await page.waitForFunction(({count,n,result})=>{
    const run=JSON.parse(localStorage.getItem('relay.school.1:guest:')).runs[n]?.data;
-   return run?.events.length>count||document.querySelector('#tutorial-done');
-  },{count:before,n});
+   return run?.events.length>count||document.querySelector(result);
+  },{count:before,n,result});
  }
  async function resume(){
   const seed=await begin();
@@ -175,7 +203,7 @@ const n=({second:2,third:3})[mode]||4;
   const guided=(await read()).events.length;
   const initial=createTraining(n,seed);
   for(;actions<200;actions++){
-   await page.waitForSelector('#end-turn:not([disabled]),#tutorial-done',{timeout:45000});
+   await page.waitForSelector('#end-turn:not([disabled]),'+result,{timeout:60000});
    if(await shown(result))break;
    const data=await read();
    assert.equal(data.seed,seed);
@@ -204,6 +232,7 @@ const n=({second:2,third:3})[mode]||4;
    await tap('#retry-training');
    await page.waitForSelector('#ferry-lesson[data-step="prove"]:not([hidden])');
   }else{
+   if(journey)return;
    assert.match(text,n===4?/training complete/i:/victory/i);
    assert.ok(await page.evaluate(n=>JSON.parse(localStorage.getItem('relay.school.1:guest:')).seen.includes('battle:'+n),n));
    if(n!==4){await tap('#next-training');await page.waitForSelector('#ferry-lesson[data-step="'+(n===2?'scout':'prove')+'"]:not([hidden])');return;}
@@ -212,9 +241,48 @@ const n=({second:2,third:3})[mode]||4;
    await page.waitForSelector('#ferry-lesson[data-step="prove"]:not([hidden])');
   }
  }
+ async function walkthrough(){
+  const firstStep=['','objective','reserve','scout','prove'];
+  for(n=1;n<=4;n++){
+   await page.waitForSelector(lesson(firstStep[n]));
+   const opening=await read();
+   assert.equal(opening.n,n);
+   console.log('Chapter',n,'seed',opening.seed);
+   if(n===2){
+    const other=await context.newPage();
+    await other.bringToFront();await other.close();await page.bringToFront();
+    await page.reload({waitUntil:'domcontentloaded',timeout:90000});
+    await page.waitForSelector(lesson(firstStep[n]));
+    assert.deepEqual(await read(),opening,'checkpoint changed after tab return and reload');
+   }
+   if(n===1)await guide();
+   else await battle('win');
+   await page.waitForSelector(result);
+   const title=await page.locator('.reward-title').first().innerText();
+   assert.match(title,n===4?/training complete/i:/victory/i);
+   assert.equal(await read(),null);
+   const seen=await page.evaluate(()=>JSON.parse(localStorage.getItem('relay.school.1:guest:')).seen);
+   assert.deepEqual(seen.filter(k=>k.startsWith('battle:')).sort(),Array.from({length:n},(_,i)=>'battle:'+(i+1)));
+   assert.ok(!seen.some(k=>k.startsWith('skip:')));
+   assert.deepEqual(errors,[]);
+   console.log('PASS chapter',n,title);
+   if(n<4){
+    assert.equal(await page.locator('#tutorial-done,#review-training').count(),0);
+    await tap('#next-training');
+   }else await tap('#tutorial-done');
+  }
+  await page.waitForSelector('#battle');
+  await page.reload({waitUntil:'domcontentloaded',timeout:90000});
+  await page.waitForSelector('#battle');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('relay.first-visit-tutorial.v1')),'completed');
+  for(const key of ['relay.match.v7','relay.account.v1'])assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
+  assert.deepEqual(errors,[]);
+  console.log('PASS fresh guest, four consecutive wins, Next training, home after reload',width,height);
+ }
  try{
   await enter();
-  if(n!==4)await battle('win');
+  if(journey)await walkthrough();
+  else if(n!==4)await battle('win');
   else if(mode==='resume')await resume();
   else{
    if(mode!=='win')await battle('loss');

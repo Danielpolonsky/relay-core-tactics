@@ -9,12 +9,22 @@ const styleNames={advance:'Forward pressure',offense:'Damage',guard:'Defense',su
 const storageKey='relay.practice-bot-record.v1';
 function readRecord(storage=globalThis.localStorage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return {results:Array.isArray(data.results)?data.results:[],seen:Array.isArray(data.seen)?data.seen:[]};}catch{return {results:[],seen:[]};}}
 export function practiceOpponentStats(id,storage=globalThis.localStorage){const rows=readRecord(storage).results.filter(x=>x.id===id);return {wins:rows.filter(x=>x.result==='won').length,draws:rows.filter(x=>x.result==='draw').length,losses:rows.filter(x=>x.result==='lost').length};}
-export function recordPracticeResult(s,initial,storage=globalThis.localStorage){
- const p=practiceBot(s);if(!p||!initial||s.phase!=='ended'||s.localCollectionRun||s.cabinetRun)return false;
- const id=[p.id,initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.firstTeam].join('|'),r=readRecord(storage);
- if(r.seen.includes(id))return false;r.seen.push(id);r.results.push({id:p.id,result:s.winner==='S'?'won':s.winner==='N'?'lost':'draw'});
- // This is the player's device-local practice history only, not the AI's account or a leaderboard.
- try{storage.setItem(storageKey,JSON.stringify(r));return true;}catch{return false;}
+// Distinguish an existing receipt from a failed write so a rematch cannot
+// replace the last recoverable copy of a named rival's result.
+export function savePracticeResult(s,initial,storage=globalThis.localStorage){
+ const p=practiceBot(s);if(!p||!initial||s.phase!=='ended')return 'skipped';
+ const id=[p.id,initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.firstTeam].join('|');
+ try{
+  // A failed read must never be interpreted as an empty history.
+  const r=JSON.parse(storage.getItem(storageKey)??'{"results":[],"seen":[]}');
+  if(!Array.isArray(r?.results)||!Array.isArray(r?.seen))return 'failed';
+  if(r.seen.includes(id))return 'duplicate';
+  r.seen.push(id);r.results.push({id:p.id,result:s.winner==='S'?'won':s.winner==='N'?'lost':'draw'});
+  storage.setItem(storageKey,JSON.stringify(r));return 'saved';
+ }catch{return 'failed';}
+}
+export function recordPracticeResult(s,initial,storage){
+ return savePracticeResult(s,initial,storage)==='saved';
 }
 const crest={robots:'<path d="M25 3l-12 17h11l-4 16 14-21H23z"/>',aliens:'<path d="M5 22C5 3 35 3 35 22H5Z"/><path d="M16 21v10q4 9 8 0V21" fill="#cda4f0"/><circle cx="12" cy="16" r="2" fill="#cda4f0"/><circle cx="27" cy="11" r="2" fill="#cda4f0"/>',squirrels:'<path d="M4 17q1-12 16-12t16 12H4z"/><path d="M8 20h24q-1 15-12 17Q9 34 8 20Z" fill="#e2a855"/><path d="M20 6q-3-6 4-6" fill="none"/>',frost:'<path d="M20 3v34M5 12l30 16M5 28l30-16M15 9l5 5 5-5M15 31l5-5 5 5" fill="none" stroke-linecap="round" stroke-width="3"/>'};
 const seal=f=>'<svg viewBox="0 0 40 40" aria-hidden="true" class="ai-rival-seal"><g stroke="#593a1d" stroke-width="1.8" stroke-linejoin="round" fill="#ffe3a4">'+(crest[f]||'<path d="M4 20l16-16 16 16-16 16Z"/>')+'</g></svg>';

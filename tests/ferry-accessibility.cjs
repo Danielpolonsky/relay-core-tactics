@@ -38,12 +38,19 @@ async function main(){
   const intro=await accessibility(first)
   await first.locator('#first-tutorial-start').waitFor()
   assert.deepEqual((await intro()).find(n=>n.role==='dialog'),{
-   role:'dialog',name:'Your first battle',description:'Learn to command your crew, then take on a rival.'
+   role:'dialog',name:'Your first battle',description:'Learn to move, attack and win in four training battles.'
   })
-  await first.getByRole('button',{name:'Explain crew'}).waitFor()
+  for(const name of ['Explain move','Explain attack']){
+   await first.getByRole('button',{name,exact:true}).waitFor()
+  }
   await keyboard(first,'#first-tutorial-start')
-  await first.locator('#tutorial-guide').waitFor()
-  assert.ok((await intro()).some(n=>n.role==='dialog'&&n.name==='The goal'))
+  await first.locator('#ferry-lesson[data-step="objective"]').waitFor()
+  const lesson=await intro()
+  assert.ok(lesson.some(n=>n.role==='StaticText'&&n.name.includes('The red general has 3 health. Reduce it to zero to win.')))
+  for(const name of ['Next','Pause training'])assert.ok(lesson.some(n=>n.role==='button'&&n.name===name),name)
+  await keyboard(first,'#lesson-next')
+  await first.locator('#ferry-lesson[data-step="protect"]').waitFor()
+  assert.ok((await intro()).some(n=>n.role==='StaticText'&&n.name.includes('Protect your general.')))
   await first.context().close()
 
   const p=await fresh(browser,services),tree=await accessibility(p)

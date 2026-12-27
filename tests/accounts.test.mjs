@@ -21,6 +21,24 @@ test('sign up, read profile, sign in again and sign out',async()=>{
  assert.equal((await call(null,login.data.token)).status,401,'signed-out session no longer works');
  assert.equal((await call(null,up.data.token)).status,200,'other device stays signed in');
 });
+test('logout acknowledges only a presented session and is idempotent after revocation or expiry',async()=>{
+ const {call,clock}=setup();
+ const {data:{token}}=await call({op:'signup',username:'fixture',password:'fixture-password'});
+ const logout={op:'logout'},ack={status:200,data:{ok:true,loggedOut:true}};
+ for(const missing of [null,'malformed']){
+  const rejected=await call(logout,missing);
+  assert.equal(rejected.status,401);
+  assert.equal(rejected.data.loggedOut,undefined);
+ }
+ assert.equal((await call(null,token)).status,200);
+ assert.deepEqual(await call(logout,token),ack);
+ assert.equal((await call(null,token)).status,401);
+ assert.deepEqual(await call(logout,token),ack);
+ const login=await call({op:'login',username:'fixture',password:'fixture-password'});
+ clock.t+=181*24*60*60*1000;
+ assert.equal((await call(null,login.data.token)).status,401);
+ assert.deepEqual(await call(logout,login.data.token),ack);
+});
 test('rejects bad usernames, short passwords, duplicates and wrong passwords',async()=>{
  const {call}=setup();
  assert.equal((await call({op:'signup',username:'a',password:'longenough'})).status,400);
@@ -130,3 +148,34 @@ test('training sync is private, versioned separately and never changes decks or 
  const relogin=await call({op:'login',username:'Training_A',password:'only for QA'})
  assert.deepEqual((await call({op},relogin.data.token)).data.training,training)
 })
+
+test('sign out racing a save revokes just that session and keeps the accepted edit',async()=>{
+ const {call,store}=setup();
+ const credentials={username:'two_tabs',password:'fixture-password'};
+ const {data:{token}}=await call({op:'signup',...credentials});
+ const other=(await call({op:'login',...credentials})).data.token;
+ const set=store.set.bind(store);
+ let race=true;
+ store.set=async(...args)=>{
+  if(race){
+   race=false;
+   assert.equal((await call({op:'save',revision:1,decks:[deck()]},other)).status,200);
+  }
+  return set(...args);
+ };
+ assert.equal((await call({op:'logout'},token)).status,200);
+ assert.equal((await call(null,token)).status,401);
+ const fresh=await call(null,other);
+ assert.equal(fresh.data.revision,2);
+ assert.equal(fresh.data.decks[0].id,deck().id);
+});
+
+test('stale saves require explicit boolean confirmation to replace newer decks',async()=>{
+ const {call}=setup();
+ const {data:{token}}=await call({op:'signup',username:'old_device',password:'fixture-password'});
+ assert.equal((await call({op:'save',revision:1,decks:[deck()]},token)).status,200);
+ const stale={op:'save',revision:1,decks:[],force:'false'};
+ assert.equal((await call(stale,token)).status,409);
+ assert.equal((await call(null,token)).data.decks.length,1);
+ assert.equal((await call({...stale,force:true},token)).status,200);
+});

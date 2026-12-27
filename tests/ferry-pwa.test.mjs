@@ -68,7 +68,7 @@ test('offline service worker resolves both entry points and every referenced fil
  assert.equal(await load('.netlify/functions/relay-accounts'),undefined);
  const links=[...page.matchAll(/(?:href|src)="([^"#]+)"/g)].map(m=>m[1]).filter(f=>!f.startsWith('splash/'));
  const files=new Set([...links,'bot-worker.js','content.json','lessons.json']);
- for(const file of fs.readdirSync(path.join(dist,'ferry')))files.add('ferry/'+file);
+ for(const file of fs.readdirSync(path.join(dist,'ferry'),{recursive:true,withFileTypes:true}))if(file.isFile())files.add(path.relative(dist,path.join(file.parentPath,file.name)).replaceAll('\\','/'));
  for(const f of files){
   const source=/\.(js|css)$/.test(f)?read(f).toString():null;
   if(!source)continue;

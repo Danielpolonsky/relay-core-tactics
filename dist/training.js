@@ -165,7 +165,7 @@ const third={
   'Select Ram and Attack Sleet, or just tap End Turn.'
  ],{focus:'end'}),
  ice:()=>hold('Ram is Frozen','Hold Ram to inspect his status. Tap highlighted keywords for definitions.',R),
- cold:()=>detail('Trapped in ice','Frozen blocks most actions. Health damage breaks the ice. Shield damage alone leaves it intact.',R,'effect'),
+ cold:()=>detail('Trapped in ice','Frozen blocks most actions. Health damage breaks the ice. Shield damage alone leaves it intact.',R,'status'),
  thaw:()=>act('Break the ice','Spend 1 energy to Thaw Ram. Warm prevents immediate refreezing.','thaw','thaw',{targetId:R}),
  construction:()=>act('Build a connection','Open Actions. Buildings start as cards. The Circuit can have four structures in play.','actions','actions'),
  build:s=>playCard(s,pylon,'Relay Pylon','Spend 2 energy. Have Ram build on the free hex connecting him to Mechanarch.',{actorId:R,hexes:E.cells(s).filter(closeToRam)}),

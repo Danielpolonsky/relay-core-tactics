@@ -13,6 +13,15 @@ const mime = {'.html':'text/html','.js':'text/javascript','.json':'application/j
   '.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
 const password='offline-fixture-password'
 const delayedPosts=new WeakMap()
+const interrupted=new WeakMap()
+const restart=process.argv.includes('--ranked-restart')
+// --phones-full adds a dropped connection, a non-concession finish and an AI queue.
+const phones=process.argv.includes('--phones-full')
+async function capture(p,name){
+  if(!process.env.RELAY_NETWORK_CAPTURE)return
+  fs.mkdirSync(process.env.RELAY_NETWORK_CAPTURE,{recursive:true})
+  await p.screenshot({path:path.join(process.env.RELAY_NETWORK_CAPTURE,name+'.png')})
+}
 
 async function localServices(){
   const {createProgressionAuthority}=await import('../server/progression-authority.mjs')
@@ -37,7 +46,8 @@ async function localServices(){
     policy:LIVE_REWARD_POLICY,now,rng:()=>0,
     journalOptions:{seedFor:()=>1357,firstFor:()=>'N'},
     matchmakerOptions:{idFor:()=>('journey-'+String(++n).padStart(10,'0')),coin:()=>0}})
-  const rooms=createRoomsHandler(store('rooms'),{now,collectionService:authority.collectionRoomService})
+  const rooms=createRoomsHandler(store('rooms'),{now,
+    ...(phones?{random:size=>Buffer.alloc(size,1)}:{}),collectionService:authority.collectionRoomService})
   const handlers={'/api/auth/google/status':google,'/.netlify/functions/relay-accounts':accounts,'/api/accounts':accounts,
     '/.netlify/functions/relay-rooms':rooms,'/api/rooms':rooms,'/api/progression':authority.handler,
     '/api/ranked':authority.handler,'/api/chests':authority.handler}
@@ -53,7 +63,13 @@ async function localServices(){
       time+=rq.method()==='POST'&&rq.postDataJSON()?.op==='command'?2400:20
       try{
         const body=rq.postDataBuffer()
+        const fault=url.pathname==='/api/ranked'&&body&&rq.postDataJSON().op==='command'&&interrupted.get(rq.frame().page())
+        if(fault){
+          fault.sent.push(rq.postDataJSON())
+          if(fault.held&&(!fault.commit||fault.sent.length>1))return route.abort('internetdisconnected')
+        }
         const res=await handler(new Request(url,{method:rq.method(),headers:rq.headers(),...(body?{body}:{})}))
+        if(fault?.held&&res.ok)return route.abort('internetdisconnected')
         return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})
       }catch(e){
         errors.push(url.pathname+' '+e.message)
@@ -68,7 +84,8 @@ async function localServices(){
     }
     return route.fulfill({contentType:mime[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)})
   }
-  return {routeRequest,errors,catalog,journal:authority.journal,close:()=>sqlite.close()}
+  return {routeRequest,errors,catalog,advance:ms=>{time+=ms},
+    friendState:async id=>(await store('rooms').getWithMetadata('rooms/'+id)).data.state,journal:authority.journal,close:()=>sqlite.close()}
 }
 
 async function api(p,endpoint='/api/progression',body){
@@ -194,6 +211,34 @@ async function verifySeats(pages,isRanked){
   return rooms
 }
 
+// Hold only one player's command traffic. Test both a command that never
+// reached the authority and a committed command whose response was lost.
+async function restartRanked(active,waiting,selector,revision,commit){
+  const key=await active.evaluate(()=>'relay.canonical.pending:'+JSON.parse(localStorage.getItem('relay.account.v1')).username.toLowerCase())
+  const fault={commit,held:true,sent:[]}
+  interrupted.set(active,fault)
+  try{
+    await click(active,selector)
+    await active.waitForFunction(key=>document.body.classList.contains('online-trouble')&&JSON.parse(localStorage.getItem(key))?.pending,key)
+    assert.equal((await ranked(waiting)).room.revision,revision+Number(commit))
+    const saved=await active.evaluate(k=>JSON.parse(localStorage.getItem(k)).pending,key)
+    assert.deepEqual(saved,fault.sent[0])
+    await active.reload({waitUntil:'domcontentloaded'})
+    await visible(active,'#battle')
+    assert.deepEqual(await active.evaluate(k=>JSON.parse(localStorage.getItem(k)).pending,key),saved)
+    fault.held=false
+    if(!await button(active,'#resume-online').isVisible())await click(active,'.art-settings summary')
+    await click(active,'#resume-online')
+    await inMatch(active)
+    await active.waitForFunction(k=>!localStorage.getItem(k),key)
+    assert.ok(fault.sent.length>=2)
+    for(const body of fault.sent)assert.deepEqual(body,saved)
+    assert.equal((await ranked(active)).room.revision,revision+1)
+    assert.equal(await active.evaluate(()=>window.versusCount),0)
+    console.log('Ranked restart',commit?'lost response':'offline request',saved.command.type,'advanced once')
+  }finally{interrupted.delete(active)}
+}
+
 async function deployAndPass(pages,isRanked){
   const rooms=await verifySeats(pages,isRanked)
   const i=rooms[0].you===rooms[0].state.activeTeam?0:1,active=pages[i],waiting=pages[1-i]
@@ -205,7 +250,9 @@ async function deployAndPass(pages,isRanked){
   await card.click()
   const target=button(active,'[data-wrap].available [data-hex]')
   const hex=await target.getAttribute('data-hex')
-  if(!isRanked&&r.you==='S'){
+  const interrupt=restart&&isRanked&&r.state.globalTurn===2
+  if(interrupt)await restartRanked(active,waiting,'[data-wrap].available [data-hex]',r.revision,false)
+  else if(!isRanked&&r.you==='S'){
     // Hold the POST for a single frame of real network feedback. A poll or a
     // reload must not be required to show that the command is still pending.
     let release
@@ -233,7 +280,8 @@ async function deployAndPass(pages,isRanked){
   const pos=deployed.state.units[unitId].position
   assert.equal(pos.q+','+pos.r,hex)
   assert.ok(deployed.state.players[r.you].energy<r.state.players[r.you].energy)
-  await click(active,'#end-turn')
+  if(interrupt)await restartRanked(active,waiting,'#end-turn',deployed.revision,true)
+  else await click(active,'#end-turn')
   await waiting.waitForFunction(()=>!document.querySelector('#end-turn').disabled)
   const after=await verifySeats(pages,isRanked)
   assert.equal(after[i].revision,r.revision+2)
@@ -242,7 +290,36 @@ async function deployAndPass(pages,isRanked){
   return after
 }
 
-async function privateMatch(pages){
+async function finishFriend(pages,services,rooms){
+  const {createBot}=await import('../dist/bot.js')
+  const choose=createBot()
+  let room=rooms[0],step=0
+  while(room.phase==='playing'&&step<450){
+    const state=await services.friendState(room.id)
+    const p=pages[rooms.findIndex(info=>info.you===state.activeTeam)]
+    const command=choose({...state,difficulty:'standard',botOpponentId:null})
+    assert.ok(command&&command.type!=='concede')
+    const move={op:'command',roomId:room.id,revision:room.revision,command,
+      requestId:'phone-friend-'+String(++step).padStart(6,'0')}
+    const send=()=>p.evaluate(async body=>{
+      const {token}=JSON.parse(localStorage.getItem('relay.online.v1'))
+      const res=await fetch('/api/rooms',{method:'POST',headers:{authorization:'Bearer '+token,
+        'content-type':'application/json'},body:JSON.stringify(body)})
+      return {status:res.status,view:await res.json()}
+    },move)
+    const {status,view}=await send()
+    assert.equal(status,200,view.error)
+    assert.equal(view.revision,room.revision+1)
+    room=view
+    if(step===1||room.phase==='ended')assert.deepEqual(await send(),{status,view},'Retry changed room')
+  }
+  assert.equal(room.phase,'ended')
+  assert.ok(room.state.winner)
+  console.log('Friend completed',step,'authenticated follow-up commands, winner',room.state.winner)
+  return room.state.winner
+}
+
+async function privateMatch(pages,services){
   const [host,guest]=pages
   await click(host,'#play-friend')
   await host.fill('#online-name','South Harbor')
@@ -265,6 +342,17 @@ async function privateMatch(pages){
   const [south,north]=await deployAndPass(pages,false)
   assert.equal(south.you,'S');assert.equal(north.you,'N')
   assert.equal(south.mapId,'narrows')
+  if(phones){
+    const drop=route=>route.abort('internetdisconnected')
+    await guest.route('**/relay-rooms*',drop)
+    try{
+      await guest.waitForSelector('body.online-trouble')
+      await capture(guest,'friend-disconnected')
+    }finally{await guest.unroute('**/relay-rooms*',drop)}
+    await guest.waitForSelector('body.online-trouble',{state:'detached'})
+    await verifySeats(pages,false)
+    console.log('Friend recovered after dropped polls')
+  }
   await guest.reload({waitUntil:'domcontentloaded'})
   await guest.locator('#online-resume,#play-friend').first().waitFor()
   if(!await guest.locator('#online-resume').isVisible())await click(guest,'#play-friend')
@@ -273,16 +361,23 @@ async function privateMatch(pages){
   assert.equal(resumed[1].you,north.you)
   assert.equal(resumed[1].id,north.id)
   assert.deepEqual(resumed[1].state.units,north.state.units)
-  await deployAndPass(pages,false)
-  await click(guest,'#menu')
-  await click(guest,'#online-concede')
-  await click(guest,'#confirm-concede')
+  const after=await deployAndPass(pages,false)
+  let winner='S'
+  if(phones){
+    await capture(host,'friend-rejoined')
+    winner=await finishFriend(pages,services,after)
+  }else{
+    await click(guest,'#menu')
+    await click(guest,'#online-concede')
+    await click(guest,'#confirm-concede')
+  }
   for(const p of pages){
     await visible(p,'.result #online-home')
     const room=await friend(p)
-    assert.equal(room.state.winner,'S')
+    assert.equal(room.state.winner,winner)
     assert.equal(room.phase,'ended')
-    assert.match(await p.locator('.result').innerText(),p===host?/You win/i:/friend wins/i)
+    assert.match(await p.locator('.result').innerText(),room.you===winner?/You win/i:/friend wins/i)
+    await capture(p,'friend-result-'+room.you)
     await click(p,'#online-home')
     await visible(p,'#battle')
   }
@@ -321,6 +416,7 @@ async function rankedMatch(pages,services){
   assert.equal(await rejoining.evaluate(()=>window.versusCount),0,'no introduction after rejoining ranked')
   assert.deepEqual(restored.map(r=>[r.id,r.you,r.revision]),rooms.map(r=>[r.id,r.you,r.revision]))
   const after=await deployAndPass(pages,true)
+  if(restart)assert.equal(after[0].state.globalTurn,3)
   console.log('Ranked stayed assigned through home, reload and rejoin')
   // After two fully manual turns, finish via authenticated browser commands.
   // The local planner needs a complete engine model, never a redacted hand.
@@ -348,6 +444,10 @@ async function rankedMatch(pages,services){
     assert.equal(packet.rewardPending,false)
     const receipt=packet.reward.receipt,won=packet.room.you===r.state.winner
     assert.equal(receipt.eligible,true,'Rewards require a genuinely contested match')
+    if(phones){
+      const replay=await api(p,'/api/ranked',{op:'recover',matchId:id})
+      assert.deepEqual(replay.receipt,receipt,'Recovery returned a different receipt')
+    }
     const profile=await api(p)
     assert.equal(profile.arena.trophies,receipt.ranked.change)
     if(won){
@@ -355,9 +455,11 @@ async function rankedMatch(pages,services){
       assert.ok(receipt.chestId)
       assert.ok(profile.inventory.chests.some(c=>c.id===receipt.chestId))
       await visible(p,'[data-chest-view="victory"]')
+      await capture(p,'ranked-winner')
       await click(p,'[data-ch-action="later"]')
     }else{
       await visible(p,'.result #online-home')
+      await capture(p,'ranked-runner-up')
       assert.match(await p.locator('.result').innerText(),/rival wins/i)
       await click(p,'#online-home')
     }
@@ -370,18 +472,44 @@ async function rankedMatch(pages,services){
   }
 }
 
+async function fallback(p,services){
+  const {RANKED_AI_FALLBACK_MS}=await import('../server/ranked-matchmaker.mjs')
+  await click(p,'#home-ranked')
+  await click(p,'#ranked-start')
+  await visible(p,'#ranked-queue')
+  assert.equal((await ranked(p)).status,'queued')
+  services.advance(RANKED_AI_FALLBACK_MS)
+  await inMatch(p)
+  const {room}=await ranked(p)
+  assert.equal(room.kind,'ranked-ai')
+  assert.equal(room.players[room.you==='N'?'S':'N'].isAI,true)
+  await p.waitForFunction(()=>!document.querySelector('#end-turn').disabled)
+  const before=(await ranked(p)).room
+  assert.equal(before.state.activeTeam,room.you)
+  await capture(p,'ai-fallback')
+  await click(p,'#end-turn')
+  await p.waitForFunction(()=>document.querySelector('#end-turn').disabled)
+  await p.waitForFunction(()=>!document.querySelector('#end-turn').disabled)
+  const after=(await ranked(p)).room
+  assert.ok(after.revision>=before.revision+2)
+  assert.equal(after.state.activeTeam,room.you)
+  console.log('AI fallback returned control',before.revision,'->',after.revision)
+}
+
 async function main(){
   const services=await localServices()
   const browser=await playwright.chromium.launch(browserLaunchOptions())
   const pages=[]
   try{
-    pages.push(await fresh(browser,services,false))
+    pages.push(await fresh(browser,services,phones))
     pages.push(await fresh(browser,services,true))
-    if(!process.argv.includes('--ranked-only'))await privateMatch(pages)
+    if(!process.argv.includes('--ranked-only'))await privateMatch(pages,services)
     if(!process.argv.includes('--friend-only'))await rankedMatch(pages,services)
+    if(phones&&!process.argv.includes('--friend-only'))await fallback(pages[0],services)
     assert.deepEqual(services.errors,[])
   }catch(error){
     console.error(error.stack)
+    for(const [index,p] of pages.entries())await capture(p,'failure-'+index).catch(()=>{})
     for(const p of pages)console.error(new URL(p.url()).pathname,await p.evaluate(()=>({
       visible:[...document.querySelectorAll('.modal button,#app button')].filter(b=>b.getClientRects().length).map(b=>b.id||b.className).slice(0,29),
       text:document.body.innerText.slice(-430)

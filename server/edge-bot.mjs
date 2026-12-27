@@ -15,6 +15,16 @@ const key=p=>p.q+','+p.r;
 const max=(u)=>E.unitMaxHealth(u);
 const hasCold=u=>u.frozen||u.chill>0;
 const valueOf=(u)=>u.isGeneral?3:1;
+// Visible basic-attack modifiers for ordering the bounded set of probes.
+// No look at either deck. The engine resolves reactions, armor and upgrades.
+function jabEstimate(s,actor,target){
+ const passive=E.CH[actor.characterId]?.passive?.type;
+ const boosted=passive==='flankStrike'?
+  E.alive(s,actor.team).some(u=>u.id!==actor.id&&E.dist(u.position,target.position)===1):
+  passive==='icebreaker'&&E.cold(s,target);
+ return E.jabPower(actor)+(actor.power||0)+Number(E.carries(s,target))+
+  (boosted?(actor.training?.stats?.['passive.bonusDamage']??1):0);
+}
 const amount=o=>Number.isFinite(o.amount)?o.amount:1;
 function scoreOps(e,a,t,allies,foes,goal){
  let value=0;
@@ -109,6 +119,9 @@ export function edgeBotOrder(s,{diagnostics}={}){
  const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return a;};
  if(s.phase!=='actions')return result({type:'end'},0,0);
  if(p.energy===0){if(!p.cyclesUsed&&p.hand.length){const choice=p.hand.slice().sort((a,b)=>(E.CA[s.cardInstances[b].definitionId]?.energy||0)-(E.CA[s.cardInstances[a].definitionId]?.energy||0)||a.localeCompare(b))[0];return result({type:'cycle',cardId:choice},0,0);}return result({type:'end'},0,0);}
+ // A journal read loses the engine's immutable training references. Restore
+ // them on a private snapshot once so all candidate probes can reuse them.
+ s=E.prepareSearchSnapshot(s);
  const ours=E.alive(s,team).sort(byId),foes=E.combatants(s,E.other(team)).sort(byId),goal=E.general(s,E.other(team))?.position||{q:0,r:0},ar=[];
  const add=(a,score)=>{if(Number.isFinite(score)&&score>0)ar.push({a,score});};
  const mobile=ours.filter(u=>!E.frozen(s,u)),crew=mobile.filter(u=>!u.isGeneral);
@@ -117,6 +130,14 @@ export function edgeBotOrder(s,{diagnostics}={}){
  const foeOrder=foes.slice().sort((x,y)=>Number(y.isGeneral)-Number(x.isGeneral)||(x.health+x.shield)-(y.health+y.shield)||byId(x,y));
  const allyOrder=ours.slice().sort((x,y)=>(max(y)-y.health)-(max(x)-x.health)||x.shield-y.shield||byId(x,y)),vision=new Map();
  const visible=(a,t,range)=>{const d=E.dist(a.position,t.position);if(d>range)return false;const k=a.id+'|'+t.id;if(!vision.has(k))vision.set(k,E.los(s,a.position,t.position));return vision.get(k);};
+ const own=E.general(s,team),danger=new Set();
+ const detectThreats=own?.position&&limit>=EDGE_BOT_PROBES.standard;
+ if(detectThreats){
+  for(const t of foes)if(!t.isBuilding&&visible(t,own,E.jabRange(t))&&jabEstimate(s,t,own)>=own.health+own.shield)danger.add(t.id);
+  // Select lethal attackers before the two-target shortlist is cut. Retain
+  // the general first and preserve existing order for every other tie.
+  if(danger.size)foeOrder.sort((x,y)=>Number(y.isGeneral)-Number(x.isGeneral)||Number(danger.has(y.id))-Number(danger.has(x.id)));
+ }
  const rankedFoes=(a,range=3)=>foeOrder.filter(t=>visible(a,t,range));
  const rankedAllies=(a,range=3)=>allyOrder.filter(t=>visible(a,t,range));
  const aggressive=1+(w.offense||0)*.13,advance=1+(w.advance||0)*.12,guard=1+(w.guard||0)*.12,support=1+(w.support||0)*.14,build=1+(w.build||0)*.2;
@@ -173,13 +194,26 @@ export function edgeBotOrder(s,{diagnostics}={}){
    }
   }
  }
- ar.sort((x,y)=>y.score-x.score); // stable insertion order is deterministic
+ // Reserve early probes for direct finishes and answers to a visible
+ // lethal jab. Estimates only order probes. The reducer verifies the result.
+ if(detectThreats){
+  for(const candidate of ar){
+   const {a}=candidate,t=s.units[a.targetId],actor=s.units[a.actorId];
+   if(!t||t.team===team||(!t.isGeneral&&!danger.has(t.id)))continue;
+   const e=a.type==='play'?E.matchCardDefinition(s,a.cardId)?.effect:null;
+   const flank=e?.flankBonus&&ours.some(u=>u!==actor&&E.dist(u.position,t.position)===1);
+   const power=a.action==='jab'?jabEstimate(s,actor,t):e?.handler==='damage'?
+    e.damage+(flank?e.flankBonus:0)+(t.mark?e.markedDamage||0:0):0;
+   if(power>=t.health+t.shield)candidate.priority=t.isGeneral?2:1;
+  }
+ }
+ ar.sort((x,y)=>(y.priority||0)-(x.priority||0)||y.score-x.score); // stable insertion order is deterministic
  const seen=new Set();let probes=0,best=null,bestValue=-Infinity;
  // Very Easy selects the first purposeful legal move. Higher difficulties
  // compare more actual consequences, prioritizing lethal and sound moves.
  for(const {a,score} of ar){
   if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);probes++;
-  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45;if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
+  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45+(danger.has(a.targetId)&&!n.units[a.targetId]?.position?100:0);if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
    if(v>bestValue){best=a;bestValue=v;}if(s.difficulty==='very-easy'&&best)break;
   }catch{}
  }

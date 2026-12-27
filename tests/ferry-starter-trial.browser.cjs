@@ -39,7 +39,12 @@ async function main(){
    }
    if(name.startsWith('/api/')||name.startsWith('/.netlify/')){
     const handler=name.endsWith('accounts')?accounts:authority.handler,body=req.postDataBuffer()
-    if(body)commands.push(req.postDataJSON().command??req.postDataJSON().op)
+    if(body){
+     const data=req.postDataJSON()
+     // Training reads also use POST. A trial must not write even an empty checkpoint.
+     const trainingRead=handler===accounts&&data.op==='training'&&Object.keys(data).length===1
+     if(!trainingRead)commands.push(data.command??data.op)
+    }
     const out=await handler(new Request(url,{method:req.method(),headers:req.headers(),...(body?{body}:{})}))
     if(name==='/api/progression'&&!body&&ranked){
      const data=await out.json()
@@ -53,12 +58,13 @@ async function main(){
    }
    return route.fulfill({path:file})
   })
-  await ctx.addInitScript(({user,keys,saved})=>{
+  await ctx.addInitScript(({origin,user,keys,saved})=>{
+   if(location.origin!==origin)return
    if(localStorage.getItem('relay.account.v1'))return
    localStorage.setItem('relay.account.v1',JSON.stringify(user))
    localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:7}))
    for(const key of keys)localStorage.setItem(key,saved)
-  },{keys,saved,user:{token,username,displayName:username,revision:0,dirty:false}})
+  },{origin,keys,saved,user:{token,username,displayName:username,revision:0,dirty:false}})
   page=await ctx.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(55000)

@@ -1,0 +1,58 @@
+// Real initial Core Heist position. No edited cards, energy or positions.
+process.env.RELAY_TEST_LOCAL_ROUTE='1'
+const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
+const assert=require('node:assert/strict')
+const origin='http://127.0.0.1:4173/'
+async function test(){
+ const E=await import('../dist/engine.js')
+ E.configure(require('../dist/content.json'))
+ const state=E.createMatch({objective:'heist',mode:'local'})
+ const pickup=E.legalActions(state,{mode:'step'}).find(a=>E.eq(a.path.at(-1),state.core.position))
+ assert(pickup)
+ const expected=E.apply(state,pickup)
+ const errors=[]
+ const b=await playwright.chromium.launch(browserLaunchOptions())
+ try{
+  const c=await b.newContext({viewport:{width:1060,height:820},serviceWorkers:'block',reducedMotion:'no-preference'})
+  const p=await c.newPage()
+  p.on('pageerror',e=>errors.push(e.message))
+  await c.route(u=>!u.href.startsWith(origin)&&!['data:','blob:'].includes(u.protocol),r=>r.abort())
+  await p.goto(origin+'icon.svg')
+  await p.evaluate(s=>{
+   localStorage.setItem('relay.settings.v1',JSON.stringify({coach:9,motion:true,sound:false,tutorialComplete:true}))
+   localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state:s,initial:s,log:[]}))
+  },state)
+  await p.goto(origin)
+  await p.addLocatorHandler(p.locator('#ferry-guide:not([hidden]) [data-fg-close]').first(),el=>el.click())
+  await p.locator('#battle').click()
+  if(await p.locator('#resume-match').isVisible())await p.locator('#resume-match').click()
+  const who=p.locator('[id="unit-'+pickup.actorId+'"]')
+  const get=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state)
+  const target=p.locator('[data-hex="0,0"]')
+  await who.waitFor()
+  await who.press('Enter')
+  await p.locator('[data-basic="step"].active').waitFor()
+  await p.locator('[data-hex="0,0"].available').waitFor()
+  await target.focus()
+  await p.keyboard.down('Enter')
+  // Holding a key during the move must not commit a second order.
+  await p.keyboard.down('Enter')
+  await p.keyboard.up('Enter')
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state.history.length>0)
+  const after=await get()
+  assert.equal(after.history.length,1)
+  assert.equal(after.core.carrierId,pickup.actorId)
+  assert.deepEqual(after.core,expected.core)
+  assert.equal(after.players.S.energy,expected.players.S.energy)
+  assert.deepEqual(after.units[pickup.actorId].position,state.core.position)
+  E.invariants(after)
+  const undo=p.locator('#undo:enabled')
+  await undo.waitFor()
+  await undo.press('Enter')
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state.history.length===0)
+  assert.deepEqual(await get(),JSON.parse(JSON.stringify(state)))
+  assert.deepEqual(errors,[])
+  console.log('PASS Core Heist keyboard pickup, key repeat suppression and complete undo')
+ }finally{await b.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

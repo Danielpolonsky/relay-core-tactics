@@ -363,7 +363,7 @@ function printStamps(g,items){
 }
 function settleStamps(){
  const board=getBoard(),host=board.querySelector('#tokens')
- let layer=board.querySelector('#ff-readings')
+ let layer=document.getElementById('ff-readings')
  if(!layer){
   layer=svgGroup()
   layer.id='ff-readings'
@@ -679,7 +679,8 @@ function headdress(h,a,b){
  default:return ''
  }
 }
-function robe(a,b,front,heavy){
+// Named pieces, so the living board can hinge the same drawing it prints flat.
+function robeParts(a,b,front,heavy){
  const stride=path(ink,'M30 48Q50 38 69 50L63 82 56 83Q57 100 47 96L42 78Q29 77 30 48Z')+
  path(a,'M36 55L43 59 41 76Q31 73 36 55M47 67Q62 53 55 87Q50 81 45 88Z')
  const hem=front
@@ -689,21 +690,27 @@ function robe(a,b,front,heavy){
    path(b,'M17 74Q25 58 44 57Q51 55 58 39Q55 62 29 75Q24 71 17 74M55 83Q69 72 67 42Q74 72 81 72Z')+
    path(ink,'M76 70Q73 65 70 44Q83 67 86 66L81 74Z')
  const sleeves=path(ink,'M30 33Q12 38 14 58Q9 66 19 70Q26 72 27 60L38 49 61 46 69 61Q72 76 82 66L79 53Q85 41 69 31Z')
- return joint('leg',50,54,stride)+(front?'':sleeves)+wind(heavy?group('translate(-5 0) scale(1.1 1)',hem):hem)+(front?sleeves:'')+
-  path(b,'M21 38Q32 20 50 25Q72 22 82 40L67 39 50 53 32 39Z')+
+ const collar=path(b,'M21 38Q32 20 50 25Q72 22 82 40L67 39 50 53 32 39Z')+
   path(ink,'M25 35Q52 22 74 35L51 47Z')
+ return {stride,cape:heavy?group('translate(-5 0) scale(1.1 1)',hem):hem,sleeves,collar}
 }
-function tail(front,a,b){
- return joint('tail',48,52,front?
+function robe(a,b,front,heavy){
+ const {stride,cape,sleeves,collar}=robeParts(a,b,front,heavy)
+ return joint('leg',50,54,stride)+(front?'':sleeves)+wind(cape)+(front?sleeves:'')+collar
+}
+const tail=(front,a,b)=>joint('tail',48,52,brush(front,a,b))
+function brush(front,a,b){
+ return front?
   path(a,'M46 59Q11 43 23 23Q34 6 58 12Q69 10 67 3Q101 15 86 32Q74 42 73 57Z')+
   path(b,'M89 21Q84 39 53 37Q70 33 89 21M30 30Q26 12 54 12Q36 16 30 30'):
   path(a,'M35 53Q73 27 89 54Q103 71 72 86Q62 91 69 98Q27 89 42 69Q51 60 35 53Z')+
   path(b,'M47 50Q77 40 83 62Q86 75 60 86Q91 62 47 50')+
-  path(ink,'M35 53Q43 48 58 61Q31 71 48 90Q33 79 39 70Q46 60 35 53Z'))
+  path(ink,'M35 53Q43 48 58 61Q31 71 48 90Q33 79 39 70Q46 60 35 53Z')
 }
-function bloom(head,front,a,b){
- const filaments=joint('ribbon',50,47,path(ink,'M21 43Q27 64 50 66Q66 65 80 43L66 38Z M46 50Q19 54 26 81Q8 60 27 45ZM56 57Q63 82 39 91Q48 80 39 67Q38 59 56 57M64 51Q61 69 74 82Q78 71 73 63L80 47Z')+
-  path(a,'M33 44Q55 59 39 79Q41 64 29 61ZM64 42Q51 63 69 74Q59 55 78 50Z'))
+// The bowl under the cap, then each trailing filament with its own ink.
+const strands={bowl:'M21 43Q27 64 50 66Q66 65 80 43L66 38Z',near:'M46 50Q19 54 26 81Q8 60 27 45Z',mid:'M56 57Q63 82 39 91Q48 80 39 67Q38 59 56 57',far:'M64 51Q61 69 74 82Q78 71 73 63L80 47Z',
+ lit:['M33 44Q55 59 39 79Q41 64 29 61Z','M64 42Q51 63 69 74Q59 55 78 50Z']}
+function bloomParts(head,front,a,b){
  const cap=path(a,'M5 55Q7 35 23 32Q34 29 39 16Q48 4 64 17Q78 33 85 34Q93 40 94 50Q75 38 53 54Q25 60 22 53Q10 48 5 55Z')+
  path(b,'M6 53Q16 40 38 49Q49 51 70 40Q82 34 94 50Q84 37 62 53Q35 64 22 53Q12 48 6 53Z')
  const crest={
@@ -715,16 +722,24 @@ function bloom(head,front,a,b){
   petal:repeat(5,j=>group(`rotate(${(j-2)*36} 51 39)`,path(j%2?a:b,'M51 40Q28 24 51 8Q74 24 51 40Z'))),
   curl:path(b,'M28 38Q33 11 59 15Q75 23 49 32Q58 41 78 32Q64 47 42 38Q34 29 59 22Q41 17 28 38Z')
  }[head]
- return filaments+helm(cap+(front?crest:path(b,'M18 39Q51 18 81 37Q53 28 18 39')+group('translate(0 -3)',crest))+
- (front?path(night,'M34 51Q48 54 64 47Q54 64 46 64Z'):path(ink,'M32 51L43 60 66 45Q50 53 32 51')))
+ return {cap,crest:front?crest:path(b,'M18 39Q51 18 81 37Q53 28 18 39')+group('translate(0 -3)',crest),
+  face:front?path(night,'M34 51Q48 54 64 47Q54 64 46 64Z'):path(ink,'M32 51L43 60 66 45Q50 53 32 51')}
+}
+function bloom(head,front,a,b){
+ const {cap,crest,face}=bloomParts(head,front,a,b),{bowl,near,mid,far,lit}=strands
+ return joint('ribbon',50,47,path(ink,`${bowl} ${near}${mid}${far}`)+path(a,lit.join('')))+helm(cap+crest+face)
 }
 function matriarchBack(){
+ const {train,skirt,head,collar}=matriarchParts()
+ return joint('ribbon',50,46,train)+wind(skirt)+helm(head)+collar
+}
+function matriarchParts(){
  const scarlet='#cb5031',poppy='#e67646',shade='#602f32'
- const train=joint('ribbon',50,46,
+ const train=(
   path(night,'M37 39Q24 54 23 81Q34 91 42 87L48 98 56 92 58 86Q72 90 80 77L64 38Z')+
   path(wine,'M39 43L64 42Q64 66 72 81Q58 75 52 92Q37 84 30 85Z')+
   path(scarlet,'M52 52Q43 65 43 85L51 91Q58 75 52 52'))
- const skirt=wind(
+ const skirt=(
   path(shade,'M32 36Q23 50 11 57Q2 62 4 77Q14 71 22 84Q34 87 46 77L55 62Q68 87 85 80L95 71Q84 68 84 57Q84 45 67 34Z')+
   path(rust,'M49 40Q36 52 15 56Q2 63 4 76Q17 63 25 83Q44 79 51 54Q62 83 83 79Q85 73 94 71Q79 68 83 54Q73 39 49 40')+
   path(scarlet,'M41 43Q38 61 13 66Q5 67 4 76Q15 66 25 77Q40 65 45 47M56 43Q66 65 88 71Q74 64 76 49Z')+
@@ -738,20 +753,25 @@ function matriarchBack(){
   path(poppy,'M10 46Q21 32 39 37Q18 37 10 46M61 36Q85 30 91 45Q83 36 61 36')+
   path(cream,'M19 45Q35 49 50 36Q69 49 84 44Q64 55 50 41Q36 55 19 45')+
   path(sand,'M50 33L57 42 50 52 43 42Z')+path(wine,'M50 38L53 42 50 47 47 42Z')
- return train+skirt+
-  helm(path(night,'M34 22Q38 10 51 11Q71 11 66 29L56 39 43 38Z')+
+ return {train,skirt,collar,
+  head:path(night,'M34 22Q38 10 51 11Q71 11 66 29L56 39 43 38Z')+
    path(ink,'M38 19Q49 28 64 18L57 34 49 38 41 34Z')+crown+
    path(sand,'M37 13L50 17 64 13 62 21 50 24 39 21Z')+
-   path(paper,'M50 9L54 18 50 22 46 18Z'))+collar
+   path(paper,'M50 9L54 18 50 22 46 18Z')}
 }
 const wings=left=>joint('wing',43,42,left)+group('translate(100 0) scale(-1 1)',joint('wing',43,42,left))
-function wing(a,b){
- return wings(path(a,'M50 41Q25 37 7 13Q0 45 18 53L8 55Q19 71 50 59Z')+
- path(b,'M35 50Q18 44 7 13Q25 40 35 50'))
+const wing=(a,b)=>wings(pinion(a,b))
+function pinion(a,b){
+ return path(a,'M50 41Q25 37 7 13Q0 45 18 53L8 55Q19 71 50 59Z')+
+ path(b,'M35 50Q18 44 7 13Q25 40 35 50')
 }
 // The three other generals each have their own painted front silhouette. The
 // atlas still supplies the Matriarch and the Mechanarch's original rear view.
 function mechanarchFront(){
+ const {cape,gown,chest,off,collar,gear,head,badge}=mechanarchParts()
+ return wind(cape)+gown+chest+'<g data-quay-hand="left">'+off+'</g>'+collar+joint('staff',79,56,gear)+helm(head)+badge
+}
+function mechanarchParts(){
  const gold='#ce8539',jade='#2f6b63'
  const collar=path(ink,'M13 48Q15 24 37 24L63 26Q80 32 80 59L69 54 62 65 32 67 28 54 14 64Z')+
   path(cream,'M9 49Q18 22 38 24L62 25Q79 28 80 51L68 42Q65 54 48 59Q25 52 24 42Z')+
@@ -770,23 +790,30 @@ function mechanarchFront(){
   disc(gold,84,29,11)+disc(paper,84,28,9)+disc(jade,84,29,7)+
   path(frost,'M84 22L87 29 83 34 80 29Z')+'<g data-quay-hand="right">'+path(ink,'M66 56Q70 46 79 51L85 57 81 64 72 68 64 62Z')+
   path(cream,'M69 55L78 50 83 53 75 59Z')+'</g>'
- return wind(path(ink,'M25 30Q1 43 6 83Q14 77 28 79L35 87 65 84 72 78Q84 75 94 85Q81 47 67 35Z')+
+ return {collar,gear:staff,head:crown,
+  cape:path(ink,'M25 30Q1 43 6 83Q14 77 28 79L35 87 65 84 72 78Q84 75 94 85Q81 47 67 35Z')+
   path(jade,'M20 38Q5 58 8 78Q15 73 27 73L29 48ZM62 37Q88 58 91 80L68 70Z')+
-  path(mint,'M11 73Q9 57 23 40L17 69ZM72 46Q87 64 87 72Z'))+
-  path(night,'M32 53L64 51 63 88 58 91 51 87 53 94 42 97 37 84 32 84Z')+
-  path(ocean,'M33 47L64 45 67 72 52 81 47 90 38 86 34 73Z')+
-  path(cream,'M28 43L49 55 67 44 62 68 49 79 35 68Z')+
-  path(jade,'M37 53L57 54 49 77Z')+
-  '<g data-quay-hand="left">'+path(ink,'M10 61Q11 49 25 44L34 54 23 69 14 71Z')+
-  path(sand,'M11 57L25 46 29 50 17 61Z')+'</g>'+collar+joint('staff',79,56,staff)+helm(crown)+
-  disc(gold,48,56,8)+disc(ink,48,56,5)+path(brass,'M48 49L51 56 48 62 45 56Z')
+  path(mint,'M11 73Q9 57 23 40L17 69ZM72 46Q87 64 87 72Z'),
+  gown:path(night,'M32 53L64 51 63 88 58 91 51 87 53 94 42 97 37 84 32 84Z')+
+  path(ocean,'M33 47L64 45 67 72 52 81 47 90 38 86 34 73Z'),
+  chest:path(cream,'M28 43L49 55 67 44 62 68 49 79 35 68Z')+
+  path(jade,'M37 53L57 54 49 77Z'),
+  off:path(ink,'M10 61Q11 49 25 44L34 54 23 69 14 71Z')+
+  path(sand,'M11 57L25 46 29 50 17 61Z'),
+  badge:disc(gold,48,56,8)+disc(ink,48,56,5)+path(brass,'M48 49L51 56 48 62 45 56Z')}
 }
 function briar(front){
+ const {curl,legs,coat,gear,head,collar,chest,off,badge}=briarParts(front)
+ if(!front)return group('translate(100 0) scale(-1 1)',joint('tail',40,63,curl))+joint('leg',46,54,legs)+wind(coat)+
+  group('translate(93 0) scale(-1 1)',held(gear))+helm(head)+collar
+ return joint('tail',40,63,curl)+legs+wind(coat)+chest+'<g data-quay-hand="left">'+off+'</g>'+held(gear)+collar+helm(head)+badge
+}
+function briarParts(front){
  const copper='#c45a2e',ginger='#df8845',chestnut='#74362c'
- const curl=joint('tail',40,63,path(chestnut,'M47 80Q16 86 9 63Q2 43 18 24Q9 24 6 38Q5 12 23 9Q45 5 46 27Q47 39 32 45Q19 56 40 67Z')+
+ const curl=path(chestnut,'M47 80Q16 86 9 63Q2 43 18 24Q9 24 6 38Q5 12 23 9Q45 5 46 27Q47 39 32 45Q19 56 40 67Z')+
   path(copper,'M43 78Q12 78 10 57Q8 39 27 30Q37 19 24 17Q10 16 6 34Q7 12 26 9Q43 10 43 28Q42 40 27 48Q17 62 40 68Z')+
   path(ginger,'M10 54Q13 42 19 40L16 46Q34 35 36 21Q39 36 23 49Q15 62 37 69L24 68Q11 66 10 54Z')+
-  path(cream,'M6 33Q8 9 25 9Q35 8 41 19L31 17 33 24 25 19Q14 16 6 33Z'))
+  path(cream,'M6 33Q8 9 25 9Q35 8 41 19L31 17 33 24 25 19Q14 16 6 33Z')
  const sword=path(ink,'M74 49L79 51 86 79 84 86 79 79Z')+
   path(cream,'M73 51L80 50 85 81 80 76Z')+path(paper,'M78 51L80 50 85 81Z')+
   path(brass,'M68 51L75 49 73 38 77 37 79 48 87 44 86 50 70 56Z')+
@@ -801,30 +828,33 @@ function briar(front){
  const leaves=path(brass,'M38 23Q31 16 31 5L41 14 42 9 47 14 51 2 55 14 62 8 62 14 71 4 64 24Q51 21 38 23Z')+
   path(paper,'M33 9L43 17 42 20ZM51 3L53 14 50 16ZM66 16L57 19 69 9Z')+
   path(moss,'M46 18Q46 14 51 11Q57 14 56 18L51 24Z')+disc(cream,50,16,2)
- if(!front)return group('translate(100 0) scale(-1 1)',curl)+
-  joint('leg',46,54,path(ink,'M30 46L63 48 63 88 51 87 46 96 33 93 29 87Z'))+
-  wind(path(chestnut,'M29 33Q20 48 13 82L38 91 57 86 80 89Q69 55 64 36Z')+
+ if(!front)return {curl,legs:path(ink,'M30 46L63 48 63 88 51 87 46 96 33 93 29 87Z'),
+  coat:path(chestnut,'M29 33Q20 48 13 82L38 91 57 86 80 89Q69 55 64 36Z')+
    path(wine,'M28 40Q26 61 12 79L37 88 57 80 79 87Q59 59 64 38Z')+
    path(rust,'M41 43Q38 62 20 81L34 84Q47 64 46 45M52 41Q65 65 53 79L71 82Z')+
    path(sand,'M14 76L36 84 56 76 74 80 76 84 56 79 36 88 12 79Z')+
-   path(brass,'M45 70L40 55 48 59 53 49 56 62Z'))+
-  group('translate(93 0) scale(-1 1)',held(implement('sword',copper,cream)))+
-  helm(path(chestnut,'M31 8L42 19 58 18 69 8 67 34 52 48 32 36Z')+
-   path(copper,'M34 13L44 20 57 19 67 12 63 34 48 42 35 33Z')+leaves)+
-  path(cream,'M19 40Q26 28 38 32L49 37 62 31Q72 31 78 41L66 42 59 50 56 45 47 54 34 45 30 49Z')+
-  path(paper,'M23 39Q34 33 47 43L34 40 32 44ZM51 43Q68 31 74 39L64 38 60 43 58 40Z')
- return curl+path(ink,'M35 46L61 47 73 83 65 87 64 91 58 89 52 83 48 94 36 95 35 88 23 84Z')+
-  wind(path(wine,'M38 41Q21 46 15 77Q33 70 43 86L56 76 68 82 84 75Q72 58 63 42Z')+
+   path(brass,'M45 70L40 55 48 59 53 49 56 62Z'),
+  gear:implement('sword',copper,cream),
+  head:path(chestnut,'M31 8L42 19 58 18 69 8 67 34 52 48 32 36Z')+
+   path(copper,'M34 13L44 20 57 19 67 12 63 34 48 42 35 33Z')+leaves,
+  collar:path(cream,'M19 40Q26 28 38 32L49 37 62 31Q72 31 78 41L66 42 59 50 56 45 47 54 34 45 30 49Z')+
+  path(paper,'M23 39Q34 33 47 43L34 40 32 44ZM51 43Q68 31 74 39L64 38 60 43 58 40Z')}
+ return {curl,legs:path(ink,'M35 46L61 47 73 83 65 87 64 91 58 89 52 83 48 94 36 95 35 88 23 84Z'),
+  coat:path(wine,'M38 41Q21 46 15 77Q33 70 43 86L56 76 68 82 84 75Q72 58 63 42Z')+
   path(rust,'M27 53Q25 70 43 82L46 61ZM57 54Q64 78 81 74L68 55Z')+
-  path(sand,'M17 74Q31 70 41 81Q30 69 17 72M63 77Q75 80 82 74L80 78Z'))+
-  path(cream,'M40 48L63 49 58 72 48 84 42 70Z')+
-  path(moss,'M44 54L58 56 47 77Z')+
-  '<g data-quay-hand="left">'+path(ink,'M28 52L37 53 38 63 31 71 23 67Z')+
-  path(copper,'M24 60L34 56 36 62 30 68 25 66Z')+'</g>'+held(sword)+
-  path(cream,'M29 42L44 45 57 43 71 41 65 53 58 51 52 57 45 52 39 55Z')+
-  helm(face+leaves)+disc(brass,51,56,5)+disc(moss,51,56,3)
+  path(sand,'M17 74Q31 70 41 81Q30 69 17 72M63 77Q75 80 82 74L80 78Z'),
+  chest:path(cream,'M40 48L63 49 58 72 48 84 42 70Z')+
+  path(moss,'M44 54L58 56 47 77Z'),
+  off:path(ink,'M28 52L37 53 38 63 31 71 23 67Z')+
+  path(copper,'M24 60L34 56 36 62 30 68 25 66Z'),gear:sword,
+  collar:path(cream,'M29 42L44 45 57 43 71 41 65 53 58 51 52 57 45 52 39 55Z'),
+  head:face+leaves,badge:disc(brass,51,56,5)+disc(moss,51,56,3)}
 }
 function wintermere(front){
+ const {wing,gown,head,collar,badge}=wintermereParts(front)
+ return front?wings(wing)+gown+helm(head)+badge:wings(wing)+joint('ribbon',50,45,gown)+helm(head)+collar
+}
+function wintermereParts(front){
  const ice='#87bcc4',shadow='#23405b'
  const wing=path(ink,'M43 42Q14 27 7 59L3 75 16 69 14 77 28 74 27 80 39 76Z')+
   path(blue,'M46 44Q14 32 5 71L18 62 15 74 29 66 28 77 41 65Z')+
@@ -841,25 +871,37 @@ function wintermere(front){
  const coronet=path(blue,'M30 15L40 22 39 8 47 17 50 2 55 17 61 9 61 21 70 12 65 25 50 33 35 25Z')+
   path(ice,'M39 19L44 23 50 6 56 23 62 19 60 25 50 30 40 25Z')+
   path(paper,'M50 4L54 20 50 27 46 20Z')
- if(!front)return wings(wing)+
-  joint('ribbon',50,45,path(shadow,'M29 38Q24 66 39 91L46 89 50 98 58 90 64 90Q79 63 69 39Z')+
+ if(!front)return {wing,
+  gown:path(shadow,'M29 38Q24 66 39 91L46 89 50 98 58 90 64 90Q79 63 69 39Z')+
    path(blue,'M32 41Q28 65 42 88L46 82 50 92 56 82 62 86Q74 65 67 41Z')+
    path(ice,'M36 52L45 64 49 55 56 66 65 52 62 77 56 73 51 87 45 72 39 77Z')+
-   path(frost,'M38 54L50 68 63 54 59 67 54 64 50 76 46 65 41 68Z'))+
-  helm(path(shadow,'M21 9Q39 22 50 17Q65 23 79 8L73 35 50 52 26 37Z')+
+   path(frost,'M38 54L50 68 63 54 59 67 54 64 50 76 46 65 41 68Z'),
+  head:path(shadow,'M21 9Q39 22 50 17Q65 23 79 8L73 35 50 52 26 37Z')+
    path(frost,'M22 10Q42 27 52 20Q70 23 78 9L68 36 49 48 29 33Z')+
-   path(ice,'M26 17L45 27 50 37 64 25 74 19 67 36 50 45 31 34Z')+coronet)+
-  path(blue,'M20 41L37 30 51 39 64 30 80 42 69 56 50 66 28 53Z')+
+   path(ice,'M26 17L45 27 50 37 64 25 74 19 67 36 50 45 31 34Z')+coronet,
+  collar:path(blue,'M20 41L37 30 51 39 64 30 80 42 69 56 50 66 28 53Z')+
   path(frost,'M19 40L32 32 51 40 68 31 82 40 70 42 75 48 62 46 50 56 38 46 25 48 29 42Z')+
-  path(paper,'M21 39L32 32 50 39 68 31 81 39 68 36 51 46 32 36Z')
- return wings(wing)+
-  path(shadow,'M31 43L68 44Q70 79 62 88L54 91 50 97 43 91 34 86Z')+
+  path(paper,'M21 39L32 32 50 39 68 31 81 39 68 36 51 46 32 36Z')}
+ return {wing,gown:path(shadow,'M31 43L68 44Q70 79 62 88L54 91 50 97 43 91 34 86Z')+
   path(ice,'M31 47L69 47Q65 75 50 88Q35 74 31 47Z')+
   path(frost,'M34 47L66 47 61 65 57 62 50 80 43 64 39 66Z')+
-  path(paper,'M27 43L73 43 67 53 74 50 61 63 50 68 37 60 28 52 34 54Z')+
-  helm(face+coronet)+disc(shadow,50,61,10)+disc(ocean,50,61,8)+
+  path(paper,'M27 43L73 43 67 53 74 50 61 63 50 68 37 60 28 52 34 54Z'),
+  head:face+coronet,badge:disc(shadow,50,61,10)+disc(ocean,50,61,8)+
   repeat(6,i=>group('rotate('+i*60+' 50 61)',path(frost,'M49 61L49 57 46 55 49 56 50 52 51 56 54 55 51 57 51 61Z')))+
-  disc(paper,50,61,2)
+  disc(paper,50,61,2)}
+}
+function skull(id,front){
+ const [type,a,b,,h]=profiles[id],forge=type==='forge',grove=type==='grove'
+ return forge?
+  path(ink,'M32 28Q33 11 50 11Q68 10 69 28L64 37 51 43 34 36Z')+
+  path(cream,front?'M32 21Q49 2 68 23L65 31Q51 27 34 31Z':'M32 30Q34 10 48 11Q68 10 68 30L51 39Z')+
+  path(a,'M45 12L55 11 57 29 44 30Z')+(front?path(b,'M42 32L57 32 49 35Z'):'')
+  :grove?path(ink,'M29 35Q52 13 69 35Q54 57 45 48Z')+
+   path(id==='bramble'?wine:rust,front?'M34 32L31 9 43 20Q50 18 54 20L66 8 64 32 51 44Z':'M33 41L34 22 30 7 44 18 54 18 66 9 66 41Z')+
+   (front?path(cream,'M34 28L31 9 41 23 36 20ZM66 8L64 30 60 18 54 25Z'):path(a,'M32 39Q49 29 72 39L66 47 50 42 27 50Z'))
+   :path(ink,'M32 27Q36 8 51 11Q66 13 68 27L56 46 43 43Z')+
+    path(frost,front?'M31 22Q47 7 65 19L70 34 60 27 50 39 40 28 32 32Z':'M32 33Q33 10 51 10Q68 13 68 34Q54 25 32 33Z')+
+    (h==='tusk'?path(cream,'M37 25Q28 40 39 55L44 34ZM62 27L57 34 64 53Q70 32 62 27'):h==='fang'?path(paper,'M34 28L28 6 47 18 70 5 67 34L53 27 48 36Z'):'')
 }
 function character(id,front){
  if(!Object.hasOwn(profiles,id))return ''
@@ -870,19 +912,10 @@ function character(id,front){
  const [type,a,b,tool,h]=profiles[id]
  const right=held(implement(tool,a,b))
  if(type==='bloom')return bloom(h,front,a,b)+right
- const forge=type==='forge',grove=type==='grove',snow=type==='snow'
+ const grove=type==='grove',snow=type==='snow'
  const wide=['ram','tower','aegis','hammer'].includes(tool)
  const base=h==='wing'||h==='wings'?wing(a,b):grove&&front?tail(true,id==='maple'?wine:rust,b):''
- const head=forge?
-  path(ink,'M32 28Q33 11 50 11Q68 10 69 28L64 37 51 43 34 36Z')+
-  path(cream,front?'M32 21Q49 2 68 23L65 31Q51 27 34 31Z':'M32 30Q34 10 48 11Q68 10 68 30L51 39Z')+
-  path(a,'M45 12L55 11 57 29 44 30Z')+(front?path(b,'M42 32L57 32 49 35Z'):'')
-  :grove?path(ink,'M29 35Q52 13 69 35Q54 57 45 48Z')+
-   path(id==='bramble'?wine:rust,front?'M34 32L31 9 43 20Q50 18 54 20L66 8 64 32 51 44Z':'M33 41L34 22 30 7 44 18 54 18 66 9 66 41Z')+
-   (front?path(cream,'M34 28L31 9 41 23 36 20ZM66 8L64 30 60 18 54 25Z'):path(a,'M32 39Q49 29 72 39L66 47 50 42 27 50Z'))
-   :path(ink,'M32 27Q36 8 51 11Q66 13 68 27L56 46 43 43Z')+
-    path(frost,front?'M31 22Q47 7 65 19L70 34 60 27 50 39 40 28 32 32Z':'M32 33Q33 10 51 10Q68 13 68 34Q54 25 32 33Z')+
-    (h==='tusk'?path(cream,'M37 25Q28 40 39 55L44 34ZM62 27L57 34 64 53Q70 32 62 27'):h==='fang'?path(paper,'M34 28L28 6 47 18 70 5 67 34L53 27 48 36Z'):'')
+ const head=skull(id,front)
  const back=grove&&!front?tail(false,id==='maple'?wine:rust,b):''
  const mantle=id==='mechanarch'?path(cream,'M22 33Q37 19 47 26Q70 16 82 41L66 37 59 42 47 38 34 43 24 39 14 50Z'):''
  const plume=front||!['beak','goggles'].includes(h)?headdress(h,a,b):''
@@ -985,4 +1018,9 @@ function building(g,{b,active,on,rival,badgeIcon}){
  printStamps(g,[health(b,rival),progress])
  return true
 }
+// The cut pieces of one drawing, for the jointed crew in crew/cast.js.
+export const palette={ink,paper,sand,rust,mint,brass,cream,moss,ocean,frost,wine,night,blue,plum}
+export const press={path,disc,group,curve}
+export const anatomy={profiles,robeParts,brush,strands,bloomParts,pinion,skull,headdress,implement,matriarchParts,mechanarchParts,briarParts,wintermereParts}
+export const measure={width,unitScale,leaders,frontSlots,backSlots}
 export {enabled,arrange,draw,building,buildingArt,highlight,unit,figure,walk,perform,attack,flinch,dragColors,crewPortrait}

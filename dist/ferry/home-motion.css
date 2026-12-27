@@ -121,6 +121,11 @@
    gap:.7%!important; border:0!important; border-top:2px solid #dfa760!important;
    background:#151e2b!important; z-index:12!important; overflow:visible!important;
  }
+ /* Arena and Chests have a fourth tab. Give each visible button a column. */
+ .ferry-ui #modal-root .port-dock.garden-dock.fp-dock {
+   grid-template-columns:none!important; grid-auto-flow:column!important;
+   grid-auto-columns:minmax(0,1fr)!important;
+ }
  .ferry-ui #modal-root nav.port-dock.garden-dock button[data-home-tab] {
    --flag:#223741; --edge:#57615e;
    box-sizing:border-box!important; display:flex!important; flex-direction:column!important; position:relative!important;

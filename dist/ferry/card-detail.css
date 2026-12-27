@@ -119,6 +119,10 @@
   .ferry-ui #modal-root .spell-progression-page .sp-decks-header {
     height:clamp(46px,6dvh,64px)!important;min-height:0!important;background:#19393f!important;
   }
+  /* Extend the touch target past the 40px circle without moving the printed arrow. */
+  .ferry-ui #modal-root .spell-progression-page .sp-decks-header .sp-back::before {
+    content:""!important;position:absolute!important;inset:-4px!important;
+  }
   .ferry-ui #modal-root .spell-progression-page .sp-paper {
     background:var(--fd-scroll)!important;overflow:auto!important;scrollbar-width:none;
     overscroll-behavior:contain;min-height:0!important;border:0!important;padding:0!important;

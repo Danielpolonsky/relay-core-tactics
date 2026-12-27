@@ -31,10 +31,13 @@ async function main(){
     localStorage.setItem('relay.match.v7',JSON.stringify(save))
    },save)
    await p.goto(url,{waitUntil:'domcontentloaded'})
+   await p.addLocatorHandler(p.locator('#ferry-guide:not([hidden]) [data-fg-close]').first(),el=>el.click())
    await p.locator('#battle').click()
+   if(await p.locator('#resume-match').isVisible())await p.locator('#resume-match').click()
    await p.locator('#ff-readings .ff-hp').first().waitFor()
    await p.locator('[id="unit-S:patch"] .unit-hit').click()
-   await p.locator('[data-basic="step"]').click()
+   // Choosing an allied unit already selects Move. Tapping it again cancels.
+   await p.locator('[data-basic="step"].active').waitFor()
    assert.match(await p.locator('#selected-details').innerText(),/1 hex\./)
    await p.locator('#cancel').click()
    const painted=async id=>{

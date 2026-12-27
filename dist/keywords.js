@@ -153,7 +153,10 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
  root.addEventListener('pointerup',event=>{const press=keywordPointer;keywordPointer=null;if(press&&press.word===event.target.closest?.('[data-kw]')&&press.word.closest('button:disabled')&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<8){event.preventDefault();event.stopImmediatePropagation();show(press.word);}},true);
  root.addEventListener('pointercancel',()=>{keywordPointer=null;},true);
  root.addEventListener('dblclick',event=>{if(event.target.closest?.('[data-kw]')){event.preventDefault();event.stopPropagation();}},true);
- root.addEventListener('keydown',event=>{
+ // The full-page glossary must handle keys before the guide and board
+ // shortcuts capture Escape. Keep embedded glossaries scoped to their root.
+ const keyRoot=root===document.body?document:root;
+ keyRoot.addEventListener('keydown',event=>{
   const word=event.target.closest?.('[data-kw]');if(word&&(event.key==='Enter'||event.key===' ')){event.preventDefault();event.stopImmediatePropagation();show(word);return;}
   if(popover.hidden)return;
   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();hide(true);return;}

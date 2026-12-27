@@ -3,6 +3,7 @@ import {inspectionHarbor} from './ferry/insignia.js';
 import {mark as harborMark} from './ferry/harbor.js';
 import * as Field from './ferry/field.js';
 import * as Combat from './ferry/combat.js';
+import * as Living from './ferry/crew/live.js';
 import {crewCard,orderCard} from './ferry/cards.js';
 import {paintHUD,castCardBack} from './ferry/hud.js';
 import {ropePauseHTML,wireRopePause,warmRopePause} from './pause-rope.js';
@@ -41,7 +42,7 @@ import {getRarityMeta} from './rarity.js';
 import {makeLesson,lessonCommand,lessonComplete} from './lessons.js';
 import {chooseAction,DIFFICULTIES,difficultyProfile} from './bot.js';
 import {attachPracticeBot,botAlias,botMatchOptions} from './bot-opponents.js';
-import {botRosterEntryHTML,openBotOpponents,recordPracticeResult} from './bot-opponent-ui.js';
+import {botRosterEntryHTML,openBotOpponents,savePracticeResult} from './bot-opponent-ui.js';
 import * as Training from './training.js';
 import * as School from './training-save.js';
 import * as Guides from './guides.js';
@@ -53,7 +54,7 @@ import {RankedRoom} from './ranked-online.js';
 import {mountChestUI} from './chest-ui.js';
 import {presentResearchCompletion,validResearchCompletion} from './progression/research-view.js';
 import {applyArenaHomeTheme,applyArenaAmbientTheme,mountArenaRoute,preloadArenaUI} from './progression/arena-route-view.js';
-import {Account} from './account.js';
+import {Account,sameDeckRecipes} from './account.js';
 import * as SB from './storybook.js';
 import {createGarden} from './garden.js';
 import * as X from './extras.js';
@@ -74,8 +75,71 @@ function rememberFirstVisit(choice){firstVisitChoice=choice;try{localStorage.set
 
 let textOpen=false,firstBuildHex=null,cycleMode=false;
 let settings={threat:false,coach:0,sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false},custom=null;
-try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};custom=JSON.parse(localStorage.getItem(CUSTOM)||'null');if(custom){custom=E.completeDeck(custom);E.validateDeck(custom);}}catch{custom=null;}
-let savedDecks=[];try{savedDecks=JSON.parse(localStorage.getItem('relay.decks.v3')||'[]').flatMap(d=>{try{const upgraded=E.completeDeck(d);E.validateDeck(upgraded);return [upgraded];}catch{return [];}});}catch{}
+try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};}catch{}
+let savedDecks=[],selectedDecks,guestDecksUnreadable=false,guestDeckBytes;
+const GUEST_LIST='relay.decks.v3',GUEST_CHOICE='relay.activeDeck.v1',GUEST_RECOVERY='relay.decks.recovery.v1';
+// When an edit changes more than one key, the recipe list is the commit
+// point. Until then, a fresh reader can reconstruct the previous selection
+// and custom deck even if the device stopped accepting rollback writes.
+function readGuestDeckBytes(){
+ return Object.fromEntries([GUEST_LIST,GUEST_CHOICE,CUSTOM].map(key=>[key,localStorage.getItem(key)]));
+}
+function recoverGuestDecks(bytes){
+ const marker=localStorage.getItem(GUEST_RECOVERY);
+ if(marker===null)return;
+ const {list,changes}=JSON.parse(marker);
+ if((list!==null&&typeof list!=='string')||!Array.isArray(changes)||!changes.length||changes.length>2||
+   changes.some(([key,prior,value])=>![GUEST_CHOICE,CUSTOM].includes(key)||
+   (prior!==null&&typeof prior!=='string')||typeof value!=='string'))throw Error('Unreadable deck recovery record.');
+ if(bytes[GUEST_LIST]===list){
+  for(const [key,prior,value] of changes){
+   if(bytes[key]!==value)continue;
+   bytes[key]=prior;
+   try{
+    if(localStorage.getItem(GUEST_RECOVERY)!==marker||localStorage.getItem(key)!==value){guestDecksUnreadable=true;continue;}
+    if(prior===null)localStorage.removeItem(key);
+    else localStorage.setItem(key,prior);
+   }catch{guestDecksUnreadable=true;}
+  }
+ }
+ if(!guestDecksUnreadable&&localStorage.getItem(GUEST_RECOVERY)===marker)localStorage.removeItem(GUEST_RECOVERY);
+}
+function loadGuestDecks(){
+ custom=null;
+ guestDeckBytes={};
+ guestDecksUnreadable=false;
+ try{
+  guestDeckBytes=readGuestDeckBytes();
+  recoverGuestDecks(guestDeckBytes);
+ }catch{guestDecksUnreadable=true;}
+ try{
+  const previous=JSON.parse(guestDeckBytes[CUSTOM]);
+  if(previous){const d=E.completeDeck(previous);E.validateDeck(d);custom=d;}
+ }catch{}
+ savedDecks=[];
+ try{
+  const stored=JSON.parse(guestDeckBytes[GUEST_LIST]??'[]');
+  savedDecks=validDecks(stored);
+  guestDecksUnreadable||=!Array.isArray(stored)||savedDecks.length!==stored.length;
+ }catch{guestDecksUnreadable=true;}
+ selectedDecks=guestDeckChoices();
+ settings.activeDeck=selectedDecks;
+}
+// Guest preferences predate per-owner storage. Prefer each valid guest
+// choice over the shared settings copy left by older signed-in clients.
+function guestDeckChoices(){
+ let guest;
+ try{guest=JSON.parse(guestDeckBytes[GUEST_CHOICE]);}catch{}
+ const choices={};
+ for(const [mode,size,presets] of [['assault',4,C.assaultPresets],['heist',3,C.presets]]){
+  const id=[guest?.[mode],settings.activeDeck?.[mode]].find(id=>typeof id==='string'&&(
+   presets.some(d=>d.id===id)||savedDecks.some(d=>d.id===id&&d.characters.length===size)||
+   (custom?.characters.length===size&&(custom.id||'custom')===id)));
+  if(id)choices[mode]=id;
+ }
+ return choices;
+}
+loadGuestDecks();
 const faction=id=>C.factions.find(f=>f.id===id),unitFaction=id=>faction(CH[id]?.faction),factionName=id=>faction(id)?.name||id;
 let setupObjective='assault';
 const allDecks=()=>{const size=setupObjective==='assault'?4:3,presets=setupObjective==='assault'?C.assaultPresets:C.presets;return [...presets,...savedDecks.filter(d=>d.characters.length===size),...(custom&&custom.characters.length===size&&!savedDecks.some(d=>d.id===custom.id)?[{...custom,id:custom.id||'custom',name:custom.name||'My crew'}]:[])];};
@@ -110,20 +174,45 @@ function refreshCollection(){landingPages.clear();policyMemo=null;return collect
 const scopedKey=k=>collectionUI?k+':'+collectionUI.scope:k;
 function savedLocal(key,value){if(!collectionUI&&!fixedStatOnly())return false;try{localStorage.setItem(scopedKey(key),JSON.stringify(value));return true;}catch{return false;}}
 function validDecks(ds){return (Array.isArray(ds)?ds:[]).flatMap(d=>{try{const x=E.completeDeck(d);E.validateDeck(x);return [x];}catch{return [];}});}
-function scopeCollectionLocal(){
+function scopeCollectionLocal(verified){
  if(!collectionUI)return;
- const verified=collectionUI.verifiedDeckSnapshot?.decks;
- try{const scoped=localStorage.getItem(scopedKey('relay.decks.v3'));
-  if(verified)savedDecks=validDecks(verified);
-  else if(scoped!==null)savedDecks=validDecks(JSON.parse(scoped));
-  else if(collectionUI.scope!=='guest')savedDecks=[];
+ const owner='acct:'+account.name.toLowerCase(),snapshot=account.session;
+ if(!account.isCurrent(snapshot)||collectionUI.scope!==owner||verified?.username?.toLowerCase()!==account.name.toLowerCase())
+  throw Error('Account changed. Please reload.');
+ // A pending full-list edit (including an intentional empty list) was based
+ // on the stored revision. Preserve both until a successful conflict-aware save.
+ if(snapshot.dirty){
+  try{
+   const pending=JSON.parse(localStorage.getItem(scopedKey('relay.decks.v3')));
+   const decks=validDecks(pending);
+   if(!Array.isArray(pending)||pending.length!==decks.length||
+      decks.some(d=>typeof d.id!=='string'||!/^[-\w]{1,60}$/.test(d.id))||
+      new Set(decks.map(d=>d.id)).size!==decks.length)throw Error('Invalid pending decks.');
+   const active=localStorage.getItem(scopedKey('relay.activeDeck.v1'));
+   selectedDecks=snapshot.pendingActive??(active?JSON.parse(active):verified.activeDeck||{});
+   savedDecks=decks;
+   syncState='saving';
+  }catch{
+   // Keep the original local bytes for recovery. Do not upload a partial list
+   // or block access to unrelated account features.
+   savedDecks=validDecks(verified.decks);
+   selectedDecks=verified.activeDeck||{};
+   syncState='blocked';
+  }
+ }else{
+  if(!account.acceptProfile(verified,snapshot))throw Error('Account changed. Please reload.');
+  savedDecks=validDecks(verified.decks);
+  selectedDecks=verified.activeDeck||{};
   savedLocal('relay.decks.v3',savedDecks);
+  savedLocal('relay.activeDeck.v1',selectedDecks);
+ }
+ try{
   const priorScope=localStorage.getItem(scopedKey(CUSTOM));custom=priorScope?JSON.parse(priorScope):(collectionUI.scope==='guest'?custom:null);
   if(custom&&!savedDecks.some(x=>x.id===custom.id)&&collectionUI.scope!=='guest')custom=null;
   const match=localStorage.getItem(scopedKey(SAVE));
+  practiceKey=scopedKey(SAVE);practiceBytes=match;
   if(match){const v=JSON.parse(match);E.invariants(v.state);if(v.version===1&&(!v.initial.cabinetOwner||v.initial.cabinetOwner===collectionUI.scope))savedGame=v;}
   else if(collectionUI.scope!=='guest'||savedGame?.initial?.cabinetOwner&&savedGame.initial.cabinetOwner!==collectionUI.scope)savedGame=null;
-  const active=localStorage.getItem(scopedKey('relay.activeDeck.v1'));if(active)settings.activeDeck=JSON.parse(active);else if(verified)settings.activeDeck=collectionUI.verifiedDeckSnapshot.activeDeck||{};
  }catch(e){collectionError='Stored collection data could not be read safely.';}
 }
 let campaignCabinet=null,campaignRun=null,campaignPending=false,campaignOutcome=null;
@@ -547,8 +636,11 @@ let tutorial=null,tutorialReturn=null;
 const spotlight=new Lantern({next:()=>lessonInput('next'),pause:tutorialMenu,hint:()=>{
  tutorial.hint=(tutorial.hint+1)%((stage()?.hints?.length||0)+1);tutorial.feedback='';renderTutorial()
 }});
-let savedGame=null;try{const save=JSON.parse(localStorage.getItem(SAVE)||'null');if(save?.version===1&&E.compatibleContent(save.state)){E.invariants(save.state);savedGame=save;}}catch{}
-const arena=createArena({engine:E,content,robot,modal,closeModal,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,resultExtra:()=>storyHTML(arenaSettled,true),topExtra:()=>dailyHTML(),
+// Compare with the exact bytes loaded by this page. A frozen practice tab
+// must never replace a later save, including a rematch or an undo.
+let practiceKey=SAVE,practiceBytes=null;
+let savedGame=null;try{practiceBytes=localStorage.getItem(SAVE);const save=JSON.parse(practiceBytes||'null');if(save?.version===1&&E.compatibleContent(save.state)){E.invariants(save.state);savedGame=save;}}catch{}
+const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:()=>storyHTML(arenaSettled,true),topExtra:()=>dailyHTML(),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
 function resumeArenaMatch(saved){handView=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
@@ -702,7 +794,7 @@ function dressBattle(){
  }
  $('#energy').insertAdjacentHTML('beforeend',Paint.energy(state.players[battleHudTeam()].energy,turnBudget(battleHudTeam())));
  // Keep emergency Thaw in the clear header gutter in narrow portrait battles.
- const thaw=$('#thaw-command'),rivalCounter=$('#rival-chip'),thawGutter=illustrated&&rowToolsMQ.matches&&!thaw.hidden;
+ const thaw=$('#thaw-command'),rivalCounter=$('#rival-chip'),thawGutter=illustrated&&!document.body.classList.contains('ferry-ui')&&rowToolsMQ.matches&&!thaw.hidden;
  for(const [el,props] of [[thaw,{'--x':'2.5%','--y':'8.8%','--w':'21.5%','--paint-height':'4%'}],[rivalCounter,{left:matchMedia('(max-width:340px)').matches?'-3%':'.6%',top:'13.65%','max-width':'13%'}]])if(el)for(const [key,val] of Object.entries(props)){if(thawGutter)el.style.setProperty(key,val,'important');else el.style.removeProperty(key);}
  const cycle=$('#cycle-selected');
  if(!cycle.querySelector('.enamel'))cycle.insertAdjacentHTML('beforeend',Paint.cycle());
@@ -1054,7 +1146,7 @@ function ferryOrder(command,prev,next,cardRect){
  const actor=command.actorId&&(next.units[command.actorId]||prev.units[command.actorId]),plan=orderMotion(command,prev,next,actor);
  if(command.type==='play'){const d=CA[prev.cardInstances[command.cardId]?.definitionId];flyCard(cardRect,plan?.targets[0]||actor?.position,d&&factionOfDef(d));}
  const lead=next.events.find(e=>e.type==='damage'&&e.unitId!==e.sourceId),striker=lead&&(E.entity(next,lead.sourceId)||E.entity(prev,lead.sourceId));
- const end=Combat.play({drawActor:Field.unit,command,prev,next,plan,pace:animK,intent:!!striker&&striker.team!==viewTeam(),card:!!cardRect,E,xy,faction:id=>CH[id]?.faction,sound,hurt:(hits,at)=>juice(prev,next,at,hits)});
+ const end=Combat.play({drawActor:Field.unit,command,prev,next,plan,pace:animK,intent:!!striker&&striker.team!==viewTeam(),card:!!cardRect,E,xy,faction:id=>CH[id]?.faction,sound,hurt:(hits,at)=>juice(prev,next,at,hits),crew:Living.order});
  if(actor&&next.units[actor.id]?.position&&next.events.some(e=>e.type==='ko'||e.type==='buildingDestroyed'))setTimeout(()=>say(actor.team,'cheer'),end+700);
  for(const tm of ['S','N']){const was=E.general(prev,tm),now=E.general(next,tm);if(was&&now&&now.health<was.health){setTimeout(()=>say(tm,'hurt',true),end+250);setTimeout(()=>sound('hurt'),end+10);}}
  return end;
@@ -1155,7 +1247,65 @@ function banner(text){
 }
 
 function applySettings(){if(audio||navigator.userActivation?.hasBeenActive||!settings.music)syncMusic();$('#help').innerHTML=icon('help');$('#menu').innerHTML=icon('menu');$('#threat-toggle').innerHTML=icon('eye')+'<span class="tt-label">Enemy reach</span>';$('#threat-toggle').setAttribute('aria-label','Enemy reach');$('#undo').innerHTML=icon('undo')+'Undo';$('#end-turn').innerHTML='End<i class="et-word"> turn</i> <span>'+icon('next')+'</span>';$('#end-turn').setAttribute('aria-label','End turn');document.body.classList.toggle('reduced-motion',!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('high-contrast',settings.contrast);$('#sound').innerHTML=icon(settings.sound?'sound':'mute');$('#sound').style.opacity=settings.sound?'1':'.45';$('#sound').title=`Sound is ${settings.sound?'on':'off'}`;$('#sound').setAttribute('aria-pressed',String(settings.sound));try{localStorage.setItem(SETTINGS,JSON.stringify(settings));}catch{}}
-function save(){if(state.mode==='lesson'||starterTrial||campaignRun||state.campaignRun||state.boardTest||onlineEnabled||tutorial||scene||replay||!restored)return;if(arena.saveMatch({state,initial,log}))return;try{savedGame=structuredClone({version:1,state,initial,log});if(!savedLocal(SAVE,savedGame))throw Error('Save unavailable');$('#save-status').textContent='● SAVED';}catch{$('#save-status').textContent='SAVE UNAVAILABLE';}}
+// Only report a saved local battle after its current position reached storage.
+const localSaveProblems={
+ changed:{status:'Save changed',note:'The saved battle changed in another tab. This position has not been saved.'},
+ unavailable:{status:'Not saved',note:'This position could not be saved. Free up space on this device and retry.'}
+};
+let lastSaveProblem;
+function save(){
+ if(state.mode==='lesson'||starterTrial||campaignRun||state.campaignRun||state.boardTest||onlineEnabled||tutorial||scene||replay||!restored)return;
+ let failure;
+ if(!arena.saveMatch({state,initial,log},reason=>{failure=reason;}))failure=savePractice();
+ const problem=localSaveProblems[failure];
+ if(problem&&problem!==lastSaveProblem&&!document.hidden&&!modalOpen)toast(problem.note);
+ lastSaveProblem=problem;
+ return problem;
+}
+function leaveAfterSave(leave){
+ const problem=save();
+ if(!problem){leave();return;}
+ showSaveProblem(problem,()=>leaveAfterSave(leave));
+}
+function showSaveProblem(problem,retry,finished=false){
+ modal(`<h2>${problem.status}</h2><p>${problem.note} Reloading will discard unsaved moves.</p>
+  <div class="modal-actions"><button class="primary" id="retry-save">Retry save</button>
+  <button class="secondary" id="keep-playing">${finished?'View without saving':'Keep playing'}</button>
+  <button class="danger" id="discard-and-reload">Reload without saving</button></div>`);
+ $('#retry-save').onclick=retry;
+ $('#keep-playing').onclick=finished?()=>{restored=false;result();}:closeModal;
+ // Do not let pagehide revive the position the player chose to discard.
+ $('#discard-and-reload').onclick=()=>{restored=false;location.reload();};
+}
+// The board is stored before the final animation. A reload can interrupt
+// either the result timer or the pending record lock, so recover from that
+// exact saved board. Never award account rewards or replay a command here.
+async function recoverPractice(){
+ const s=savedGame?.state,first=savedGame?.initial;
+ if(!first||s?.phase!=='ended'||s.mode!=='solo'||s.boardTest||s.arenaRun||s.campaignRun)return true;
+ if(first.cabinetOwner&&first.cabinetOwner!==collectionUI?.scope)return true;
+ try{
+  if(!practiceBytes||localStorage.getItem(practiceKey)!==practiceBytes)return true;
+  const stored=JSON.parse(practiceBytes);
+  if(stored?.version!==1||JSON.stringify(stored.state)!==JSON.stringify(s)||!E.compatibleContent(s))return true;
+  if(s.botOpponentId)return savePracticeResult(s,first,localStorage)!=='failed';
+  const result=X.saveSoloRecord(localStorage,s,X.soloRecordId(s,first));
+  const saved=result?.pending?await result.pending:result;
+  if(!saved)return false;
+  record=saved.record;
+  return true;
+ }catch{return false;}
+}
+function savePractice(){
+ const status=$('#save-status');
+ try{
+  if(practiceKey!==scopedKey(SAVE)||(!collectionUI&&!fixedStatOnly()))throw Error('Save unavailable');
+  if(localStorage.getItem(practiceKey)!==practiceBytes){status.textContent='SAVE CHANGED · RELOAD';return 'changed';}
+  const current=structuredClone({version:1,state,initial,log}),bytes=JSON.stringify(current);
+  if(bytes!==practiceBytes)localStorage.setItem(practiceKey,bytes);
+  practiceBytes=bytes;savedGame=current;status.textContent='● SAVED';
+ }catch{status.textContent='SAVE UNAVAILABLE';return 'unavailable';}
+}
 const hexPts=(x,y,r=41.5)=>Array.from({length:6},(_,i)=>{const t=(30+60*i)*Math.PI/180;return `${(x+r*Math.cos(t)).toFixed(1)},${(y+r*Math.sin(t)).toFixed(1)}`;}).join(' ');
 const tileHash=p=>{let h=Math.imul(p.q+97,374761393)^Math.imul(p.r+31,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
 const homeOf=p=>E.isAssault(state)?(p.r>=3?'S':p.r<=-3?'N':null):E.side('S',state).extraction.some(v=>E.eq(v,p))?'S':E.side('N',state).extraction.some(v=>E.eq(v,p))?'N':null;
@@ -1511,7 +1661,11 @@ function dismissOrder(){
  dismissActionHelp()
  render()
 }
+// Reading a rule is part of choosing the order. Keep the live targets
+// and the focus anchor intact, including words inside a disabled control.
+const orderExplanation=target=>target.closest?.('[data-kw],#kw-pop,#ferry-guide[data-kind="tip"]');
 function outsideOrder(e){
+ if(orderExplanation(e.target))return
  if(modalOpen||!humanTurn()||(!hasSelection()&&!cycleMode))return
  // These controls resolve the current order or select a new one themselves.
  if(e.target.closest?.('[data-hex],#tokens .unit,#building-tokens .building,[data-card],[data-deploy-pick],[data-basic],[data-actor],[data-option],#general-command,#thaw-command,#confirm,#cancel,#cycle,#cycle-side,#cycle-selected,#ferry-outcome,#action-options'))return
@@ -1520,7 +1674,7 @@ function outsideOrder(e){
 document.addEventListener('click',outsideOrder,true)
 // Disabled buttons do not dispatch clicks on mobile or desktop.
 document.addEventListener('pointerup',e=>{
- if(e.isPrimary&&e.button===0&&!modalOpen&&(hasSelection()||cycleMode)&&humanTurn()&&e.target.closest?.('#app button:disabled'))dismissOrder()
+ if(e.isPrimary&&e.button===0&&!modalOpen&&(hasSelection()||cycleMode)&&humanTurn()&&!orderExplanation(e.target)&&e.target.closest?.('#app button:disabled'))dismissOrder()
 },true)
 function selectBasic(action,id=null){
  if(!humanTurn())return;
@@ -1569,7 +1723,7 @@ function renderReadout(){const pill=$('#turn-pill');if(!pill)return;let ro=$('#s
  const c=CH[u.characterId],r=definingRule(c),mv=E.moveRange(state,u),stat=(ic,v,k)=>`<span class="ro-stat ${k}">${inkIcon(ic,11)}${v}</span>`;
  ro.dataset.unit=u.id;ro.innerHTML=`<span class="ro-name"><b data-user-text>${u.isGeneral?'♛ ':''}${esc(c.name)}</b>${r?`<small data-user-text>${esc(r.name)}</small>`:''}</span><span class="ro-stats">${stat('heart',u.health,'hp')}${u.shield?stat('shield',u.shield,'sh'):''}${stat('move',mv,'mv')}${stat('jab',E.jabPower(u),'jb')}${stat('range',E.jabRange(u),'rg')}</span>`;
  ro.setAttribute('aria-label',`${c.name}: ${u.health} health${u.shield?', '+u.shield+' shield':''}, move ${mv}, jab ${E.jabPower(u)}, range ${E.jabRange(u)}.${r?' '+r.name+': '+ruleLine(r):''} Open full details`);
- const host=ro.offsetParent;if(host){const hr=host.getBoundingClientRect(),pr=pill.getBoundingClientRect(),acts=$('.topbar .top-actions')?.getBoundingClientRect(),room=Math.max(pr.width,(acts&&acts.left>pr.right?acts.left:pr.right)-pr.left-6);Object.assign(ro.style,{left:(pr.left-hr.left)+'px',top:(pr.top-hr.top)+'px',minWidth:pr.width+'px',maxWidth:room+'px',height:pr.height+'px'});}}
+ return ()=>{const host=ro.offsetParent;if(host){const hr=host.getBoundingClientRect(),pr=pill.getBoundingClientRect(),acts=$('.topbar .top-actions')?.getBoundingClientRect(),room=Math.max(pr.width,(acts&&acts.left>pr.right?acts.left:pr.right)-pr.left-6);Object.assign(ro.style,{left:(pr.left-hr.left)+'px',top:(pr.top-hr.top)+'px',minWidth:pr.width+'px',maxWidth:room+'px',height:pr.height+'px'});}};}
 function renderTurnPill(){const pill=$('#turn-pill'),who=$('#turn-who');if(!pill||!who)return;const ended=state.phase==='ended',local=state.mode==='local',online=onlineEnabled&&onlineView?.state,mine=!ended&&!replay&&(online?state.activeTeam===onlineView.you:local?true:state.activeTeam===viewTeam());
  who.textContent=$('#phase-title').textContent;pill.classList.toggle('mine',mine&&(!local||state.activeTeam==='S')&&!(online&&onlineView.you==='N'));pill.classList.toggle('north',!ended&&(local||online&&onlineView.you==='N'&&mine)&&state.activeTeam==='N');pill.classList.toggle('theirs',!ended&&!replay&&!mine);pill.classList.toggle('thinking',!ended&&!mine&&!!busy);pill.classList.toggle('over',ended);
  document.body.classList.toggle('rival-turn',!ended&&!replay&&!mine);}
@@ -1584,7 +1738,7 @@ function renderCommand(){const t=state.activeTeam,p=state.players[t],human=human
  meter.setAttribute('aria-description',refill);
  $('#end-turn').disabled=state.phase!=='actions'||replay||!human;$('#end-turn').classList.toggle('nudge',human&&!hasSelection()&&p.energy===0);$('#cycle').disabled=!selectedCard||p.cyclesUsed>0||!human;$('#cycle-hint').textContent=p.cyclesUsed?'used this turn':'1 free / turn';$('#confirm').hidden=true;$('#cancel').hidden=!hasSelection();{const cs=$('#cycle-selected');if(cs)cs.hidden=!(mode==='printed'&&selectedCard&&human&&!p.cyclesUsed&&!replay);}$('#selected-details').innerHTML='';$('#action-options').innerHTML='';$('#preview').innerHTML='';$('#instruction').classList.remove('warn');
  const st=stepState();$('#steps').hidden=!human;$$('#steps li').forEach(li=>{const n=+li.dataset.step;li.classList.toggle('done',st>n);li.classList.toggle('now',st===n);});renderCoach();
- document.body.classList.toggle('selecting',(hasSelection()||!!selectedBuilding)&&human);document.body.classList.toggle('card-mode',mode==='printed'&&!!selectedCard);document.body.classList.toggle('deploy-mode',mode==='deploy');document.body.classList.toggle('building-mode',!!selectedBuilding&&human);document.body.classList.toggle('basic-mode',['step','jab','handoff','thaw'].includes(mode)&&!selectedBuilding);{const key=[selectedCard,mode,actorId,selectedBuilding].join('|');if(key!==renderCommand.key){renderCommand.key=key;textOpen=false;$('.command-panel').scrollTop=0;}}
+ document.body.classList.toggle('selecting',(hasSelection()||!!selectedBuilding)&&human);document.body.classList.toggle('card-mode',mode==='printed'&&!!selectedCard);document.body.classList.toggle('deploy-mode',mode==='deploy');document.body.classList.toggle('building-mode',!!selectedBuilding&&human);document.body.classList.toggle('basic-mode',['step','jab','handoff','thaw'].includes(mode)&&!selectedBuilding);{const key=[selectedCard,mode,actorId,selectedBuilding].join('|');if(key!==renderCommand.key){renderCommand.key=key;textOpen=false;renderCommand.resetScroll=true;}}
  const activeRobot=state.units[actorId];const tb=$('#thaw-command');tb.hidden=!E.alive(state,hudTeam).some(u=>E.cold(state,u));tb.disabled=!human||p.energy<1;tb.classList.toggle('active',mode==='thaw');tb.setAttribute('aria-label','Thaw · 1 energy');tb.setAttribute('aria-pressed',String(mode==='thaw'));const gb=$('#general-command'),g=E.general(state,hudTeam),ability=battleHudAbility(g);if(gb){gb.hidden=!E.isAssault(state);gb.disabled=!human||!g?.position;gb.innerHTML=ability?robot(g.characterId,hudTeam,30)+'<span>'+ability.name+'<small>General command · once per turn</small></span>'+(g.generalAbilityTurn===state.globalTurn?' <span class="used-badge">Used</span>':' <b>'+ability.energy+svgIcon('bolt')+'</b>'):'General ability';gb.setAttribute('aria-label',ability?ability.name+' · general command · '+ability.energy+' energy'+(g.generalAbilityTurn===state.globalTurn?' · used this turn':''):'General ability');gb.classList.toggle('active',mode==='general');}
  $$('[data-basic="handoff"]').forEach(el=>el.hidden=E.isAssault(state));
  {const fz=!!activeRobot&&E.frozen(state,activeRobot);document.body.classList.toggle('frozen-pick',fz);$$('[data-basic="step"],[data-basic="jab"]').forEach(el=>el.classList.toggle('frozen-off',fz));tb.classList.toggle('lead',fz);}
@@ -1638,7 +1792,8 @@ function highlight(){const targets=new Set(actorId?available.flatMap(actionFocus
   const base=el.dataset.home?(el.dataset.home===viewTeam()?'Your':'Rival')+el.dataset.base.replace(/^(Your|Rival)/,''):el.dataset.base;
   const pieces=[base,descriptions.get(k),k===coreOnGround&&'Core on ground',danger?.has(k)&&'Within enemy reach'];
   el.setAttribute('aria-label',pieces.filter(Boolean).join('. ')+(legal?', legal target':'')+(ch?', chosen':''));
-  el.setAttribute('tabindex',choosing?(legal?'0':'-1'):el.dataset.tab);
+  const tab=choosing?(legal?'0':'-1'):el.dataset.tab;
+  if(el.getAttribute('tabindex')!==tab)el.setAttribute('tabindex',tab);
  }
  $('#route').innerHTML=firstBuildHex? (selectedAction?.hexes||[firstBuildHex]).map((p,i)=>{const v=xy(p);return '<g transform="translate('+v.x+' '+v.y+')" pointer-events="none"><circle r="18" fill="#f4c443" stroke="#102225" stroke-width="2"/><text y="6" text-anchor="middle" fill="#102225" font-size="18" font-weight="700">'+(E.eq(p,firstBuildHex)?1:2)+'</text></g>';}).join(''):selectedAction?.path?.length?(()=>{const pts=[state.units[selectedAction.actorId].position,...selectedAction.path].map(xy),end=pts.at(-1);return lightPath(pts);})():'';
  // The leaf itself is the signal. Keep legal targets above danger estimates.
@@ -1658,7 +1813,7 @@ function highlight(){const targets=new Set(actorId?available.flatMap(actionFocus
  for(const key of targets)marks.set(key,occupied.has(key)?'coral':'aqua');
  // A sole legal action may already be preselected before the player taps.
  if(focused||firstBuildHex||available.length>1)for(const key of chosen)marks.set(key,'amber');
- if(Field.enabled())Field.highlight(marks,state,xy);else Pond.signals(marks);
+ if(Field.enabled()){Field.highlight(marks,state,xy);Living.sync(state,xy,entryActive);Combat.watch()}else Pond.signals(marks);
 }
 // Phones: the selected card/unit panel never scrolls. Shrink its text step by step until everything fits.
 function fitSelected(){const el=$('#selected-details');if(!el)return;el.style.removeProperty('--sel-fs');el.classList.remove('squeeze');
@@ -1667,7 +1822,7 @@ function fitSelected(){const el=$('#selected-details');if(!el)return;el.style.re
  el.classList.toggle('scrollable',el.scrollHeight>el.clientHeight+2);}
 function render(){{const a=document.activeElement,rf=a&&a!==document.body&&a.closest?.('#app')?elKey(a):null;if(rf)requestAnimationFrame(()=>{const now=document.activeElement;if(!now||now===document.body||!now.isConnected){const t=document.querySelector(rf);t?.focus?.({preventScroll:true});}});}document.body.classList.toggle('learning-match',!!scene||!!tutorial);renderReplayBar();requestAnimationFrame(fitSelected);renderReturns();document.body.classList.toggle('assault',E.isAssault(state));if(!tutorial&&(settings.coach??0)===0&&actorId&&humanTurn())coachStep(0);if(!tutorial&&(settings.coach??0)===2&&selectedCard)coachStep(2);renderFactionStatus();renderBattleEvolution();renderPlaques();renderCrew();renderUnits();renderBuildings();renderHand();renderCommand();highlight();$('#undo').hidden=!lastUndo||!humanTurn()||state.phase==='ended';
  const A=E.isAssault(state);for(const t of ['S','N']){const g=A&&E.general(state,t),side=t==='S'?'south':'north',max=g?E.unitMaxHealth(g):C.rules.assault.generalHealth;$('#'+side+'-score').innerHTML=A?g.health+' <i>/ '+max+'</i>'+(g.shield?' <i style="color:#4a8fc9">+'+g.shield+'◇</i>':''):state.players[t].score+' <i>/ 2</i>';$('#'+side+'-bar').innerHTML=A?Array.from({length:max},(_,i)=>'<i class="'+(i<g.health?'on':'')+'"></i>').join(''):Array.from({length:2},(_,i)=>'<i class="'+(i<state.players[t].score?'on':'')+'"></i>').join('');const portrait=A?g.characterId:state.players[t].characterIds?.[0];$('#'+side+'-portrait').innerHTML=portrait?robot(portrait,t,56):'';$('.score-side.'+(t==='S'?'you':'rival')).classList.toggle('active-team',state.activeTeam===t&&state.phase==='actions');}
- $$('.score-caption').forEach(el=>el.textContent=A?'GENERAL HEALTH':'CORES BANKED');$('#round-label').textContent='ROUND '+String(Math.ceil(state.globalTurn/2)).padStart(2,'0');$('#map-label').textContent=C.maps.find(m=>m.id===state.mapId).name.toUpperCase();const carrier=state.core.mode==='carried'&&state.units[state.core.carrierId];$('#objective-text').textContent=A?'Defeat rival general. Health never heals; target from within 2 hexes.':state.extraction?name(state.extraction.carrierId)+' is extracting. Keep adjacent enemies away!':carrier&&E.onPad(carrier)&&E.contested(state,carrier)?name(carrier.id)+' is contested. Clear nearby enemies to extract.':carrier?name(carrier.id)+' carries the core · Exposed (+1 damage) · '+(E.coreCanTravel(state)?E.coreTravelLeft(state)+' / 2 travel left':'Travel used'):state.core.mode==='pendingRespawn'?'Core banked. A new core arrives at turn end.':'Goal: take the core, escort it home, keep the pad clear.';$('#south-name').textContent=state.mode==='local'?'SOUTH':A?'YOUR GENERAL':'YOUR CREW';$('#north-name').textContent=state.mode==='local'?'NORTH':botAlias(state)||(A?'RIVAL GENERAL':'RIVAL CREW');renderOnline();renderInstructionTip();renderReadout();renderSkip();
+ $$('.score-caption').forEach(el=>el.textContent=A?'GENERAL HEALTH':'CORES BANKED');$('#round-label').textContent='ROUND '+String(Math.ceil(state.globalTurn/2)).padStart(2,'0');$('#map-label').textContent=C.maps.find(m=>m.id===state.mapId).name.toUpperCase();const carrier=state.core.mode==='carried'&&state.units[state.core.carrierId];$('#objective-text').textContent=A?'Defeat rival general. Health never heals; target from within 2 hexes.':state.extraction?name(state.extraction.carrierId)+' is extracting. Keep adjacent enemies away!':carrier&&E.onPad(carrier)&&E.contested(state,carrier)?name(carrier.id)+' is contested. Clear nearby enemies to extract.':carrier?name(carrier.id)+' carries the core · Exposed (+1 damage) · '+(E.coreCanTravel(state)?E.coreTravelLeft(state)+' / 2 travel left':'Travel used'):state.core.mode==='pendingRespawn'?'Core banked. A new core arrives at turn end.':'Goal: take the core, escort it home, keep the pad clear.';$('#south-name').textContent=state.mode==='local'?'SOUTH':A?'YOUR GENERAL':'YOUR CREW';$('#north-name').textContent=state.mode==='local'?'NORTH':botAlias(state)||(A?'RIVAL GENERAL':'RIVAL CREW');renderOnline();renderInstructionTip();const positionReadout=renderReadout();
  // Phones, idle: nothing selected and no lesson/tip/warning to show → the guidance line and Move/Attack row step aside (CSS).
  if(cycleMode&&hasSelection())cycleMode=false;if(cycleMode){$('#instruction').textContent='Cycle: tap one hand card to replace it.';}
  // Phones: guidance stays out of normal matches; a warning still reaches the player inside the details area.
@@ -1676,6 +1831,10 @@ function render(){{const a=document.activeElement,rf=a&&a!==document.body&&a.clo
  document.body.classList.toggle('quiet-dock',!cycleMode&&!tutorial&&!scene&&!replay&&!hasSelection()&&!selectedBuilding&&$('#coach').hidden&&!$('#instruction').classList.contains('warn'));document.body.classList.toggle('cycle-mode',cycleMode);dressBattle();
  const team=battleHudTeam(),ability=battleHudAbility(E.general(state,team));
  paintHUD({state,team,human:humanTurn(),budget:turnBudget(team),mode,actorId,order:selectedAction,selected:hasSelection(),cardCost:selectedCard?handEnergyCost(cardDef(selectedCard),team,selectedCard):null,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial:!!tutorial?.step,view:viewTeam(),selectedBuilding,linkify,log,journal,inspect,portrait:Field.crewPortrait});
+ // Batch geometry reads after the hand has measured the updated board.
+ positionReadout?.();
+ renderSkip();
+ if(renderCommand.resetScroll){renderCommand.resetScroll=false;$('.command-panel').scrollTop=0;}
  renderTutorial();Guides.observeMatch(state,{disabled:!!(tutorial||scene||replay||onlineEnabled||busy||modalOpen),team:viewTeam()});}
 // Per-turn allowances appear only while a unit in play still has the rule that spends them.
 const liveRule=(t,name)=>E.alive(state,t).some(u=>[CH[u.characterId]?.passive?.name,CH[u.characterId]?.passive?.ruleId].includes(name));
@@ -1784,7 +1943,7 @@ function commit(command,fromBot=false,resolved=null){if(campaignRun&&!resolved){
   if(command.type==='deploy'&&previous==='S')next.players.S.energy=state.players.S.energy;
   if(previous==='N'&&next.activeTeam==='S')next.players.S.energy=C.rules.assault.maxEnergy;
  }
- E.invariants(next);lastUndo=!campaignRun&&['play','basic','structure','travel','deploy'].includes(command.type)&&!next.events.some(e=>e.type==='draw')&&!fromBot?{state:structuredClone(state),log:[...log]}:null;state=next;if(tutorial){tutorial.events.push(command);saveTutorial()}if(!scene&&!tutorial)restored=true;if(!fromBot&&!scene&&!tutorial){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});const rival=fromBot&&state.mode==='solo'&&!scene&&previous==='N',rush=rival&&botRush;if(!fromBot){hideRecap();hideCaption();}if(rival)X.addRecap(recap??=X.newRecap(),command,prevState,state,previous);if(!fromBot&&command.type==='deploy'&&handView==='crew'&&!E.units(state).some(u=>u.team===previous&&!u.isGeneral&&!u.position&&u.deployments<2))handView='actions';clearSelection(fromBot||command.type==='end'?null:command.unitId||command.actorId||actorId);render();let hitAt=0;animK=rival?(settings.fastRival?.5:.8):1;try{hitAt=rush?0:animateCommand(command,prevState,state,cardRect)||0;animEndAt=Date.now()+hitAt+(hitAt?(rival?(settings.fastRival?220:320):650):0);if(!rush){actionCaption(command,prevState,state);if(command.type==='deploy')deployFx(command);}juice(prevState,state,hitAt);}catch(err){console.warn(err);}animK=1;effects(state.events,hitAt);save();if(state.phase==='ended'){const finalState=state;setTimeout(()=>{if(state===finalState&&state.phase==='ended')result();},700);return;}if(scene){if(lessonComplete(state,scene)){setTimeout(()=>{if(scene&&lessonComplete(state,scene))lessonWon();},600);return;}if(state.activeTeam==='N'){setTimeout(()=>commit({type:'end'},true),700);}return;}if(previous!==state.activeTeam){if(state.mode!=='local')banner(state.activeTeam==='S'?'YOUR TURN':'RIVAL TURN');if(Math.random()<.4)setTimeout(()=>say(state.activeTeam,'turn'),1300);if(state.mode==='local')handover();botRush=false;botFresh=true;if(rival)showRecap();else recap=null;renderSkip();}else if(fromBot)botFresh=false;scheduleBot();}catch(err){toast(err.message);busy=false;render();}}
+ E.invariants(next);lastUndo=!campaignRun&&['play','basic','structure','travel','deploy'].includes(command.type)&&!next.events.some(e=>e.type==='draw')&&!fromBot?{state:structuredClone(state),log:[...log]}:null;state=next;if(tutorial){tutorial.events.push(command);saveTutorial()}if(!scene&&!tutorial)restored=true;if(!fromBot&&!scene&&!tutorial){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});const rival=fromBot&&state.mode==='solo'&&!scene&&previous==='N',rush=rival&&botRush;if(!fromBot){hideRecap();hideCaption();}if(rival)X.addRecap(recap??=X.newRecap(),command,prevState,state,previous);if(!fromBot&&command.type==='deploy'&&handView==='crew'&&!E.units(state).some(u=>u.team===previous&&!u.isGeneral&&!u.position&&u.deployments<2))handView='actions';clearSelection(fromBot||command.type==='end'?null:command.unitId||command.actorId||actorId);render();let hitAt=0;animK=rival?(settings.fastRival?.5:.8):1;try{hitAt=rush?0:animateCommand(command,prevState,state,cardRect)||0;animEndAt=Date.now()+hitAt+(hitAt?(rival?(settings.fastRival?220:320):650):0);if(!rush){actionCaption(command,prevState,state);if(command.type==='deploy')deployFx(command);}juice(prevState,state,hitAt);}catch(err){console.warn(err);}animK=1;effects(state.events,hitAt);save();if(state.phase==='ended'){const finalState=state;setTimeout(()=>{if(state===finalState&&state.phase==='ended')result();},Living.on()&&hitAt?Math.max(700,hitAt+1700):700);return;}if(scene){if(lessonComplete(state,scene)){setTimeout(()=>{if(scene&&lessonComplete(state,scene))lessonWon();},600);return;}if(state.activeTeam==='N'){setTimeout(()=>commit({type:'end'},true),700);}return;}if(previous!==state.activeTeam){if(state.mode!=='local')banner(state.activeTeam==='S'?'YOUR TURN':'RIVAL TURN');if(Math.random()<.4)setTimeout(()=>say(state.activeTeam,'turn'),1300);if(state.mode==='local')handover();botRush=false;botFresh=true;if(rival)showRecap();else recap=null;renderSkip();}else if(fromBot)botFresh=false;scheduleBot();}catch(err){toast(err.message);busy=false;render();}}
 function scheduleBot(){clearTimeout(botTimer);if(armingEntry||entryActive()||onlineEnabled||modalOpen||replay||scene||tutorial?.step||state.phase!=='actions'||state.mode!=='solo'||state.activeTeam!=='N')return;busy=true;render();if(campaignRun){botTimer=setTimeout(()=>{if(!modalOpen)void commitCampaign(undefined,true);},botDelay());return;}const mine=++ticket;botGo=null;botReadyAt=Date.now()+botDelay();if(workerFailed)queueBotMove(()=>{busy=false;commit(hasDecisionDeadline(state)?emergencyBotOrder(state,E):chooseAction(state,{difficulty:'easy'}),true);},botDelay());else worker.postMessage({content:matchContent,state:{...state,history:[]},ticket:mine});}
 function botDelay(){if(!settings.motion)return 100;if(botRush)return 30;const fast=settings.fastRival;return Math.max(botFresh?700:fast?260:420,animEndAt-Date.now()+(fast?80:180));}
 // Rival turns: a recap of what happened while you waited, and a button that hurries the rest of the turn along.
@@ -1809,7 +1968,8 @@ function showRecap(){
  clearTimeout(recapTimer);recapTimer=setTimeout(hideRecap,9000);
 }
 // The button sits exactly over the disabled End turn button, so nothing in the layout moves.
-function renderSkip(){const b=$('#rival-skip');if(!b)return;const r=$('#end-turn').getBoundingClientRect(),on=!onlineEnabled&&!replay&&!scene&&!tutorial?.step&&!modalOpen&&state.mode==='solo'&&state.activeTeam==='N'&&state.phase==='actions'&&settings.motion&&!botRush&&r.width>40&&r.height>20;b.hidden=!on;if(on)Object.assign(b.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});}
+function renderSkip(){const b=$('#rival-skip');if(!b)return;if(onlineEnabled||replay||scene||tutorial?.step||modalOpen||state.mode!=='solo'||state.activeTeam!=='N'||state.phase!=='actions'||!settings.motion||botRush){b.hidden=true;return;}
+ const r=$('#end-turn').getBoundingClientRect(),on=r.width>40&&r.height>20;b.hidden=!on;if(on)Object.assign(b.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});}
 addEventListener('resize',()=>requestAnimationFrame(renderSkip));
 // Weight for big moments: the board jolts on heavy hits and knockouts, your screen edge flashes when your general is hurt, phones buzz.
 function juice(prev,next,hitAt,hits=null){if(!hits&&Combat.tells(next.events))return;const dmg=hits||next.events.filter(e=>e.type==='damage'&&e.unitId!==e.sourceId);if(!dmg.length||!settings.motion||REDUCE_MQ.matches)return;const me=viewTeam(),total=dmg.reduce((n,e)=>n+e.amount,0),ko=next.events.some(e=>e.type==='ko'&&(!hits||hits.some(h=>h.unitId===e.unitId))),gen=dmg.some(e=>prev.units[e.unitId]?.isGeneral),mine=dmg.some(e=>String(e.unitId).startsWith(me+':')),myGen=dmg.some(e=>prev.units[e.unitId]?.isGeneral&&prev.units[e.unitId].team===me),big=ko||gen||total>=3;
@@ -1867,7 +2027,11 @@ function presentEntry(onDone){
 let startingCollection=false;
 async function start(options={}){if(startingCollection)return;startingCollection=true;let next;try{
  const {practiceOnly=false,localCollection=false,daily,arenaRun,...raw}=options,opts={objective:setupObjective,deploymentMode:'paid',...raw,seed:Number.isSafeInteger(raw.seed)?raw.seed:crypto.getRandomValues(new Uint32Array(1))[0]};
- if(fixedStatOnly()||practiceOnly||daily||arenaRun||opts.mode==='local')next=collectionUI?collectionUI.practice(opts,{useCollection:opts.mode==='local'&&localCollection}):E.createMatch(opts);
+ const local=fixedStatOnly()||practiceOnly||daily||arenaRun||opts.mode==='local';
+ if(local&&!arenaRun&&savedGame?.state?.phase==='ended'&&!await recoverPractice()){
+  toast('Previous result not saved. Retry when storage is available.');return;
+ }
+ if(local)next=collectionUI?collectionUI.practice(opts,{useCollection:opts.mode==='local'&&localCollection}):E.createMatch(opts);
  else{if(!requireCollection())return;if(!collectionUI?.authoritative)throw Error('Sign in to earn collection rewards, or select fixed-stat practice.');await startAuthoritativeBattle('solo',opts.south?.id);return;}
  }catch(e){toast(e.message);return;}finally{startingCollection=false;}
  handView=null;botRush=false;botFresh=true;recap=null;hideRecap();hideCaption();ticket++;busy=false;scene=null;replay=null;lastUndo=null;const {daily:dailyKey}=options;state=next;if(X.isDayKey(dailyKey))state.daily=dailyKey;arena.attachMatch(state,options.arenaRun);if(options.practiceOnly)attachPracticeBot(state,options.botOpponentId);initial=structuredClone(state);log=[];restored=true;clearSelection();armingEntry=true;try{drawTiles();closeModal();save();presentEntry(()=>{scheduleBot();setTimeout(()=>{say(state.activeTeam,'start',true);setTimeout(()=>say(E.other(state.activeTeam),'start',true),1500);},1700);banner(state.mode==='local'?(state.firstTeam==='S'?'SOUTH TURN':'NORTH TURN')+' · OPENING TURN':pocket.matches&&E.isAssault(state)&&state.firstTeam==='S'?'YOUR TURN · Tap the card stack to deploy':(state.firstTeam==='S'?'YOUR TURN':'RIVAL TURN')+' · OPENING TURN');});}finally{armingEntry=false;}}
@@ -1899,8 +2063,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.RE
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{registration=r;return r.update();}).catch(()=>{});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)registration?.update().catch(()=>{});});
 }
-$('#update-chip').onclick=()=>{save();location.reload();};
-try{navigator.storage?.persist?.();}catch{}
+$('#update-chip').onclick=()=>leaveAfterSave(()=>location.reload());
+// Persistence is optional. Restricted contexts may reject the promise or throw immediately.
+try{navigator.storage?.persist?.()?.catch(()=>{});}catch{}
 // no pinch/double-tap zoom or long-press callouts inside the game
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
@@ -1908,8 +2073,26 @@ function installHint(){if(!isiOS||isStandalone()||settings.installHint===false)r
 
 // ---- home screen: Battle · Decks · Factions · Learn, plus the account sheet ---------------------
 // Rendered as a full-screen .modal.welcome.home so keyword help, focus handling and tests keep working.
-let setupKeep=null,homeOpener=null,homeTab='battle',returnHome=false,arenaFromHome=false,builderFrom='setup',openFaction=null,syncState='synced',accountMode='signin',deleteArmed=null,lastDeletedDeck=null;
-const account=new Account({changed:why=>{if(why==='expired'){canonicalRoom?.stop();canonicalRoom=null;canonicalActive=false;collectionUI?.close?.();collectionUI=null;levelOwner=null;levelProfile=null;applyArenaAmbientTheme(document,null);savedDecks=[];custom=null;savedGame=null;collectionError='Your account expired. Reopen the game and sign in to use its collection.';landingPages.clear();toast(collectionError);}renderProfileChip();}});authAccount=account;
+let setupKeep=null,homeOpener=null,homeTab='battle',returnHome=false,arenaFromHome=false,builderFrom='setup',openFaction=null,syncState='synced',syncLimit=null,accountMode='signin',deleteArmed=null,lastDeletedDeck=null;
+const account=new Account({changed:why=>{
+ if(why==='expired'||why==='signed-out'){
+  canonicalRoom?.stop();canonicalRoom=null;canonicalActive=false;collectionUI?.close?.();collectionUI=null;
+  levelOwner=null;levelProfile=null;policyMemo=null;applyArenaAmbientTheme(document,null);
+  savedDecks=[];custom=null;selectedDecks=settings.activeDeck;savedGame=null;lastDeletedDeck=null;syncLimit=null;landingPages.clear();
+  if(why==='signed-out'){restored=false;return;}
+  // The account marker and pending edit already belong to the signed-in
+  // owner. Load the guest list before allowing a guest write in this tab.
+  syncState='synced';deleteArmed=null;
+  loadGuestDecks();
+  collectionError='Session expired. Sign in again to sync your decks.';
+  if($('.home-decks,.home-account,.setup-shell,#save-crew')){
+   openSignIn();
+   const warning=$('#account-error');
+   if(warning){warning.textContent=collectionError;warning.hidden=false;}
+  }else toast(collectionError);
+ }
+ renderProfileChip();
+}});authAccount=account;
 const HOME_TABS=[['battle','Battle','jab'],['decks','Decks','card'],['factions','Factions','crown']];
 // Retain complete live pages (event handlers, accessibility and catalog scroll included).
 // Only clean top-level landings are reusable. Any settings/deck/account/game action that
@@ -1978,16 +2161,147 @@ function starterNews(deck,options){
  return '<aside class="fc-new-lineup"><p><b>'+title+' is available.</b> '+tip+' Your deck is unchanged.</p>'+
   '<button type="button" data-review-lineup="'+id+'">View deck</button><button type="button" data-hide-lineup>Dismiss</button></aside>';
 }
-function activeDeck(){const owned=collectionDecks(),list=owned.length?owned:allDecks(),id=settings.activeDeck?.[setupObjective];const starter=owned.length&&collectionPolicy()?.defaultDeck(setupObjective);return list.find(d=>d.id===id)||list.find(d=>d.id===starter?.id)||list.find(d=>d.recommended)||list.find(d=>d.id===(setupObjective==='assault'?'assault_circuit_foundry':'first_crew'))||list[0];}
-function setActiveDeck(id){if(!collectionPolicy()?.canPlay(allDecks().find(d=>d.id===id)||collectionDecks().find(d=>d.id===id))){toast('Unlock this deck in Campaign before choosing it.');return false;}settings.activeDeck={...(settings.activeDeck||{}),[setupObjective]:id};savedLocal('relay.activeDeck.v1',settings.activeDeck);saveSettings();syncAccount();return true;}
-function storeDecks(){try{if(!savedLocal('relay.decks.v3',savedDecks))throw Error('Deck save unavailable');}catch{toast('Deck could not be saved on this device.');}syncAccount();}
-function applyProfile(p){if(!p||collectionUI?.scope!=='acct:'+p.username.toLowerCase())return;savedDecks=(p.decks||[]).flatMap(d=>{try{const u=E.completeDeck(d);E.validateDeck(u);return [u];}catch{return [];}});try{if(!savedLocal('relay.decks.v3',savedDecks))throw Error('Deck save unavailable');}catch{}settings.activeDeck={...(settings.activeDeck||{}),...Object.fromEntries(Object.entries(p.activeDeck||{}).filter(([,v])=>v))};savedLocal('relay.activeDeck.v1',settings.activeDeck);saveSettings();}
-function syncAccount(){if(!account.signedIn||!collectionUI||collectionUI.scope!=='acct:'+account.session.username.toLowerCase())return;syncState='saving';renderProfileChip();account.push({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(()=>{syncState='synced';}).catch(()=>{syncState='offline';}).finally(renderProfileChip);}
-function profileChipHTML(){const fid=E.factionOf(activeDeck()),g=C.generals.find(x=>x.faction===fid),title=record.wins?esc(X.rank(record).name):'',status=!account.signedIn?(title?title+' · '+plural(record.wins,'win'):'<span class="st-long">Sign in to sync decks</span><span class="st-short">Sign in to sync</span>'):syncState==='saving'?'Saving…':syncState==='offline'?'Offline · saved on this phone':title?title+' · synced':'Decks synced';
+function activeDeck(exclude){const owned=collectionDecks(),list=(owned.length?owned:allDecks()).filter(d=>d.id!==exclude),id=selectedDecks?.[setupObjective];const starter=owned.length&&collectionPolicy()?.defaultDeck(setupObjective);return list.find(d=>d.id===id)||list.find(d=>d.id===starter?.id)||list.find(d=>d.recommended)||list.find(d=>d.id===(setupObjective==='assault'?'assault_circuit_foundry':'first_crew'))||list[0];}
+function setActiveDeck(id){if(!currentDeckOwner())return;if(!collectionPolicy()?.canPlay(allDecks().find(d=>d.id===id)||collectionDecks().find(d=>d.id===id))){toast('Unlock this deck in Campaign before choosing it.');return false;}if(!storeDecks(savedDecks,setupObjective,id))return false;syncAccount();return true;}
+// A stale guest tab must never replace another tab's newer recipes.
+// Write the list last. If storage refuses a write, roll back only our
+// own changes and keep the editor and its previous selection intact.
+function storeGuestDecks(next,active,nextCustom){
+ const writes=[];
+ if(active!==selectedDecks)writes.push([GUEST_CHOICE,JSON.stringify(active)]);
+ if(nextCustom!==custom)writes.push([CUSTOM,JSON.stringify(nextCustom)]);
+ if(next!==savedDecks)writes.push([GUEST_LIST,JSON.stringify(next)]);
+ const changed=writes.filter(([key,v])=>guestDeckBytes[key]!==v);
+ const journal=changed.length>1&&changed.at(-1)[0]===GUEST_LIST;
+ let marker;
+ try{
+  if(journal){
+   const changes=changed.slice(0,-1).reverse().map(([key,v])=>[key,guestDeckBytes[key],v]);
+   marker=JSON.stringify({list:guestDeckBytes[GUEST_LIST],changes});
+   localStorage.setItem(GUEST_RECOVERY,marker);
+  }
+  for(const [key,value] of changed){
+   if((journal&&localStorage.getItem(GUEST_RECOVERY)!==marker)||localStorage.getItem(key)!==guestDeckBytes[key])throw Error('Guest decks changed.');
+   localStorage.setItem(key,value);
+  }
+ }catch{
+  if(journal){
+   try{
+    if(localStorage.getItem(GUEST_RECOVERY)===marker)recoverGuestDecks(readGuestDeckBytes());
+   }catch{guestDecksUnreadable=true;}
+  }
+  return false;
+ }
+ for(const [key,value] of changed)guestDeckBytes[key]=value;
+ if(journal){
+  try{if(localStorage.getItem(GUEST_RECOVERY)===marker)localStorage.removeItem(GUEST_RECOVERY);}
+  catch{guestDecksUnreadable=true;}
+ }
+ return true;
+}
+function storeDecks(next,mode,id,restoreId,nextCustom=custom){
+ const active=mode?{...selectedDecks,[mode]:id}:selectedDecks;
+ const saved=account.signedIn?
+  account.storeLocalEdit(active,restoreId,()=>savedLocal('relay.decks.v3',next)):
+  storeGuestDecks(next,active,nextCustom);
+ if(!saved){toast('Deck could not be saved on this device.');return false;}
+ savedDecks=next;
+ if(nextCustom!==custom){
+  custom=nextCustom;
+  if(account.signedIn)savedLocal(CUSTOM,custom);
+ }
+ if(mode){
+  if(lastDeletedDeck?.mode===mode)lastDeletedDeck.selected=false;
+  selectedDecks=active;
+  if(account.signedIn)savedLocal('relay.activeDeck.v1',selectedDecks);
+  else{settings.activeDeck=selectedDecks;saveSettings();}
+ }
+ return true;
+}
+function deleteDeck(d){
+ if(!d||!currentDeckOwner())return;
+ const i=savedDecks.findIndex(v=>v.id===d.id);
+ const mode=setupObjective,selected=selectedDecks?.[mode]===d.id,wasCustom=custom?.id===d.id;
+ const replacement=selected?activeDeck(d.id)?.id??null:undefined;
+ if(i<0||!storeDecks(savedDecks.filter(v=>v.id!==d.id),selected?mode:null,replacement,undefined,wasCustom?null:custom))return;
+ lastDeletedDeck={d:structuredClone(d),i,mode,selected,wasCustom,replacement:selectedDecks?.[mode]};
+ deleteArmed=null;
+ syncAccount();welcome('decks');toast('Deck deleted.');
+}
+function undoDeckDeletion(){
+ const rec=lastDeletedDeck;
+ if(!rec||!currentDeckOwner())return;
+ if(!savedDecks.some(d=>d.id===rec.d.id)){
+  const next=savedDecks.slice();
+  next.splice(Math.min(rec.i,next.length),0,rec.d);
+  const select=rec.selected&&selectedDecks?.[rec.mode]===rec.replacement;
+  if(!storeDecks(next,select?rec.mode:null,rec.d.id,rec.d.id,rec.wasCustom&&!custom?rec.d:custom))return;
+  syncAccount();
+ }
+ lastDeletedDeck=null;
+ welcome('decks');toast('Deck restored.');
+}
+function currentDeckOwner(){
+ if(!account.signedIn&&guestDecksUnreadable){toast('Guest decks could not be read. Changes were not saved.');return false;}
+ if(syncState==='blocked'){toast('Saved decks could not be read. Sync paused.');return false;}
+ if(account.signedIn){
+  if(account.isCurrent())return true;
+ }else{
+  try{
+   if(localStorage.getItem(GUEST_RECOVERY)===null&&Object.entries(guestDeckBytes).every(([k,v])=>localStorage.getItem(k)===v))return true;
+  }catch{toast('Guest decks could not be read. Changes were not saved.');return false;}
+ }
+ toast('Decks changed in another tab. Reload before editing.');
+ return false;
+}
+function syncAccount(){
+ if(!account.signedIn||collectionUI?.scope!=='acct:'+account.name.toLowerCase()||!currentDeckOwner())return;
+ syncState='saving';renderProfileChip();
+ const decks=savedDecks,token=account.session.token;
+ account.push({decks,activeDeck:selectedDecks||{}}).then(profile=>{
+  if(!profile||account.session?.token!==token||!account.isCurrent()||savedDecks!==decks)return;
+  // Keep the server's conflict merge for the next sync, including remote additions.
+  const refreshDecks=homeTab==='decks'&&$('.home-decks')&&(
+   selectedDecks?.[setupObjective]!==profile.activeDeck?.[setupObjective]||!sameDeckRecipes(decks,profile.decks));
+  savedDecks=profile.decks;
+  savedLocal('relay.decks.v3',savedDecks);
+  if(custom&&decks.some(d=>d.id===custom.id)){
+   custom=savedDecks.find(d=>d.id===custom.id)??null;
+   savedLocal(CUSTOM,custom);
+  }
+  selectedDecks=profile.activeDeck||{};
+  savedLocal('relay.activeDeck.v1',selectedDecks);
+  landingPages.clear();
+  syncState='synced';
+  // Remove stale controls only when the visible list changed during a merge.
+  if(refreshDecks)welcome('decks');
+ }).catch(error=>{
+  if(account.session?.token!==token||!account.isCurrent()||savedDecks!==decks)return;
+  syncLimit=error.deckLimit;
+  syncState=syncLimit?'limit':'offline';
+  if(syncLimit&&homeTab==='decks')toast(syncMessage());
+ }).finally(renderProfileChip);
+}
+function profileChipHTML(){const fid=E.factionOf(activeDeck()),g=C.generals.find(x=>x.faction===fid),title=record.wins?esc(X.rank(record).name):'',status=!account.signedIn?(title?title+' · '+plural(record.wins,'win'):'<span class="st-long">Sign in to sync decks</span><span class="st-short">Sign in to sync</span>'):syncState==='saving'?'Saving…':syncState==='limit'?'Sync paused · '+syncLimit+' deck limit':syncState==='blocked'?'Sync paused':syncState==='offline'?'Offline · saved on this phone':title?title+' · synced':'Decks synced';
  return `<button id="profile" class="profile-chip" aria-label="Account: ${esc(account.signedIn?account.name:'Guest')}"><span class="avatar ${fid}">${robot(g.id,'S',46)}</span><span class="who"><b data-user-text>${esc(account.signedIn?account.name:'Guest')}</b><small>${status}</small></span></button>`;}
 // Local record: wins against the bot, streaks and a cosmetic title. Kept on this device.
 function recordCardHTML(){const r=X.rank(record),f=Object.entries(record.byFaction).filter(([id])=>faction(id)).sort((a,b)=>b[1].games-a[1].games);return `<div class="record-card" data-user-text><div class="record-top"><span class="record-rank">${esc(r.name)}</span><span class="record-next">${record.games?(r.next?plural(r.toNext,'win')+' to '+esc(r.next):'Top title reached'):'Win a battle against the bot to earn your first title.'}</span></div><div class="record-stats"><div><b>${record.wins}</b><small>Wins</small></div><div><b>${record.games}</b><small>Battles</small></div><div><b>${record.streak}</b><small>Streak</small></div><div><b>${record.bestStreak}</b><small>Best streak</small></div></div>${f.length?`<div class="record-factions">${f.map(([id,v])=>`<span class="${id}">${inkIcon(factionIcon(id),16)} ${esc(faction(id).species||faction(id).name)} <b>${v.wins}/${v.games}</b></span>`).join('')}</div>`:''}${record.daily.wins?`<p class="record-note">Daily battles won: ${record.daily.wins} · best streak ${plural(record.daily.best,'day')}.</p>`:''}${record.fastestWin?`<p class="record-note">Fastest General Assault win: ${plural(record.fastestWin,'round')}.</p>`:''}<p class="record-note">Battles against the bot. Kept on this device.</p></div>`;}
-function renderProfileChip(){const el=$('#profile');if(!el)return;el.outerHTML=profileChipHTML();$('#profile').onclick=()=>welcome('account');}
+function syncMessage(ownedFactions){
+ if(syncState==='blocked')return 'Saved decks could not be read. Sync paused.';
+ if(!collectionUI)return 'Collection unavailable. Reload to retry sync.';
+ if(syncState==='saving')return 'Saving your decks…';
+ if(syncState==='limit')return 'Saved on this device. Remove a deck to sync within the '+syncLimit+'-deck limit.';
+ if(syncState==='offline')return 'Server unreachable. Decks saved here. Sync later.';
+ return `${savedDecks.length} saved deck recipe${savedDecks.length===1?'':'s'} synced · ${ownedFactions} starter faction${ownedFactions===1?'':'s'} unlocked.`;
+}
+function syncDot(){return syncState==='limit'||syncState==='blocked'?'offline '+syncState:syncState;}
+function renderProfileChip(){
+ const status=$('.audit-sync-copy');
+ if(status){
+  status.textContent=syncMessage(Number(status.dataset.owned));
+  status.previousElementSibling.className='sync-dot '+syncDot();
+ }
+ const el=$('#profile');if(!el)return;el.outerHTML=profileChipHTML();$('#profile').onclick=()=>welcome('account');}
 const deckNotes={
  first_crew:'Hold the line with Rook while Kiro slips around the flank.',
  signal_chain:'Mark a pair of rivals and bounce attacks between them.',
@@ -2087,7 +2401,7 @@ const homeViews={
   const profileStats=signedProfile?`<section class="account-progression"><h3>Account progression</h3><div class="account-stat-grid"><span><b>${signedProfile.ranked?.trophies??0}</b>Trophies</span><span><b>${signedProfile.rankedRecord?.wins??0}</b>Ranked wins</span><span><b>${ownedFactions}/4</b>Factions</span></div><p class="record-arena">${esc(arenaView?.name||'Lily Pool')} · Level cap ${arenaView?.cap??'—'}</p><p class="record-line"><strong>Ranked record</strong><span>${signedProfile.rankedRecord?.wins??0} W · ${signedProfile.rankedRecord?.losses??0} L · ${signedProfile.rankedRecord?.draws??0} D</span></p><p class="record-line"><strong>All modes</strong><span>${signedProfile.verifiedWins??0} verified ${signedProfile.verifiedWins===1?'win':'wins'}</span></p><p><b>General XP</b> is earned by individual generals. See Factions for each general.</p></section>`:'<p>Collection progress is connecting. Try Sync now if unavailable.</p>';
   if(!account.online())return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card"><p>Accounts: website or installed app. Offline decks stay on this device.</p></div>`;
   if(account.signedIn)return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card signed"><div class="account-who">${robot(C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,'S',64)}<div><b data-user-text>${esc(account.name)}</b><small data-user-text>Username · public player name</small></div></div>
-   <div class="sync-line"><span class="sync-dot ${syncState}"></span><span class="audit-sync-copy">${syncState==='saving'?'Saving your decks…':syncState==='offline'?'Server unreachable. Decks saved here; sync later.':`${savedDecks.length} saved deck recipe${savedDecks.length===1?'':'s'} synced · ${ownedFactions} starter faction${ownedFactions===1?'':'s'} unlocked.`}</span></div>
+   <div class="sync-line"><span class="sync-dot ${syncDot()}"></span><span role="status" class="audit-sync-copy" data-owned="${ownedFactions}">${syncMessage(ownedFactions)}</span></div>
    <div class="modal-actions"><button id="sync-now" class="secondary">Sync now</button><button id="sign-out" class="secondary">Sign out</button></div>${profileStats}${account.session.googleOnly?'<section class="account-recovery"><p>This account uses Google sign-in. Manage account recovery through Google.</p></section>':`<details class="account-recovery"><summary>Recovery key · ${account.session.recoveryEnabled?'enabled':'not set'}</summary><p>Create a single-use recovery key to reset your password if lost. No email needed. Generating a new key replaces the old one.</p><form id="recovery-generate" class="account-form"><label>Current password<input id="recovery-current" type="password" autocomplete="current-password" maxlength="128" required></label><button class="primary" type="submit">Generate recovery key</button><p id="recovery-status" role="status" hidden></p></form><div id="recovery-reveal" hidden><p>Save this key privately now. It will never be shown again.</p><output id="recovery-key"></output><button id="recovery-hide" class="secondary" type="button">I saved it</button></div></details>`}<p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;
   const create=accountMode==='create',recover=accountMode==='recover';
   return `<div class="home-head"><h2 data-user-text>${recover?'Recover account':create?'Create account':'Sign in'}</h2></div><div class="account-card">
@@ -2365,7 +2679,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
   $$('[data-use-deck]').forEach(el=>el.onclick=()=>{if(!requireCollection())return;if(!collectionPolicy()?.canPlay(find(el.dataset.useDeck))){toast('This deck is not unlocked for collection play.');if(!savedDecks.some(d=>d.id===el.dataset.useDeck))campaignLink();return;}if(setActiveDeck(el.dataset.useDeck))welcome('decks');});
   $$('[data-edit-deck]').forEach(el=>el.onclick=()=>{returnHome=true;builderFrom='home';crewBuilder(structuredClone(find(el.dataset.editDeck)));});
   $$('[data-copy-deck]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.copyDeck);returnHome=true;builderFrom='home';crewBuilder({...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
-  if($('[data-undo-deck]'))$('[data-undo-deck]').onclick=()=>{const rec=lastDeletedDeck;if(!rec)return;lastDeletedDeck=null;if(!savedDecks.some(d=>d.id===rec.d.id)){savedDecks.splice(Math.min(rec.i,savedDecks.length),0,rec.d);if(rec.active&&!custom)custom=rec.d;storeDecks();}welcome('decks');toast('Deck restored.');};
+  if($('[data-undo-deck]'))$('[data-undo-deck]').onclick=undoDeckDeletion;
   $$('[data-delete-deck]').forEach(el=>el.onclick=()=>{
    clearDeckMessage();
    deleteArmed=el.dataset.deleteDeck;
@@ -2374,7 +2688,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
    $('[data-cancel-delete]')?.focus({preventScroll:true});
   });
   $$('[data-cancel-delete]').forEach(el=>el.onclick=()=>{deleteArmed=null;welcome('decks');});
-  $$('[data-confirm-delete]').forEach(el=>el.onclick=()=>{const id=el.dataset.confirmDelete,d=find(id);if(!d||!savedDecks.some(v=>v.id===id))return;lastDeletedDeck={d:structuredClone(d),i:savedDecks.findIndex(v=>v.id===id),active:custom?.id===id};deleteArmed=null;savedDecks=savedDecks.filter(v=>v.id!==id);if(custom?.id===id)custom=null;storeDecks();toast('Deck deleted.');welcome('decks');});
+  $$('[data-confirm-delete]').forEach(el=>el.onclick=()=>deleteDeck(find(el.dataset.confirmDelete)));
   $$('[data-sb-edit]').forEach(el=>el.onclick=()=>{const d=find(el.dataset.sbEdit);if(!d){if(el.dataset.sbEdit==='choose-starter')campaignLink();return;}returnHome=true;builderFrom='home';crewBuilder(savedDecks.some(v=>v.id===d.id)?structuredClone(d):{...structuredClone(d),id:null,name:(d.name+' copy').slice(0,32)});});
   if($('#new-deck'))$('#new-deck').onclick=()=>{returnHome=true;builderFrom='home';const f=faction(E.factionOf(activeDeck()));crewBuilder({id:null,name:f.name+' deck',faction:f.id,characters:[],commonCards:[]});};
   if($('#nudge-signin'))$('#nudge-signin').onclick=()=>welcome('account');
@@ -2426,6 +2740,34 @@ function confirmBattle(){
  $('#keep-saved').onclick=()=>welcome('battle');
  $('.garden-confirm').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('#keep-saved').click();}};
 }
+async function signOutAccount(){
+ const finish=()=>location.replace(location.pathname+'?tab=account');
+ const checking=()=>modal('<h2>Signed out on this device</h2><p role="status">Checking server sign-out…</p>');
+ const warning='<h2>Signed out on this device</h2><p role="alert">Relay could not confirm sign-out on the server. Your previous session may still be active.</p>';
+ const next='<button class="secondary" id="logout-continue">Continue</button>';
+ let dismissed=false;
+ function retry(){
+  return new Promise(resolve=>{
+   modal(warning+'<p>Reconnect and retry within one minute.</p><div class="modal-actions"><button class="primary" id="logout-retry">Retry sign-out</button>'+next+'</div>');
+   const timer=setTimeout(()=>answer(false),60000);
+   const leave=()=>answer(false);
+   function answer(value){
+    clearTimeout(timer);removeEventListener('pagehide',leave);
+    if(value)checking();
+    resolve(value);
+   }
+   addEventListener('pagehide',leave,{once:true});
+   $('#logout-retry').onclick=()=>answer(true);
+   $('#logout-continue').onclick=()=>{dismissed=true;answer(false);};
+  });
+ }
+ const request=account.signOut({retry});
+ checking();
+ const {confirmed}=await request;
+ if(confirmed||dismissed){finish();return;}
+ modal(warning+'<div class="modal-actions">'+next+'</div>');
+ $('#logout-continue').onclick=finish;
+}
 function wireAccount(){
  const page=$('.home-account'),scroll=page?.querySelector('.account-page-scroll'),cue=page?.querySelector('.account-scroll-cue'),vv=window.visualViewport;
  if(page&&scroll){
@@ -2461,8 +2803,8 @@ function wireAccount(){
   catch(x){btn.disabled=false;btn.textContent=recover?'Reset password':create?'Create account':'Sign in';show(x.message);}};
  if($('#recovery-generate'))$('#recovery-generate').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),status=$('#recovery-status'),reveal=$('#recovery-reveal'),out=$('#recovery-key');b.disabled=true;status.hidden=true;out.textContent='';reveal.hidden=true;try{const key=await account.generateRecovery($('#recovery-current').value);if(!f.isConnected)return;out.textContent=key;reveal.hidden=false;reveal.scrollIntoView({block:'nearest'});}catch(x){if(f.isConnected){status.textContent=x.message;status.hidden=false;}}finally{if(f.isConnected){$('#recovery-current').value='';b.disabled=false;}}};
  if($('#recovery-hide'))$('#recovery-hide').onclick=()=>{$('#recovery-key').textContent='';$('#recovery-reveal').hidden=true;welcome('account');};
- if($('#sync-now'))$('#sync-now').onclick=()=>{syncAccount();setTimeout(()=>homeTab==='account'&&$('.modal.home')&&welcome('account'),900);};
- if($('#sign-out'))$('#sign-out').onclick=async()=>{await account.signOut();accountMode='signin';location.assign(location.pathname+'?tab=account');};
+ if($('#sync-now'))$('#sync-now').onclick=syncAccount;
+ if($('#sign-out'))$('#sign-out').onclick=signOutAccount;
 }
 // ---- Custom match: a full-screen matchup page (your deck VS rival deck + chunky choices) ----------
 // The native <select>s stay as the source of truth (tests, keyboard, iOS wheel pickers); the deck
@@ -2651,7 +2993,7 @@ $$('[data-plus]').forEach(el=>el.onclick=()=>{if(el.dataset.block){toast(el.data
  $$('[data-card-info]').forEach(el=>{const from=(el.closest('.wb-slots')?'.wb-slots ':'.wb-lib ')+'[data-card-info="'+el.dataset.cardInfo+'"]',open=()=>{wbOrigin=from;openCard(el.dataset.cardInfo);};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
  if($('[data-general-info]'))$('[data-general-info]').onclick=()=>{wbOrigin='[data-general-info]';sheet.dataset.from=wbOrigin;const scenic=renderRegalDetail({...baseRegalCrew(gen),extra:'<p>Always in your deck. Generals use their own command.</p>',closeMode:'builder'});sheet.innerHTML=scenic?`<section role="dialog" aria-label="${esc(gen.name)}" class="regal-builder-shell">${scenic}</section>`:`<div class="wb-sheet-card general" role="dialog" aria-label="${gen.name}"><button class="icon-btn wb-sheet-close" aria-label="Close">×</button><div class="wb-sheet-top"><span class="wb-big general">${robot(gen.id,'S',80)}</span><div><h3 data-user-text>${gen.name}</h3><span class="kind general">${f.name.toUpperCase()} GENERAL · ALWAYS IN YOUR DECK</span><p class="kind-note" data-user-text>12 HP · Move 1 · Attack ${gen.basicAttack} · cannot heal. Generals use own command.</p></div></div><p class="wb-sheet-text">${linkify(gen.ability.text)}</p></div>`;sheet.dataset.from=sheet.dataset.from||'';for(const el of [$('.wb-view'),$('.workshop-banner'),$('.wb-factions'),$('.builder-footer'),$('#app')])el?.setAttribute('inert','');sheet.onkeydown=e=>{if(e.key!=='Tab')return;const f=[...sheet.querySelectorAll('button:not([disabled]),[href],input,summary,[tabindex]:not([tabindex="-1"]),[data-kw]')].filter(x=>x.offsetParent!==null&&x.tabIndex>=0);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}};sheet.hidden=false;sheet.querySelector('.wb-sheet-close').onclick=closeSheet;sheet.querySelector('.wb-sheet-close').focus({preventScroll:true});sheet.onclick=e=>{if(e.target===sheet)closeSheet();};};
  if(openCardAfter){const id=openCardAfter;openCardAfter=null;openCard(id);}
- $('#save-crew').onclick=()=>{rememberName();if(!collectionPolicy()?.canPlay(draft)){toast('This deck contains a locked card or faction.');return;}E.validateDeck(draft);const existing=savedDecks.find(d=>d.id===draft.id),d={...structuredClone(draft),id:existing?existing.id:'deck-'+localSaveId(),updatedAt:Date.now()};savedDecks=existing?savedDecks.map(v=>v.id===d.id?d:v):[...savedDecks,d];try{if(!savedLocal('relay.decks.v3',savedDecks))throw Error('Deck save unavailable');}catch{toast('Deck could not be saved on this device.');return;}custom=d;savedLocal(CUSTOM,d);settings.activeDeck={...(settings.activeDeck||{}),[d.characters.length===4?'assault':'heist']:d.id};savedLocal('relay.activeDeck.v1',settings.activeDeck);saveSettings();syncAccount();if(builderFrom==='home'){toast('Deck saved.');welcome('decks');}else setup(d.id,setupKeep||{});};
+ $('#save-crew').onclick=()=>{if(!currentDeckOwner())return;rememberName();if(!collectionPolicy()?.canPlay(draft)){toast('This deck contains a locked card or faction.');return;}E.validateDeck(draft);const existing=savedDecks.find(d=>d.id===draft.id),d={...structuredClone(draft),id:existing?existing.id:'deck-'+localSaveId(),updatedAt:Date.now()};if(!storeDecks(existing?savedDecks.map(v=>v.id===d.id?d:v):[...savedDecks,d],d.characters.length===4?'assault':'heist',d.id,undefined,d))return;syncAccount();if(builderFrom==='home'){toast('Deck saved.');welcome('decks');}else setup(d.id,setupKeep||{});};
 }
 let openCardAfter=null;
 function unitAbilities(c,u=null){return (c.passive?'<div class="signature-box"><strong>'+c.passive.name+' · Passive</strong><p>'+linkify(c.passive.text)+'</p></div>':'')+(c.evolution?'<div class="signature-box evolution-box"><strong>'+c.evolution.name+(u?.evolved?' · EVOLVED':' · Evolution')+'</strong><p>'+linkify('Consume 3 Spores together to Evolve until knockout. '+c.evolution.text)+'</p></div>':'');}
@@ -2752,7 +3094,13 @@ function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';cons
   const footer=$('.guide-board .help-more');
   footer.innerHTML='<button type="button" id="lesson-back" class="primary">Back to lesson</button>';
   $('#lesson-back').onclick=back||closeModal;
- }else{$('#guided-tutorial').onclick=tutorialIntro;$('#practice').onclick=lessonsMenu;$('#reset-tips').onclick=()=>{School.setTips(true,true);settings.coach=0;saveSettings();if(!atHome)closeModal();toast('Beginner tips will show during your turns.');};}if($('#glossary-filter')){const f=$('#glossary-filter');$('#clear-terms').onclick=()=>{f.value='';f.oninput();f.focus();};f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;$$('#glossary-list>.sb-fold').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;if(hit)n++;});$('.glossary-no-results').hidden=!!n;$('.glossary-empty').classList.toggle('glossary-status-only',!n);$('.glossary-empty').textContent=n?(q?n+' term'+(n===1?'':'s')+' found.':''):'No results for '+f.value+'.';};}}
+ }else{
+  // Training and puzzles both replace the live board. Reading the rules
+  // remains available even when the device refuses to save.
+  const leaveFor=next=>atHome?next():leaveAfterSave(next);
+  $('#guided-tutorial').onclick=()=>leaveFor(tutorialIntro);
+  $('#practice').onclick=()=>leaveFor(lessonsMenu);
+  $('#reset-tips').onclick=()=>{School.setTips(true,true);settings.coach=0;saveSettings();if(!atHome)closeModal();toast('Beginner tips will show during your turns.');};}if($('#glossary-filter')){const f=$('#glossary-filter');$('#clear-terms').onclick=()=>{f.value='';f.oninput();f.focus();};f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;$$('#glossary-list>.sb-fold').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;if(hit)n++;});$('.glossary-no-results').hidden=!!n;$('.glossary-empty').classList.toggle('glossary-status-only',!n);$('.glossary-empty').textContent=n?(q?n+' term'+(n===1?'':'s')+' found.':''):'No results for '+f.value+'.';};}}
 function inspect(id){
  const u=state.units[id];if(!u)return;const c=CH[u.characterId],status=crewStatus(c,u);
  const effects=u.position?[E.frozen(state,u)?'Frozen':u.chill?u.chill+' / 3 Chill':E.warmed(state,u)?'Warm':'',u.spores&&u.spores+' Spores',E.rooted(state,u)&&'Rooted',u.mark&&'Marked',u.power&&'+'+u.power+' power',u.momentum&&'Momentum'].filter(Boolean):[];
@@ -2787,9 +3135,56 @@ async function settleCollectionResult(){
  if(Object.keys(after.pending).length){const button=document.createElement('button');button.className='primary';button.textContent='Claim earned copies';button.onclick=()=>campaignLink('rewards');host.append(button);}
  }catch(err){if(host.isConnected)host.textContent='Collection reward not saved: '+err.message+' Reopen the result to retry.';}
 }
-function result(){if(tutorial)return finishTutorial();if(starterTrial)return starterTrialMenu();if(!onlineEnabled&&!canonicalActive)recordPracticeResult(state,initial);if(campaignRun){location.replace('./campaign/#'+(campaignOutcome?.unlockedFaction?'unlock:'+campaignOutcome.unlockedFaction:'campaign'));return;}if(state.boardTest)return testMenu(true);if(onlineEnabled){onlineResult();return;}arenaSettled=state.arenaRun?settleMatchRecord():null;if(arena.showResult())return;const winTeam=state.winner,viewer=viewTeam(),won=winTeam===viewer||state.mode==='local'&&winTeam!==null,A=E.isAssault(state),title=winTeam===null?'An even battle.':state.mode==='local'?(winTeam==='S'?'South':'North')+' wins.':won?'Victory!':'Defeat.',reason=A?(state.resultReason==='generalTurnCap'?'Turn limit: remaining general health decides.':state.resultReason==='crewExhausted'?'Crews permanently out: remaining general health decides.':state.resultReason==='concession'?'Match conceded.':'The general has fallen.'):(state.resultReason==='turnCap'?'Turn limit: banked score decides.':state.resultReason==='crewEliminated'?'Crew lost all remaining lives.':state.resultReason==='concession'?'Match conceded.':'2 cores banked.'),score=t=>A?E.general(state,t).health:state.players[t].score;const settled=settleMatchRecord();modal('<div class="eyebrow">'+(A?'General Assault':'Core Heist')+'</div><h2 class="reward-title">'+title+'</h2><p class="result-reason">'+reason+'</p><div class="result-rounds">'+Math.ceil(state.globalTurn/2)+(Math.ceil(state.globalTurn/2)===1?' ROUND':' ROUNDS')+'</div>'+(winTeam===null?'':celebrate(winTeam,won))+'<div class="rs-side">'+storyHTML(settled)+(state.cabinetRun?'<div id="collection-result" aria-live="polite"></div>':'')+'<div class="start-row"><button class="primary" id="rematch">Rematch</button><button class="secondary" id="again">New match</button><button class="secondary" id="watch" aria-label="Watch replay">Replay</button><button class="secondary" id="result-home" aria-label="Main menu">Menu</button></div></div>',`result match-sheet result-sheet standard-sheet reward-page outcome-${winTeam===null?'draw':won?'win':'loss'}`);$('#rematch').onclick=rematch;$('#again').onclick=setup;$('#watch').onclick=startReplay;$('#result-home').onclick=()=>welcome('battle');if(state.cabinetRun)void settleCollectionResult();}
+function result(){if(tutorial)return finishTutorial();if(starterTrial)return starterTrialMenu();if(campaignRun){location.replace('./campaign/#'+(campaignOutcome?.unlockedFaction?'unlock:'+campaignOutcome.unlockedFaction:'campaign'));return;}if(state.boardTest)return testMenu(true);if(onlineEnabled){onlineResult();return;}
+ // A stale tab or rejected final checkpoint still has a playable predecessor.
+ // Never settle a result against that board. An explicit unsaved view also
+ // opts out of pagehide writes, so opening a replay cannot resurrect it.
+ const practice=restored&&!state.arenaRun&&!canonicalActive&&!scene&&!replay;
+ if(practice){
+  const problem=save();
+  if(problem)return showSaveProblem(problem,result,true);
+ }
+ arenaSettled=state.arenaRun?settleMatchRecord():null;if(arena.showResult())return;const winTeam=state.winner,viewer=viewTeam(),won=winTeam===viewer||state.mode==='local'&&winTeam!==null,A=E.isAssault(state),title=winTeam===null?'An even battle.':state.mode==='local'?(winTeam==='S'?'South':'North')+' wins.':won?'Victory!':'Defeat.',reason=A?(state.resultReason==='generalTurnCap'?'Turn limit: remaining general health decides.':state.resultReason==='crewExhausted'?'Crews permanently out: remaining general health decides.':state.resultReason==='concession'?'Match conceded.':'The general has fallen.'):(state.resultReason==='turnCap'?'Turn limit: banked score decides.':state.resultReason==='crewEliminated'?'Crew lost all remaining lives.':state.resultReason==='concession'?'Match conceded.':'2 cores banked.'),score=t=>A?E.general(state,t).health:state.players[t].score;const settled=settleMatchRecord();
+ const showRecord=practice&&state.mode==='solo';
+ modal('<div class="eyebrow">'+(A?'General Assault':'Core Heist')+'</div><h2 class="reward-title">'+title+'</h2><p class="result-reason">'+reason+'</p><div class="result-rounds">'+Math.ceil(state.globalTurn/2)+(Math.ceil(state.globalTurn/2)===1?' ROUND':' ROUNDS')+'</div>'+(winTeam===null?'':celebrate(winTeam,won))+'<div class="rs-side">'+storyHTML(showRecord?null:settled)+(showRecord?'<div id="practice-record" aria-live="polite"></div>':'')+(state.cabinetRun?'<div id="collection-result" aria-live="polite"></div>':'')+'<div class="start-row"><button class="primary" id="rematch">Rematch</button><button class="secondary" id="again">New match</button><button class="secondary" id="watch" aria-label="Watch replay">Replay</button><button class="secondary" id="result-home" aria-label="Main menu">Menu</button></div></div>',`result match-sheet result-sheet standard-sheet reward-page outcome-${winTeam===null?'draw':won?'win':'loss'}`);$('#rematch').onclick=rematch;$('#again').onclick=setup;$('#watch').onclick=startReplay;$('#result-home').onclick=()=>welcome('battle');if(showRecord)showPracticeRecord(settled);
+ if(restored&&state.cabinetRun)void settleCollectionResult();
+}
+// A record may still be queued behind another tab. Only show confirmed totals.
+// Keep the original slot so a late completion cannot change the next match.
+function showPracticeRecord(settled){
+ const slot=$('#practice-record'),checkpoint=practiceBytes;
+ const failed=()=>{
+  slot.innerHTML='<button class="secondary">Record not saved · Retry</button>';
+  slot.firstElementChild.onclick=()=>{
+   if(checkpoint!==practiceBytes||!practiceStillCurrent())return toast('Save changed. Reload to see the current battle.');
+   showPracticeRecord(settleMatchRecord());
+  };
+ };
+ if(state.botOpponentId){
+  if(savePracticeResult(state,initial)==='failed')failed();
+  else slot.replaceChildren();
+  return;
+ }
+ const show=saved=>{if(saved)slot.innerHTML=recordHTML(saved);else failed();};
+ if(settled?.pending)settled.pending.then(show);else show(settled);
+}
+function practiceStillCurrent(){
+ try{return practiceKey===scopedKey(SAVE)&&!!practiceBytes&&localStorage.getItem(practiceKey)===practiceBytes;}
+ catch{return false;}
+}
 // A finished solo match against the bot counts once towards the local record (wins, streak, title). Lessons, pass & play and friend rooms do not.
-function settleMatchRecord(){if(state.botOpponentId||state.boardTest||onlineEnabled||tutorial||scene||replay||!restored||state.phase!=='ended'||state.mode!=='solo')return null;const id=state.arenaRun?.runId||[initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.difficulty,state.daily||''].join('-'),res=X.settleRecord(record,{id:String(id),outcome:state.winner==='S'?'win':state.winner==='N'?'loss':'draw',faction:state.players.S.faction,rounds:Math.ceil(state.globalTurn/2),objective:state.objective,daily:state.daily});record=res.record;if(res.changed){try{localStorage.setItem(X.RECORD_KEY,JSON.stringify(record));}catch{}renderProfileChip();}return res;}
+function settleMatchRecord(){
+ if(state.botOpponentId||state.boardTest||onlineEnabled||tutorial||scene||replay||!restored||state.phase!=='ended'||state.mode!=='solo')return null;
+ if(state.arenaRun&&!arena.current(state))return null;
+ // All solo modes share the device record, even if their board slots differ.
+ const id=X.soloRecordId(state,initial);
+ let res;
+ try{res=X.saveSoloRecord(localStorage,state,id);}catch{return null;}
+ if(!res)return null;
+ const update=saved=>{if(saved){record=saved.record;if(saved.changed)renderProfileChip();}};
+ if(res.pending)res.pending.then(update);else update(res);
+ return res;
+}
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 // Summary table (general health or cores first, then what each side did), the standout crew member, and the record line.
 function storyHTML(settled,skipScore=false){const A=E.isAssault(state),local=state.mode==='local',score=t=>A?E.general(state,t).health:state.players[t].score;let story=null;try{story=X.matchStory(E,initial,state.history);}catch{}
@@ -2797,8 +3192,12 @@ function storyHTML(settled,skipScore=false){const A=E.isAssault(state),local=sta
  let html=skipScore&&!busyMatch?'':`<div class="rs-table" role="table" aria-label="Match summary"><div class="rs-head" role="row"><span role="columnheader"></span><span role="columnheader">${local?'South':'You'}</span><span role="columnheader">${local?'North':'Rival'}</span></div>${skipScore?'':row(A?'General health':'Cores banked',score('S'),score('N'),true)}${busyMatch?row('Damage dealt',T.S.damage,T.N.damage)+row('Knockouts',T.S.kos,T.N.kos)+row('Cards played',T.S.cards,T.N.cards):''}</div>`;
  const star=story?.mvp[local&&state.winner==='N'?'N':'S'],u=star&&state.units[star],s=star&&story.units[star];
  if(u&&s)html+=`<div class="rs-mvp"><i aria-hidden="true">${Field.crewPortrait(u.characterId)}</i><span><small>Standout crew</small><b>${esc(CH[u.characterId].name)}</b></span><em>${[s.damage?s.damage+' damage':'',s.kos?plural(s.kos,'KO'):'',s.healed?s.healed+' healed':''].filter(Boolean).join(' · ')}</em></div>`;
- if(settled?.dailyWin)html+=`<div class="rs-daily">Daily battle won${record.daily.streak>1?` · ${record.daily.streak}-day streak`:''}</div>`;
- if(settled){const r=X.rank(record);html+=`<div class="rs-record${settled.rankUp?' up':''}" data-user-text><span class="rs-rank"><i class="rs-medal rank" aria-hidden="true"></i>${settled.rankUp?'New title: ':''}${esc(r.name)}</span><span class="rs-wins"><i class="rs-medal wins" aria-hidden="true"></i>${plural(record.wins,'win')}</span>${record.streak>1?`<span class="rs-streak"><i class="rs-medal streak" aria-hidden="true"></i>${record.streak} in a row${settled.bestStreak?' · best yet':''}</span>`:r.next?`<span>${plural(r.toNext,'win')} to ${esc(r.next)}</span>`:''}</div>`;}
+ return html+recordHTML(settled);}
+function recordHTML(settled){
+ let html='';
+ const totals=settled?.record||record;
+ if(settled?.dailyWin)html+=`<div class="rs-daily">Daily battle won${totals.daily.streak>1?` · ${totals.daily.streak}-day streak`:''}</div>`;
+ if(settled){const r=X.rank(totals);html+=`<div class="rs-record${settled.rankUp?' up':''}" data-user-text><span class="rs-rank"><i class="rs-medal rank" aria-hidden="true"></i>${settled.rankUp?'New title: ':''}${esc(r.name)}</span><span class="rs-wins"><i class="rs-medal wins" aria-hidden="true"></i>${plural(totals.wins,'win')}</span>${totals.streak>1?`<span class="rs-streak"><i class="rs-medal streak" aria-hidden="true"></i>${totals.streak} in a row${settled.bestStreak?' · best yet':''}</span>`:r.next?`<span>${plural(r.toNext,'win')} to ${esc(r.next)}</span>`:''}</div>`;}
  return html;}
 // Today's daily battle: fixed decks, map, bot level and dice for everyone.
 function startDaily(){const d=X.daily(C,X.dayKey()),deck=id=>structuredClone(C.assaultPresets.find(p=>p.id===id));setupObjective='assault';start({south:deck(d.south),north:deck(d.north),mapId:d.mapId,objective:'assault',mode:'solo',difficulty:d.difficulty,firstTeam:'S',seed:d.seed,daily:d.key});}
@@ -2815,7 +3214,9 @@ function replayStep(i){
  if(!replay||i<0||i>replay.commands.length)return;
  const previous=state,forward=i===replay.index+1;
  Action.reset();Combat.reset();Pond.clear();Crew.clear();$('#effects').replaceChildren();$('#route').replaceChildren();
- state=structuredClone(replay.initial);for(const a of replay.commands.slice(0,i))state=E.apply(state,a);
+ // Tutorial return snapshots copy replay data, never its transient cursor.
+ if(!replay.seek)Object.defineProperty(replay,'seek',{value:X.replayCursor(E,replay.initial,replay.commands)});
+ state=replay.seek(i);
  const rb=document.activeElement?.id;
  replay.index=i;render();
  if(rb==='rb-prev'||rb==='rb-next'){
@@ -2894,8 +3295,9 @@ function testMenu(ended=false){
  $('#reset-test').onclick=()=>location.reload();
  $('#main-menu').onclick=()=>location.replace(location.pathname);
 }
-function menu(){if(starterTrial)return starterTrialMenu();if(campaignRun)return campaignMenu();if(state.boardTest)return testMenu(state.phase==='ended');if(onlineEnabled&&onlineView?.state){onlineMenu();return;}if(tutorial){tutorialMenu();return;}if(replay){replayMenu();return;}const extra=`${pocket.matches?'<button id="fit-board" class="secondary">Enlarge board</button>':''}<button id="rules-menu" class="secondary" aria-label="How to play">Rules</button><button id="new-match" class="secondary">New match</button>${scene?'<button id="hint" class="secondary">Show hint</button><button id="reset-lesson" class="secondary">Restart puzzle</button>':'<button id="review" class="secondary" aria-label="Watch replay">Replay</button><button id="export" class="secondary">Export replay</button>'}${savedGame&&scene?'<button id="restore-match" class="secondary">Resume saved match</button>':''}`;showRopePause({kind:scene?'Puzzle':'Practice',status:scene?'Guided puzzle':'Saved on this device',note:scene?'Puzzle progress is separate from your saved battle.':'Match saves automatically on this device.',resumeId:'return-game',menuId:'main-menu',concedeId:'concede',canConcede:!scene&&state.phase!=='ended',progressSaved:!scene&&restored,extra});
- $('#return-game').onclick=closeModal;if($('#fit-board'))$('#fit-board').onclick=()=>{closeModal();setBoardFocus(true)};$('#new-match').onclick=()=>{if(restored&&state.phase!=='ended'&&!scene)confirmNew();else setup();};$('#rules-menu').onclick=help;$('#main-menu').onclick=()=>welcome('battle');if(scene){$('#hint').onclick=showHint;$('#reset-lesson').onclick=()=>startLesson(sceneIndex);if($('#restore-match'))$('#restore-match').onclick=()=>{scene=null;({state,initial,log}=structuredClone(savedGame));drawTiles();closeModal();};}else{$('#export').onclick=downloadReplay;$('#review').onclick=startReplay;if($('#concede'))$('#concede').onclick=()=>confirmConcede(()=>commit(state.mode==='solo'?{type:'concede',team:'S'}:{type:'concede'},true));}}
+function menu(){if(starterTrial)return starterTrialMenu();if(campaignRun)return campaignMenu();if(state.boardTest)return testMenu(state.phase==='ended');if(onlineEnabled&&onlineView?.state){onlineMenu();return;}if(tutorial){tutorialMenu();return;}if(replay){replayMenu();return;}const extra=`${pocket.matches?'<button id="fit-board" class="secondary">Enlarge board</button>':''}<button id="rules-menu" class="secondary" aria-label="How to play">Rules</button><button id="new-match" class="secondary">New match</button>${scene?'<button id="hint" class="secondary">Show hint</button><button id="reset-lesson" class="secondary">Restart puzzle</button>':'<button id="review" class="secondary" aria-label="Watch replay">Replay</button><button id="export" class="secondary">Export replay</button>'}${savedGame&&scene?'<button id="restore-match" class="secondary">Resume saved match</button>':''}`;const problem=save();
+ showRopePause({kind:scene?'Puzzle':'Practice',status:scene?'Guided puzzle':problem?.status||'Saved on this device',note:scene?'Puzzle progress is separate from your saved battle.':problem?.note||'Match saves automatically on this device.',resumeId:'return-game',menuId:'main-menu',concedeId:'concede',canConcede:!scene&&state.phase!=='ended',progressSaved:!scene&&restored&&!problem,extra});
+ $('#return-game').onclick=closeModal;if($('#fit-board'))$('#fit-board').onclick=()=>{closeModal();setBoardFocus(true)};$('#new-match').onclick=()=>leaveAfterSave(()=>{if(restored&&state.phase!=='ended'&&!scene)confirmNew();else setup();});$('#rules-menu').onclick=help;$('#main-menu').onclick=()=>leaveAfterSave(()=>welcome('battle'));if(scene){$('#hint').onclick=showHint;$('#reset-lesson').onclick=()=>startLesson(sceneIndex);if($('#restore-match'))$('#restore-match').onclick=()=>{scene=null;({state,initial,log}=structuredClone(savedGame));drawTiles();closeModal();};}else{$('#export').onclick=downloadReplay;$('#review').onclick=startReplay;if($('#concede'))$('#concede').onclick=()=>confirmConcede(()=>commit(state.mode==='solo'?{type:'concede',team:'S'}:{type:'concede'},true));}}
 function confirmNew(){modal(`<h2>Start a fresh match?</h2><p>Your current match will be replaced when you start a new one.</p><div class="modal-actions"><button class="primary" id="continue-new">Choose a crew →</button><button class="secondary" id="keep-playing">Keep playing</button></div>`);$('#continue-new').onclick=setup;$('#keep-playing').onclick=closeModal;}
 $$('[data-basic]').forEach(el=>el.onclick=()=>selectBasic(el.dataset.basic));
 $('#hand-view-toggle').onclick=()=>{const button=$('#hand-view-toggle');handView=handView==='crew'?'actions':'crew';cycleMode=false;if(mode==='deploy'||selectedCard||document.body.classList.contains('illustrated')&&pocket.matches)clearSelection(actorId);if(tutorial?.step)lessonInput(handView);else{render();saveTutorial()}button.focus({preventScroll:true});};
@@ -3199,7 +3601,7 @@ const trialRequested=!inviteCode&&gameQuery.has('starter-trial');
  try{if(!trialRequested&&!standalonePractice&&account.signedIn){const [session,crew,spell]=await Promise.all([import('./progression/account-ui-session.js'),import('./progression/crew-view.js'),import('./progression/catalog-view.js')]);
  const {data:verified}=await account.request();
  const api=await session.openAccountCollectionUI({account});
- collectionUI=Object.freeze({...api,verifiedDeckSnapshot:{owner:api.scope,decks:verified.decks,activeDeck:verified.activeDeck||{}}});collectionUI.subscribe(()=>{policyMemo=null;levelOwner=null;levelProfile=null;landingPages.clear();applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());});applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());crewMount=crew.mountCrew;spellMount=spell.mountSpellDetail;scopeCollectionLocal();$('#footer-status').textContent='COLLECTION · SYNCED TO ACCOUNT';
+ collectionUI=api;collectionUI.subscribe(()=>{policyMemo=null;levelOwner=null;levelProfile=null;landingPages.clear();applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());});applyArenaAmbientTheme(document,collectionUI?.getArenaView?.());crewMount=crew.mountCrew;spellMount=spell.mountSpellDetail;scopeCollectionLocal(verified);$('#footer-status').textContent='COLLECTION · SYNCED TO ACCOUNT';
  }else $('#footer-status').textContent='FIXED-STAT PRACTICE · SIGN IN TO EARN REWARDS';
  }catch(err){collectionUI=null;if(account.signedIn){savedDecks=[];custom=null;savedGame=null;}collectionError=err.message;$('#footer-status').textContent='COLLECTION UNAVAILABLE · FIXED-STAT PRACTICE';}
  if(collectionUI){const reconcile=()=>{const rev=collectionUI?.snapshot().revision;if($('.modal.home')&&landingKey())refreshCollection()?.then(after=>{if(after.revision!==rev&&landingKey())welcome(homeTab);}).catch(e=>toast(e.message));};addEventListener('pageshow',reconcile);addEventListener('focus',reconcile);}
@@ -3208,6 +3610,7 @@ const trainingReady=School.attach(account)
 Guides.install({enabled:School.enabled,seen:School.seen,mark:School.mark,startLesson,openHelp:openHelpHub,
  openScreen:id=>{if(['robots','aliens','squirrels','frost'].includes(id))return navigateWelcome('factions',{realm:id});const open={home:()=>welcome('battle'),decks:()=>welcome('decks'),custom:()=>{returnHome=true;setup(activeDeck().id)},arenas:openArenas,friends:()=>onlineIntro(),account:()=>welcome('account'),builder:()=>{returnHome=true;builderFrom='home';crewBuilder()}};open[id]?.()},
  finishLesson:()=>{scene=null;welcome('battle')},suppress:()=>!!(tutorial||replay||onlineEnabled||!firstVisitChoice&&!previousVisit||$('.welcome-portal-sheet'))})
+void recoverPractice();
 // A settings write or a checkpoint is not permission to leave onboarding.
 // Grandfather players of the retired tutorial who have no current training run.
 let legacyVisit=false
@@ -3260,7 +3663,21 @@ if(gameQuery.get('campaign')==='battle'&&canonicalView?.room?.phase==='playing'&
 // Another tab can advance the same guest battle while this page is frozen.
 function refreshOnboarding(){
  if(document.hidden)return
- if($('.first-tutorial-sheet')){
+ const invitation=$('.first-tutorial-sheet')
+ if(invitation||tutorial){
+  if(School.ownerChanged()){location.reload();return}
+  let choice
+  try{choice=localStorage.getItem(FIRST_VISIT_TUTORIAL)}catch{}
+  if((invitation||firstTutorialReturn)&&choice!==firstVisitChoice&&(choice==='skip'||choice==='completed')){
+   // Discard the stale view without saving its older lesson over the other tab.
+   if(invitation){location.reload();return}
+   firstVisitChoice=choice
+   if(tutorial)tutorial.completed=true
+   exitTutorial()
+   return
+  }
+ }
+ if(invitation){
   // This tab may have been opened before the player started in another tab.
   if(readTutorial())try{
    if(localStorage.getItem(FIRST_VISIT_TUTORIAL)==='tutorial')location.reload()
@@ -3304,7 +3721,7 @@ function upgradeMenuDetail(tab){
  },130);
 }
 upgradeMenuDetail(homeTab);
-if(account.signedIn&&collectionUI?.scope==='acct:'+account.session.username.toLowerCase())account.refresh({decks:savedDecks,activeDeck:settings.activeDeck||{}}).then(p=>{if(!p)return;applyProfile(p);syncState='synced';if(landingKey()&&homeTab!=='account')welcome(homeTab);else renderProfileChip();}).catch(()=>{syncState='offline';renderProfileChip();});
+if(collectionUI&&syncState==='saving')syncAccount();
 function inspectBuilding(id){
  const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],card=C.cards.find(c=>c.effect?.buildingId===d.id);
  const frame=card?inspectorFace(card,b.team,card.energy):'<div class="field-portrait">'+buildingArt(d.id,b.team,130)+'</div>';

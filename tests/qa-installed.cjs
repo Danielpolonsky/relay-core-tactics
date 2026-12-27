@@ -1,0 +1,253 @@
+// Exercise a real prior release from local git history. No remote origin is contacted.
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
+const {execFileSync}=require('node:child_process')
+const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
+const root=path.resolve(__dirname,'../dist')
+const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
+const base=process.argv.includes('--dock')?'62db366':'9df0038'
+const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
+const prior=new Map()
+for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
+ prior.set(name.slice(5),git('show',base+':'+name))
+}
+const version=body=>body.toString().match(/const VERSION='([^']+)'/)[1]
+const oldVersion=version(prior.get('sw.js')),current=version(fs.readFileSync(path.join(root,'sw.js')))
+const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json',
+ '.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.ttf':'font/ttf','.png':'image/png','.webp':'image/webp'}
+async function run(){
+ let phase='old',browser,failedRequests=0
+ const errors=[]
+ const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost')
+  const name=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'')
+  const target=path.resolve(root,name)
+  if(phase==='offline')return res.writeHead(503).end()
+  if(phase==='broken'&&name==='app.js'){failedRequests++;return res.writeHead(503).end()}
+  if(name.startsWith('api/')||name.startsWith('.netlify/'))return res.writeHead(503,{'Content-Type':'application/json'}).end('{}')
+  if(req.method!=='GET'||!target.startsWith(root+path.sep))return res.writeHead(404).end()
+  if(phase==='old'&&added.has(name))return res.writeHead(404).end()
+  const before=phase==='old'&&prior.get(name)
+  if(!before&&!fs.statSync(target,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end()
+  res.writeHead(200,{'Cache-Control':'no-store','Content-Type':types[path.extname(name)]||'application/octet-stream'})
+  if(before)return res.end(before)
+  fs.createReadStream(target).on('error',e=>res.destroy(e)).pipe(res)
+ })
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const origin='http://127.0.0.1:'+server.address().port
+  browser=await playwright.chromium.launch({...browserLaunchOptions(),args:['--disable-gpu','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  await ctx.route(url=>url.origin!==origin,route=>route.abort())
+  const page=await ctx.newPage()
+  page.setDefaultTimeout(150000)
+  page.on('pageerror',error=>errors.push(error.message))
+  const tap=selector=>page.locator(selector).tap()
+  const save=()=>page.evaluate(()=>localStorage.getItem('relay.match.v7'))
+  const update=()=>page.evaluate(async current=>{
+   const r=await navigator.serviceWorker.ready
+   const done=new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error('Worker update timed out')),120000)
+    const watch=()=>{
+     const w=r.installing||r.waiting
+     if(!w)return
+     const check=()=>{if(['activated','redundant'].includes(w.state)){clearTimeout(timeout);resolve(w.state)}}
+     w.addEventListener('statechange',check)
+     check()
+    }
+    r.addEventListener('updatefound',watch,{once:true})
+    watch()
+   })
+   await r.update()
+   if((await caches.keys()).join()===current)return 'activated'
+   return done
+  },current)
+  const offline=async()=>{
+   phase='offline'
+   await ctx.setOffline(true)
+   const response=await page.goto(origin+'/?offline=1',{waitUntil:'domcontentloaded'})
+   assert(response.fromServiceWorker())
+   assert.equal(await page.evaluate(()=>navigator.onLine),false)
+   await tap('#battle')
+   await page.locator('.deploy-card.ready').first().waitFor()
+  }
+  if(process.argv.includes('--pressure')){
+   phase='current'
+   page.setDefaultTimeout(30000)
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:120000})
+   assert.deepEqual(await page.evaluate(()=>caches.keys()),[current])
+   await tap('#first-tutorial-skip')
+   await page.waitForSelector('#battle')
+   phase='offline'
+   await ctx.setOffline(true)
+   const offlinePage=await page.reload({waitUntil:'domcontentloaded'})
+   assert(offlinePage.fromServiceWorker())
+   assert.equal(await page.evaluate(()=>navigator.onLine),false)
+   for(const id of ['battle','play-practice','start-match'])await tap('#'+id)
+   const ready=page.locator('.deploy-card.ready[data-deploy-pick]').first()
+   const id=await ready.getAttribute('data-deploy-pick')
+   const before=await save()
+   assert(before)
+   // A second page has the same position saved before this deployment.
+   const stale=await ctx.newPage()
+   stale.setDefaultTimeout(30000)
+   stale.on('pageerror',error=>errors.push(error.message))
+   const shared=await stale.goto(origin+'/',{waitUntil:'domcontentloaded'})
+   assert(shared.fromServiceWorker())
+   await stale.tap('#battle')
+   await stale.locator('.deploy-card.ready').first().waitFor()
+   await page.bringToFront()
+   // Fill only this disposable origin, using the real storage implementation.
+   const full=await page.evaluate(()=>{
+    const key='qa.disposable.fill'
+    let low=0,high=8*1024*1024,blocked=false
+    while(low+1<high){
+     const n=Math.floor((low+high)/2)
+     try{localStorage.setItem(key,'q'.repeat(n));low=n}
+     catch(e){if(e.name!=='QuotaExceededError')throw e;blocked=true;high=n}
+    }
+    return {blocked,units:low}
+   })
+   console.log('Installed offline',current,full)
+   assert(full.blocked&&full.units>0)
+   await ready.tap()
+   await page.locator('[data-hex].available').first().tap()
+   if(await page.locator('#confirm').isVisible())await tap('#confirm')
+   const unit=page.locator('[id="unit-'+id+'"] .ff-token')
+   await unit.waitFor()
+   assert.ok(await save()===before,'earlier board changed')
+   await page.locator('#toast.show').filter({hasText:'could not be saved'}).waitFor()
+   await tap('#menu')
+   const status=page.locator('.signal-title > span, .rp-status')
+   await status.waitFor()
+   assert.match(await status.innerText(),/not saved/i)
+   await tap('#main-menu')
+   await page.locator('#retry-save').waitFor()
+   assert.ok(await save()===before)
+   await tap('#keep-playing')
+   await unit.waitFor()
+   for(const choice of ['#arena-pause-entry','#practice','#guided-tutorial','#new-match']){
+    await tap('#menu')
+    await tap('.rp-options summary')
+    if(choice==='#practice'||choice==='#guided-tutorial')await tap('#rules-menu')
+    await tap(choice)
+    await page.locator('#retry-save').waitFor()
+    assert.ok(await save()===before)
+    await tap('#keep-playing')
+    await unit.waitFor()
+    console.log('PASS unsaved deployment protected at',choice)
+   }
+   await tap('#menu')
+   await tap('#main-menu')
+   await tap('#retry-save')
+   await page.locator('#retry-save').waitFor()
+   assert.equal(await page.locator('#battle').count(),0)
+   assert.ok(await save()===before)
+   console.log('PASS quota refusal warned, kept deployment in play, earlier save intact')
+   await page.evaluate(()=>localStorage.removeItem('qa.disposable.fill'))
+   await tap('#retry-save')
+   await page.waitForSelector('#battle')
+   const played=await save()
+   assert.equal(JSON.parse(played).state.history.length,1)
+   assert.equal(JSON.parse(played).state.history[0].unitId,id)
+   await tap('#battle')
+   await unit.waitFor()
+   await tap('#menu')
+   assert.match(await status.innerText(),/saved on this device/i)
+   await tap('#return-game')
+   console.log('PASS retry saved one deployment and home resumed it offline')
+   await stale.bringToFront()
+   await stale.tap('#menu')
+   assert.match(await stale.locator('.signal-title > span, .rp-status').innerText(),/save changed/i)
+   await stale.tap('#main-menu')
+   await stale.tap('#retry-save')
+   await stale.locator('#discard-and-reload').waitFor()
+   assert.ok(await save()===played)
+   await Promise.all([stale.waitForEvent('domcontentloaded'),stale.tap('#discard-and-reload')])
+   await stale.tap('#battle')
+   await stale.locator('[id="unit-'+id+'"] .ff-token').waitFor()
+   assert.ok(await save()===played)
+   assert.deepEqual(errors,[])
+   console.log('PASS stale tab warned, retry and explicit reload preserved newer save')
+   return
+  }
+  await page.goto(origin+'/',{waitUntil:'commit'})
+  console.log('Opened prior release')
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:240000})
+  assert.deepEqual(await page.evaluate(()=>caches.keys()),[oldVersion])
+  console.log('Installed',oldVersion)
+  for(const id of ['first-tutorial-skip','battle','play-practice','start-match'])await tap('#'+id)
+  await page.locator('.deploy-card.ready').first().waitFor()
+  const original=await save()
+  assert(original)
+  phase='broken'
+  assert.equal(await update(),'redundant')
+  assert(failedRequests>0)
+  await offline()
+  assert.equal(await save(),original)
+  console.log('Rejected incomplete install, resumed offline with exact prior save')
+  await ctx.setOffline(false)
+  await page.waitForFunction(()=>navigator.onLine)
+  phase='current'
+  assert.equal(await update(),'activated')
+  console.log('Activated',current)
+  await page.locator('#update-chip').waitFor()
+  assert.deepEqual(await page.evaluate(()=>caches.keys()),[current])
+  for(const name of [...prior.keys(),...added]){
+   if(name==='sw.js'||!fs.existsSync(path.join(root,name)))continue
+   const actual=await page.evaluate(async ({name,current})=>{
+    const response=await (await caches.open(current)).match(name)
+    if(!response?.ok)throw new Error('Missing installed asset '+name)
+    const bytes=await response.arrayBuffer()
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
+   },{name,current})
+   const expected=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest()
+   assert.deepEqual(actual,[...expected],'stale bytes: '+name)
+  }
+  console.log('Verified cached bytes including',added.size,'new assets')
+  await Promise.all([page.waitForEvent('domcontentloaded'),tap('#update-chip')])
+  await page.locator('#battle').waitFor()
+  assert.equal(await save(),original)
+  await offline()
+  assert.equal(await save(),original)
+  console.log('Resumed after upgrade offline')
+  const ready=page.locator('.deploy-card.ready[data-deploy-pick]').first()
+  const id=await ready.getAttribute('data-deploy-pick')
+  await ready.tap()
+  await page.locator('[data-hex].available').first().tap()
+  if(await page.locator('#confirm').isVisible())await tap('#confirm')
+  const unit=page.locator('[id="unit-'+id+'"] .ff-token')
+  await unit.waitFor()
+  const played=await save()
+  assert(played&&played!==original)
+  // The refreshed app and its replay helper must work together from cache.
+  // Step past the deployment and back without writing a replay over the save.
+  await tap('#menu')
+  await tap('.rp-preferences')
+  await tap('#review')
+  await page.locator('#rb-next').waitFor()
+  await unit.waitFor({state:'hidden'})
+  await tap('#rb-next')
+  await unit.waitFor()
+  await tap('#rb-prev')
+  await unit.waitFor({state:'hidden'})
+  await tap('#rb-leave')
+  await unit.waitFor()
+  assert.equal(await save(),played)
+  console.log('Replayed deployment offline after upgrade and restored original match')
+  phase='current'
+  await ctx.setOffline(false)
+  await page.reload({waitUntil:'domcontentloaded'})
+  await tap('#battle')
+  await unit.waitFor()
+  assert.equal(await save(),played)
+  assert.deepEqual(errors,[])
+  console.log('Updated to',current,'and resumed offline deployment after reconnect',id)
+ }finally{
+  await browser?.close()
+  server.closeAllConnections()
+  server.close()
+ }
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

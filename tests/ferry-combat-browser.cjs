@@ -71,7 +71,8 @@ async function main(){
    // clock is unstarted. They are visible and already have a committed save.
    const stored=rows.findIndex(r=>r.saved<full)
    const struck=rows.findIndex(r=>r.t>=0&&r.hp!==String(full))
-   assert.ok(change>=155&&change<=330,'health changes on contact, not before: '+JSON.stringify({change,stored,struck,frames:rows.length,first:rows[0],last:rows.at(-1)}))
+   // The living crew wind up before they strike: the approved blow lands near 400ms.
+   assert.ok(change>=300&&change<=620,'health changes on contact, not before: '+JSON.stringify({change,stored,struck,frames:rows.length,first:rows[0],last:rows.at(-1)}))
    assert.ok(Math.abs(change-number)<=60,`one blow, one moment: health ${change}, number ${number}`)
    assert.ok(stored>=0&&stored<struck,'the resolved order is saved before the blow is shown')
    assert.equal(rows[stored].hp,String(full),'the player still sees the intact unit on the first saved frame')

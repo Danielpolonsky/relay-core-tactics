@@ -13,13 +13,17 @@ const server=spawn(process.execPath,['tests/reward-integrated-qa-server.mjs',...
  const snapshot=()=>page.evaluate(()=>qa.state()),refresh=()=>page.evaluate(()=>qa.inventory());
  const stateProof=()=>page.evaluate(()=>qa.getProof());
  const btn=(s)=>page.locator(s);
+ // The account snapshot updates before the subsequent inventory refresh
+ // repaints the button. Wait for both phases before inspecting or leaving.
+ const waitTracked=id=>page.waitForFunction(id=>qa.state().tracked===id&&
+   document.querySelector('[data-cp-action=track]:enabled'),id,{timeout:10000});
  await login('alice');let p=await snapshot();assert.equal(p.items.wisp.copies,6);assert.equal(p.generals.mechanarch.xp,0);assert.equal(p.tracked,'wisp');
  assert.equal((await refresh()).chests.length,0);
  await page.click('[data-q=research]');await wait('[data-cp-tab=research]');assert.equal(await btn('.rp-point-label').innerText(),'1/3 Research Points');
- await ss('01-pinned');await page.click('[data-cp-action=track]');await page.waitForFunction(()=>qa.state().tracked===null);assert.equal(await btn('[data-cp-action=track]').innerText(),'Pin Wisp');
- await page.click('[data-cp-action=track]');await page.waitForFunction(()=>qa.state().tracked==='wisp');assert.equal((await snapshot()).stamps,1);
+ await ss('01-pinned');await page.click('[data-cp-action=track]');await waitTracked(null);assert.equal(await btn('[data-cp-action=track]').innerText(),'Pin Wisp');
+ await page.click('[data-cp-action=track]');await waitTracked('wisp');assert.equal((await snapshot()).stamps,1);
  await page.click('.gallery-back');await wait('[data-q=patch]');await page.click('[data-q=patch]');await wait('[data-cp-action=track]');assert.equal(await btn('[data-cp-action=track]').innerText(),'Switch to Patch');
- await page.click('[data-cp-action=track]');await page.waitForFunction(()=>qa.state().tracked==='patch');await page.click('.gallery-back');await wait('[data-q=research]');await page.click('[data-q=research]');await wait('[data-cp-action=track]');await page.click('[data-cp-action=track]');await page.waitForFunction(()=>qa.state().tracked==='wisp');await page.click('.gallery-back');await wait('[data-q=battle]');
+ await page.click('[data-cp-action=track]');await waitTracked('patch');await page.click('.gallery-back');await wait('[data-q=research]');await page.click('[data-q=research]');await wait('[data-cp-action=track]');await page.click('[data-cp-action=track]');await waitTracked('wisp');await page.click('.gallery-back');await wait('[data-q=battle]');
  await page.click('[data-q=battle]');await page.waitForSelector('[data-chest-view=victory]',{timeout:120000});
  p=await snapshot();const r=await refresh(),proof=await stateProof(),chest=r.chests[0];assert.equal(proof.canonicalCommands,165);assert.equal(r.chests.length,1);assert.equal(chest.status,'unopened');assert(!('sealedDrops'in chest)&&!('reveal'in chest));assert.equal(p.generals.mechanarch.xp,12);assert.equal(p.items.wisp.level,5);assert.equal(p.items.wisp.copies,12);assert.equal(p.stamps,0);
  const matchKey=chest.sourceMatchId,rev=p.revision;

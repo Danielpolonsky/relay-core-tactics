@@ -2,7 +2,9 @@
 // Run on the candidate using the existing static route harness if needed.
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{const options=browserLaunchOptions(),bin=process.env.CHROMIUM_PATH||(fs.existsSync('/tmp/chromium')?'/tmp/chromium':null);if(bin){delete options.channel;options.executablePath=bin;options.args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote'];}const browser=await playwright.chromium.launch(options);
-try{const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});const page=await context.newPage();await page.goto(process.env.RELAY_TEST_URL||'http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});await page.locator('#quick-play').waitFor({timeout:45000});
+try{const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});const page=await context.newPage();await page.goto(process.env.RELAY_TEST_URL||'http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+await page.locator('#first-tutorial-skip').click({timeout:45000});
+await page.locator('#quick-play').waitFor({timeout:45000});
 const cdp=await context.newCDPSession(page);
 for(const rate of [1,4]){
  await cdp.send('Emulation.setCPUThrottlingRate',{rate});
@@ -18,7 +20,7 @@ for(const rate of [1,4]){
     const npos=[[0,-1],[1,-1],[1,-2],[2,-2]],spos=[[0,1],[-1,1],[-1,2],[-2,2]];
     for(let i=0;i<4;i++){s.units['N:'+s.players.N.characterIds[i]].position={q:npos[i][0],r:npos[i][1]};s.units['S:'+s.players.S.characterIds[i]].position={q:spos[i][0],r:spos[i][1]};}
     s.players.N.energy=4;E.invariants(s);
-    const ticket=data.length+1,start=performance.now(),r=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Worker exceeded 120 s')),120000);const listener=e=>{if(e.data.ticket===ticket){clearTimeout(timer);worker.removeEventListener('message',listener);resolve(e.data);}};worker.addEventListener('message',listener);worker.postMessage({content:C,state:s,ticket});});
+    const ticket=data.length+1,start=performance.now(),r=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Worker exceeded 120 s')),120000);const listener=e=>{if(e.data.ticket===ticket&&!e.data.provisional){clearTimeout(timer);worker.removeEventListener('message',listener);resolve(e.data);}};worker.addEventListener('message',listener);worker.postMessage({content:C,state:s,ticket});});
     if(r.error)throw Error(r.error);E.invariants(E.apply(s,r.action));
     data.push({id,difficulty:p.difficulty,ms:Math.round(performance.now()-start),action:r.action.type});
    }

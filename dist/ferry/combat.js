@@ -22,14 +22,14 @@ export const still=()=>document.body.classList.contains('reduced-motion')||match
 const make=(tag,attrs={},html='')=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html)e.innerHTML=html;return e}
 
 const css=`@layer ferryField{
-body.ferry-ui #app #board :is(#cx-water,#cx-ink),body.ferry-ui #app #board :is(#cx-water,#cx-ink) *{pointer-events:none!important}
-body.ferry-ui #app #board .cx-held{opacity:0}
-body.ferry-ui #app #board .cx-gone .ff-number{fill:#fff7e6;stroke:none;font:700 18px/1 FerryField,sans-serif;letter-spacing:-.4px}
-body.ferry-ui #app #board .cx-gone .ff-number.ff-shield{font-size:14px}
-body.ferry-ui #app #board .cx-gone .ff-number.ff-wide{font-size:16px}
-body.ferry-ui #app #board .cx-num{font:700 25px/1 FerryField,sans-serif!important;letter-spacing:-.5px;fill:#fff2ce;stroke:#7d2a1e;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
-body.ferry-ui #app #board .cx-num.heal{stroke:#1d5a4b}
-body.ferry-ui #app #board .cx-num.shield{stroke:#1d4964}
+body.ferry-ui #app :is(#board,#board-top) :is(#cx-water,#cx-ink),body.ferry-ui #app :is(#board,#board-top) :is(#cx-water,#cx-ink) *{pointer-events:none!important}
+body.ferry-ui #app :is(#board,#board-top) .cx-held{opacity:0}
+body.ferry-ui #app :is(#board,#board-top) .cx-gone .ff-number{fill:#fff7e6;stroke:none;font:700 18px/1 FerryField,sans-serif;letter-spacing:-.4px}
+body.ferry-ui #app :is(#board,#board-top) .cx-gone .ff-number.ff-shield{font-size:14px}
+body.ferry-ui #app :is(#board,#board-top) .cx-gone .ff-number.ff-wide{font-size:16px}
+body.ferry-ui #app :is(#board,#board-top) .cx-num{font:700 25px/1 FerryField,sans-serif!important;letter-spacing:-.5px;fill:#fff2ce;stroke:#7d2a1e;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+body.ferry-ui #app :is(#board,#board-top) .cx-num.heal{stroke:#1d5a4b}
+body.ferry-ui #app :is(#board,#board-top) .cx-num.shield{stroke:#1d4964}
 body.ferry-ui #app #board #tokens .unit.frozen[data-cx-cold=soon] .ff-token .unit-art{filter:none!important}
 body.ferry-ui #app #board #tokens .unit.frozen[data-cx-cold=soon]:not(.selected,.targetable,.ff-chosen) .ff-ring{stroke:none}
 body.ferry-ui #app #board #tokens .unit[data-cx-cold=still] .ff-token .unit-art{filter:saturate(.45) hue-rotate(180deg) brightness(1.34)!important}
@@ -45,11 +45,12 @@ if(globalThis.document?.head&&!document.getElementById('ferry-combat-css')){
 // observer hands back those exact removed nodes, so no mark is drawn twice.
 const watcher=globalThis.MutationObserver&&globalThis.document?new MutationObserver(()=>{}):null
 let watched=null
-function watch(){
+export function watch(){
  if(!watcher)return
- const b=board()
- if(!b||watched===b)return
- watcher.disconnect();watcher.observe(b,{childList:true,subtree:true});watched=b
+ // With the living crew on, health marks and numbers sit on a sheet of their own.
+ const sheets=[board(),document.getElementById('board-top')].filter(Boolean)
+ if(!sheets.length||watched&&sheets.length===watched.length&&sheets.every((b,i)=>b===watched[i]))return
+ watcher.disconnect();for(const b of sheets)watcher.observe(b,{childList:true,subtree:true});watched=sheets
 }
 function lastLook(){
  const marks=new Map(),bodies=new Map()
@@ -69,7 +70,10 @@ function lastLook(){
 watch()
 
 // ---- One cancellable run at a time -----------------------------------------
-let run=null
+let run=null,crew=null
+// The living crew (ferry/crew/live.js) perform for themselves when they are on.
+// Anyone they cannot play keeps the drawn figure and the poses in this file.
+const live=id=>!!crew?.has(id)
 const told=new WeakSet()
 export const tells=events=>told.has(events)
 export function reset(keepNumbers=false){
@@ -80,6 +84,7 @@ export function reset(keepNumbers=false){
   for(const n of r.nodes)n.remove()
   for(const fn of r.undo)fn()
  }
+ crew?.calm(!keepNumbers)
  if(!keepNumbers)document.querySelectorAll('#effects .cx-num').forEach(n=>n.remove())
 }
 // Every part of an order waits, held on its opening pose, until that frame has
@@ -107,10 +112,10 @@ function animate(el,frames,options){
  return a
 }
 function plane(id){
- const b=board(),g=b.querySelector('#'+id)||make('g',{id,'aria-hidden':'true','pointer-events':'none'})
+ const b=board(),g=document.getElementById(id)||make('g',{id,'aria-hidden':'true','pointer-events':'none'})
  if(id==='cx-water'){if(!g.isConnected)b.querySelector('#route').after(g);return g}
  // Numbers and status marks stay legible: ink goes over the crew, under them.
- const labels=b.querySelector('#ff-readings')
+ const labels=document.getElementById('ff-readings')
  if(labels){if(labels.previousSibling!==g)labels.before(g)}else if(!g.isConnected)b.querySelector('#tokens').after(g)
  return g
 }
@@ -342,7 +347,7 @@ export function tally(events,place,delay=0){
 // ---- Holding the previous marks until contact --------------------------------
 const essence=nodes=>nodes.filter(n=>n.classList?.contains('ff-hp')||n.classList?.contains('ff-status')).map(n=>n.getAttribute('class')+n.innerHTML).join('|')
 const copyMarks=nodes=>{const g=make('g',{class:'ff-stamps ff-token cx-held'});g.append(...nodes.map(n=>n.cloneNode(true)));return g}
-const holderOf=id=>[...board().querySelectorAll('#ff-readings>[data-actor]')].find(h=>h.dataset.actor===id)
+const holderOf=id=>[...document.querySelectorAll('#ff-readings>[data-actor]')].find(h=>h.dataset.actor===id)
 function hold(domId,old,until){
  const holder=holderOf(domId),ink=holder?.querySelector('.ff-stamps:not(.cx-held)')
  if(!ink||!old||essence(old)===essence([...ink.childNodes]))return
@@ -382,17 +387,25 @@ function fragments(root,p,start,span){
  }
 }
 // A fallen figure stays standing until the blow that felled it.
+// The living crew fall in their own way; then only the old marks are kept here.
 function fall(body,marks,from,to,contacts,K,cold){
- const g=make('g',{class:'cx-gone','aria-hidden':'true'}),copy=body.cloneNode(true),place=make('g'),last=contacts.at(-1)
- copy.querySelectorAll('.unit-hit,.building-hit,.ff-reflection,.ff-ring,rect[fill="none"]').forEach(n=>n.remove())
- if(cold)copy.querySelector('.unit-art')?.style.setProperty('filter','saturate(.45) hue-rotate(180deg) brightness(1.34)')
- place.setAttribute('style',body.getAttribute('style')||'');place.style.transform='';place.append(...copy.childNodes)
+ const g=make('g',{class:'cx-gone','aria-hidden':'true'}),place=make('g'),last=contacts.at(-1)
+ if(body){
+  const copy=body.cloneNode(true)
+  copy.querySelectorAll('.unit-hit,.building-hit,.ff-reflection,.ff-ring,rect[fill="none"]').forEach(n=>n.remove())
+  if(cold)copy.querySelector('.unit-art')?.style.setProperty('filter','saturate(.45) hue-rotate(180deg) brightness(1.34)')
+  place.setAttribute('style',body.getAttribute('style')||'');place.style.transform='';place.append(...copy.childNodes)
+ }
  const move=make('g');move.append(place);let label=null
  if(marks){label=copyMarks(marks);label.classList.remove('cx-held');move.append(label);at(last,()=>{const n=label.querySelector('.ff-hp .ff-number:not(.ff-shield)');if(n)n.textContent='0'})}
  g.append(move);move.style.transform=`translate(${to.x}px,${to.y}px)`
  plane('cx-ink').append(g);run.nodes.add(g)
  if(Math.hypot(to.x-from.x,to.y-from.y)>2)animate(move,[{transform:`translate(${from.x}px,${from.y}px)`},{transform:`translate(${to.x}px,${to.y}px)`}],{delay:Math.max(0,last-150*K),duration:Math.min(last,150*K),easing:SETTLE,fill:'backwards'})
  const start=last+95,length=TIME.ko*Math.max(.8,K)
+ if(!body){
+  if(label)animate(label,[{opacity:1},{opacity:0}],{delay:start+120,duration:200,fill:'both'})
+  at(start+length-10,()=>g.remove());return
+ }
  const side=place.querySelector('.ff-idle [data-facing="front"]')?-1:1
  const fold={
   tide:'translateY(-8px) scale(.78,1.16)',
@@ -444,7 +457,7 @@ function royal(id,root,from,targets,delay,K,cost){
   const x=from.x+(i-(cost-1)/2)*17
   mark('cx-ink',{x,y:from.y-78},`<path d="M-5-6H5L7 0 5 7H-5L-7 0Z" fill="${AMBER}" stroke="${INK}" stroke-width="1.5"/><path d="M0 4Q-4 0 0-5Q4 0 0 4Z" fill="#fff8df"/>`,[{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.4},{opacity:.7,transform:'scale(.72)',filter:'brightness(.35)',offset:.62},{opacity:0,transform:'translateY(-9px) scale(.6)',filter:'brightness(.35)'}],delay+i*70*K,230*K,{easing:'linear'})
  }
- raise(root,delay,TIME.royal*K,K)
+ const actor=root?.id.slice(5);live(actor)?crew.royal(actor,delay,TIME.royal*K):raise(root,delay,TIME.royal*K,K)
  mark('cx-ink',tip,`<path d="M0-15L3-3 15 0 3 3 0 15-3 3-15 0-3-3Z" fill="${CREAM}" stroke="${r.ink}" stroke-width="2"/>`,[{opacity:0,transform:'scale(.2)',easing:STRIKE},{opacity:1,transform:'scale(1) rotate(20deg)',offset:.4},{opacity:0,transform:'scale(.3) rotate(45deg)'}],delay+90*K,300*K)
  for(const to of targets){
   const ground=r.where==='cx-water',a=ground?foot(from):tip,b=ground?foot(to):chest(to),go=delay+140*K,span=240*K,line=curve(a,b,r.lift)
@@ -459,20 +472,22 @@ function royal(id,root,from,targets,delay,K,cost){
 
 // ---- The whole order -------------------------------------------------------------
 // Returns when the last blow lands, so the caller can pace what follows.
-export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{}}){
+export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{},crew:players=null}){
  watch()
  const past=lastLook();reset(true)
  run={cues:new Set(),anims:new Set(),nodes:new Set(),undo:[],waiting:[]};gate(run)
+ crew=players?.on()?players:null;crew?.begin(at)
  const ev=next.events||[],was=id=>E.entity(prev,id),now=id=>E.entity(next,id)
  const dom=id=>(was(id)||now(id))?.isBuilding?'building-'+id:'unit-'+id
  const root=id=>document.getElementById(dom(id)),style=plan?.move.style,type=command.type,main=plan?.uid||command.actorId
- let t=type==='play'?(card?TIME.card:60)*K:0
+ const performs=live(main),motive=type==='play'||type==='basic'&&command.action!=='jab'?{gesture:plan?.move.gesture,prop:plan?.move.prop}:{}
+ let t=type==='play'?(performs?card?100:0:card?TIME.card:60)*K:0
  if(type==='play'){
   sound('card')
   // Prime the actor even for a movement card, swap, or a zero-damage turn.
   // The brushstroke follows the hand the card came from, clear of HP marks.
   const caster=root(main),u=was(main)
-  if(caster&&u?.position){
+  if(caster&&u?.position&&!performs){
    const a=xy(u.position),side=caster.classList.contains('rival')?1:-1
    const ink=SHOT_INK[faction(u.characterId)]||JADE
    gesture(caster,'card',0,Math.max(t,145*K),side)
@@ -485,11 +500,17 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  // arrive before the first hit, including AI, online and free respawns.
  const entries=new Set(ev.filter(e=>e.type==='deploy'||e.type==='respawn').map(e=>e.unitId))
  if(type==='deploy')entries.add(command.unitId)
+ const faces=o=>o.team===(xy({q:0,r:1}).y>xy({q:0,r:0}).y?'N':'S')
+ let landed=TIME.deploy
  for(const id of entries){
-  const u=now(id),el=root(id)
-  if(el&&u?.position)rise(el,holderOf(dom(id)),xy(u.position),0,u.deployments>1||type!=='deploy')
+  const u=now(id),el=root(id),o=was(id)||u
+  if(el&&u?.position){
+   if(!live(id)){rise(el,holderOf(dom(id)),xy(u.position),0,u.deployments>1||type!=='deploy');continue}
+   const down=crew.enter(id,0,K);landed=Math.max(landed,down)
+   animate(holderOf(dom(id)),[{opacity:0},{opacity:1}],{delay:Math.max(0,down-40),duration:160,fill:'backwards'})
+  }else if(o&&command.hex&&crew?.summon(id,{id:o.characterId,front:faces(o),rival:faces(o),general:!!o.isGeneral},xy(command.hex)))landed=Math.max(landed,crew.enter(id,0,K))
  }
- if(entries.size){at(40,()=>sound('deploy'));t=Math.max(t,TIME.deploy)}
+ if(entries.size){at(40,()=>sound('deploy'));t=Math.max(t,landed)}
 
  // 1. Who moved, and whether the walk comes before or after the blow.
  const walks=[],shoves=[]
@@ -502,6 +523,25 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  }
  const go=(m,start,forced)=>{
   const el=root(m.id),holder=holderOf(dom(m.id))
+  if(live(m.id)){
+   const last=m.pts.at(-1),spot=(p,offset)=>({transform:`translate(${p.x}px,${p.y}px)`,offset})
+   const carry=(frames,delay,duration)=>{
+    el.style.transition='none';run.undo.push(()=>{el.style.transition=''});at(delay+duration,()=>{el.style.transition=''})
+    for(const node of [el,holder])animate(node,frames,{delay,duration,fill:'backwards'})
+   }
+   if(type==='travel'||TOGETHER.has(style)&&m.pts.length===2){
+    const w=crew.dive(m.id,m.pts[0],last,start,K),half=w.down/w.total
+    carry([spot(m.pts[0],0),spot(m.pts[0],half-.001),spot(last,half),spot(last,1)],start,w.total);return start+w.total
+   }
+   if(forced){
+    const n=m.pts.length-1,duration=150*K*n+60*K
+    crew.shove(m.id,m.pts,start,duration);carry(m.pts.map((p,i)=>({...spot(p,i/n),easing:SETTLE})),start,duration);return start+duration
+   }
+   const w=crew.walk(m.id,m.pts,start,K,{rush:type==='play'&&m.id===main&&style!=='back',back:style==='back'})
+   carry(w.frames,start+w.lead,w.time)
+   for(let i=1;i<m.pts.length;i++)at(start+w.lead+w.each*(i-.12),()=>sound('step'))
+   return w.end
+  }
   if(type==='travel'||TOGETHER.has(style)&&m.pts.length===2){
    // Gates and swaps dip under one hex and surface in the other.
    const [a,b]=m.pts,duration=360*K,frames=[{transform:`translate(${a.x}px,${a.y}px)`},{transform:`translate(${a.x}px,${a.y}px)`,offset:.499},{transform:`translate(${b.x}px,${b.y}px)`,offset:.5},{transform:`translate(${b.x}px,${b.y}px)`}]
@@ -514,8 +554,11 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   if(!forced)for(let i=1;i<m.pts.length;i++)at(start+w.lean+w.each*(i-.12),()=>sound('step'))
   return w.end
  }
- const retreat=style==='back',after=retreat?walks:[]
- if(!retreat&&walks.length){const start=t;for(const m of walks)t=Math.max(t,go(m,start,false))}
+ const retreat=style==='back'
+ // Taking ground from the fallen: the engine moves them after the blow, so they walk after it.
+ const follows=id=>{const hit=ev.findIndex(e=>e.type==='damage'&&e.sourceId===id),step=ev.findIndex(e=>e.type==='move'&&e.unitId===id);return hit>=0&&step>hit}
+ const after=walks.filter(m=>retreat||follows(m.id)),late=new Set(after.map(m=>m.id)),ahead=walks.filter(m=>!late.has(m.id))
+ if(ahead.length){const start=t;for(const m of ahead)t=Math.max(t,go(m,start,false))}
  const walked=t
 
  // 2. Blows, in the order the engine resolved them.
@@ -523,11 +566,11 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  for(const e of blows){const b=beats.at(-1);if(b?.source===e.sourceId)b.hits.push(e);else beats.push({source:e.sourceId,hits:[e]})}
  const contact=new Map(),all=new Map()
  const seat=(id,e)=>e?.position||was(id)?.position||now(id)?.position
- const standing=id=>{const q=!retreat&&now(id)?.position||was(id)?.position||now(id)?.position;return q&&xy(q)}
+ const standing=id=>{const q=!late.has(id)&&now(id)?.position||was(id)?.position||now(id)?.position;return q&&xy(q)}
  const targets=(plan?.targets||[]).map(xy)
  let first=null,shoved=false
  const shove=start=>{shoved=true;let end=start;for(const m of shoves)end=Math.max(end,go(m,start,!TOGETHER.has(style)));return end}
- const land=(hits,when,d,ranged,kind)=>{
+ const land=(hits,when,d,ranged,kind,by)=>{
   first??=when
   const seen=new Set()
   for(const e of hits){
@@ -536,6 +579,13 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    all.set(e.unitId,[...(all.get(e.unitId)||[]),when])
    if(seen.has(e.unitId))continue;seen.add(e.unitId)
    const away=d||{x:0,y:-1}
+   if(crew){
+    const loss=hits.filter(h=>h.unitId===e.unitId),here=live(e.unitId),gone=!now(e.unitId)?.shield
+    crew.hit(here?e.unitId:'',v,when,away,{by:by?.characterId,striker:by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
+    if(e.absorbed&&!gone)crew.mark('shield',v,when)
+    if(!here&&root(e.unitId)&&now(e.unitId)?.position)wound(root(e.unitId),away,when)
+    continue
+   }
    if(e.absorbed)plates(v,when,true)
    ranged?splash(v,when,SHOT_INK[kind]||BRICK):cut(v,away,when)
    ripple(v,when+40,1.1)
@@ -549,7 +599,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const strideK=beats.length>3?.55:1
  beats.forEach((beat,i)=>{
   const lead=beat.hits[0],src=now(beat.source)||was(beat.source),from=src&&standing(beat.source),aimAt=seat(lead.unitId,lead)
-  if(!from||!aimAt){land(beat.hits,t+90*K,null,true);t+=140*K;return}
+  if(!from||!aimAt){land(beat.hits,t+90*K,null,true,null,src);t+=140*K;return}
   const to=xy(aimAt),mine=beat.source===main,d=toward(from,to),el=root(beat.source),kind=faction(src.characterId)
   const near=E.dist(src.position||was(beat.source).position,aimAt)<=1&&!src.isBuilding&&!(mine&&RANGED.has(style))
   if(intent&&i===0&&type!=='end'){
@@ -557,7 +607,12 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    thread(foot(from),foot(to),t,TIME.intent*K,BRICK,{where:'cx-water',lift:0,linger:240*K,width:3});MARKS.mark(to,t+90*K);t+=TIME.intent*K
   }
   let when
-  if(mine&&ROPE.has(style)&&shoves.length){
+  const plays=!src.isBuilding&&live(beat.source),told=mine?motive:{},seats=[...new Map(beat.hits.map(e=>seat(e.unitId,e)).filter(Boolean).map(p=>[E.key(p),xy(p)])).values()]
+  if(plays&&mine&&ROPE.has(style)&&shoves.length){
+   const old=was(lead.unitId)?.position,mark=old?xy(old):to,caught=crew.act(beat.source,t,{from,to:[mark],K,gesture:'reel',prop:null})
+   thread(chest(from),chest(mark),Math.max(t,caught-150*K),130*K,'#c79a5b',{lift:.05,linger:180*K});when=shove(caught)
+  }else if(plays)when=crew.attack(beat.source,t,{from,to:near?[to]:seats,near,K:K*strideK,...told})
+  else if(mine&&ROPE.has(style)&&shoves.length){
    const old=was(lead.unitId)?.position;const out=170*K
    raise(el,t,out,K);thread(chest(from),chest(old?xy(old):to),t+60*K,out-60*K,'#c79a5b',{lift:.05,linger:180*K});when=shove(t+out)
   }else if(near){strike(el,d,t,K*strideK,MELEE_REACH);when=t+(TIME.wind+TIME.strike)*K*strideK}
@@ -568,7 +623,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    for(const e of beat.hits){const q=seat(e.unitId,e),key=q&&E.key(q);if(!q||seen.has(key)||seen.size>5)continue;seen.add(key);shot(chest(from),chest(xy(q)),t+wind,flight,kind)}
    when=t+wind+flight
   }
-  land(beat.hits,when,d,!near,kind)
+  land(beat.hits,when,d,!near,kind,src)
   if(!shoved&&shoves.length&&mine)shove(when)
   t=when+(i<beats.length-1?190*K*strideK:0)
  })
@@ -579,15 +634,20 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   if(type==='general'&&from&&ROYAL[plan?.move.id]){
    royal(plan.move.id,el,from,far.length?far:targets,t,K,Math.max(1,(prev.players[prev.activeTeam]?.energy||0)-(next.players[prev.activeTeam]?.energy||0)))
    first=t+TIME.royal*K
-   for(const id of new Set(ev.map(e=>e.unitId)))if(id&&id!==main&&root(id)&&['shield','power','spore','chill','freeze','ready'].some(k=>ev.some(e=>e.unitId===id&&e.type===k)))brace(root(id),t+380*K,K)
+   for(const id of new Set(ev.map(e=>e.unitId)))if(id&&id!==main&&root(id)&&['shield','power','spore','chill','freeze','ready'].some(k=>ev.some(e=>e.unitId===id&&e.type===k)))live(id)?ev.some(e=>e.unitId===id&&['shield','power','ready'].includes(e.type))&&crew.cheer(id,first):brace(root(id),t+380*K,K)
   }else if(entries.size){
    first=t
+  }else if(performs&&from&&shoves.length&&!TOGETHER.has(style)){
+   first=crew.act(main,t,{from,to:far.slice(0,1),K,gesture:motive.gesture||'reel',prop:null})
+   if(ROPE.has(style)&&far[0])thread(chest(from),chest(far[0]),Math.max(t,first-150*K),130*K,'#c79a5b',{lift:.05})
+   const end=shove(first);if(ROPE.has(style))first=end
   }else if(shoves.length&&!TOGETHER.has(style)){
    raise(el,t,200*K,K);if(from&&ROPE.has(style)&&far[0])thread(chest(from),chest(far[0]),t+60*K,130*K,'#c79a5b',{lift:.05})
    first=t+180*K;const end=shove(first);if(ROPE.has(style))first=end
   }else if(TOGETHER.has(style)&&(walks.length||shoves.length)){
    if(shoves.length)shove(walks.length?walked-360*K:t);first=walks.length?walked:t+360*K
   }else if(walks.length)first=walked
+  else if(performs&&['play','basic'].includes(type)&&from)first=crew.act(main,t,{from,to:far.slice(0,5),K,...motive})
   else if(['play','basic'].includes(type)&&from){
    raise(el,t,240*K,K)
    far.slice(0,5).forEach(p=>type==='basic'&&command.action==='handoff'?shot(chest(from),chest(p),t+100*K,190*K,'robots'):thread(chest(from),chest(p),t+90*K,190*K,SHOT_INK[faction(was(main)?.characterId||now(main)?.characterId)]||JADE,{width:3.6}))
@@ -596,23 +656,25 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   else first=0
  }
  if(shoves.length&&!shoved)shove(first)
- if(after.length){const start=Math.max(first,t)+60*K;for(const m of after)go(m,start,false)}
+ if(after.length){const start=Math.max(first,t)+(retreat?60:230)*K;for(const m of after)go(m,start,false)}
 
  // 4. Everything the order left behind arrives with its blow, never before it.
  const when=id=>contact.get(id)??first
  const sounds=new Set()
  for(const e of ev){
   const p=now(e.unitId)?.position||e.position,time=when(e.unitId)
-  if(MARKS[e.type]&&p)MARKS[e.type](xy(p),time,e.amount)
-  if(e.type==='shatter'&&p)MARKS.thaw(xy(p),time)
-  if(['shieldBroken','shieldRemoved'].includes(e.type)&&p&&!blows.some(b=>b.unitId===e.unitId&&b.absorbed))plates(xy(p),time,true)
+  const drawn=(type,n)=>crew?.mark(type,xy(p),time,n)||MARKS[type]?.(xy(p),time,n)
+  if(MARKS[e.type]&&p)drawn(e.type,e.amount)
+  if(e.type==='shatter'&&p)drawn('thaw')
+  if(['heal','power','ready','evolve'].includes(e.type)&&e.unitId!==main&&p&&live(e.unitId))crew.cheer(e.unitId,time+60)
+  if(['shieldBroken','shieldRemoved'].includes(e.type)&&p&&!blows.some(b=>b.unitId===e.unitId&&b.absorbed))crew?.mark('break',xy(p),time)||plates(xy(p),time,true)
   if(e.type==='build'&&p&&root(e.unitId)){const b=root(e.unitId),v=xy(p);ripple(v,Math.max(0,time-200*K),1.3);animate(b.querySelector('.ff-token'),[{opacity:0},{opacity:1}],{delay:Math.max(0,time-200*K),duration:90,fill:'backwards'});act(b,[{transform:'translate(0,18px)',filter:INKED,opacity:0,easing:STRIKE},{transform:'translate(0,0)',filter:INKED,opacity:1,offset:.6,easing:SETTLE},{transform:'translate(0,0)',filter:'none',opacity:1}],Math.max(0,time-200*K),TIME.deploy,'backwards');animate(holderOf(dom(e.unitId)),[{opacity:0},{opacity:0}],{duration:time+100*K})}
   if(SOUNDS[e.type]&&!sounds.has(e.type)){sounds.add(e.type);at(time+(e.type==='ko'?120:0),()=>sound(SOUNDS[e.type]))}
  }
  tally(ev.filter(e=>e.type==='heal'),e=>{const p=now(e.unitId)?.position;return p&&xy(p)},first+60)
  // An order can hurt its own caster; that number arrives with the order.
  const own=ev.filter(e=>e.type==='damage'&&e.unitId===e.sourceId)
- for(const e of own){const p=seat(e.unitId,e);if(p&&now(e.unitId)?.position)wound(root(e.unitId),{x:0,y:-1},when(e.unitId))}
+ for(const e of own){const p=seat(e.unitId,e);if(p&&now(e.unitId)?.position)live(e.unitId)?crew.hit(e.unitId,xy(p),when(e.unitId),{x:0,y:0},{by:now(e.unitId).characterId}):wound(root(e.unitId),{x:0,y:-1},when(e.unitId))}
  tally(own,e=>{const p=seat(e.unitId,e);return p&&xy(p)},first)
  let end=Math.max(first,...contact.values(),...[...all.values()].flat())
 
@@ -624,11 +686,16 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   const p=hits.at(-1)?.position||e.position||o?.position||(entries.has(e.unitId)&&command.hex)
   if(!p||!o)continue
   const spot=xy(p),times=all.get(e.unitId)||[when(e.unitId)]
+  if(!o.isBuilding&&live(e.unitId)){
+   const last=times.at(-1),start=o.position?xy(o.position):spot
+   if(Math.hypot(spot.x-start.x,spot.y-start.y)>2)crew.shove(e.unitId,[start,spot],Math.max(0,last-150*K),Math.max(60,Math.min(last,150*K)))
+   fall(null,past.marks.get(id),start,spot,times,K);crew.fall(e.unitId,last,K);continue
+  }
   let body=past.bodies.get(id)
   // A lethal entry has no DOM figure either before or after this order.
   // Draw the same rig solely in the transient effects plane.
   if(!body&&entries.has(e.unitId)){
-   const front=o.team===(xy({q:0,r:1}).y>xy({q:0,r:0}).y?'N':'S')
+   const front=faces(o)
    body=make('g',{class:front?'unit rival':'unit'})
    drawActor(body,{u:o,front,left:[],right:[]})
   }
@@ -638,6 +705,10 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   for(const time of times)wound(figure,{x:0,y:-1},time)
  }
  told.add(next.events)
- const r=run;setTimeout(()=>{if(run===r)reset(true)},Math.max(end,t)+1600)
+ // Cues keep the animation clock, this timer keeps the wall clock. After a stall
+ // or a spell in the background, let the order finish before tidying up.
+ const r=run;let patience=6
+ const tidy=()=>{if(run!==r)return;r.cues.size&&patience--?setTimeout(tidy,500):reset(true)}
+ setTimeout(tidy,Math.max(end,t)+1600)
  return Math.round(end)
 }

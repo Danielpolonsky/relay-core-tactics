@@ -13,6 +13,10 @@ async function main(){
   const context=await browser.newContext({viewport:{width:400,height:852},serviceWorkers:'block'})
   const p=await context.newPage()
   p.on('pageerror',e=>errors.push(e.message))
+  // A fresh visitor decides about training before the exhibition route opens.
+  await p.goto(url)
+  await p.locator('#first-tutorial-skip').click()
+  await p.locator('#battle').waitFor()
   await p.goto(battle)
   await p.locator('#tokens .ff-token').first().waitFor()
   await p.evaluate(()=>document.fonts.ready)
