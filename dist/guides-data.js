@@ -80,7 +80,7 @@ export const screens={
  ['[data-seg="collection-mode"]','Practice uses fixed stats. Collection battles use your account and apply progression rules.']
  ],
  results:[
- ['#collection-result,.reward-title','Qualifying results can grant general XP and pinned research. Eligible wins can also award chests.'],
+ ['#collection-result:not(:empty),.rs-record','Qualifying results can grant general XP and pinned research. Eligible wins can also award chests.'],
  ['#rematch,#online-home','Rematch when available. Review the match journal or watch a supported replay without earning duplicate rewards.']
  ],
  account:[

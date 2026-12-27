@@ -1,22 +1,23 @@
-/* Required inspection pages advance with Next. Do not offer a close button that reopens the same page. */
-body:has(#ferry-lesson[data-detail]:not([hidden])) .painted-inspector .fc-close{visibility:hidden!important}
-/* Stitched cloth from the ferry's signal board. */
-#ferry-lesson{position:fixed;inset:0;pointer-events:none;z-index:2147483510;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);color:#fff2cf;font:600 clamp(14px,3.85vw,17px)/1.24 Georgia,serif}
-#ferry-lesson[hidden],#ferry-lesson button[hidden]{display:none!important}
-#ferry-lesson>svg{position:absolute;inset:0;width:100%;height:100%;fill:#0a142c83}
-#ferry-lesson>svg g{fill:none;stroke:#ffdb83;stroke-width:2.5;filter:drop-shadow(0 0 4px #f3972d)}
-#ferry-lesson section{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(94vw,412px);display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:4px 8px;padding:11px 12px 13px 15px;background:linear-gradient(105deg,#233f49,#142639 70%,#1c3441);box-shadow:0 3px 0 #422939,0 7px 13px #0c142a70,inset 0 0 0 3px #152938,inset 0 0 0 4px #af8251;border:2px solid #efbe76;border-radius:9px 9px 25px 25px / 9px 9px 12px 12px;pointer-events:auto;text-shadow:0 1px #121722}
-#ferry-lesson .lesson-kicker{grid-column:1/3;color:#ffcd7e;letter-spacing:.05em;text-transform:uppercase;font:bold clamp(10px,2.85vw,12px)/1.2 Space,Georgia,serif}
-#ferry-lesson [role=status]{grid-row:2;grid-column:1/3}
-#ferry-lesson section:has(#lesson-next[hidden]) [role=status]{grid-column:1/4}
-#ferry-lesson button{min-width:44px;min-height:36px;padding:5px 8px;align-self:center;line-height:1;font:bold 14px Georgia,serif;grid-column:3;background:linear-gradient(#ffe3a1,#db9b50);color:#331d22;border:1px solid #ffdc8c;border-radius:5px 5px 10px 10px / 4px 4px 7px 7px;box-shadow:0 2px #8c4d36;cursor:pointer;text-shadow:none}
-#ferry-lesson #lesson-pause{grid-row:1;font:900 14px/1 Georgia;color:#f4cb95;background:transparent;min-height:30px;margin:-7px -6px -6px 0;border:0;box-shadow:none}
-#ferry-lesson #lesson-next{grid-row:2}
-#ferry-lesson button:active{transform:translateY(2px)}
+/* Instructions hang from the same rod as the battle signs. The board, the
+   control being taught and the inspected card always stay clear of them. */
+@layer ferryLayout {
+ #ferry-lesson{
+  --chalk:#fff0cd;
+  position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483510!important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);color:var(--chalk)!important;
+ }
+ #ferry-lesson[hidden],#ferry-lesson button[hidden]{display:none!important}
+ #ferry-lesson section{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;width:min(93vw,460px)!important;pointer-events:auto!important}
+ #ferry-lesson .lesson-kicker{grid-area:1/1!important;display:flex!important;align-items:baseline!important;gap:9px!important}
+ #ferry-lesson [role=status]{grid-area:2/1!important;margin:0!important;padding:0!important}
+ #ferry-lesson section:has(#lesson-next[hidden]) [role=status]{grid-column:1/3!important;padding-right:6px!important}
+ #ferry-lesson #lesson-pause{grid-area:1/2!important;justify-self:end!important}
+ #ferry-lesson #lesson-next{grid-area:2/2!important;align-self:end!important;margin:4px 3px 0 0!important}
+ /* Red cloth is kept for starting a battle. */
+ #ferry-lesson #lesson-next[data-begin]{color:var(--chalk)!important;min-width:92px!important}
+ #ferry-lesson #lesson-next[data-begin]::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23813327' d='M1 1H99L95 36Q60 42 4 38Z'/%3E%3Cpath fill='%23a94027' d='M1 0H99L95 33Q60 39 4 35Z'/%3E%3Cpath fill='none' stroke='%23813327' vector-effect='non-scaling-stroke' d='M6 6H93M7.5 30.5Q50 34 92 28.5'/%3E%3C/svg%3E")!important;
+ }
+}
 .ferry-ui #modal-root nav.port-dock.garden-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ferry-ui #modal-root .port-panel button.quay-tool{grid-column:span 6!important}
-.ferry-ui #modal-root .school-hub{max-height:90dvh!important;overflow:auto!important}
-.ferry-ui #modal-root .school-hub .school-list{display:grid!important;gap:8px;padding:5px 4px 16px;grid-template-columns:1fr}
-.ferry-ui #modal-root .school-list button{width:100%!important;min-height:42px!important;height:auto!important;white-space:normal!important;padding:8px!important}
-.school-hub h3{margin:14px 0 4px}
-@media(max-height:620px){#ferry-lesson section{padding:9px 10px 10px;gap:2px 6px}#ferry-lesson{font-size:13px}}

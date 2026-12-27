@@ -39,11 +39,11 @@ test('all 143 Distant Worlds card faces embed unchanged original WebP; no title,
  const exactExamples={"cmd_dash":"298cf9bc6a4654069c5900ea994017c6ea5533edd6648ac19af36e76f7a09900","sig_patch_up":"758e82f4797ed12d5009219c1949c4236dbf0950dacce8731d5aa3ba926bc3dd","sig_willow_trail":"46c67a173d3389a37ee99f3c1db1783974151b4158bb676eaefcaf4cd26399e5","sig_rimeguard_shell":"99373ce3dd168efc6752f9d153aa01da7cec118a166e96b504a4068b8c10c5a0","sig_wisp_rift":"383ed95ce16df7bdad3c402c9d7047c2967265d9fa8bc6f83b026e69f4f67f86"};for(const [id,hash] of Object.entries(exactExamples)){assert(manifest[id].distantWorlds.approvedExample,id);assert.equal(createHash('sha256').update(readFileSync(at('foliage-atmosphere/'+id+'.svg'))).digest('hex'),hash,id);}
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261227-crew-29-9b18c86';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261227-lantern-1'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261227-lantern-1';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261227-playbill-1'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
-  const old={match:async path=>['ferry/harbor-king.js', 'ferry/lantern-banks.webp', 'ferry/lantern-canal-day.webp', 'ferry/lantern-canal-dusk.webp', 'ferry/lantern-canal-night.webp', 'ferry/lantern-cloth.webp', 'ferry/lantern-crew.webp', 'ferry/lantern-deck-day.webp', 'ferry/lantern-deck-dusk.webp', 'ferry/lantern-deck-night.webp', 'ferry/lantern-grain.webp', 'ferry/lantern-home.css', 'ferry/lantern-home.js', 'ferry/lantern-lamp.webp', 'ferry/lantern-scene.js', 'ferry/lantern-spots.webp', 'ferry/lantern-streaks.webp', 'ferry/lantern-time.js', 'ferry/lantern-town-day.webp', 'ferry/lantern-town-dusk.webp', 'ferry/lantern-town-night.webp', 'fonts/newsreader-LICENSE.txt', 'fonts/newsreader-latin.ttf'].includes(path)?undefined:{path}},next={put:async path=>copied.add(path),add:async req=>{
+  const old={match:async path=>['ferry/playbill-king.webp', 'ferry/playbill-paper.webp', 'ferry/playbill-skip.webp', 'ferry/playbill-start.webp', 'ferry/playbill-wall.webp', 'focus.js'].includes(path)?undefined:{path}},next={put:async path=>copied.add(path),add:async req=>{
    total++;max=Math.max(max,total);await new Promise(r=>setImmediate(r));fetched.add(req.path);total--;
   }};
   vm.runInNewContext(code,{self:{addEventListener:(k,f)=>handlers[k]=f,skipWaiting:async()=>{activated=true}},caches:{
@@ -55,7 +55,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='aed3aab94184efabcfcb833093a50e86d5a269f4';
+ const cwd=fileURLToPath(at('')),base='93632b481f77ecfab167fdaf0237b18e5a9f90b2';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -65,7 +65,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=['./','app.js','ferry/harbor-king.js','ferry/lantern-banks.webp','ferry/lantern-canal-day.webp','ferry/lantern-canal-dusk.webp','ferry/lantern-canal-night.webp','ferry/lantern-cloth.webp','ferry/lantern-crew.webp','ferry/lantern-deck-day.webp','ferry/lantern-deck-dusk.webp','ferry/lantern-deck-night.webp','ferry/lantern-grain.webp','ferry/lantern-home.css','ferry/lantern-home.js','ferry/lantern-lamp.webp','ferry/lantern-scene.js','ferry/lantern-spots.webp','ferry/lantern-streaks.webp','ferry/lantern-time.js','ferry/lantern-town-day.webp','ferry/lantern-town-dusk.webp','ferry/lantern-town-night.webp','ferry/world.js','fonts/newsreader-LICENSE.txt','fonts/newsreader-latin.ttf','index.html'];
+ const refreshed=['app.js','ferry/card-detail.css','ferry/collection.css','ferry/collection.js','ferry/combat.js','ferry/field.css','ferry/field.js','ferry/playbill-king.webp','ferry/playbill-paper.webp','ferry/playbill-skip.webp','ferry/playbill-start.webp','ferry/playbill-wall.webp','ferry/world.css','ferry/world.js','focus.js','guides-data.js','guides.css','guides.js','training-save.js','training-view.js','training.css','training.js'];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}
@@ -77,6 +77,9 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  // An earlier private guest build already has crew files with the old motion.
  const guest=await install('relay-ferry-20261227-integrated-29');
  assert.equal(guest.copied.size,0);
+ const crew=await install('relay-ferry-20261227-crew-29-9b18c86');
+ assert.equal(crew.copied.size,0);
+ assert(crew.fetched.has('ferry/lantern-home.js'));
  const training=await install('relay-ferry-20261226-training-3');
  assert.equal(training.copied.size,0);
  assert(training.fetched.has('ferry/crew/cast.js'));

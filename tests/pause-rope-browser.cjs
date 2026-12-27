@@ -38,6 +38,8 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
    const {p,ctx}=await open(w,height,true),id=w+'x'+height;
    await p.goto(origin+'/');await p.locator('#first-tutorial-skip').click();await p.locator('#battle').click();await p.locator('#play-create').click();await p.fill('#acct-user','pause'+w);await p.fill('#acct-pass','pause-fixture-password');await p.locator('#account-submit').click();await p.waitForURL(u=>u.pathname==='/campaign/');await p.locator('[data-pick="0"]').click();await p.locator('[data-confirm]').click();await p.waitForSelector('[data-rival]');await p.locator('[data-rival]:not([disabled])').first().click();await p.waitForURL(u=>u.pathname==='/'&&u.searchParams.get('campaign')==='battle');await p.waitForSelector('#menu');
    await p.waitForTimeout(2200);
+   // The board is measured once it has stopped fitting itself to the page.
+   await p.waitForFunction(()=>{const r=document.querySelector('#board').getBoundingClientRect(),k=[r.x,r.y,r.width,r.height].join();if(window.__fit?.k!==k)window.__fit={k,at:performance.now()};return performance.now()-window.__fit.at>900},null,{polling:100});
    const before=await p.locator('#board').boundingBox();
    await p.locator('#menu').click();await p.waitForSelector('.rope-pause');await p.locator('.rope-pause img').evaluateAll(async imgs=>{await Promise.all(imgs.map(x=>x.decode()));});
    const controls=await p.locator('.rope-pause .rp-sign').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {id:n.id,aria:n.getAttribute('aria-label'),height:r.height,width:r.width,left:r.left,top:r.top,right:r.right,bottom:r.bottom}}));console.log(id,controls);
@@ -49,13 +51,15 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
     // Turn on motion through real preferences, then capture independent geometry
     // at timed points: board stays still while the hinged assembly descends.
     await p.emulateMedia({reducedMotion:'no-preference'});await p.locator('#menu').click();await p.locator('.rp-options summary').click();await p.locator('#setting-motion').check();await p.locator('[data-rp-close-preferences]').click();await p.locator('#online-return').click();
+    // The sign falls and folds open in under half a second: read it every frame.
+    const watch=p.evaluate(()=>new Promise(done=>{const rows=[];let start=0;const step=t=>{
+     const drop=document.querySelector('.signal-hoist');
+     if(drop){start||=t;rows.push({ms:t-start,board:document.querySelector('#board').getBoundingClientRect().toJSON(),drop:getComputedStyle(drop).transform,hinges:[...document.querySelectorAll('.signal-fold')].map(n=>getComputedStyle(n).transform)})}
+     if(start&&t-start>900)done(rows);else requestAnimationFrame(step)};requestAnimationFrame(step)}));
     await p.locator('#menu').click();await p.waitForSelector('.rope-pause');
-    const records=[];for(const ms of [0,180,360,600,900,1350,1850]){
-     if(ms>0)await p.waitForTimeout(ms-(records.at(-1)?.ms||0));
-     const geometry=await p.evaluate(()=>({board:document.querySelector('#board').getBoundingClientRect().toJSON(),drop:getComputedStyle(document.querySelector('.rp-drop')).transform,hinges:[...document.querySelectorAll('.rp-hinge')].map(n=>getComputedStyle(n).transform),swing:getComputedStyle(document.querySelector('.rp-swing')).transform}));
-     records.push({ms,...geometry});await SS(p,'motion-'+ms);
-    }
-    assert(new Set(records.map(r=>r.drop)).size>2);assert(records.some(r=>r.hinges.some(x=>x!=='none'&&x!=='matrix(1, 0, 0, 1, 0, 0)')));assert(records.every(r=>r.board.x===records[0].board.x&&r.board.y===records[0].board.y&&r.board.width===records[0].board.width&&r.board.height===records[0].board.height));console.log('motion',JSON.stringify(records));await p.locator('#online-return').click({force:true});await p.locator('#menu').click();await p.waitForTimeout(1600);
+    const records=await watch;await SS(p,'motion-settled');
+    console.log('motion',records.length,'frames',JSON.stringify([...new Set(records.map(r=>r.drop))].slice(0,4)),JSON.stringify([...new Set(records.map(r=>Object.values(r.board).slice(0,4).join()))]));
+    assert(new Set(records.map(r=>r.drop)).size>2);assert(records.some(r=>r.hinges.some(x=>x!=='none'&&x!=='matrix(1, 0, 0, 1, 0, 0)')));assert(records.every(r=>r.board.x===records[0].board.x&&r.board.y===records[0].board.y&&r.board.width===records[0].board.width&&r.board.height===records[0].board.height));assert.equal(records.at(-1).drop,'none','the sign comes to rest');console.log('motion',records.length,'frames');await p.locator('#online-return').click({force:true});await p.locator('#menu').click();await p.waitForTimeout(1600);
    } else await p.locator('#menu').click();
    await p.locator('#online-home').click({force:true});await p.waitForSelector('#battle');assert((await profile(p)).campaign.active);
    await ctx.close();

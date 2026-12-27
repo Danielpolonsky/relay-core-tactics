@@ -28,7 +28,7 @@ async function check(browser){
    for(let i=0;i<15&&await guide.isVisible();i++){
     assert.ok(await guide.evaluate(el=>{
      const r=el.getBoundingClientRect();
-     return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth+1;
+     return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&[...el.querySelectorAll('*')].flatMap(n=>[...n.childNodes].filter(t=>t.nodeType===3&&t.data.trim())).every(t=>{const w=document.createRange();w.selectNodeContents(t);return [...w.getClientRects()].every(c=>c.left>=r.left&&c.right<=r.right&&c.top>=r.top&&c.bottom<=r.bottom+1)});
     }),id+' note overflow');
     if(await guide.locator('.fg-actions button').count()===2&&['robots','frost'].includes(id))await tap('#ferry-guide .fg-actions button:first-child');
     else await next();

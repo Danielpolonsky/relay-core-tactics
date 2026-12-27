@@ -1,5 +1,6 @@
 import * as E from './engine.js';
 import {crewPortrait} from './ferry/field.js';
+import * as Focus from './focus.js';
 import {titles,screens,factions,heist,tips,operationTips,handlerTips} from './guides-data.js';
 export {titles};
 const $=selector=>document.querySelector(selector);
@@ -48,7 +49,7 @@ function watch(){
 }
 function close(){
  active?.anchor?.classList.remove('ferry-bell');
- $('#ferry-bell-frame')?.remove();
+ Focus.dark('guide');
  clearTimeout(active?.timer);
  host?.remove();
  host=null;active=null;
@@ -63,14 +64,27 @@ function finish(skipped=false){
  if(a.type==='heist'&&skipped){api.mark('skip:'+slug(a.id));if(play?.won){play=null;api.finishLesson?.();}}
  if(!skipped)a.done?.();
 }
+// The part of a target the player can see: a long list never counts, or lights,
+// beyond the page it scrolls in.
+const pane=el=>el?.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.gallery-list,.help-body');
+function inView(el){
+ if(!el?.isConnected)return null;
+ const r=el.getBoundingClientRect(),v=pane(el)?.getBoundingClientRect();
+ if(!r.width)return r;
+ const top=Math.max(r.top,v?.top??0),bottom=Math.max(top,Math.min(r.bottom,v?.bottom??innerHeight));
+ return new DOMRect(r.left,top,r.width,bottom-top);
+}
+// A page that grows after the prompt is placed moves the prompt with it.
+let placed='';
+const spot=r=>r?Math.round(r.top)+','+Math.round(r.bottom):'';
 function align(){
  if(!active||!host)return;
- const r=active.anchor?.isConnected&&active.anchor.getBoundingClientRect();
+ const r=inView(active.anchor);placed=spot(r);
  const box=host.getBoundingClientRect(),margin=10,top=margin+(parseFloat(getComputedStyle(host).getPropertyValue('--safe-t'))||0);
  const bottom=innerHeight-margin-(parseFloat(getComputedStyle(host).getPropertyValue('--safe-b'))||0);
  const mid=r?r.left+r.width/2:innerWidth/2;
- let y=r&&r.bottom+box.height+14<bottom?r.bottom+14:r&&r.top>top+box.height+14?r.top-box.height-14:
-  active.type==='tip'?top:Math.max(top,(top+bottom-box.height)/2);
+ let y=r&&r.bottom+box.height+20<bottom?r.bottom+20:r&&r.top>top+box.height+18?r.top-box.height-18:
+  active.type==='tip'?top:r&&r.height>innerHeight*.4?bottom-box.height:Math.max(top,(top+bottom-box.height)/2);
  if(active.id==='home'&&first('[data-cohesive-home]')){
   const menu=first('#change-deck')?.getBoundingClientRect();
   const stop=menu?.top||innerHeight*.54;
@@ -79,7 +93,7 @@ function align(){
  }
  let x=Math.max(margin,Math.min(innerWidth-margin-box.width,mid-box.width/2));
  if(r&&r.right+box.width+22<innerWidth&&r.height>innerHeight*.35)x=r.right+12;
- if(active.id==='home')x=(innerWidth-box.width)/2;
+ if(active.id==='home'||box.width>innerWidth*.9)x=(innerWidth-box.width)/2;
  if(active.id==='friends'){
   // Leave the name, mode, create and join controls available together.
   const mode=first('#online-objective')?.getBoundingClientRect();
@@ -87,15 +101,22 @@ function align(){
   y=Math.max(top,Math.min((closeButton?.bottom||top)+6,(mode?.top||innerHeight*.42)-box.height-8));
  }
  if(active.id==='cards'&&first('#def-back'))y=top;
+ // Rest over the page title, never on Sign in or the rivals to fight.
+ if(['account','campaign'].includes(active.id)&&(!r||r.top>=top+box.height))y=top;
  if(active.id==='decks'&&!r)y=bottom-box.height;
+ if(active.id==='results'){
+  // Never hide the result itself: hang above its board, or below the reward.
+  const sheet=first('#modal-root .modal')?.getBoundingClientRect();
+  if(sheet&&sheet.top-box.height-12>=top)y=sheet.top-box.height-12;
+  else if(!r)y=bottom-box.height;
+ }
  if(active.type==='tip'&&r){
   // If a note would land in the hand, pin it on the other side.
   const hand=first('#hand [data-card]')?.getBoundingClientRect();
   if(hand&&y+box.height>hand.top&&r.top-box.height-12>=top)y=r.top-box.height-12;
  }
- const bell=$('#ferry-bell-frame');
- if(bell&&r)Object.assign(bell.style,{left:(r.left-2)+'px',top:(r.top-2)+'px',width:(r.width+4)+'px',height:(r.height+4)+'px'});
  Object.assign(host.style,{left:Math.round(x)+'px',top:Math.round(Math.min(bottom-box.height,Math.max(top,y)))+'px'});
+ Focus.relight('guide');
 }
 function show(config){
  close();active=config;
@@ -112,16 +133,19 @@ function paint(){
  const a=active;
  a.anchor?.classList.remove('ferry-bell');
  const [selector,message,action]=a.rows[a.n];
- $('#ferry-bell-frame')?.remove();
  const el=a.anchor=first(selector);
  if(el&&a.type!=='tip'){
   const r=el.getBoundingClientRect();
   if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
   el.classList.add('ferry-bell');
-  if(el.getBoundingClientRect().height<innerHeight*.36){
-   const bell=document.createElement('div');bell.id='ferry-bell-frame';bell.setAttribute('aria-hidden','true');document.body.append(bell);
-  }
  }
+ // The page goes grey around the one thing being explained, exactly as in a
+ // lesson. Tips arrive during play, so they never grey the battle.
+ if(a.type!=='tip')Focus.light('guide',()=>{
+  const r=inView(a.anchor),p=4;
+  if(host&&spot(r)!==placed)requestAnimationFrame(align);
+  return {hexes:[],figures:[],others:[],rects:r?.width&&r.height?[{x:r.left-p,y:r.top-p,w:r.width+2*p,h:r.height+2*p},...Focus.seals(a.anchor,pane(a.anchor))]:[]};
+ });
  const last=a.n===a.rows.length-1;
  const hasTry=action==='evolution'||action==='crew'||action==='general'||action==='inspect'||action==='quiz'||action==='preview';
  const card=action==='card'&&el;
@@ -132,12 +156,15 @@ function paint(){
  host.querySelector('p').textContent=message;
  host.querySelector('[data-fg-close]').onclick=()=>finish(true);
  const footer=host.querySelector('.fg-actions'),demo=host.querySelector('.fg-show');
+ // A short Next sits beside its sentence, as in battle. Choices and longer
+ // labels take their own line so the sentence keeps its width.
+ host.toggleAttribute('data-wide',hasTry||label.length>8);
  const button=(text,fn,where=footer)=>{
   const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;where.append(b);return b;
  };
  const next=()=>{if(a!==active)return;if(last)finish();else{a.n++;paint();}};
  if(a.type==='tip'){footer.remove();align();return;}
- if(a.n>0&&!hasTry&&a.type!=='faction')button('Back',()=>{a.n--;paint()});
+ if(a.n>0&&!hasTry&&a.type!=='faction'){button('Back',()=>{a.n--;paint()}).dataset.back='';host.classList.add('has-back');}else host.classList.remove('has-back');
  if(!hasTry){
   if(card)button('Open card',()=>{finish();if(el.isConnected)el.click()});
   else button(label,next);

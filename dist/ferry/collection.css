@@ -409,9 +409,9 @@
   .ferry-ui #modal-root .dc-select b {font:600 14px system-ui!important}
 
   /* Roster lists and inspection share the same art, with a different scale. */
-  .ferry-ui :is([data-realm="frost"],[data-gallery="frost"]) {--fc-scene:url("./land1.png")}
-  .ferry-ui :is([data-realm="aliens"],[data-gallery="aliens"]) {--fc-scene:url("./land2.png")}
-  .ferry-ui :is([data-realm="squirrels"],[data-gallery="squirrels"]) {--fc-scene:url("./land3.png")}
+  .ferry-ui :is([data-realm="frost"],[data-gallery="frost"],[data-fd-land="frost"]) {--fc-scene:url("./land1.png")}
+  .ferry-ui :is([data-realm="aliens"],[data-gallery="aliens"],[data-fd-land="aliens"]) {--fc-scene:url("./land2.png")}
+  .ferry-ui :is([data-realm="squirrels"],[data-gallery="squirrels"],[data-fd-land="squirrels"]) {--fc-scene:url("./land3.png")}
   /* The older gallery strips inherit relative garden URLs in other sheets.
      The Ferry gallery draws one land scene instead of loading those strips. */
   .ferry-ui #modal-root .gallery {--art:none!important;--world:none!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;position:relative!important}

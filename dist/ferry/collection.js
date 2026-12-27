@@ -3,7 +3,7 @@ import { getRarityMeta } from '../rarity.js'
 import { crewCard, orderCard } from './cards.js'
 import { crewPortrait, buildingArt } from './field.js'
 import { lantern } from './trimmings.js'
-import { insignia, inspectionHarbor } from './insignia.js'
+import { insignia } from './insignia.js'
 
 export const ferryCollection = () => globalThis.document?.body?.classList?.contains?.('ferry-ui')
 // Always read the active collection. Switching accounts or upgrading a card
@@ -53,33 +53,45 @@ export function collectionDetail(props) {
     priceLabel=null,closeMode='battle',detailStats=[]}=props
   const def=CA?.[id] || CH?.[id]
   if (!def) return null
+  const named = !def.isBuilding
   const face = def.isBuilding ? buildingArt(id,'S',112) : collectionFace(def,cost)
   const price = priceLabel ?? (cost != null ? cost+' energy' : '')
-  const changed = printedCost != null && printedCost !== cost
-  const order = def.energy != null
+  const order = def.energy != null && !def.isBuilding
   const ability = order ? '' : def.passive?.name || def.ability?.name
   const details = extra === '<p>'+esc(ability)+'</p>' ? '' : extra
   const onBoard = !order && detailStats[0]?.[0]==='HP' && detailStats[1]?.[0]==='Shield'
-  const statList = rows => rows.map(([name,value])=>`<div><dt>${esc(name)}</dt><dd>${statGlyph(name)}${esc(value)}</dd></div>`).join('')
-  const stats = statList(onBoard ? detailStats.slice(2) : detailStats)
-  const live = onBoard ? `<div class="fd-live"><dl class="fc-stats">${statList(detailStats.slice(0,2))}</dl><div class="fc-notes">${details}</div></div>` : ''
-  const line = (label,text) => text ? `<div><dt>${label}</dt><dd>${esc(text)}</dd></div>` : ''
-  const facts = line('Printed cost',changed ? printedCost+' energy':'')+line('Target',target)+line('Played by',order && owner)
-  const state = [!order && owner,!onBoard && price].filter(Boolean).map(esc).join(' · ')
+  const statList = rows => rows.map(([name,value])=>`<div data-part="${esc(name==='HP'?'health':String(name).toLowerCase())}"><dt>${statGlyph(name)}${esc(name==='HP'?'Health':name)}</dt><dd>${esc(value).replace(/ \/ (.+)$/,'<i>/ $1</i>')}</dd></div>`).join('')
+  // One sign carries every number, in the same order for reserves and the field.
+  const deploy = !order && cost != null && !onBoard && detailStats.length
+  const readingOrder = ['HP','Health','Shield','Move','Attack','Range']
+  const sound = def.isBuilding && /^(.+) HP$/.exec(price)
+  const rows = [...detailStats]
+  if (sound) rows.push(['Health',sound[1]])
+  const stats = statList(rows.sort((a,b)=>readingOrder.indexOf(a[0])-readingOrder.indexOf(b[0]))) + (deploy ? `<div data-part="cost"><dt>Deploy</dt><dd>${esc(cost)}<i>energy</i></dd></div>` : '')
+  const line = (part,label,text) => text ? `<div data-part="${part}"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : ''
+  const changed = printedCost != null && printedCost !== cost
+  const facts = (order ? line('cost','Costs',price) : '')+line('printed','Printed cost',changed ? printedCost+' energy':'')+
+    line('owner','Played by',order && owner)+line('target','Target',target)
+  const caption = [rarity,order ? 'Action card' : owner].filter(Boolean).map(esc).join(' · ')
+  const status = [details,!onBoard && !order && !deploy && !sound && price ? '<p>'+esc(price)+'</p>' : ''].join('')
   const closeLabel = closeMode === 'deck' ? 'Back to Card Catalog' : 'Close card details'
-  return `<article class="fc-detail" aria-label="${esc(title)} details" data-card-inspected="${esc(id)}" data-fd-land="${esc(def.faction)}">
-    <button class="fc-close${closeMode==='builder'?' wb-sheet-close':''}" type="button" data-close ${closeMode==='deck'?'id="def-back"':''} aria-label="${closeLabel}">×</button>
+  // The R01 card carries the visible name and cost. Repeat neither.
+  return `<article class="fc-detail" aria-label="${esc(title)} details" data-card-inspected="${esc(id)}" data-fd-land="${esc(def.faction)}"${named?'':' data-unnamed'}>
+    <header class="fd-rail"><div class="fc-caption" data-user-text>${caption}</div>
+    <button class="fc-close${closeMode==='builder'?' wb-sheet-close':''}" type="button" data-close ${closeMode==='deck'?'id="def-back"':''} aria-label="${closeLabel}">×</button></header>
     <section class="fc-detail-body" tabindex="0" aria-label="Rules and stats">
-      <div class="fc-detail-portrait">${inspectionHarbor()}${face}</div>
-      <div class="fd-copy">
-      ${live}
-      <div class="fc-caption" data-user-text>${esc(rarity)}${state ? ' · '+state : ''}</div>
       <h2 data-user-text>${esc(title)}</h2>
-      ${stats?'<dl class="fc-stats">'+stats+'</dl>':''}
-      ${ability?'<div class="fd-skill" data-user-text>'+insignia(def.passive?'passive':'star')+esc(ability)+'</div>':''}
-      <div class="fc-rule">${rule}</div>
-      ${facts?'<dl class="fd-facts">'+facts+'</dl>':''}
-      ${notes||(!onBoard&&details)?'<div class="fc-notes">'+notes+(onBoard?'':details)+'</div>':''}
+      <div class="fd-deck">
+        <div class="fc-detail-portrait">${face}</div>
+        <div class="fd-sign">${order || !stats ? '<dl class="fd-facts">'+facts+(stats||'')+'</dl>' : '<dl class="fc-stats">'+stats+'</dl>'}</div>
+      </div>
+      <div class="fd-copy">
+        ${onBoard ? '<div class="fd-live"><div class="fc-notes">'+status+'</div></div>' : !order && status ? '<div class="fc-notes fd-status">'+status+'</div>' : ''}
+        <div class="fd-ability">
+          ${ability?'<div class="fd-skill" data-user-text>'+insignia(def.passive?'passive':'star')+esc(ability)+'</div>':''}
+          <div class="fc-rule">${rule}</div>
+        </div>
+        ${notes||(order&&status)?'<div class="fc-notes fd-more">'+notes+(order?status:'')+'</div>':''}
       </div>
     </section>
     ${actions?'<footer class="fc-actions">'+actions+'</footer>':''}

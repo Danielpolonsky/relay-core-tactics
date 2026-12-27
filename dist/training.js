@@ -85,7 +85,7 @@ const first={
  spent:()=>act('Two health left','Each unit normally gets one Move and one Attack, in either order. Both are spent. End your turn.','end','end'),
  refill:()=>note('Fresh energy','Unused energy disappears. Each turn refills your supply and raises its maximum by one, up to six.','energy'),
  sentinel:()=>hold('Compare your crew','Hold Sentinel to compare her stats with Kiro’s.',S),
- comparison:()=>detail('A longer reach','Both have 4 health. Sentinel moves 1 instead of 3, but hits for 2 from two hexes away.',S,'stats'),
+ comparison:()=>detail('A longer reach','Both have 4 health. Sentinel moves 1 instead of 3, but hits for 2 from two hexes away.',S,'basics'),
  finish:()=>challenge('Your call','Defeat the enemy general without moving.','any',[
   'Attack can reach more than one hex. Check each unit’s Range.',
   'Count the hexes from Sentinel to the general. Compare her Attack with its health.',
@@ -96,7 +96,7 @@ const first={
 const second={
  reserve:()=>hold('Reinforcements','Your crew waits in reserve. Hold Kiro’s card to see what you’re bringing into battle.',K),
  crewCost:()=>detail('Read a crew card','Check the name and portrait. Kiro costs 2 energy to deploy.',K,'cost'),
- crewStats:()=>detail('Know the recruit','Health, Move, Attack and Range describe his basics. Quick Cover is his automatic passive.',K,'stats'),
+ crewStats:()=>detail('Know the recruit','Health, Move, Attack and Range describe his basics. Quick Cover is his automatic passive.',K,'recruit'),
  crewLives:()=>detail('Two lives','Kiro is Common. Each crew member can deploy twice per battle. Check lives here.',K,'lives'),
  deploy:s=>act('Deploy Kiro','Tap Kiro’s card, then choose a free home hex. New crew can act immediately with enough energy.',K,'deploy',{id:K,hexes:E.deploymentHexes(s,s.units[K])}),
  pass:()=>challenge('Your turn','Both generals are Mechanarch. Yours is teal. Pass play to the red rival with 6 health.','end',[
@@ -106,14 +106,14 @@ const second={
  ]),
  actions:()=>act('Open your hand','Crew shows reserves. Your crew also uses powerful action cards. Tap Actions.','actions','actions'),
  formation:s=>hold('Five cards in hand','Your deck holds 14 actions. You normally hold five. Hold Formation to inspect its effect.',card(s,guard)),
- shared:s=>detail('Shared action','Any eligible crew member can cast Formation for 1 energy. Generals can’t use crew cards.',card(s,guard),'owner'),
+ shared:s=>detail('Shared action','Any eligible crew member can cast Formation for 1 energy. Generals can’t use crew cards.',card(s,guard),'shared'),
  caster:s=>detail('Who benefits?','Formation shields its caster. Other cards target allies, enemies, hexes or groups. Check each card’s range.',card(s,guard),'effect'),
  cast:s=>playCard(s,guard,'Give Kiro cover','Use Formation with Kiro. He’s the caster and receives the shield himself.',{actorId:K}),
  forward:s=>act('Basics still available','Cards normally leave Move and Attack ready. Move Kiro beside the wounded enemy Ram.','move','basic',{action:'step',actorId:K,hexes:approach(s,rival)}),
  engage:()=>act('Press the attack','Use Kiro’s Attack on Ram. Action cards can have different damage, movement and range.','attack','basic',{action:'jab',actorId:K,targetId:rival}),
  personal:s=>hold('Personal cards','Some crew automatically add a personal card to your deck. Hold Capacitor to discover its owner.',card(s,capacitor)),
  owner:s=>detail('Volt only','Only Volt can cast Capacitor. He must be deployed and able to act. Right now he’s in reserve.',card(s,capacitor),'owner'),
- timing:s=>detail('Draws and deployment','Personal cards can arrive before their owners. Deploying never guarantees a draw. Ram and Sentinel bring no personal cards.',card(s,capacitor),'effect'),
+ timing:s=>detail('Draws and deployment','Personal cards can arrive before their owners. Deploying never guarantees a draw. Ram and Sentinel bring no personal cards.',card(s,capacitor),'timing'),
  replenish:()=>act('Refill your hand','Formation went to discard. End Turn draws back to five. Watch how Ram responds.','end','end'),
  back:()=>act('Bring in Volt','Kiro survived. Switch to Crew to deploy Volt. His deployment and card cost energy separately.','crew','crew'),
  volt:s=>act('Stay within range','Deploy Volt within three clear hexes of Kiro so Capacitor can reach him.',V,'deploy',{id:V,hexes:E.deploymentHexes(s,s.units[V]).filter(p=>inReach(s,p))}),
@@ -179,7 +179,7 @@ const third={
   'Select Ram, tap Move and step to either side of the obstacle.'
  ],{actorId:R,action:'step'}),
  options:()=>note('Combine orders','Try Overload on Snowcap, Dash after moving or Field Repair on Ram. Shove pushes adjacent enemies.','hand'),
- ready:()=>note('A second attack','Recalibrate removes harmful effects and readies a spent Attack. The next Attack still costs 1 energy.','hand'),
+ ready:s=>note('A second attack','Recalibrate removes harmful effects and readies a spent Attack. The next Attack still costs 1 energy.',card(s,'fac_reboot')||'hand'),
  gestures:()=>note('Quick controls','Drag cards or units to place orders. Tap a selection again to cancel. Zoom in and drag to pan.','board'),
  utilities:()=>note('Take command','Use the menu to pause, resume or find Help. Review turns through the recap and match journal.','menu'),
  release:()=>note('The field is yours','Undo is available for some local orders. Defeat Wintermere on your own.','board')

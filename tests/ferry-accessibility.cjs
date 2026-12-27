@@ -40,9 +40,8 @@ async function main(){
   assert.deepEqual((await intro()).find(n=>n.role==='dialog'),{
    role:'dialog',name:'Your first battle',description:'Learn to move, attack and win in four training battles.'
   })
-  for(const name of ['Explain move','Explain attack']){
-   await first.getByRole('button',{name,exact:true}).waitFor()
-  }
+  // The approved playbill copy has no glossary terms, only its two choices.
+  assert.deepEqual((await intro()).filter(n=>n.role==='button').map(n=>n.name),['Start training','Skip training'])
   await keyboard(first,'#first-tutorial-start')
   await first.locator('#ferry-lesson[data-step="objective"]').waitFor()
   const lesson=await intro()

@@ -234,9 +234,38 @@ function draw({state,cells,map,xy,viewTeam,homeOf,assault}){
   ${padArt}${rock?`<svg x="-34" y="-42" width="68" height="68" viewBox="0 0 64 48" class="living-prop" fill="currentColor" color="${i===1?'#51606c':'#173841'}">${props[i]}</svg>`:''}
   <path class="hex" data-hex="${k}" d="${hex(44)}" fill="transparent" role="button" tabindex="${rock?-1:0}" data-home="${assault&&pad?pad:''}" aria-label="${label} ${p.q}, ${p.r}"/></g>`
  }).join('')
- tiles.clear()
+ tiles.clear();aimed=[];trek=null
  for(const el of layer.children)tiles.set(el.dataset.wrap,el)
 }
+// ---- The route of a walk ---------------------------------------------------
+// Pale violet hexes are still ahead of a unit. Deep violet ones are behind it.
+// The finished trail stays until another order is aimed or given. It belongs to
+// one unit: if that unit is no longer where its walk ended, the trail is stale.
+let aimed=[],trek=null
+function paintRoute(){
+ for(const [id,el] of tiles){
+  const n=trek?trek.keys.indexOf(id):-1
+  const mark=n>=0&&n<=trek.at?'trail':n>=0&&!trek.halted||aimed.includes(id)?'plan':''
+  if((el.dataset.walk||'')===mark)continue
+  if(mark)el.dataset.walk=mark;else delete el.dataset.walk
+ }
+}
+// The legal path being considered, without its starting hex.
+export function aim(path=[]){
+ if(!path.length&&!aimed.length)return
+ aimed=path.map(hexKey);if(aimed.length)trek=null
+ paintRoute()
+}
+// A committed walk. The handle keeps a cancelled animation from touching the
+// walk that replaced it. Reach the last hex at once when nothing is animated.
+export function depart(id,path){
+ const mine=trek={id,keys:path.map(hexKey),at:0,halted:false}
+ aimed=[];paintRoute()
+ return {id,path,
+  reach(n){if(trek===mine&&!mine.halted&&n>mine.at){mine.at=Math.min(n,mine.keys.length-1);paintRoute()}},
+  halt(){if(trek===mine&&!mine.halted){mine.halted=true;paintRoute()}}}
+}
+export function clearRoute(){if(trek||aimed.length){trek=null;aimed=[];paintRoute()}}
 // The in-game guide illustrates the same ink, tile geometry and readiness
 // markers used on the live field. Descriptions pass through the game's
 // normal glossary renderer so the interactive terms remain available.
@@ -245,15 +274,16 @@ export function boardKey(points){
  const line=(title,picture,...notes)=>`<div class="legend-row">
   <svg width="42" height="42" viewBox="-21 -21 42 42" aria-hidden="true">${picture}</svg>
   <span><b>${title}</b>${points(notes)}</span></div>`
- const travel=tile('#689486',1)+tile('#fbd788',.46)
- const chose=tile('#689486',1)+tile('#fbd788',.82)
+ const wash=(tone,opacity)=>tile('#689486',1)+path(tone,hex(18.4),`fill-opacity="${opacity}"`)
  const ready='<rect x="-18" y="-10" width="36" height="20" rx="10" fill="#143540"/>'+disc('#fee289',-8,0,5.4)+disc('#496669',8,0,5.4)
  const badge=disc('#133d49',0,4,13)+'<text fill="#fff7e6" font-family="Space,sans-serif" font-size="17" text-anchor="middle" y="10">5</text>'+path('#235675','M6-18H20V-10Q20-4 13-1Q6-4 6-10Z','stroke="#cdf1f6" stroke-width="1.6"')
  const hatch=tile('#c490a2',.72,'#834d63')+'<path d="M-16 2L-2-17 M-11 12L10-15 M-2 17L16-7 M8 14L16 4" stroke="#884e66" stroke-width="2.3"/>'
  const wire='<path d="M-19-5H19" stroke="#5e4937" stroke-width="6"/><path d="M-19-5H19" stroke="#f4c443" stroke-width="3"/><path d="M-19 6H19" stroke="#617477" stroke-width="3" stroke-dasharray="5 3"/>'
- return line('Available space',travel,'A light gold hex marks a legal move, deployment or ability target.')+
-  line('Enemy target',tile('#df7861',.82,'#982f27'),'Choose a coral target to attack. A red ring during Move shows a rival in Attack range.')+
-  line('Selected space',chose,'Brighter gold marks the acting unit or chosen destination.')+
+ return line('Available space',wash('#f1fff8',.34),'A pale hex marks a legal move, deployment or ability target.')+
+  line('Enemy target',wash('#f4553d',.86),'Choose a coral target to attack. A coral hex during Move shows a rival in Attack range.')+
+  line('Selected space',wash('#fff',.8),'White marks the acting unit or chosen target.')+
+  line('Planned path',wash('#cdb6ff',.86),'Pale violet hexes show the path a unit is about to walk.')+
+  line('Path walked',wash('#6d35e8',.95),'Deep violet hexes show where a unit just walked. They clear with the next order.')+
   line('Readiness',ready,'After a basic action, check the dots at your feet. Left is Move. Right is Attack. Gold is ready and dim is spent.')+
   line('Health and shields',badge,'Teal shows your health. Red shows rival health. Blue marks a shield.')+
   line('Enemy reach',hatch,'The eye shades spaces a rival could reach with Move and Attack. It ignores line of sight and some cards and abilities.')+
@@ -269,6 +299,8 @@ function dragColors(sites,key){
 function highlight(marks,state){
  if(!enabled())return
  settleStamps()
+ const end=trek&&state.units[trek.id]?.position
+ if(trek&&(!end||hexKey(end)!==trek.keys.at(-1)))clearRoute()
  const cold=new Set()
  for(const g of getBoard().querySelectorAll('#tokens .unit')){
   const u=state.units[g.id.slice(5)]

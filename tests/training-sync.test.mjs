@@ -47,3 +47,129 @@ test('New training progress uploads once and retains remote runs and preferences
  assert.equal(written[0].training.enabled,false);
  assert.deepEqual(school.checkpoint(1),run.data);
 });
+
+test('A stale tab cannot restore old orders and a view change keeps the order timestamp',async t=>{
+ const old={v:1,n:1,seed:12,events:[{type:'next'}],handView:'crew',threat:false};
+ const newer={...old,events:[{type:'next'},{type:'end'}]};
+ const run={at:20,data:newer};
+ const {school}=await session(t,{runs:{1:run}},{});
+ const base=school.progress(old);
+ school.saveRun(1,old,base);
+ school.saveRun(1,{...old,handView:'actions'},base);
+ assert.deepEqual(school.checkpoint(1),newer);
+ school.saveRun(1,{...newer,handView:'actions'},school.progress(newer));
+ const saved=JSON.parse(localStorage.getItem('relay.school.1:sailor')).runs[1];
+ assert.equal(saved.at,20);
+ assert.equal(saved.data.handView,'actions');
+ school.saveRun(1,null);
+ school.saveRun(1,old,base);
+ assert.equal(school.checkpoint(1),null);
+});
+
+test('A later view choice merges only when both saves hold the same orders',async t=>{
+ const data={v:1,n:1,seed:12,events:[],handView:'crew',threat:false},view={...data,handView:'actions'};
+ const local={runs:{1:{at:20,data:view,viewAt:30},2:{at:20,data:{...view,n:2},viewAt:90}}};
+ const played={...data,n:2,events:[{type:'end'}]};
+ const {school}=await session(t,local,{seen:[],runs:{1:{at:20,data},2:{at:40,data:played}},enabled:true,resetAt:0,preferenceAt:0});
+ assert.equal(school.checkpoint(1).handView,'actions');
+ assert.deepEqual(school.checkpoint(2),played);
+});
+
+test('An identical order acknowledges the new base, including when only the hand differs',async t=>{
+ const old={v:1,n:1,seed:12,events:[],handView:'crew'};
+ const next={...old,events:[{type:'next'}]};
+ const {school}=await session(t,{runs:{1:{at:20,data:next}}},{});
+ const base=school.progress(old);
+ assert.equal(school.saveRun(1,next,base),true);
+ assert.equal(school.saveRun(1,{...next,handView:'actions'},base),true);
+ assert.equal(JSON.parse(localStorage.getItem('relay.school.1:sailor')).runs[1].at,20);
+});
+
+test('A stale order and an old result cannot replace another checkpoint or revive a win',async t=>{
+ const old={v:1,n:1,seed:12,events:[]};
+ const newer={...old,events:[{type:'next'},{type:'next'}]};
+ const {school}=await session(t,{runs:{1:{at:20,data:newer}}},{});
+ const base=school.progress(old);
+ const move={...old,events:[{type:'next'}]};
+ assert.equal(school.saveRun(1,move,base),null);
+ assert.equal(school.saveRun(1,null,base,true),null);
+ assert.deepEqual(school.checkpoint(1),newer);
+ assert.equal(school.completed(1),false);
+ assert.equal(school.saveRun(1,null,school.progress(newer),true),true);
+ assert.equal(school.saveRun(1,move,base),null);
+ assert.equal(school.checkpoint(1),null);
+ assert.equal(school.saveRun(1,old,null),true);
+ assert.deepEqual(school.checkpoint(1),old);
+ assert.equal(school.completed(1),true);
+});
+
+test('A refused win keeps the playable checkpoint and retries both fields in one write',async t=>{
+ const run={v:1,n:1,seed:12,events:[{type:'next'}]};
+ const {school}=await session(t,{seen:['battle:2'],runs:{1:{at:20,data:run}}},{});
+ const write=localStorage.setItem,attempts=[];
+ localStorage.setItem=(key,value)=>{
+  attempts.push(JSON.parse(value));
+  if(attempts.length===1)throw new Error('full');
+  write(key,value);
+ };
+ const base=school.progress(run);
+ assert.equal(school.saveRun(1,null,base,true),false);
+ assert.deepEqual(school.checkpoint(1),run);
+ assert.equal(school.completed(1),false);
+ assert.equal(school.saveRun(1,null,base,true),true);
+ assert.equal(school.saveRun(1,null,base,true),true);
+ assert.equal(attempts.length,2);
+ for(const attempt of attempts){
+  assert.equal(attempt.runs[1].data,null);
+  assert.deepEqual(attempt.seen,['battle:2','battle:1']);
+ }
+});
+
+test('Storage read failure cannot erase unrelated progress or acknowledge a write',async t=>{
+ const run={v:1,n:1,seed:12,events:[]};
+ const {school}=await session(t,{seen:['battle:2'],runs:{1:{at:20,data:run}}},{});
+ const read=localStorage.getItem;
+ localStorage.getItem=key=>{if(key.startsWith('relay.school.'))throw new Error('blocked');return read(key);};
+ assert.equal(school.saveRun(1,run,school.progress(run)),false);
+ school.mark('tip:test');
+ await school.sync();
+ localStorage.getItem=read;
+ assert.deepEqual(school.checkpoint(1),run);
+ assert.deepEqual(school.seen(),['battle:2']);
+});
+
+test('Offline orders lose to a clear, while a deliberate replay survives the next merge',async t=>{
+ const data={v:1,n:1,seed:12,events:[{type:'next'}]};
+ const {school,written}=await session(t,{runs:{1:{at:100,data}}},{seen:['battle:1'],runs:{1:{at:20,data:null,round:1}}});
+ assert.equal(school.checkpoint(1),null);
+ assert.equal(written.length,0);
+ assert.equal(school.saveRun(1,{...data,events:[]},null),true);
+ await school.sync();
+ assert.equal(written.length,1);
+ assert.deepEqual(written[0].training.runs[1].data.events,[]);
+ assert.equal(school.completed(1),true);
+});
+
+test('A later timestamp cannot shorten a matching sequence, but Restart can',async t=>{
+ const short={v:1,n:1,seed:12,events:[{type:'next'}]};
+ const long={...short,events:[...short.events,{type:'end'}]};
+ const {school,written}=await session(t,{runs:{1:{at:100,data:short}}},{runs:{1:{at:20,data:long}}});
+ assert.deepEqual(school.checkpoint(1),long);
+ assert.equal(written.length,0);
+ const restart={...short,events:[]};
+ assert.equal(school.saveRun(1,restart,school.progress(long)),true);
+ await school.sync();
+ assert.deepEqual(written[0].training.runs[1].data,restart);
+});
+
+test('Undo survives sync with the previous longer order list on another device',async t=>{
+ const before={v:1,n:4,seed:21,events:[{type:'next'},{type:'deploy',unitId:'S:zip',hex:{q:-1,r:3}}]};
+ const shorter={...before,events:before.events.slice(0,1)};
+ const remote={runs:{4:{at:200,data:before}}};
+ const {school,written}=await session(t,remote,remote);
+ assert.equal(school.saveRun(4,shorter,school.progress(before)),true);
+ await school.sync();
+ assert.equal(written.length,1);
+ assert.deepEqual(school.checkpoint(4),shorter);
+ assert.equal(written[0].training.runs[4].round,1);
+});

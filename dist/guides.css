@@ -1,47 +1,122 @@
-/* The captain's stitched notes sit apart from the game's dialog stack. */
-#ferry-guide{
- --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
- position:fixed;isolation:isolate;z-index:2147483500;box-sizing:border-box;
- width:min(345px,calc(100vw - 24px));max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 26px);
- overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
- color:#fff0cf;background:radial-gradient(ellipse at 15% 0%,#3b575b 0%,transparent 49%),linear-gradient(112deg,#233f49,#142639 75%,#1e3b41);
- border:2px solid #f7ce8a;border-radius:10px 10px 26px 26px / 12px 12px 15px 15px;
- box-shadow:inset 0 0 0 3px #142737,inset 0 0 0 4px #b18355,0 3px #55393b,0 7px 17px #0b142992;
- padding:9px 16px 15px;text-shadow:0 1px #14192b;
- font:600 clamp(14px,3.7vw,16px)/1.28 Georgia,serif;text-align:left;
-}
-#ferry-guide .fg-head,#ferry-guide .fg-actions{
- display:flex;align-items:center;justify-content:space-between;gap:6px;position:static;height:auto;background:none;padding:0;
-}
-#ferry-guide .fg-head{margin:-3px -7px -2px 0;color:#ffce7f}
-#ferry-guide strong{font:bold 13px/1.17 Georgia,serif;text-transform:uppercase;letter-spacing:.045em;flex:1}
-#ferry-guide small{font:600 12px/1.1 Georgia,serif;color:#fce3b9}
-#ferry-guide p{font:inherit;line-height:inherit;letter-spacing:normal;text-align:left;color:inherit;margin:0}
-#ferry-guide button{
- flex:none;box-sizing:border-box;align-self:center;position:static;
- touch-action:manipulation;cursor:pointer;text-transform:none;
- font:bold 14px/1.1 Georgia,serif;letter-spacing:.01em;color:inherit;
- background:none;border:none;box-shadow:none;min-height:38px;min-width:38px;padding:2px 6px;
- border-radius:6px;text-shadow:inherit;white-space:normal;
-}
-#ferry-guide button:focus-visible{outline:3px solid #ffe19b;outline-offset:1px}
-#ferry-guide button[data-fg-close]{font-size:23px;color:#f4d9ae}
-#ferry-guide .fg-actions{margin-top:9px;justify-content:flex-end}
-#ferry-guide .fg-actions:empty,.fg-show:empty{display:none}
-#ferry-guide .fg-actions button{flex:0 1 auto;min-width:75px;padding:5px 12px;color:#f8deaf}
-#ferry-guide .fg-actions button:last-child{
- background:linear-gradient(#3a8177,#1c544e);border:1.5px solid #ffda8f;border-radius:15px 6px;
- box-shadow:inset 0 0 0 2px #1c3b43,0 2px #0e1f2f;color:#fff5d8
-}
-#ferry-guide[data-kind=tip]{width:min(270px,calc(100vw - 24px));font-size:14px}
-#ferry-guide .fg-show:not(:empty){display:flex;align-items:center;gap:7px;justify-content:center;margin-top:6px;color:#ffde97}
-#ferry-guide figure{margin:0;flex:0 0 56px;line-height:0}
-#ferry-guide figure svg{width:56px;height:62px;display:block}
-#ferry-guide .fg-flow{font-size:24px}
-#ferry-guide .fg-effect{max-width:112px}
-#ferry-bell-frame{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2147483499;box-shadow:0 0 9px #ffb34d94,inset 0 0 12px #ffbd4d50;border:2px solid #ffdb83;border-radius:9px 9px 17px 17px / 9px 9px 12px 12px}
+/* One hanging note for everything that teaches: battle lessons, page guides,
+   tips and word meanings. Its cloth, rod, light and press live here because
+   both the game and the Campaign page load this file. */
 @media (prefers-reduced-motion:no-preference){
  body:not(.reduced-motion):not(.reduce-motion) #ferry-guide .fg-resolved .fg-effect,
  body:not(.reduced-motion):not(.reduce-motion) #ferry-guide .fg-sample{animation:fg-slide .22s ease-out}
 }
 @keyframes fg-slide{from{opacity:.45;transform:translateY(5px)}}
+:root{
+ --cloth-canvas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23c7975f' d='M.4 1H99.6L98.6 37Q60 42 1.6 39Z'/%3E%3Cpath fill='%23ffe4af' d='M.4 0H99.6L98.6 34Q60 39 1.6 36Z'/%3E%3Cpath fill='none' stroke='%23c7975f' vector-effect='non-scaling-stroke' d='M2 6H98M2.6 31Q50 35 97.6 29.5'/%3E%3C/svg%3E");
+ --rod-lashed:linear-gradient(#ca8349,#ca8349) 13px 0/2px 12px no-repeat,linear-gradient(#ca8349,#ca8349) 18px 0/2px 12px no-repeat,
+  linear-gradient(#ca8349,#ca8349) calc(100% - 13px) 0/2px 12px no-repeat,linear-gradient(#ca8349,#ca8349) calc(100% - 18px) 0/2px 12px no-repeat,
+  linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 4px/100% 5px no-repeat;
+ --press:0 2px;
+ /* A note's own cloth and rod. Lessons, guides, tips and word cards all hang the same way. */
+ --cloth-note:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23c7975f' d='M1 1H99L95 36Q60 42 4 38Z'/%3E%3Cpath fill='%23ffe4af' d='M1 0H99L95 33Q60 39 4 35Z'/%3E%3Cpath fill='none' stroke='%23c7975f' vector-effect='non-scaling-stroke' d='M6 6H93M7.5 30.5Q50 34 92 28.5'/%3E%3C/svg%3E");
+ --rod-note:linear-gradient(#ca8349,#ca8349) 22px 0/2px 13px no-repeat,linear-gradient(#ca8349,#ca8349) 28px 0/2px 13px no-repeat,
+  linear-gradient(#ca8349,#ca8349) calc(100% - 22px) 0/2px 13px no-repeat,linear-gradient(#ca8349,#ca8349) calc(100% - 28px) 0/2px 13px no-repeat,
+  linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 4px/100% 5px no-repeat;
+ --rod-tag:linear-gradient(#ca8349,#ca8349) 9px 0/2px 11px no-repeat,linear-gradient(#ca8349,#ca8349) 14px 0/2px 11px no-repeat,
+  linear-gradient(#ca8349,#ca8349) calc(100% - 9px) 0/2px 11px no-repeat,linear-gradient(#ca8349,#ca8349) calc(100% - 14px) 0/2px 11px no-repeat,
+  linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 3px/100% 5px no-repeat;
+ --disc:radial-gradient(circle,#2d2331 14.8px,#ffcb77 15.2px 16.5px,#0000 17px);
+}
+.reduced-motion{--press:none}
+/* The bundled text face has one weight; never fake a bolder one. */
+:is(#ferry-lesson,#ferry-guide,#kw-pop,#order-help,#selected-details,.fc-detail,.gate-sheet){font-synthesis-weight:none}
+@media(prefers-reduced-motion:reduce){:root{--press:none}}
+
+/* Everything that teaches hangs from the same rod as the battle signs. */
+@layer ferryLayout{
+ :is(#ferry-lesson section,#ferry-guide,#kw-pop,#order-help){
+  --night:#2d2331;--brass:#ffcb77;--rod:#754433;--chalk:#fff0cd;--sand:#e3cda6;
+  box-sizing:border-box!important;height:auto!important;margin:0!important;padding:6px 9px 13px 15px!important;
+  background:linear-gradient(#392838,var(--night) 38px)!important;color:var(--chalk)!important;text-align:left!important;text-shadow:none!important;
+  border:0!important;border-radius:0 0 4px 4px!important;box-shadow:0 3px 0 #19172a,0 8px 18px #0a111f8c!important;
+ }
+ :is(#ferry-lesson section,#ferry-guide,#kw-pop,#order-help)::before{
+  content:""!important;position:absolute!important;inset:-6px -4px auto!important;height:13px!important;pointer-events:none!important;background:var(--rod-note)!important;
+ }
+ :is(#ferry-lesson section,#ferry-guide:not([data-wide])){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:0 12px!important}
+ /* Title */
+ :is(#ferry-lesson .lesson-kicker,#ferry-guide .fg-head){letter-spacing:0!important;text-transform:none!important;color:var(--brass)!important;margin:0!important;padding:0!important}
+ :is(#ferry-lesson .lesson-kicker span,#ferry-guide small){flex:none!important;color:var(--sand)!important;font:500 13px/1.2 Space,sans-serif!important}
+ :is(#ferry-lesson .lesson-kicker b,#ferry-guide strong,#kw-pop #kw-title){
+  color:var(--brass)!important;font:bold clamp(17px,4.7vw,20px)/1.2 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
+ /* Sentence */
+ :is(#ferry-lesson [role=status],#ferry-guide p,#kw-pop .kw-pop-body,#order-help){
+  color:var(--chalk)!important;text-wrap:pretty;font:500 clamp(15px,4.1vw,17px)/1.36 "Harbor text",system-ui,sans-serif!important}
+ /* Buttons */
+ :is(#ferry-lesson,#ferry-guide,#kw-pop) button:not(.kw,[hidden]){
+  all:unset!important;box-sizing:border-box!important;position:relative!important;isolation:isolate!important;cursor:pointer!important;
+  display:grid!important;place-items:center!important;min-width:44px!important;min-height:44px!important;touch-action:manipulation!important;
+ }
+ :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back])){
+  min-width:74px!important;min-height:46px!important;padding:8px 14px 7px!important;color:#2d2331!important;font:bold 17px/1 Georgia,serif!important;
+ }
+ :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back]))::before{content:""!important;position:absolute!important;inset:4px 1px 0!important;z-index:-1!important;background:var(--cloth-note) center/100% 100% no-repeat!important}
+ :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back]))::after{content:""!important;position:absolute!important;inset:0 -1px auto!important;height:11px!important;background:var(--rod-tag)!important}
+ :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back])):active{translate:var(--press)!important;filter:brightness(1.12)!important}
+ /* Brass-ringed discs: pause, close and back. */
+ :is(#ferry-lesson #lesson-pause,#ferry-guide [data-fg-close],#ferry-guide [data-back],#kw-pop #kw-close){width:44px!important;height:44px!important;font-size:0!important}
+ :is(#ferry-lesson #lesson-pause,#ferry-guide [data-fg-close],#ferry-guide [data-back],#kw-pop #kw-close)::before{
+  content:""!important;width:34px!important;height:34px!important;border-radius:50%!important;background:var(--sign),var(--disc)!important}
+ :is(#ferry-lesson #lesson-pause,#ferry-guide [data-fg-close],#ferry-guide [data-back],#kw-pop #kw-close):active::before{filter:brightness(1.35)!important}
+ #ferry-lesson #lesson-pause{--sign:linear-gradient(90deg,var(--chalk) 0 3.5px,#0000 0 7.5px,var(--chalk) 0) center/11px 12px no-repeat}
+ :is(#ferry-guide [data-fg-close],#kw-pop #kw-close){--sign:linear-gradient(45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) center/11px 11px no-repeat,linear-gradient(-45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) center/11px 11px no-repeat}
+ #ferry-guide [data-back]{--sign:linear-gradient(-45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) 12px 11px/7px 7px no-repeat,linear-gradient(45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) 12px 17px/7px 7px no-repeat}
+ :is(#ferry-lesson,#ferry-guide,#kw-pop) button:focus-visible{outline:2px solid #ffebac!important;outline-offset:2px!important}
+ :is(#ferry-guide [data-fg-close],#ferry-guide [data-back],#kw-pop #kw-close):focus-visible{border-radius:50%!important;outline-offset:-4px!important}
+
+ /* Page guides and tips */
+ #ferry-guide{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  position:fixed!important;isolation:isolate!important;z-index:2147483500!important;width:min(93vw,460px)!important;max-height:none!important;overflow:visible!important;overscroll-behavior:contain;touch-action:pan-y}
+ #ferry-guide[data-kind=tip]{width:min(93vw,350px)!important}
+ #ferry-guide .fg-head{grid-area:1/1/2/3!important;display:flex!important;align-items:center!important;gap:9px!important;position:static!important;height:auto!important;background:none!important}
+ #ferry-guide small{order:-1!important}
+ #ferry-guide small:empty,#ferry-guide :is(.fg-show,.fg-actions):empty{display:none!important}
+ #ferry-guide strong{flex:1 1 0!important;min-width:0!important}
+ #ferry-guide.has-back strong{padding-right:44px!important}
+ #ferry-guide p{grid-area:2/1!important;margin:0!important;padding:0!important;max-height:calc(100dvh - 190px)!important;overflow:auto!important}
+ #ferry-guide:not(:has(.fg-actions button:not([data-back]))) p{grid-column:1/3!important;padding-right:6px!important}
+ #ferry-guide[data-wide] p{padding-right:6px!important}
+ #ferry-guide:not([data-wide]) .fg-actions{display:contents!important}
+ #ferry-guide:not([data-wide]) .fg-actions button:not([data-back]){grid-area:2/2!important;align-self:end!important;margin:4px 3px 0 0!important}
+ #ferry-guide[data-wide] .fg-actions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:6px 14px!important;margin:8px 3px 0 0!important;padding:0!important;background:none!important;height:auto!important;position:static!important}
+ #ferry-guide#ferry-guide [data-back]{position:absolute!important;top:6px!important;right:55px!important}
+ #ferry-guide .fg-show{grid-area:3/1/4/3!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin-top:6px!important;color:var(--brass)!important;font:bold 16px/1.25 Georgia,serif!important}
+ #ferry-guide .fg-show :is(.fg-sample,.fg-effect,b,span,small){font-family:inherit!important;letter-spacing:0!important}
+ #ferry-guide figure{margin:0!important;flex:0 0 56px!important;line-height:0!important}
+ #ferry-guide figure svg{width:56px!important;height:62px!important;display:block!important}
+ #ferry-guide .fg-flow{font-size:24px!important}
+ #ferry-guide .fg-effect{max-width:130px!important}
+
+ /* The light: grey everywhere, one thing in its own flat colour. See focus.js. */
+ .teach-veil{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;pointer-events:none!important;z-index:2147483490!important}
+ #teach-grey{mix-blend-mode:saturation!important}
+ #teach-art polygon{fill:#fff!important;fill-opacity:.62!important}
+ #teach-art .teach-far{filter:grayscale(1) brightness(.46)!important}
+ .ferry-ui #modal-root#modal-root .fd-sign dl>div.teach-on{background:#54405c!important}
+
+ /* Word meanings */
+ #kw-pop{max-width:none!important;max-height:none!important;overflow:visible!important}
+ #kw-pop,#kw-pop *{-webkit-text-fill-color:currentColor!important;text-shadow:none!important;opacity:1!important;filter:none!important}
+ #kw-pop .kw-pop-head{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0!important;color:var(--brass)!important}
+ #kw-pop .kw-pop-body{margin:0!important;padding:0 6px 0 0!important;line-height:1.5!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;overscroll-behavior:contain!important}
+ #kw-pop .kw-pop-body :not(.kw){color:#fff0cd!important;font:inherit!important}
+ #kw-pop .kw-pop-body .kw{color:#bfe3d6!important;-webkit-text-fill-color:currentColor!important;font:inherit!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;text-decoration:underline dotted!important;text-underline-offset:3px!important;display:inline-block!important;padding:0 2px!important;min-height:24px!important}
+ #kw-pop .kw-pop-tip{display:block!important;margin:5px 0 0!important;color:var(--sand)!important;font:500 13px/1.3 "Harbor text",system-ui,sans-serif!important}
+ /* A lesson printed on a page is the same note, hung in place. */
+ #modal-root#modal-root .arena-tip:not(#_){
+  position:relative!important;margin:20px 4px 14px!important;padding:13px 14px 13px!important;background:linear-gradient(#392838,#2d2331 38px)!important;color:#fff0cd!important;border:0!important;
+  border-radius:0 0 4px 4px!important;box-shadow:0 3px 0 #19172a!important;font:500 clamp(15px,4.1vw,17px)/1.36 "Harbor text",system-ui,sans-serif!important;text-align:left!important;text-shadow:none!important}
+ #modal-root#modal-root .arena-tip:not(#_)::before{content:""!important;position:absolute!important;inset:-6px -4px auto!important;height:13px!important;background:var(--rod-note)!important}
+ #modal-root#modal-root .arena-tip:not(#_) b{display:block!important;margin:0 0 3px!important;color:#ffcb77!important;font:bold clamp(17px,4.7vw,20px)/1.2 Georgia,serif!important}
+ #order-help{width:max-content!important;max-width:min(300px,calc(100vw - 20px))!important;padding:9px 13px 10px!important;font-size:15px!important}
+ @media(max-height:620px){
+  :is(#ferry-lesson section,#ferry-guide){padding:2px 7px 9px 13px!important}
+  #ferry-guide#ferry-guide [data-back]{top:2px!important;right:53px!important}
+  :is(#ferry-lesson [role=status],#ferry-guide p){font-size:clamp(14px,3.9vw,16px)!important;line-height:1.3!important}
+ }
+}

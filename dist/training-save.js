@@ -4,11 +4,27 @@ function owner(){try{return JSON.parse(localStorage.getItem('relay.account.v1'))
 // A page keeps its training namespace until an explicit account handoff.
 // Another tab can change storage before focus or storage events are delivered.
 let boundOwner=owner()
-export const ownerChanged=()=>boundOwner!==owner()
-function read(key=boundOwner){try{return JSON.parse(localStorage.getItem(prefix+key))||{}}catch{return {}}}
-function write(data,key=boundOwner){if(key!==boundOwner||ownerChanged())return false;try{localStorage.setItem(prefix+key,JSON.stringify(data));return true}catch{return false}}
+// A replacement login for the same name invalidates Account.request too.
+// Compare credentials only. Deck edits under this login do not change ownership.
+export const ownerChanged=()=>boundOwner!==owner()||
+ !!(account?.signedIn&&account.session&&account.session.token!==account.read()?.token)
+function read(key=boundOwner,fallback={}){
+ try{
+  const data=JSON.parse(localStorage.getItem(prefix+key)??'{}')
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data
+ }catch{}
+ return fallback
+}
+function write(data,key=boundOwner){
+ if(key!==boundOwner||ownerChanged())return false
+ try{
+  const value=JSON.stringify(data)
+  localStorage.setItem(prefix+key,value)
+  return localStorage.getItem(prefix+key)===value
+ }catch{return false}
+}
 const guest='guest:'
-let account,timer,inFlight=false,again=false
+let account,timer,inFlight=false,again=false,retrySync=false
 export const seen=()=>read().seen||[]
 export const enabled=()=>read().enabled!==false
 export function checkpoint(n){
@@ -17,12 +33,20 @@ export function checkpoint(n){
  return Object.values(runs).filter(r=>r?.data).sort((x,y)=>y.at-x.at)[0]?.data
 }
 export const completed=n=>seen().includes('battle:'+n)
-function change(update){
- if(ownerChanged())return
- const data=read()
- update(data)
- write(data)
+function queueSync(){
  if(boundOwner!==guest){clearTimeout(timer);timer=setTimeout(sync,650)}
+}
+function commit(data){
+ if(!write(data))return false
+ queueSync()
+ return true
+}
+function change(update){
+ if(ownerChanged())return false
+ const data=read(boundOwner,null)
+ if(!data)return false
+ update(data)
+ return commit(data)
 }
 export function mark(key){if(!seen().includes(key))change(d=>d.seen=[...d.seen||[],key])}
 export function setTips(value,reset=false){
@@ -30,10 +54,61 @@ export function setTips(value,reset=false){
   if(reset){d.resetAt=d.preferenceAt;d.seen=(d.seen||[]).filter(k=>k.startsWith('battle:')||/^skip:(invitation|[1-4])$/.test(k))}
  })
 }
-export function saveRun(n,data){
- // An inspection or a pause with no new order must not supersede a newer device.
- if(JSON.stringify(read().runs?.[n]?.data)===JSON.stringify(data))return
- change(d=>{d.runs??={};d.runs[n]={at:Date.now(),data};d.last=n})
+// Seed and orders identify progress. The hand and threat views do not.
+export const progress=run=>JSON.stringify([run.seed,run.events])
+// A new attempt uses the checkpoint present when Restart was chosen. Keep
+// that same expectation across a failed write and its later retry.
+export const baseOf=run=>run?progress(run):null
+const roundOf=run=>Number.isSafeInteger(run?.round)&&run.round>0?run.round:0
+// true = durable, false = storage unavailable, null = superseded.
+// undefined means a stale view-only change was safely ignored.
+export function saveRun(n,data,base,won=false){
+ if(ownerChanged())return false
+ const record=read(boundOwner,null)
+ if(!record)return false
+ const stored=record.runs?.[n],current=baseOf(stored?.data),next=baseOf(data)
+ if(!data&&stored?.data===null&&(!won||record.seen?.includes('battle:'+n)))return true
+ if(data&&current===next){
+  // Another tab can have played this very order first. Acknowledge it
+  // without advancing its timestamp, even if this tab had an older base.
+  if(JSON.stringify(stored.data)===JSON.stringify(data)){
+   if(retrySync)queueSync()
+   return true
+  }
+  const viewAt=Math.max(Date.now(),(stored.viewAt||stored.at)+1)
+  record.runs[n]={...stored,data,viewAt}
+ }else{
+  if(base!==undefined&&current!==base){
+   if(data&&base===next)return
+   return null
+  }
+  // A clear ends this attempt even if an offline device plays on with
+  // a later clock. Deliberate replays inherit the observed clear.
+  // Undo deliberately shortens a saved history. It must survive merging
+  // with the longer, now obsolete version on the server, just like Restart.
+  const restart=stored?.data&&data&&(data.events.length===0||
+   data.seed===stored.data.seed&&data.events.length<stored.data.events.length)
+  const round=roundOf(stored)+(!data||restart?1:0)
+  const at=Math.max(Date.now(),(stored?.at||0)+1)
+  record.runs??={}
+  record.runs[n]={at,data,...(round?{round}:{})}
+  record.last=n
+  if(won&&!data)record.seen=[...new Set([...(record.seen||[]),'battle:'+n])]
+ }
+ return commit(record)
+}
+function mergeRun(left,right){
+ if(roundOf(left)!==roundOf(right))return roundOf(left)>roundOf(right)?left:right
+ const [best,other]=(left?.at||0)>(right?.at||0)?[left,right]:[right,left]
+ if(Array.isArray(best?.data?.events)&&Array.isArray(other?.data?.events)&&best.data.seed===other.data.seed){
+  // A lagging offline tab can play a shorter prefix at a later time.
+  // A deliberate restart above begins a new round even with the same seed.
+  const length=best.data.events.length
+  if(other.data.events.length>length&&JSON.stringify(other.data.events.slice(0,length))===JSON.stringify(best.data.events))return other
+  if((other.viewAt||0)>(best.viewAt||best.at)&&progress(best.data)===progress(other.data))
+   return {...best,data:other.data,viewAt:other.viewAt}
+ }
+ return best
 }
 function merge(a,b){
  const resetAt=Math.max(a.resetAt||0,b.resetAt||0)
@@ -41,8 +116,7 @@ function merge(a,b){
  // Preserve the remote order when both devices have seen the same tips.
  const seen=[...new Set([...keys(b),...keys(a)])],runs={}
  for(const n of [1,2,3,4]){
-  const left=a.runs?.[n],right=b.runs?.[n]
-  const best=(left?.at||0)>(right?.at||0)?left:right
+  const best=mergeRun(a.runs?.[n],b.runs?.[n])
   if(best)runs[n]=best
  }
  const prefs=(a.preferenceAt||0)>(b.preferenceAt||0)?a:b
@@ -51,9 +125,13 @@ function merge(a,b){
 }
 export function attach(client,inherit=false){
  clearTimeout(timer)
+ retrySync=false
  account=client
  boundOwner=client?.signedIn?client.name.toLowerCase():guest
- if(inherit&&boundOwner!==guest&&!ownerChanged())write(merge(read(),read(guest)))
+ if(inherit&&boundOwner!==guest&&!ownerChanged()){
+  const local=read(boundOwner,null)
+  if(local)write(merge(local,read(guest)))
+ }
  return sync()
 }
 export async function sync(){
@@ -64,8 +142,11 @@ export async function sync(){
  try{
   const remote=await account.request({op:'training'})
   if(remote.status!==200||account!==client||key!==boundOwner||ownerChanged()||!remote.data.training)return
-  const combined=merge(read(),remote.data.training)
-  write(combined,key)
+  const local=read(key,null)
+  if(!local)return
+  const combined=merge(local,remote.data.training)
+  if(!write(combined,key)){retrySync=true;return}
+  retrySync=false
   // Oversized replays stay local. Never sacrifice another battle's progress.
   const payload=structuredClone(combined)
   for(const id of Object.keys(payload.runs).sort((a,b)=>payload.runs[a].at-payload.runs[b].at)){
@@ -80,7 +161,11 @@ export async function sync(){
   if(JSON.stringify(stored)===JSON.stringify(record))return
   const response=await account.request({op:'training',version:remote.data.version,training:record})
   if(response.status===409)again=true
- }catch{/* Offline and older servers retain a full local copy. */}
+ }catch{
+  // A subsequent explicit save can retry a failed transfer without
+  // scheduling background retries on idle or offline pages.
+  if(account===client&&key===boundOwner&&!ownerChanged())retrySync=true
+ }
  finally{inFlight=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(sync,1200)}}
 }
 if(typeof window!=='undefined')window.addEventListener('online',sync)

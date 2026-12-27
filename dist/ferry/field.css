@@ -3,7 +3,6 @@
 @font-face{font-family:FerryField;src:url(../fonts/space-grotesk-700.ttf) format('truetype');font-style:normal;font-weight:700;font-display:swap}
 body.ferry-ui #app #board:is([data-field]){
   isolation:isolate; background:#99b4a8!important; filter:none!important;
-  --ff-target:#fbd788; --ff-mark:#982f27;
 }
 body.ferry-ui #app :is(#board,#board-top) .ff-token{transform:scaleY(var(--ff-scale-y,.9365))}
 body.ferry-ui #app #board #plaques{display:none!important}
@@ -11,13 +10,19 @@ body.ferry-ui #app :is(#board,#board-top) :is(#island,#threat,#route,#objective,
 body.ferry-ui #app #board #island{display:inline!important;opacity:1!important}
 body.ferry-ui #app #board #tiles .hex-wrap .hex{fill:transparent!important;stroke:none!important;filter:none!important;pointer-events:fill!important;cursor:pointer}
 body.ferry-ui #app #board #tiles .hex-wrap.blocked .hex{cursor:default}
-body.ferry-ui #app #board #tiles .hex-wrap .ff-cell{transition:fill .12s ease-out,fill-opacity .12s ease-out,stroke .1s}
+body.ferry-ui #app #board #tiles .hex-wrap .ff-cell{transition:fill .18s ease-out,fill-opacity .18s ease-out}
 body.ferry-ui #app #board #tiles .hex-wrap.ff-ice .ff-cell{fill:#bdf6ff;fill-opacity:.8}
 body.ferry-ui #app #board #tiles .hex-wrap[data-signal=violet] .ff-cell{fill:url(#threatHatch);fill-opacity:.85;stroke:#a95f62}
-body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:var(--ff-target);fill-opacity:.46}
-body.ferry-ui #app #board #tiles .hex-wrap[data-signal=coral] .ff-cell{fill:#e47862;fill-opacity:.58;stroke:var(--ff-mark)}
-body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=amber],.chosen,.origin,.ff-over) .ff-cell{fill:var(--ff-target);fill-opacity:.82}
-body.ferry-ui #app #board #tiles .hex-wrap.ff-over .ff-cell{stroke:#fff9dc;stroke-width:3;stroke-opacity:1}
+/* Clear tiles: one flat wash per meaning, the whole hex, no outline. The tap
+   area is a separate path above and never changes size. */
+body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],[data-signal=coral],[data-signal=amber],[data-walk],.available,.chosen,.origin,.ff-focus,.ff-drop,.ff-over) .ff-cell{stroke:none;transform:scale(.965)}
+body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:#f1fff8;fill-opacity:.34}
+body.ferry-ui #app #board #tiles .hex-wrap[data-signal=coral] .ff-cell{fill:#f4553d;fill-opacity:.86}
+body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=amber],.chosen,.origin,.ff-over) .ff-cell{fill:#fff;fill-opacity:.8}
+body.ferry-ui #app #board #tiles .hex-wrap.ff-focus .ff-cell{fill:#fff;fill-opacity:.62}
+/* A walk: pale violet ahead of the unit, deep violet on every hex it crossed. */
+body.ferry-ui #app #board #tiles .hex-wrap[data-walk=plan] .ff-cell{fill:#cdb6ff;fill-opacity:.86}
+body.ferry-ui #app #board #tiles .hex-wrap[data-walk=trail] .ff-cell{fill:#6d35e8;fill-opacity:.95}
 body.ferry-ui #app #board #tiles .hex-wrap .hex:focus-visible,body.ferry-ui #app #board #tokens .unit:focus-visible .unit-hit{stroke:#fff6d8!important;stroke-width:3!important;filter:drop-shadow(0 1px 2px #17242c)!important}
 body.ferry-ui #app #board #building-tokens .building .building-hit,
 body.ferry-ui #app #board #tokens .unit .unit-hit{fill:transparent!important;stroke:none!important;pointer-events:fill!important;cursor:pointer}
@@ -43,16 +48,13 @@ body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) .ff
 body.ferry-ui #app #board[data-field="2"] .ff-reflection{transform:translateY(8px) skewX(-17deg) scaleY(-.54) translateY(-8px)}
 body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) :is(.ff-rim,.ff-swell){display:none}
 body.ferry-ui #app #board[data-field="1"] .ff-land,body.ferry-ui #app #board[data-field="2"] .ff-land,body.ferry-ui #app #board[data-field="3"] .ff-land{filter:saturate(.78)}
-body.ferry-ui #app #board #tokens .unit:is(.targetable,.selected,.ff-chosen) .ff-ring{stroke:#fff3b0}
-body.ferry-ui #app #board #tokens .unit:is(.selected,.ff-chosen) .ff-ring{stroke-width:2.75;filter:drop-shadow(0 0 3px #ffe57c)}
-body.ferry-ui #app #board #tokens .unit.in-reach .ff-ring{stroke:#bf4529}
 body.ferry-ui #app #board #tokens .unit.frozen .ff-ring{stroke:#7fefff}
 body.ferry-ui #app #board #tokens .unit.frozen .ff-idle{animation:none!important}
 body.ferry-ui #app #board .ff-swell{opacity:0}
-body.ferry-ui #app #board[data-field="1"]{--ff-target:#f2a869;background:#eddec9!important}
+body.ferry-ui #app #board[data-field="1"]{background:#eddec9!important}
 body.ferry-ui #app #board[data-field="2"]{background:#ae7b85!important}
-body.ferry-ui #app #board[data-field="3"]{--ff-target:#fff1ad;background:#ceae74!important}
-body.ferry-ui #app #board[data-field="4"]{--ff-target:#ffe596;background:#173a4c!important}
+body.ferry-ui #app #board[data-field="3"]{background:#ceae74!important}
+body.ferry-ui #app #board[data-field="4"]{background:#173a4c!important}
 @media (prefers-reduced-motion:no-preference){
  /* No motion on the clickable group, shadow or health stamps. Each character
     keeps its own tempo even when both of its basic actions have been spent. */
@@ -70,7 +72,7 @@ body.ferry-ui #app #board[data-field="4"]{--ff-target:#ffe596;background:#173a4c
  body.ferry-ui:not(.reduced-motion) #board .ff-firefly{animation:ff-spark var(--wind) ease-in-out var(--delay) infinite}
  body.ferry-ui:not(.reduced-motion) #board .ff-snow{animation:ff-fall var(--wind) linear var(--delay) infinite}
  body.ferry-ui:not(.reduced-motion) #board .ff-leaf{animation:ff-drift var(--wind) linear var(--delay) infinite}
- body.ferry-ui:not(.reduced-motion) #board .unit:is(.targetable,.selected,.ff-chosen,.frozen) .ff-ring{animation:ff-light 1.3s ease-in-out infinite alternate}
+ body.ferry-ui:not(.reduced-motion) #board .unit.frozen .ff-ring{animation:ff-light 1.3s ease-in-out infinite alternate}
  body.ferry-ui:not(.reduced-motion) .ff-idle .ff-joint{animation:ff-fold var(--breath) ease-in-out var(--delay) infinite}
  body.ferry-ui:not(.reduced-motion) .ff-idle .ff-hem{animation-name:ff-hem-wave}
  body.ferry-ui:not(.reduced-motion) .ff-idle .ff-head{animation-name:ff-watch;animation-duration:calc(var(--breath)*1.9)}
@@ -98,6 +100,7 @@ body.ferry-ui #app #board[data-field="4"]{--ff-target:#ffe596;background:#173a4c
  body.ferry-ui:not(.reduced-motion) #board .ff-beam{transform-origin:55px 9px;animation:ff-beam 11s ease-in-out infinite}
  body.ferry-ui:not(.reduced-motion) :is(#board,#board-top) .ff-low .ff-hp{animation:ff-life 1.7s ease-in-out infinite alternate}
 }
+body.ferry-ui.reduced-motion #app #board #tiles .hex-wrap .ff-cell{transition:none}
 body.ferry-ui.reduced-motion #board *,body.ferry-ui:has(#modal-root .modal) #board *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){body.ferry-ui #app #board *{animation:none!important;transition:none!important}}
 @keyframes ff-breathe{0%,100%{transform:rotate(-1.25deg) scaleY(.98)}41%{transform:rotate(1.55deg) scaleY(1.044)}74%{transform:rotate(.2deg) scaleY(.99)}}

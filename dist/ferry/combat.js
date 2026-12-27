@@ -470,12 +470,41 @@ function royal(id,root,from,targets,delay,K,cost){
  }
 }
 
+// ---- Who walked where ------------------------------------------------------
+// The hexes a unit truly crossed on foot, starting hex first, or null. A rule can
+// stop a walk early, so only the part up to the landing hex counts. Gates, swaps,
+// blinks and shoves never report a route, nor does a remote seat's bare snapshot.
+// The hexes an order walks, as given. A reserved Bramble step names one hex.
+export const pathOf=order=>['basic','play'].includes(order?.type)&&Array.isArray(order.path)?order.path:order?.type==='ownedBrambleMove'&&order.p?[order.p]:[]
+export function walked({E,command,prev,next}){
+ if(!['basic','play','ownedBrambleMove'].includes(command.type))return null
+ const from=prev.units[command.actorId]?.position,to=next.units[command.actorId]?.position
+ if(!from||!to||E.eq(from,to))return null
+ const steps=pathOf(command),stop=steps.findIndex(p=>E.eq(p,to))
+ const before=E.at(prev,to),fallen=!!before&&!E.entity(next,before.id)?.position
+ // Trading places with whoever stood there is a swap.
+ if(before&&!fallen)return null
+ let path=stop>=0?[from,...steps.slice(0,stop+1)]:fallen?[from,...steps,to]:null
+ if(!path||path.some((p,i)=>i&&E.dist(p,path[i-1])!==1))return null
+ return path
+}
+// When a walk passes from one hex into the next, as a share of its duration.
+export function crossings(frames,pts){
+ const spots=frames.map(f=>[f.offset,...f.transform.match(/-?[\d.]+/g).map(Number)]);let k=0
+ return pts.slice(1).map((p,i)=>{
+  const q=pts[i];while(k<spots.length-1&&Math.hypot(spots[k][1]-p.x,spots[k][2]-p.y)>Math.hypot(spots[k][1]-q.x,spots[k][2]-q.y))k++
+  return spots[k][0]
+ })
+}
+
 // ---- The whole order -------------------------------------------------------------
 // Returns when the last blow lands, so the caller can pace what follows.
-export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{},crew:players=null}){
+export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{},crew:players=null,route=null}){
  watch()
  const past=lastLook();reset(true)
  run={cues:new Set(),anims:new Set(),nodes:new Set(),undo:[],waiting:[]};gate(run)
+ // An interrupted walk keeps only the hexes already crossed.
+ if(route)run.undo.push(()=>route.halt())
  crew=players?.on()?players:null;crew?.begin(at)
  const ev=next.events||[],was=id=>E.entity(prev,id),now=id=>E.entity(next,id)
  const dom=id=>(was(id)||now(id))?.isBuilding?'building-'+id:'unit-'+id
@@ -517,7 +546,8 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  for(const u of E.units(next)){
   const a=prev.units[u.id];if(!a?.position||!u.position||E.eq(a.position,u.position)||!root(u.id))continue
   let path=[a.position];const own=type==='remote'||command.actorId===u.id
-  if(command.actorId===u.id&&command.path?.length&&type!=='travel')path=[a.position,...command.path]
+  if(route?.id===u.id)path=[...route.path]
+  else if(command.actorId===u.id&&command.path?.length&&type!=='travel')path=[a.position,...command.path]
   if(!E.eq(path.at(-1),u.position))path.push(u.position)
   ;(own?walks:shoves).push({id:u.id,pts:path.map(xy)})
  }
@@ -539,6 +569,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    }
    const w=crew.walk(m.id,m.pts,start,K,{rush:type==='play'&&m.id===main&&style!=='back',back:style==='back'})
    carry(w.frames,start+w.lead,w.time)
+   if(route?.id===m.id)crossings(w.frames,m.pts).forEach((o,i)=>at(start+w.lead+o*w.time,()=>route.reach(i+1)))
    for(let i=1;i<m.pts.length;i++)at(start+w.lead+w.each*(i-.12),()=>sound('step'))
    return w.end
   }
@@ -552,6 +583,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   }
   const w=travel(el,holder,m.pts,start,K,forced)
   if(!forced)for(let i=1;i<m.pts.length;i++)at(start+w.lean+w.each*(i-.12),()=>sound('step'))
+  if(route?.id===m.id&&!forced)for(let i=1;i<m.pts.length;i++)at(start+w.lean+w.each*(i-.5),()=>route.reach(i))
   return w.end
  }
  const retreat=style==='back'
@@ -708,7 +740,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  // Cues keep the animation clock, this timer keeps the wall clock. After a stall
  // or a spell in the background, let the order finish before tidying up.
  const r=run;let patience=6
- const tidy=()=>{if(run!==r)return;r.cues.size&&patience--?setTimeout(tidy,500):reset(true)}
+ const tidy=()=>{if(run!==r)return;r.cues.size&&patience--?setTimeout(tidy,500):(route?.reach(Infinity),reset(true))}
  setTimeout(tidy,Math.max(end,t)+1600)
  return Math.round(end)
 }

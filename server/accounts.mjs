@@ -150,7 +150,9 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
     requireThat(Array.isArray(seen)&&seen.length<=1024&&seen.every(k=>typeof k==='string'&&k.length<=120)&&
      typeof enabled==='boolean'&&Number.isSafeInteger(resetAt)&&Number.isSafeInteger(preferenceAt)&&
      runs&&typeof runs==='object'&&!Array.isArray(runs)&&Object.entries(runs).every(([id,r])=>
-      /^[1-4]$/.test(id)&&Number.isSafeInteger(r?.at)&&(r.data===null||r.data?.n===+id&&r.data.v===1&&
+      /^[1-4]$/.test(id)&&Number.isSafeInteger(r?.at)&&
+      (r.round===undefined||Number.isSafeInteger(r.round)&&r.round>=0)&&
+      (r.viewAt===undefined||Number.isSafeInteger(r.viewAt)&&r.viewAt>=0)&&(r.data===null||r.data?.n===+id&&r.data.v===1&&
       Number.isInteger(r.data.seed)&&Array.isArray(r.data.events)&&r.data.events.length<=600&&
       r.data.events.every(e=>e&&typeof e.type==='string'&&e.type.length<=24))),400,'Invalid training record.');
     user.training={seen,runs,enabled,resetAt,preferenceAt};user.trainingVersion=version+1;

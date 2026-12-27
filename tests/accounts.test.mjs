@@ -147,6 +147,16 @@ test('training sync is private, versioned separately and never changes decks or 
  assert.deepEqual((await call(null,token)).data,a.data.profile)
  const relogin=await call({op:'login',username:'Training_A',password:'only for QA'})
  assert.deepEqual((await call({op},relogin.data.token)).data.training,training)
+ // New clients must keep completed attempts and view changes through a relogin.
+ const attempts={...training,runs:{1:{at:120,round:1,data:null},2:{...training.runs[2],round:2,viewAt:127}}}
+ for(const field of [{round:-1},{round:1.2},{round:'2'},{viewAt:null},{viewAt:2**54}]){
+  const invalid={...attempts,runs:{2:{...attempts.runs[2],...field}}}
+  assert.equal((await call({op,version:1,training:invalid},token)).status,400)
+ }
+ assert.equal((await call({op,version:1,training:attempts},token)).status,200)
+ assert.equal((await call({op,version:1,training},relogin.data.token)).status,409)
+ assert.deepEqual((await call({op},relogin.data.token)).data,{training:attempts,version:2})
+ assert.deepEqual((await call({op},b.data.token)).data,{training:{},version:0})
 })
 
 test('sign out racing a save revokes just that session and keeps the accepted edit',async()=>{

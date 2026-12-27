@@ -12,7 +12,7 @@ const local=name=>{
  if(!file.startsWith(src+path.sep))throw Error('Invalid standalone resource: '+name);
  return file;
 };
-const read=name=>fs.readFileSync(local(name),'utf8');
+const read=name=>fs.readFileSync(local(name),'utf8').replaceAll('\r\n','\n');
 const serialize=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const types={'.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.json':'application/json'};
 
@@ -34,7 +34,8 @@ const included=name=>name.startsWith('ferry/')||sharedArt.has(name)||!/^\.(webp|
 function unpack(resources,styles,modules,entry,workerIndex){
  const files=Object.create(null),urls=[];
  for(const [name,[type,encoded]] of Object.entries(resources)){
-  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const bytes=type==='application/json'?JSON.stringify(encoded):
+   Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   files[name]=URL.createObjectURL(new Blob([bytes],{type}));
  }
  globalThis.RELAY_STANDALONE=1;
@@ -81,7 +82,13 @@ export function buildStandalone(destination){
   if(!resources[name]){
    const type=types[path.extname(name)];
    if(!type)throw Error('Unsupported standalone resource: '+name);
-   resources[name]=[type,fs.readFileSync(local(name)).toString('base64')];
+   // Keep catalogs as JSON in the script. Base64 would add a third to
+   // the text size and leave too little room for the Playbill artwork.
+   if(type==='application/json'){
+    const data=JSON.parse(read(name));
+    if(JSON.stringify(data).includes('"__proto__":'))throw Error('Unsafe embedded catalog key');
+    resources[name]=[type,data];
+   }else resources[name]=[type,fs.readFileSync(local(name)).toString('base64')];
   }
   return 'relay-media:'+name;
  }

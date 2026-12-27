@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
 // --playtest checks the exact public predecessor with an existing guest guide.
 const playtest=process.argv.includes('--playtest')
-const base=playtest?'aed3aab94184efabcfcb833093a50e86d5a269f4':process.argv.includes('--dock')?'62db366':'9df0038'
+const base=playtest?'93632b481f77ecfab167fdaf0237b18e5a9f90b2':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -262,7 +262,10 @@ async function run(){
    assert(response.fromServiceWorker())
    await lesson.tap('#continue-tutorial')
    await lesson.waitForSelector('#ferry-lesson[data-step="health"]:not([hidden])')
-   await lesson.waitForSelector('.fc-detail .fd-live .fc-stats')
+   const stats=lesson.locator('.fc-detail .fd-sign .fc-stats')
+   await stats.locator('[data-part=health]').waitFor()
+   assert.match(await stats.locator('[data-part=health]').innerText(),/4\s*\/\s*4/)
+   assert.match(await stats.locator('[data-part=move]').innerText(),/3/)
    await lesson.tap('#lesson-next')
    await lesson.waitForSelector('#ferry-lesson[data-step="range"]:not([hidden])')
    await lesson.close()

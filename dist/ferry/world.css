@@ -1,3 +1,4 @@
+@font-face{font-family:"Bill serif";src:url(../fonts/newsreader-latin.ttf);font-weight:200 800;font-display:swap}
 @font-face{font-family:"Harbor text";src:url(../fonts/dm-sans-600.ttf);font-display:swap}
 @layer ferryWorld{
  .ferry-ui{
@@ -176,5 +177,62 @@
  .ferry-ui .modal:is(.home,.welcome-portal-sheet){width:min(100%,420px)!important;overflow-y:auto!important}
  .ferry-ui :is(.home-shell,.port-landing){min-height:560px!important}
  .ferry-ui .port-panel{grid-template-rows:45px 50px 54px 42px!important}
+ }
+ /* Welcome playbill. --bill-u is one unit of the 390 x 844 artwork; --bill-s is the spare
+    height beyond a short phone's 680 units, shared out between the gaps. The
+    picture takes whatever is left, so words and buttons never collide. */
+ .ferry-ui .port-landing.playbill{
+  --bill-u:min(100vw/390,570px/390,var(--sky)/680);--bill-s:clamp(0px,var(--sky) - 680*var(--bill-u),164*var(--bill-u));
+  overflow:clip!important;min-height:0!important;padding-top:calc(12*var(--bill-u) + var(--bill-s)*.134)!important;
+  background:#2b2130 url(playbill-wall.webp) center/100% 100% no-repeat!important
+ }
+ .ferry-ui .playbill :where(:is(h2,p,button,strong,span,div,img):not(.sr-only)){all:revert!important;box-sizing:border-box!important}
+ .ferry-ui .playbill .bill-paper{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;position:relative!important;isolation:isolate!important;
+  width:calc(334*var(--bill-u))!important;min-height:0!important;margin:0 auto!important;padding-top:calc(20*var(--bill-u) + var(--bill-s)*.049)!important;
+  background:linear-gradient(#ead4a4,#ead4a4) center/calc(100% - 4*var(--bill-u)) calc(100% - 4*var(--bill-u)) no-repeat!important
+ }
+ /* Nine-slice keeps the corner diamonds square while the sheet changes height. */
+ .ferry-ui .playbill .bill-paper::before{
+  content:""!important;position:absolute!important;z-index:-1!important;inset:calc(-12*var(--bill-u)) calc(-14*var(--bill-u)) calc(-28*var(--bill-u))!important;pointer-events:none!important;
+  border:0 solid transparent!important;border-image:url(playbill-paper.webp) 76 80 108 80 fill/calc(38*var(--bill-u)) calc(40*var(--bill-u)) calc(54*var(--bill-u)) stretch!important
+ }
+ .ferry-ui .playbill h2{flex:none!important;position:relative!important;width:calc(278*var(--bill-u))!important;height:calc(170*var(--bill-u))!important;margin:0!important;padding:0!important}
+ .ferry-ui .playbill .bill-letters{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+ .ferry-ui .playbill .bill-new{
+  position:absolute!important;top:calc(24*var(--bill-u) + var(--bill-s)*.049)!important;left:0!important;right:0!important;margin:0!important;padding-left:.3em!important;text-align:center!important;
+  color:#1e5f61!important;font:700 calc(14*var(--bill-u))/calc(18*var(--bill-u)) Space,sans-serif!important;letter-spacing:.3em!important;text-transform:uppercase!important
+ }
+ .ferry-ui .playbill .bill-king{display:block!important;flex:1 1 0!important;min-height:0!important;width:calc(250*var(--bill-u))!important;height:auto!important;max-width:none!important;margin:calc(2*var(--bill-u)) 0 0!important;object-fit:contain!important;user-select:none}
+ .ferry-ui .playbill .bill-words{flex:none!important;margin:0!important;padding:calc(10*var(--bill-u) + var(--bill-s)*.031) 0 calc(25*var(--bill-u) + var(--bill-s)*.037)!important;text-align:center!important;color:#4a3036!important;font:520 calc(19.2*var(--bill-u))/calc(26*var(--bill-u)) "Bill serif",var(--book)!important;white-space:nowrap!important}
+ .ferry-ui .playbill .bill-words strong{display:block!important;color:#211c2a!important;font:700 calc(24*var(--bill-u))/calc(28*var(--bill-u)) "Bill serif",var(--book)!important}
+ .ferry-ui .playbill .bill-actions{flex:none!important;position:relative!important;width:100%!important;padding:calc(22*var(--bill-u) + var(--bill-s)*.061) 0 calc(11*var(--bill-u) + var(--bill-s)*.085)!important}
+ .ferry-ui .playbill .bill-rope{display:block!important;position:absolute!important;top:calc(6*var(--bill-u) + var(--bill-s)*.061)!important;left:0!important;width:100%!important;height:calc(16*var(--bill-u))!important;overflow:hidden!important}
+ .ferry-ui .playbill .bill-cloth{
+  display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;isolation:isolate!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:3px!important;
+  color:#fbe8c4!important;background:linear-gradient(var(--bill-cloth),var(--bill-cloth)) center/calc(100% - 16*var(--bill-u)) calc(100% - 14*var(--bill-u)) no-repeat!important;
+  font-family:"Bill serif",var(--book)!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;cursor:pointer!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent
+ }
+ .ferry-ui .playbill .bill-cloth::before{content:""!important;position:absolute!important;z-index:-1!important;inset:calc(-10*var(--bill-u)) calc(-10*var(--bill-u)) calc(-20*var(--bill-u))!important;background:url(playbill-start.webp) 0 0/100% 100% no-repeat!important;pointer-events:none!important}
+ .ferry-ui .playbill #first-tutorial-start{--bill-cloth:#ab4229;width:calc(318*var(--bill-u))!important;height:calc(76*var(--bill-u))!important;gap:calc(13*var(--bill-u))!important;font-size:calc(33*var(--bill-u))!important;font-weight:740!important;text-shadow:calc(.5*var(--bill-u)) calc(1*var(--bill-u)) #5d1d1a,calc(1*var(--bill-u)) calc(2*var(--bill-u)) #5d1d1a!important}
+ .ferry-ui .playbill #first-tutorial-start svg{display:block!important;flex:none!important;position:static!important;width:calc(40*var(--bill-u))!important;height:calc(40*var(--bill-u))!important}
+ .ferry-ui .playbill .bill-last{position:relative!important;margin-top:calc(13*var(--bill-u) + var(--bill-s)*.061)!important}
+ .ferry-ui .playbill #first-tutorial-skip{--bill-cloth:#1c4a51;width:calc(176*var(--bill-u))!important;height:max(44px,48*var(--bill-u))!important;font-size:calc(19.2*var(--bill-u))!important;font-weight:640!important}
+ .ferry-ui .playbill #first-tutorial-skip::before{inset:calc(-7*var(--bill-u)) calc(-10*var(--bill-u)) calc(-19*var(--bill-u))!important;background-image:url(playbill-skip.webp)!important}
+ .ferry-ui .playbill .bill-cloth>span{position:relative!important;color:inherit!important;font:inherit!important;letter-spacing:inherit!important;text-shadow:inherit!important}
+ .ferry-ui .playbill .bill-cloth:focus-visible{outline:3px solid #ffdd8d!important;outline-offset:2px!important}
+ .ferry-ui .playbill .bill-cloth:active{filter:brightness(1.2)!important}
+ .ferry-ui .playbill .bill-lantern{display:block!important;position:absolute!important;top:calc(-16*var(--bill-u))!important;left:calc(50% - 165*var(--bill-u))!important;width:calc(40*var(--bill-u))!important;height:calc(62*var(--bill-u))!important;overflow:visible!important;pointer-events:none!important}
+ .ferry-ui .playbill .bill-lantern-right{left:calc(50% + 125*var(--bill-u))!important}
+ /* Sideways phones: the sheet lies open, picture beside words, buttons at its right. */
+ @media(max-height:535px) and (orientation:landscape){
+  .ferry-ui .modal.welcome-portal-sheet{width:100%!important;max-width:none!important;overflow:hidden!important}
+  .ferry-ui .port-landing.playbill{--bill-u:min(100vw/930,var(--sky)/370);--bill-s:0px;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:calc(14*var(--bill-u))!important;padding:0!important;background-size:cover!important}
+  .ferry-ui .playbill .bill-paper{display:grid!important;flex:none!important;grid-template:1fr auto auto 1fr/calc(250*var(--bill-u)) calc(278*var(--bill-u))!important;justify-content:center!important;column-gap:calc(8*var(--bill-u))!important;width:calc(576*var(--bill-u))!important;height:calc(344*var(--bill-u))!important;margin:0!important;padding:0!important}
+  .ferry-ui .playbill .bill-king{grid-area:1/1/5/2!important;align-self:center!important;margin:0!important;height:calc(300*var(--bill-u))!important}
+  .ferry-ui .playbill h2{grid-area:2/2!important}
+  .ferry-ui .playbill .bill-new{grid-area:2/2!important;position:relative!important;top:calc(4*var(--bill-u))!important;align-self:start!important}
+  .ferry-ui .playbill .bill-words{grid-area:3/2!important;padding:calc(12*var(--bill-u)) 0 0!important}
+  .ferry-ui .playbill .bill-actions{width:calc(326*var(--bill-u))!important}
  }
 }

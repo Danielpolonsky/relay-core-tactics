@@ -23,36 +23,6 @@
   }
   .ferry-ui #modal-root :is(.fd-harbor,.fd-harbor *) {max-width:none;max-height:none;pointer-events:none}
 
-  /* An inspector is one scrollable page. Actions and dismissal stay outside. */
-  .ferry-ui #modal-root .fc-detail {
-    position:relative;max-height:min(89dvh,880px)!important;width:100%!important;gap:0!important;
-    color:var(--fd-ink)!important;background:var(--fd-scroll)!important;
-    border:2px solid var(--fd-gold)!important;border-radius:12px 12px 7px 7px!important;
-    box-shadow:0 0 0 3px #132f36,0 13px 32px #0b162491!important;
-  }
-  .ferry-ui #modal-root .fc-detail-body {
-    padding:0!important;scrollbar-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-  }
-  .ferry-ui #modal-root .fc-detail .fc-close {
-    position:absolute!important;top:9px!important;right:10px!important;z-index:4!important;
-    width:43px!important;height:43px!important;background:#182f39!important;
-    border:2px solid #ffcf7a!important;box-shadow:0 2px #0e2029, inset 0 0 0 3px #235058!important;
-    color:#ffebba!important;font:700 26px/1 var(--fd-font)!important;
-  }
-  .ferry-ui #modal-root .fc-detail-portrait {
-    position:relative;display:grid;place-items:center;isolation:isolate;
-    width:100%;height:clamp(210px,39dvh,388px);background:#17363a;border-bottom:2px solid var(--fd-gold);
-    container-type:size;
-  }
-  .ferry-ui #modal-root .fc-detail-portrait .ferry-face {
-    width:min(58cqw,54cqh)!important;margin:0!important;z-index:1;transform:translateY(-4%);
-  }
-  .ferry-ui #modal-root .fc-detail-portrait .fc-order {width:min(52cqw,43cqh)!important}
-  .ferry-ui #modal-root .fc-detail-portrait > :not(.ferry-face,.fd-harbor) {
-    position:relative;z-index:1;max-height:75%;width:53%!important;height:auto!important;
-  }
-  .ferry-ui #modal-root .fd-copy {text-align:center;padding:15px 5.5% 16px}
-  .ferry-ui #modal-root .fc-caption,
   .ferry-ui #modal-root .spell-progression-page .sp-rarity {
     display:flex!important;align-items:center;justify-content:center;gap:6px;max-width:100%!important;
     margin:0 auto!important;padding:0!important;background:none!important;box-shadow:none!important;
@@ -60,7 +30,6 @@
     color:var(--fd-rust)!important;text-shadow:none!important;letter-spacing:.025em!important;
     height:auto!important;
   }
-  .ferry-ui #modal-root .fc-detail h2,
   .ferry-ui #modal-root .spell-progression-page .sp-info h2 {
     font:bold clamp(22px,7.4cqw,35px)/1.15 var(--fd-font)!important;
     color:var(--fd-teal)!important;letter-spacing:-.028em!important;white-space:normal!important;
@@ -69,13 +38,12 @@
     width:100%!important;max-width:none!important;
     text-wrap:balance;
   }
-  .ferry-ui #modal-root :is(.fc-detail,.sp-info) h2::before,
-  .ferry-ui #modal-root :is(.fc-detail,.sp-info) h2::after {
+  .ferry-ui #modal-root .sp-info h2::before,
+  .ferry-ui #modal-root .sp-info h2::after {
     content:""!important;display:block!important;position:static!important;flex:0 1 42px;width:42px!important;height:8px!important;background:#ae722f!important;
     clip-path:polygon(0 47%,82% 40%,90% 0,100% 50%,90% 100%,82% 60%,0 53%);
   }
-  .ferry-ui #modal-root :is(.fc-detail,.sp-info) h2::after {transform:scaleX(-1)}
-  .ferry-ui #modal-root .fc-detail .fc-rule,
+  .ferry-ui #modal-root .sp-info h2::after {transform:scaleX(-1)}
   .ferry-ui #modal-root .spell-progression-page .sp-rule {
     color:var(--fd-ink)!important;font:500 var(--fd-body)/1.36 system-ui,sans-serif!important;
     padding:0!important;margin:0 auto!important;text-wrap:pretty;letter-spacing:0!important;
@@ -83,38 +51,14 @@
     height:auto!important;max-height:none!important;overflow:visible!important;
     width:100%!important;max-width:42ch!important;
   }
-  .ferry-ui #modal-root :is(.fc-rule,.sp-rule,.fc-notes) :is(.kw,.kw-flow) {
+  .ferry-ui #modal-root .sp-rule :is(.kw,.kw-flow) {
     font:inherit!important;color:#115858!important;font-weight:650!important;
     text-decoration:underline dotted #28605d70;text-underline-offset:3px;
     text-shadow:none!important;
   }
-  .ferry-ui #modal-root .fd-skill {
-    display:flex;align-items:center;justify-content:center;gap:6px;
-    font:bold clamp(16px,4.6cqw,21px)/1.22 var(--fd-font)!important;color:var(--fd-rust);margin:11px 0 4px;
-  }
-  .ferry-ui #modal-root :is(.fd-skill,.fc-stats,.sp-copy-row,.sp-stat-row,.fc-frame-note) .fc-glyph {
+  .ferry-ui #modal-root :is(.sp-copy-row,.sp-stat-row,.fc-frame-note) .fc-glyph {
     width:22px!important;height:22px!important;display:inline-block;flex:none;
   }
-  .ferry-ui #modal-root .fc-detail .fc-stats {
-    display:grid!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-auto-flow:column!important;gap:0!important;
-    margin:9px 0 3px;padding:6px 0;background:#ce904917;border-block:1px solid #ba813d92;
-  }
-  .ferry-ui #modal-root .fc-stats > div {
-    display:flex;flex-direction:column-reverse;gap:3px;padding:0!important;
-    background:none!important;border-radius:0!important;color:var(--fd-teal)!important;font:700 12px/1.1 var(--fd-ui)!important;
-  }
-  .ferry-ui #modal-root .fc-stats > div+div {border-left:1px solid #b687547a}
-  .ferry-ui #modal-root .fc-stats dd {display:flex;justify-content:center;align-items:center;gap:3px;font:700 clamp(16px,4.8cqw,20px)/1 var(--fd-ui)}
-  .ferry-ui #modal-root .fd-facts {
-    display:flex;gap:12px;align-items:stretch;justify-content:space-around;
-    border-block:1px solid #c189499c;padding:10px 0;margin:12px 0 0;
-  }
-  .ferry-ui #modal-root .fd-facts dt {font:700 12px/1.2 var(--fd-ui);color:var(--fd-rust)}
-  .ferry-ui #modal-root .fd-facts dd {margin:3px auto 0;font:bold 15px/1.3 var(--fd-font);color:var(--fd-teal)}
-  .ferry-ui #modal-root .fc-notes:not(:empty) {margin-top:8px!important;padding:0!important;border:0!important}
-  .ferry-ui #modal-root .fc-notes p {font:600 clamp(13px,3.6cqw,16px)/1.35 var(--fd-ui)!important;color:#4d5251!important;margin:3px auto 0!important}
-  .ferry-ui #modal-root .fc-actions {padding:2px 6% 14px!important;flex:none}
-
   /* Upgrade and evolution use one continuous folio, even when the rules are long. */
   .ferry-ui #modal-root .spell-progression-page .sp-decks-header {
     height:clamp(46px,6dvh,64px)!important;min-height:0!important;background:#19393f!important;
@@ -277,24 +221,11 @@
   .ferry-ui #modal-root :is(.fc-detail,.sp-paper,.cp-content) button:focus-visible {outline:3px solid #ffce68!important;outline-offset:-5px!important}
   .ferry-ui #modal-root :is(.fc-detail-body,.sp-paper,.gallery:has(.gallery-stage:not([hidden])) .gallery-list)::-webkit-scrollbar {display:none}
   @media (max-height:660px) {
-    .ferry-ui #modal-root .fc-detail-portrait {height:clamp(155px,34dvh,227px)}
-    .ferry-ui #modal-root .fd-copy {padding:9px 5% 10px}
-    .ferry-ui #modal-root .fc-actions {padding:0 5% 9px!important}
-    .ferry-ui #modal-root .fc-detail .fc-stats {padding:4px 0;margin:5px 0}
-    .ferry-ui #modal-root .fc-notes p {margin:0!important}
     .ferry-ui #modal-root .spell-progression-page .sp-info {padding:9px 4%!important}
   }
 
-  /* Live numbers stay together above the card's printed ability. */
-  .ferry-ui #modal-root .fc-detail:has(.fd-live) .fc-detail-portrait {height:clamp(195px,31dvh,310px)}
-  .ferry-ui #modal-root .fc-detail:has(.fd-live) .fd-copy {padding-top:6px}
-  .ferry-ui #modal-root .fc-detail .fd-live .fc-stats {grid-template-columns:1fr 1fr!important;margin:0 0 3px!important;border-top:none!important}
-  .ferry-ui #modal-root .fc-detail .fd-live .fc-stats > div {flex-direction:row;align-items:center;justify-content:center;gap:6px}
-  .ferry-ui #modal-root .fc-detail .fd-live .fc-stats dd {white-space:nowrap!important;flex-shrink:0;font-size:clamp(15px,4.7cqw,19px)!important}
-  .ferry-ui #modal-root .fc-detail .fd-live .fc-notes {margin:0 0 6px!important}
-  .ferry-ui #modal-root .fc-detail .fd-live .fc-notes p {color:var(--fd-teal)!important;line-height:1.2!important}
   .ferry-ui #modal-root .spell-progression-page .fd-reach {
-    font:600 clamp(13px,3.55cqw,16px)/1.25 Harbor,"DM Sans",system-ui,sans-serif!important;
+    font:500 clamp(13px,3.55cqw,16px)/1.25 "Harbor text",system-ui,sans-serif!important;
     margin-top:5px;color:#40615a;text-align:center;
   }
   .ferry-ui #modal-root .spell-progression-page > .sp-upgrade-footer {
@@ -302,8 +233,8 @@
     background:#fae6c0!important;z-index:2;box-sizing:border-box;
   }
   .ferry-ui #modal-root .spell-progression-page :is(.sp-plateau,.sp-locked-note p,.sp-summary,.sp-pair,.sp-choose-caption),
-  .ferry-ui #modal-root :is(.fc-detail,.sp-paper,.cp-content) :is(.kw-flow,.sp-rule,.fc-rule,.cp-passive-copy p) {
-    font-family:Harbor,"DM Sans",system-ui,sans-serif!important;font-weight:500!important;
+  .ferry-ui #modal-root :is(.sp-paper,.cp-content) :is(.kw-flow,.sp-rule,.cp-passive-copy p) {
+    font-family:"Harbor text",system-ui,sans-serif!important;font-weight:500!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-plateau {
     font-size:clamp(14px,3.8cqw,17px)!important;color:#264946!important;
@@ -317,7 +248,6 @@
     display:block!important;width:100%!important;max-height:55px!important;height:auto!important;
   }
   @media(max-height:660px) {
-    .ferry-ui #modal-root .fc-detail .fd-live .fc-stats .fc-glyph {width:16px!important;height:16px!important}
     .ferry-ui #modal-root .spell-progression-page > .sp-upgrade-footer {padding:5px 4% 6px!important}
   }
   @media (prefers-reduced-motion:no-preference) {
@@ -331,11 +261,181 @@
       filter:drop-shadow(0 5px 5px #071d284c);
     }
     .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail,.sp-panel-body,.cp-content .cp-panel) {animation:fd-open .26s cubic-bezier(.18,.74,.35,1)!important}
-    .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail,.sp-paper,.cp-content) button:not(:disabled):active {translate:0 2px;filter:brightness(1.15)}
+    .ferry-ui:not(.reduced-motion) #modal-root :is(.fc-detail,.sp-paper,.cp-content) button:not(:disabled):active {translate:0 2px;filter:brightness(1.12)}
   }
   @keyframes fd-open {from{opacity:.45;translate:0 10px}}
   @keyframes fd-swing {from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
   @keyframes fd-drift {from{transform:translateX(-10px);opacity:.25}to{transform:translateX(9px);opacity:.57}}
   @keyframes fd-wick {from{opacity:.6}to{opacity:1}}
   @keyframes fd-float {from{translate:0 -1px}to{translate:0 1px}}
+}
+
+/* The inspector is the battle screen in small: the real R01 card on its own
+   ground, one hanging sign of numbers, and the dock below. No paper here. */
+@layer ferryLayout {
+  .ferry-ui #modal-root .fc-detail {
+    --night:#242332;--lip:#392838;--brass:#ffcb77;--thread:#eabd7e;--rod:#754433;
+    --chalk:#fff0cd;--sand:#e3cda6;--read:"Harbor text",system-ui,sans-serif;--figure:Space,sans-serif;
+    position:relative!important;display:flex!important;flex-direction:column!important;width:100%!important;min-height:0!important;
+    max-height:min(90dvh,760px)!important;gap:0!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;
+    color:var(--chalk)!important;background:var(--night)!important;border:1.5px solid var(--thread)!important;border-radius:4px!important;
+    box-shadow:0 0 0 3px #2d2331,0 14px 34px #0a111fb0!important;
+  }
+  .ferry-ui #modal-root .fd-rail {
+    display:flex!important;flex:none!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+    box-sizing:border-box!important;width:100%!important;min-height:46px!important;margin:0!important;padding:0 1px 0 15px!important;
+    background:linear-gradient(var(--lip),#2d2331)!important;border:0!important;border-bottom:3px solid var(--rod)!important;
+    box-shadow:0 -1.5px 0 var(--brass) inset!important;position:relative!important;z-index:2!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-caption {
+    display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;
+    background:none!important;border:0!important;box-shadow:none!important;color:var(--brass)!important;text-shadow:none!important;
+    font:500 clamp(12px,3.5cqw,14px)/1.25 var(--figure)!important;letter-spacing:.01em!important;text-align:left!important;white-space:normal!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-close {
+    all:unset!important;box-sizing:border-box!important;position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+    display:block!important;cursor:pointer!important;font-size:0!important;
+    background:
+      linear-gradient(45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) center/13px 13px no-repeat,
+      linear-gradient(-45deg,#0000 calc(50% - 1.3px),var(--chalk) 0 calc(50% + 1.3px),#0000 0) center/13px 13px no-repeat,
+      radial-gradient(circle,#2d2331 14.5px,var(--brass) 15px 16.3px,#0000 16.8px)!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-close:active {filter:brightness(1.35)!important}
+  .ferry-ui #modal-root .fc-detail .fc-detail-body {
+    flex:0 1 auto!important;min-height:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;scrollbar-width:thin;scrollbar-color:#8b6146 #0000;
+  }
+  /* The card shows its own name. This heading serves assistive technology. */
+  .ferry-ui #modal-root .fc-detail:not([data-unnamed]) h2 {
+    all:revert!important;position:absolute!important;width:1px!important;height:1px!important;margin:0!important;overflow:hidden!important;
+    clip-path:inset(50%)!important;white-space:nowrap!important;
+  }
+  .ferry-ui #modal-root .fc-detail[data-unnamed] h2 {
+    all:revert!important;margin:0!important;padding:12px 16px 8px!important;background:#2d2331!important;color:var(--chalk)!important;
+    font:bold clamp(20px,6cqw,27px)/1.15 Georgia,serif!important;text-align:center!important;
+  }
+  .ferry-ui #modal-root .fd-deck {
+    display:grid!important;grid-template-columns:minmax(0,45fr) minmax(0,52fr)!important;gap:4.5%!important;align-items:center!important;
+    padding:15px 4.5% 20px!important;position:relative!important;container-type:normal!important;
+    background:linear-gradient(#24233208 55%,#2423325c),var(--fc-scene,url(land0.png)) 50% 61%/112% auto no-repeat,#6ea491!important;
+  }
+  /* The dock's sagging rope closes the ground, as it does under the board. */
+  .ferry-ui #modal-root .fd-deck::after {
+    content:""!important;position:absolute!important;inset:auto 0 -1px!important;height:15px!important;pointer-events:none!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 15' preserveAspectRatio='none'%3E%3Cpath fill='%23242332' d='M0 3Q181 25 400 2V15H0Z'/%3E%3Cpath fill='none' stroke='%23734833' stroke-width='3' vector-effect='non-scaling-stroke' d='M0 3Q181 25 400 2'/%3E%3Cpath fill='none' stroke='%23ffcb77' stroke-width='1.3' vector-effect='non-scaling-stroke' d='M0 2Q181 24 400 1'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  }
+  .ferry-ui #modal-root .fc-detail-portrait {
+    position:relative!important;display:grid!important;place-items:center!important;width:100%!important;height:auto!important;
+    margin:0!important;padding:0!important;background:none!important;border:0!important;container-type:inline-size!important;z-index:2!important;
+  }
+  .ferry-ui #modal-root .fc-detail-portrait .ferry-face {
+    width:min(100%,24dvh)!important;margin:0!important;transform:none!important;filter:drop-shadow(0 4px 4px #10273073)!important;
+  }
+  .ferry-ui #modal-root .fc-detail-portrait .fc-order {width:min(84%,20dvh)!important}
+  .ferry-ui #modal-root .fc-detail-portrait > :not(.ferry-face) {
+    position:relative!important;width:100%!important;height:auto!important;max-height:190px!important;
+  }
+
+  .ferry-ui #modal-root .fd-sign {
+    position:relative!important;min-width:0!important;padding:5px 0 3px!important;background:#2d2331f2!important;
+    border-radius:0 0 3px 3px!important;box-shadow:0 3px 0 #1c1a28!important;
+  }
+  .ferry-ui #modal-root .fd-sign::before {
+    content:""!important;position:absolute!important;inset:-7px -5px auto!important;height:13px!important;pointer-events:none!important;
+    background:linear-gradient(#ca8349,#ca8349) 13% 0/2px 13px,linear-gradient(#ca8349,#ca8349) 17% 0/2px 13px,
+      linear-gradient(#ca8349,#ca8349) 83% 0/2px 13px,linear-gradient(#ca8349,#ca8349) 87% 0/2px 13px,
+      linear-gradient(var(--brass) 0 1.7px,var(--rod) 0) 0 5px/100% 5px!important;background-repeat:no-repeat!important;
+  }
+  .ferry-ui #modal-root .fd-sign dl {
+    display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;
+  }
+  .ferry-ui #modal-root .fd-sign dl > div {
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;box-sizing:border-box!important;
+    min-height:clamp(31px,4.7dvh,40px)!important;margin:0!important;padding:4px 11px 4px 9px!important;border:0!important;border-radius:0!important;
+    background:none!important;color:var(--chalk)!important;text-align:left!important;
+  }
+  .ferry-ui #modal-root .fd-sign dl > div + div {border-top:1px solid #76564f8c!important}
+  .ferry-ui #modal-root .fd-sign dt {
+    display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;color:var(--sand)!important;
+    font:500 clamp(13px,3.8cqw,15px)/1.15 var(--read)!important;
+  }
+  .ferry-ui #modal-root .fd-sign dd {
+    display:block!important;margin:0!important;color:var(--chalk)!important;font:500 clamp(18px,5.6cqw,23px)/1 var(--figure)!important;
+    white-space:nowrap!important;text-align:right!important;
+  }
+  .ferry-ui #modal-root .fd-sign dd i {font:500 clamp(12px,3.4cqw,14px)/1 var(--figure)!important;color:var(--sand)!important;margin-left:4px!important}
+  .ferry-ui #modal-root .fd-sign .fc-glyph {width:20px!important;height:20px!important;flex:none!important;display:block!important;filter:none!important}
+  .ferry-ui #modal-root .fd-sign :is([data-part=move],[data-part=attack]) .fc-glyph {color:#a8d8c8!important;fill:#a8d8c8!important}
+  /* Orders name who and where in words, so each fact takes two lines. */
+  .ferry-ui #modal-root .fd-sign .fd-facts > div {flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;padding:8px 11px!important}
+  .ferry-ui #modal-root .fd-sign .fd-facts dt {font-size:clamp(12px,3.4cqw,14px)!important}
+  .ferry-ui #modal-root .fd-sign dd :is(.kw,.kw-flow) {font:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;text-decoration:none!important}
+  .ferry-ui #modal-root .fd-sign .fd-facts dd {font:bold clamp(15px,4.3cqw,18px)/1.2 Georgia,serif!important;white-space:normal!important;text-align:left!important}
+
+  .ferry-ui #modal-root .fd-copy {padding:9px 18px 17px!important;text-align:left!important;background:var(--night)!important}
+  .ferry-ui #modal-root .fc-detail :is(.fc-notes,.fc-notes p) {
+    margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--sand)!important;
+    font:500 clamp(14px,3.8cqw,16px)/1.4 var(--read)!important;text-align:left!important;text-shadow:none!important;
+  }
+  .ferry-ui #modal-root .fc-detail :is(.fd-live .fc-notes,.fd-status) {padding:4px 0 5px!important}
+  .ferry-ui #modal-root .fd-ability {padding:9px 0 3px!important}
+  .ferry-ui #modal-root .fd-skill {
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;margin:0 0 3px!important;
+    color:var(--brass)!important;font:bold clamp(18px,5cqw,21px)/1.2 Georgia,serif!important;
+  }
+  .ferry-ui #modal-root .fd-skill .fc-glyph {width:21px!important;height:21px!important;flex:none!important;filter:brightness(2.1) saturate(.8)!important}
+  .ferry-ui #modal-root .fc-detail .fc-rule {
+    display:block!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;
+    margin:0!important;padding:0!important;color:var(--chalk)!important;font:500 clamp(15px,4.2cqw,17px)/1.42 var(--read)!important;
+    letter-spacing:0!important;text-align:left!important;text-shadow:none!important;text-wrap:pretty;
+  }
+  .ferry-ui #modal-root .fc-detail :is(.fc-rule,.fc-notes) .kw-flow {font:inherit!important;color:inherit!important;text-shadow:none!important}
+  .ferry-ui #modal-root .fc-detail :is(.fc-rule,.fc-notes) .kw {
+    font:inherit!important;font-family:Lagoon,"Harbor text",sans-serif!important;font-weight:700!important;color:#bfe3d6!important;text-shadow:none!important;
+    text-decoration:underline dotted #bfe6d899!important;text-underline-offset:3px!important;
+  }
+  .ferry-ui #modal-root .fc-detail .ci-n {font:inherit!important;font-family:Lagoon,"Harbor text",sans-serif!important;font-weight:700!important;color:var(--brass)!important}
+  .ferry-ui #modal-root .fc-detail .fd-more {margin-top:13px!important;padding-top:10px!important;border-top:1px solid #76564f8c!important}
+  .ferry-ui #modal-root .fc-detail .ci-note {display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;gap:9px!important;align-items:center!important}
+  .ferry-ui #modal-root .fc-detail .ci-note + .ci-note {margin-top:8px!important}
+  .ferry-ui #modal-root .fc-detail .ci-note i {display:grid!important;place-items:center!important;width:28px!important;height:28px!important;margin:0!important;float:none!important;position:static!important}
+  .ferry-ui #modal-root .fc-detail .ci-note i > * {display:block!important;max-width:28px!important;max-height:28px!important;margin:0!important}
+  .ferry-ui #modal-root .fc-detail .fd-more b,.ferry-ui #modal-root .fc-detail .fd-more strong {color:var(--chalk)!important}
+
+  /* A cloth sign on a rod: the same drawing as Move and Cancel. */
+  .ferry-ui #modal-root .fc-actions {
+    flex:none!important;display:block!important;position:relative!important;margin:0!important;padding:4px 16px 15px!important;
+    background:var(--night)!important;border:0!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-actions button {
+    all:unset!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;position:relative!important;isolation:isolate!important;
+    width:100%!important;min-height:48px!important;padding:11px 20px 8px!important;cursor:pointer!important;text-align:center!important;
+    color:#2d2331!important;font:bold clamp(16px,4.4cqw,18px)/1.2 Georgia,serif!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-actions button + button {margin-top:10px!important}
+  .ferry-ui #modal-root .fc-detail .fc-actions button::before {
+    content:""!important;display:block!important;position:absolute!important;inset:4px 2px 0!important;width:auto!important;height:auto!important;margin:0!important;z-index:-1!important;transform:none!important;border:0!important;clip-path:none!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23c7975f' d='M.4 1H99.6L98.6 37Q60 42 1.6 39Z'/%3E%3Cpath fill='%23ffe4af' d='M.4 0H99.6L98.6 34Q60 39 1.6 36Z'/%3E%3Cpath fill='none' stroke='%23c7975f' vector-effect='non-scaling-stroke' d='M2 6H98M2.6 31Q50 35 97.6 29.5'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-actions button::after {
+    content:""!important;position:absolute!important;inset:-1px -2px auto!important;height:12px!important;width:auto!important;transform:none!important;border:0!important;clip-path:none!important;
+    background:linear-gradient(#ca8349,#ca8349) 13px 0/2px 12px,linear-gradient(#ca8349,#ca8349) 18px 0/2px 12px,
+      linear-gradient(#ca8349,#ca8349) calc(100% - 13px) 0/2px 12px,linear-gradient(#ca8349,#ca8349) calc(100% - 18px) 0/2px 12px,
+      linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 4px/100% 5px!important;background-repeat:no-repeat!important;
+  }
+  .ferry-ui #modal-root .fc-detail .fc-actions button:active {translate:var(--press)!important;filter:brightness(1.12)!important}
+
+  .ferry-ui #modal-root .fc-detail :focus-visible {outline:2px solid #ffebac!important;outline-offset:2px!important}
+  .ferry-ui #modal-root .fc-detail .fc-close:focus-visible {border-radius:50%!important;outline-offset:-4px!important}
+  .ferry-ui #modal-root .fc-detail .fc-detail-body:focus-visible {outline-offset:-3px!important}
+
+  /* A required lesson page is one stack with its instruction. Next is the only
+     way on, so the controls that would leave the page are removed entirely. */
+  body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .painted-inspector :is(.fc-close,.fc-actions) {display:none!important}
+  body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .overlay:has(.painted-inspector) {
+    box-sizing:border-box!important;padding-top:calc(var(--lesson-room,110px) + 26px)!important;
+  }
+  body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .modal.painted-inspector .fc-detail {
+    max-height:calc(100dvh - var(--lesson-room,110px) - 44px)!important;
+  }
 }

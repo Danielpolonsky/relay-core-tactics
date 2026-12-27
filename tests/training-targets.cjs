@@ -43,13 +43,15 @@ async function main(){
   }
   async function check(label,selector,count){
    const result=await page.evaluate(selector=>{
-    const path=document.querySelector('#ferry-lesson svg g path')
+    const veil=document.querySelector('#teach-grey'),scale=veil?veil.width/innerWidth:1
+    const alpha=(c,x,y)=>c.getContext('2d').getImageData(Math.round(x*scale),Math.round(y*scale),1,1).data[3]
+    // In colour: a hole in the grey, or the unit's own figure painted over it.
+    const lit=(x,y)=>!!veil&&getComputedStyle(veil).visibility==='visible'&&getComputedStyle(veil).display!=='none'&&(alpha(veil,x,y)<8||alpha(document.querySelector('#teach-crew'),x,y)>200)
     const panel=document.querySelector('#ferry-lesson section').getBoundingClientRect()
     return Array.from(document.querySelectorAll(selector),el=>{
      const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
      if(!r.width||!r.height)return null
-     const point=path&&new DOMPoint(x,y).matrixTransform(path.getScreenCTM().inverse())
-     return {inside:!!path&&path.isPointInFill(point),visible:!(panel.left<x&&panel.right>x&&panel.top<y&&panel.bottom>y)}
+     return {inside:lit(x,y),visible:!(panel.left<x&&panel.right>x&&panel.top<y&&panel.bottom>y)}
     }).filter(Boolean)
    },selector)
    console.log(label,result)
