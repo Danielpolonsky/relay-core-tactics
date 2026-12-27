@@ -9,7 +9,7 @@ const factions={
 }
 const modes={
  'home-ranked':['ranked','Ranked'], 'home-arenas':['arenas','Arenas'], 'campaign-trail':['campaign','Campaign'],
- 'home-chests':['chests','Chests'], 'play-friend':['friend','Friend'], 'quick-play':['custom','Custom'], 'learn-tutorial':['tutorial','Tutorial']
+ 'home-chests':['chests','Chests'], 'play-friend':['friend','Friend'], 'quick-play':['custom','Custom']
 }
 const tether=`<svg class="quay-tether" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
  ${[0,1].map(i=>`<g transform="${i?'translate(400 0) scale(-1 1)':''}">
@@ -32,7 +32,7 @@ export const welcomePortalHTML=()=>`<div class="port-landing">
  <span class="sr-only" hidden id="welcome-portal-summary">${welcomeHelp}</span>
  <button id="first-tutorial-start" class="port-command port-primary" type="button">${rally('Play tutorial')}</button>
  <button id="first-tutorial-skip" class="port-command" type="button" data-close>Skip for now</button>
- <small>Return to the tutorial anytime in Learn.</small></div></div>`
+ <small>Replay any battle in Settings → Help &amp; Tutorials.</small></div></div>`
 export function bindWelcomePortal(dialog,{choose,reduced}){
  // The visible sentence includes interactive glossary buttons. Keep the spoken summary plain.
  dialog.setAttribute('aria-describedby','welcome-portal-summary')
@@ -123,7 +123,9 @@ function harborSettings(panel){
  }
  const modes=panel.querySelector('.mode-switch')
  if(modes)modes.insertAdjacentHTML('beforebegin','<div class="log-rule" aria-hidden="true">Battle mode</div>')
- const rows={'#home-difficulty':'custom','#home-ai-opponents':'friend','.arena-row':'battle','#customize':'decks','#resume':'battle','#resume-online':'battle','#secondary-settings-trigger':'settings'}
+ const guide=panel.querySelector('#learn')
+ if(guide){guide.classList.remove('icon-btn');guide.style.setProperty('width','100%','important');guide.style.setProperty('max-width','none','important');guide.textContent='Help & Tutorials';guide.setAttribute('aria-label','Help & Tutorials');head.after(guide)}
+ const rows={'#learn':'learn','#home-difficulty':'custom','#home-ai-opponents':'friend','.arena-row':'battle','#customize':'decks','#resume':'battle','#resume-online':'battle','#secondary-settings-trigger':'settings'}
  for(const [key,id] of Object.entries(rows)){
    const el=panel.querySelector(key)
    if(!el)continue
@@ -141,7 +143,7 @@ function harborSettings(panel){
 export function themeDialog(dialog,active){
  for(const panel of dialog.querySelectorAll('.home-ill-menu-panel'))harborSettings(panel)
  const plane=dialog.querySelector('[data-cohesive-home]')
- for (const el of dialog.querySelectorAll('#learn,#home-sound'))el.innerHTML=mark(el.id==='learn'?'help':(el.getAttribute('aria-label')||'').includes('off')?'sound':'mute')
+ for (const el of dialog.querySelectorAll('#home-sound'))el.innerHTML=mark(el.id==='learn'?'help':(el.getAttribute('aria-label')||'').includes('off')?'sound':'mute')
  for (const el of dialog.querySelectorAll('.chapter-choice'))el.insertAdjacentHTML('afterbegin',mark(el.id==='play-create'?'campaign':el.id==='play-signin'?'friend':'battle'))
  if(plane){
    const commander=factions[active]?.[2]||'mechanarch'

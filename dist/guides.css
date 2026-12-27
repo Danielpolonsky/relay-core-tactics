@@ -1,0 +1,47 @@
+/* The captain's stitched notes sit apart from the game's dialog stack. */
+#ferry-guide{
+ --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+ position:fixed;isolation:isolate;z-index:2147483500;box-sizing:border-box;
+ width:min(345px,calc(100vw - 24px));max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 26px);
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ color:#fff0cf;background:radial-gradient(ellipse at 15% 0%,#3b575b 0%,transparent 49%),linear-gradient(112deg,#233f49,#142639 75%,#1e3b41);
+ border:2px solid #f7ce8a;border-radius:10px 10px 26px 26px / 12px 12px 15px 15px;
+ box-shadow:inset 0 0 0 3px #142737,inset 0 0 0 4px #b18355,0 3px #55393b,0 7px 17px #0b142992;
+ padding:9px 16px 15px;text-shadow:0 1px #14192b;
+ font:600 clamp(14px,3.7vw,16px)/1.28 Georgia,serif;text-align:left;
+}
+#ferry-guide .fg-head,#ferry-guide .fg-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;position:static;height:auto;background:none;padding:0;
+}
+#ferry-guide .fg-head{margin:-3px -7px -2px 0;color:#ffce7f}
+#ferry-guide strong{font:bold 13px/1.17 Georgia,serif;text-transform:uppercase;letter-spacing:.045em;flex:1}
+#ferry-guide small{font:600 12px/1.1 Georgia,serif;color:#fce3b9}
+#ferry-guide p{font:inherit;line-height:inherit;letter-spacing:normal;text-align:left;color:inherit;margin:0}
+#ferry-guide button{
+ flex:none;box-sizing:border-box;align-self:center;position:static;
+ touch-action:manipulation;cursor:pointer;text-transform:none;
+ font:bold 14px/1.1 Georgia,serif;letter-spacing:.01em;color:inherit;
+ background:none;border:none;box-shadow:none;min-height:38px;min-width:38px;padding:2px 6px;
+ border-radius:6px;text-shadow:inherit;white-space:normal;
+}
+#ferry-guide button:focus-visible{outline:3px solid #ffe19b;outline-offset:1px}
+#ferry-guide button[data-fg-close]{font-size:23px;color:#f4d9ae}
+#ferry-guide .fg-actions{margin-top:9px;justify-content:flex-end}
+#ferry-guide .fg-actions:empty,.fg-show:empty{display:none}
+#ferry-guide .fg-actions button{flex:0 1 auto;min-width:75px;padding:5px 12px;color:#f8deaf}
+#ferry-guide .fg-actions button:last-child{
+ background:linear-gradient(#3a8177,#1c544e);border:1.5px solid #ffda8f;border-radius:15px 6px;
+ box-shadow:inset 0 0 0 2px #1c3b43,0 2px #0e1f2f;color:#fff5d8
+}
+#ferry-guide[data-kind=tip]{width:min(270px,calc(100vw - 24px));font-size:14px}
+#ferry-guide .fg-show:not(:empty){display:flex;align-items:center;gap:7px;justify-content:center;margin-top:6px;color:#ffde97}
+#ferry-guide figure{margin:0;flex:0 0 56px;line-height:0}
+#ferry-guide figure svg{width:56px;height:62px;display:block}
+#ferry-guide .fg-flow{font-size:24px}
+#ferry-guide .fg-effect{max-width:112px}
+#ferry-bell-frame{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2147483499;box-shadow:0 0 9px #ffb34d94,inset 0 0 12px #ffbd4d50;border:2px solid #ffdb83;border-radius:9px 9px 17px 17px / 9px 9px 12px 12px}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion):not(.reduce-motion) #ferry-guide .fg-resolved .fg-effect,
+ body:not(.reduced-motion):not(.reduce-motion) #ferry-guide .fg-sample{animation:fg-slide .22s ease-out}
+}
+@keyframes fg-slide{from{opacity:.45;transform:translateY(5px)}}

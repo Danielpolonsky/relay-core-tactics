@@ -1,0 +1,214 @@
+// Guide text lives beside its target, keeping UI selectors out of match rules.
+export const titles = {
+ home:'The harbor', campaign:'Campaign', decks:'Decks', cards:'Levels & upgrades',
+ evolution:'Evolutions', research:'Research', builder:'Deck builder', chests:'Chests',
+ arenas:'Arenas', ranked:'Ranked', friends:'Friend matches', custom:'Custom matches',
+ results:'Match results', account:'Your account', robots:'The Circuit', aliens:'The Bloom',
+ squirrels:'The Bramblefolk', frost:'The Rimebound', heist1:'Capture and Escape', heist2:'Intercept and Win'
+};
+export const screens={
+ home:[
+ ['#battle','Battle launches a match. Campaign lets you earn new factions.'],
+ ['#campaign-trail','Try a starter here, then challenge rivals to unlock more crews.'],
+ ['[data-home-tab="decks"]','Build a deck in Decks. Meet each general and their crew in Factions.'],
+ ['.art-settings summary','Open Settings for Help & Tutorials. Replay any lesson there.']
+ ],
+ campaign:[
+ ['[data-pick],.council-preview','Try a faction first. Choosing it awards its starter deck.'],
+ ['[data-trail-faction]','Defeat both rivals on another faction’s trail to unlock its deck.'],
+ ['[data-rival]','First clears can earn rewards. Resume an unfinished battle before starting another.'],
+ ['[data-go="mastery"]','Mastery is an optional third challenge for factions you own.']
+ ],
+ decks:[
+ ['.dc-deck-strip','Your active deck goes into battle. Switch it under My Decks.'],
+ ['.dc-tabs','Crew fight on the board. Actions are the cards they play. Personal cards follow their owners.'],
+ ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Locked cards need discovery or their faction. Campaign and chests can unlock cards.'],
+ ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"]','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
+ ],
+ cards:[
+ ['.cp-statline,.sp-upgrade-footer,.painted-popup','Extra copies pay for upgrades. Costs depend on rarity. Cards reach level 15.'],
+ ['.cp-growrow,.sp-upgrade','Compare current and upcoming values. Some levels leave combat stats unchanged.'],
+ ['.cp-levelrow,.sp-action-footer','Surplus beyond level 15 becomes wildcards. Spend matching wildcards to cover missing copies.'],
+ ['.cp-levelrow,.sp-action-footer','Wildcard units per copy · Common 2, uncommon 3, rare 4, epic 6, legendary 12.'],
+ ['.cp-tabs,[data-sp-tab]','Personal spells, shared spells and construction cards level separately. Generals earn their own XP.']
+ ],
+ evolution:[
+ ['.cp-evo-prompt,[data-sp-milestone]','Milestones vary by card. Check linked requirements, then choose one option per milestone.'],
+ ['.cp-evolution,[data-sp-choice]','Try a level 3 Kiro preview. His normal Move gives him 1 shield.','evolution'],
+ ['.cp-evoactions,[data-sp-evolve]','Choose equips the evolution. Switch where available. Arena level caps can disable higher milestones.'],
+ ['.cp-tabs,[data-sp-tab]','Some upgrades are passive. Others add optional orders, reactions or delayed effects. Inspect their timing.']
+ ],
+ research:[
+ ['[data-cp-tab="research"],[data-research-pin]','Select a crew member and pin them for research. Spells and generals cannot be pinned.'],
+ ['#crew-panel-research,[data-research-pin]','Pin eligible crew. Qualifying wins give 2 points, losses give 1. At 3 points you automatically earn copies.'],
+ ['#crew-panel-research,[data-reward]','Switch targets to pursue a different crew. Your points carry over.']
+ ],
+ builder:[
+ ['.wb-factions','Choose one faction. Bring four different crew for General Assault or three for Core Heist.'],
+ ['.wb-crew-grid','Try changing a sample crew. Your real deck stays untouched.','crew'],
+ ['.wb-collapse','Personal cards fill slots automatically. Fill the remaining slots with shared cards for 14 actions total.'],
+ ['.wb-tabs','Mix neutral and faction cards, including buildings. Bring at most two copies of each shared card.'],
+ ['#save-crew','Save when the deck is complete. Select it under My Decks.']
+ ],
+ chests:[
+ ['.relay-chest-ui','Open a chest from a qualifying win. New cards expand your collection. Copies help you upgrade.'],
+ ['.relay-chest-ui','Drops can include your played faction and neutral cards. Arena progress unlocks higher rarities.'],
+ ['.relay-chest-ui','Matching wildcards replace missing copies. Campaign rewards require first clears.'],
+ ['.relay-chest-ui','Daily limits include 20 battle chests and 40 rewarded matches. Repeat opponents or stages have separate limits.']
+ ],
+ arenas:[
+ ['#arena-practice','Practice against three rivals per arena. Win the badge to move on. Practice uses fixed levels.'],
+ ['#arena-ladder','Ranked arenas use trophies. Daily battles offer a fresh matchup. Win on consecutive days to extend your daily streak.']
+ ],
+ ranked:[
+ ['.rk-human','Search for a human first. After 25 seconds a ranked AI rival may step in.'],
+ ['.rk-arena','A qualifying win earns 30 trophies against a player or 18 against AI. Losses cost up to 12 or 8.'],
+ ['.rk-arena','Arena floors protect trophies. New arenas start at 500, 1,200, 2,400 and 4,200.'],
+ ['.rk-arena','Level caps rise from 4 to 6, 10, then 15. The lower arena sets the match cap.'],
+ ['.rk-arena','Claim milestone rewards. Epic drops unlock in the second arena, legendary in the third.'],
+ ['.rk-info','Second seat gets 1 extra opening energy and 1 general shield.'],
+ ['.rk-info','Conceding or 20 minutes of inactivity can cost a loss. Play actively to qualify for rewards.']
+ ],
+ friends:[
+ ['#online-objective','Choose a mode. Create a room and share its link or code, or join with a code.'],
+ ['#friend-format','Choose equalized or owned levels. Both players must sign in for owned levels.'],
+ ['#online-create','Pick decks and ready up. Hands stay private. Rejoin from this browser. Friend matches give no rewards.']
+ ],
+ custom:[
+ ['[data-seg="objective-select"]','Attack generals or race for cores. Choose your board and starting side in match options.'],
+ ['[data-seg="mode-select"]','Play a bot or pass the device between turns. Adjust difficulty or choose a rival.'],
+ ['[data-seg="collection-mode"]','Practice uses fixed stats. Collection battles use your account and apply progression rules.']
+ ],
+ results:[
+ ['#collection-result,.reward-title','Qualifying results can grant general XP and pinned research. Eligible wins can also award chests.'],
+ ['#rematch,#online-home','Rematch when available. Review the match journal or watch a supported replay without earning duplicate rewards.']
+ ],
+ account:[
+ ['#account-form,.account-progression,.account-fine','Guest practice stays in this browser. Sign in to sync decks and keep collection progress.'],
+ ['[data-account-mode="recover"],.account-progression','Keep your recovery key private. Use it to reset a username account’s password.']
+ ]
+};
+export const factions={
+ robots:[
+ 'Patch gained shield and Power. His next hit this turn deals 1 extra damage.',
+ 'Coil shares shield with an adjacent ally. Spark counterattacks nearby attackers. Mark targets for combos like Pulse.',
+ 'Link adjacent robots and structures to Mechanarch, Volt or a Generator. A powered Pylon grants shield at turn start.',
+ 'Turrets and Cannons need power to fire. Power both Gates for travel. Repair damaged links before the line breaks.'
+ ],
+ aliens:[
+ 'Royal Infection added 2 Spores. Each host holds up to 3. Spread them or consume them for stronger effects.',
+ 'Colony Drain hits infected targets harder. Lifesteal heals from health damage. Cleanse removes infection.',
+ 'Spore Nova detonates Spores. Root holds crew in place. Brood Pool infects enemies stepping into its trap.',
+ 'Living structures work automatically. Spore Organ infects nearby enemies. Mycel Root heals a wounded ally.'
+ ],
+ squirrels:[
+ 'Breakthrough Order restored Pip’s spent Move and added shield. Moving again still costs energy.',
+ 'Position an ally beside Scout’s target for extra damage. Move Dart two hexes to pierce 1 shield this turn.',
+ 'Reposition through paired Tunnels. Start beside a Trail Cache for a longer Move, up to three hexes.',
+ 'Decoy Drey ambushes approaching enemies. Bramble Trap damages the next enemy to enter its hex.'
+ ],
+ frost:[
+ 'Winter’s Grasp added 2 Chill, bringing Kiro to 3. He froze and lost most actions.',
+ 'Thaw costs 1 energy. It removes cold and gives Warm, blocking fresh Chill. Generals and buildings resist Chill.',
+ 'Health damage breaks Frozen. Shield-only damage leaves it intact. Shatter removes cold for a stronger hit.',
+ 'Hold crew to inspect passives. Flurry adds Chill on a damaging Attack. Icicle hits cold enemies harder.'
+ ]
+};
+export const heist={
+ heist1:[
+ 'Three crew. No general. On this smaller board the core starts in the center. Bank two to win.',
+ 'Step onto the core to pick it up. That ends its travel for this turn.',
+ 'Try it now. Use Dash with Kiro to reach the core. The puzzle menu offers hints and restarts.'
+ ],
+ relay:[
+ 'Tap Pass core first. Pick an adjacent ally. Moves and passes share two single-hex steps each turn.',
+ 'Enemy primary hits deal 1 extra damage to carriers. Pass to Coil, then play Formation on Coil.',
+ 'End on your own uncontested pad. Extraction arms at turn end. Survive the response to bank next turn.'
+ ],
+ heist2:[
+ 'An adjacent enemy contests extraction. Freezing the carrier or moving them off the pad interrupts it too.',
+ 'Knock out the carrier to drop the core. Walk onto the drop to recover it.',
+ 'Carrier blinks and swaps go only one hex. Carriers cannot take Gates or Tunnels.',
+ 'Stop Patch from banking. Use Hook’s Grapple to pull Patch off the pad.'
+ ],
+ bank:['You banked a core. It reappears at the center at the end of the banking turn.'],
+ win:[
+ 'Extraction stopped. In a full match, bank two cores or permanently eliminate all three rivals.',
+ 'Each crew has two deployments in standard paid matches. After 48 player turns, higher score wins. Ties draw.'
+ ]
+};
+
+
+export const tips={
+ mark:'Marked targets take extra damage from some cards. Pulse can bounce between them.',
+ root:'Rooted crew can still attack. They cannot move until the effect ends or is cleansed.',
+ spore:'Infection stacks up to 3 Spores. Some cards hit harder or consume the Spores.',
+ consume:'Consuming removes Spores to fuel a printed effect. Check the card before spending them.',
+ chill:'At 3 Chill, crew freeze. Thaw early for 1 energy or cleanse the cold.',
+ freeze:'Frozen crew lose most actions. Health damage breaks the ice. Shield-only damage does not.',
+ thaw:'Thaw clears cold and gives Warm. Warm blocks fresh Chill while active.',
+ warm:'Warm crew resist new Chill. Hold the unit to check its current effects.',
+ shatter:'Shatter removes cold for extra damage. Frozen targets take a bigger hit.',
+ power:'Power boosts the next hit this turn. An unused bonus expires.',
+ cleanse:'Cleanse removes harmful effects. Inspect the unit to check what remains.',
+ ready:'A spent basic order is ready again. Using it still costs energy.',
+ field:'A trap waits on the board. Inspect its source to see who triggers it and when it expires.',
+ decoyTriggered:'Decoy Drey hits approaching enemy crew once, then disappears.',
+ build:'New buildings need construction time. Attack them to cut a link or block an effect.',
+ buildingReady:'Select a completed building to check its actions. Hold to inspect health and automatic effects.',
+ travel:'Paired travel spends a Move and 1 energy. Both Gates need power. Core carriers cannot travel.',
+ disconnected:'Reconnect a turret or cannon to Mechanarch, Volt or a Generator to fire.',
+ fire:'Powered weapons normally fire once per turn for 1 energy at crew or structures.',
+ repairBuilding:'Repair restores building health. Dismantling instead frees space for another building.',
+ buildingDestroyed:'Destroying a connecting structure can leave several buildings without power.',
+ shield:'Shield absorbs ordinary damage before health. Crew normally hold 3 shield, generals 2.',
+ pierce:'Piercing bypasses shield. It can damage health even while shield remains.',
+ damage:'Health damage and shield loss differ. Lifesteal only counts damage that reaches health.',
+ heal:'Healing stops at maximum health. Generals normally cannot recover lost health.',
+ counterfire:'A surviving defender with Counterfire can hit back within 2. Retaliation cannot trigger another counterattack.',
+ evolutionTrigger:'An evolution just triggered. Inspect the source for reaction conditions and delayed effects.',
+ evolution:'Evolved actions can change targets or timing. Open Orders to compare legal options.',
+ ko:'Pay to redeploy on your next turn. A second knockout removes that crew for good.',
+ eliminated:'That crew is out permanently. Personal cards without an owner can still be cycled.',
+ missing:'The owner is in reserve. Deploy them before playing their personal card, or cycle it.',
+ permanent:'This card’s owner is eliminated. Trade the card with Free Cycle.',
+ pickup:'The core stops after pickup. On later turns, moves and passes share two steps.',
+ drop:'A knocked-out carrier drops the core. Step onto it to take possession.',
+ armed:'Stay on your pad and keep enemies away until your next turn to score.',
+ disarmed:'Extraction stopped. Reach your pad and finish a turn uncontested to arm it again.',
+ bank:'Bank two cores to win. The next core returns to the center at turn end.',
+ cap:'At 64 completed turns, higher general health wins. Equal health means a draw.',
+ heistCap:'After 48 completed turns, higher core score wins. A tie is a draw.',
+ splash:'Area effects can reach several pieces. Check whether the card also hits allies.',
+ scatterburst:'Friendly fire! Scatterburst hits allies too. Check both the center and adjacent hexes.',
+ bounce:'Secondary hits follow the printed bounce rule. They can reach beyond your first target.',
+ primary:'The selected target takes the primary hit. Bonuses may not apply to other hits.',
+ conditional:'Check the condition in the description. Extra damage requires the right status or position.',
+ steal:'Stealing transfers available shield. A target with no shield has nothing to give.',
+ siphon:'Siphon steals up to 2 shield for an ally. Choose an enemy with shield to steal.',
+ move:'Movement cards grant extra travel without spending a basic Move. Follow the card’s own distance.',
+ cross:'This card lets you cross allies. Finish on a free hex.',
+ push:'Push sends crew away. A blocked landing can prevent displacement.',
+ pull:'Pull brings aligned crew closer. Obstacles and occupied spaces can stop them early.',
+ swap:'Swap trades positions. A core carrier can only swap with an adjacent unit.',
+ blink:'Blink skips intervening hexes. Choose an empty destination. Core carriers blink only one hex.',
+ multiple:'This card can affect multiple targets. Check its target limit and range.',
+ backstep:'Backstep hits first. An optional retreat lets you finish on a different hex.',
+ lunge:'Choose where to land, then hit an enemy beside your destination.',
+ draw:'Extra draws can take you above five cards. End Turn normally refills to five.',
+ timer:'Some effects expire at a turn boundary. Hold the affected piece for current details.',
+ command:'A commander uses its own ability. Hold a general to compare its range and effect.'
+};
+export const handlerTips={
+ siphon:'siphon',heal:'heal',shield_self:'shield',intercept:'swap',link_line:'multiple',reel_in:'pull',
+ mark_many:'mark',pulse:'bounce',scatterburst:'scatterburst',primer:'mark',ricochet:'bounce',consume_signal:'conditional',
+ move:'move',snatch:'pickup',grapple:'pull',repulsor:'push',lunge:'lunge',backstep:'backstep',damage:'conditional',
+ push:'push',swap:'swap',cleanse:'cleanse',emp:'splash',build:'build'
+};
+export const operationTips={
+ hit:'primary',splash:'splash',readyMove:'ready',blink:'blink',teamShield:'shield',requireSpore:'spore',
+ spread:'spore',teamHeal:'heal',symbioticShield:'shield',proliferate:'spore',drain:'damage',
+ adjacentSpores:'spore',zone:'field',sporeBounce:'bounce',teamPower:'power',detonate:'consume',
+ stealShield:'steal',readyJab:'ready',areaHit:'splash',splashMark:'mark',pushAll:'push',
+ infectedShield:'shield',areaChill:'chill',teamCleanse:'cleanse',spreadChill:'chill'
+};

@@ -1,0 +1,43 @@
+/* The owner band ends at the painted horizon, above the name and cost seal. */
+@layer ferryLayout {
+  .ferry-ui #app #hand .command-card:has(.hm-owner) .roc-out { display:none!important }
+  .ferry-ui #app #hand .command-card.owner-out .ferry-card-scene { filter:saturate(.38) brightness(.83) }
+  .ferry-ui #app #hand .hm-owner,.hm-flight .hm-owner {
+    position:absolute; inset:auto 3% 34%; display:block; color:#fff2cb; white-space:nowrap;
+    font:bold 15.1cqw/1.13 Georgia,serif; padding:3% 0; text-shadow:0 1px #261926;
+    text-align:center; background:linear-gradient(90deg,#653424,#963d25 50%,#653424);
+    border-block:1px solid #ffc778; pointer-events:none
+  }
+  .ferry-ui #app #hand .hm-owner.hm-long,.hm-flight .hm-owner.hm-long {font-size:12.1cqw}
+  .ferry-ui #app #hand .hm-owner small,.hm-flight .hm-owner small {
+    display:block; font:13.3cqw/1.18 Space,Georgia; background:#192b33; color:#fff0c9;
+    padding:2% 0; margin:2% 0 -3%
+  }
+}
+.hm-flight,.hm-flight * {pointer-events:none!important; user-select:none}
+.hm-flight {position:fixed;z-index:37;transform-origin:center;isolation:isolate}
+.hm-flight.hm-builder {z-index:2147483640}
+.hm-flight.hm-back {
+  border:2px solid #ffda8c; border-radius:7% / 4%; box-sizing:border-box; color:#ffda8c;
+  box-shadow:inset 0 0 0 2px #342535,inset 0 0 0 3px #d99151,0 3px 7px #17162467;
+  background:radial-gradient(circle,#29243a 0 16%,#ffca70 16.5% 18%,#185356 18.5% 46%,#16383d)
+}
+.hm-back::after {content:'';position:absolute;inset:31% 14%;background:#ffdf99;clip-path:polygon(50% 0,61% 41%,100% 50%,61% 59%,50% 100%,39% 59%,0 50%,39% 41%)}
+.hm-glint {
+  position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 37%,#ffe5ae7d 49%,transparent 60%) 100% 0 / 280% 100%;
+  box-shadow:0 0 6px #f7c475,inset 0 0 6px #f7c475
+}
+.hm-glint.hm-dim {background:#2e2337b5;box-shadow:inset 0 0 11px #3c222d}
+@media (prefers-reduced-motion:reduce) { .hm-flight,.hm-glint {display:none!important} }
+.reduced-motion :is(.hm-flight,.hm-glint){display:none!important}
+@layer ferryLayout {
+  /* At narrow widths reserve a second line for the ownership qualifier. */
+  @container (max-width: 61px) {
+    .ferry-ui #app #hand .hm-owner,.hm-flight .hm-owner {font-size:16.5cqw}
+    .ferry-ui #app #hand .hm-owner.hm-long,.hm-flight .hm-owner.hm-long {
+      font-size:16.5cqw;white-space:normal;line-height:1.02
+    }
+    .ferry-ui #app #hand .hm-owner small,.hm-flight .hm-owner small {font-size:14.4cqw}
+  }
+}

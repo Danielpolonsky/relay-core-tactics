@@ -6,7 +6,14 @@ E.configure(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.met
 const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const defaults=source.split('\n').find(l=>l.startsWith('let settings='));
 const functions=['selfActionSelected','finishSelection','actionFocus','pickHex'];
-const ui=functions.map(name=>{const line=source.split('\n').find(l=>l.startsWith('function '+name+'('));assert.ok(line,name);return line;}).join('\n');
+// Include the full selection handlers, including multi-line puzzle targeting.
+const ui=functions.map(name=>{
+ const start=source.indexOf('function '+name+'(');
+ assert.ok(start>=0,name);
+ const end=source.indexOf('\nfunction ',start);
+ assert.ok(end>start,name);
+ return source.slice(start,end);
+}).join('\n');
 function controls(state,options={}){
  return new Function('E','state','options',`
  const matchMedia=()=>({matches:false});

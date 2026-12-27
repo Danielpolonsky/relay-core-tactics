@@ -1,3 +1,4 @@
+import {updateHand} from '../hand-motion.js'
 import {gatehouse} from './print.js'
 import * as E from '../engine.js'
 
@@ -216,7 +217,7 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  const basic={step:!$('[data-basic="step"]').disabled,jab:!$('[data-basic="jab"]').disabled}
  const cycle=!$('#cycle-side').hidden&&!selected?(cycleMode?'Pick card':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
  const canThaw=actor&&['step','jab','handoff'].includes(mode)&&E.cold(s,actor)&&actor.team===view
- const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option&&!tutorial
+ const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option
  const round=Math.max(1,Math.ceil(s.globalTurn/2))
  const slip=orderSlip(selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
  b.classList.toggle('f-slip',slip)
@@ -249,4 +250,5 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  note.textContent=note.hidden?'':slip&&ins.textContent==='Choose the unit that acts.'?
    (mode==='printed'?'Choose who plays '+$('#selected-details .f-slip-title b').textContent+'.':'Choose a unit.'):ins.textContent
  $('#hand').style.setProperty('--orders',$('#hand').querySelectorAll('[data-card]').length||1)
+ updateHand(s,view,replay,tutorial)
 }

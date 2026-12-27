@@ -49,8 +49,12 @@ async function run(browser,file){
  await page.click('[data-open-faction=frost]');
  await page.waitForSelector('[data-gallery=frost] .gallery-pick');
  await page.click('[data-faction-index]');
- await page.click('[data-home-tab=learn]');
+ assert.equal(await page.locator('[data-home-tab=learn]').count(),0);
  await page.click('[data-home-tab=battle]');
+ await page.click('.art-settings summary');
+ await page.click('#learn');
+ await page.waitForSelector('[data-training="4"]');
+ await page.click('.school-hub [data-close]');
  await page.click('#home-arenas');
  await page.waitForSelector('#arena-practice svg');
  assert.equal(await page.locator('#arena-ladder').count(),0,'ranked play needs the hosted game');

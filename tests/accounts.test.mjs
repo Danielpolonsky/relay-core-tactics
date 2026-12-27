@@ -113,3 +113,20 @@ test('Google-only account does not permit password auth or recovery configuratio
  assert.equal((await call({op:'generateRecovery',password:'placeholder fixture'},up.data.token)).status,403);
  assert.equal((await call({op:'recoverPassword',username:'GoogleGuy',password:'replacement',recoveryKey:'00'.repeat(32)})).status,401);
 });
+test('training sync is private, versioned separately and never changes decks or progress',async()=>{
+ const {call}=setup()
+ const a=await call({op:'signup',username:'Training_A',password:'only for QA',decks:[deck()],activeDeck:{assault:'deck-11'}})
+ const b=await call({op:'signup',username:'Training_B',password:'also only QA',decks:[],activeDeck:{}})
+ const op='training',token=a.data.token
+ const training={seen:['battle:1','screen:home'],enabled:true,resetAt:0,preferenceAt:0,runs:{2:{at:123,data:{n:2,v:1,seed:7,events:[{type:'inspect',id:'S:zip'}]}}}}
+ assert.equal((await call({op})).status,401)
+ assert.deepEqual((await call({op},token)).data,{training:{},version:0})
+ assert.equal((await call({op,version:0,training},token)).status,200)
+ assert.equal((await call({op,version:0,training},token)).status,409)
+ assert.equal((await call({op,version:1,training:{...training,runs:{0:{}}}},token)).status,400)
+ assert.deepEqual((await call({op},token)).data,{training,version:1})
+ assert.deepEqual((await call({op},b.data.token)).data,{training:{},version:0})
+ assert.deepEqual((await call(null,token)).data,a.data.profile)
+ const relogin=await call({op:'login',username:'Training_A',password:'only for QA'})
+ assert.deepEqual((await call({op},relogin.data.token)).data.training,training)
+})

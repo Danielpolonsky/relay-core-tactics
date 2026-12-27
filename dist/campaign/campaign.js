@@ -87,7 +87,7 @@ function researchSuggestion(s){
 }
 const stamp=(s)=>'<span class="nodeseal"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="'+(s==='lock'?'#725f46':s==='clear'?'#a9762c':'#237960')+'" stroke="#efd48d" stroke-width="2"/>'+(s==='lock'?'<path d="M8 10V8a3 3 0 0 1 6 0v2" fill="none" stroke="#fff3c7" stroke-width="1.8"/><rect x="6.5" y="10" width="9" height="6.5" rx="1.4" fill="#fff0b7"/>':s==='clear'?'<path d="m6.8 11.3 2.6 2.7 5.8-6.1" fill="none" stroke="#fff2bc" stroke-width="2.4" stroke-linecap="round"/>':'<path d="m8.3 6.6 7.6 4.4-7.6 4.4z" fill="#fff2bc"/>')+'</svg></span>';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uiNames=['Battle','Decks','Factions','Learn'],deckTab=i=>'../?tab='+uiNames[i].toLowerCase();
+const uiNames=['Battle','Decks','Factions'],deckTab=i=>'../?tab='+uiNames[i].toLowerCase();
 const tails=()=>`<footer class="dock campaign-dock"><nav class="port-dock camNav" aria-label="Relay screens">
  ${uiNames.map((n,i)=>`<a href="${deckTab(i)}" aria-label="${n}" data-home-tab="${n.toLowerCase()}" ${i===0?'aria-current="page"':''}>${dockFace(n.toLowerCase(),n)}</a>`).join('')}
  </nav></footer>`;

@@ -90,6 +90,9 @@ async function fresh(browser,services,mobile){
   await ctx.route('**/*',services.routeRequest)
   const p=await ctx.newPage()
   p.setDefaultTimeout(60000)
+  // Both devices are fresh. Dismiss first-visit guides using their visible control.
+  const dismiss=p.locator('#ferry-guide:not([hidden]) [data-fg-close]')
+  await p.addLocatorHandler(dismiss,async button=>button.evaluateAll(nodes=>nodes[0]?.click()),{noWaitAfter:true})
   p.setDefaultNavigationTimeout(90000)
   p.on('pageerror',e=>services.errors.push(e.message))
   await ctx.addInitScript(()=>{
@@ -202,7 +205,6 @@ async function deployAndPass(pages,isRanked){
   await card.click()
   const target=button(active,'[data-wrap].available [data-hex]')
   const hex=await target.getAttribute('data-hex')
-  await target.click()
   if(!isRanked&&r.you==='S'){
     // Hold the POST for a single frame of real network feedback. A poll or a
     // reload must not be required to show that the command is still pending.
@@ -210,7 +212,7 @@ async function deployAndPass(pages,isRanked){
     const pending=new Promise(resolve=>{release=resolve})
     delayedPosts.set(active,pending)
     try{
-      await click(active,'#confirm')
+      await target.click()
       const note=active.locator('#battle-network-note')
       await note.waitFor({state:'visible',timeout:15000})
       assert.match(await note.innerText(),/Sending move/)
@@ -223,7 +225,8 @@ async function deployAndPass(pages,isRanked){
       release()
       delayedPosts.delete(active)
     }
-  }else await click(active,'#confirm')
+  }else await target.click()
+  assert.equal(await active.locator('#confirm').isVisible(),false,'Deployment needs no second confirmation')
   for(const p of [active,waiting])await visible(p,'[id="unit-'+unitId+'"] .ff-token')
   const deployed=await read(active,isRanked)
   assert.equal(deployed.revision,r.revision+1)
@@ -295,7 +298,7 @@ async function rankedMatch(pages,services){
   for(const p of pages){
     const copy=await p.locator('.rk-info').innerText()
     assert.match(copy,/starts with 1 shield/)
-    assert.ok(copy.includes('+1 energy on your first turn'))
+    assert.match(copy,/second player starts with 1 shield on their general and 1 extra energy/i)
     const btn=await p.locator('#ranked-start').boundingBox()
     assert.ok(btn&&btn.y>=0&&btn.y+btn.height<=p.viewportSize().height)
   }

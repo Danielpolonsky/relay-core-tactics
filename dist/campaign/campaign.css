@@ -215,7 +215,7 @@ svg{display:block}
 /* Same H02 pennants as home, retaining campaign's native page links. */
 @layer ferryWorld {
  .ferry-ui #app .campaign-dock .camNav{
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
   position:relative!important;inset:auto!important;height:var(--dock)!important;
   align-items:stretch!important;padding:0 .9%!important;gap:.7%!important;
   border:0!important;border-top:2px solid #dfa760!important;

@@ -1,0 +1,389 @@
+import * as E from './engine.js';
+import {crewPortrait} from './ferry/field.js';
+import {titles,screens,factions,heist,tips,operationTips,handlerTips} from './guides-data.js';
+export {titles};
+const $=selector=>document.querySelector(selector);
+const visible=el=>el&&!el.closest('[hidden],[inert],[aria-hidden="true"].overlay')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+const first=selector=>selector&&[...document.querySelectorAll(selector)].find(visible);
+const word=s=>s.replaceAll('Jab','Attack').replaceAll('Zip','Kiro');
+const slug=id=>Object.hasOwn(factions,id)?'faction:'+id:id.startsWith('heist')?'heist:'+id.slice(-1):'screen:'+id;
+let api,host,active,frame,delay,play=null,lastScreen='',lastMatch,controller,modalWatch;
+const seen=k=>api.seen().includes(k);
+const allowed=()=>api?.enabled()&&!api.suppress?.();
+const isCampaign=()=>document.body.querySelector('script[src$="campaign.js"]');
+const routes=[
+ ['research','[data-cp-tab="research"][aria-selected="true"],[data-research-pin],[data-reward]'],
+ ['evolution','[data-cp-tab="evolution"][aria-selected="true"],[data-sp-tab="evolution"][aria-selected="true"]'],
+ ['cards','.cp-summary,[data-sp-tab="upgrade"],#def-back'],
+ ['builder','.wb-view'],['custom','.setup-shell'],['friends','#online-objective'],
+ ['ranked','#ranked-start'],['arenas','#arena-practice'],['chests','.relay-chest-ui'],
+ ['account','#account-form,.account-progression'],['results','#rematch,.result-sheet #online-home'],
+ ['campaign','[data-pick],.campaign-paths'],['decks','.relay-deck-catalog'],['home','[data-cohesive-home] #battle']
+];
+function detect(){
+ if(first('.art-settings[open]'))return '';
+ for(const [id,target] of routes)if(first(target))return id;
+ return first('.realm-library[data-gallery]')?.dataset.gallery||'';
+}
+function watch(){
+ cancelAnimationFrame(frame);
+ frame=requestAnimationFrame(()=>{
+  const route=detect();
+  if(active?.type==='tip'&&first('#modal-root .modal'))close();
+  if(active?.type==='heist'&&play?.won&&route){play=null;close()}
+  if(active?.automatic&&(!allowed()||active.route!==route))close();
+  if(active?.type==='page'&&!active.automatic&&active.route&&active.route!==route)close();
+  if(active?.type==='page'&&active.id==='home'&&first('.art-settings[open]'))close();
+  if(route===lastScreen){
+   if(active?.automatic&&active.anchor&&!active.anchor.isConnected)paint();
+   return;
+  }
+  lastScreen=route;
+  clearTimeout(delay);
+  if(!route||active||!allowed()||seen(slug(route)))return;
+  delay=setTimeout(()=>{
+   if(!active&&route===detect()&&allowed()&&!seen(slug(route))&&!seen('skip:'+slug(route)))guide(route,true);
+  },420);
+ });
+}
+function close(){
+ active?.anchor?.classList.remove('ferry-bell');
+ $('#ferry-bell-frame')?.remove();
+ clearTimeout(active?.timer);
+ host?.remove();
+ host=null;active=null;
+}
+function finish(skipped=false){
+ const a=active;if(!a)return;
+ close();
+ if(a.type==='page'||a.type==='faction'){
+  if(skipped)api.mark('skip:'+slug(a.id));
+  else api.mark(slug(a.id));
+ }
+ if(a.type==='heist'&&skipped){api.mark('skip:'+slug(a.id));if(play?.won){play=null;api.finishLesson?.();}}
+ if(!skipped)a.done?.();
+}
+function align(){
+ if(!active||!host)return;
+ const r=active.anchor?.isConnected&&active.anchor.getBoundingClientRect();
+ const box=host.getBoundingClientRect(),margin=10,top=margin+(parseFloat(getComputedStyle(host).getPropertyValue('--safe-t'))||0);
+ const bottom=innerHeight-margin-(parseFloat(getComputedStyle(host).getPropertyValue('--safe-b'))||0);
+ const mid=r?r.left+r.width/2:innerWidth/2;
+ let y=r&&r.bottom+box.height+14<bottom?r.bottom+14:r&&r.top>top+box.height+14?r.top-box.height-14:
+  active.type==='tip'?top:Math.max(top,(top+bottom-box.height)/2);
+ if(active.id==='home'&&first('[data-cohesive-home]')){
+  const menu=first('#change-deck')?.getBoundingClientRect();
+  const stop=menu?.top||innerHeight*.54;
+  y=Math.min(stop-box.height-12,innerHeight*.31);
+  y=Math.max(top+45,y);
+ }
+ let x=Math.max(margin,Math.min(innerWidth-margin-box.width,mid-box.width/2));
+ if(r&&r.right+box.width+22<innerWidth&&r.height>innerHeight*.35)x=r.right+12;
+ if(active.id==='home')x=(innerWidth-box.width)/2;
+ if(active.id==='friends'){
+  // Leave the name, mode, create and join controls available together.
+  const mode=first('#online-objective')?.getBoundingClientRect();
+  const closeButton=first('#modal-root [data-close]')?.getBoundingClientRect();
+  y=Math.max(top,Math.min((closeButton?.bottom||top)+6,(mode?.top||innerHeight*.42)-box.height-8));
+ }
+ if(active.id==='cards'&&first('#def-back'))y=top;
+ if(active.id==='decks'&&!r)y=bottom-box.height;
+ if(active.type==='tip'&&r){
+  // If a note would land in the hand, pin it on the other side.
+  const hand=first('#hand [data-card]')?.getBoundingClientRect();
+  if(hand&&y+box.height>hand.top&&r.top-box.height-12>=top)y=r.top-box.height-12;
+ }
+ const bell=$('#ferry-bell-frame');
+ if(bell&&r)Object.assign(bell.style,{left:(r.left-2)+'px',top:(r.top-2)+'px',width:(r.width+4)+'px',height:(r.height+4)+'px'});
+ Object.assign(host.style,{left:Math.round(x)+'px',top:Math.round(Math.min(bottom-box.height,Math.max(top,y)))+'px'});
+}
+function show(config){
+ close();active=config;
+ host=document.createElement('aside');
+ host.id='ferry-guide';
+ host.dataset.kind=config.type;
+ host.dataset.guide=config.id;
+ host.setAttribute('role','region');
+ host.setAttribute('aria-label',config.title);
+ host.setAttribute('aria-live','polite');
+ document.body.append(host);paint();
+}
+function paint(){
+ const a=active;
+ a.anchor?.classList.remove('ferry-bell');
+ const [selector,message,action]=a.rows[a.n];
+ $('#ferry-bell-frame')?.remove();
+ const el=a.anchor=first(selector);
+ if(el&&a.type!=='tip'){
+  const r=el.getBoundingClientRect();
+  if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
+  el.classList.add('ferry-bell');
+  if(el.getBoundingClientRect().height<innerHeight*.36){
+   const bell=document.createElement('div');bell.id='ferry-bell-frame';bell.setAttribute('aria-hidden','true');document.body.append(bell);
+  }
+ }
+ const last=a.n===a.rows.length-1;
+ const hasTry=action==='evolution'||action==='crew'||action==='general'||action==='inspect'||action==='quiz'||action==='preview';
+ const card=action==='card'&&el;
+ const label=card?'Open card':last?(a.button||'Done'):'Next';
+ host.innerHTML='<div class="fg-head"><strong></strong><small></small><button type="button" data-fg-close aria-label="Dismiss tip">×</button></div><p></p><div class="fg-show"></div><div class="fg-actions"></div>';
+ host.querySelector('strong').textContent=a.title;
+ host.querySelector('small').textContent=a.rows.length>1?(a.n+1)+' / '+a.rows.length:'';
+ host.querySelector('p').textContent=message;
+ host.querySelector('[data-fg-close]').onclick=()=>finish(true);
+ const footer=host.querySelector('.fg-actions'),demo=host.querySelector('.fg-show');
+ const button=(text,fn,where=footer)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;where.append(b);return b;
+ };
+ const next=()=>{if(a!==active)return;if(last)finish();else{a.n++;paint();}};
+ if(a.type==='tip'){footer.remove();align();return;}
+ if(a.n>0&&!hasTry&&a.type!=='faction')button('Back',()=>{a.n--;paint()});
+ if(!hasTry){
+  if(card)button('Open card',()=>{finish();if(el.isConnected)el.click()});
+  else button(label,next);
+ }
+ if(action==='crew'||action==='evolution'){
+  let swapped=false;
+  const sample=()=>{
+   const id=action==='crew'?(swapped?'ram':'volt'):'zip';
+   const personal=E.CH[id].signatureCardIds;
+   demo.innerHTML='<figure>'+crewPortrait(id,true)+'</figure><div class="fg-sample"></div>';
+   demo.querySelector('div').textContent=action==='crew'?(personal.length?'Volt adds Capacitor · 1 personal slot':'Ram brings no personal card · 1 more shared slot'):
+    swapped?'Slip guard → an adjacent crew ally can take the shield instead.':'Kiro → 1 shield after Move';
+   align();
+  };
+  sample();
+  button(action==='crew'?'Swap in Ram':'Try Slip guard',e=>{
+   swapped=!swapped;sample();e.currentTarget.textContent=action==='crew'?(swapped?'Swap in Volt':'Swap in Ram'):(swapped?'Base Move':'Try Slip guard');
+   if(!footer.querySelector('[data-tried]'))button('Next',next).dataset.tried='yes';
+   align();
+  });
+ }
+ if(action==='inspect'||action==='general'){
+  const {leader,target}=a.demo;
+  demo.innerHTML='<figure>'+crewPortrait(leader.characterId,true)+'</figure><span class="fg-flow">›</span><figure>'+crewPortrait(target.characterId,true)+'</figure><span class="fg-effect"></span>';
+  const d=E.CH[leader.characterId],u=E.CH[target.characterId],line=demo.querySelector('.fg-effect');
+  line.textContent=u.name+' · '+(target.chill?'1 Chill':target.basicMoveTurn?'Move spent':target.health+' HP');
+  if(action==='inspect'){
+   const inspect=button('Inspect '+d.name,()=>{
+    host.querySelector('p').textContent=d.ability.name+' · '+d.ability.energy+' energy · Range '+d.ability.range+'. '+d.ability.text;
+    inspect.remove();button('Try it',next);align();
+   });
+  }else{
+   const use=button(d.ability.name,()=>{
+    const after=commandDemo(a.demo);
+    use.remove();line.textContent=after.status;demo.classList.add('fg-resolved');
+    host.querySelector('p').textContent=factions[a.id][0];
+    button('Next',next);align();
+   });
+  }
+ }
+ if(action==='preview'){
+  const [label,initial,result]=samples[a.id];
+  demo.textContent=initial;
+  const run=button(label,()=>{
+   demo.textContent=result;
+   run.remove();
+   button('Next',next);align();
+  });
+ }
+ if(action==='quiz'){
+  const [correct,wrong,why]=questions[a.id];
+  const respond=right=>{
+   host.querySelector('p').textContent=right?'That works. '+why:'Try again. '+why;
+   if(right){footer.replaceChildren();button('Done',next);}
+   align();
+  };
+  for(const choice of (a.id==='aliens'||a.id==='squirrels'?[wrong,correct]:[correct,wrong]))button(choice,()=>respond(choice===correct));
+ }
+ align();
+}
+const questions={
+ robots:['Reconnect','Reload','A weapon needs a powered path.','Your turret went dark after a link broke. What restores it?'],
+ aliens:['Cleanse','Heal','Cleanse removes Spores. Healing alone restores health.','How do you remove Spores from an ally?'],
+ squirrels:['Beside target','Beside Scout','Team strike checks for an ally next to the enemy.','Where should Scout’s ally stand for Team strike?'],
+ frost:['Health hit','Shield hit','Health damage breaks Frozen. Absorbed damage does not.','Which hit will release a Frozen enemy?']
+};
+// These are private, disposable matches. The guide never borrows an active
+// battle, collection item, opponent hand, or deck draft.
+export function demoMatch(id){
+ const deck=f=>E.C.assaultPresets.find(d=>d.id==='assault_'+f+'_easy');
+ const s=E.createMatch({objective:'assault',mode:'lesson',deploymentMode:'paid',south:deck(id),north:deck('robots'),seed:41});
+ const leader=E.general(s,'S');
+ const target=s.units[id==='robots'?'S:patch':id==='squirrels'?'S:pip':'N:zip'];
+ Object.assign(target,{position:{q:0,r:2},health:E.CH[target.characterId].maxHealth,deployments:1});
+ if(id==='frost')target.chill=1;
+ if(id==='squirrels')target.basicMoveTurn=s.globalTurn;
+ return {s,leader,target};
+}
+export function commandDemo({s,leader,target}){
+ const next=E.apply(s,{type:'general',actorId:leader.id,targetId:target.id});
+ E.invariants(next);
+ const u=next.units[target.id];
+ return {next,status:[u.shield&&'+'+u.shield+' shield',u.power&&'+'+u.power+' Power',u.spores&&u.spores+' Spores',u.frozen&&'Frozen',u.extraMoveReadiedTurn&&'Move ready'].filter(Boolean).join(' · ')};
+}
+const samples={
+ campaign:['Try a second win','Preview · 1 of 2 trail rivals defeated','2 of 2 · Deck unlocked. Mastery is optional.'],
+ cards:['Preview level 2','Preview · Kiro at level 1 · 2 copies','Level 2 · 4 HP. His next shield increase is at level 6.'],
+ ranked:['Preview a loss','Preview · 505 trophies · Floor 500','500 trophies · The arena floor stops the loss at 5.'],
+ research:['Preview a win','Preview · Kiro pinned · 1 of 3 points','3 of 3 · Kiro copies awarded automatically.'],
+ chests:['Preview copies','Preview · Kiro owned · 1 copy','6 new copies + 1 saved = 7 copies. Ready to upgrade.'],
+ results:['Preview first clear','Example · Qualifying Campaign victory','A first clear can earn a chest and general XP. Review the match in the journal.']
+};
+function guide(id,automatic=false){
+ const base={id,title:titles[id],automatic,route:detect(),n:0};
+ if(Object.hasOwn(factions,id)){
+  const demo=demoMatch(id),d=E.CH[demo.leader.characterId];
+  const sel='.realm-header[data-realm="'+id+'"]';
+  show({...base,demo,type:'faction',rows:[
+   [sel,'Hold a unit during battle to inspect it. Try a preview of '+d.name+' here.','inspect'],
+   [sel,'Test the command on '+(demo.target.team==='S'?'your ally':'the enemy')+'. No resources are spent.','general'],
+   ...factions[id].slice(1).map(t=>[sel,t]),[sel,questions[id][3],'quiz']
+  ]});
+ }else{
+  const rows=screens[id].map(r=>[...r]);
+  if(!automatic&&samples[id]&&base.route!==id)rows.unshift([null,'Practice with sample progress. Your account stays unchanged.','preview']);
+  show({...base,type:'page',rows});
+ }
+}
+export function replay(id){
+ if(!Object.hasOwn(titles,id))return false;
+ if(id==='heist1'||id==='heist2')begin(id);
+ else{
+  close();
+  api.openScreen?.(id);
+  guide(id);
+ }
+ return true;
+}
+
+
+// A single heist lesson can visit more than one verified puzzle position.
+// Keep direct visits to the six standalone puzzles independent.
+function begin(id,part=id){
+ const index=part==='relay'?4:id==='heist1'?0:3;
+ show({id,type:'heist',title:titles[id],n:0,rows:heist[part].map(t=>[null,t]),button:'Play',
+  done:()=>{play={id,index};api.startLesson(index)}});
+}
+export function lessonStarted(i){
+ close();
+ if(play?.index!==i||play?.won)play=null;
+}
+export function lessonWon(i){
+ if(play?.index!==i)return false;
+ if(play.won)return true;
+ play.won=true;
+ const {id}=play;
+ if(i===0){begin(id,'relay');return true}
+ api.mark(slug(id));
+ show({id,type:'heist',title:i===4?'Core banked':'Pad cleared',n:0,
+  rows:heist[i===4?'bank':'win'].map(t=>[null,t]),button:i===4?'Intercept and Win':'Return home',
+  done:()=>{if(i===4)begin('heist2');else{play=null;api.finishLesson?.()}}});
+ return true;
+}
+function offer(){
+ if(!allowed()||seen('heist:offer')||seen('heist:1')||seen('skip:heist:1'))return;
+ api.mark('heist:offer');
+ show({id:'heist1',type:'heist',title:'Core Heist',n:0,rows:[[null,'Try two short missions to capture a core and stop a rival. Dismiss to keep setting up your match.']],
+  button:'Try both',done:()=>begin('heist1')});
+}
+export function cardTipKeys(c,assault){
+ const e=c.effect,keys=[];
+ if(e.mayCrossAllies)keys.push('cross');
+ if(e.maxTargets>1)keys.push('multiple');
+ if(e.handler==='snatch'&&assault)return ['move'];
+ keys.push(handlerTips[e.handler]);
+ for(const o of e.ops||[]){
+  if(o.ifSpored||o.ifChilled||o.ifFrozen||o.perSpore||o.flank)keys.push('conditional');
+  keys.push(operationTips[o.type]||o.type);
+ }
+ return [...new Set(keys.filter(k=>tips[k]))];
+}
+function tip(key,selector,heading='Field note',message=tips[key]){
+ if(!message||!key||seen('tip:'+key)||active||first('#modal-root .modal')||!allowed())return false;
+ if(!first(selector)||first('#coach:not([hidden])'))return false;
+ show({id:key,type:'tip',title:heading,n:0,rows:[[selector,word(message)]]});
+ api.mark('tip:'+key);
+ active.timer=setTimeout(close,6500);
+ return true;
+}
+const byId=(id,prefix='unit-')=>'[id="'+CSS.escape(prefix+id)+'"]';
+const eventNames={
+ fieldTriggered:'field',chillDecay:'timer',shieldBroken:'shield',shieldRemoved:'steal',menderHeal:'heal',
+ jam:'mark',passiveOrderSet:'evolution',passiveOrderSpent:'evolution',slowedStep:'timer'
+};
+function matchNotes(s,team){
+ const p=s.players[team],assault=E.isAssault(s);
+ if(s.completedPlayerTurns>=(assault?58:42)&&tip(assault?'cap':'heistCap','#end-turn'))return;
+ for(const b of Object.values(s.buildings||{})){
+  if(b.team!==team||!b.position||!E.buildingActive(s,b))continue;
+  if(['turret','cannon'].includes(b.kind)&&!E.powered(s,b)&&tip('disconnected',byId(b.id,'building-')))return;
+ }
+ const order=first('#hand [data-card][aria-pressed="true"]');
+ if(order&&p.hand.includes(order.dataset.card)){
+  const c=E.CA[s.cardInstances[order.dataset.card]?.definitionId];
+  if(c)for(const key of cardTipKeys(c,assault))if(tip(key,'#hand [data-card][aria-pressed="true"]',c.name))return;
+ }
+ for(const id of p.hand){
+  const card=E.CA[s.cardInstances[id]?.definitionId];
+  if(card?.kind!=='signature')continue;
+  const owner=s.units[team+':'+card.actor];
+  if(owner&&!owner.position&&tip(owner.deployments>=2?'permanent':'missing','#hand [data-card="'+CSS.escape(id)+'"]',E.CH[card.actor].name+' only'))return;
+ }
+ for(const e of s.events||[]){
+  const key=e.type==='ko'&&e.permanent?'eliminated':eventNames[e.type]||e.type;
+  const target=e.unitId||e.targetId||e.actorId||e.buildingId;
+  const focus=target&&first(byId(target))?byId(target):target&&first(byId(target,'building-'))?byId(target,'building-'):'#end-turn';
+  if(key==='damage'&&s.events.some(v=>['freeze','chill','ko','pierce','shatter','spore'].includes(v.type)))continue;
+  if(Object.hasOwn(tips,key)&&tip(key,focus))return;
+ }
+ const selected=first('#tokens .unit.selected,#tokens .unit[aria-pressed="true"]');
+ const u=s.units[selected?.id?.slice(5)];
+ if(u){
+  const c=E.CH[u.characterId];
+  if(c?.passive&&tip('passive-'+c.passive.type,byId(u.id),c.passive.name,c.passive.text))return;
+ }
+ if(first('.battle-evo-sheet')||first('#battle-orders'))tip('evolution','#battle-orders');
+}
+let pendingNote;
+export function observeMatch(s,{disabled,team}){
+ clearTimeout(pendingNote);
+ const available=!disabled&&s?.phase==='actions'&&team===s.activeTeam&&s.players[team]&&s.mode!=='local'&&allowed();
+ if(lastMatch!==s||!available){if(active?.type==='tip')close();lastMatch=s;}
+ if(!available||active||s.boardTest)return;
+ pendingNote=setTimeout(()=>{if(s===lastMatch&&!active&&!first('#modal-root .modal'))matchNotes(s,team)},700);
+}
+export function install(options){
+ controller?.abort();modalWatch?.disconnect();close();lastScreen='';
+ api=options;controller=new AbortController();
+ const {signal}=controller;
+ const root=$('#modal-root')||$('#app');
+ modalWatch=new MutationObserver(watch);
+ modalWatch.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','data-gallery','open']});
+ window.addEventListener('resize',align,{signal});
+ document.addEventListener('scroll',align,{capture:true,passive:true,signal});
+ document.addEventListener('keydown',event=>{
+  if(active&&event.key==='Escape'){event.stopImmediatePropagation();event.preventDefault();finish(true);}
+ },{capture:true,signal});
+ document.addEventListener('click',event=>{
+  if(host?.contains(event.target))return;
+  if(event.target.closest('[data-lesson],#training-puzzles'))play=null;
+  if(event.target.closest('.art-settings summary')&&active?.id==='home'){api.mark('skip:screen:home');close()}
+  if(active&&!active.automatic&&active.type!=='tip'&&!play?.won&&!event.target.closest('.ferry-bell'))close();
+  if(active?.type==='tip')close();
+  if(active?.type==='page'&&active.rows[active.n][2]==='card'&&event.target.closest('.dc-card'))finish();
+  if(event.target.closest('[data-objective="heist"]'))queueMicrotask(offer);
+ },{capture:true,signal});
+ document.addEventListener('change',event=>{
+  if(event.target.matches('#objective-select,#online-objective')&&event.target.value==='heist')queueMicrotask(offer);
+ },{capture:true,signal});
+ watch();
+}
+if(typeof document!=='undefined'&&isCampaign()){
+ Promise.all([import('./training-save.js'),import('./account.js')]).then(([store,{Account}])=>{
+  // Campaign is its own document. Attach the current account here too so
+  // completing its walkthrough is included in the next signed-in sync.
+  store.attach(new Account());
+  install(store);
+ });
+}

@@ -102,7 +102,7 @@
  }
  .ferry-ui .port-panel .quay-tool {
    --ticket:#24434a; isolation:isolate!important; overflow:visible!important;
-   grid-column:span 4!important; background:transparent!important; border:0!important;
+   grid-column:span 6!important; background:transparent!important; border:0!important;
    box-shadow:none!important; padding:0 2px .3em!important;
    font-size:clamp(13px,3.75cqw,19px)!important; color:#f9e2bb!important;
  }
@@ -115,7 +115,7 @@
    visibility:visible!important;
  }
  .ferry-ui #modal-root .port-dock.garden-dock {
-   display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
    position:absolute!important; inset:auto 0 0!important; height:var(--dock)!important;
    box-sizing:border-box!important; align-items:stretch!important; padding:0 .9% 0!important;
    gap:.7%!important; border:0!important; border-top:2px solid #dfa760!important;

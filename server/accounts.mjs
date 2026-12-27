@@ -123,6 +123,21 @@ export function createAccountsHandler(store,{now=()=>Date.now(),random=randomByt
     requireThat(await write(user,etag),409,'Account changed. Please try again.');
     return response({recoveryKey:recoveryDisplay(key),profile:profileOf(user)});
    }
+   if(body.op==='training'){
+    const version=user.trainingVersion||0;
+    if(body.training===undefined)return response({version,training:user.training||{}});
+    if(body.version!==version)return response({conflict:true},409);
+    const {seen,runs,enabled,resetAt,preferenceAt}=body.training||{};
+    requireThat(Array.isArray(seen)&&seen.length<=1024&&seen.every(k=>typeof k==='string'&&k.length<=120)&&
+     typeof enabled==='boolean'&&Number.isSafeInteger(resetAt)&&Number.isSafeInteger(preferenceAt)&&
+     runs&&typeof runs==='object'&&!Array.isArray(runs)&&Object.entries(runs).every(([id,r])=>
+      /^[1-4]$/.test(id)&&Number.isSafeInteger(r?.at)&&(r.data===null||r.data?.n===+id&&r.data.v===1&&
+      Number.isInteger(r.data.seed)&&Array.isArray(r.data.events)&&r.data.events.length<=600&&
+      r.data.events.every(e=>e&&typeof e.type==='string'&&e.type.length<=24))),400,'Invalid training record.');
+    user.training={seen,runs,enabled,resetAt,preferenceAt};user.trainingVersion=version+1;
+    if(!await write(user,etag))return response({conflict:true},409);
+    return response({version:user.trainingVersion});
+   }
    if(body.op==='logout'){user.sessions=user.sessions.filter(s=>!same(s.hash,digest));await write(user,etag);return response({ok:true});}
    if(body.op==='save'){
     requireThat(Number.isInteger(body.revision),400,'Invalid request.');
