@@ -1,94 +1,93 @@
-/* The hanging signals share the harbor's paint and lettering. Geometry is
-   measured from the panel width so the eyes line up at every screen size. */
+/* The playbill opens over the current board. Its illustration and printed
+   controls share the harbor and tutorial textures already in the offline kit. */
 @layer ferryWorld {
- .ferry-ui #modal-root .overlay:has(.rope-pause){align-items:center!important;overflow:hidden!important}
- .ferry-ui #modal-root .rope-pause.port-sheet {height:var(--sky)!important; perspective:1050px}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board.port-pause {
-  --span:min(90vw,77dvh,386px);
-  display:block!important;width:var(--span)!important;animation:none!important;
-  perspective:980px;filter:drop-shadow(0 7px 4px #111b26a3)
+ .ferry-ui #modal-root .overlay:has(.rope-pause){align-items:center!important;overflow:hidden!important;background:#0e1c29ac!important;backdrop-filter:blur(2px)}
+ .ferry-ui #modal-root .port-sheet.rope-pause{width:min(94vw,430px)!important;max-height:calc(var(--sky) - 18px)!important;overflow-y:auto!important;overflow-x:hidden!important;justify-content:safe center!important}
+ .ferry-ui #modal-root .signal-board.port-pause {
+  --u:min(.258vw,.163dvh,1.13px);--face:"Bill serif",var(--book);
+  flex:none!important;position:relative!important;inset:auto!important;display:block!important;
+  width:calc(346 * var(--u))!important;max-width:none!important;height:auto!important;margin:0!important;padding:calc(16 * var(--u)) 0 calc(30 * var(--u))!important;
+  animation:none!important;transform:none!important;filter:drop-shadow(0 7px 7px #09192887)
  }
- .ferry-ui #modal-root .port-pause[inert]{display:none!important}
- .signal-board :is(.signal-drift,.signal-hoist,.signal-fold){position:relative;transform-origin:50% 0}
- .signal-board .signal-drift{transform-origin:50% -32vh}
- .signal-board .signal-title{
-  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  gap:calc(.014 * var(--span));width:100%;aspect-ratio:340/144;isolation:isolate;padding-top:1%;
+ .ferry-ui #modal-root .signal-board[inert]{display:none!important}
+ .signal-board .signal-hoist{
+  isolation:isolate;position:relative;box-sizing:border-box;width:100%;padding:calc(20 * var(--u)) calc(23 * var(--u)) calc(19 * var(--u));
+  background:linear-gradient(#ead4a4,#ead4a4) center/calc(100% - 6px) calc(100% - 6px) no-repeat
  }
- .signal-board .stays,.signal-board .stays::after{
-  display:block;position:absolute;left:10%;top:-2%;bottom:55%;width:calc(var(--span)*.021);
-  margin-left:calc(var(--span)*-.0105);background:repeating-linear-gradient(142deg,#ffe6aa 0 1px,#c98f58 2px 4px,#663d32 4.5px 6px);
-  border-inline:1px solid #543735;pointer-events:none
+ .signal-board .signal-hoist::before{
+  content:"";position:absolute;z-index:-1;inset:calc(-12 * var(--u)) calc(-14 * var(--u)) calc(-28 * var(--u));pointer-events:none;
+  border:0 solid transparent;border-image:url(playbill-paper.webp) 76 80 108 80 fill/calc(38 * var(--u)) calc(40 * var(--u)) calc(54 * var(--u)) stretch
  }
- .signal-board .stays::after{content:"";top:0;left:calc(var(--span)*.8);bottom:0;margin:0}
- .signal-board .signal-drift>.stays{top:-110vh;bottom:92%}
- .signal-board .signal-continue>.stays{top:-12%;z-index:-1}
- .signal-board .signal-title{z-index:1}
- .signal-board .signal-bottom .stays{left:25%;top:-9%;bottom:49%}
- .signal-board .signal-bottom .stays::after{left:calc(var(--span)*.5);top:0}
- .signal-board .signal-fold{padding-top:3.3%;perspective:920px}
- .signal-board .signal-pair{display:grid;grid-template-columns:1fr 1fr;gap:2.4%;margin:0 1.5%}
- .signal-board .signal-bottom{padding-top:1%}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title :is(small,h2,span){
-  color:#ffedc8!important;margin:0!important;line-height:1.07!important;
-  text-align:center!important;text-shadow:0 2px #1d2d38!important;
-  -webkit-text-fill-color:currentColor!important
+ .signal-board .signal-title{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+ .signal-board .pause-harbor{
+  background:url(lantern-town-dusk.webp) center 40% /100% 84% no-repeat,url(lantern-canal-dusk.webp) center 90% /100% 63% no-repeat,radial-gradient(circle at 50% 54%,#fff0b9 0 28%,transparent 28.5%),linear-gradient(#344a61,#eaa075 48%,#f4bc78);
+  width:100%;height:calc(140 * var(--u));position:relative;margin:calc(14 * var(--u)) 0 calc(17 * var(--u));
+  border:2px solid #583834;border-radius:50% 50% 4px 4px / 32% 32% 4px 4px;
+  box-shadow:0 0 0 2px #edc176,0 0 0 3px #975639,inset 0 0 0 2px #ffdc8c
  }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title h2{font:700 calc(var(--span)*.093)/1.05 var(--book)!important;letter-spacing:-.026em!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title small{
-  font:700 clamp(11px,calc(.039 * var(--span)),15px)/1.2 var(--read)!important;
-  color:#ffcf7b!important;letter-spacing:.16em!important;text-transform:uppercase!important
+ .signal-board .pause-harbor:before{content:"";position:absolute;inset:-10% 0 2px;background:url(deck-king.webp) center top/49% auto no-repeat}
+ .ferry-ui #modal-root .signal-board .signal-title :is(small,h2,span){
+  position:static!important;color:#282033!important;margin:0!important;padding:0!important;line-height:1.05!important;
+  text-align:center!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important
  }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-title span{font:clamp(12px,calc(var(--span)*.042),16px)/1.1 var(--read)!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign{
-  position:relative!important;display:flex!important;justify-content:center!important;align-items:center!important;
-  width:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:340/78!important;
-  height:auto!important;isolation:isolate;gap:1%!important;line-height:1.04!important;
-  background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;
-  color:#fff1d0!important;text-shadow:0 2px 1px #2a2332af!important;
-  font:700 calc(var(--span)*.068)/1.06 var(--book)!important;
-  letter-spacing:-.02em!important;text-align:center!important;white-space:normal!important;
-  padding:0 0 1%!important;transition:filter .16s,transform .16s!important;list-style:none!important
+ .ferry-ui #modal-root .signal-board .signal-title h2{font:750 calc(var(--u)*42)/1.08 var(--face)!important;letter-spacing:-.035em!important}
+ .ferry-ui #modal-root .signal-board .signal-title small{font:800 max(11px,calc(12 * var(--u)))/1.3 var(--read)!important;letter-spacing:.16em!important;text-transform:uppercase;color:#963d28!important}
+ .ferry-ui #modal-root .signal-board .signal-title span{display:flex;align-items:center;gap:.6em;font:650 max(14px,calc(19 * var(--u)))/1.15 var(--face)!important;color:#863b2a!important;min-height:1.4em}
+ .signal-title span::before,.signal-title span::after{content:"";height:.35em;width:.35em;background:#b67032;transform:rotate(45deg);flex:none}
+ .signal-board .signal-continue{margin-top:calc(16 * var(--u))}
+ .ferry-ui #modal-root .signal-board .rp-sign{
+  position:relative!important;display:flex!important;justify-content:center!important;align-items:center!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;min-height:44px!important;aspect-ratio:auto!important;
+  height:calc(72 * var(--u))!important;isolation:isolate;gap:calc(7 * var(--u))!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;clip-path:none!important;
+  color:#fff1d0!important;text-shadow:0 1px 2px #481e19!important;
+  font:720 calc(var(--u)*32)/1.06 var(--face)!important;
+  letter-spacing:-.018em!important;text-align:center!important;white-space:normal!important;margin:0!important;
+  padding:0!important;transition:filter .16s,transform .16s!important;list-style:none!important
  }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-options{padding:0!important;min-width:0!important;aspect-ratio:auto!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-sign{
-  aspect-ratio:160/102!important;flex-direction:column;gap:1%!important;
-  font-size:calc(.054 * var(--span))!important;padding:0 8% 6%!important;text-wrap:balance;
+ .ferry-ui #modal-root .signal-board .rp-resume::before,.ferry-ui #modal-root .signal-board .signal-pair .rp-sign::before{
+  content:""!important;position:absolute!important;transform:none!important;width:auto!important;height:auto!important;max-width:none!important;border:none!important;box-shadow:none!important;clip-path:none!important;opacity:1!important;inset:-11% -3.6% -24%!important;z-index:-1!important;pointer-events:none;
+  background:url(playbill-start.webp) 0 0/100% 100% no-repeat!important;display:block!important
  }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign.rp-concede{
-  aspect-ratio:340/59!important;color:#ffdaa9!important;font-size:calc(.05 * var(--span))!important;padding:0!important
+ .signal-board .signal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3%;margin-top:calc(13 * var(--u))}
+ .ferry-ui #modal-root .signal-board .rp-options{padding:0!important;min-width:0!important;aspect-ratio:auto!important}
+ .ferry-ui #modal-root .signal-board .signal-pair .rp-sign::before{inset:-10% -6% -31%!important;background-image:url(playbill-skip.webp)!important}
+ .ferry-ui #modal-root .signal-board .signal-pair .rp-sign{
+  flex-direction:column;gap:calc(3 * var(--u))!important;height:calc(94 * var(--u))!important;
+  font-size:max(14px,calc(18 * var(--u)))!important;padding:0 6%!important;text-wrap:balance;
  }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-options[open] .rp-sign,.ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair .rp-sign:has(.two-lines){font-size:calc(.048 * var(--span))!important}
+ .ferry-ui #modal-root .signal-board .rp-sign span{font:inherit!important;color:inherit!important;text-shadow:inherit!important;line-height:1.03!important;text-wrap:balance}
+ .signal-board .signal-bottom{margin-top:calc(16 * var(--u));border-top:1px solid #985f3b7a}
+ .ferry-ui #modal-root .signal-board .rp-sign.rp-concede{
+  color:#803223!important;font-size:max(16px,calc(19 * var(--u)))!important;text-shadow:none!important;height:calc(45 * var(--u))!important;
+ }
  .signal-board summary::-webkit-details-marker{display:none}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-art{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  max-height:none!important;max-width:none!important;z-index:-1;pointer-events:none!important;
-  display:block!important;overflow:visible!important
- }
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-rod{top:5.5%!important;height:16.667%!important;z-index:-1}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board svg.signal-icon{position:static!important;width:9%!important;height:auto!important;aspect-ratio:1;flex:none}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-pair svg.signal-icon{width:23%!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .signal-bottom svg.signal-icon{width:6.7%!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:focus-visible{outline:3px solid #ffeba8!important;outline-offset:2px!important}
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:active{transform:translateY(2px) scale(.965)!important;filter:brightness(.91)!important}
- @media (hover:hover){.ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign:hover{filter:brightness(1.12)!important}}
- @media (prefers-reduced-motion:no-preference){
-  .ferry-ui:not(.reduced-motion) .signal-title>.signal-art:first-child{transform-origin:50% 0;animation:signal-pendulum 6.4s .51s ease-in-out infinite}
-  .ferry-ui:not(.reduced-motion) .signal-pair .rp-sign>.signal-art:first-child{transform-origin:50% 0;animation:signal-flags 4.7s ease-in-out .56s infinite}
-  .ferry-ui:not(.reduced-motion) .signal-pair summary>.signal-art:first-child{animation-delay:-1.57s}
-  .ferry-ui:not(.reduced-motion) .port-drawer:not([hidden]) .pause-paper{animation:signal-paper .3s ease-out both}
- }
- @media(max-height:440px){
-  .ferry-ui :is(#modal-root,.signal-exit) .signal-board.port-pause{--span:min(89vw,268px)}
-  .ferry-ui #modal-root .rope-pause.port-sheet:has(.signal-board:not([inert])){overflow-y:auto!important;justify-content:safe center!important}
-  .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign.rp-concede{min-height:44px!important}
+ .ferry-ui #modal-root .signal-board svg.signal-icon{position:static!important;width:10%!important;height:auto!important;aspect-ratio:1;flex:none;pointer-events:none}
+ .ferry-ui #modal-root .signal-board .signal-pair svg.signal-icon{width:calc(27 * var(--u))!important}
+ .ferry-ui #modal-root .signal-board .signal-bottom svg.signal-icon{width:calc(21 * var(--u))!important}
+ .signal-board .rp-concede svg :is(path,circle){stroke:currentColor}
+ .signal-board .rp-concede svg path:not([fill="none"]){fill:currentColor}
+ .ferry-ui #modal-root .signal-board .rp-sign:focus-visible{outline:3px solid #166970!important;outline-offset:2px!important}
+ .ferry-ui #modal-root .signal-board .rp-sign:active{transform:scale(.97)!important;filter:brightness(.91)!important}
+ @media(hover:hover){.ferry-ui #modal-root .signal-board .rp-sign:hover{filter:brightness(1.12)!important}}
+ @media(max-height:540px) and (orientation:landscape){
+  .ferry-ui #modal-root .port-sheet.rope-pause{width:min(99vw,730px)!important}
+  .ferry-ui #modal-root .signal-board.port-pause{--u:clamp(.78px,min(.165vw,.325dvh),1.16px);width:calc(556 * var(--u))!important}
+  .signal-board .signal-hoist{display:grid;grid-template-columns:44% 52%;gap:4%;align-items:center}
+  .signal-board .signal-continue{margin:0}
+  .ferry-ui #modal-root .signal-board .signal-title h2{font-size:calc(31 * var(--u))!important}
+  .signal-board .pause-harbor{height:calc(107 * var(--u))}
+  .ferry-ui #modal-root .signal-board .rp-sign.rp-resume{height:calc(60 * var(--u))!important;font-size:calc(27 * var(--u))!important}
+  .ferry-ui #modal-root .signal-board .signal-pair .rp-sign{height:calc(76 * var(--u))!important;font-size:calc(16 * var(--u))!important}
  }
 }
-@keyframes signal-pendulum{0%,100%{transform:rotate(0)}28%{transform:rotate(.42deg)}72%{transform:rotate(-.48deg)}}
-@keyframes signal-flags{0%,100%{transform:rotate(0)}42%{transform:rotate(-1deg)}79%{transform:rotate(.65deg)}}
-@keyframes signal-paper{from{opacity:.15;transform:perspective(950px) rotateX(-25deg) translateY(-5%)}}
 @layer ferryWorld {
- .ferry-ui :is(#modal-root,.signal-exit) .signal-board .rp-sign span.two-lines{font:inherit!important;line-height:1.03!important;letter-spacing:inherit!important;text-wrap:balance}
+ .ferry-ui.reduced-motion #modal-root .signal-board .rp-sign{transition:none!important}
+ @media(prefers-reduced-motion:reduce){
+  .ferry-ui #modal-root .signal-board .rp-sign{transition:none!important}
+ }
+}
+@layer ferryWorld {
  .ferry-ui #modal-root .port-drawer .pause-paper h2{
   margin:-10px auto 12px!important;padding:10px 5% 16px!important;font-size:24px!important;
   background:linear-gradient(#27636a,#204551)!important;color:var(--chalk)!important;
@@ -116,14 +115,4 @@
  }
  .ferry-ui #modal-root .port-drawer .pause-paper .rp-close{font-size:16px!important;z-index:1!important;bottom:-5px!important}
  .ferry-ui #modal-root .port-drawer .pause-actions:empty{display:none!important}
-}
-
-@layer ferryWorld {
- .ferry-ui .port-sheet.signal-exit{
-  position:fixed!important;left:var(--left)!important;top:var(--top)!important;right:auto!important;bottom:auto!important;
-  padding:0!important;margin:0!important;display:block!important;width:auto!important;height:auto!important;
-  overflow:visible!important;background:none!important;box-shadow:none!important;border:0!important;
-  pointer-events:none!important;z-index:200000!important
- }
- .ferry-ui .signal-exit *{pointer-events:none!important}
 }

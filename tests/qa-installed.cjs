@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
 // --playtest checks the exact public predecessor with an existing guest guide.
 const playtest=process.argv.includes('--playtest')
-const base=playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
+const base=playtest?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -25,7 +25,7 @@ async function run(){
   const name=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'')
   const target=path.resolve(root,name)
   if(phase==='offline')return res.writeHead(503).end()
-  if(phase==='broken'&&name==='app.js'){failedRequests++;return res.writeHead(503).end()}
+  if(phase==='broken'&&name===(playtest?'pause-rope.js':'app.js')){failedRequests++;return res.writeHead(503).end()}
   if(name.startsWith('api/')||name.startsWith('.netlify/'))return res.writeHead(503,{'Content-Type':'application/json'}).end('{}')
   if(req.method!=='GET'||!target.startsWith(root+path.sep))return res.writeHead(404).end()
   if(phase==='old'&&added.has(name))return res.writeHead(404).end()
@@ -241,6 +241,7 @@ async function run(){
   // The refreshed app and its replay helper must work together from cache.
   // Step past the deployment and back without writing a replay over the save.
   await tap('#menu')
+  await page.locator('.signal-board .pause-harbor').waitFor()
   await tap('.rp-preferences')
   await tap('#review')
   await page.locator('#rb-next').waitFor()
