@@ -376,7 +376,7 @@ async function privateMatch(pages,services){
     const room=await friend(p)
     assert.equal(room.state.winner,winner)
     assert.equal(room.phase,'ended')
-    assert.match(await p.locator('.result').innerText(),room.you===winner?/You win/i:/friend wins/i)
+    assert.match(await p.locator('.result').innerText(),room.you===winner?/Victory!/i:/Defeat/i)
     await capture(p,'friend-result-'+room.you)
     await click(p,'#online-home')
     await visible(p,'#battle')
@@ -460,7 +460,7 @@ async function rankedMatch(pages,services){
     }else{
       await visible(p,'.result #online-home')
       await capture(p,'ranked-runner-up')
-      assert.match(await p.locator('.result').innerText(),/rival wins/i)
+      assert.match(await p.locator('.result').innerText(),/Defeat/i)
       await click(p,'#online-home')
     }
     await visible(p,'#battle')

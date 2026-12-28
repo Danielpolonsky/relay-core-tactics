@@ -1,0 +1,252 @@
+/* Match results. One sheet for every finished battle: the harbor paper and
+   cloth from the pause playbill, a painting of your crew, then outcome,
+   reason, numbers, rewards and one clear next step.
+   --u is the whole design's unit, so a small phone gets a smaller sheet
+   instead of a scroll bar. Text and touch targets have their own floors. */
+@layer ferryLayout {
+ .ferry-ui #modal-root .overlay:has(>.result-sheet){align-items:center!important;justify-content:center!important;padding:0!important;background:#0e1c29b8!important;backdrop-filter:none!important}
+ .ferry-ui #modal-root .modal.result-sheet{
+  --u:min(.2564vw,calc(var(--sky)/var(--tall,768)),1.18px);--face:"Bill serif",var(--book);
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+  width:calc(372*var(--u))!important;min-width:0!important;max-width:98vw!important;height:auto!important;min-height:0!important;max-height:calc(var(--sky) - 8px)!important;
+  margin:auto!important;padding:0 calc(15*var(--u)) calc(25*var(--u))!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none!important;
+  background:none!important;
+  border:0 solid transparent!important;border-width:calc(29*var(--u)) calc(24*var(--u)) calc(27*var(--u))!important;border-radius:0!important;
+  border-image:url(playbill-paper.webp) 76 80 108 80 fill/calc(38*var(--u)) calc(40*var(--u)) calc(54*var(--u)) stretch!important;
+  box-shadow:none!important;outline:none!important;color:#2c2230!important;text-align:center!important;text-shadow:none!important;
+  font:max(13px,calc(15*var(--u)))/1.3 var(--read)!important
+ }
+ .ferry-ui #modal-root .modal.result-sheet::before,.ferry-ui #modal-root .modal.result-sheet::after{content:none!important}
+ .ferry-ui #modal-root .result-sheet>*{flex:none!important;min-width:0!important}
+ /* Arena adds its progress and a tip. */
+ .ferry-ui #modal-root .result-sheet:has(.rs-arena){--tall:820}
+
+ /* The painting */
+ .ferry-ui #modal-root .result-sheet .rv-scene{order:-1;position:relative;isolation:isolate;height:calc(188*var(--u));margin:0 calc(-5*var(--u)) calc(9*var(--u));pointer-events:none}
+ .rv-scene i{position:absolute;display:block}
+ .rv-scene .rv-window{
+  position:absolute;inset:calc(10*var(--u)) 0 calc(13*var(--u));overflow:hidden;border:2px solid #583834;border-radius:45% 45% 4px 4px/42% 42% 4px 4px;
+  box-shadow:0 0 0 2px #edc176,0 0 0 3px #975639;background:linear-gradient(#5d5f7d,#d98f78 46%,#f6bd7c 66%)
+ }
+ .rv-scene .rv-window::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #ffdc8c}
+ .rv-scene .rv-light{left:50%;top:47%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffedb8 0 16.5%,transparent 16.8%),repeating-conic-gradient(#fff0ba57 0 8deg,transparent 8deg 20deg)}
+ .rv-scene .rv-town{inset:18% -4% auto;aspect-ratio:852/320;background:url(lantern-town-dusk.webp) center/100% 100%}
+ .rv-scene .rv-water{inset:56% -4% 0;background:url(lantern-canal-dusk.webp) center top/100% auto}
+ .rv-scene .rv-deck{inset:74% -2% auto;aspect-ratio:852/890;background:url(lantern-deck-dusk.webp) center top/100% auto}
+ .rv-scene .rv-line{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#573a3c;stroke-width:1.5}
+ .rv-scene .rv-line path{vector-effect:non-scaling-stroke}
+ .rv-scene .rv-lamp{left:var(--x);top:var(--y);width:calc(33*var(--u)*var(--rv,1));aspect-ratio:1;margin-left:calc(-16.5*var(--u)*var(--rv,1));transform-origin:50% 15%;filter:drop-shadow(0 0 5px #ffd27a)}
+ .rv-scene .rv-petal{left:var(--x);top:var(--y);width:calc(9*var(--u));height:calc(5*var(--u));border-radius:80% 8%;background:#ffc874;transform:rotate(var(--r))}
+ .rv-scene .rv-petal:nth-of-type(3n){background:#c5573a}.rv-scene .rv-petal:nth-of-type(3n+1){background:#fff1d3}
+ .rv-scene .rv-cast{position:absolute;inset:0}
+ .rv-scene .rv-cast svg{display:block;width:100%;height:100%;max-width:none;max-height:none}
+ .rv-scene .rv-lead{z-index:1;left:50%;bottom:calc(15*var(--u));height:calc(158*var(--u)*var(--rv,1));aspect-ratio:1;transform:translateX(-50%);filter:drop-shadow(0 4px 4px #1b1a2a8c)}
+ .rv-scene .rv-king{height:calc(174*var(--u)*var(--rv,1));aspect-ratio:721/800;background:url(deck-king.webp) center/100% 100%}
+ .rv-scene .rv-crew{z-index:2;bottom:0;width:calc(81*var(--u)*var(--rv,1));height:calc(81*var(--u)*var(--rv,1));filter:drop-shadow(0 4px 3px #1b1a2a80)}
+ .rv-scene .rv-crew:nth-of-type(1){left:0}
+ .rv-scene .rv-crew:last-child{right:0}
+ .rv-scene .rv-crew:nth-child(2):not(:last-child){left:21%;bottom:calc(-5*var(--u))}
+ .rv-scene .rv-crew:nth-last-child(2):not(:first-child){right:21%;left:auto;bottom:calc(-5*var(--u))}
+ .rv-scene .rv-crew::before{content:"";position:absolute;z-index:-1;left:23%;right:23%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#1b1a2a80,transparent)}
+ /* Night: same quay, moon out, one lamp left burning. */
+ .rv-loss .rv-window{background:linear-gradient(#14233c,#2b4a63 60%,#45697a)}
+ .rv-loss .rv-light{left:74%;top:27%;background:radial-gradient(circle,#e8ecd9 0 5.6%,#cfe0dc2e 5.9% 9%,#cfe0dc17 9.2% 14%,transparent 14.3%)}
+ .rv-loss .rv-town{background-image:url(lantern-town-night.webp)}
+ .rv-loss .rv-water{background-image:url(lantern-canal-night.webp)}
+ .rv-loss .rv-deck{background-image:url(lantern-deck-night.webp);filter:brightness(.72)}
+ .rv-loss .rv-line{stroke:#0f1b2b}
+ .rv-loss .rv-lamp{filter:brightness(.42) saturate(.45)}
+ .rv-loss .rv-lamp:nth-of-type(6){filter:drop-shadow(0 0 7px #ffc766)}
+ .rv-loss .rv-lead{filter:brightness(.74) saturate(.78) drop-shadow(0 4px 4px #0b1220a6)}
+ .rv-loss .rv-crew{filter:brightness(.78) saturate(.78) drop-shadow(0 4px 3px #0b12208c)}
+ .rv-draw .rv-light{background:radial-gradient(circle,#ffedb8 0 16.5%,transparent 16.8%)}
+
+ /* Outcome and reason */
+ .ferry-ui #modal-root .result-sheet .eyebrow{-webkit-text-fill-color:currentColor!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:calc(8*var(--u))!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;
+  color:#963d28!important;font:800 max(11px,calc(12.5*var(--u)))/1.25 var(--read)!important;letter-spacing:.12em!important;text-transform:uppercase!important
+ }
+ .ferry-ui #modal-root .result-sheet .result-rounds{-webkit-text-fill-color:currentColor!important;display:flex!important;border:0!important;box-shadow:none!important;align-items:center;gap:calc(8*var(--u));margin:0!important;padding:0!important;background:none!important;clip-path:none!important;color:inherit!important;font:inherit!important;letter-spacing:inherit!important}
+ .ferry-ui #modal-root .result-sheet .result-rounds::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor}
+ .ferry-ui #modal-root .result-sheet h2.reward-title{
+  display:block!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+  color:#a4412a!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;text-wrap:balance;
+  font:780 calc(56*var(--u))/1.06 var(--face)!important;letter-spacing:-.035em!important
+ }
+ .ferry-ui #modal-root .result-sheet.outcome-loss h2.reward-title{color:#263f56!important}
+ .ferry-ui #modal-root .result-sheet.outcome-draw h2.reward-title{color:#1c5557!important}
+ .ferry-ui #modal-root .result-sheet p.result-reason{-webkit-text-fill-color:currentColor!important;
+  margin:calc(2*var(--u)) 0 0!important;padding:0!important;color:#2c2230!important;text-wrap:balance;max-width:none!important;
+  font:620 max(15px,calc(17.5*var(--u)))/1.22 var(--face)!important
+ }
+ .ferry-ui #modal-root .result-sheet p.result-note{-webkit-text-fill-color:currentColor!important;margin:0!important;color:#5a4036!important;text-wrap:balance;max-width:none!important;font:max(13px,calc(14*var(--u)))/1.3 var(--read)!important}
+
+ /* Numbers */
+ .ferry-ui #modal-root .result-sheet .rs-side{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--gap,calc(9*var(--u)))!important;width:100%!important;max-width:none!important;margin:calc(7*var(--u)) 0 0!important;padding:0!important}
+ .ferry-ui #modal-root .result-sheet .rs-side>*{margin:0!important;min-width:0!important}
+ .ferry-ui #modal-root .result-sheet .rs-side>:empty{display:none!important}
+ .ferry-ui #modal-root .result-sheet .rs-table{display:block!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+ .ferry-ui #modal-root .result-sheet :is(.rs-row,.rs-head){
+  display:grid!important;grid-template-columns:minmax(0,1fr) 19% 19%!important;align-items:center!important;gap:0!important;min-height:0!important;margin:0!important;
+  padding:calc(3.2*var(--u)) calc(8*var(--u))!important;background:none!important;color:#2c2230!important;font:max(13px,calc(15*var(--u)))/1.2 var(--read)!important
+ }
+ .ferry-ui #modal-root .result-sheet .rs-row{border:0!important;border-top:1px solid #985f3b66!important}
+ .ferry-ui #modal-root .result-sheet .rs-row.main{border:0!important;background:#d69c4c57!important}
+ .ferry-ui #modal-root .result-sheet .rs-head{padding-block:0 calc(2*var(--u))!important}
+ .ferry-ui #modal-root .result-sheet .rs-head span{color:#1a5b5c!important;-webkit-text-fill-color:currentColor!important;font:max(12px,calc(13*var(--u)))/1.2 var(--read)!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important}
+ .ferry-ui #modal-root .result-sheet .rs-head span:last-child{color:#963d28!important}
+ .ferry-ui #modal-root .result-sheet .rs-row>span{-webkit-text-fill-color:currentColor!important;color:inherit!important;font:inherit!important;text-align:left!important}
+ .ferry-ui #modal-root .result-sheet .rs-row>b{-webkit-text-fill-color:currentColor!important;justify-self:center!important;min-width:0!important;padding:0!important;background:none!important;box-shadow:none!important;color:#6d5147!important;text-shadow:none!important;font:700 max(14px,calc(17*var(--u)))/1 Space,sans-serif!important}
+ .ferry-ui #modal-root .result-sheet .rs-row.main>b{font-size:max(17px,calc(21*var(--u)))!important}
+ .ferry-ui #modal-root .result-sheet .rs-row>b:nth-child(2){color:#2c2430!important}
+ .ferry-ui #modal-root .result-sheet .rs-row>b.lead.lead{color:#12545a!important}
+
+ /* Standout crew, on cloth */
+ .ferry-ui #modal-root .result-sheet .rs-mvp{
+  position:relative!important;display:grid!important;grid-template-columns:calc(var(--mvp,64)*var(--u)) auto minmax(0,1fr)!important;align-items:center!important;gap:calc(8*var(--u))!important;
+  width:100%!important;max-width:none!important;min-height:calc(50*var(--u))!important;margin:calc(9*var(--u)) 0 0!important;padding:calc(5*var(--u)) calc(14*var(--u)) calc(6*var(--u)) calc(5*var(--u))!important;
+  border:0!important;border-top:2px solid #ffd98d!important;border-radius:0 0 50% 50%/0 0 7% 7%!important;color:#fff1d0!important;
+  background:url(lantern-grain.webp) #164447!important;background-blend-mode:soft-light!important;box-shadow:0 3px 5px #3a24204d!important
+ }
+ .ferry-ui #modal-root .result-sheet .rs-mvp i{position:absolute!important;left:calc(3*var(--u));bottom:calc(3*var(--u));z-index:1;width:calc((var(--mvp,64) + 4)*var(--u))!important;height:calc((var(--mvp,64) + 4)*var(--u))!important;display:block!important;overflow:visible!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp i svg{display:block;width:100%!important;height:100%!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp span{grid-column:2!important;display:grid!important;gap:1px!important;text-align:left!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp small{white-space:nowrap!important;-webkit-text-fill-color:currentColor!important;color:#cfe3d3!important;font:max(11px,calc(12*var(--u)))/1.15 var(--read)!important;letter-spacing:0!important;text-transform:none!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp b{-webkit-text-fill-color:currentColor!important;color:#fff1d0!important;font:720 max(16px,calc(21*var(--u)))/1.08 var(--face)!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp em{-webkit-text-fill-color:currentColor!important;color:#ffd48a!important;font:normal max(12px,calc(13.5*var(--u)))/1.25 var(--read)!important;display:flex!important;justify-content:flex-end!important;gap:calc(12*var(--u))!important;max-width:none!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp strong{display:grid!important;justify-items:center!important;gap:calc(2*var(--u))!important;font:max(11px,calc(12*var(--u)))/1.15 var(--read)!important;color:#cfe3d3!important;white-space:nowrap!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp var{color:#ffc874!important;font:700 max(18px,calc(24*var(--u)))/1 Space,sans-serif!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp::after{content:""!important;position:absolute!important;inset:calc(4*var(--u)) calc(5*var(--u)) calc(5*var(--u))!important;border:1px solid #ffd98d99;border-top:0;border-radius:0 0 50% 50%/0 0 6% 6%;pointer-events:none}
+ /* Damage, KOs and healing together need the portrait's spare room. */
+ .ferry-ui #modal-root .result-sheet .rs-mvp:has(strong:nth-child(3)){--mvp:50;gap:calc(6*var(--u))!important}
+ .ferry-ui #modal-root .result-sheet .rs-mvp:has(strong:nth-child(3)) em{gap:calc(7*var(--u))!important}
+
+ /* What you keep: titles, wins, trophies, XP */
+ .ferry-ui #modal-root .result-sheet #practice-record{min-height:max(20px,calc(23*var(--u)))}
+ .ferry-ui #modal-root .result-sheet :is(.rs-record,.rs-earned){
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:2px calc(14*var(--u))!important;width:100%!important;max-width:none!important;min-height:max(20px,calc(23*var(--u)))!important;
+  margin:0!important;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;color:#4c332f!important;font:max(12.5px,calc(14*var(--u)))/1.25 var(--read)!important
+ }
+ .ferry-ui #modal-root .result-sheet .rs-record span{-webkit-text-fill-color:currentColor!important;display:inline-flex!important;flex:none!important;align-items:center!important;gap:calc(4*var(--u))!important;width:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;font:inherit!important;text-shadow:none!important}
+ .ferry-ui #modal-root .result-sheet .rs-record .rs-medal{flex:none!important;display:block!important;transform:none!important;border:0!important;background-color:transparent!important;background-image:url(../garden/honors.webp)!important;background-size:300% 100%!important;width:max(17px,calc(20*var(--u)))!important;height:max(17px,calc(20*var(--u)))!important;margin:0!important}
+ .ferry-ui #modal-root .result-sheet .rs-record .rs-medal.wins{background-position:50% center!important}
+ .ferry-ui #modal-root .result-sheet .rs-record .rs-medal.streak{background-position:100% center!important}
+ .ferry-ui #modal-root .result-sheet .rs-record.up .rs-rank{color:#a4412a!important;font-weight:700!important}
+ .ferry-ui #modal-root .result-sheet .rs-record{column-gap:calc(9*var(--u))!important;font-size:max(12px,calc(13.5*var(--u)))!important}
+ .ferry-ui #modal-root .result-sheet .rs-earned{gap:2px calc(18*var(--u))!important;padding:calc(6*var(--u))!important;border-block:1px solid #985f3b66!important}
+ .ferry-ui #modal-root .result-sheet .rs-earned b{-webkit-text-fill-color:currentColor!important;color:#12545a!important;font:700 max(17px,calc(20*var(--u)))/1 Space,sans-serif!important}
+ .ferry-ui #modal-root .result-sheet.outcome-loss .rs-earned span:first-child b{color:#963d28!important}
+ .ferry-ui #modal-root .result-sheet .rs-earned small{margin-left:calc(7*var(--u))!important;color:#6d5147!important;font:inherit!important}
+ .ferry-ui #modal-root .result-sheet .rs-daily{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#a4412a!important;font:700 max(14px,calc(16*var(--u)))/1.2 var(--face)!important;text-align:center!important}
+ .ferry-ui #modal-root .result-sheet .rs-arena{display:grid;gap:1px;color:#4c332f;font:max(12.5px,calc(13.5*var(--u)))/1.28 var(--read);text-wrap:balance}
+ .rs-arena b{color:#a4412a;font:720 max(15px,calc(17*var(--u)))/1.15 var(--face)}
+ .rs-arena small{color:#6d5147;font:inherit}
+ .ferry-ui #modal-root .result-sheet .arena-storage{margin:0!important;color:#963d28!important;font:max(12.5px,calc(13.5*var(--u)))/1.28 var(--read)!important}
+ .ferry-ui #modal-root .result-sheet :is(#practice-record,#collection-result)>button{min-height:44px!important}
+
+ /* One main step on red cloth, everything else on small green cloth */
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:calc(8*var(--u)) calc(7*var(--u))!important;width:100%!important;margin:0!important;padding:0!important}
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button{
+  grid-column:span 3!important;grid-row:auto!important;position:relative!important;isolation:isolate;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:calc(9*var(--u))!important;
+  width:100%!important;min-width:0!important;height:auto!important;min-height:max(44px,calc(46*var(--u)))!important;margin:0!important;padding:0 5%!important;
+  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;
+  color:#fff1d0!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 1px 2px #10292b!important;text-align:center!important;white-space:normal!important;text-wrap:balance;letter-spacing:-.01em!important;
+  font:700 max(14px,calc(15.5*var(--u)))/1.04 var(--face)!important;transition:filter .16s,transform .16s!important
+ }
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button.primary{grid-column:1/-1!important;min-height:max(48px,calc(60*var(--u)))!important;font:740 max(20px,calc(28*var(--u)))/1.02 var(--face)!important;letter-spacing:-.02em!important;text-shadow:0 1px 2px #481e19!important}
+ /* Rival and lesson names are longer than Rematch. */
+ .ferry-ui #modal-root .result-sheet :is(#arena-next,#next-training).primary{font-size:max(18px,calc(24*var(--u)))!important}
+ /* Three secondary choices share one line. A single one takes it all. */
+ .ferry-ui #modal-root .result-sheet .primary~button.secondary:nth-last-child(3):nth-child(2),.ferry-ui #modal-root .result-sheet .primary~button.secondary:nth-last-child(3):nth-child(2)~button{grid-column:span 2!important}
+ .ferry-ui #modal-root .result-sheet .primary+button.secondary:last-child{grid-column:2/-2!important}
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button::before{
+  content:""!important;display:block!important;position:absolute!important;z-index:-2!important;inset:-4.4% 0 -24.4%!important;width:auto!important;height:auto!important;max-width:none!important;transform:none!important;pointer-events:none;
+  border:0!important;box-shadow:none!important;opacity:1!important;clip-path:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 89 58' preserveAspectRatio='none'%3E%3Cpath fill='%233b251f' opacity='.25' d='M0 0Q44.5 3 89 0L85.885 41Q44.5 50 3.115 41Z' transform='translate(0 6)'/%3E%3Cpath fill='%230f3d44' d='M0 0Q44.5 3 89 0L85.885 41Q44.5 50 3.115 41Z' transform='translate(0 3.5)'/%3E%3Cpath fill='%231d5a60' d='M0 0Q44.5 3 89 0L85.885 41Q44.5 50 3.115 41Z'/%3E%3Cpath fill='%232c7174' opacity='.45' d='M0 0Q44.5 3 89 0L86 13Q44.5 18 3 13Z'/%3E%3Cpath fill='none' stroke='%23f0b563' stroke-width='1.8' d='M0 0Q44.5 3 89 0'/%3E%3Cpath fill='none' stroke='%23eab264' stroke-width='1.1' opacity='.85' d='M6 6Q44.5 9 83 6L80.885 36Q44.5 44 8.115 36Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat!important
+ }
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button.primary::before{inset:-3.2% 0 -17.7%!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 284 75' preserveAspectRatio='none'%3E%3Cpath fill='%233b251f' opacity='.25' d='M0 0Q142.0 3 284 0L275 58Q142.0 67 9 58Z' transform='translate(0 6)'/%3E%3Cpath fill='%237c2d20' d='M0 0Q142.0 3 284 0L275 58Q142.0 67 9 58Z' transform='translate(0 3.5)'/%3E%3Cpath fill='%23ac4129' d='M0 0Q142.0 3 284 0L275 58Q142.0 67 9 58Z'/%3E%3Cpath fill='%23c5573a' opacity='.45' d='M0 0Q142.0 3 284 0L281 13Q142.0 18 3 13Z'/%3E%3Cpath fill='none' stroke='%23f0b563' stroke-width='1.8' d='M0 0Q142.0 3 284 0'/%3E%3Cpath fill='none' stroke='%23eab264' stroke-width='1.1' opacity='.85' d='M6 6Q142.0 9 278 6L270 53Q142.0 61 14 53Z'/%3E%3C/svg%3E")!important}
+ /* Woven grain, kept inside the tapered cloth. */
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button::after{
+  content:""!important;display:block!important;position:absolute!important;z-index:-1!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;transform:none!important;pointer-events:none;
+  border:0!important;box-shadow:none!important;opacity:.7!important;mix-blend-mode:soft-light;clip-path:polygon(0 0,100% 0,96.8% 93%,50% 100%,3.2% 93%)!important;background:url(lantern-grain.webp)!important
+ }
+ .ferry-ui #modal-root .result-sheet button.primary>svg>*{display:none!important}
+ .ferry-ui #modal-root .result-sheet button.primary>svg{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -18 36 37' fill='%23ffe2ae'%3E%3Cpath transform='scale(1 1)' d='M-15 -17L-9 -16 8 4 4 8 -14 -9ZM2 11L11 2 13 4 10 8 17 15 14 18 7 11 4 13Z'/%3E%3Cpath transform='scale(-1 1)' d='M-15 -17L-9 -16 8 4 4 8 -14 -9ZM2 11L11 2 13 4 10 8 17 15 14 18 7 11 4 13Z'/%3E%3C/svg%3E") center/contain no-repeat!important;position:static!important;flex:none!important;width:calc(30*var(--u))!important;height:calc(30*var(--u))!important;margin:0!important}
+ .ferry-ui #modal-root .result-sheet button:focus-visible{outline:3px solid #166970!important;outline-offset:1px!important}
+ .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button:active{transform:scale(.97)!important;filter:brightness(.91)!important}
+ .ferry-ui #modal-root .result-sheet button:disabled{filter:saturate(.4) brightness(.8)!important}
+ @media(hover:hover){.ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button:hover{filter:brightness(1.12)!important}}
+
+ /* Room for the full painting: crew step out past its frame. */
+ @media(min-height:740px){
+  .ferry-ui #modal-root .modal.result-sheet:not(:has(.rs-arena)){--tall:846;padding-bottom:calc(27*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet:not(:has(.rs-arena)){
+   --mvp:78;
+   & .rv-scene{height:calc(226*var(--u))}
+   & .rv-window{inset:calc(8*var(--u)) 0 calc(20*var(--u))}
+   & .rv-town{top:11%;aspect-ratio:auto;height:72%}& .rv-water{top:63%}
+   & .rv-lead{height:calc(186*var(--u));bottom:calc(20*var(--u))}
+   & .rv-king{height:calc(200*var(--u))}
+   & .rv-crew{width:calc(92*var(--u));height:calc(92*var(--u));bottom:calc(11*var(--u))}
+   & .rv-crew:nth-of-type(1){left:calc(-9.5*var(--u))}
+   & .rv-crew:last-child{right:calc(-9.5*var(--u));left:auto}
+   & .rv-crew:nth-child(2):not(:last-child){z-index:3;left:calc(45*var(--u));bottom:0}
+   & .rv-crew:nth-last-child(2):not(:first-child){z-index:3;right:calc(41*var(--u));bottom:0}
+   & h2.reward-title{font-size:calc(61*var(--u))!important}
+   & .start-row{gap:calc(12*var(--u)) calc(8*var(--u))!important}
+   & p.result-reason{display:flex!important;align-items:center;justify-content:center;gap:calc(9*var(--u))}
+   & p.result-reason::before,& p.result-reason::after{content:""!important;display:block!important;position:static!important;flex:none;width:calc(5.6*var(--u));height:calc(5.6*var(--u));background:#b67032;transform:rotate(45deg)}
+   & .rs-row{min-height:calc(27*var(--u))!important}
+   & .rs-mvp{min-height:calc(58*var(--u))!important;margin-top:calc(13*var(--u))!important}
+   & .rs-mvp b{font-size:calc(24*var(--u))!important}
+  }
+ }
+
+ /* Short phones: the painting gives way first, so the buttons stay on screen. */
+ @media(max-height:700px) and (max-aspect-ratio:1/1){
+  .ferry-ui #modal-root .result-sheet{--gap:calc(7*var(--u))}
+  .ferry-ui #modal-root .result-sheet .rv-scene{--rv:.86;height:calc(160*var(--u));margin-bottom:calc(5*var(--u))}
+  .ferry-ui #modal-root .result-sheet p.result-reason{font-size:max(14px,calc(17.5*var(--u)))!important;letter-spacing:-.01em!important}
+  .ferry-ui #modal-root .result-sheet:has(.rs-arena) .rv-scene{--rv:.78;height:calc(144*var(--u))}
+  .ferry-ui #modal-root .result-sheet .rs-mvp{margin-top:calc(6*var(--u))!important;min-height:calc(54*var(--u))!important;padding-block:calc(2*var(--u)) calc(7*var(--u))!important}
+ }
+ @media(max-height:600px) and (max-aspect-ratio:1/1){
+  .ferry-ui #modal-root .result-sheet{--gap:calc(6*var(--u))}
+  .ferry-ui #modal-root .result-sheet .rv-scene.rv-scene{--rv:.74;height:calc(140*var(--u))}
+  .ferry-ui #modal-root .result-sheet .rs-side{margin-top:calc(3*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet .rs-row{padding-block:calc(2*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet .rs-side:has(.rs-arena) .rs-mvp{display:none!important}
+ }
+
+ /* Sideways: picture and outcome on the left, numbers and choices on the right */
+ @media(max-height:560px) and (min-aspect-ratio:1/1){
+  .ferry-ui #modal-root .modal.result-sheet{
+   --u:min(.139vw,calc(var(--sky)/420),1.18px);width:calc(706*var(--u))!important;
+   display:grid!important;grid-template-columns:minmax(0,43fr) minmax(0,57fr)!important;grid-template-rows:auto auto auto auto 1fr!important;column-gap:calc(20*var(--u))!important;align-content:safe center!important;align-items:start!important;padding-bottom:calc(24*var(--u))!important
+  }
+  .ferry-ui #modal-root .result-sheet>*{grid-column:1!important;justify-self:stretch!important;width:auto!important}
+  .ferry-ui #modal-root .result-sheet>.rs-side{grid-column:2!important;grid-row:1/-1!important;align-self:safe center!important;margin:0!important}
+  .ferry-ui #modal-root .result-sheet .rv-scene{height:calc(178*var(--u));margin-inline:0}
+  .ferry-ui #modal-root .result-sheet h2.reward-title{font-size:calc(50*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet .rs-side{--gap:calc(7*var(--u))}
+  .ferry-ui #modal-root .result-sheet .rs-row{padding-block:calc(2.2*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet .rs-arena{display:block}
+  .rs-arena b{display:block}
+  .ferry-ui #modal-root .result-sheet .rs-side:has(.rs-arena) .rs-mvp{display:none!important}
+  .ferry-ui #modal-root .result-sheet .rs-mvp{margin-top:calc(5*var(--u))!important;min-height:calc(50*var(--u))!important;padding-block:calc(2*var(--u)) calc(7*var(--u))!important}
+  .ferry-ui #modal-root .result-sheet :is(.start-row,.modal-actions) button.primary{min-height:max(46px,calc(52*var(--u)))!important}
+ }
+
+ /* A short arrival. Everything is already in place without it. */
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) #modal-root .result-sheet .rv-lead{animation:rv-step .5s .08s cubic-bezier(.2,.9,.3,1.15) backwards}
+  .ferry-ui:not(.reduced-motion) #modal-root .result-sheet .rv-crew{animation:rv-crew .42s calc(.2s + var(--i)*70ms) cubic-bezier(.2,.9,.3,1.2) backwards}
+  .ferry-ui:not(.reduced-motion) #modal-root .result-sheet.outcome-win h2.reward-title{animation:rv-stamp .38s .12s cubic-bezier(.2,.9,.3,1.3) backwards}
+  .ferry-ui:not(.reduced-motion) #modal-root .result-sheet .rv-petal{animation:rv-fall 1.5s calc(.15s + var(--i)*90ms) ease-out backwards}
+  .ferry-ui:not(.reduced-motion) #modal-root .result-sheet .rv-lamp{animation:rv-sway 5s calc(var(--s)*-3s) ease-in-out infinite alternate}
+ }
+ @keyframes rv-step{from{opacity:0;transform:translate(-50%,9%)}}
+ @keyframes rv-crew{from{opacity:0;transform:translateY(16%)}}
+ @keyframes rv-stamp{from{opacity:0;transform:scale(1.18)}}
+ @keyframes rv-fall{from{opacity:0;transform:translateY(-70px) rotate(calc(var(--r) - 200deg))}}
+ @keyframes rv-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+}

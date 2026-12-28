@@ -1,0 +1,50 @@
+/* Account forms and friend rooms on short or narrow phones, and above a keyboard.
+   Important rules win from the earliest layer, so these join the guidebook and Home layers. */
+@layer lanternHome.guidebook{
+ #modal-root#modal-root .guidebook.home-account>.account-page-scroll{display:flex!important;flex-direction:column!important;scroll-padding-block:10px!important}
+ #modal-root#modal-root .guidebook.home-account .account-card{flex:none!important}
+ #modal-root#modal-root .guidebook.home-account .account-action-footer{margin-top:auto!important}
+ #modal-root#modal-root .guidebook.home-account .account-back{display:none!important}
+
+ /* The keyboard rules in audit-flow.css are unlayered and lose to the layered page height. */
+ #modal-root#modal-root .modal.home:has(.guidebook.home-account[data-soft-keyboard]){align-self:start!important;height:var(--account-visible-height,100dvh)!important;min-height:0!important;max-height:var(--account-visible-height,100dvh)!important}
+ #modal-root#modal-root .home-shell:has(>.guidebook.home-account[data-soft-keyboard]){height:100%!important;min-height:0!important;max-height:100%!important;--dock-height:0px!important;padding-bottom:0!important}
+ #modal-root#modal-root .home-shell:has(>.guidebook.home-account[data-soft-keyboard])>:is(.garden-dock,.home-top){display:none!important}
+ #modal-root#modal-root .guidebook.home-account[data-soft-keyboard]{padding-block:22px 24px!important}
+ #modal-root#modal-root .guidebook.home-account[data-soft-keyboard] .account-scroll-cue{display:none!important}
+
+ @media(max-height:700px) and (orientation:portrait){
+  /* Signing in is one task: Back replaces the bottom menu and the whole form scrolls together. */
+  #modal-root#modal-root .home-shell:has(>.guidebook.home-account){--dock-height:0px!important;padding-bottom:0!important}
+  #modal-root#modal-root .home-shell:has(>.guidebook.home-account)>.garden-dock{display:none!important}
+  #modal-root#modal-root .guidebook.home-account .home-head{position:relative!important}
+  #modal-root#modal-root .guidebook.home-account .account-back{
+   display:grid!important;place-items:center!important;position:absolute!important;left:0!important;top:0!important;z-index:1!important;
+   width:44px!important;height:44px!important;min-height:0!important;margin:0!important;padding:0 0 5px!important;
+   color:var(--gb-ink)!important;background:none!important;border:0!important;box-shadow:none!important;font:600 34px/1 var(--gb-sign)!important
+  }
+  #modal-root#modal-root .guidebook.home-account .account-card .mode-switch{margin:6px 0 9px!important}
+  #modal-root#modal-root .guidebook.home-account .account-form label{margin-top:8px!important}
+  #modal-root#modal-root .guidebook.home-account .account-form input{margin-top:4px!important}
+  #modal-root#modal-root .guidebook.home-account .account-warn{margin-top:9px!important;font-size:14px!important;line-height:1.3!important}
+  #modal-root#modal-root .guidebook.home-account .account-forgot{margin-top:0!important}
+  #modal-root#modal-root .guidebook.home-account :is(.account-fine,.account-scroll-cue){display:none!important}
+  #modal-root#modal-root .guidebook.home-account .account-action-footer{margin-top:8px!important;padding-top:0!important;border-top:0!important}
+ }
+}
+@layer lanternHome{
+ @media(max-height:700px) and (orientation:portrait){
+  .ferry-ui #modal-root#modal-root .modal.fp-friend .fp-mural{height:52px!important;min-height:52px!important}
+  .ferry-ui #modal-root#modal-root .modal.fp-friend .inner-paper-scroll{gap:7px!important}
+  .ferry-ui #modal-root#modal-root .modal.fp-friend:has(#online-create) .eyebrow{display:none!important}
+  .ferry-ui #modal-root#modal-root .modal.fp-friend .setup-grid{gap:7px 10px!important}
+  .ferry-ui #modal-root#modal-root .modal.friend-room .eyebrow{display:none!important}
+  .ferry-ui #modal-root#modal-root .modal.friend-room .room-code-card{gap:4px!important;padding:7px 10px!important}
+  .ferry-ui #modal-root#modal-root .modal.friend-room .room-player{padding:5px 4px!important}
+ }
+ .ferry-ui #modal-root#modal-root .modal.fp-friend.room-keyboard{align-self:start!important;height:auto!important;min-height:0!important;max-height:calc(var(--room-visible-height,100dvh) - 12px)!important;margin-top:6px!important}
+ .ferry-ui #modal-root#modal-root .overlay:has(>.room-keyboard){align-items:start!important;place-items:start center!important;padding-top:0!important}
+ /* Clears the round close button, which floats over the scroll area. */
+ .ferry-ui #modal-root#modal-root .modal.fp-friend.room-keyboard .inner-paper-scroll{margin-top:46px!important}
+ .ferry-ui #modal-root#modal-root .modal.fp-friend.room-keyboard :is(.fp-mural,.eyebrow){display:none!important}
+}

@@ -1,0 +1,16 @@
+/* Inspection sheets: readable keywords, and no idle board behind menu sheets.
+   lanternHome is the first layer, so its important rules win. */
+@layer lanternHome {
+ /* Keep each sheet's own text color and only tint behind it. */
+ .ferry-ui .kw:hover {background:#f4c44333!important;box-shadow:0 0 0 2px #f4c44333!important}
+ @media (hover:none) {
+  .ferry-ui .kw:hover {background:none!important;box-shadow:none!important}
+ }
+ /* The menu a card came from sits behind both the card and its lore page. */
+ .ferry-ui #modal-root:has(> .catalog-behind-inspector) > .overlay:not(.catalog-behind-inspector) {z-index:12!important}
+ /* Ranked and matchmaking open from Home. Settlement keeps its finished battle. */
+ .ferry-ui #modal-root > .overlay:is(.inspection-harbor,:has(> .ranked-audit-sheet):not(:has(.settlement-wait))) {
+  background:linear-gradient(180deg,#0d30364a,#10162bb3),url(land0.png) center top / auto 100% no-repeat,#18313a!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+}

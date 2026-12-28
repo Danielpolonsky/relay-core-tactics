@@ -166,7 +166,7 @@
  @media(prefers-reduced-motion:no-preference){
   /* Match each painting to its own cutouts, including setup and result
      vignettes whose SVG class names change to isolate their gradients. */
-  .ferry-ui:not(.reduced-motion) #modal-root :is(.arena-page .trail-picture,.route-ticket,.match-setup .setup-scene,.voyage-end){
+  .ferry-ui:not(.reduced-motion) #modal-root :is(.arena-page .trail-picture,.route-ticket,.match-setup .setup-scene){
    & .ff-hull{transform-origin:494px 285px;animation:ff-roll 10s ease-in-out -1s infinite alternate!important}
    & .ff-sail{transform-origin:493px 226px;animation:ff-billow 8s ease-in-out -3s infinite alternate!important}
    & .ff-bell{transform-origin:505px 54px;animation:ff-bell 19s ease-in-out -9s infinite!important}

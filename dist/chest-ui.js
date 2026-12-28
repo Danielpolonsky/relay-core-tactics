@@ -33,7 +33,7 @@ const knownId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_:.\-]{0,119}$/i.test(i
 const src=(file)=>new URL(file+'.webp',artURL).href;
 const image=(file,cls='',alt='')=>'<img class="'+cls+'" src="'+html(src(file))+'" alt="'+html(alt)+'" draggable="false">';
 const screenNames={gallery:'Chests',victory:'Victory',reveal:'Card copies',recap:'Rewards',loading:'Chests'};
-const TABS=[['battle','Battle'],['decks','Decks'],['factions','Factions'],['learn','Learn']];
+const TABS=[['battle','Battle'],['decks','Decks'],['factions','Factions']];
 export const CHEST_ART_FILES=Object.freeze([
  'closed-bloom','closed-bramblefolk','closed-circuit','closed-circuit-hero','closed-rimebound',
  'open-bloom','open-bramblefolk','open-circuit','open-rimebound','open-button',

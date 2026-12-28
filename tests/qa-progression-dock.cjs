@@ -45,7 +45,7 @@ async function main(){
       return {id:el.dataset.homeTab,x,y,w,h}
      })
     })
-    assert.deepEqual(boxes.map(b=>b.id),['battle','decks','factions','learn'])
+    assert.deepEqual(boxes.map(b=>b.id),['battle','decks','factions'])
     if(boxes.some((b,i)=>Math.abs(b.y-boxes[0].y)>1||b.y<0||b.y+b.h>height+1||
      b.x<0||b.x+b.w>width+1||b.w<=0||b.h<=0||(i&&boxes[i-1].x+boxes[i-1].w>b.x+1)))
      failures.push({route,width,boxes})

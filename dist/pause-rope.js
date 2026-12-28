@@ -8,8 +8,8 @@ const plate=(id,klass,asset,label,paintedLabel,sub='')=>'<button type="button" i
 export function ropePauseHTML({kind='Campaign',status='Saved to your account',note='',resumeId='online-return',resumeLabel='Resume battle',menuId='online-home',menuLabel='Main menu',progressSaved=true,concedeId='online-concede',canConcede=true,prefs='',extra='',roomClosed=false }={}){
  if(globalThis.document?.body?.classList.contains('ferry-ui')){
   return signalBoard({kind,status,resumeId,resumeLabel,menuId,menuLabel,canConcede,concedeId,extra,roomClosed})+`
- <div class="rp-drawer port-drawer" hidden><section class="pause-paper" role="region" aria-label="Preferences">
- <h2>Preferences</h2><div class="rp-scroll">${note?'<p>'+esc(note)+'</p>':''}<div class="pause-settings">${prefs}</div>
+ <div class="rp-drawer port-drawer" hidden><section class="pause-paper guidebook option-sheet" role="region" aria-label="Preferences">
+ <header class="guide-head"><h2>Preferences</h2></header><div class="rp-scroll help-body">${note?'<p>'+esc(note)+'</p>':''}<div class="pause-settings">${prefs}</div>
  ${extra?'<h3>Match actions</h3><div class="pause-actions rp-more">'+extra+'</div>':'<div class="pause-actions rp-more"></div>'}
  </div><button type="button" class="rp-close" data-rp-close-preferences>Back to pause menu</button></section></div>`
  }

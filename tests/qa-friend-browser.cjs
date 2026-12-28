@@ -552,7 +552,7 @@ async function run(){
     if(!completed)for(const button of ['#menu','#online-concede','#confirm-concede'])await tap(pages[loser],button)
     for(const [seat,p] of Object.entries(pages)){
       await p.locator('.result #online-home').waitFor()
-      assert.match(await p.innerText('.result'),seat===winner?/You win/i:/friend wins/i)
+      assert.match(await p.innerText('.result'),seat===winner?/Victory!/i:/Defeat/i)
       const final=await read(p)
       assert.equal(final.revision,completed?.revision??room.revision+1)
       assert.equal(final.state.resultReason,heist?'twoCores':'concession')

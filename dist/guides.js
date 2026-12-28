@@ -105,10 +105,11 @@ function align(){
  if(['account','campaign'].includes(active.id)&&(!r||r.top>=top+box.height))y=top;
  if(active.id==='decks'&&!r)y=bottom-box.height;
  if(active.id==='results'){
-  // Never hide the result itself: hang above its board, or below the reward.
-  const sheet=first('#modal-root .modal')?.getBoundingClientRect();
-  if(sheet&&sheet.top-box.height-12>=top)y=sheet.top-box.height-12;
-  else if(!r)y=bottom-box.height;
+  // Never hide the outcome or its buttons: hang above the sheet, or else over
+  // the painting at its top.
+  const sheet=first('#modal-root .modal')?.getBoundingClientRect(),scene=first('.rv-scene')?.getBoundingClientRect();
+  y=sheet?Math.max(top,sheet.top-box.height-12):bottom-box.height;
+  if(scene)x=Math.max(margin,scene.left+scene.width/2-box.width/2);
  }
  if(active.type==='tip'&&r){
   // If a note would land in the hand, pin it on the other side.
@@ -142,9 +143,10 @@ function paint(){
  // The page goes grey around the one thing being explained, exactly as in a
  // lesson. Tips arrive during play, so they never grey the battle.
  if(a.type!=='tip')Focus.light('guide',()=>{
-  const r=inView(a.anchor),p=4;
-  if(host&&spot(r)!==placed)requestAnimationFrame(align);
-  return {hexes:[],figures:[],others:[],rects:r?.width&&r.height?[{x:r.left-p,y:r.top-p,w:r.width+2*p,h:r.height+2*p},...Focus.seals(a.anchor,pane(a.anchor))]:[]};
+  // A result stays lit as a whole. The ring marks the part being explained.
+  const r=inView(a.id==='results'&&first('.result-sheet')||a.anchor),p=4;
+  if(host&&spot(inView(a.anchor))!==placed)requestAnimationFrame(align);
+  return {hexes:[],figures:[],others:[],rects:r?.width&&r.height?[{x:r.left-p,y:r.top-p,w:r.width+2*p,h:r.height+2*p},...(a.anchor?Focus.seals(a.anchor,pane(a.anchor)):[])]:[]};
  });
  const last=a.n===a.rows.length-1;
  const hasTry=action==='evolution'||action==='crew'||action==='general'||action==='inspect'||action==='quiz'||action==='preview';

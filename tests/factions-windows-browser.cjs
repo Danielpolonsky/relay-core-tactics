@@ -68,7 +68,7 @@ require('node:fs').mkdirSync(out,{recursive:true})
     // pointer: sign opens its faction, window opens its general
     await p.locator('[data-open-faction="frost"]').click();await p.locator('.gallery[data-gallery="frost"]').waitFor({timeout:15000})
     await p.locator('.gallery-back').first().click();await p.locator('.port-factions.fac-windows').waitFor()
-    await p.locator('[data-unit-info="kingbriar"]').click();await p.waitForFunction(()=>!document.querySelector('.port-factions.fac-windows'),null,{timeout:15000})
+    await p.locator('[data-unit-info="kingbriar"]').click();await p.waitForFunction(()=>{const front=document.querySelector('#modal-root > .overlay'),menu=document.querySelector('.port-factions.fac-windows')?.closest('.overlay');return front?.querySelector('.painted-inspector')&&menu&&menu!==front&&menu.inert&&menu.getAttribute('aria-hidden')==='true'},null,{timeout:15000})
     const after=await p.evaluate(()=>({gallery:document.querySelector('.gallery')?.dataset.gallery||null,sheet:document.querySelector('#modal-root .modal')?.className||null,text:document.querySelector('#modal-root')?.innerText.slice(0,400)}))
     assert.ok(/King Briar/i.test(after.text),tag+' general opens King Briar '+JSON.stringify(after))
     report.at(-1).general=after.gallery||after.sheet

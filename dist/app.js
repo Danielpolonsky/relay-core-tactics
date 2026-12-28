@@ -1,6 +1,7 @@
 import {collectionFace,collectionPortrait,setCollectionLevels,collectionHeader,statGlyph} from './ferry/collection.js';
 import {inspectionHarbor} from './ferry/insignia.js';
 import {mark as harborMark} from './ferry/harbor.js';
+import {resultScene} from './ferry/results.js';
 import {wireLanternHome} from './ferry/lantern-home.js';
 import * as Field from './ferry/field.js';
 import * as Combat from './ferry/combat.js';
@@ -265,12 +266,11 @@ function starterTrialMenu(){
   $('#trial-resume').onclick=closeModal;
  }else{
   const outcome=state.winner==='S'?'win':state.winner===null?'draw':'loss';
-  const title=outcome==='win'?'Trial victory':outcome==='draw'?'Trial drawn':'Trial complete';
-  modal('<div class="eyebrow">STARTER TRIAL</div><h2 class="reward-title">'+title+'</h2>'+
-   '<p>'+esc(factionName(state.players.S.faction))+' · '+E.general(state,'S').health+' vs '+E.general(state,'N').health+' general health</p>'+
-   '<p>This was practice. Your starter choice is still open.</p>'+
-   '<div class="modal-actions"><button id="trial-back" class="primary">Back to starters</button><button id="trial-again" class="secondary">Try again</button></div>',
-   'result match-sheet result-sheet standard-sheet reward-page outcome-'+outcome);
+  modal(resultPicture('S')+'<div class="eyebrow">Starter trial</div><h2 class="reward-title">'+outcomeTitle(outcome)+'</h2>'+
+   '<p class="result-reason">'+esc(outcomeReason('S'))+'</p><div class="rs-side">'+healthHTML('S')+
+   '<p class="result-note">This was practice. Your starter choice is still open.</p>'+
+   '<div class="modal-actions"><button id="trial-back" class="primary">Back to starters</button><button id="trial-again" class="secondary">Try again</button></div></div>',
+   resultSheet(outcome));
   $('#trial-again').onclick=()=>location.reload();
  }
  $('#trial-back').onclick=leaveStarterTrial;
@@ -299,11 +299,24 @@ const transport=()=>canonicalActive?canonicalRoom:friendRoom;
 const friendDecks=(format=friendFormat)=>format==='friend-collection'?collectionDecks().filter(canEarn):allDecks();
 function onlineIntro(invite=''){
  if(canonicalActive){canonicalRoom?.stop();canonicalActive=false;canonicalView=null;}if(!collectionUI?.authoritative||!collectionDecks().some(canEarn))friendFormat='baseline';
- modal(`${closeButton()}<div class="eyebrow">PRIVATE FRIEND MATCH</div><h2>Play together.</h2><p>Share a code to play without rewards. Both players must sign in to use card levels.</p><div class="setup-grid"><label>YOUR NAME<input id="online-name" maxlength="24" placeholder="Your name"></label><label>GAME MODE<select id="online-objective"><option value="assault" ${setupObjective==='assault'?'selected':''}>General Assault</option><option value="heist" ${setupObjective==='heist'?'selected':''}>Core Heist</option></select></label><label>FRIEND LEVELS<select id="friend-format"><option value="baseline" ${friendFormat==='baseline'?'selected':''}>Equalized · printed stats</option><option value="friend-collection" ${friendFormat==='friend-collection'?'selected':''} ${!collectionUI?.authoritative||!collectionDecks().some(canEarn)?'disabled':''}>Owned levels &amp; evolutions</option></select></label><label>YOUR DECK<select id="online-deck">${friendDecks().map((d,i)=>'<option value="'+i+'" '+(d.id===activeDeck().id?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><label>ARENA<select id="online-map">${C.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}</select></label></div><button class="primary" id="online-create">Create room →</button><div class="online-join"><label>INVITE LINK OR ROOM CODE<input id="online-code" value="${esc(invite)}" placeholder="Paste an invite link or room code"></label><button class="secondary" id="online-join">Join room →</button></div>${friendRoom.saved()?'<button class="secondary" id="online-resume">Reconnect to my room →</button>':''}<p id="online-error" role="alert"></p><p class="corner-tip">Return in this browser within 7 days. First turn is random.</p>`);
+ modal(`${closeButton()}<div class="eyebrow">PRIVATE FRIEND MATCH</div><h2>Play together.</h2><p>Share a code to play. No rewards. Card levels need both players signed in.</p><div class="setup-grid"><label>YOUR NAME<input id="online-name" maxlength="24" placeholder="Your name"></label><label>GAME MODE<select id="online-objective"><option value="assault" ${setupObjective==='assault'?'selected':''}>General Assault</option><option value="heist" ${setupObjective==='heist'?'selected':''}>Core Heist</option></select></label><label>FRIEND LEVELS<select id="friend-format"><option value="baseline" ${friendFormat==='baseline'?'selected':''}>Equalized · printed stats</option><option value="friend-collection" ${friendFormat==='friend-collection'?'selected':''} ${!collectionUI?.authoritative||!collectionDecks().some(canEarn)?'disabled':''}>Owned levels &amp; evolutions</option></select></label><label>YOUR DECK<select id="online-deck">${friendDecks().map((d,i)=>'<option value="'+i+'" '+(d.id===activeDeck().id?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><label>ARENA<select id="online-map">${C.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}</select></label></div><button class="primary" id="online-create">Create room →</button><div class="online-join"><label>INVITE LINK OR ROOM CODE<input id="online-code" value="${esc(invite)}" placeholder="Paste an invite link or room code"></label><button class="secondary" id="online-join">Join room →</button></div>${friendRoom.saved()?'<button class="secondary" id="online-resume">Reconnect to my room →</button>':''}<p id="online-error" role="alert"></p><p class="corner-tip">Return in this browser within 7 days. First turn is random.</p>`);
  wireClose();$('[data-close]').onclick=()=>welcome('battle');$('#online-objective').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value;setupObjective=$('#online-objective').value;onlineIntro($('#online-code').value);$('#online-name').value=name;$('#online-map').value=map;};$('#friend-format').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value,code=$('#online-code').value;friendFormat=$('#friend-format').value;onlineIntro(code);$('#online-name').value=name;$('#online-map').value=map;};
  $('#online-create').onclick=e=>roomAction(e.currentTarget,async()=>{onlineEnabled=true;onlineView=null;await friendRoom.create({contentHash:E.CONTENT_HASH,objective:setupObjective,mapId:$('#online-map').value,name:$('#online-name').value,collectionFormat:friendFormat,deck:friendDecks()[Number($('#online-deck').value)]});});
  $('#online-join').onclick=e=>roomAction(e.currentTarget,async()=>{const raw=$('#online-code').value.trim();let code=raw;try{code=new URLSearchParams(new URL(raw).hash.slice(1)).get('room')||raw;}catch{}code=code.replace(/[\s·-]+/g,'').toUpperCase();if(!/^[A-F0-9]{16}$/.test(code))throw new Error('Enter an invite link or 16-character room code.');onlineEnabled=true;onlineView=null;await friendRoom.join(code,$('#online-name').value,friendFormat);});
  if($('#online-resume'))$('#online-resume').onclick=e=>roomAction(e.currentTarget,async()=>{onlineEnabled=true;onlineView=null;friendRoom.session=friendRoom.saved();await friendRoom.resume();});
+ fitRoomKeyboard($('#modal-root .modal'));
+}
+// Keep the friend room form inside the space left above an on-screen keyboard.
+function fitRoomKeyboard(dialog){
+ const vv=window.visualViewport;if(!vv||!dialog)return;
+ const fit=()=>{
+  if(!dialog.isConnected){vv.removeEventListener('resize',fit);return;}
+  const field=document.activeElement,keyed=vv.height<innerHeight-90&&dialog.contains(field)&&field.matches('input,textarea');
+  dialog.classList.toggle('room-keyboard',keyed);
+  if(keyed){dialog.style.setProperty('--room-visible-height',Math.round(vv.height)+'px');field.scrollIntoView({block:'nearest'});}
+  else dialog.style.removeProperty('--room-visible-height');
+ };
+ vv.addEventListener('resize',fit);dialog.addEventListener('focusin',()=>requestAnimationFrame(fit));
 }
 function onlineLobby(){
  const room=onlineView;setupObjective=room.objective;const decks=friendDecks(room.progression?.kind??'baseline'),own=room.players[room.you],other=room.players[E.other(room.you)],selected=decks.findIndex(d=>own.deck?JSON.stringify(d.characters)===JSON.stringify(own.deck.characters)&&JSON.stringify(d.commonCards)===JSON.stringify(own.deck.commonCards):d.id===activeDeck().id);
@@ -412,14 +425,16 @@ function onlineMenu(){
  if($('#online-concede'))$('#online-concede').onclick=()=>confirmConcede(()=>sendOnline({type:'concede'}));
 }
 function leaveOnline(){if(canonicalActive)return closeCanonicalView();cancelEntry();document.body.classList.remove('online-trouble');onlineEnabled=false;onlineView=null;friendRoom.stop();scene=null;replay=null;busy=false;clearSelection();if(savedGame)({state,initial,log}=structuredClone(savedGame));else{state=E.createMatch({objective:'assault'});initial=structuredClone(state);log=[];}drawTiles();render();welcome();history.replaceState(null,'',location.pathname+location.search);}
-function onlineResult(){if(canonicalActive)return canonicalResult();modal(`<div class="eyebrow">FRIEND MATCH · COMPLETE</div><h2 class="reward-title">${state.winner===null?'A draw.':state.winner===onlineView.you?'You win!':'Your friend wins.'}</h2><p>${state.resultReason==='concession'?'Match conceded.':'The match is complete.'} Final position saved in this room.</p><div class="modal-actions"><button id="online-view-final" class="primary">View final board</button><button id="online-home" class="secondary">Back to menu</button></div>`,`result match-sheet result-sheet standard-sheet reward-page outcome-${state.winner===null?'draw':state.winner===onlineView.you?'win':'loss'}`);$('#online-view-final').onclick=closeModal;$('#online-home').onclick=leaveOnline;}
+function onlineResult(){
+ if(canonicalActive)return canonicalResult();
+ const you=onlineView.you,outcome=outcomeFor(you);
+ modal(`${resultPicture(you)}<div class="eyebrow">Friend match</div><h2 class="reward-title">${outcomeTitle(outcome)}</h2>
+  <p class="result-reason">${esc(outcomeReason(you))}</p><div class="rs-side">${healthHTML(you)}<p class="result-note">Final position saved in this room.</p>
+  <div class="modal-actions"><button id="online-home" class="primary">Back to menu</button><button id="online-view-final" class="secondary">View final board</button></div></div>`,resultSheet(outcome));
+ $('#online-view-final').onclick=closeModal;$('#online-home').onclick=leaveOnline;}
 
 function openSignIn(create=false){if(standalonePractice){toast('Accounts are available in the hosted game.');return;}accountMode=create?'create':'signin';welcome('account');if(!matchMedia('(pointer:coarse)').matches)$('#acct-user')?.focus({preventScroll:true});}
-function openPlayEntry(){
- const chapterPainted=['garden/page.webp','garden/sign-brass.webp','first-chapter-assets/campaign-plaque.webp'].every(src=>menuPaintURL(src)!==src);
- modal(closeButton()+`<header class="chapter-heading"><img class="chapter-crest" src="${menuPaintURL('first-chapter-assets/crest.webp')}" alt=""><span class="chapter-kicker">First chapter</span><h2>Begin your journey</h2></header><div class="chapter-paths"><button class="chapter-choice chapter-campaign" id="play-create" type="button"><img src="${menuPaintURL('first-chapter-assets/campaign.webp')}" alt=""><span class="chapter-label"><strong>Start Campaign</strong><small>Create an account<br>Unlock factions &amp; earn cards</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><div class="chapter-divider"><i></i><span>Other paths</span><i></i></div><button class="chapter-choice" id="play-signin" type="button"><img src="${menuPaintURL('first-chapter-assets/signin.webp')}" alt=""><span class="chapter-label"><strong>Sign in</strong><small>Continue your collection</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button><button class="chapter-choice" id="play-practice" type="button"><img src="${menuPaintURL('first-chapter-assets/practice.webp')}" alt=""><span class="chapter-label"><strong>Practice</strong><small>No account needed</small></span><span class="chapter-chevron" aria-hidden="true">›</span></button></div>`,'match-sheet first-chapter-sheet'+(chapterPainted?' chapter-paints-ready':''));
- returnHome=true;wireClose();$('#play-create').onclick=()=>openSignIn(true);$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true,quick:true});
-}
+function openPlayEntry(){openBattleChoices(true);}
 function offerFirstTutorial(continueEntry){
  rememberFirstVisit('pending')
  modal(welcomePortalHTML(),'first-tutorial-sheet welcome-portal-sheet')
@@ -449,11 +464,38 @@ function returnFromFirstTutorial(){
  if(!firstTutorialReturn)return false;
  const resume=firstTutorialReturn;firstTutorialReturn=null;void resume();return true;
 }
-function openBattleChoices(){
- if(!requireCollection())return;
- const pending=collectionUI.ranked?.().status;
- modal(closeButton()+`<div class="sheet-heading"><div class="eyebrow">RELAY · BATTLE</div><h2>Choose your battle</h2></div><div class="modal-actions">${pending&&pending!=='idle'?'<button class="primary" id="battle-resume">Resume online battle</button>':''}<button class="primary" id="battle-ranked">Ranked · find an opponent</button><button class="secondary" id="battle-collection">Collection battle · play a rival</button><button class="secondary" id="battle-campaign">Campaign · unlock factions</button><button class="secondary" id="battle-practice">Practice · fixed stats</button></div><p class="corner-tip">Collection and ranked rewards are saved to your account. Practice is unranked.</p>`,'match-sheet standard-sheet');
- returnHome=true;wireClose();if($('#battle-resume'))$('#battle-resume').onclick=resumeAuthoritativeBattle;$('#battle-ranked').onclick=openRanked;$('#battle-collection').onclick=quickBattle;$('#battle-campaign').onclick=()=>campaignLink();$('#battle-practice').onclick=()=>setup(activeDeck().id,{practice:true});
+function openBattleChoices(guest=false){
+ // Guests see the same sheet with the paths that work without a collection.
+ guest=guest===true;
+ if(!guest&&!requireCollection())return;
+ const pending=guest?'idle':collectionUI?.ranked?.()?.status||'idle';
+ const curve=(x,y,w,h,k)=>`M${x} ${y+h-4}V${y+k}Q${x} ${y+k*.35} ${x+w*.18} ${y+k*.14}Q${x+w*.33} ${y} ${x+w/2} ${y}Q${x+w*.67} ${y} ${x+w*.82} ${y+k*.14}Q${x+w} ${y+k*.35} ${x+w} ${y+k}V${y+h-4}Q${x+w} ${y+h} ${x+w-4} ${y+h}H${x+4}Q${x} ${y+h} ${x} ${y+h-4}Z`;
+ const clip=(id,w,h,k)=>`<clipPath id="${id}" clipPathUnits="objectBoundingBox"><path transform="scale(${1/w} ${1/h})" d="${curve(0,0,w,h,k)}"/></clipPath>`;
+ const arch=(id,w,h,k,art)=>`<span class="bp-arch" aria-hidden="true"><span class="bp-art" style="clip-path:url(#${id})">${art}</span><svg class="bp-frame" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${curve(0,0,w,h,k)}"/><path d="${curve(0,0,w,h,k)}"/><path d="${curve(0,0,w,h,k)}"/></svg></span>`;
+ const cloth=h=>`<svg class="bp-cloth" viewBox="0 0 284 ${h+8}" preserveAspectRatio="none" aria-hidden="true"><path class="bp-hem" d="M0 3.5Q142 6.5 284 3.5L275 ${h-.5}Q142 ${h+8.5} 9 ${h-.5}Z"/><path class="bp-silk" d="M0 0Q142 3 284 0L275 ${h-4}Q142 ${h+5} 9 ${h-4}Z"/><path class="bp-sheen" d="M0 0Q142 3 284 0L281 13Q142 18 3 13Z"/><path class="bp-rail" d="M0 1Q142 4 284 1"/><path class="bp-stitch" d="M6 6Q142 9 278 6L270 ${h-9}Q142 ${h-1} 14 ${h-9}Z"/></svg><i class="bp-grain" aria-hidden="true"></i>`;
+ const banner=(id,kind,mark,name,hint)=>`<button type="button" class="bp-banner bp-${kind}" id="${id}">${cloth(kind==='resume'?72:84)}<i class="bp-mark bp-${mark}" aria-hidden="true">${mark==='play'?'<svg viewBox="0 0 18 22"><path fill="#fff1d0" d="M0 0L18 11 0 22Z"/><path fill="#e9b15c" d="M0 22L18 11H0Z"/></svg>':''}</i><span class="bp-copy"><b>${name}</b> <small>${hint}</small></span>${mark==='play'?'':'<svg class="bp-chevron" viewBox="0 0 14 26" aria-hidden="true"><path d="M2 2L12 13 2 24"/></svg>'}</button>`;
+ const ticket=(id,name,hint,art)=>`<button type="button" class="bp-ticket" id="${id}">${arch('bp-small',78,82,30,art)}<span class="bp-copy"><b>${name}</b> <small>${hint}</small></span></button>`;
+ const target=(orderCard(CA.cmd_strike,1).match(/<svg[^>]*ferry-card-scene[\s\S]*?<\/svg>/)||[''])[0].replace(/viewBox="[^"]*"/,'viewBox="-1 12 72 75" preserveAspectRatio="xMidYMid slice"');
+ const practice=ticket('battle-practice','Practice',guest?'No account needed':'Fixed stats',`<i class="bp-target">${target}</i>`);
+ const actions=guest
+  ?banner('play-create','resume','play','Start Campaign','Create an account')+banner('play-signin','ranked','crown','Sign in','Use your collection')
+  :(pending!=='idle'?banner('battle-resume','resume','play','Resume online battle',pending==='queued'?'Matchmaking in progress':'Saved to your account'):'')+banner('battle-ranked','ranked','crown','Ranked','Find an opponent');
+ const tickets=guest?practice.replace('id="battle-practice"','id="play-practice"')
+  :ticket('battle-collection','Collection','Play a rival',`<i class="bp-sea"></i><i class="bp-leech">${Field.crewPortrait('leech')}</i><i class="bp-rook">${Field.crewPortrait('rook')}</i>`)+ticket('battle-campaign','Campaign','New factions','<i class="bp-map"></i>')+practice;
+ // The hidden .fp-mural tells the older sheet dressing that this has its own art.
+ modal(closeButton()+`<svg class="bp-defs" aria-hidden="true"><defs>${clip('bp-large',284,140,60)}${clip('bp-small',78,82,30)}</defs></svg><i class="fp-mural" hidden></i><div class="bp-body" data-user-text><div class="bp-scene" aria-hidden="true">${arch('bp-large',284,140,60,'<i class="bp-canal"></i><i class="bp-town"></i><i class="bp-foot"></i>')}<i class="bp-king"></i><i class="bp-rival">${Field.crewPortrait('matriarch')}</i></div><header class="bp-title"><small>RELAY · BATTLE</small><h2>Choose your battle</h2></header><div class="bp-main">${actions}</div><div class="bp-more"><p class="bp-divider"><span>${guest?'Play right away':'More ways to play'}</span></p><div class="bp-tickets">${tickets}</div></div><p class="bp-tip" role="status"></p></div>`,'match-sheet battle-picker'+(guest?' bp-guest':'')+(guest||pending!=='idle'?' bp-tall':''));
+ const tip=$('.battle-picker .bp-tip');
+ const connection=()=>{
+  if(!tip.isConnected){removeEventListener('online',connection);removeEventListener('offline',connection);return;}
+  tip.textContent=navigator.onLine===false?'You’re offline. Practice still works. Other battles need a connection.':'Collection and ranked rewards are saved to your account. Practice is unranked.';
+ };
+ addEventListener('online',connection);addEventListener('offline',connection);connection();
+ returnHome=true;wireClose();
+ if(guest){
+  $('#play-create').onclick=()=>openSignIn(true);$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true,quick:true});
+  return;
+ }
+ if($('#battle-resume'))$('#battle-resume').onclick=()=>resumeAuthoritativeBattle();$('#battle-ranked').onclick=openRanked;$('#battle-collection').onclick=quickBattle;$('#battle-campaign').onclick=()=>campaignLink();$('#battle-practice').onclick=()=>setup(activeDeck().id,{practice:true});
 }
 function canonicalTransport(){
  if(canonicalRoom)return canonicalRoom;
@@ -558,11 +600,14 @@ async function canonicalResult(){
  if(receipt&&id&&won){clearSettledConnectionWarning();presentedReceipt=receipt;showChests('victory',id,{receipt,battleContext:{rivalGeneralId:E.general(state,E.other(room.you))?.characterId||null,ownGeneralId:E.general(state,room.you)?.characterId||null},onFinish:()=>finishCanonicalResult(room,receipt)});return;}
  const suggestion=earlyDeckSuggestion(room);
  const retry=room.kind==='campaign'&&!won&&(room.stageId||receipt?.stageId);
- const reason=won&&room.kind==='campaign'?campaignWinNote(receipt):!won&&state.winner?lossDetail(room):'';
+ const timedOut=state.winner&&room.timedOutSeat;
+ const reason=timedOut?(timedOut===room.you?'Your':'Your rival’s')+' turn timer ran out.':won&&room.kind==='campaign'?campaignWinNote(receipt):'';
  const record=receipt?'Match record saved to your account.':'Final match position saved.';
- const victor=state.winner&&E.general(state,state.winner)?.characterId;
- const scene='<div class="voyage-end" aria-hidden="true">'+Field.fieldVignette(state.mapId).replaceAll('trail-','summary-')+(victor?'<i>'+Field.crewPortrait(victor)+'</i>':'')+'</div>';
- modal(`${scene}<div class="eyebrow">${esc(label.toUpperCase())} · COMPLETE</div><h2 class="reward-title">${state.winner===null?'A draw.':won?'You win!':'Your rival wins.'}</h2><p>${esc(reason||record)}</p>${suggestion?'<p data-user-text>'+esc(suggestion.text)+'</p>':''}<div class="modal-actions">${retry?'<button class="primary" id="online-retry">Try again</button>':''}<button class="${retry?'secondary':'primary'}" id="online-view-final">View final board</button>${suggestion?'<button class="secondary" id="online-campaign">Explore Campaign</button>':''}<button class="secondary" id="online-home">${room.kind==='campaign'?'Back to Campaign':'Back to menu'}</button></div>`,'result match-sheet result-sheet standard-sheet reward-page outcome-'+(won?'win':state.winner===null?'draw':'loss'));
+ const outcome=outcomeFor(room.you),leave=room.kind==='campaign'?'Back to Campaign':'Back to menu';
+ modal(`${resultPicture(room.you)}<div class="eyebrow">${esc(label)}</div><h2 class="reward-title">${outcomeTitle(outcome)}</h2>
+  <p class="result-reason">${esc(reason||outcomeReason(room.you))}</p><div class="rs-side">${healthHTML(room.you)}${receiptHTML(receipt)}
+  <p class="result-note" data-user-text>${esc(suggestion?.text||record)}</p>
+  <div class="modal-actions">${retry?'<button class="primary" id="online-retry">Try again</button>':''}<button class="${retry?'secondary':'primary'}" id="online-home">${leave}</button><button class="secondary" id="online-view-final">View final board</button>${suggestion?'<button class="secondary" id="online-campaign">Explore Campaign</button>':''}</div></div>`,resultSheet(outcome));
  $('#online-view-final').onclick=closeModal;$('#online-home').onclick=()=>finishCanonicalResult(room,receipt);
  if(retry)$('#online-retry').onclick=async()=>{
   if(canonicalBusy||canonicalReleaseBusy||canonicalView?.room?.id!==room.id)return;
@@ -572,22 +617,6 @@ async function canonicalResult(){
  };
  if(suggestion)$('#online-campaign').onclick=()=>finishCanonicalResult(room,receipt,suggestion.faction);
  if(receipt)presentedReceipt=receipt;
-}
-function lossDetail(room){
- if(room.timedOutSeat===room.you)return 'Your turn timer ran out.';
- const leader=E.general(state,room.you),rival=E.general(state,E.other(room.you));
- const name=CH[leader?.characterId]?.name||'Your general';
- const score=leader&&rival?' '+name+' had '+leader.health+' health left against '+rival.health+'.':'';
- switch(state.resultReason){
-  case 'generalDefeated':return name+' fell.'+(rival?' Your rival’s general had '+rival.health+' health left.':'');
-  case 'generalTurnCap':return 'Turn limit reached.'+score;
-  case 'crewExhausted':return 'Both crews ran out of reinforcements.'+score;
-  case 'twoCores':return 'Your rival banked a second core.';
-  case 'crewEliminated':return 'Your last crew member fell.';
-  case 'turnCap':return 'Your rival had more cores at the turn limit.';
-  case 'concession':return 'You conceded the match.';
-  default:return '';
- }
 }
 function earlyDeckSuggestion(room){
  if(!['ranked','ranked-ai'].includes(room.kind)||!state.winner||state.winner===room.you||!collectionUI)return null;
@@ -667,7 +696,7 @@ function bindPractice(key){
  }catch{if(collectionUI)collectionError='Stored collection data could not be read safely.';}
 }
 bindPractice(SAVE);
-const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved,true),topExtra:()=>dailyHTML(),
+const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved),topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
 function resumeArenaMatch(saved){arenaSettled=null;handView=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
@@ -2556,9 +2585,9 @@ const homeViews={
    <div class="sync-line"><span class="sync-dot ${syncDot()}"></span><span role="status" class="audit-sync-copy" data-owned="${ownedFactions}">${syncMessage(ownedFactions)}</span></div>
    <div class="modal-actions"><button id="sync-now" class="secondary">Sync now</button><button id="sign-out" class="secondary">Sign out</button></div>${profileStats}${account.session.googleOnly?'<section class="account-recovery"><p>This account uses Google sign-in. Manage account recovery through Google.</p></section>':`<details class="account-recovery"><summary>Recovery key · ${account.session.recoveryEnabled?'enabled':'not set'}</summary><p>Create a single-use recovery key to reset your password if lost. No email needed. Generating a new key replaces the old one.</p><form id="recovery-generate" class="account-form"><label>Current password<input id="recovery-current" type="password" autocomplete="current-password" maxlength="128" required></label><button class="primary" type="submit">Generate recovery key</button><p id="recovery-status" role="status" hidden></p></form><div id="recovery-reveal" hidden><p>Save this key privately now. It will never be shown again.</p><output id="recovery-key"></output><button id="recovery-hide" class="secondary" type="button">I saved it</button></div></details>`}<p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;
   const create=accountMode==='create',recover=accountMode==='recover';
-  return `<div class="home-head"><h2 data-user-text>${recover?'Recover account':create?'Create account':'Sign in'}</h2></div><div class="account-card">
+  return `<div class="home-head"><button type="button" class="account-back" data-home-tab="battle" aria-label="Back to Home"><span aria-hidden="true">‹</span></button><h2 data-user-text>${recover?'Recover account':create?'Create account':'Sign in'}</h2></div><div class="account-card">
    <div class="mode-switch" role="radiogroup" aria-label="Account"><button role="radio" data-account-mode="signin" aria-checked="${!create&&!recover}">Sign in</button><button role="radio" data-account-mode="create" aria-checked="${create}">Create account</button></div>
-   ${recover?'':'<button type="button" id="acct-google" hidden>Continue with Google</button>'}<form id="account-form" class="account-form" novalidate>${create?'<p class="account-warn" data-user-text>After creating your account, set up a recovery key in Account settings.</p>':recover?'<p class="account-warn">Use your saved one-time recovery key. Resetting signs out every other device. Relay cannot recover your account without a key.</p>':''}<label>Username <small>3–20 characters</small><input id="acct-user" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" aria-describedby="acct-user-err"><span id="acct-user-err" class="field-error" hidden></span></label>
+   ${recover?'':'<button type="button" id="acct-google" hidden>Continue with Google</button>'}<form id="account-form" class="account-form" novalidate>${create?'<p class="account-warn" data-user-text>Next, set up a recovery key in Account settings.</p>':recover?'<p class="account-warn">Your one-time key signs out every other device. Relay cannot recover accounts without it.</p>':''}<label>Username <small>3–20 characters</small><input id="acct-user" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" aria-describedby="acct-user-err"><span id="acct-user-err" class="field-error" hidden></span></label>
    ${recover?'<label>Recovery key<input id="acct-recovery" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="96" placeholder="Saved recovery key" required></label>':''}<label for="acct-pass">${recover?'New password':'Password'}</label><span class="pw-wrap"><input id="acct-pass" name="password" type="password" maxlength="128" autocomplete="${create||recover?'new-password':'current-password'}" required placeholder="${create||recover?'8+ characters':''}" aria-describedby="acct-pass-err"><button type="button" id="pw-toggle" class="pw-toggle" aria-controls="acct-pass" aria-pressed="false" aria-label="Show password">Show</button></span><span id="acct-pass-err" class="field-error" hidden></span>${!create&&!recover?'<button type="button" class="account-forgot secondary" data-account-mode="recover">Forgot password?</button>':''}
    <p id="account-error" class="account-error" role="alert" hidden></p>
 </form>
@@ -2583,7 +2612,7 @@ function defSheet(id,back){const c=CA[id];if(!c)return;
  const shelf=collection?.querySelector('.dc-scroll'), shelfY=shelf?.scrollTop||0;
  modal(paintedPopup({id:c.id,title:c.name,frame:inspectorFace(c,'S',c.energy),rarity:rarityLabel('card',c.id),rarityBadge:rarityBadge('card',c.id),rule,cost:c.energy,printedCost:c.energy,owner:owner?owner.name+' only':'Any crew',target,closeMode:'deck',
  extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p><p>${ciNums(linkify(b.text))}</p>`:owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
- if(collection){collection.classList.add('catalog-behind-inspector');collection.inert=true;collection.setAttribute('aria-hidden','true');$('#modal-root').append(collection);if(shelf)shelf.scrollTop=shelfY;}
+ if(collection){collection.classList.add('catalog-behind-inspector');collection.inert=true;collection.setAttribute('aria-hidden','true');$('#modal-root').append(collection);if(shelf)shelf.scrollTop=shelfY;}else $('#modal-root > .overlay')?.classList.add('inspection-harbor');
  wireClose();$('#def-back').onclick=()=>{if(collection?.isConnected){
   // The underlying collection was deliberately retained behind this inspector.
   // Restore it atomically: navigateWelcome's same-tab short circuit must not
@@ -2727,7 +2756,7 @@ function welcome(tab=homeTab,unit=null,restore=null){const arenaTheme=applyArena
  const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):factionLanding():()=>learnLanding({settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
  `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
- <div class="home-view home-${tab}${tab==='account'&&!account.signedIn&&account.online()?' guidebook':''}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+'</div><p class="account-scroll-cue" hidden>Scroll for more account details</p>'+accountActionFooter():homeViews[tab]()}</div>
+ <div class="home-view home-${tab}${tab==='account'&&!account.signedIn&&account.online()?' guidebook':''}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+accountActionFooter()+'</div><p class="account-scroll-cue" hidden>Scroll for more account details</p>':homeViews[tab]()}</div>
  ${tab==="decks"||tab==="account"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
  const homePaint=$('#modal-root .home-menu-paint');if(homePaint&&!homePaint.closest('[data-menu-painted]'))homePaint.decode().then(()=>{homePaint.closest('.home-command-menu')?.setAttribute('data-menu-painted','');}).catch(()=>{});
  const landingBitmap=$('#modal-root .secondary-approved-bitmap');if(landingBitmap&&!landingBitmap?.getAttribute('src')?.startsWith('arena-environments/'))paintLanding(landingBitmap,!preparingLanding);
@@ -2880,12 +2909,32 @@ function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=
  screenRelease=spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>collectionFace(c,c.energy,collectionState(id)==='locked'),dockHTML:gardenDock('decks'),target:cardReach(c)?.long??'',onChanged:()=>{landingPages.clear();policyMemo=null;}});
 }
 function baseRegalCrew(c){return {id:c.id,title:c.name,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),priceLabel:c.isGeneral?c.maxHealth+' / '+c.maxHealth+' HP':c.deploymentCost+' energy to deploy',cost:c.isGeneral?undefined:c.deploymentCost,owner:factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:[['Move',c.moveSpeed],['Attack',c.basicAttack],['Range',c.jabRange],['Health',c.maxHealth]],extra:'<p>'+esc(c.isGeneral?'General':unitIdentity(c))+'</p>'};}
-function unitInfo(c,from='factions',full=false){
+// Menu crew details keep the live screen they came from behind them, as spell
+// cards do. With no menu to keep, a harbor backdrop covers the idle board.
+function menuBehind(){
+ const node=$('#modal-root > .overlay:has(> .modal.home)');if(!node)return null;
+ if(!node.classList.contains('catalog-behind-inspector'))node.inspectionScroll=[...node.querySelectorAll('*')].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollTop,e.scrollLeft]);
+ return node;
+}
+function restoreMenuScroll(node){for(const [e,y,x] of node.inspectionScroll||[]){e.scrollTop=y;e.scrollLeft=x;}}
+function keepMenuBehind(node){
+ if(!node){$('#modal-root > .overlay')?.classList.add('inspection-harbor');return;}
+ node.classList.add('catalog-behind-inspector');node.inert=true;node.setAttribute('aria-hidden','true');$('#modal-root').append(node);restoreMenuScroll(node);
+}
+function returnToMenu(node,from,id){
+ if(!node?.isConnected){navigateWelcome(from,{realm:openFaction});return;}
+ modalResizeObserver?.disconnect();node.classList.remove('catalog-behind-inspector');node.inert=false;node.removeAttribute('aria-hidden');$('#modal-root').replaceChildren(node);restoreMenuScroll(node);
+ returnHome=false;homeReturn=null;homeOpener=null;homeTab=from;syncBattleAccess(true);ticket++;
+ const key=CSS.escape(id);[...node.querySelectorAll(`[data-hero="${key}"],[data-unit-info="${key}"],[data-lineup-info="${key}"]`)].find(e=>e.getClientRects().length)?.focus({preventScroll:true});
+ upgradeMenuDetail(from);
+}
+function unitInfo(c,from='factions',full=false,origin=c?.id){
  if(!c)return;
  if(!full&&collectionUI&&crewMount&&collectionUI.catalog.byId[c.id])return navigateWelcome('factions',{realm:c.faction,unit:c,focus:'.gallery-back'});
+ const behind=menuBehind();
  const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
- if(!full&&regalDetailAsset(c.id)){const a=baseRegalCrew(c),scenic=renderRegalDetail({...a,actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'});if(scenic){modal(scenic,'painted-inspector field-inspector');wireClose();$('[data-roster-codex]').onclick=()=>unitInfo(c,from,true);return;}}
- modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">${full&&regalDetailAsset(c.id)?'Back to '+esc(c.name):'Back to '+(from==='battle'?'menu':from==='decks'?'your deck':'factions')}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();const goBack=()=>full&&regalDetailAsset(c.id)?unitInfo(c,from):navigateWelcome(from,{realm:openFaction});$('#back-factions').onclick=goBack;$('.log-back').setAttribute('aria-label',$('#back-factions').textContent);$('.log-back').onclick=goBack;$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from));}
+ if(!full&&regalDetailAsset(c.id)){const a=baseRegalCrew(c),scenic=renderRegalDetail({...a,actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'});if(scenic){modal(scenic,'painted-inspector field-inspector');keepMenuBehind(behind);$('[data-close]').onclick=()=>returnToMenu(behind,from,origin);$('[data-roster-codex]').onclick=()=>unitInfo(c,from,true,origin);return;}}
+ modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">${full&&regalDetailAsset(c.id)?'Back to '+esc(c.name):'Back to '+(from==='battle'?'menu':from==='decks'?'your deck':'factions')}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');keepMenuBehind(behind);const goBack=()=>full&&regalDetailAsset(c.id)?unitInfo(c,from,false,origin):returnToMenu(behind,from,origin);$('#back-factions').onclick=goBack;$('.log-back').setAttribute('aria-label',$('#back-factions').textContent);$('.log-back').onclick=goBack;$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from,false,origin));}
 function quickBattle(){if(account.signedIn&&!standalonePractice){if(!requireCollection())return;if(collectionUI?.authoritative){if(setupObjective!=='assault'){toast('Earned progression uses General Assault. Core Heist is available in practice.');setupObjective='assault';}return startAuthoritativeBattle('solo',activeDeck().id);}}if(!requireCollection())return;const d=activeDeck();if(!fixedStatOnly()&&!canEarn(d)){toast('This mode needs an owned deck. Open Practice or Campaign.');return setup('',{practice:true});}const fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
 function resumeMatch(){
@@ -2984,17 +3033,17 @@ function setup(selected='',keep={}){
  // The keyboard handler uses data attributes to restore focus. Distinguish
  // the "local" choice in Play rules from the one in Opponent.
  const seg=(select,items,cls='')=>`<div class="seg ${cls}" role="radiogroup" data-seg="${select}">${items.map(([v,label,sub])=>`<button type="button" role="radio" data-choice-group="${select}" data-val="${v}">${label}${sub?`<small>${sub}</small>`:''}</button>`).join('')}</div>`;
- const diff=difficultyProfile(settings.difficulty).id;
- modal(`<div class="setup-shell"><header class="setup-top"><div class="setup-scene" aria-hidden="true"></div><button class="icon-btn back-btn" data-close aria-label="Back">‹</button><div class="setup-title"><small>CUSTOM MATCH</small><h2 data-user-text>Set up a battle</h2></div><button id="setup-friend" class="slot-edit" aria-label="Friend room: play with a friend">Friend room</button></header>
- <div class="setup-view"><div class="setup-row setup-rules-choice"><span class="setup-label">PLAY RULES</span><select id="collection-mode" class="sr-select" aria-label="Play rules"><option value="owned" ${practice?'':'selected'} ${A&&earned.length?'':'disabled'}>Collection battle · server-chosen rival</option><option value="practice" ${practice?'selected':''}>Fixed-stat practice · no collection rewards</option><option value="local" ${earned.length?'':'disabled'}>Pass &amp; play · fixed stats, no rewards</option></select>${seg('collection-mode',[['owned','Collection'],['practice','Practice'],['local','Local decks']],'rules-choice')}</div><p class="setup-hint" id="collection-mode-note" aria-live="polite"></p>
+ const diff=difficultyProfile(settings.difficulty).id,entry=keep.entry||(keep.quick?'practice':'custom'),onlyPractice=!earned.length;
+ modal(`<div class="setup-shell"><header class="setup-top"><div class="setup-scene" aria-hidden="true"></div><button class="icon-btn back-btn" data-close aria-label="Back">‹</button><div class="setup-title"><small>${entry==='practice'?'PRACTICE':'CUSTOM MATCH'}</small><h2 data-user-text>Set up a battle</h2></div><button id="setup-friend" class="slot-edit" aria-label="Friend room: play with a friend">Friend room</button></header>
+ <div class="setup-view"><div class="setup-row setup-rules-choice${onlyPractice?' only-practice':''}"><span class="setup-label">PLAY RULES</span><select id="collection-mode" class="sr-select" aria-label="Play rules"><option value="owned" ${practice?'':'selected'} ${A&&earned.length?'':'disabled'}>Collection battle · server-chosen rival</option><option value="practice" ${practice?'selected':''}>Fixed-stat practice · no collection rewards</option><option value="local" ${earned.length?'':'disabled'}>Pass &amp; play · fixed stats, no rewards</option></select>${seg('collection-mode',[['owned','Collection'],['practice','Practice'],['local','Local decks']],'rules-choice')}</div><p class="setup-hint" id="collection-mode-note" aria-live="polite"></p>
   <select id="objective-select" class="sr-select" aria-label="Game mode"><option value="assault" ${A?'selected':''}>General Assault · 4 + general</option><option value="heist" ${A?'':'selected'}>Core Heist · 3 units</option></select>
   ${seg('objective-select',[['assault','General Assault','Defeat the general'],['heist','Core Heist','Bank two cores']],'big')}
   <section class="matchup">
    <div class="deck-slot you" id="you-slot"><div class="slot-face" data-user-text></div><select id="squad-select" class="slot-select" aria-label="Your deck">${opts(selected,practice?presets:earned)}</select></div>
-   <div class="vs-row"><button id="edit-crew" class="slot-edit">${inkIcon('build',16)}<span>Edit deck</span></button><span class="vs-badge" aria-hidden="true">VS</span><button id="swap-decks" class="slot-edit">⇅<span>Swap</span></button></div>
+   <div class="vs-row"><button id="edit-crew" class="slot-edit">${inkIcon('build',16)}<span>Edit deck</span></button><span class="vs-badge" aria-hidden="true">VS</span><button id="swap-decks" class="slot-edit"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 16V4M3 7l3-3 3 3M14 4v12M11 13l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Swap</span></button></div>
    <div class="deck-slot rival" id="rival-slot"><div class="slot-face" data-user-text></div><select id="rival-select" class="slot-select" aria-label="Rival deck">${opts(rivalDefault)}</select></div>
   </section>
-  <div class="setup-options">
+  <div class="setup-options"><details class="setup-fold" ${keep.quick?'':'open'}><summary><span>Match options</span><small>Opponent, first turn, difficulty and arena</small></summary>
   <section class="setup-card">
    <div class="setup-row"><span class="setup-label">OPPONENT</span><select id="mode-select" class="sr-select" aria-label="Play mode"><option value="solo">Solo vs bot</option><option value="local">Pass & play</option></select>${seg('mode-select',[['solo','Bot'],['local','Pass &amp; play']])}</div>
    <div class="setup-row"><span class="setup-label">FIRST TURN</span><select id="first-select" class="sr-select" aria-label="First turn"><option value="S">South / You</option><option value="N">North / Rival</option></select>${seg('first-select',[['S','You'],['N','Rival']])}</div>
@@ -3002,26 +3051,20 @@ function setup(selected='',keep={}){
    <div class="setup-row"><span class="setup-label">ARENA</span><select id="map-select" class="sr-select" aria-label="Arena">${C.maps.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>${seg('map-select',C.maps.map(m=>[m.id,m.name]))}</div>
   </section>
   <div class="setup-links"><button id="setup-campaign" type="button" class="secondary"><b>Campaign</b><small>Unlock faction decks</small></button>${botRosterEntryHTML()}</div>
-  <p class="setup-rules">${A?'4 crew + general':'3 crew'} · 14 cards · 5 in hand · 2–6 energy<br>Pay to deploy. Each crew member can return once.${A?' Generals stay home and cannot heal.':''}</p>
+  <p class="setup-rules">${A?'4 crew + general':'3 crew'} · 14 cards · Each crew member can return once</p></details>
   </div>
  </div>
  <div class="setup-foot"><button class="battle-btn" id="start-match"><span>Start match</span><small id="start-sub"></small></button></div></div>`,'match-setup');
  wireClose();
- // Keep the primary practice route focused on picking decks. Players who
- // opened Custom explicitly get all the controls immediately.
- let fold;
- if(keep.quick){
-  const options=$('.setup-view .setup-card');
-  fold=document.createElement('details');
-  fold.className='setup-fold';
-  fold.innerHTML='<summary><span>Match options</span><small>Opponent, first turn, difficulty and arena</small></summary>';
-  options.before(fold);fold.append(options);
-  fold.ontoggle=()=>{if(fold.open)fold.scrollIntoView({block:'nearest',behavior:'instant'})};
- }
+ // Practice opens on decks, mode and Start. Players who opened Custom
+ // explicitly get all the controls immediately. Only a tap moves the page.
+ const fold=$('.setup-fold');let tapped=false;
+ fold.querySelector('summary').onclick=()=>{tapped=true;};
+ fold.ontoggle=()=>{if(tapped&&fold.open)fold.scrollIntoView({block:'nearest',behavior:'instant'});};
  // Both Snowcap and Hail have explicit, stable IDs. Never rewrite a saved deck.
  const deckOf=id=>presets.find(p=>p.id===id);
  const slot=(d,team)=>{const fid=E.factionOf(d),f=faction(fid),g=C.generals.find(x=>x.faction===fid);
-  return `<span class="slot-label">${team==='S'?'YOUR DECK':'RIVAL'} · ${f.name.toUpperCase()}</span><span class="slot-crew">${d.characters.map((id,i)=>`<span class="slot-unit" style="--i:${i}">${Field.crewPortrait(id)}<i class="slot-cost" aria-hidden="true"><i class="gold-bolt"></i>${CH[id].deploymentCost}</i></span>`).join('')}${A?`<span class="slot-general">${Field.crewPortrait(g.id)}</span>`:''}</span><span class="slot-name"><b data-user-text>${esc(d.name)}</b><small>${f.mechanic||f.species} · ${E.personalCards(d).length} personal spells</small></span><span class="slot-change" aria-hidden="true">Change ▾</span>`;};
+  return `<span class="slot-label">${team==='S'?'YOU':'RIVAL'} · ${f.name.toUpperCase()}</span><span class="slot-crew">${d.characters.map((id,i)=>`<span class="slot-unit" style="--i:${i}">${Field.crewPortrait(id)}<i class="slot-cost" aria-hidden="true"><i class="gold-bolt"></i>${CH[id].deploymentCost}</i></span>`).join('')}${A?`<span class="slot-general">${Field.crewPortrait(g.id)}</span>`:''}</span><span class="slot-name"><b data-user-text>${esc(d.name)}</b><small>${f.mechanic||f.species}</small></span><span class="slot-change" aria-hidden="true">Change ▾</span>`;};
  const syncSeg=()=>$$('[data-seg]').forEach(g=>{const sel=$('#'+g.dataset.seg);sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');if(!g.hasAttribute('aria-label')){const lab=(sel.labels?.[0]?.childNodes[0]?.textContent||sel.getAttribute('aria-label')||'').trim();if(lab)g.setAttribute('aria-label',lab.charAt(0)+lab.slice(1).toLowerCase());}g.classList.toggle('off',sel.disabled);const bs=[...g.querySelectorAll('button')],any=bs.some(b=>b.dataset.val===sel.value);bs.forEach((b,i)=>{const on=b.dataset.val===sel.value;b.setAttribute('aria-checked',String(on));b.disabled=sel.disabled||!![...sel.options].find(o=>o.value===b.dataset.val)?.disabled;b.tabIndex=!b.disabled&&(on||(!any&&i===0))?0:-1;});});
  const refresh=()=>{
   const rule=$('#collection-mode').value,assigned=rule==='owned',owned=rule!=='practice',ours=owned?earned:presets,theirs=rule==='local'?earned:presets;
@@ -3032,7 +3075,7 @@ function setup(selected='',keep={}){
   $('#swap-decks').disabled=assigned||!ours.some(d=>d.id===$('#rival-select').value);
   for(const id of ['map-select','first-select','rival-select'])$('#'+id).disabled=assigned;
   $('.setup-view .setup-card').hidden=assigned;
-  if(fold)fold.hidden=assigned;
+  fold.hidden=assigned;
   $('#setup-ai-opponents').hidden=assigned;
   $('#collection-mode-note').textContent=assigned
    ?'Earn rewards against a rival chosen by Relay.'
@@ -3060,7 +3103,7 @@ function setup(selected='',keep={}){
  if(keep.rival&&$('#rival-select')&&[...$('#rival-select').options].some(o=>o.value===keep.rival))$('#rival-select').value=keep.rival;if(keep.difficulty&&$('#difficulty-select'))$('#difficulty-select').value=keep.difficulty;
  $$('[data-seg] button').forEach(b=>b.onclick=()=>{const sel=$('#'+b.closest('[data-seg]').dataset.seg);if(sel.disabled||b.disabled||sel.value===b.dataset.val)return;sel.value=b.dataset.val;sel.dispatchEvent(new Event('change',{bubbles:true}));});
  // Keep the play rules separate from the opponent. Practice can also use pass & play.
- const setupChoices=()=>({quick:!!fold&&!fold.open,practice:$('#collection-mode').value==='practice',
+ const setupChoices=()=>({entry,quick:!fold.open,practice:$('#collection-mode').value==='practice',
   collectionMode:$('#collection-mode').value,mode:$('#mode-select').value,map:$('#map-select').value,first:$('#first-select').value,
   rival:$('#rival-select').value,difficulty:$('#difficulty-select').value,squad:$('#squad-select').value});
  $('#objective-select').onchange=()=>{setupObjective=$('#objective-select').value;setup('',{...setupChoices(),rival:null});};
@@ -3304,7 +3347,48 @@ function startLesson(i){save();restored=false;Guides.lessonStarted(i);sceneIndex
 function lessonWon(){if(Guides.lessonWon(sceneIndex))return;modal(`<div class="eyebrow">LESSON COMPLETE</div>${guideMedallion(sceneIndex)}<h2 class="reward-title">Nicely played.</h2><p>${lessonTips[sceneIndex]}</p><div class="start-row">${sceneIndex<5?'<button class="primary" id="next-lesson">Next puzzle →</button>':'<button class="primary" id="finish-lessons">Play a full match →</button>'}<button class="secondary" id="all-lessons">All puzzles</button></div>`,'result match-sheet standard-sheet reward-page training-finish');if($('#next-lesson'))$('#next-lesson').onclick=()=>startLesson(sceneIndex+1);if($('#finish-lessons'))$('#finish-lessons').onclick=setup;$('#all-lessons').onclick=lessonsMenu;}
 function showHint(){const expected=scene.actions.filter(a=>a.team==='S')[Math.min(state.history.filter(a=>a.type!=='end').length,scene.actions.filter(a=>a.team==='S').length-1)];if(!expected||expected.command.kind==='endTurn'){closeModal();toast('End your turn to start extraction.');return;}const action=lessonCommand(expected.command);closeModal();selectedCard=action.cardId||null;mode=action.type==='basic'?action.action:'printed';actorId=action.actorId;recompute();selectedAction=available.find(a=>{if(a.actorId!==action.actorId)return false;if(action.targetIds)return JSON.stringify([...(a.targetIds||[])].sort())===JSON.stringify([...action.targetIds].sort());if(action.targetId)return a.targetId===action.targetId&&(!action.recipientId||a.recipientId===action.recipientId);if(action.path?.length)return a.path?.length&&E.eq(a.path.at(-1),sceneIndex===0?{q:0,r:0}:action.path.at(-1));return true;})||null;if(selectedAction)focused=actionFocus(selectedAction)[0];render();toast(selectedAction?'Tap the highlighted target to act.':'Restart puzzle for original setup.');}
 function handover(){modal(`<div class="eyebrow" data-user-text>PASS &amp; PLAY</div><div class="big-core" style="color:${state.activeTeam==='S'?'var(--teal)':'var(--coral)'}">◆</div><h2>${state.activeTeam==='S'?'South':'North'}, you’re up.</h2><p data-user-text>Pass the phone before revealing your hand.</p><button class="primary" id="ready">Reveal my hand →</button>`,'handover');$('#ready').onclick=()=>{closeModal();banner(state.activeTeam==='S'?'SOUTH TURN':'NORTH TURN');};}
-function celebrate(team,won){const T=team,ids=E.units(state).filter(u=>u.team===T).map(u=>u.characterId),gen=E.isAssault(state)?E.general(state,T)?.characterId:null,crew=ids.filter(id=>id!==gen).slice(0,4),order=gen?[crew[0],crew[1],gen,crew[2],crew[3]].filter(Boolean):crew;const f=CH[gen||ids[0]]?.faction,line=pick(LINES[f]?.win||['']);setTimeout(()=>sound(won?'win':'lose'),200);return `<div class="podium ${won?'won':'lost'}" data-podium-faction="${esc(f||'robots')}">${won?'<div class="confetti">'+Array.from({length:18},(_,i)=>`<i style="--x:${(i*53)%100}%;--d:${(i*137)%1000}ms;--c:${['#f4c443','#3dafa5','#df785e','#b79be0','#7fd6b3'][i%5]}"></i>`).join('')+'</div>':''}<div class="podium-row">${order.map((id,i)=>`<span class="pod-unit ${id===gen?'gen':''}" style="--i:${i}">${Field.crewPortrait(id)}</span>`).join('')}</div><div class="pod-say"><b>${CH[gen||order[0]]?.name||''}:</b> “${esc(line)}”</div></div>`;}
+// Shared parts of every battle result: solo, Arena, trials, rooms, account
+// battles and lessons. Layout and paint live in ferry/results.css.
+const resultSheet=outcome=>'result match-sheet result-sheet standard-sheet reward-page outcome-'+outcome;
+const outcomeFor=seat=>state.winner===null?'draw':state.winner===seat?'win':'loss';
+const outcomeTitle=outcome=>({win:'Victory!',loss:'Defeat',draw:'A draw'})[outcome];
+function resultPicture(seat,mood=outcomeFor(seat)){
+ const lead=E.isAssault(state)?E.general(state,seat)?.characterId:null;
+ return resultScene({mood,lead,crew:E.units(state).filter(u=>u.team===seat&&!u.isGeneral).map(u=>u.characterId)});
+}
+// Lessons call this with the winning side. The picture always shows the player.
+function celebrate(team,won){
+ setTimeout(()=>sound(won?'win':'lose'),200);
+ return resultPicture(won?team:E.other(team),won?'win':'loss');
+}
+// Why the match ended, said from one seat. Pass & play names the two sides.
+function outcomeReason(seat){
+ const rival=E.other(seat),local=state.mode==='local',won=state.winner===seat,draw=state.winner===null;
+ const side=t=>t==='S'?'South':'North',fallen=CH[E.general(state,won?rival:seat)?.characterId]?.name;
+ const health=draw?'Both generals had equal health.':local?side(state.winner)+'’s general had more health.':won?'Your general had more health.':'Your rival’s general had more health.';
+ switch(state.resultReason){
+  case 'generalDefeated':return (local&&fallen||(won?'Rival':'Your')+' general'+(fallen?' '+fallen:''))+' has fallen.';
+  case 'generalTurnCap':return 'Turn limit reached. '+health;
+  case 'crewExhausted':return 'Both crews ran out of reinforcements. '+health;
+  case 'concession':return local?side(E.other(state.winner))+' conceded the match.':won?'Your rival conceded.':'You conceded the match.';
+  case 'twoCores':return (local?side(state.winner):won?'You':'Your rival')+' banked two cores.';
+  case 'crewEliminated':return (local?side(E.other(state.winner))+'’s':won?'Your rival’s':'Your')+' last crew member fell.';
+  case 'turnCap':return 'Turn limit reached. '+(draw?'Both sides banked the same number of cores.':(local?side(state.winner):won?'You':'Your rival')+' banked more cores.');
+  default:return '';
+ }
+}
+// Rooms and account battles keep their move history on the server.
+function healthHTML(seat){
+ const [you,rival]=[seat,E.other(seat)].map(t=>E.isAssault(state)?E.general(state,t)?.health:state.players[t]?.score);
+ return Number.isFinite(you)&&Number.isFinite(rival)?resultTable('You','Rival',resultRow(E.isAssault(state)?'General health':'Cores banked',you,rival,true)):'';
+}
+// Only totals named by the settled receipt are shown. Nothing is estimated.
+function receiptHTML(receipt){
+ const rank=receipt?.ranked,xp=receipt?.generalXP?.xpGranted,earned=[];
+ if(Number.isInteger(rank?.trophiesAfter)&&Number.isInteger(rank.change))earned.push(`<span><b>${rank.change>0?'+':rank.change<0?'−':''}${Math.abs(rank.change)}</b> trophies <small>${rank.trophiesAfter} total</small></span>`);
+ if(xp>0)earned.push(`<span><b>+${xp}</b> general XP</span>`);
+ return earned.length?`<div class="rs-earned">${earned.join('')}</div>`:'';
+}
 async function settleCollectionResult(){
  if(!collectionUI||collectionUI.authoritative||!initial?.cabinetRun||!state?.cabinetRun||initial.cabinetOwner!==collectionUI.scope)return;
  const id=initial.cabinetRun.runId,host=$('#collection-result');if(!host)return;
@@ -3323,9 +3407,12 @@ function result(){if(tutorial)return finishTutorial();if(starterTrial)return sta
   const problem=save();
   if(problem)return showSaveProblem(problem,result,true);
  }
- arenaSettled=state.arenaRun?settleMatchRecord():null;if(arena.showResult())return;const winTeam=state.winner,viewer=viewTeam(),won=winTeam===viewer||state.mode==='local'&&winTeam!==null,A=E.isAssault(state),title=winTeam===null?'An even battle.':state.mode==='local'?(winTeam==='S'?'South':'North')+' wins.':won?'Victory!':'Defeat.',reason=A?(state.resultReason==='generalTurnCap'?'Turn limit: remaining general health decides.':state.resultReason==='crewExhausted'?'Crews permanently out: remaining general health decides.':state.resultReason==='concession'?'Match conceded.':'The general has fallen.'):(state.resultReason==='turnCap'?'Turn limit: banked score decides.':state.resultReason==='crewEliminated'?'Crew lost all remaining lives.':state.resultReason==='concession'?'Match conceded.':'2 cores banked.'),score=t=>A?E.general(state,t).health:state.players[t].score;const settled=settleMatchRecord();
+ arenaSettled=state.arenaRun?settleMatchRecord():null;if(arena.showResult())return;
+ const local=state.mode==='local',seat=local&&state.winner||viewTeam(),outcome=outcomeFor(seat),rounds=Math.ceil(state.globalTurn/2);
+ const title=local&&state.winner?(seat==='S'?'South':'North')+' wins!':outcomeTitle(outcome),settled=settleMatchRecord();
  const showRecord=practice&&state.mode==='solo';
- modal('<div class="eyebrow">'+(A?'General Assault':'Core Heist')+'</div><h2 class="reward-title">'+title+'</h2><p class="result-reason">'+reason+'</p><div class="result-rounds">'+Math.ceil(state.globalTurn/2)+(Math.ceil(state.globalTurn/2)===1?' ROUND':' ROUNDS')+'</div>'+(winTeam===null?'':celebrate(winTeam,won))+'<div class="rs-side">'+storyHTML(showRecord?null:settled)+(showRecord?'<div id="practice-record" aria-live="polite"></div>':'')+(state.cabinetRun?'<div id="collection-result" aria-live="polite"></div>':'')+'<div class="start-row"><button class="primary" id="rematch">Rematch</button><button class="secondary" id="again">New match</button><button class="secondary" id="watch" aria-label="Watch replay">Replay</button><button class="secondary" id="result-home" aria-label="Main menu">Menu</button></div></div>',`result match-sheet result-sheet standard-sheet reward-page outcome-${winTeam===null?'draw':won?'win':'loss'}`);$('#rematch').onclick=rematch;$('#again').onclick=setup;$('#watch').onclick=startReplay;$('#result-home').onclick=()=>welcome('battle');if(showRecord)showPracticeRecord(settled);
+ if(state.winner!==null)setTimeout(()=>sound(outcome==='win'?'win':'lose'),200);
+ modal(resultPicture(seat)+'<div class="eyebrow">'+(E.isAssault(state)?'General Assault':'Core Heist')+' <span class="result-rounds">'+plural(rounds,'round')+'</span></div><h2 class="reward-title">'+title+'</h2><p class="result-reason">'+esc(outcomeReason(seat))+'</p><div class="rs-side">'+storyHTML(showRecord?null:settled)+(showRecord?'<div id="practice-record" aria-live="polite"></div>':'')+(state.cabinetRun?'<div id="collection-result" aria-live="polite"></div>':'')+'<div class="start-row"><button class="primary" id="rematch">Rematch</button><button class="secondary" id="again">New match</button><button class="secondary" id="watch" aria-label="Watch replay">Replay</button><button class="secondary" id="result-home" aria-label="Main menu">Menu</button></div></div>',resultSheet(outcome));$('#rematch').onclick=rematch;$('#again').onclick=setup;$('#watch').onclick=startReplay;$('#result-home').onclick=()=>welcome('battle');if(showRecord)showPracticeRecord(settled);
  if(restored&&state.cabinetRun)void settleCollectionResult();
 }
 // A record may still be queued behind another tab. Only show confirmed totals.
@@ -3365,12 +3452,14 @@ function settleMatchRecord(){
  return res;
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const resultRow=(label,a,b,main)=>`<div class="rs-row${main?' main':''}" role="row"><span role="rowheader">${label}</span><b role="cell" class="${a>b?'lead':''}">${a}</b><b role="cell" class="${b>a?'lead':''}">${b}</b></div>`;
+const resultTable=(you,rival,rows)=>`<div class="rs-table" role="table" aria-label="Match summary"><div class="rs-head" role="row"><span role="columnheader"></span><span role="columnheader">${you}</span><span role="columnheader">${rival}</span></div>${rows}</div>`;
 // Summary table (general health or cores first, then what each side did), the standout crew member, and the record line.
-function storyHTML(settled,skipScore=false){const A=E.isAssault(state),local=state.mode==='local',score=t=>A?E.general(state,t).health:state.players[t].score;let story=null;try{story=X.matchStory(E,initial,state.history);}catch{}
- const row=(label,a,b,main)=>`<div class="rs-row${main?' main':''}" role="row"><span role="rowheader">${label}</span><b role="cell" class="${a>b?'lead':''}">${a}</b><b role="cell" class="${b>a?'lead':''}">${b}</b></div>`,T=story?.teams,busyMatch=T&&(T.S.damage||T.N.damage||T.S.cards||T.N.cards);
- let html=skipScore&&!busyMatch?'':`<div class="rs-table" role="table" aria-label="Match summary"><div class="rs-head" role="row"><span role="columnheader"></span><span role="columnheader">${local?'South':'You'}</span><span role="columnheader">${local?'North':'Rival'}</span></div>${skipScore?'':row(A?'General health':'Cores banked',score('S'),score('N'),true)}${busyMatch?row('Damage dealt',T.S.damage,T.N.damage)+row('Knockouts',T.S.kos,T.N.kos)+row('Cards played',T.S.cards,T.N.cards):''}</div>`;
+function storyHTML(settled){const A=E.isAssault(state),local=state.mode==='local',score=t=>A?E.general(state,t).health:state.players[t].score;let story=null;try{story=X.matchStory(E,initial,state.history);}catch{}
+ const T=story?.teams,busyMatch=T&&(T.S.damage||T.N.damage||T.S.cards||T.N.cards);
+ let html=resultTable(local?'South':'You',local?'North':'Rival',resultRow(A?'General health':'Cores banked',score('S'),score('N'),true)+(busyMatch?resultRow('Damage dealt',T.S.damage,T.N.damage)+resultRow('Knockouts',T.S.kos,T.N.kos)+resultRow('Cards played',T.S.cards,T.N.cards):''));
  const star=story?.mvp[local&&state.winner==='N'?'N':'S'],u=star&&state.units[star],s=star&&story.units[star];
- if(u&&s)html+=`<div class="rs-mvp"><i aria-hidden="true">${Field.crewPortrait(u.characterId)}</i><span><small>Standout crew</small><b>${esc(CH[u.characterId].name)}</b></span><em>${[s.damage?s.damage+' damage':'',s.kos?plural(s.kos,'KO'):'',s.healed?s.healed+' healed':''].filter(Boolean).join(' · ')}</em></div>`;
+ if(u&&s)html+=`<div class="rs-mvp"><i aria-hidden="true">${Field.crewPortrait(u.characterId)}</i><span><small>Standout crew</small><b>${esc(CH[u.characterId].name)}</b></span><em>${[s.damage?s.damage+' damage':'',s.kos?plural(s.kos,'KO'):'',s.healed?s.healed+' healed':''].filter(Boolean).map(t=>'<strong>'+t.replace(/^\d+/,'<var>$&</var>')+'</strong>').join(' ')}</em></div>`;
  return html+recordHTML(settled);}
 function recordHTML(settled){
  let html='';

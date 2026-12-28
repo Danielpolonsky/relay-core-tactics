@@ -226,25 +226,11 @@ function prepareLog(dialog){
  const target=dialog.querySelector('.home-account')||dialog
  const sign=target.querySelector('h2')
  if(dialog.matches('.result-sheet')){
-   dialog.classList.add('voyage-result')
-   // Outcomes, medal names and the winner's quote are summary text. Turning
-   // words in them into rules buttons fragments both lines and focus order.
-   for(const summary of dialog.querySelectorAll('.eyebrow,h2,p,.podium,.rs-table,.rs-mvp,.rs-record'))summary.dataset.userText=''
-   const heading=dialog.querySelector('.eyebrow')
-   const rounds=dialog.querySelector('.result-rounds')
-   if(heading&&rounds){
-     const line=document.createElement('div')
-     line.className='voyage-tally'
-     heading.before(line)
-     line.append(heading,rounds)
-   }
-   const symbol=paths=>'<svg class="quay-emblem" aria-hidden="true" viewBox="0 0 48 48">'+paths+'</svg>'
-   const eye=symbol('<path fill="#ffe5a7" d="M1 24Q23-8 47 24Q24 56 1 24Z"/><circle fill="#893c2a" cx="24" cy="24" r="10"/><circle fill="#24343c" cx="24" cy="24" r="6"/><circle fill="#ffeccc" cx="27" cy="20" r="3"/>')
-   const home=symbol('<path fill="#ffe8b2" d="M3 21L23 3 45 21 40 26V42H27V29H20V42H7V25Z"/><path fill="#cf743d" d="M1 21L23 2 47 21 43 26 23 11 5 26Z"/>')
-   for(const [id,icon] of Object.entries({
-     'online-retry':emblem('battle'),'online-home':home,'online-campaign':emblem('rules'),'online-view-final':eye,
-     'trial-back':emblem('factions'),'trial-again':emblem('battle'),'result-home':home
-   }))dialog.querySelector('#'+id)?.insertAdjacentHTML('afterbegin',icon)
+   // Outcomes, medal names and crew names are summary text. Turning words in
+   // them into rules buttons fragments both lines and focus order.
+   for(const summary of dialog.querySelectorAll('.eyebrow,h2,p,.rs-table,.rs-mvp,.rs-record,.rs-earned'))summary.dataset.userText=''
+   dialog.querySelector('#rematch,#online-retry,#retry-training')?.insertAdjacentHTML('afterbegin',emblem('battle'))
+   return
  }
  const plain=dialog.classList.contains('standard-sheet')&&!dialog.querySelector('.fp-mural,.painted-popup,.fc-detail,.crew-hero,.setup-shell,.rk-head,.rp-menu,.rv-mast,.battle-info,.fp-panel')&&!dialog.matches('.battle-evo-sheet,.reward-page:not(.result-sheet),.reserve-journal,.rope-pause,.battle-info,.fp-sheet')
  if(sign&&(target!==dialog||plain||dialog.matches('.guide-board,.first-chapter-sheet,.journal-sheet,.saved-match-sheet'))){

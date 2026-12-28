@@ -1,0 +1,153 @@
+/* Choose your battle, screen 4 of the approved Dec 28 set.
+   --u is one pixel of the 390 x 844 drawing, so the sheet scales as a whole.
+   Text and touch targets keep their own minimum sizes. This sits in the first
+   layer because earlier layers win for !important rules. */
+@layer lanternHome{
+ .ferry-ui #modal-root .overlay:has(>.battle-picker){align-items:center!important;justify-content:center!important;padding:0!important;background:#0e1c29b0!important;backdrop-filter:none!important}
+ .ferry-ui #modal-root .modal.battle-picker{
+  --tall:677;--scene:140;--foot:44;--gap:19;--face:"Bill serif",Georgia,serif;
+  --u:min(.2564vw,calc(var(--sky)/var(--tall)),1.25px);
+  position:relative!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  width:calc(362*var(--u))!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:calc(var(--sky) - 8px)!important;
+  margin:auto!important;padding:calc(31*var(--u)) calc(26*var(--u)) calc(28*var(--u))!important;overflow:visible!important;
+  background:none!important;border:0 solid transparent!important;border-radius:0!important;box-shadow:none!important;outline:none!important;
+  border-image:url(playbill-paper.webp) 76 80 108 80 fill/calc(40*var(--u)) calc(42*var(--u)) calc(57*var(--u)) stretch!important;
+  filter:drop-shadow(0 5px 5px #0b1b2480)!important;color:#2c2430!important;text-shadow:none!important
+ }
+ .ferry-ui #modal-root .modal.battle-picker.bp-tall{--tall:768}
+ .ferry-ui #modal-root .battle-picker::before,.ferry-ui #modal-root .battle-picker::after{content:none!important}
+ .ferry-ui #modal-root .battle-picker .fp-mural{display:none!important}
+ .ferry-ui #modal-root .battle-picker .bp-defs{position:absolute!important;width:0!important;height:0!important}
+ .ferry-ui #modal-root .battle-picker .bp-body{
+  flex:0 1 auto!important;min-height:0!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none;
+  margin:calc(-6*var(--u)) 0 0!important;padding:calc(6*var(--u)) calc(13*var(--u)) calc(var(--foot)*var(--u))!important
+ }
+ .battle-picker .bp-body::-webkit-scrollbar{display:none}
+ .battle-picker i{display:block;position:absolute;font-style:normal}
+ .ferry-ui #modal-root .battle-picker svg{max-width:none!important;max-height:none!important}
+ .ferry-ui #modal-root .battle-picker .close-modal:not([hidden]){
+  position:absolute!important;inset:calc(6*var(--u)) calc(8*var(--u)) auto auto!important;transform:none!important;z-index:9!important;display:block!important;
+  width:max(44px,calc(43*var(--u)))!important;height:max(44px,calc(43*var(--u)))!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+  border:2px solid #ffd68a!important;border-radius:50%!important;font-size:0!important;color:transparent!important;
+  background:linear-gradient(45deg,transparent 44.5%,#fff1d3 44.5% 55.5%,transparent 55.5%) center/38% 38% no-repeat,linear-gradient(-45deg,transparent 44.5%,#fff1d3 44.5% 55.5%,transparent 55.5%) center/38% 38% no-repeat,#a4442e!important;
+  box-shadow:0 0 0 1.5px #4a2b2c,0 3px 2px 1px #0a162088!important
+ }
+
+ /* The painted window */
+ .battle-picker .bp-arch{display:block;position:relative}
+ .battle-picker .bp-art{display:block;position:absolute;inset:0;overflow:hidden}
+ .ferry-ui #modal-root .battle-picker .bp-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important;display:block!important}
+ .battle-picker .bp-frame path{fill:none;vector-effect:non-scaling-stroke;stroke:#975639;stroke-width:calc(7*var(--u))}
+ .battle-picker .bp-frame path:nth-child(2){stroke:#ffdc8c;stroke-width:calc(4.6*var(--u))}
+ .battle-picker .bp-frame path:nth-child(3){stroke:#583834;stroke-width:calc(2*var(--u))}
+ .battle-picker .bp-scene{position:relative;height:calc(var(--scene)*var(--u));pointer-events:none}
+ .battle-picker .bp-scene .bp-arch{height:100%}
+ .battle-picker .bp-scene .bp-art{background:radial-gradient(circle at 50% 54%,#ffeab0 0 calc(34.5*var(--u)),transparent calc(35*var(--u))),linear-gradient(#38506a,#e59a72 82%,#f6c481)}
+ .battle-picker .bp-canal{inset:33% -14% auto;height:calc(176*var(--u));background:url(lantern-canal-dusk.webp) 0 0/100% 100% no-repeat}
+ .battle-picker .bp-town{inset:2% -15.5% auto;height:calc(136*var(--u));background:url(lantern-town-dusk.webp) 0 0/100% 100% no-repeat}
+ .battle-picker .bp-foot{inset:60% 0 0;background:linear-gradient(#241f2f00,#241f2f9e)}
+ .battle-picker .bp-king{left:6%;bottom:-4.5%;height:101%;aspect-ratio:127/141;background:url(deck-king.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 5px 5px #0b1b2480)}
+ .battle-picker .bp-rival{left:48.2%;bottom:-2%;height:97%;aspect-ratio:1;filter:drop-shadow(0 4px 3px #150f1c8c)}
+ .ferry-ui #modal-root .battle-picker :is(.bp-rival,.bp-leech,.bp-rook,.bp-target)>svg{display:block!important;width:100%!important;height:100%!important}
+
+ /* Title */
+ .ferry-ui #modal-root .battle-picker .bp-title{display:block!important;margin:calc(18*var(--u)) 0 calc(11*var(--u))!important;padding:0!important;text-align:center!important}
+ .ferry-ui #modal-root .battle-picker .bp-title small{display:block!important;font:max(11px,calc(12*var(--u)))/1.2 var(--read)!important;letter-spacing:.17em!important;color:#963d28!important}
+ .ferry-ui #modal-root .battle-picker .bp-title h2{
+  margin:calc(3*var(--u)) 0 0!important;padding:0!important;max-width:none!important;width:auto!important;background:none!important;clip-path:none!important;border:0!important;
+  font:750 calc(34.5*var(--u))/1.12 var(--face)!important;letter-spacing:-.026em!important;white-space:nowrap!important;text-align:center!important;color:#2c2430!important;text-shadow:none!important
+ }
+
+ /* Cloth buttons */
+ .ferry-ui #modal-root .battle-picker .bp-main{display:grid!important;gap:calc(var(--gap)*var(--u))!important;margin:0!important;padding:0!important}
+ .ferry-ui #modal-root .battle-picker :is(.bp-banner,.bp-ticket){
+  position:relative!important;isolation:isolate;box-sizing:border-box!important;margin:0!important;min-width:0!important;border:0!important;border-radius:0!important;clip-path:none!important;transform:none;
+  background:none!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer;touch-action:manipulation;transition:transform .14s,filter .14s!important
+ }
+ .ferry-ui #modal-root .battle-picker .bp-banner{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;width:100%!important;text-align:left!important;
+  height:max(52px,calc(72*var(--u)))!important;min-height:0!important;padding:0 calc(20*var(--u)) calc(3*var(--u)) calc(24*var(--u))!important
+ }
+ .ferry-ui #modal-root .battle-picker .bp-banner.bp-ranked{height:max(58px,calc(84*var(--u)))!important;padding-left:calc(15*var(--u))!important}
+ .ferry-ui #modal-root .battle-picker .bp-cloth{position:absolute!important;z-index:-2!important;left:0!important;top:0!important;width:100%!important;height:calc(100% + 8*var(--u))!important;overflow:visible!important;display:block!important;filter:drop-shadow(0 3px 2px #3b251f55)!important}
+ .bp-cloth .bp-hem{fill:#0f3d44}.bp-cloth .bp-silk{fill:#1d5a60}.bp-cloth .bp-sheen{fill:#2c7174;opacity:.45}
+ .bp-resume .bp-hem{fill:#7c2d20}.bp-resume .bp-silk{fill:#ac4129}.bp-resume .bp-sheen{fill:#c5573a}
+ .bp-cloth :is(.bp-rail,.bp-stitch){fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+ .bp-cloth .bp-rail{stroke:#f0b563;stroke-width:1.8}.bp-cloth .bp-stitch{stroke:#eab264;stroke-width:1.1;opacity:.85}
+ .battle-picker .bp-grain{inset:0;z-index:-1;background:url(lantern-grain.webp) 0 0/96px;mix-blend-mode:soft-light;opacity:.7;clip-path:polygon(0 0,100% 0,96.8% 95%,50% 100%,3.2% 95%);pointer-events:none}
+ .battle-picker .bp-mark{position:relative;flex:none}
+ .battle-picker .bp-play{width:calc(18*var(--u));height:calc(22*var(--u));margin-right:calc(11*var(--u))}
+ .ferry-ui #modal-root .battle-picker .bp-play svg{display:block!important;width:100%!important;height:100%!important}
+ .battle-picker .bp-crown{width:calc(63*var(--u));height:calc(50.4*var(--u));margin-right:calc(16*var(--u));background:url(lantern-spots.webp) 66% 75%/512% 120% no-repeat}
+ .ferry-ui #modal-root .battle-picker .bp-copy{display:block!important;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;background:none!important;color:inherit!important}
+ .ferry-ui #modal-root .battle-picker .bp-copy :is(b,small){display:block!important;margin:0!important;padding:0!important;background:none!important;text-shadow:none!important}
+ .ferry-ui #modal-root .battle-picker .bp-banner b{font:720 calc(23*var(--u))/1.1 var(--face)!important;letter-spacing:-.022em!important;white-space:nowrap!important;color:#fff1d3!important}
+ .ferry-ui #modal-root .battle-picker .bp-banner.bp-ranked b{font-size:calc(31*var(--u))!important;line-height:1!important}
+ .ferry-ui #modal-root .battle-picker .bp-banner small{margin-top:calc(2*var(--u))!important;font:max(12px,calc(13*var(--u)))/1.2 var(--read)!important;color:#ffdfae!important}
+ .ferry-ui #modal-root .battle-picker .bp-banner.bp-ranked small{font-size:max(12px,calc(14.5*var(--u)))!important}
+ .ferry-ui #modal-root .battle-picker .bp-chevron{display:block!important;flex:none!important;width:calc(13*var(--u))!important;height:calc(25*var(--u))!important;overflow:visible!important}
+ .battle-picker .bp-chevron path{fill:none;stroke:#ffc874;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+
+ /* Paper tickets */
+ .ferry-ui #modal-root .battle-picker .bp-divider{display:flex!important;align-items:center!important;gap:calc(9*var(--u))!important;margin:calc(17*var(--u)) 0 calc(8*var(--u))!important;font:max(12px,calc(13*var(--u)))/1.25 var(--read)!important;color:#863b2a!important}
+ .ferry-ui #modal-root .battle-picker .bp-divider::before,.ferry-ui #modal-root .battle-picker .bp-divider::after{content:""!important;flex:1!important;height:1px!important;background:#985f3b!important;opacity:.6}
+ .ferry-ui #modal-root .battle-picker .bp-tickets{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:calc(10*var(--u))!important;margin:0!important;padding:0!important}
+ .ferry-ui #modal-root .battle-picker .bp-ticket{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;width:100%!important;height:auto!important;min-height:calc(153*var(--u))!important;padding:calc(6*var(--u)) calc(5*var(--u)) calc(8*var(--u))!important;
+  background:#fbeac2!important;outline:1.1px solid #a93c28;outline-offset:calc(-3*var(--u));box-shadow:0 4px 4px #8a5b3a66!important;color:#2c2430!important;text-align:center!important
+ }
+ .ferry-ui #modal-root .battle-picker .bp-ticket .bp-arch{flex:none;height:calc(82*var(--u))}
+ .battle-picker .bp-ticket .bp-frame path{stroke-width:calc(5*var(--u))}
+ .battle-picker .bp-ticket .bp-frame path:nth-child(2){stroke-width:calc(3.2*var(--u))}
+ .battle-picker .bp-ticket .bp-frame path:nth-child(3){stroke-width:calc(1.4*var(--u))}
+ .battle-picker .bp-ticket .bp-art::after{content:"";position:absolute;inset:0;background:url(lantern-grain.webp) 0 0/96px;mix-blend-mode:soft-light;opacity:.6}
+ .battle-picker .bp-sea{inset:0;background:url(land0.png) 41.4% 47%/244% auto no-repeat}
+ .battle-picker .bp-leech{left:45%;top:5%;width:62%;aspect-ratio:1;transform:scaleX(-1)}
+ .battle-picker .bp-rook{left:-7%;top:22%;width:75%;aspect-ratio:1}
+ .battle-picker .bp-map{inset:0;background:url(lantern-spots.webp) 2.5% 100%/483% auto no-repeat,radial-gradient(circle at 50% 56%,#397e7b 0 calc(37*var(--u)),#2b6a6c calc(37.6*var(--u)))}
+ .battle-picker .bp-target{inset:0}
+ .ferry-ui #modal-root .battle-picker .bp-ticket .bp-copy{padding-top:calc(9*var(--u))!important}
+ .ferry-ui #modal-root .battle-picker .bp-ticket b{font:740 max(14px,calc(17.5*var(--u)))/1.15 var(--face)!important;letter-spacing:-.024em!important;color:#2c2430!important}
+ .ferry-ui #modal-root .battle-picker .bp-ticket small{margin-top:calc(3*var(--u))!important;font:max(11px,calc(12*var(--u)))/1.2 var(--read)!important;letter-spacing:-.01em!important;color:#863b2a!important}
+ .ferry-ui #modal-root .battle-picker .bp-tip{margin:calc(20*var(--u)) auto 0!important;padding:0!important;max-width:calc(274*var(--u));font:max(12px,calc(13*var(--u)))/1.4 var(--read)!important;color:#5c3a35!important;text-align:center!important;text-wrap:balance}
+
+ /* Without an account there is one ticket, laid on its side. */
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-tickets{grid-template-columns:minmax(0,1fr)!important}
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket{flex-direction:row!important;align-items:center!important;min-height:0!important;padding:calc(9*var(--u)) calc(12*var(--u))!important;text-align:left!important}
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket .bp-arch{width:calc(84*var(--u))}
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket .bp-copy{padding:0 0 0 calc(20*var(--u))!important}
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket b{font-size:calc(25*var(--u))!important}
+ .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket small{font-size:max(12px,calc(14*var(--u)))!important}
+
+ .ferry-ui #modal-root .battle-picker button:focus-visible{outline:3px solid #166970!important;outline-offset:2px!important}
+ .ferry-ui #modal-root .battle-picker :is(.bp-banner,.bp-ticket):active{transform:scale(.975)!important;filter:brightness(.93)!important}
+ @media(hover:hover){.ferry-ui #modal-root .battle-picker :is(.bp-banner,.bp-ticket):hover{filter:brightness(1.07)!important}}
+ .ferry-ui.reduced-motion #modal-root .battle-picker button{transition:none!important}
+ @media(prefers-reduced-motion:reduce){.ferry-ui #modal-root .battle-picker button{transition:none!important}}
+
+ /* Short phones trade painting and spare paper for readable controls. */
+ @media(max-height:700px) and (orientation:portrait){
+  .ferry-ui #modal-root .modal.battle-picker{--tall:606;--scene:98;--foot:30;--gap:14}
+  .ferry-ui #modal-root .modal.battle-picker.bp-tall:not(.bp-guest){--tall:690;--scene:76;--gap:11}
+  .ferry-ui #modal-root .battle-picker:not(.bp-guest) .bp-ticket{min-height:calc(140*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker:not(.bp-guest) .bp-ticket small{margin-inline:calc(-3*var(--u))!important;letter-spacing:-.03em!important;white-space:nowrap!important}
+  .ferry-ui #modal-root .battle-picker .bp-title{margin:calc(12*var(--u)) 0 calc(7*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-tip{margin-top:calc(13*var(--u))!important}
+ }
+ @media(max-height:560px) and (orientation:landscape){
+  .ferry-ui #modal-root .modal.battle-picker,.ferry-ui #modal-root .modal.battle-picker.bp-tall{--scene:150;--foot:22;--gap:11;--u:min(calc(100vw/690),calc(var(--sky)/372),1.25px);width:calc(664*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-body{display:grid!important;grid-template:auto auto auto 1fr/calc(270*var(--u)) minmax(0,1fr)!important;column-gap:calc(24*var(--u))!important}
+  .battle-picker .bp-scene{grid-area:1/1}
+  .ferry-ui #modal-root .battle-picker .bp-title{grid-area:2/1;margin:calc(15*var(--u)) 0 0!important}
+  .ferry-ui #modal-root .battle-picker .bp-title h2{font-size:calc(31*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-tip{grid-area:3/1;margin-top:calc(12*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-main{grid-area:1/2/3/3;align-self:start;padding-right:calc(26*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-more{grid-area:2/2/5/3;align-self:end}
+  .ferry-ui #modal-root .battle-picker .bp-banner.bp-resume b{font-size:calc(20.5*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-banner{height:max(46px,calc(60*var(--u)))!important}
+  .ferry-ui #modal-root .battle-picker .bp-banner.bp-ranked{height:max(48px,calc(66*var(--u)))!important}
+  .ferry-ui #modal-root .battle-picker .bp-divider{margin:calc(10*var(--u)) 0 calc(5*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-ticket{min-height:0!important}
+  .ferry-ui #modal-root .battle-picker .bp-ticket .bp-arch{height:calc(66*var(--u))}
+ }
+}

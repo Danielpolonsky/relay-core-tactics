@@ -1,0 +1,125 @@
+/* Phone landscape. Opt-in through "Play in landscape" (html.landscape-ok).
+   Everything here is scoped to short, touch, landscape screens. Portrait and
+   desktop never match. Same layers as the rules being adapted, higher weight. */
+@layer ferryLayout{
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ /* Battle: the field takes the left column and the full height. The painted
+    header and command deck keep their portrait geometry in the right column. */
+ html.landscape-ok body.ferry-ui:not(.board-focus){
+  --side:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --col:min(calc(var(--ferry-height)*.94),calc((100vw - 2*var(--side) - 12px)/2.03));
+ }
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app{
+  width:var(--col)!important;height:var(--ferry-height)!important;
+  margin:0!important;left:calc((100vw - 2.03*var(--col))/2)!important;right:auto!important;
+  overflow:visible!important;background:none!important;box-shadow:none!important
+ }
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app .board-wrap{inset:0!important;height:100%!important}
+ /* The deployment rows sit around 61% of the drawn field. Lift the drawing so
+    those rows are centred, then trim the spare sky above the column. */
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #board{
+  inset:auto 0 0!important;height:121.8%!important;clip-path:inset(17.9% 0 0 0)
+ }
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app>*,
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app :is(.ferry-paint,.ferry-hit,#hand,#return-status,#board-zoom,#undo,#action-caption,#turn-recap,#own-chip,#rival-chip,#ferry-notice,#battle-network-note,#ferry-owner,#ferry-outcome,#selected-details,#action-options,#preview,#replay-bar){
+  translate:103cqw 0!important
+ }
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app>:is(.game-layout,.arena,.board-wrap){translate:none!important}
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #ferry-ledger{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;
+  background:linear-gradient(#173d40,#14282f 60%,#302632)!important;box-shadow:0 0 0 1px #bb955d99!important;pointer-events:none!important
+ }
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #ferry-ledger>*{display:none!important}
+
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #undo:not([hidden]){min-height:44px!important}
+
+ /* The orders occupy a separate column here. Keep both rows of touch
+    targets large even when a 568px phone makes the column narrower than 275px. */
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #replay-bar{grid-template-columns:max(44px,12.5cqw) minmax(0,1fr) max(44px,12.5cqw) 23cqw!important}
+ html.landscape-ok body.ferry-ui:not(.board-focus) #app #replay-bar button{min-height:max(44px,12.5cqw)!important}
+ @container (width < 275px) {
+  html.landscape-ok body.ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
+  html.landscape-ok body.ferry-ui:is(.f-confirm,.f-slip) #app .ferry-hit#cancel{min-height:44px!important}
+  html.landscape-ok body.ferry-ui #app :is([data-basic=handoff],#general-command),html.landscape-ok body.ferry-ui.f-confirm #app #ferry-outcome,html.landscape-ok body.ferry-ui.f-slip #app #cancel{--fb:calc(38.7cqw + 44px)}
+ }
+
+ /* Zoom fills the whole screen and pans. */
+ html.landscape-ok body.ferry-ui.board-focus #app{width:100vw!important;height:var(--ferry-height)!important}
+ html.landscape-ok body.ferry-ui.board-focus #app #board{width:100%!important;height:153cqw!important}
+ html.landscape-ok body.ferry-ui.board-focus #app #board-zoom:not([hidden]){
+  inset:8px max(8px,env(safe-area-inset-right,0px)) auto auto!important;width:48px!important;height:48px!important;font-size:24px!important
+ }
+
+ /* The first long-press lesson introduces Kiro on the field. Put its
+    explanation over the unused right column, clear of both generals. */
+ html.landscape-ok body.ferry-ui #ferry-lesson[data-step="kiro"] section{
+  left:calc(75vw - env(safe-area-inset-right,0px) / 2)!important;
+  width:min(460px,calc(47vw - env(safe-area-inset-right,0px)))!important
+ }
+
+ /* Inspector: card and numbers on the left, abilities beside them. */
+ html.landscape-ok body.ferry-ui #modal-root .modal:has(>.fc-detail),
+ html.landscape-ok body.ferry-ui #modal-root .modal:has(.fc-detail .fd-deck){width:min(94vw,740px)!important;max-width:none!important}
+ html.landscape-ok body.ferry-ui #modal-root .fc-detail:has(.fd-deck){max-height:94dvh!important}
+ html.landscape-ok body.ferry-ui #modal-root .fc-detail .fc-detail-body:has(>.fd-deck){
+  display:grid!important;grid-template-columns:minmax(0,47fr) minmax(0,53fr)!important;grid-auto-rows:auto!important;align-items:start!important
+ }
+ html.landscape-ok body.ferry-ui #modal-root .fc-detail-body>.fd-deck{grid-column:1!important;grid-row:1/span 12!important;align-self:stretch!important;align-content:center!important;background-size:auto,cover!important}
+ html.landscape-ok body.ferry-ui #modal-root .fc-detail-body:has(>.fd-deck)>:not(.fd-deck,h2){grid-column:2!important}
+}
+}
+@layer lanternHome{
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ /* Home: scene on the left; title, deck, Battle and the menu on the right. */
+ html.landscape-ok body #modal-root .modal.home:has([data-lantern-home]){width:100vw!important;max-width:none!important;height:100dvh!important}
+ html.landscape-ok body #modal-root [data-lantern-home]{height:100dvh!important;min-height:0!important;--rail:52cqw;--safe-r:env(safe-area-inset-right,0px);background:#122734!important}
+ /* The older wide-screen skin hides canvas elements even after they load. */
+ html.landscape-ok body #modal-root [data-lantern-home] relay-lantern-run>canvas:is(.lr-view,.lr-bow){display:block!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-stage{inset:0 var(--rail) 0 0!important;
+  -webkit-mask-image:linear-gradient(90deg,#000 84%,#0000);mask-image:linear-gradient(90deg,#000 84%,#0000)}
+ html.landscape-ok body #modal-root [data-lantern-home] :is(.lr-title,.lr-menu,.lr-dock,.lr-more){--u:calc(var(--rail) / 852)}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-title{top:calc(var(--safe-u) + 14px)!important;width:auto!important;height:min(15cqh,58px)!important;left:calc(100cqw - var(--rail) / 2 - var(--safe-r) / 2)!important;transform:translateX(-50%)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] #home-account-entry{padding-left:max(16px,env(safe-area-inset-left,0px))!important;font-size:17px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .art-settings summary:not(#lr){right:max(6px,var(--safe-r))!important;width:48px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-gear{width:26px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] :is(.lr-menu,.lr-dock){--foot:calc(max(74px,20cqh) + max(var(--safe-d),6px));left:calc(100cqw - var(--rail))!important;right:max(12px,var(--safe-r))!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-menu{top:calc(var(--safe-u) + 14px + min(15cqh,58px) + 6px)!important;bottom:calc(var(--foot) + 6px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-battle{flex:1 1 auto!important;max-height:150px!important;margin:auto 8px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-swords{height:50%!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-battle>span{font-size:clamp(36px,14cqh,56px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-deck{max-width:calc(var(--rail) - 130px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .home-menu-deck-name{font-size:clamp(19px,6cqh,24px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-turn svg{width:16px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-dock{padding:0 0 max(var(--safe-d),6px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-place{gap:3px!important;min-height:48px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-spot{height:min(12cqh,46px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-place>span{font-size:16px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-more{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,var(--safe-r))!important;bottom:calc(max(74px,20cqh) + max(var(--safe-d),6px) + 10px)!important;grid-auto-rows:min(98px,calc((100cqh - 118px - var(--safe-u) - max(var(--safe-d),6px)) / 2 - 7.5cqh))!important;gap:10px 16px!important}
+ html.landscape-ok body #modal-root [data-lantern-home]:has(.lr-more:not([hidden])) .lr-menu{visibility:hidden!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant{padding:3px 2px 14px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant svg{width:min(9cqh,34px)!important;height:min(9cqh,34px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant>span{font-size:16px!important}
+}
+/* Rotate prompt: harbor paper over the dusk harbor. */
+@media (orientation:landscape) and (max-height:520px){
+ body #rotate-hint{background:linear-gradient(#17263c66,#122734b8),url(lantern-town-dusk.webp) center 42%/cover no-repeat,#344a61!important}
+ body #rotate-hint .rotation-plaque{
+  box-sizing:border-box!important;display:grid!important;justify-items:center!important;gap:6px!important;width:min(86vw,400px)!important;max-height:94dvh!important;overflow:auto!important;
+  padding:24px 30px 22px!important;border:0!important;border-image:none!important;border-radius:3px!important;
+  background:linear-gradient(105deg,#fff0cc,#f4d9a7)!important;box-shadow:inset 0 0 0 7px #f7e2b6,inset 0 0 0 9px #a8432d,0 10px 34px #0a111f99!important
+ }
+ body #rotate-hint .rotate-illustration{width:auto!important;height:clamp(52px,17vh,72px)!important}
+ body #rotate-hint .rotate-illustration path:first-child{stroke:#a8432d!important}
+ body #rotate-hint .rotate-illustration rect:nth-of-type(1){fill:#efc886!important;stroke:#272534!important}
+ body #rotate-hint .rotate-illustration rect:nth-of-type(2){fill:#226263!important;stroke:#272534!important}
+ body #rotate-hint .rotate-illustration path:last-child{stroke:#272534!important}
+ body #rotate-hint #rotate-title{margin:0!important;color:#272534!important;-webkit-text-fill-color:#272534!important;font:700 26px/1.15 "Lantern serif",Georgia,serif!important;letter-spacing:0!important;text-shadow:none!important}
+ body #rotate-hint .rotation-plaque>span{color:#4d3a35!important;-webkit-text-fill-color:#4d3a35!important;font:500 16px/1.35 "Harbor text",system-ui,sans-serif!important;letter-spacing:0!important}
+ html body #rotate-hint #rotate-continue{
+  display:grid!important;place-items:center!important;min-height:48px!important;min-width:220px!important;margin:8px 0 0!important;padding:8px 24px 11px!important;border:0!important;border-radius:3px!important;
+  background:linear-gradient(#bb4d30,#9d3d25)!important;box-shadow:inset 0 -4px #813424,0 2px #6d4332!important;
+  color:#fff0cd!important;-webkit-text-fill-color:#fff0cd!important;text-shadow:none!important;font:700 19px/1.2 "Lantern serif",Georgia,serif!important
+ }
+ body #rotate-hint #rotate-continue:focus-visible{outline:3px solid #226263!important;outline-offset:3px!important}
+}
+}

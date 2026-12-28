@@ -47,7 +47,7 @@ function unpack(resources,styles,modules,entry,workerIndex){
  }
  for(const sheet of styles.sheets){
   const style=document.createElement('style');
-  style.textContent=resolve(sheet.replace(/~([~0-9])/g,(_,i)=>i==='~'?'~':styles.tokens[i]));
+  style.textContent=resolve(sheet.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':styles.tokens[parseInt(i,36)]));
   document.head.append(style);
  }
  // Chromium rejects module workers at blob: URLs on opaque file: origins.
@@ -184,8 +184,19 @@ export function buildStandalone(destination,{temporary=false}={}){
  }
  // Lossless CSS packing for the offline size limit. Escape literal tildes first
  // so selectors and quoted text survive without requiring a decompression API.
- const tokens=['!important','#modal-root','background','display:','border-radius:','box-shadow:','font-size:','position:','linear-gradient(','transform:'];
- const sheets=styles.map(css=>tokens.reduce((out,t,i)=>out.replaceAll(t,'~'+i),css.replaceAll('~','~~')));
+ // Encode in one pass so replacements never consume adjacent token codes.
+ const tokens=[
+  '!important','#modal-root','background','display:','border-radius:','box-shadow:','font-size:','position:','linear-gradient(','transform:',
+  '.ferry-ui','html.sb:not(','.crew-progression-host','.spell-progression-page','align-items:center','justify-content:center','overflow:hidden',
+  'position:absolute','position:relative','color:var(','width:100%','text-align:center','min-width:0','min-height:0','padding:0','margin:0',
+  'display:flex','display:grid','display:none','display:block','border:0','box-shadow:none','text-shadow:none','no-repeat','place-items:center','.gallery'
+ ];
+ if(tokens.length>36)throw Error('CSS token needs more than one base-36 digit');
+ const codes=new Map(tokens.map((t,i)=>[t,'~'+i.toString(36)]));
+ codes.set('~','~~');
+ const pattern=[...codes.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+ const match=new RegExp(pattern,'g');
+ const sheets=styles.map(css=>css.replace(match,t=>codes.get(t)));
  const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets},modules,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');
  for(const f of fs.readdirSync(local('fonts')).filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';

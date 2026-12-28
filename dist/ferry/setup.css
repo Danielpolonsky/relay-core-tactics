@@ -1,0 +1,159 @@
+/* Practice and Custom match. The approved harbor paper with two decks, one
+   mode choice and one red Start; everything optional waits in Match options.
+   This sits in the first layer because earlier layers win for !important. */
+@layer lanternHome{
+ .ferry-ui #modal-root .overlay:has(>.match-setup){align-items:center!important;justify-content:center!important;padding:0!important;background:#0e1c29b8!important}
+ .ferry-ui #modal-root .modal.match-setup{
+  --face:"Bill serif",Georgia,serif;--deep:#2c2430;--rust:#963d28;--line:#b9854f;--edge:20px;--rule:27px;
+  box-sizing:border-box!important;position:relative!important;inset:auto!important;transform:none!important;margin:auto!important;
+  width:min(100vw,470px)!important;max-width:none!important;min-width:0!important;height:min(var(--sky),820px)!important;max-height:var(--sky)!important;min-height:0!important;
+  padding:var(--edge) var(--edge) calc(var(--edge) + 5px)!important;overflow:hidden!important;border:0 solid transparent!important;border-radius:0!important;box-shadow:none!important;outline:none!important;
+  background:none!important;border-image:url(playbill-paper.webp) 76 80 108 80 fill/calc(var(--rule)*.95) var(--rule) calc(var(--rule)*1.33) stretch!important;color:var(--deep)!important;text-shadow:none!important
+ }
+ .ferry-ui #modal-root .match-setup::before,.ferry-ui #modal-root .match-setup::after{content:none!important}
+ .ferry-ui #modal-root .match-setup .setup-shell{
+  display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;overflow:hidden!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-shell::before,.ferry-ui #modal-root .match-setup .setup-shell::after{content:none!important}
+ .ferry-ui #modal-root .match-setup *{text-shadow:none!important}
+
+ /* Painted window, then the title between Back and Friend room */
+ .ferry-ui #modal-root .match-setup .setup-shell .setup-top,
+ .ferry-ui #modal-root .match-setup .setup-shell:has(.setup-fold:not([open])) .setup-top{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;
+  flex:none!important;gap:8px!important;height:auto!important;min-height:0!important;margin:0!important;padding:5px 9px 6px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top::before,.ferry-ui #modal-root .match-setup .setup-top::after{content:none!important}
+ .ferry-ui #modal-root .match-setup .setup-scene{
+  grid-column:1/-1!important;position:relative!important;inset:auto!important;z-index:0!important;height:clamp(0px,calc(var(--sky) - 640px),150px)!important;
+  border:2px solid #583834!important;border-radius:50% 50% 4px 4px/34% 34% 4px 4px!important;box-shadow:0 0 0 2px #edc176,0 0 0 3px #975639!important;box-sizing:border-box!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-scene::after{background:none!important}
+ .ferry-ui #modal-root .match-setup .setup-title{text-align:center!important;padding:0!important}
+ .ferry-ui #modal-root .match-setup .setup-title small{
+  display:block!important;margin:0!important;font:11px/1.2 var(--read)!important;letter-spacing:.16em!important;color:var(--rust)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-title h2{
+  margin:1px 0 0!important;padding:0!important;font:750 clamp(20px,6.2vw,27px)/1.1 var(--face)!important;letter-spacing:-.02em!important;text-align:center!important;white-space:nowrap!important;color:var(--deep)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top button{
+  min-height:44px!important;max-width:none!important;margin:0!important;box-shadow:none!important;
+  color:var(--rust)!important;-webkit-text-fill-color:currentColor!important;background:none!important;border:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top .back-btn{
+  display:grid!important;place-items:center!important;place-content:center!important;padding:0!important;line-height:0!important;width:44px!important;height:44px!important;min-width:44px!important;font-size:0!important;border-radius:50%!important;border:2px solid #ffd68a!important;background:#a4442e!important;box-shadow:0 0 0 1.5px #4a2b2c!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top .back-btn::before{
+  content:""!important;display:block!important;position:static!important;width:12px!important;height:12px!important;margin:0 0 0 5px!important;padding:0!important;box-sizing:border-box!important;inset:auto!important;background:none!important;border:solid #fff1d3!important;border-width:0 0 3px 3px!important;rotate:45deg;transform:none!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-top #setup-friend{
+  width:58px!important;padding:2px 0!important;font:700 14px/1.12 var(--face)!important;text-align:center!important;white-space:normal!important;text-decoration:underline;text-decoration-color:#963d2877;text-underline-offset:3px
+ }
+
+ .ferry-ui #modal-root .match-setup .setup-view{
+  flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:9px!important;margin:0!important;padding:4px 9px 10px!important;
+  background:none!important;border:0!important;overflow:hidden auto!important;color:var(--deep)!important;scrollbar-color:#b98a57 transparent!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view :is(.setup-hint,.setup-hint *,.setup-rules,.setup-rules *,#difficulty-description){
+  color:#5a3d35!important;-webkit-text-fill-color:currentColor!important;font:13px/1.3 var(--read)!important;text-align:center!important;padding:0!important
+ }
+
+ /* Rules are quiet tabs; the mode is the larger choice */
+ .ferry-ui #modal-root .match-setup .only-practice .seg{display:none!important}
+ .ferry-ui #modal-root .match-setup .setup-rules-choice.only-practice{position:absolute!important;height:0!important;overflow:hidden!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:5px!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg button{
+  min-height:44px!important;padding:3px 2px!important;border:1px solid #c79a64!important;border-radius:3px!important;background:#fff3d5!important;box-shadow:none!important;
+  color:var(--deep)!important;-webkit-text-fill-color:currentColor!important;font:700 clamp(13px,3.7vw,16px)/1.1 var(--face)!important;letter-spacing:0!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .seg button::before{content:none!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg button[aria-checked=true]{background:#1e5f61!important;border-color:#17484c!important;box-shadow:inset 0 0 0 2px #1e5f61,inset 0 0 0 3px #e2b265!important;color:#fff1d3!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg button:disabled{background:none!important;border-color:#c79a6480!important;color:#755d50!important}
+ .ferry-ui #modal-root .match-setup .setup-view .rules-choice{gap:0!important;border-bottom:1px solid var(--line)!important}
+ .ferry-ui #modal-root .match-setup .setup-view .rules-choice button,.ferry-ui #modal-root .match-setup .setup-view .rules-choice button:disabled{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important}
+ .ferry-ui #modal-root .match-setup .setup-view .rules-choice button[aria-checked=true]{background:none!important;box-shadow:none!important;border-bottom-color:var(--rust)!important;color:var(--rust)!important}
+ .ferry-ui #modal-root .match-setup .setup-view .big{gap:8px!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg.big button{
+  flex-direction:column!important;min-height:56px!important;padding:6px 4px!important;font:700 clamp(15px,4.35vw,19px)/1.1 var(--face)!important;white-space:nowrap!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-view .seg.big button small{margin:2px 0 0!important;font:12px/1.15 var(--read)!important;color:#7d3a2b!important;-webkit-text-fill-color:currentColor!important}
+ .ferry-ui #modal-root .match-setup .setup-view .seg.big button[aria-checked=true] small{color:#ffe0a4!important}
+
+ /* Decks take the room */
+ .ferry-ui #modal-root .match-setup .setup-view .matchup{gap:6px 8px!important;margin:auto 0!important;padding:2px 0!important;background:none!important;border:0!important}
+ .ferry-ui #modal-root .match-setup .matchup .deck-slot{border:1px solid #6d4334!important;border-radius:4px!important;box-shadow:0 0 0 2px #edc176,0 0 0 3px #975639!important;margin:3px!important}
+ .ferry-ui #modal-root .match-setup .slot-face :is(.slot-label,.slot-change){min-height:28px!important;font:11px/1.1 var(--read)!important;letter-spacing:0!important}
+ .ferry-ui #modal-root .match-setup .slot-face .slot-change{font-size:0!important}
+ .ferry-ui #modal-root .match-setup .slot-face .slot-change::after{content:""!important;width:7px;height:7px;margin:-4px 3px 0;border:solid #ffd27f;border-width:0 2px 2px 0;rotate:45deg}
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-crew{min-height:clamp(58px,calc(var(--sky)*.32 - 126px),112px)!important;padding:8px 4px 12px!important;background:radial-gradient(circle at 50% 62%,#fff3c9 0 27%,transparent 27.6%)!important}
+ .ferry-ui #modal-root .match-setup .slot-crew .slot-unit{height:clamp(36px,6.6dvh,56px)!important}
+ .ferry-ui #modal-root .match-setup .slot-crew .slot-general{height:clamp(43px,8dvh,68px)!important}
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name{min-height:52px!important;box-sizing:border-box!important}
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name b{font:700 clamp(14px,4vw,17px)/1.12 var(--face)!important;color:#fff5dc!important}
+ .ferry-ui #modal-root .match-setup .deck-slot .slot-name small{font:12px/1.15 var(--read)!important;color:#fff2d4!important}
+ .ferry-ui #modal-root .match-setup .matchup .vs-row{min-height:44px!important}
+ .ferry-ui #modal-root .match-setup .matchup .vs-row .slot-edit{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:44px!important;border:0!important;color:var(--rust)!important;-webkit-text-fill-color:currentColor!important;font:700 15px/1.1 var(--face)!important
+ }
+ .ferry-ui #modal-root .match-setup .matchup .vs-row .slot-edit :is(svg,span){color:inherit!important;flex:none!important}
+ .ferry-ui #modal-root .match-setup .deck-slot:focus-within,.ferry-ui #modal-root .match-setup :is(button,summary):focus-visible{outline:3px solid #17484c!important;outline-offset:1px!important}
+
+ /* Match options */
+ .ferry-ui #modal-root .match-setup .setup-fold{border-block:1px solid var(--line)!important;background:none!important;padding:0!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary{align-content:center!important;min-height:48px!important;padding:5px 6px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--deep)!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary span{font:700 17px/1.2 var(--face)!important;color:var(--deep)!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary small{font:12.5px/1.2 var(--read)!important;color:#5a3d35!important}
+ .ferry-ui #modal-root .match-setup .setup-fold summary::after{border-color:var(--rust)!important}
+ .ferry-ui #modal-root .match-setup .setup-fold[open] .setup-card{margin:4px 0 0!important}
+ .ferry-ui #modal-root .match-setup .setup-view .setup-card:not([hidden]){gap:10px 8px!important;background:none!important;border:0!important}
+ .ferry-ui #modal-root .match-setup .setup-card .setup-label{font:11px/1.2 var(--read)!important;color:var(--rust)!important;-webkit-text-fill-color:currentColor!important}
+ .ferry-ui #modal-root .match-setup .setup-card .setup-row .seg button{min-height:44px!important;font:600 clamp(12px,3.4vw,14px)/1.1 var(--read)!important}
+ .ferry-ui #modal-root .match-setup .setup-card .seg:is([data-seg=difficulty-select],[data-seg=map-select]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:5px!important}
+ .ferry-ui #modal-root .match-setup .setup-card .seg:is([data-seg=difficulty-select],[data-seg=map-select]) button{grid-column:span 2!important}
+ .ferry-ui #modal-root .match-setup .setup-card .seg:is([data-seg=difficulty-select],[data-seg=map-select]) button:nth-child(n+4){grid-column:span 3!important}
+ .ferry-ui #modal-root .match-setup .setup-links{display:flex!important;gap:8px!important;margin:10px 0 0!important;padding:0!important}
+ .ferry-ui #modal-root .match-setup .setup-links :is(#setup-campaign,#setup-ai-opponents):not([hidden]){min-height:48px!important;background:#fff3d5!important;border:1px solid #c79a64!important;border-radius:3px!important;box-shadow:none!important}
+ .ferry-ui #modal-root .match-setup .setup-links button b{font:700 15px/1.15 var(--face)!important;color:var(--rust)!important}
+ .ferry-ui #modal-root .match-setup .setup-links button small{font:12px/1.15 var(--read)!important;color:#5a3d35!important}
+ .ferry-ui #modal-root .match-setup .setup-view .setup-rules{margin:9px 0!important;font-size:12px!important}
+
+ /* Start */
+ .ferry-ui #modal-root .match-setup .setup-shell .setup-foot{flex:none!important;margin:0!important;padding:6px 9px 8px!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important}
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match{
+  min-height:64px!important;max-width:none!important;margin:0!important;padding:5px 24px 9px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:linear-gradient(#edb65f 0 3px,#b4482f 3px calc(100% - 6px),#7d2c22 calc(100% - 6px))!important;clip-path:polygon(0 0,100% 0,97% 94%,50% 100%,3% 94%)!important
+ }
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match::before,.ferry-ui #modal-root .match-setup .setup-foot #start-match::after{content:none!important}
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match span{font:750 clamp(22px,6.4vw,27px)/1.05 var(--face)!important;color:#fff1d3!important}
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match #start-sub{font:12.5px/1.15 var(--read)!important;color:#ffe9c2!important}
+ .ferry-ui #modal-root .match-setup .setup-foot #start-match:focus-visible{outline:3px solid #ffe289!important;outline-offset:-6px!important}
+
+ /* The cue for more below, on paper rather than a dark bar */
+ .ferry-ui #modal-root .match-setup~.sheet-scroll-hint{display:none!important}
+ .ferry-ui #modal-root .match-setup .log-scroll:not([hidden]){
+  min-height:44px!important;margin:0 9px!important;width:auto!important;border:0!important;border-top:1px solid var(--line)!important;background:none!important;box-shadow:none!important;
+  color:var(--rust)!important;-webkit-text-fill-color:currentColor!important;font:700 14px/1.1 var(--read)!important
+ }
+ @media(max-height:760px){
+  .ferry-ui #modal-root .match-setup .setup-scene{display:none!important}
+ }
+ @media(max-height:640px),(max-width:350px){
+  .ferry-ui #modal-root .match-setup .setup-fold summary small{display:none!important}
+  .ferry-ui #modal-root .match-setup .setup-fold summary::after{grid-row:1!important}
+  .ferry-ui #modal-root .modal.match-setup{--edge:15px;--rule:20px}
+  .ferry-ui #modal-root .match-setup .setup-view{gap:6px!important;padding:2px 7px 6px!important}
+  .ferry-ui #modal-root .match-setup .setup-shell .setup-top{padding:3px 7px!important;gap:5px!important}
+  .ferry-ui #modal-root .match-setup .setup-foot #start-match{min-height:56px!important}
+  .ferry-ui #modal-root .match-setup .setup-view .seg.big button{min-height:48px!important}
+  .ferry-ui #modal-root .match-setup .deck-slot .slot-name small{display:none!important}
+  .ferry-ui #modal-root .match-setup .deck-slot .slot-name{min-height:42px!important}
+ }
+ /* Sideways: decks left, choices right */
+ @media(orientation:landscape) and (max-height:520px){
+  .ferry-ui #modal-root .modal.match-setup{width:min(100vw,860px)!important}
+  .ferry-ui #modal-root .match-setup .setup-view{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto auto 1fr!important;align-content:start!important;gap:6px 16px!important}
+  .ferry-ui #modal-root .match-setup .setup-view>*{grid-column:2}
+  .ferry-ui #modal-root .match-setup .setup-view .matchup{grid-column:1!important;grid-row:1/-1!important;align-self:start!important;position:sticky!important;top:0!important;margin:0!important}
+  .ferry-ui #modal-root .match-setup .setup-foot #start-match{min-height:50px!important;max-width:440px!important;margin:auto!important}
+ }
+}

@@ -7,7 +7,7 @@ const label=(s,max=100)=>typeof s==='string'&&s.trim()&&s.length<=max?s.trim():n
 const id=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(s)?s:null;
 import {themeArena,beaconMural} from '../ferry/progression.js';
 const kinds=new Set(['pouch','crystals','chest']),statuses=new Set(['locked','claimable','claimed']);
-const tabs=['battle','decks','factions','learn'];
+const tabs=['battle','decks','factions'];
 const homeMounts=new WeakMap();
 export const GROTTO_THEME='mushroom-grotto';
 export const POOL_THEME='lily-pool';

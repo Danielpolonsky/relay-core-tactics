@@ -5,10 +5,10 @@ const {execFileSync}=require('node:child_process')
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
-// Both release fixtures include a real guest guide checkpoint.
-const pause=process.argv.includes('--pause'),pages=process.argv.includes('--pages')
-const playtest=pause||pages||process.argv.includes('--playtest')
-const base=pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
+// Recent release fixtures include a real guest guide checkpoint.
+const battle=process.argv.includes('--battle'),pause=process.argv.includes('--pause'),pages=process.argv.includes('--pages')
+const playtest=battle||pause||pages||process.argv.includes('--playtest')
+const base=battle?'d9c81c97838ca5a1e245e0faef2086ce2ce8da75':pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -222,6 +222,16 @@ async function run(){
    },{name,current})
    const expected=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest()
    assert.deepEqual(actual,[...expected],'stale bytes: '+name)
+  }
+  // The home URL has its own cache entry. A stale shell here can omit new
+  // styles even when the copy at index.html is correct.
+  if(battle){
+   const shell=await page.evaluate(async version=>{
+    const response=await (await caches.open(version)).match('./')
+    if(!response?.ok)throw Error('Missing installed home URL')
+    return response.text()
+   },current)
+   assert.equal(shell,fs.readFileSync(path.join(root,'index.html'),'utf8'),'stale home URL')
   }
   console.log('Verified cached bytes including',added.size,'new assets')
   await Promise.all([page.waitForEvent('domcontentloaded'),tap('#update-chip')])

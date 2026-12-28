@@ -8,7 +8,7 @@ const NS='http://www.w3.org/2000/svg'
 const STRIKE='cubic-bezier(.2,0,0,1)',SETTLE='cubic-bezier(.2,.8,.2,1)',EXIT='cubic-bezier(.4,0,1,1)',FLIGHT='cubic-bezier(.4,.1,.8,.8)'
 const INK='#17313a',CREAM='#fff2ce',JADE='#2f9c8f',BRICK='#a7432b',AMBER='#ffc970',ICE='#dcf8fb',PLUM='#8a4e86',MOSS='#5f7d3d',SHIELD='#235675'
 // Motion direction, in milliseconds at the player's pace.
-export const TIME=Object.freeze({card:220,lean:60,step:180,settle:140,wind:100,strike:60,holdPose:70,recover:200,deploy:380,ko:520,shieldBreak:180,freeze:240,royal:560,royalEnd:900,intent:200})
+export const TIME=Object.freeze({card:220,lean:60,step:180,settle:140,wind:100,strike:60,holdPose:70,recover:200,deploy:380,ko:520,shieldBreak:180,freeze:240,royal:560,royalEnd:900,intent:200,answer:320,spread:90})
 // One flat pour of the palette's ink, whatever the figure's own colours are.
 const INKED='contrast(0) sepia(1) saturate(2.6) hue-rotate(155deg) brightness(.36)'
 const MELEE_REACH=25
@@ -30,6 +30,7 @@ body.ferry-ui #app :is(#board,#board-top) .cx-gone .ff-number.ff-wide{font-size:
 body.ferry-ui #app :is(#board,#board-top) .cx-num{font:700 25px/1 FerryField,sans-serif!important;letter-spacing:-.5px;fill:#fff2ce;stroke:#7d2a1e;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 body.ferry-ui #app :is(#board,#board-top) .cx-num.heal{stroke:#1d5a4b}
 body.ferry-ui #app :is(#board,#board-top) .cx-num.shield{stroke:#1d4964}
+body.ferry-ui #app :is(#board,#board-top) .cx-num.blocked{font-size:18px!important;letter-spacing:0;stroke:#1d4964;stroke-width:5.5px}
 body.ferry-ui #app :is(#board,#board-top) #ff-readings>.cx-quiet>.ff-stamps:not(.cx-held){opacity:.2}
 @media (prefers-reduced-motion:no-preference){body.ferry-ui:not(.reduced-motion) #app :is(#board,#board-top) #ff-readings>[data-actor]>.ff-stamps:not(.cx-held){transition:opacity .12s ease-out}}
 body.ferry-ui #app #board #tokens .unit.frozen[data-cx-cold=soon] .ff-token .unit-art{filter:none!important}
@@ -177,6 +178,28 @@ function thread(a,b,delay,duration,color,{where='cx-ink',lift=.12,linger=200,wid
  animate(g,[{opacity:1},{opacity:1,offset:cut},{opacity:.9}],{delay,duration:total})
  for(const p of g.children){p.style.strokeDashoffset='1';animate(p,[{strokeDashoffset:1,easing},{strokeDashoffset:0,offset:cut,easing:EXIT},{strokeDashoffset:-1}],{delay,duration:total})}
  at(delay+total,()=>g.remove())
+}
+// Who acts, and on whom. A brush stroke underlines the one who starts it; two
+// paper crescents close on each target while a pennant points down at it, and
+// all three let go on contact, just where the number then appears. They lie
+// over the crew, so a neighbour in a crush cannot hide them, and clear of faces.
+const AID='#79b58b'
+function origin(p,start,tone,K=1){
+ const arc='M-34 1Q0 21 34 1'
+ const stroke=mark('cx-ink',{x:p.x,y:p.y+9},[[INK,8.4],[tone,5.4],[CREAM,1.5]].map(([c,w])=>`<path d="${arc}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join(''),
+  [{opacity:0,transform:'scaleX(.12)',easing:STRIKE},{opacity:1,transform:'scaleX(1)',offset:.3},{opacity:1,transform:'scaleX(1)',offset:.72,easing:EXIT},{opacity:0,transform:'scaleX(1.12)'}],start,520*K,{easing:'linear'})
+ stroke.parentNode.classList.add('cx-origin')
+}
+function aim(p,start,until,tone){
+ const span=Math.max(150,until-start+70),land=(span-70)/span,close=Math.min(.45,170/span)
+ const crescent=side=>`<path transform="scale(${side} 1)" d="M31-19Q53-1 29 17Q39 0 31-19Z" fill="${tone}" stroke="${CREAM}" stroke-width="1.8" stroke-linejoin="round"/>`
+ const edge=side=>`<path transform="scale(${side} 1)" d="M31-19Q53-1 29 17Q39 0 31-19Z" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`
+ const pennant='M-11-10H11L0 8Z'
+ const hug=mark('cx-ink',foot(p),edge(-1)+edge(1)+crescent(-1)+crescent(1),
+  [{opacity:0,transform:'scale(1.55)',easing:STRIKE},{opacity:1,transform:'scale(1.04)',offset:close},{opacity:1,transform:'scale(1)',offset:land,easing:EXIT},{opacity:0,transform:'scale(.84)'}],start,span,{easing:'linear'})
+ mark('cx-ink',{x:p.x,y:p.y-66},`<path d="${pennant}" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linejoin="round"/><path d="${pennant}" fill="${tone}" stroke="${CREAM}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  [{opacity:0,transform:'translateY(-18px)',easing:STRIKE},{opacity:1,transform:'translateY(-3px)',offset:close},{opacity:1,transform:'none',offset:land,easing:EXIT},{opacity:0,transform:'translateY(12px)'}],start,span,{easing:'linear'})
+ hug.parentNode.classList.add('cx-aim')
 }
 const SHOTS={
  robots:`<path d="M-9 0L0-6 12 0 0 6Z" fill="${AMBER}" stroke="${INK}" stroke-width="1.6"/><path d="M-4 0H7" stroke="${CREAM}" stroke-width="1.8"/>`,
@@ -391,25 +414,37 @@ function inTheWay(host,party){
 }
 // The ink of a placed number, a hair under one 24-unit row, so stacked blows keep their rows.
 export const numberInk=(q,chars)=>({cx:q.x,cy:q.y-8.5,rx:7*chars+4,ry:11,number:true})
+// What a hit cost, told apart the way the aim plate and the marks tell it: red
+// left the heart, blue left the shield. A hit that cost nothing says so.
+export function costs(e){
+ if(e.type!=='damage')return e.amount?[[`+${e.amount}`,e.type]]:[]
+ if(!e.amount)return [['Blocked','blocked']]
+ const soaked=Math.min(e.amount,e.absorbed||0),hurt=e.amount-soaked
+ return [hurt&&[`−${hurt}`,'damage'],soaked&&[`−${soaked}`,'shield']].filter(Boolean)
+}
 // Numbers live with the existing text effects. Without motion they simply appear.
 export function tally(events,place,delay=0){
  const host=document.getElementById('effects'),stack=new Map()
  // Without choreography the numbers keep their own time. An order in play hushes once, for all its blows.
  const party=run?null:involved(events),mine=epoch
  const show=()=>{if(party&&mine===epoch){clearTimeout(hushTimer);hush(party);hushTimer=setTimeout(unhush,NUMBER_LIFE)}const lit=inTheWay(host,run?run.party:party);for(const e of events){
-  if(!['damage','heal','shield'].includes(e.type)||!e.amount)continue
+  if(!['damage','heal','shield'].includes(e.type))continue
+  // One blow of several may be stopped; then the others speak for it.
+  if(e.type==='damage'&&!e.amount&&events.some(o=>o!==e&&o.type==='damage'&&o.unitId===e.unitId&&(o.amount||events.indexOf(o)<events.indexOf(e))))continue
   const p=place(e);if(!p)continue
+  for(const [label,kind] of costs(e)){
   const id=`${Math.round(p.x)},${Math.round(p.y)}`,row=stack.get(id)||0;stack.set(id,row+1)
-  const label=e.type==='damage'?`−${e.amount}`:`+${e.amount}`,v=host.ownerSVGElement?.viewBox?.baseVal
-  const q=clearNumber({x:p.x,y:p.y-47-row*24},lit,label.length,v&&v.width?[v.x+2,v.y+2,v.x+v.width-2,v.y+v.height-2]:null)
-  const text=make('text',{x:q.x,y:q.y,'text-anchor':'middle',class:`cx-num ${e.type==='damage'&&e.absorbed>=e.amount?'shield':e.type}`,'aria-hidden':'true'})
+  // A word is set smaller than a figure: about as wide as four of them.
+  const chars=kind==='blocked'?4.3:label.length,v=host.ownerSVGElement?.viewBox?.baseVal
+  const q=clearNumber({x:p.x,y:p.y-47-row*24},lit,chars,v&&v.width?[v.x+2,v.y+2,v.x+v.width-2,v.y+v.height-2]:null)
+  const text=make('text',{x:q.x,y:q.y,'text-anchor':'middle',class:`cx-num ${kind}`,'aria-hidden':'true'})
   text.textContent=label
-  text.ink=numberInk(q,label.length);lit.push(text.ink)
+  text.ink=numberInk(q,chars);lit.push(text.ink)
   host.append(text)
   if(mine===epoch&&(party||run?.party))hitNumbers.add(text)
   setTimeout(()=>{hitNumbers.delete(text);text.remove()},NUMBER_LIFE)
   if(!still())text.animate([{opacity:0,transform:'translateY(7px)',easing:SETTLE},{opacity:1,transform:'none',offset:.14},{opacity:1,transform:'none',offset:.72,easing:EXIT},{opacity:0,transform:'translateY(-7px)'}],{duration:860,fill:'both'})
- }}
+ }}}
  if(delay>0){if(run)at(delay,show);else setTimeout(show,delay)}else show()
 }
 
@@ -672,31 +707,38 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const targets=(plan?.targets||[]).map(xy)
  let first=null,shoved=false
  const shove=start=>{shoved=true;let end=start;for(const m of shoves)end=Math.max(end,go(m,start,!TOGETHER.has(style)));return end}
- const land=(hits,when,d,ranged,kind,by)=>{
-  first??=when
-  const seen=new Set()
+ // Seen from this seat. A building carries no such class, so ask its side's crew.
+ const rivalry=id=>{const team=(was(id)||now(id))?.team;return E.units(next).some(u=>u.team===team&&root(u.id)?.classList.contains('rival'))}
+ const land=(hits,start,d,ranged,kind,by,spread=0)=>{
+  first??=start
+  // One swing through several crew reaches them in turn, so each loss is read.
+  const seen=new Set(),turns=[...new Set(hits.map(e=>e.unitId))],due=id=>start+Math.min(3,turns.indexOf(id))*spread
   for(const e of hits){
-   const p=seat(e.unitId,e);if(!p)continue;const v=xy(p)
+   const p=seat(e.unitId,e);if(!p)continue;const v=xy(p),when=due(e.unitId)
    if(!contact.has(e.unitId))contact.set(e.unitId,when)
    all.set(e.unitId,[...(all.get(e.unitId)||[]),when])
    if(seen.has(e.unitId))continue;seen.add(e.unitId)
    const away=d||{x:0,y:-1}
    if(crew){
     const loss=hits.filter(h=>h.unitId===e.unitId),here=live(e.unitId),gone=!now(e.unitId)?.shield
-    crew.hit(here?e.unitId:'',v,when,away,{by:by?.characterId,striker:by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
-    if(e.absorbed&&!gone)crew.mark('shield',v,when)
-    if(!here&&root(e.unitId)&&now(e.unitId)?.position)wound(root(e.unitId),away,when)
+    const held=!!now(e.unitId)?.position&&loss.every(h=>(h.absorbed||0)>=h.amount)&&!(e.absorbed&&gone)
+    crew.hit(here?e.unitId:'',v,when,away,{held,by:by?.characterId,striker:by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
+    if(held||e.absorbed&&!gone)crew.mark('shield',v,when)
+    if(!here&&root(e.unitId)&&now(e.unitId)?.position)held?brace(root(e.unitId),Math.max(0,when-120),1):wound(root(e.unitId),away,when)
     continue
    }
+   if(!e.amount){plates(v,when-180);if(root(e.unitId)&&now(e.unitId)?.position)brace(root(e.unitId),Math.max(0,when-120),1);continue}
    if(e.absorbed)plates(v,when,true)
    ranged?splash(v,when,SHOT_INK[kind]||BRICK):cut(v,away,when)
    ripple(v,when+40,1.1)
    if(root(e.unitId)&&now(e.unitId)?.position)wound(root(e.unitId),away,when)
   }
   const totals=[...seen].map(id=>({type:'damage',unitId:id,position:hits.find(e=>e.unitId===id).position,...hits.filter(e=>e.unitId===id).reduce((n,e)=>({amount:n.amount+e.amount,absorbed:n.absorbed+(e.absorbed||0)}),{amount:0,absorbed:0})}))
-  tally(totals,e=>{const p=seat(e.unitId,e);return p&&xy(p)},when)
-  at(when,()=>sound(ranged?'shoot':'jab'))
-  hurt(hits,when)
+  const place=e=>{const p=seat(e.unitId,e);return p&&xy(p)}
+  if(spread)for(const e of totals)tally([e],place,due(e.unitId));else tally(totals,place,start)
+  at(start,()=>sound(ranged?'shoot':'jab'))
+  hurt(hits,start)
+  return Math.max(start,...[...seen].map(due))
  }
  const strideK=beats.length>3?.55:1
  beats.forEach((beat,i)=>{
@@ -704,9 +746,13 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   if(!from||!aimAt){land(beat.hits,t+90*K,null,true,null,src);t+=140*K;return}
   const to=xy(aimAt),mine=beat.source===main,d=toward(from,to),el=root(beat.source),kind=faction(src.characterId)
   const near=E.dist(src.position||was(beat.source).position,aimAt)<=1&&!src.isBuilding&&!(mine&&RANGED.has(style))
-  if(intent&&i===0&&type!=='end'){
-   // Rival orders declare their line before they land.
-   thread(foot(from),foot(to),t,TIME.intent*K,BRICK,{where:'cx-water',lift:0,linger:240*K,width:3});MARKS.mark(to,t+90*K);t+=TIME.intent*K
+  const opened=t,declared=intent&&i===0&&type!=='end',answers=i>0&&!mine&&beat.source!==beats[i-1].source
+  const tone=rivalry(beat.source)?BRICK:JADE
+  if(declared||answers){
+   // Rival orders declare their line before they land. So does whoever hits
+   // back: the blow that woke them has to be over before theirs begins.
+   origin(from,t,tone,K);thread(foot(from),foot(to),t,TIME.intent*K,tone,{where:'cx-water',lift:0,linger:240*K,width:answers?4.2:3})
+   if(declared)t+=TIME.intent*K
   }
   let when
   const plays=!src.isBuilding&&live(beat.source),told=mine?motive:{},seats=[...new Map(beat.hits.map(e=>seat(e.unitId,e)).filter(Boolean).map(p=>[E.key(p),xy(p)])).values()]
@@ -725,14 +771,20 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    for(const e of beat.hits){const q=seat(e.unitId,e),key=q&&E.key(q);if(!q||seen.has(key)||seen.size>5)continue;seen.add(key);shot(chest(from),chest(xy(q)),t+wind,flight,kind)}
    when=t+wind+flight
   }
-  land(beat.hits,when,d,!near,kind,src)
+  const last=land(beat.hits,when,d,!near,kind,src,near&&seats.length>1?TIME.spread*K*strideK:0)
+  if(declared||answers||seats.length>1)seats.slice(0,5).forEach((q,n)=>aim(q,opened+60*K,last>when?when+Math.min(3,n)*TIME.spread*K*strideK:when,tone))
   if(!shoved&&shoves.length&&mine)shove(when)
-  t=when+(i<beats.length-1?190*K*strideK:0)
+  const next=beats[i+1]
+  t=last+(!next?0:next.source!==beat.source&&next.source!==main?TIME.answer*K:190*K*strideK)
  })
 
  // 3. Orders that land without a blow.
  if(first==null){
   const el=root(main),from=main&&standing(main),far=from?targets.filter(p=>Math.hypot(p.x-from.x,p.y-from.y)>8):[]
+  // A rival's help or hex crosses the board as quietly as a card is played.
+  // It gets the same opening line as a blow: green for help, brick for harm.
+  const opened=t,declared=['play','basic'].includes(type)&&from&&rivalry(main)&&!walks.length&&!TOGETHER.has(style)?far.slice(0,5):[]
+  if(declared.length){origin(from,t,BRICK,K);t+=TIME.intent*K}
   if(type==='general'&&from&&ROYAL[plan?.move.id]){
    royal(plan.move.id,el,from,far.length?far:targets,t,K,Math.max(1,(prev.players[prev.activeTeam]?.energy||0)-(next.players[prev.activeTeam]?.energy||0)))
    first=t+TIME.royal*K
@@ -756,6 +808,10 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    first=t+280*K
   }else if(type==='structure'||type==='end'||type==='thaw'||type==='remote')first=ev.some(e=>MARKS[e.type]||e.type==='chillDecay')?160*K:0
   else first=0
+  for(const p of declared){
+   const there=E.units(prev).concat(E.units(next)).find(u=>u.position&&Math.hypot(xy(u.position).x-p.x,xy(u.position).y-p.y)<1)
+   aim(p,opened+60*K,first,there&&there.team===was(main)?.team?AID:BRICK)
+  }
  }
  if(shoves.length&&!shoved)shove(first)
  if(after.length){const start=Math.max(first,t)+(retreat?60:230)*K;for(const m of after)go(m,start,false)}

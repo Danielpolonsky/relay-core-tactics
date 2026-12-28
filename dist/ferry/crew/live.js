@@ -299,17 +299,23 @@ export const order={
  },
  cheer(uid,t){const a=actor(uid);cue(t,()=>{const p=a.puppet;if(!p.clip&&!p.move&&!a.cold)p.play('ready',{events:common(a)})})},
  // Contact, on someone or something.
- hit(uid,at,when,dir,{by='',power=1,striker='',broken=false}={}){
+ hit(uid,at,when,dir,{by='',power=1,striker='',broken=false,held=false}={}){
   const a=uid&&actor(uid),T=TONE[guildOf(by)]||TONE.forge
+  // Nothing got through: they are already behind their guard when it lands.
+  if(held&&a?.puppet&&!a.cold){
+   const c=a.lib.clips.guard,rate=1.5
+   if(c)cue(max(0,when-c.beat/rate*1000),()=>{const p=a.puppet;if(p.clip&&!['fidget','ready'].includes(p.playing)||p.move||a.wait||a.slide||a.fell)return;p.toward(-dir.x*50,-dir.y*50);p.play('guard',{aim:p.aim,events:common(a),rate}).then(()=>settle(a))})
+  }
   cue(when,()=>{
    const p=a?.puppet,s=striker&&actor(striker),q=p&&!a.hidden?chest(p):[at.x,at.y+FOOT-26],stop=power>1?.115:.075
-   fx.impact(q[0]-dir.x*9,q[1]-dir.y*5,dir.x,dir.y,{power,colors:T.colors,shape:T.shape,core:T.core})
+   fx.impact(q[0]-dir.x*(held?17:9),q[1]-dir.y*(held?12:5),dir.x,dir.y,held?{power:.72,colors:['#cdf1f6',CREAM],core:'#cdf1f6'}:{power,colors:T.colors,shape:T.shape,core:T.core})
    if(guildOf(by)==='snow')fx.frost(at.x-dir.x*14,at.y+FOOT,6)
    fx.ripple(at.x,at.y+FOOT,1.1)
    if(broken)fx.breakShield(at.x,at.y+FOOT,dir.x)
    if(s?.puppet&&s.strike?.near)s.puppet.stop=max(s.puppet.stop,stop)
    if(!p)return
-   p.look.flash=1;p.look.flashTone=[1,.96,.86];p.span=130;p.stop=max(p.stop,stop)
+   p.look.flash=held?.45:1;p.look.flashTone=held?[.8,.94,.97]:[1,.96,.86];p.span=130;p.stop=max(p.stop,stop)
+   if(held&&p.clip&&p.playing==='guard')return
    if(abs(dir.x)+abs(dir.y)>.01){p.aim=[abs(dir.x),dir.y];p.face(p.home,dir.x>.05?-1:dir.x<-.05?1:undefined,.1)}
    if(!a.fell)p.play('hit',{events:common(a)}).then(()=>settle(a))
   })

@@ -55,7 +55,7 @@ if(cabinet){
 const [entry,requestedFaction]=location.hash.slice(1).split(':');
 const returning=entry==='starter'&&fids.includes(requestedFaction);
 let view='starter',candidate=returning?fids.indexOf(requestedFaction):null,chosenReward=null,message='',pending=false,starterEntered=returning;
-let trailFaction=entry==='campaign'&&fids.includes(requestedFaction)?requestedFaction:null;
+let trailFaction=null,trailStop=null;
 const bt=(text,act,on=true,cl='')=>`<button type="button" class="woodbtn ${on?'jade ':''}${cl}" ${act}>${escape(text)}</button>`;
 const go=(s,n,on=true,cl='')=>bt(s,`data-go="${n}"`,on,cl);
 const body=(s,c='')=>`<div class="body"><section class="paper ${c}">${s}</section></div>`;
@@ -97,109 +97,113 @@ function starterPanel(){
  const animate=!starterEntered;starterEntered=true;
  return royalStarter({candidate,factions,generals,styles:starterStyles,faction:f,crew,animate,hint:ideas[f?.id]?.[1]});
 }
-// The original unlock trail still counts two rivals per deck. Mastery is
-// optional and includes the starter, which never needs to be earned again.
-function routeChooser(v){
- const available=v.tracks.filter(t=>t.mastery);
- if(!available.length)return ey('Choose a rival faction');
- const clears=available.filter(t=>t.mastery.status==='cleared').length;
- return `<nav class="campaign-paths" aria-label="Campaign paths">
-  <button type="button" data-go="campaign" ${view==='campaign'?'aria-current="page"':''}>Faction trail</button>
-  <button type="button" data-go="mastery" ${view==='mastery'?'aria-current="page"':''}>Mastery <span>${clears} / ${available.length}</span></button>
- </nav>`;
-}
 const currentBattle=v=>v.active?'<div class="council-active" aria-label="Active Campaign battle">'+bt('Resume battle','data-resume="1"',true)+bt('Abandon battle','data-abandon="1"',false)+'</div>':'';
-function mastery(v){
- const rivals=v.tracks.filter(t=>t.mastery);
- if(!rivals.length)return trail(v);
- const id=location.hash.split(':')[1];
- const selected=rivals.find(t=>t.faction===id)||rivals.find(t=>t.mastery.id===v.active?.opponentId)||
-  rivals.find(t=>t.mastery.status==='ready')||rivals.find(t=>t.owned)||rivals[0];
- const o=selected.mastery,j=fids.indexOf(selected.faction),locked=o.status==='locked',won=o.status==='cleared';
+const short=s=>s.replace(/^The /,'');
+const levels={'very-easy':'Very easy',easy:'Easy',standard:'Normal'};
+const stops=t=>[...t.opponents,t.mastery].filter(Boolean);
+// Open the map at the current battle, then an unfinished trail, then the
+// suggested opening. Once every deck is earned, look for a Mastery rival.
+function openingRegion(v){
+ const holds=t=>stops(t).some(o=>o.id===v.active?.opponentId);
+ const eligible=v.tracks.filter(t=>!t.owned);
+ return v.tracks.find(holds)||eligible.find(t=>t.cleared>0)||
+  eligible.find(t=>t.faction===firstChallengeFaction(v.starterFaction))||eligible[0]||
+  v.tracks.find(t=>t.mastery?.status==='ready')||v.tracks[0];
+}
+function selection(v){
+ const track=v.tracks.find(t=>t.faction===trailFaction)||openingRegion(v),all=stops(track);
+ const stop=all.find(o=>o.id===trailStop)||all.find(o=>o.id===v.active?.opponentId)||
+  all.find(o=>o.status==='ready')||all.at(-1);
+ return {track,stop};
+}
+// The hash names the region and the Mastery stop. It survives a reload and the
+// return from a battle, without adding a Back step for every tap on the map.
+function choose(track,stop=null){
+ trailFaction=track.faction;trailStop=stop?.id||null;message='';
+ history.replaceState(history.state,'',(stop?.mastery?'#mastery:':'#campaign:')+track.faction);
+}
+const places={4:[[14,100],[38,0],[62,100],[86,0]],3:[[18,100],[50,0],[82,100]],2:[[29,100],[71,0]]};
+function regionButton(v,t,selected){
+ const i=fids.indexOf(t.faction),done=t.mastery?.status==='cleared';
+ const state=done?'Mastered':t.faction===v.starterFaction?'Starter':t.owned?'Owned':t.cleared+' / '+t.total;
+ const spoken=t.owned?state+(done||t.faction===v.starterFaction?'':', deck earned'):t.cleared+' of '+t.total+' rivals defeated';
+ return `<button type="button" class="region scene-${i}" data-trail-faction="${t.faction}" aria-pressed="${selected}" aria-label="${escape(factions[i]+', '+spoken)}">
+  <span class="region-window">${robot(generalIds[i])}</span>
+  <span class="region-plate"><b>${escape(short(factions[i]))}</b><small>${state}</small></span>
+ </button>`;
+}
+// Rivals skipped by owning the deck never appear as unfinished stops.
+function routeMap(v,track,selected){
+ const name=factions[fids.indexOf(track.faction)],starter=track.faction===v.starterFaction;
+ const nodes=track.opponents.filter(o=>o.status!=='owned').map(o=>({o,done:o.status==='cleared'}));
+ nodes.push({deck:true,done:track.owned});
+ if(track.mastery)nodes.push({o:track.mastery,done:track.mastery.status==='cleared'});
+ const at=places[nodes.length],faces=[...new Set(content.assaultPresets.find(x=>x.id===track.deckId)?.commonCards||[])].slice(0,3);
+ const items=cabinet.snapshot().items;
+ const leg=(i)=>{const [x,y]=at[i],[u,w]=at[i+1],m=(x+u)/2;return `M${x} ${y}C${m} ${y} ${m} ${w} ${u} ${w}`;};
+ const path=nodes.slice(1).map((n,i)=>`<path class="bed" d="${leg(i)}"/><path class="${nodes[i].done?'walked':''}" d="${leg(i)}"/>`).join('');
+ const list=nodes.map((n,i)=>{
+  const style=`style="left:${at[i][0]}%;top:${at[i][1]}%"`;
+  if(n.deck)return `<li ${style}><button type="button" class="stop stop-deck council-preview ${n.done?'cleared':''}" data-preview-faction="${track.faction}" aria-label="${escape((track.owned?'Review ':'Preview ')+name+' starter deck'+(track.owned?', earned':''))}">
+    <span class="stop-face" aria-hidden="true"><span class="deck-fan">${faces.map(id=>`<span>${rewardCard(id,items)}</span>`).join('')}</span></span>
+    <span class="stop-seal">${stamp(n.done?'clear':'lock')}</span><span class="stop-name">${starter?'Your deck':n.done?'Deck earned':'Deck reward'}</span></button></li>`;
+  const {o}=n,active=v.active?.opponentId===o.id;
+  const label=active?'In battle':o.status==='cleared'?'Cleared':o.status==='ready'?'Ready':'Locked';
+  return `<li ${style}><button type="button" class="stop ${o.status} ${o.mastery?'stop-mastery':''}" data-stop="${o.id}" ${o.mastery?'data-go="mastery"':''} data-rival-status="${o.status}" aria-pressed="${o===selected}" aria-label="${escape((o.mastery?'Mastery':'Rival '+(track.opponents.indexOf(o)+1))+', '+o.name+', '+label)}">
+    <span class="stop-face" data-portrait-id="${escape(o.portrait)}">${robot(o.portrait)}</span>
+    <span class="stop-seal">${stamp(o.status==='cleared'?'clear':o.status==='ready'?'open':'lock')}</span>
+    <span class="stop-name">${active?'In battle':o.mastery?'Mastery':escape(short(o.name))}</span></button></li>`;
+ }).join('');
+ const note=track.owned?(starter?'Your starter faction':'Deck earned'):track.cleared+' of '+track.total+' rivals defeated';
+ return `<section class="region-map scene-${fids.indexOf(track.faction)}" aria-labelledby="region-name">
+  <header class="region-head"><h2 id="region-name">${escape(name)}</h2><span>${note}</span></header>
+  <div class="region-ground"><div class="region-track"><svg class="region-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>
+  <ol>${list}</ol></div></div>
+ </section>`;
+}
+function briefing(v,track,o){
+ const n=track.opponents.indexOf(o),ready=stops(track).find(x=>x.status==='ready');
  const map=content.maps.find(m=>m.id===o.mapId)?.name||o.mapId;
- const choices=rivals.map(t=>{
-  const i=fids.indexOf(t.faction),state=t.mastery.status,label=state==='cleared'?'Cleared':state==='ready'?'Ready':'Locked';
-  return `<button type="button" class="master-seal scene-${i}" data-go="mastery:${t.faction}" aria-pressed="${selected===t}" aria-label="${escape(factions[i]+', '+label)}">
-   <span class="council-figurine">${robot(generalIds[i])}</span>
-   <b>${escape(factions[i].replace(/^The /,''))}</b>
-   <span class="master-condition">${stamp(state==='cleared'?'clear':state==='ready'?'open':'lock')}${label}</span>
-  </button>`;
- }).join('');
- return `<section class="council-trail mastery-trail scene-${j}" aria-label="Faction mastery">
-   ${routeChooser(v)}
-   <div class="master-rivals" role="group" aria-label="Mastery rivals">${choices}</div>
-   <article class="master-brief" aria-labelledby="master-name">
-    <div class="master-place">${localArt(fieldVignette(o.mapId))}
-      <span class="master-portrait">${robot(o.portrait)}</span>
-      <span class="master-meta">${escape(map)} · Normal</span>
-    </div>
-    <h2 id="master-name">${escape(o.name)}</h2>
-    <p>${escape(o.tip)}</p>
-   </article>
-   <div class="master-challenge">
-    ${v.active?currentBattle(v):locked?go('View faction unlock','unlock:'+selected.faction,true,'action'):bt(won?'Replay challenge':'Start challenge','data-rival="'+o.id+'"',true,'action')}
-    <p class="council-rule">${v.active?'Finish your current battle first.':locked?'Earn this faction’s deck to open its challenge.':(won?'Mastered':'Optional')+' · Rewards on first qualifying win'}</p>
-    <p class="nextbrief" aria-live="polite">${escape(message)}</p>
-   </div>
-  </section>`;
+ const crew=(content.assaultPresets.find(x=>x.id===o.deckId)?.characters||[]).map(id=>content.characters.find(c=>c.id===id)).filter(Boolean);
+ const locked=o.status==='locked',won=o.status==='cleared',active=everyStop(v).find(x=>x.id===v.active?.opponentId);
+ const goal=v.active?'Current battle: '+(active?.name||'Campaign')+'.':
+  locked?(o.mastery?'Earn this faction’s deck to open its Mastery challenge.':'Defeat '+track.opponents[n-1].name.replace(/^The/,'the')+' first.'):
+  o.status==='owned'?'You already own this deck.':
+  o.mastery?(won?'Mastered':'Optional')+' · Rewards on first qualifying win':
+  won?'Cleared · Rewards on first qualifying win':
+  n===track.opponents.length-1?'Win to earn this faction’s deck.':'Defeat both rivals to earn this deck.';
+ const action=v.active?currentBattle(v):locked&&ready?bt('Go to '+short(ready.name),'data-stop="'+ready.id+'"',false,'action'):
+  o.status==='ready'||won?bt(won?'Replay battle':o.mastery?'Start challenge':'Start battle','data-rival="'+o.id+'"',true,'action'):'';
+ return `<article class="rival-brief ${o.status}" aria-labelledby="rival-name">
+  <div class="rival-window">${localArt(fieldVignette(o.mapId))}<span class="rival-portrait">${robot(o.portrait)}</span></div>
+  <div class="rival-copy">
+   <p class="rival-kicker">${o.mastery?'Mastery challenge':'Rival '+(n+1)+' of '+track.total}</p>
+   <h2 id="rival-name">${escape(o.name)}</h2>
+   <p class="rival-meta">${escape(map)} · ${levels[o.difficulty]||escape(o.difficulty)}</p>
+  </div>
+  <p class="rival-tip">${escape(o.tip)}</p>
+  <ul class="rival-crew" aria-label="Rival crew">${crew.map(c=>`<li>${robot(c.id)}<span>${escape(c.name)}</span></li>`).join('')}</ul>
+  <div class="rival-actions">${action}<p class="nextbrief" aria-live="polite">${escape(message)}</p><p class="rival-goal">${escape(goal)}</p></div>
+ </article>`;
 }
-// Campaign progress takes priority over the optional introductory matchup.
-// Keep the next-unlock preview and its destination in sync after a refresh.
-function trailOptions(v){
- const tracks=v.tracks.filter(t=>t.faction!==v.starterFaction);
- const eligible=tracks.filter(t=>!t.owned);
- const current=tracks.find(t=>t.opponents.some(o=>o.id===v.active?.opponentId));
- const started=eligible.find(t=>t.cleared>0);
- const suggestion=!v.active&&!started&&eligible.length===tracks.length?
-  eligible.find(t=>t.faction===firstChallengeFaction(v.starterFaction)&&t.opponents[0]?.status==='ready'):null;
- const next=(current&&!current.owned?current:null)||started||suggestion||eligible[0];
- const selected=tracks.find(t=>t.faction===trailFaction)||current||next||tracks[0];
- return {tracks,selected,suggestion,next};
-}
-// Browsing the council never changes ownership, rewards, or the selected deck.
-function trail(v){
- const {tracks,selected,suggestion,next}=trailOptions(v);
- if(!tracks.length)return '<section class="council-trail council-empty">'+title('The faction trail')+copy('All faction decks are unlocked.')+'</section>';
- trailFaction=selected.faction;
- const j=fids.indexOf(selected.faction),factionName=factions[j],starterName=factions[fids.indexOf(v.starterFaction)],reward=cabinet.rewardChoices().length;
- const choices=tracks.map(t=>{
-  const i=fids.indexOf(t.faction),active=t.faction===trailFaction;
-  return '<button type="button" class="council-general scene-'+i+' '+(active?'selected':'')+'" data-trail-faction="'+t.faction+'" aria-pressed="'+active+'" aria-label="'+escape(factions[i]+', '+generals[i]+', '+t.cleared+' of '+t.total+' wins'+(t.owned?', deck earned':''))+'"><span class="council-figurine" data-general-id="'+generalIds[i]+'">'+robot(generalIds[i])+'</span><span class="council-platform" aria-hidden="true"></span><span class="council-general-name"><span>The</span><b>'+escape(factions[i].replace(/^The /,''))+'</b></span><span class="council-score">'+(t.owned&&t.cleared<t.total?'Owned':t.cleared+' / '+t.total)+'</span></button>';
- }).join('');
- const pair=selected.opponents.map((o,i)=>{
-  const ready=o.status==='ready',clear=o.status==='cleared',owned=o.status==='owned',locked=!ready&&!clear&&!owned,label=ready?(selected===suggestion&&i===0?'Start here':'Play'):clear?'Replay':owned?'Deck earned':'Locked',className=ready?'ready':clear?'cleared':owned?'owned':'locked';
-  const glyph=locked?'lock':clear?'clear':owned?'clear':'open';
-  return '<button type="button" class="council-rival '+className+'" data-rival-status="'+o.status+'" data-rival-id="'+o.id+'" '+(ready||clear?'data-rival="'+o.id+'"':'disabled')+' aria-label="'+escape(o.name+', '+(clear?'Cleared; replay':label))+'"><span class="council-rival-seal">'+(i+1)+'</span><span class="council-rival-figure" data-portrait-id="'+escape(o.portrait)+'">'+robot(o.portrait)+'</span><span class="council-rival-name">'+escape(o.name.replace(/^The /,''))+'</span><span class="council-rival-action">'+stamp(glyph)+'<span>'+label+'</span></span>'+(clear?'<span class="council-cleared-mark">Cleared</span>':'')+'</button>';
- }).join('');
- const deck=content.assaultPresets.find(x=>x.id===selected.deckId),items=cabinet.snapshot().items;
- const faces=[...new Set(deck?.commonCards||[])].slice(0,3).map((id,i)=>`<span class="council-preview-face card-${i}">${rewardCard(id,items)}</span>`).join('');
- const preview=`<button type="button" class="council-preview" data-preview-faction="${selected.faction}" aria-label="${escape((selected.owned?'Review ':'Preview ')+factionName+' starter deck')}">
-   <span class="council-card-stack" aria-hidden="true">${faces}</span><span class="council-preview-label">${selected.owned?'Review deck':'Preview deck'}</span></button>`;
- const unlockButton=reward?'<button type="button" class="council-unlock reward" data-go="rewards"><span>Research reward</span><strong>Claim copies</strong></button>':'<button type="button" class="council-unlock" data-preview="1" aria-label="'+escape(next?'Preview next faction unlock: '+factions[fids.indexOf(next.faction)]:'Review unlocked faction decks')+'"><span>'+(next?'Next faction unlock':'All faction decks earned')+'</span><strong>'+escape(next?factions[fids.indexOf(next.faction)]:'Review faction decks')+'</strong></button>';
- const active=currentBattle(v);
- const pin=cabinet.researchSnapshot(),pinned=catalog.byId[pin.tracked];
- const research=pinned?escape(pinned.name)+' · '+pin.points+'/'+pin.goal:'Pin crew to earn points';
- return `<section class="council-trail scene-${j}" aria-label="Faction trail">
-   <div class="council-generals" role="group" aria-label="Choose an opposing faction">
-    ${routeChooser(v)}<div class="council-choices">${choices}</div>
-   </div>
-   <div class="council-route">
-    <h2 class="council-title">${escape(factionName)}</h2>
-    <p class="council-rule">${selected.owned?'Deck earned. Try its Mastery challenge.':'Defeat both rivals to earn this deck.'}</p>
-    <div class="council-rivals" role="group" aria-label="${escape(factionName)} rivals">${pair}</div>
-   </div>
-   ${active}
-   <div class="nextbrief" aria-live="polite">${escape(message)}</div>
-   <div class="council-bottom">${preview}${unlockButton}</div>
-   <button type="button" class="council-owned research-shortcut" data-go="rewards">
-    <span>${starterName?'Your starter · '+escape(starterName):'Crew research'}</span>
-    <strong>${research} <span aria-hidden="true">›</span></strong>
-   </button>
-  </section>`;
+const everyStop=v=>v.tracks.flatMap(stops);
+// Browsing the map never changes ownership, rewards, or the selected deck.
+function campaignMap(v){
+ const {track,stop}=selection(v);trailFaction=track.faction;
+ const reward=cabinet.rewardChoices().length,pin=cabinet.researchSnapshot(),pinned=catalog.byId[pin.tracked];
+ const research=reward?'Claim copies':pinned?escape(pinned.name)+' · '+pin.points+'/'+pin.goal:'Pin crew to earn points';
+ return `<section class="campaign-map" aria-label="Campaign map">
+  <nav class="regions campaign-paths" aria-label="Factions">${v.tracks.map(t=>regionButton(v,t,t===track)).join('')}</nav>
+  ${routeMap(v,track,stop)}
+  ${briefing(v,track,stop)}
+  <button type="button" class="research-shortcut ${reward?'reward':''}" data-go="rewards">
+   <span>${reward?'Reward ready':'Crew research'}</span><strong>${research} <span aria-hidden="true">›</span></strong>
+  </button>
+ </section>`;
 }
 function unlock(v){
  const id=location.hash.split(':')[1];
- const t=v.tracks.find(t=>t.faction===id&&t.faction!==v.starterFaction)||v.tracks.find(t=>t.faction!==v.starterFaction);
+ const t=v.tracks.find(t=>t.faction===id)||v.tracks.find(t=>t.faction!==v.starterFaction);
  if(!t)return title('All faction decks unlocked')+go('Return to Campaign','campaign',true,'action');
  const idx=fids.indexOf(t.faction),won=t.owned||t.cleared===2,roster=content.assaultPresets.find(x=>x.id===t.deckId).characters,items=cabinet.snapshot().items;
  const deckName=t.deckName.split(' · ').at(-1);
@@ -209,13 +213,13 @@ function unlock(v){
   </div>
   ${ey(won?'Faction unlocked':'Faction reward')}
   ${title(deckName+(won?' is yours':' awaits'))}
-  ${copy(won?(t.cleared===2?'You defeated both rivals. ':'This faction is already unlocked. ')+generals[idx]+' and this faction’s starting deck are ready in your collection.':'Defeat both rivals to unlock '+generals[idx]+' and this faction’s starting deck.')}
+  ${copy(won?(t.faction===v.starterFaction?'You began your Campaign with this faction. ':t.cleared===2?'You defeated both rivals. ':'This faction is already unlocked. ')+generals[idx]+' and this faction’s starting deck are ready in your collection.':'Defeat both rivals to unlock '+generals[idx]+' and this faction’s starting deck.')}
   ${sub('Meet your crew','Deploy energy')}
   <div class="squad">${roster.map(id=>{
     const c=content.characters.find(x=>x.id===id);
     return `<div class="squad-member" aria-label="${escape(c.name)}, ${Number(c.deploymentCost)} energy to deploy">${rewardCard(id,items)}</div>`;
   }).join('')}</div>
-  <div class="wonrivals">${t.opponents.map(o=>`<div class="wonrival ${o.status==='cleared'||o.status==='owned'?'cleared':'pending'}">${stamp(o.status==='cleared'||o.status==='owned'?'clear':'lock')}<b>${escape(o.name.replace(/^The /,''))}</b><small>${o.status==='cleared'?'Cleared':o.status==='owned'?'Owned':'Win required'}</small></div>`).join('')}</div>
+  <div class="wonrivals">${t.opponents.filter(o=>t.faction!==v.starterFaction).map(o=>`<div class="wonrival ${o.status==='cleared'||o.status==='owned'?'cleared':'pending'}">${stamp(o.status==='cleared'||o.status==='owned'?'clear':'lock')}<b>${escape(o.name.replace(/^The /,''))}</b><small>${o.status==='cleared'?'Cleared':o.status==='owned'?'Owned':'Win required'}</small></div>`).join('')}</div>
   <div class="reward-actions">
    ${won&&t.mastery?go('View Mastery challenge','mastery:'+t.faction,true,'action'):''}
    ${go('Return to Campaign','campaign',!won,'action')}
@@ -255,9 +259,13 @@ function rewards(){const g=cabinet.rewardChoices()[0],s=cabinet.snapshot(),r=g?.
  const pin='<section class="research-delivery" aria-label="Research delivery">'+sub('Pinned research','NEXT DELIVERY')+(target?'<div class="research-target">'+rewardCard(target,s.items)+'<div><strong>'+escape(catalog.byId[target].name)+'</strong><span>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</span>'+meter(s.stamps,catalog.rules.stampCost)+'</div></div>':'<div class="research-empty">'+mark('learn')+'<h3>No crew pinned</h3><p>Open a crew member’s Research tab in Factions.</p><strong>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</strong>'+meter(s.stamps,catalog.rules.stampCost)+'</div>')+'<a class="research-link" href="../?tab=factions">'+(target?'View crew research':'Choose a crew member')+'</a></section>';
  return header()+band('Research delivery')+body(lead+offers+pin+go('Back to Campaign','campaign',false,'research-back'))+tails();}
 function paint(){
- const v=cabinet.campaign(),wanted=location.hash.slice(1).split(':')[0];
- view=wanted==='rewards'?'rewards':v.needsStarter?'starter':wanted==='unlock'?'unlock':
-  wanted==='mastery'&&v.tracks.some(t=>t.mastery)?'mastery':'campaign';
+ const v=cabinet.campaign(),[wanted,place]=location.hash.slice(1).split(':');
+ view=wanted==='rewards'?'rewards':v.needsStarter?'starter':wanted==='unlock'?'unlock':'campaign';
+ if(['campaign','mastery','unlock'].includes(wanted)&&fids.includes(place)&&place!==trailFaction){trailFaction=place;trailStop=null;}
+ if(view==='campaign'&&wanted==='mastery'){
+  const track=v.tracks.find(t=>t.faction===trailFaction)||v.tracks.find(t=>t.mastery?.status==='ready')||v.tracks[0];
+  trailFaction=track.faction;trailStop=track.mastery?.id||null;
+ }
  root.dataset.view=view;
  if(view==='starter'){
   const old=root.querySelector('.codex-stage.opening,.codex-stage.waiting');
@@ -266,7 +274,7 @@ function paint(){
  }else{
   starterEntered=false;
   const route=view==='unlock'?body(unlock(v),'camppaper'):view==='rewards'?null:
-   '<div class="body council-body">'+(view==='mastery'?mastery(v):trail(v))+'</div>';
+   '<div class="body map-body">'+campaignMap(v)+'</div>';
   root.innerHTML=route===null?rewards():header()+route+tails();
  }
  if(message&&!root.querySelector('.nextbrief')){
@@ -281,7 +289,14 @@ async function goTo(view){
  message='';paint();
  if(restore)Array.from(root.querySelectorAll('[data-go]')).find(b=>b.dataset.go===view)?.focus({preventScroll:true});
 }
-root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el||el.disabled||pending)return;const a=el.dataset;if(a.trailFaction&&view==='campaign'){const v=cabinet.campaign(),t=v.tracks.find(t=>t.faction===a.trailFaction&&t.faction!==v.starterFaction);if(!t)return;trailFaction=t.faction;message='';paint();if(e.detail===0)root.querySelector('[data-trail-faction="'+t.faction+'"]')?.focus({preventScroll:true});return;}if(a.pick!==undefined&&view==='starter'){const n=Number(a.pick);if(!Number.isInteger(n)||n<0||n>=fids.length)return;const top=root.querySelector('.body')?.scrollTop||0;candidate=n;paint();const body=root.querySelector('.body');if(body)body.scrollTop=top;if(e.detail===0)root.querySelector('[data-pick="'+n+'"]')?.focus({preventScroll:true});return;}pending=true;try{await cabinet.refresh();
+root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el||el.disabled||pending)return;const a=el.dataset;if(view==='campaign'&&(a.trailFaction||a.stop)){
+ const v=cabinet.campaign(),track=v.tracks.find(t=>a.stop?stops(t).some(o=>o.id===a.stop):t.faction===a.trailFaction);
+ if(!track)return;
+ const stop=a.stop&&stops(track).find(o=>o.id===a.stop),top=root.querySelector('.body')?.scrollTop||0;
+ choose(track,stop);paint();root.querySelector('.body').scrollTop=top;
+ if(e.detail===0)root.querySelector(stop?'.stop[data-stop="'+stop.id+'"]':'[data-trail-faction="'+track.faction+'"]')?.focus({preventScroll:true});
+ return;
+}if(a.pick!==undefined&&view==='starter'){const n=Number(a.pick);if(!Number.isInteger(n)||n<0||n>=fids.length)return;const top=root.querySelector('.body')?.scrollTop||0;candidate=n;paint();const body=root.querySelector('.body');if(body)body.scrollTop=top;if(e.detail===0)root.querySelector('[data-pick="'+n+'"]')?.focus({preventScroll:true});return;}pending=true;try{await cabinet.refresh();
  if(a.trial){
   const v=cabinet.campaign();
   if(view!=='starter'||!v.needsStarter||candidate===null||a.trial!==fids[candidate]||!v.tracks.some(t=>t.faction===a.trial)){
@@ -318,8 +333,7 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
  }
  else if(a.resume)location.href='../?campaign=battle';
  else if(a.abandon){if(globalThis.confirm('Abandon this Campaign battle? You will keep previous wins.')){const status=await room.resume();if(status.status==='matched'&&status.room.kind==='campaign'){if(status.room.phase!=='ended')await room.command({type:'concede'});await room.leave();}room.stop();await cabinet.refresh();message='Battle abandoned.';paint();}}
- else if(a.previewFaction){const v=cabinet.campaign(),track=v.tracks.find(t=>t.faction===a.previewFaction&&t.faction!==v.starterFaction);if(!track)throw Error('That faction is not on your trail.');await goTo('unlock:'+track.faction);}
- else if(a.preview){const {next,tracks}=trailOptions(cabinet.campaign()),track=next||tracks[0];if(!track)throw Error('No campaign faction is available.');await goTo('unlock:'+track.faction);}
+ else if(a.previewFaction){const track=cabinet.campaign().tracks.find(t=>t.faction===a.previewFaction);if(!track)throw Error('That faction is not on your map.');await goTo('unlock:'+track.faction);}
  else if(a.reward){chosenReward=a.reward;paint();}
  else if(a.researchPin&&view==='rewards'){
   const s=cabinet.snapshot();
@@ -330,7 +344,7 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
   root.querySelector('.research-back')?.focus({preventScroll:true});
  }
  else if(a.claim){const g=cabinet.rewardChoices().find(x=>x.grantId===a.claim);if(!g)throw Error('This reward was already claimed.');await cabinet.claim(g.grantId,chosenReward||g.choices[0].id);chosenReward=null;message='Reward claimed';paint();}
- }catch(err){message=err.message;paint();if(!root.querySelector('.nextbrief')){const n=document.createElement('p');n.id='campaign-error';n.setAttribute('role','alert');n.textContent=message;root.prepend(n);}}finally{pending=false;}});
+ }catch(err){message=err instanceof TypeError&&/fetch|network|load failed/i.test(err.message)?'No connection. Your progress is safe. Try again when you are online.':err.message;paint();if(!root.querySelector('.nextbrief')){const n=document.createElement('p');n.id='campaign-error';n.setAttribute('role','alert');n.textContent=message;root.prepend(n);}}finally{pending=false;}});
 const sync=async()=>{try{await cabinet.refresh();paint();}catch(e){const n=document.createElement('p');n.setAttribute('role','alert');n.textContent=e.message;root.replaceChildren(n);}};
 addEventListener('storage',e=>{if(e.key==='relay.account.v1'&&account.read()?.token!==account.session?.token)location.reload();});addEventListener('hashchange',sync);addEventListener('pageshow',sync);addEventListener('focus',sync);paint();
 
