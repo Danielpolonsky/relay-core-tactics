@@ -1,5 +1,4 @@
 process.env.RELAY_TEST_LOCAL_ROUTE='1'
-process.env.RELAY_TEST_BROWSER='chrome'
 const {playwright,browserLaunchOptions}=require('../tests/browser-runtime.cjs')
 const out='./artifacts/'
 require('node:fs').mkdirSync(out,{recursive:true})
@@ -15,10 +14,10 @@ p.on('pageerror',e=>errors.push(e.message))
 p.on('pageerror',e=>console.log('ERROR',e.stack))
 p.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,140))})
 let step='open'
-const snap=async tag=>p.screenshot({path:out+width+'-'+n+'-'+tag+'.png'})
+const snap=async tag=>process.env.RELAY_SHOTS&&p.screenshot({path:out+width+'-'+n+'-'+tag+'.png'})
 const tap=async s=>{await p.locator(s).first().tap();await p.waitForTimeout(140)}
 const hold=async s=>{const l=p.locator(s).first();await l.waitFor();let r=await l.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.waitForTimeout(670);await p.mouse.up();await p.waitForTimeout(220)}
-const u=id=>'[id="unit-'+id+'"] .unit-hit',c=id=>'#hand [data-design="'+id+'"]',r=id=>'[data-deploy-pick="S:'+id+'"]',b=id=>'[data-basic="'+id+'"]'
+const u=id=>'[id="unit-'+id+'"] .unit-hit',c=id=>'#hand [data-design="'+id+'"]',r=id=>'[data-deploy-pick="S:'+id+'"]'
 const hex='[data-hex].available'
 try{
 const offline=process.argv.includes('--offline')
@@ -72,8 +71,8 @@ for(let i=0;i<50;i++){
  await tap(hex);continue
  }
  if(['strike','finish','engage'].includes(step)){
- if(step==='finish')await tap(u('S:sentinel'))
- await tap(b('jab'));await snap(step+'-aim');await tap(u(step==='engage'?'N:ram':'N:matriarch'));await p.waitForTimeout(500);continue
+ await tap(u(step==='finish'?'S:sentinel':'S:zip'))
+ await snap(step+'-aim');await tap(u(step==='engage'?'N:ram':'N:matriarch'));await p.waitForTimeout(500);continue
  }
  throw Error('missing step '+step)
 }

@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s)
 const unit=id=>$('[id="unit-'+id+'"] .unit-hit')||$('[id="building-'+id+'"] .building-hit')||$('[data-deploy-pick="'+id+'"]')
 const card=id=>$('#hand [data-card="'+id+'"]')
 const tile=p=>$('[data-hex="'+key(p)+'"]')
-const selectors={move:'[data-basic="step"]',attack:'[data-basic="jab"]',actions:'#hand-view-toggle',crew:'#hand-view-toggle',end:'#end-turn',eye:'#threat-toggle',general:'#general-command',menu:'#menu',thaw:'#thaw-command',cycle:'#cycle-side',hand:'#hand',board:'#board'}
+const selectors={actions:'#hand-view-toggle',crew:'#hand-view-toggle',end:'#end-turn',eye:'#threat-toggle',general:'#general-command',menu:'#menu',thaw:'#thaw-command',cycle:'#cycle-side',hand:'#hand',board:'#board'}
 // Every instruction lights exactly the facts it names on the inspected card.
 const row=(...names)=>names.map(n=>'.fd-sign [data-part="'+n+'"]')
 const parts={
@@ -25,8 +25,7 @@ function targets(spec,ui){
  if((expect==='deploy'||expect==='inspect'&&id&&ui.units[id]&&!ui.units[id].position)&&ui.hand!=='crew')return [$('#hand-view-toggle')]
  if(expect==='deploy')return ui.mode==='deploy'&&ui.actor===id?(spec.hexes||[]).map(tile):[unit(id)]
  if(expect==='basic'){
-  if(a&&a!==ui.actor)return [unit(a)]
-  if(action&&ui.mode!==action)return [$(selectors[action==='step'?'move':'attack'])]
+  if(a&&(a!==ui.actor||ui.mode!=='step'))return [unit(a)]
  }
  if(expect==='general')return ui.mode==='general'?Object.values(ui.units).filter(u=>u.position&&u.team==='S'&&!u.isGeneral).map(u=>unit(u.id)):[$('#general-command')]
  if(expect==='thaw'&&ui.mode!=='thaw')return [$('#thaw-command')]
@@ -239,16 +238,11 @@ export class Lantern{
     scene.rects.push(...Focus.seals(el))
    }
   }
-  // While an order is aimed, the button that started it stays lit too.
-  if(spec.expect==='basic'&&spec.action&&ui.mode===spec.action){
-   const sign=painted($(selectors[spec.action==='step'?'move':'attack']))
-   if(sign)scene.shapes.push(sign)
-  }
   // Choosing where to go keeps whoever is going in colour too.
   if(!scene.figures.length&&scene.hexes.length&&ui.units[ui.actor]?.position)stand(ui.units[ui.actor])
   // During a movement lesson, leave the full planned and crossed route visible.
   // A trail left over from a walk must not light unrelated steps.
-  if(scene.hexes.length&&ui.mode==='step')for(const cell of document.querySelectorAll('#tiles [data-walk] [data-hex]')){
+  if(scene.hexes.length&&spec.action==='step'&&ui.mode==='step')for(const cell of document.querySelectorAll('#tiles [data-walk] [data-hex]')){
    scene.hexes.push(plate(cell))
   }
   if(scene.hexes.length)for(const token of document.querySelectorAll('#tokens>.unit')){

@@ -96,8 +96,8 @@ async function check(browser,which){
     await restore('range',false,true);await next('passive');await next('energy');await next('approach');
     await tap(tapUnit('S:zip'));await tap('[data-hex].available');await next('strike');
     await restore('strike',true);
-    assert.ok(await p.locator('[data-basic="jab"]').isEnabled(),'Kiro should still be selected');
-    await tap('[data-basic="jab"]');await tap(tapUnit('N:matriarch'));await wait('spent');
+    assert.equal(await p.locator('[data-basic="jab"]').isVisible(),false);
+    await tap(tapUnit('S:zip'));await tap(tapUnit('N:matriarch'));await wait('spent');
    }
    if(n===2){
     await hold(kiro);await restore('crewCost',true,true);
@@ -109,8 +109,8 @@ async function check(browser,which){
     await hold('#hand [data-design="cmd_guard"]');await restore('shared',false,true);
     await next('caster');await next('cast');
     await tap('#hand [data-design="cmd_guard"]');await tap(tapUnit('S:zip'));await wait('forward');
-    await restore('forward',true);await tap('[data-basic="step"]');await tap('[data-hex].available');
-    await restore('engage',false);await tap('[data-basic="jab"]');await tap(tapUnit('N:ram'));await wait('personal');
+    await restore('forward',true);await tap(tapUnit('S:zip'));await tap('[data-hex].available');
+    await restore('engage',false);await tap(tapUnit('S:zip'));await tap(tapUnit('N:ram'));await wait('personal');
    }
    if(n===3){
     await hold(kiro);if(await p.locator('.fc-close').first().isVisible())await tap('.fc-close');

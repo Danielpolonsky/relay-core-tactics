@@ -8,7 +8,7 @@
  }
  .ferry-ui #app{
    container-type:inline-size!important;position:absolute!important;
-   width:min(100vw,calc(var(--ferry-height)*.49))!important;
+   width:min(100vw,calc(var(--ferry-height)*.5))!important;
    height:min(var(--ferry-height),227vw)!important;
    max-height:none!important;min-height:0!important;max-width:none!important;
    inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;
@@ -480,3 +480,5 @@
  }
  .ferry-ui.f-thaw #app #action-caption .fc-summary b{font-size:3.2cqw!important}
 }
+body.ferry-ui:not(.board-focus) #app #general-command,body.ferry-ui #app [data-basic=handoff]{--fb:39.8cqw;--fl:27%;--fw:43%;--fh:11cqw}
+@media (orientation:portrait){body.ferry-ui:not(.board-focus) #app .board-wrap{bottom:52cqw!important}}

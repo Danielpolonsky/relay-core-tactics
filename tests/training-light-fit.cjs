@@ -68,7 +68,7 @@ async function main(){
    for(const [s,list] of found.lit)if(!list.length||list.some(r=>r.on<(s.includes('lamp')?.2:.55)||r.covered))problems.push(at+label+' unlit '+s+JSON.stringify(list))
    for(const [s,list] of found.grey)if(!list.length||list.some(r=>r.on>0))problems.push(at+label+' spills on '+s+JSON.stringify(list))
   }
-  const sign=k=>'#ferry-dock .f-command.'+k+' .cmd',others=(...on)=>['step','jab','endTurn','general'].filter(k=>!on.includes(k)).map(sign)
+  const sign=k=>'#ferry-dock .f-command.'+k+' .cmd',others=(...on)=>['endTurn','general'].filter(k=>!on.includes(k)).map(sign)
   const row=k=>'.fd-sign [data-part="'+k+'"]'
   const next=async step=>{await page.tap('#lesson-next');await arrive(step)}
   await resume(1,'health')
@@ -82,12 +82,12 @@ async function main(){
   await fits('energy',['.f-lamp.burning','#ferry-dock g:has(>.f-energy-count)'],['.f-lamp.sealed',...others('general')])
   await next('approach')
   await page.tap(kiro);await page.waitForTimeout(500)
-  await fits('move',[sign('step')],['.f-lamp',...others('step')])
+  assert.ok(await page.locator('[data-hex].available').count())
   await page.locator('[data-hex].available').first().tap()
   await arrive('covered');await next('strike')
-  await fits('attack',[sign('jab')],['.f-lamp',...others('jab')])
-  await page.tap('[data-basic=jab]');await page.waitForTimeout(500)
-  await fits('aimed attack',[sign('jab')],others('jab'))
+  assert.equal(await page.locator('[data-basic=jab]').isVisible(),false)
+  await page.tap(kiro);await page.waitForTimeout(500)
+  assert.ok(await page.locator('[data-signal=coral]').count())
   await page.tap('[id="unit-N:matriarch"] .unit-hit');await arrive('spent')
   await fits('end turn',[sign('endTurn')],others('endTurn'))
   if(width===sizes[0][0])for(const [n,step] of [[2,'reserve'],[3,'scout'],[4,'prove']])await resume(n,step)

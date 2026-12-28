@@ -118,26 +118,26 @@ async function main(){
     await check(name)
     await p.waitForFunction(()=>!document.querySelector('#cx-ink *,#cx-water *,.cx-held,.cx-num'))
    }
-   const move=async(keep=false)=>{
-    if(!keep)await tap('[data-hex="0,1"]')
+   const move=async()=>{
+    await tap('[data-hex="0,1"]')
     assert.equal(await p.locator('[data-basic=step]').isEnabled(),true)
-    await tap('[data-basic=step]');await tap('[data-hex].available')
+    await tap('[data-signal=aqua] [data-hex].available')
     await finish('move',1)
    }
    await check('start')
    const basics=async() => p.locator('[data-basic=step],[data-basic=jab]').evaluateAll(els=>els.map(e=>e.disabled))
    assert.deepEqual(await basics(),[true,true],key+' select first')
-   assert.match(await p.locator('#ferry-dock').textContent(),/Attack/)
+   assert.doesNotMatch(await p.locator('#ferry-dock').textContent(),/Move|Attack/)
    await tap('[data-hex="-1,2"]')
    await tap('[data-hex="0,1"]')
    assert.deepEqual(await basics(),[false,false],key+' switch active crew')
    await tap('[data-hex="0,1"]')
    assert.deepEqual(await basics(),[true,true],key+' deselection')
-   await tap('[data-hex="0,1"]');await tap('[data-basic=jab]')
+   await tap('[data-hex="0,1"]')
    await check('target')
    await tap('[data-hex="1,0"]');await finish('jab',1)
    assert.deepEqual(await basics(),[false,true],key+' Attack spent, same crew can move')
-   await move(true)
+   await move()
    assert.deepEqual(await basics(),[true,true],key+' both spent')
    await tap('#undo');amount++;await check('undo')
    if(!opening){

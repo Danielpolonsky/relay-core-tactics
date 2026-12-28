@@ -215,11 +215,11 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  const cost=!selected?0:mode==='deploy'&&actor?E.deployCost(s,actor):mode==='general'?ability?.energy:cardCost??(mode?1:0)
  // The painted controls and native hit targets must agree, including an empty selection.
  const basic={step:!$('[data-basic="step"]').disabled,jab:!$('[data-basic="jab"]').disabled}
- const cycle=!$('#cycle-side').hidden&&!selected?(cycleMode?'Pick card':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
+ const cycle=!$('#cycle-side').hidden&&!selected?(cycleMode?'Cancel':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
  const canThaw=actor&&['step','jab','handoff'].includes(mode)&&E.cold(s,actor)&&actor.team===view
  const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option
  const round=Math.max(1,Math.ceil(s.globalTurn/2))
- const slip=orderSlip(selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
+ const slip=orderSlip(mode!=='step'&&selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
  b.classList.toggle('f-slip',slip)
  const {header,dock}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,hand,ability,paid,energy,budget,cost,mode,thaw,cycle,selected,slip,confirm:option,human,used,basic,heist,locked:!me&&!heist})
  draw($('#ferry-head'),header)

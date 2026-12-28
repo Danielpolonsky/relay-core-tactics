@@ -65,7 +65,7 @@ async function main(){
   const duel=match('robots','squirrels',put=>{put('S',0,0,1);put('S',1,-1,2);put('N',0,1,0);put('N',1,0,0,{health:1})})
   const pip='N:'+duel.state.players.N.characterIds[0],weak='N:'+duel.state.players.N.characterIds[1],full=duel.state.units[pip].health
   {
-   const p=await open(duel);await hex(p,'0,1');await p.locator('[data-basic=jab]').click();await film(p,pip);await hex(p,'1,0');const rows=await reel(p)
+   const p=await open(duel);await hex(p,'0,1');await film(p,pip);await hex(p,'1,0');const rows=await reel(p)
    const change=until(rows,r=>r.hp!==String(full)),number=until(rows,r=>r.number)
    // The first two frames deliberately hold the windup while the animation
    // clock is unstarted. They are visible and already have a committed save.
@@ -82,12 +82,12 @@ async function main(){
   }
   // 2. A knockout keeps the figure standing until it is struck, then clears it.
   {
-   const p=await open(duel);await hex(p,'0,1');await p.locator('[data-basic=jab]').click();await film(p,weak);await hex(p,'0,0');const rows=await reel(p)
+   const p=await open(duel);await hex(p,'0,1');await film(p,weak);await hex(p,'0,0');const rows=await reel(p)
    assert.ok(rows.some(r=>r.fallen),'the fallen figure is drawn');assert.equal((await saved(p)).units[weak].position,null)
    assert.equal(await p.locator('[id="unit-'+weak+'"]').count(),0);await clean(p,'knockout')
    // Undo in the middle of a blow returns to the earlier board immediately.
    await p.context().close()
-   const q=await open(duel);await hex(q,'0,1');await q.locator('[data-basic=jab]').click();await hex(q,'0,0');await q.evaluate(()=>document.querySelector('#undo').click())
+   const q=await open(duel);await hex(q,'0,1');await hex(q,'0,0');await q.evaluate(()=>document.querySelector('#undo').click())
    assert.equal(await q.locator('#cx-ink *').count(),0,'undo clears the blow');assert.equal((await saved(q)).units[weak].health,1);await clean(q,'undo');await q.context().close()
   }
   // 3. War Protocol: the shield and the power mark arrive together at 560ms.
@@ -128,7 +128,7 @@ async function main(){
   }
   // 6. No motion when it is not wanted: the result is simply there.
   {
-   const p=await open(duel,{motion:false});await hex(p,'0,1');await p.locator('[data-basic=jab]').click();await p.evaluate(()=>{window.moved=[];const o=Element.prototype.animate;Element.prototype.animate=function(...a){moved.push(this.id||this.getAttribute('class'));return o.apply(this,a)}})
+   const p=await open(duel,{motion:false});await hex(p,'0,1');await p.evaluate(()=>{window.moved=[];const o=Element.prototype.animate;Element.prototype.animate=function(...a){moved.push(this.id||this.getAttribute('class'));return o.apply(this,a)}})
    await hex(p,'1,0');await p.waitForTimeout(120)
    assert.deepEqual(await p.evaluate(()=>moved),[],'nothing is animated');assert.equal(await p.locator('#cx-ink *,.cx-held').count(),0)
    assert.equal(await p.locator('.cx-num').textContent(),'−1','the amount is still stated');await clean(p,'reduced motion');await p.context().close()

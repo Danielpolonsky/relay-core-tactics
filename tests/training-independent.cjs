@@ -91,8 +91,8 @@ let n=({journey:1,second:2,third:3})[mode]||4;
     await tap(unit(key==='angle'?'S:ram':'S:zip'));
     await tap(key==='angle'?hex({q:-1,r:0}):available);
    }else if(['strike','engage','finish'].includes(key)){
-    if(key==='finish')await tap(unit('S:sentinel'));
-    await tap('[data-basic="jab"]');await tap(unit(key==='engage'?'N:ram':'N:matriarch'));
+    await tap(unit(key==='finish'?'S:sentinel':'S:zip'));
+    await tap(unit(key==='engage'?'N:ram':'N:matriarch'));
    }
    else throw Error('Missing input '+key);
    await page.waitForFunction(id=>{const pane=document.querySelector('#ferry-lesson');return pane.hidden||pane.dataset.step!==id;},key);
@@ -135,7 +135,7 @@ let n=({journey:1,second:2,third:3})[mode]||4;
    await tap(hex(a.hex));
   }else if(a.type==='basic'){
    await tap(unit(a.actorId));
-   if(a.action==='jab'){await tap('[data-basic="jab"]');await tap(unit(a.targetId));}
+   if(a.action==='jab'){await tap(unit(a.targetId));}
    else await tap(hex(a.path.at(-1)));
   }else if(a.type==='play'||a.type==='cycle'){
    await hand(card(a.cardId));

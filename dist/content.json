@@ -8969,7 +8969,7 @@
         "points": [
           "Move and Attack each cost 1 energy; no card.",
           "Each unit can use each once per turn.",
-          "Select a unit to see its reach."
+          "Select a unit. Tap white to move or red to attack. Hold a red target to preview damage."
         ]
       },
       "confirmationOn": {

@@ -47,7 +47,7 @@ async function play(browser,width,height,mission) {
     assert.equal(await p.locator('.ferry-card-name').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 27, 36)')
     await capture('contrast')
    }
-   for(const key of ['#menu','#end-turn','[data-basic=step]','#general-command']){
+   for(const key of ['#menu','#end-turn','#hand-view-toggle','#general-command']){
     const r=await p.locator(key).first().boundingBox()
     assert(r&&r.height>=43.9&&r.width>=43.9,key+' touch size')
    }

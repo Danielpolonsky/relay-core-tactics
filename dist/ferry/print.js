@@ -66,8 +66,7 @@ export function gatehouse({north,south,reserves,round,hand,ability,paid,energy,b
   bead(273,35,11.5,'#77322a')+bead(273,35,10,amber)+text(273,40,used?'\u2713':ability?.energy||1,plum,'15px Space'))
  // Sources of truth are the current order, spendable energy and actual targeting rules.
  const seat=paid?swap(7,65,91,hand):scroll(7,65,91,36,'Rules',null)
- const controls=seat+mark(scroll(108,65,77,36,'Move',1),'step',basic.step)+
-   mark(scroll(194,65,80,36,'Attack',1),'jab',basic.jab)+
+ const controls=seat+
    mark(scroll(284,65,108,36,'End turn',null,true),'endTurn',human)
  const showGate=heist||ability
  const commandArt=showGate?mark(gate,heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1))+roof:
@@ -84,8 +83,8 @@ export function gatehouse({north,south,reserves,round,hand,ability,paid,energy,b
    text(290,52,confirm.extra,gold,'12px Space')+
    scroll(9,63,178,37,'Cancel',null)+scroll(199,63,192,37,'Confirm',null,true)+'</g>':''
  const slipInk=slip?p(dark,'M0 6Q97 1 195 3T400 6V63H0Z')+stroke('#e7b16b',1.5,'M0 6Q97 1 195 3T400 6')+scroll(7,17,82,36,'Cancel',null)+controls:''
- return {header:top+cycleTab+rightTab, dock:back+(question||slipInk||commandArt+controls)+
-   energyMeter(energy,budget,cost,confirm,slip)}
+ return {header:top+cycleTab+rightTab, dock:group('translate(0 18)',back)+(question||slipInk||group('translate(30 46) scale(.81 .96)',commandArt)+controls)+
+   group(confirm||slip?'translate(0 0)':'translate(0 23)',energyMeter(energy,budget,cost,confirm,slip))}
 }
 
 // A dark lamp has no flame or glow in its SVG, even with filters and animation disabled.
@@ -115,5 +114,5 @@ function energyMeter(energy,budget,cost,confirm,slip){
    '<text class="f-energy-count" x="7" y="6" text-anchor="middle" fill="'+silk+'" style="font:17px Space">'+energy+'/'+budget+'</text>')
  const rails='M6 5Q49 10 91 14M309 14Q351 10 394 5'
  return (confirm||slip?group('translate(200 -7) scale(.56) translate(-200 -33)',
-   stroke('#693c32',4,rails)+stroke(amber,1.5,rails)+lamps):lamps)+counter
+   stroke('#693c32',4,rails)+stroke(amber,1.5,rails)+lamps):group('translate(0 -13)',lamps))+counter
 }

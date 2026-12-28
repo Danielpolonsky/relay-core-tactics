@@ -79,9 +79,9 @@ const first={
  range:()=>detail('Attack and Range','Attack 1 deals one damage. Range 1 reaches only adjacent hexes.',K,'stats'),
  passive:()=>detail('Quick Cover','A passive works automatically. Watch Kiro’s shield after his basic Move.',K,'passive'),
  energy:()=>note('Shared energy','Each lit lantern is 1 energy your team can spend. The box shows 2 of 2 left. Move and Attack cost 1 each.','energy'),
- approach:s=>act('Close the distance','Tap Kiro, then a lit hex beside the enemy general. Tap Move to re-aim.','move','basic',{action:'step',actorId:K,hexes:approach(s,foe)}),
+ approach:s=>act('Close the distance','Tap Kiro, then a white hex beside the enemy general. Tap Kiro again to cancel.','move','basic',{action:'step',actorId:K,hexes:approach(s,foe)}),
  covered:()=>note('One energy left','Quick Cover gave Kiro 1 shield. Hits spend shield before taking health.',K),
- strike:()=>act('Strike','Tap Attack, then tap the enemy general. Kiro can hit an adjacent hex.','attack','basic',{action:'jab',actorId:K,targetId:foe}),
+ strike:()=>act('Strike','Tap Kiro again. Enemies he can attack glow red. Tap the enemy general.','attack','basic',{action:'jab',actorId:K,targetId:foe}),
  spent:()=>act('Two health left','Each unit normally gets one Move and one Attack, in either order. Both are spent. End your turn.','end','end'),
  refill:()=>note('Fresh energy','Unused energy disappears. Each turn refills your supply and raises its maximum by one, up to six.','energy'),
  sentinel:()=>hold('Compare your crew','Hold Sentinel to compare her stats with Kiro’s.',S),
@@ -89,7 +89,7 @@ const first={
  finish:()=>challenge('Your call','Defeat the enemy general without moving.','any',[
   'Attack can reach more than one hex. Check each unit’s Range.',
   'Count the hexes from Sentinel to the general. Compare her Attack with its health.',
-  'Select Sentinel, tap Attack, then tap the enemy general.'
+  'Tap Sentinel, then the enemy general on the red hex.'
  ])
 };
 
@@ -110,7 +110,7 @@ const second={
  caster:s=>detail('Who benefits?','Formation shields its caster. Other cards target allies, enemies, hexes or groups. Check each card’s range.',card(s,guard),'effect'),
  cast:s=>playCard(s,guard,'Give Kiro cover','Use Formation with Kiro. He’s the caster and receives the shield himself.',{actorId:K}),
  forward:s=>act('Basics still available','Cards normally leave Move and Attack ready. Move Kiro beside the wounded enemy Ram.','move','basic',{action:'step',actorId:K,hexes:approach(s,rival)}),
- engage:()=>act('Press the attack','Use Kiro’s Attack on Ram. Action cards can have different damage, movement and range.','attack','basic',{action:'jab',actorId:K,targetId:rival}),
+ engage:()=>act('Press the attack','Tap Kiro, then tap Ram on the red hex. Action cards can have different damage, movement and range.','attack','basic',{action:'jab',actorId:K,targetId:rival}),
  personal:s=>hold('Personal cards','Some crew automatically add a personal card to your deck. Hold Capacitor to discover its owner.',card(s,capacitor)),
  owner:s=>detail('Volt only','Only Volt can cast Capacitor. He must be deployed and able to act. Right now he’s in reserve.',card(s,capacitor),'owner'),
  timing:s=>detail('Draws and deployment','Personal cards can arrive before their owners. Deploying never guarantees a draw. Ram and Sentinel bring no personal cards.',card(s,capacitor),'timing'),
@@ -162,7 +162,7 @@ const third={
  optional:s=>challenge('Your reply',s.players.S.energy?'Attack Sleet if you wish, then finish your turn.':'Now finish your turn.','end',[
   'Power expires at turn end.',
   'Ram can reach Sleet with a basic Attack.',
-  'Select Ram and Attack Sleet, or just tap End Turn.'
+  'Tap Ram, then tap Sleet, or just tap End Turn.'
  ],{focus:'end'}),
  ice:()=>hold('Ram is Frozen','Hold Ram to inspect his status. Tap highlighted keywords for definitions.',R),
  cold:()=>detail('Trapped in ice','Frozen blocks most actions. Health damage breaks the ice. Shield damage alone leaves it intact.',R,'status'),
@@ -176,11 +176,11 @@ const third={
  angle:()=>challenge('Find a firing angle','Snowcap is within Overload’s range, but out of sight. Move Ram to get a clear shot.','basic',[
   'Range counts hexes directly. Walking follows a path around obstacles.',
   'Look for a hex beside the obstacle with a clear line to Snowcap.',
-  'Select Ram, tap Move and step to either side of the obstacle.'
+  'Tap Ram, then a white hex to either side of the obstacle.'
  ],{actorId:R,action:'step'}),
  options:()=>note('Combine orders','Try Overload on Snowcap, Dash after moving or Field Repair on Ram. Shove pushes adjacent enemies.','hand'),
  ready:s=>note('A second attack','Recalibrate removes harmful effects and readies a spent Attack. The next Attack still costs 1 energy.',card(s,'fac_reboot')||'hand'),
- gestures:()=>note('Quick controls','Drag cards or units to place orders. Tap a selection again to cancel. Zoom in and drag to pan.','board'),
+ gestures:()=>note('Quick controls','Hold a red enemy to preview damage. Tap an unmarked hex to cancel, or tap another ally to switch.','board'),
  utilities:()=>note('Take command','Use the menu to pause, resume or find Help. Review turns through the recap and match journal.','menu'),
  release:()=>note('The field is yours','Undo is available for some local orders. Defeat Wintermere on your own.','board')
 };

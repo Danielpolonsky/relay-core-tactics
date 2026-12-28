@@ -284,7 +284,7 @@ export function boardKey(points){
  const wire='<path d="M-19-5H19" stroke="#5e4937" stroke-width="6"/><path d="M-19-5H19" stroke="#f4c443" stroke-width="3"/><path d="M-19 6H19" stroke="#617477" stroke-width="3" stroke-dasharray="5 3"/>'
  const snow=getBoard()?.dataset.map==='narrows'
  return line('Available space',snow?tile('#eddec9',1)+path('#5f9c93',hex(18.4),'fill-opacity=".46"'):wash('#f1fff8',.34),`A ${snow?'sea-green':'pale'} hex marks a legal move, deployment or ability target.`)+
-  line('Enemy target',wash('#f4553d',.86),'Choose a coral target to attack. A coral hex during Move shows a rival in Attack range.')+
+  line('Enemy target',wash('#f4553d',.86),'Tap a red enemy to attack. Hold it to preview damage without spending energy.')+
   line('Selected space',wash('#fff',.8),'White marks the acting unit or chosen target.')+
   line('Planned path',wash('#cdb6ff',.86),'Pale violet hexes show the path a unit is about to walk.')+
   line('Path walked',wash('#6d35e8',.95),'Deep violet hexes show where a unit just walked. They clear with the next order.')+

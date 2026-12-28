@@ -45,7 +45,7 @@ const step=(p,id)=>p.waitForSelector('#ferry-lesson[data-step="'+id+'"]:not([hid
  assert.equal((await read(b)).runs[1].data.events.length,9)
  console.log('PASS blocked write and retry');await b.close()
  const c=await open(14,'finish')
- await tap(c,'[id="unit-S:sentinel"] .unit-hit');await tap(c,'[data-basic="jab"]')
+ await tap(c,'[id="unit-S:sentinel"] .unit-hit')
  await tap(c,'[id="unit-N:matriarch"] .unit-hit')
  const won=await read(c)
  assert.ok(won.seen.includes('battle:1'));assert.equal(won.runs[1].data,null)

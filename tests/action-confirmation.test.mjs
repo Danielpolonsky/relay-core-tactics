@@ -66,11 +66,11 @@ test('Direct mode applies the first valid movement target exactly once',()=>{
  assert.equal(after.commits,1);assert.ok(E.eq(after.state.units[a.actorId].position,p));
  assert.equal(after.state.players.S.energy,before.state.players.S.energy-1);
 });
-test('Invalid targets cancel a pending order, keeping the unit ready and spending no energy',()=>{
+test('Invalid targets clear the pending order and acting unit without spending energy',()=>{
  const h=movement({settings:{confirmActions:false}}),before=h.snapshot(),a=before.available[0]
  h.preview(a);h.tap({q:99,r:99});h.tap(a.path.at(-1))
  const after=h.snapshot()
- assert.equal(after.commits,0);assert.equal(after.mode,'printed');assert.equal(after.actorId,before.actorId)
+ assert.equal(after.commits,0);assert.equal(after.mode,'printed');assert.equal(after.actorId,null)
  assert.deepEqual(after.available,[]);assert.equal(after.selectedAction,null);assert.deepEqual(after.state,before.state)
 });
 test('The spotlight tutorial applies a target exactly once without a confirm step',()=>{

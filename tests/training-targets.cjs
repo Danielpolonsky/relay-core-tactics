@@ -67,7 +67,7 @@ async function main(){
     [2,'timing','.fc-detail-portrait'],
     [3,'reach','[id="unit-N:wintermere"] .unit-hit,#threat-toggle'],
     [3,'threats','[id="unit-N:wintermere"] .unit-hit,#threat-toggle'],
-    [3,'gestures','#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#hand,#return-status']
+    [3,'gestures','#hand-view-toggle,#end-turn,#hand,#return-status']
    ]){
     await resume(n,step)
     await page.locator(selector).first().waitFor()

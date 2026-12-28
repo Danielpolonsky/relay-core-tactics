@@ -44,7 +44,7 @@ async function main(){
  const quiet=p=>p.evaluate(()=>[...document.querySelectorAll('#ff-readings>.cx-quiet')].map(h=>h.dataset.actor).sort())
  const marks=p=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#ff-readings>[data-actor]')].map(h=>[h.dataset.actor,h.textContent])))
  const snap=async(p,name)=>{if(shots)await p.screenshot({path:path.join(shots,name+'.png')})}
- const jab=async p=>{await p.evaluate(()=>document.getElementById('unit-S:ram').dispatchEvent(new MouseEvent('click',{bubbles:true})));await p.waitForTimeout(150);await p.evaluate(()=>document.querySelector('[data-basic=jab]').click());await p.waitForTimeout(250)}
+ const jab=async p=>{await p.evaluate(()=>document.getElementById('unit-S:ram').dispatchEvent(new MouseEvent('click',{bubbles:true})));await p.waitForTimeout(150);await p.waitForTimeout(250)}
  try{
   for(const size of [{width:390,height:844},{width:320,height:568},{width:1280,height:800}]){
    const p=await open('atrium',size),tag=size.width;await jab(p)
@@ -97,8 +97,7 @@ async function main(){
    for(const [width,height,motion] of [[390,668,false],[375,667,true]]){
     const p=await open('atrium',{width,height,motion,touch:true,crowded:true})
     await p.touchscreen.tap(...await at(p,'S:sentinel'))
-    const jab=p.locator('[data-basic=jab]').first()
-    if(await jab.getAttribute('aria-pressed')!=='true')await jab.tap()
+    assert.equal(await p.locator('[data-basic=jab]').isVisible(),false)
     await p.evaluate(()=>{
      window.impact=[]
      function sample(){

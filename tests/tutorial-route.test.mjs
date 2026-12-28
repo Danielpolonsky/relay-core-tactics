@@ -25,6 +25,6 @@ test('a lesson keeps the path in colour without double painting the starting hex
  cells[0].walk='trail';cells[1].walk='plan';cells[2].walk='plan'
  assert.deepEqual([...new Set(read().map(h=>h.x))].sort(),[0,40,80])
  assert(!read().some(h=>h.tint))
- ui.mode=spec.action='jab'
+ spec.action='jab'
  assert(!read().some(h=>h.x===40),'no stale trail behind the attack prompt')
 })
