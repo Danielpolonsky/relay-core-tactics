@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mount} from '../dist/ferry/harbor-king.js'
 globalThis.Path2D=class{}
 globalThis.DOMMatrix=class{}
-function phone(loaded,calm=false){
+function phone(loaded,calm=false,more={}){
  const buttons=[],pictures=[],arcs=[],shapes=[]
  let tex,canvas,ink=0,saves=0
  const proto={save(){saves++},restore(){assert(saves>0);saves--},fill(path){if(path)ink++},
@@ -19,7 +19,7 @@ function phone(loaded,calm=false){
   return el
  }}
  const host={ownerDocument:doc,clientWidth:390,append(el){if(el.dataset.spot)buttons.push(el);else canvas=el}}
- const king=mount(host,0,{seed:7,interactive:true,calm:()=>calm})
+ const king=mount(host,0,{seed:7,interactive:true,calm:()=>calm,...more})
  if(loaded){tex.naturalWidth=1152;tex.naturalHeight=1711;tex.onload()}
  const at=t=>{pictures.length=arcs.length=shapes.length=ink=0;king.draw(t);assert.equal(saves,0)
   if(loaded){assert(pictures.some(([x,y])=>x===6&&y===665),'crown');assert(pictures.some(([x,y])=>x===408&&y===665),'staff');assert(pictures.length>=9)}
@@ -42,4 +42,13 @@ test('Each body part changes the pose and the buttons work in reduced motion',()
   const still=phone(true,true);still.tap(name);still.king.still();still.king.destroy();p.king.destroy()
  }
  assert.equal(states.size,4)
+})
+test('The Playbill picks his first gesture and company, and hears when he is painted',async()=>{
+ const cast=['wave','bow','salute','light','chuckle','flourish','tap','bird']
+ const guests=[3,8].map(seed=>phone(true,false,{seed,first:'wave',cast}))
+ for(const p of guests)assert.equal(await p.king.ready,true)
+ const [a,b]=guests.map(p=>p.at(4));assert.equal(a,b,'every visit opens with the wave')
+ for(let f=0;f<=400;f++)guests[0].at(f/4)
+ guests[0].king.destroy();assert.equal(guests[0].tex.onerror,null)
+ const broken=phone(false,false,{cast});broken.tex.onerror();assert.equal(await broken.king.ready,false)
 })

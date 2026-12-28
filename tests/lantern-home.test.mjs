@@ -28,7 +28,7 @@ test('different visits bring different company',async()=>{
  assert.equal(new Set([1,2,3,4,5,6].map(mark)).size,6);assert.equal(mark(8),mark(8))
 })
 test('home keeps every destination and its handler hook',()=>{
- const home=fs.readFileSync(new URL('../dist/ferry/lantern-home.js',import.meta.url),'utf8'),app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8')
+ const home=fs.readFileSync(new URL('../dist/ferry/harbor.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../dist/ferry/lantern-home.js',import.meta.url),'utf8'),app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8')
  for(const id of ['home-ranked','home-arenas','home-chests','play-friend','quick-play','home-help'])assert(home.includes("'"+id+"'"),id)
  for(const id of ['campaign-trail','home-ranked','home-chests','play-friend','quick-play','battle','change-deck','home-account-entry'])assert(app.includes("$('#"+id+"').onclick="),id)
  for(const [,f] of (home+fs.readFileSync(new URL('../dist/ferry/lantern-scene.js',import.meta.url),'utf8')).matchAll(/'(ferry\/lantern-[\w-]+\.webp)'/g))assert(fs.existsSync(new URL('../dist/'+f,import.meta.url)),f)

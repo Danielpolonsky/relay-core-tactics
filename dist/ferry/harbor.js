@@ -83,13 +83,60 @@ const boards={
   cut(paper,'M24 27L78 24V27L24 31ZM31 30L39 13 43 13 37 30 38 48 34 49ZM54 12L58 11 64 25 62 48H58L60 26Z')+
   cut(dark,'M40 25L52 23 54 36 42 38Z')+cut(gilt,'M43 26L50 25 52 35 44 36Z')+cut(dark,'M45 29L47 27 50 29 49 34 47 34Z')+sparkle(68,11,1.1)+sparkle(19,27,.8)
 }
-// Single continuous print, from the landscape at the top to the tapered hem.
-export const dockFace=(id,title)=>`<svg aria-hidden="true" class="quay-flag" viewBox="0 0 100 80" preserveAspectRatio="none">
-   <path fill="var(--flag)" d="M0 1H100L96 70 50 79 4 70Z"/>
-   <path fill="#ffcb81" opacity=".18" d="M2 2L13 4 10 64 7 39ZM95 1L91 70 88 68 89 2Z"/>
-   <path fill="none" stroke="var(--edge)" stroke-width="1.5" d="M1 1H99L95 69 50 78 5 69Z"/>
-   <path fill="var(--edge)" d="M39 1L50 7 61 1ZM45 74L50 70 55 74 50 78Z"/>
-  </svg>${emblem(id)}<span>${title}</span>`
+// The same four places on the harbor, collection, progression and campaign screens.
+const spot=i=>`<i class="lr-spot" style="--n:${i}" aria-hidden="true"></i>`
+export const dockFace=(id,title)=>(id==='battle'?emblem(id):spot({decks:1,factions:2,more:3}[id]))+`<span>${title}</span>`
+export const moreButton=current=>`<button type="button" class="lr-place" id="home-more" aria-label="More" aria-expanded="false" ${current?'aria-current="page"':''}>${dockFace('more','More')}</button>`
+const pennants={
+ 'campaign-trail':['Campaign',spot(0)],
+ 'home-ranked':['Ranked',cut('#1b3a40','M11 5H37Q38 24 27 27V34L34 38V42H14V38L21 34V27Q10 24 11 5Z')+cut('#eaa544','M13 7H35Q35 23 25 25V35L32 39V40H16V39L23 35V25Q13 23 13 7Z')+cut('#f7dfae','M15 7H22Q20 17 24 24 14 21 15 7Z')+cut('#eaa544','M12 9H5Q5 20 15 21L14 18Q9 17 9 12H12ZM36 9H43Q43 20 33 21L34 18Q39 17 39 12H36Z')],
+ 'home-arenas':['Arenas',cut('#1b3a40','M3 41L17 13 24 22 31 7 46 41Z')+cut('#5f9d8c','M6 40L17 17 23 26 14 40Z')+cut('#eaa544','M17 40L31 12 43 40Z')+cut('#f7dfae','M31 12L37 26 32 23 29 28 25 25Z')+cut('#b5492f','M30 1V10H32V6L40 3.500Z')],
+ 'home-chests':['Chests',cut('#1b3a40','M5 19Q6 7 16 7H34Q43 8 43 19V41H5Z')+cut('#a8653a','M8 21H40V38H8Z')+cut('#c98146','M8 19Q8 10 16 10H33Q40 11 40 19Z')+cut('#eaa544','M8 18.500H40V22H8ZM13 10H17V38H13ZM31 10H35V38H31Z')+cut('#f7dfae','M20 17H28V27L24 30 20 27Z')+cut('#1b3a40','M23 20H25V25H23Z')],
+ 'play-friend':['Friend',emblem('friend')],'quick-play':['Custom',emblem('custom')],'home-help':['Help',emblem('learn')]
+}
+export function morePlaces(menu){
+ const more=document.createElement('div');more.id='home-more-places';more.className='lr-more';more.hidden=true;more.setAttribute('role','group');more.setAttribute('aria-label','More places')
+ more.innerHTML='<i class="lr-rope" aria-hidden="true"></i><i class="lr-rope" aria-hidden="true"></i>'
+ for(const [id,[label,art]] of Object.entries(pennants)){
+  const el=menu?.querySelector('#'+id)||Object.assign(document.createElement('button'),{type:'button',id})
+  const icon=art.startsWith('<path')?`<svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`:art
+  el.className='lr-pennant';el.innerHTML=icon+`<span>${label}</span>`;more.append(el)
+ }
+ return more
+}
+// Outside Home the menu floats above the current view. Dismissal preserves
+// its current scroll, selection and keyboard focus, including in Campaign.
+export function wireMore(root,choose){
+ root.addEventListener('click',e=>{
+  const button=e.target.closest('#home-more')
+  if(!button||button.closest('[data-lantern-home]'))return
+  const panel=document.createElement('dialog'),places=morePlaces()
+  panel.className='lr-popup'
+  panel.setAttribute('aria-label','More places')
+  places.hidden=false
+  panel.append(places)
+  document.body.append(panel)
+  const box=button.parentElement.getBoundingClientRect()
+  panel.style.setProperty('--rail',Math.max(0,innerHeight-box.top)+'px')
+  panel.style.setProperty('--center',box.x+box.width/2+'px')
+  button.setAttribute('aria-expanded','true')
+  const dismiss=()=>{
+   button.setAttribute('aria-expanded','false')
+   panel.remove()
+  }
+  panel.onkeydown=event=>{if(event.key==='Escape'||event.key==='Tab')event.stopPropagation()}
+  panel.onclose=dismiss
+  panel.onclick=event=>{
+   const item=event.target.closest('.lr-pennant')
+   if(!item&&event.target!==panel)return
+   panel.onclose=null
+   panel.close()
+   dismiss()
+   if(item)choose(item.id)
+  }
+  panel.showModal()
+ })
+}
 export function printMode(id,label){
  return `<svg class="quay-print" aria-hidden="true" viewBox="0 0 100 90" preserveAspectRatio="none">
  ${boards[id]}

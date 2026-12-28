@@ -87,3 +87,14 @@
 }}
 .ult-bar{height:10px;border-radius:5px;background:#4b4152;overflow:hidden}
 .ult-bar i{display:block;height:100%;background:#d58c2f}
+
+.ult-sheet .ult-scroll[data-more]{
+ -webkit-mask-image:linear-gradient(black calc(100% - 18px),transparent);
+ mask-image:linear-gradient(black calc(100% - 18px),transparent)
+}
+.ult-sheet .ult-more:not([hidden]){text-align:center;font:bold 14px/1.4 Georgia,serif;color:#683519}
+@layer ferryLayout{
+ .ferry-ui #app #action-caption.ultimate-notice.show:not([hidden]){text-align:center!important}
+ .ferry-ui:has(#match-turn-note) #app #action-caption.ultimate-notice.show:not([hidden]),
+ .ferry-ui #app:has(#action-caption.ultimate-notice.show:not([hidden])) #turn-recap.show:not([hidden]){display:none!important}
+}

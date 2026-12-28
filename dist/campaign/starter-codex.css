@@ -27,7 +27,7 @@
 .codex-choice small{font:clamp(11px,3.16cqw,15px)/1.16 var(--read);color:#ffe2a8}
 .codex-actions{display:grid;gap:.43em;align-items:center}
 .codex-instruction,.codex-preview summary{font-size:clamp(13px,3.6cqw,19px);padding:.46em .15em}
-.codex-preview summary{color:#ffdb96}
+.codex-stage .codex-preview summary{box-sizing:border-box;min-height:44px;padding-block:14px;color:#ffdb96}
 .codex-preview-panel{font:clamp(13px,3.5cqw,16px)/1.4 var(--read);padding:.35em .75em .7em}
 .codex-preview-panel strong{display:block;color:#ffe19a;margin-top:.3em}
 .codex-warning{font-size:clamp(11px,3.1cqw,15px);color:#e5d2b6}

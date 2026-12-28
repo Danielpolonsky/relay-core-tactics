@@ -157,7 +157,8 @@ export class RankedRoom{
   }catch(e){
    if(epoch!==this.epoch)throw e;
    this.check();
-   if(e.status&&e.status<500){
+   // An interrupted 2xx body is an uncertain acknowledgement. Keep its retry ID.
+   if(e.status>=400&&e.status<500){
     this.settle(pending);
     // A different tab may have left the previous match. A successful
     // authenticated snapshot of the new assignment keeps its poll alive.
@@ -178,6 +179,7 @@ export class RankedRoom{
  }
  async poll(){
   if(!this.running||this.advancing)return;
+  const epoch=this.epoch;
   this.cleanResolved();
   try{
    if(this.session.pending)await this.flush(true);
@@ -195,8 +197,8 @@ export class RankedRoom{
      try{await step;}finally{if(this.advancing===step)this.advancing=null;}
     }else await this.status();
    }
-  }catch(e){if([401,403,410].includes(e.status)){this.setConnection('expired');this.stop();}else{this.failures++;this.setConnection('reconnecting');}}
-  finally{this.pollLater();}
+  }catch(e){if(epoch!==this.epoch)return;if([401,403,410].includes(e.status)){this.setConnection('expired');this.stop();}else{this.failures++;this.setConnection('reconnecting');}}
+  finally{if(epoch===this.epoch)this.pollLater();}
  }
  stop(){this.running=false;this.advancing=null;clearTimeout(this.timer);this.epoch++;this.connectionState=null;}
 }

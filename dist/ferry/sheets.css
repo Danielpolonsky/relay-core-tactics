@@ -239,13 +239,13 @@
  .ferry-ui .ai-opponents-shell :is(.ai-rival-header,.ai-roster-foot,.ai-profile-foot){background:#16333c!important;color:#ffe7b3!important;padding:9px!important}
  .ferry-ui .ai-opponents-shell .ai-rival-header>div{background:#9b3d2b!important;clip-path:polygon(0 0,100% 0,96% 90%,50% 100%,4% 90%);padding:5px 6px 11px!important;display:grid!important;justify-items:center!important;align-items:center!important;height:auto!important}
  .ferry-ui #modal-root .ai-opponents-shell .ai-rival-header h2{font:bold clamp(17px,5.2vw,26px)/1.14 Georgia,serif!important;color:#fff1c9!important;background:none!important;padding:0!important;margin:2px 0!important;text-shadow:none!important}
- .ferry-ui #modal-root .ai-rival-header p{color:#ffdf9e!important;font:11px/1.1 Space,sans-serif!important}
- .ferry-ui .ai-opponents-shell .ai-header-emblem{border:1px solid #efbd72!important;background:#22525b!important}
+ .ferry-ui #modal-root .ai-rival-header p{color:#ffdf9e!important;font:11px/1.1 "Harbor text",sans-serif!important;letter-spacing:.08em!important}
+ .ferry-ui .ai-opponents-shell .ai-header-emblem{border:0!important;background:none!important;box-shadow:none!important;color:#ffda92!important;pointer-events:none!important}
  .ferry-ui #modal-root #ai-rival-back{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;border:1px solid #f7c270!important;background:#302532!important;color:#ffe1a8!important}
  .ferry-ui .ai-opponents-shell .ai-roster-intro{margin:0!important;padding:8px 4px 12px!important;color:#fceac4!important;text-align:center!important}
  .ferry-ui .ai-opponents-shell .ai-roster-intro b{font:bold 17px Georgia,serif!important}
  .ferry-ui #modal-root .ai-rival-filters{display:flex!important;gap:5px!important;padding:0 7px 6px!important;margin:0!important;overflow:auto!important;justify-content:safe center!important}
- .ferry-ui #modal-root .ai-rival-filters button{display:flex!important;align-items:center!important;flex:0 0 auto!important;min-height:43px!important;width:auto!important;padding:4px 7px!important;font:bold 13px/1 Georgia,serif!important;background:#235157!important;color:#ffebc1!important;border:1px solid #9b885c!important;white-space:nowrap!important}
+ .ferry-ui #modal-root .ai-rival-filters button{display:flex!important;align-items:center!important;flex:0 0 auto!important;min-height:44px!important;width:auto!important;padding:4px 7px!important;font:bold 13px/1 Georgia,serif!important;background:#235157!important;color:#ffebc1!important;border:1px solid #9b885c!important;white-space:nowrap!important}
  .ferry-ui #modal-root .ai-rival-filters button span{white-space:nowrap!important;word-break:keep-all!important}
  .ferry-ui #modal-root .ai-rival-filters button[aria-pressed=true]{background:#ffdda2!important;color:#292331!important}
  .ferry-ui #modal-root .ai-rival-filters svg{display:none!important}
@@ -265,6 +265,7 @@
  .ferry-ui .ai-opponents-shell .ai-rival-chip>*{background:#14343b!important;border:none!important;border-radius:0!important;font:12px/1.05 Space,sans-serif!important;color:#ffe9be!important;padding:3px 5px!important}
  .ferry-ui .ai-opponents-shell .ai-profile-hero{display:flex!important;align-items:center!important;gap:9px!important;padding:0 0 8px!important}
  .ferry-ui .ai-opponents-shell .ai-profile-title,.ferry-ui .ai-opponents-shell .ai-profile-title :is(h3,span){color:#ffebc3!important;text-shadow:none!important}
+ .ferry-ui .ai-opponents-shell .ai-profile-title .ai-profile-ai{font:700 11px/1.15 "Harbor text",sans-serif!important;letter-spacing:.08em!important}
  .ferry-ui .ai-opponents-shell .ai-profile-title h3{font:bold clamp(18px,5vw,25px) Georgia,serif!important}
  .ferry-ui .ai-opponents-shell .ai-profile-paper{background:#ffe6b5!important;padding:15px!important;color:#352433!important}
  .ferry-ui .ai-opponents-shell .ai-profile-paper li>span>svg{width:100%!important;height:100%!important;max-height:64px!important}
@@ -295,10 +296,19 @@
  }
  .ferry-ui #modal-root .ai-opponents-shell .ai-rival-filters button{padding-inline:4px!important;font-size:clamp(12px,3.15vw,15px)!important}
  .ferry-ui #modal-root .ai-rival-filters{display:grid!important;grid-template-columns:auto auto auto auto auto!important;gap:3px!important;margin-inline:2px!important;padding-inline:2px!important;justify-content:stretch!important}
+ @media(orientation:landscape) and (max-height:420px){
+  .ferry-ui .ai-opponents-shell :is(.ai-rival-header,.ai-roster-foot){padding-block:2px!important;min-height:48px!important}
+  .ferry-ui .ai-opponents-shell .ai-rival-header>div{padding-block:2px 7px!important}
+  .ferry-ui .ai-opponents-shell :is(.ai-rival-header p,.ai-roster-intro b){display:none!important}
+  .ferry-ui .ai-opponents-shell .ai-roster-intro{padding-block:2px 5px!important}
+  .ferry-ui .ai-opponents-shell .ai-opponents-scroll{padding-block:4px!important}
+  .ferry-ui #modal-root .ai-rival-grid .ai-rival-card{min-height:0!important;grid-template-columns:40% 1fr!important;grid-template-rows:clamp(84px,27dvh,112px)!important}
+  .ferry-ui #modal-root .ai-rival-grid .ai-rival-avatar{min-height:0!important}
+  .ferry-ui .ai-opponents-shell .ai-rival-plaque{align-content:center!important;padding-top:21px!important}
+ }
  @media(max-width:385px){
   .ferry-ui #modal-root .ai-rival-filters{grid-template-columns:auto 1fr 1fr!important}
   .ferry-ui #modal-root .ai-rival-filters button:first-child{grid-row:span 2!important;min-width:48px!important}
-  .ferry-ui #modal-root .ai-opponents-shell .ai-rival-filters button{min-height:34px!important}
  }
 }
 

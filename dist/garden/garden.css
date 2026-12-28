@@ -451,7 +451,7 @@
  #modal-root .realm-inspector .crew-page .kw{color:#973406!important}
  #modal-root .realm-inspector .crew-page h4{font:700 clamp(17px,5cqw,25px)/1.15 var(--book-hand)!important;
   margin:0!important;text-align:left!important;text-shadow:0 1px #fff9e6!important;color:#502207!important}
- #modal-root .realm-inspector .book-entry small{display:block;font:700 clamp(12px,3.35cqw,17px)/1.2 var(--book-hand)!important;color:#04736b!important;margin:.15em 0 .33em}
+ #modal-root .realm-inspector .book-entry small{display:block;font:700 clamp(12px,3.35cqw,17px)/1.2 "Harbor text",var(--book-hand)!important;color:#04736b!important;margin:.15em 0 .33em}
  .book-entry{display:grid;grid-template-columns:18% minmax(0,1fr);gap:0 4%;align-items:center;text-align:left}
  .book-entry.book-spell{grid-template-columns:28% minmax(0,1fr)}
  .book-entry+.book-entry:before,.book-facts:before{
@@ -1266,7 +1266,7 @@
  #modal-root .gallery .gallery-copy .kw{color:#963609!important}
  #modal-root .gallery .gallery-copy p{margin:.15em 0 0!important;text-align:left!important}
  #modal-root .gallery .gallery-copy h4{font:700 5cqw/1.12 var(--book-hand)!important;color:#532108!important;margin:0!important;text-shadow:0 1px #fff4ce!important;text-align:left!important}
- #modal-root .gallery .book-entry small{font:700 3.5cqw/1.2 var(--book-hand)!important;color:#037165!important;display:block;margin:.18em 0!important}
+ #modal-root .gallery .book-entry small{font:700 3.5cqw/1.2 "Harbor text",var(--book-hand)!important;color:#037165!important;display:block;margin:.18em 0!important}
  #modal-root .gallery .gallery-summary{display:flex;align-items:center;gap:2%;margin:0 0 3%}
  #modal-root .gallery .gallery-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;flex:1}
  #modal-root .gallery .gallery-stats .book-stat{box-sizing:border-box;display:grid;place-items:center;padding:5% 0 0 36%;width:100%}

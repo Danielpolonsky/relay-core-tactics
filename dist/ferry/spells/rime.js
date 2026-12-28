@@ -4,28 +4,28 @@ import {INK,CREAM,ICE,FROST,DEEP,pt,add,lerp,unit,gap,hexAt,poly,put,spin,clipBe
 const WHITE='#fbffff',EDGE='#5fa9c4'
 
 // ---- Pieces of ice ---------------------------------------------------------------
-function sheet(cell,seed){
+export function sheet(cell,seed){
  const r=random(hash(cell.hex)+seed),rim=hexAt(cell,1.01).flatMap((p,i,h)=>{const q=h[(i+1)%6],m=lerp(p,q,.35+r()*.3);return [p,add(m,unit(m,cell),r()*2.2-.4)]})
  const heart=pt(cell.x+(r()-.5)*20,cell.y+(r()-.5)*14),veins=[1,5,9].map(i=>[heart,lerp(heart,rim[i],.55),add(rim[i],pt((r()-.5)*6,0))])
  const floes=[[0,1,2,3,4],[4,5,6,7,8],[8,9,10,11,0]].map(k=>{const p=[heart,...k.map(i=>rim[i])],c=p.reduce((a,b)=>add(a,b,1/p.length),pt(0,0));return {p,c,go:unit(heart,c),lag:r()*90}})
  return {rim,heart,veins,floes,gleam:[lerp(heart,rim[10],.25),lerp(heart,rim[10],.8),lerp(heart,rim[0],.75),lerp(heart,rim[1],.3)]}
 }
-function lay(pen,s,front,dir,grown){
+export function lay(pen,s,front,dir,grown){
  const p=grown>=1?s.rim:clipBehind(s.rim,front,dir);if(p.length<3)return
  pen.poly(p.map(v=>pt(v.x,v.y+5)),{fill:EDGE,alpha:.85});pen.poly(p,{fill:ICE,stroke:WHITE,width:2.2,alpha:.97})
  if(grown>.55){const k=seg(grown,.55,1);pen.poly(s.gleam,{fill:WHITE,alpha:.75*k});pen.shape(s.veins.map(v=>poly([v[0],lerp(v[0],v[1],k),lerp(v[0],v[2],k)],true)).join(''),{stroke:FROST,width:2.2,alpha:.95})}
 }
-function breakup(pen,s,k){for(const f of s.floes){const m=inn(clamp(k)),q=f.p.map(v=>add(lerp(v,f.c,mix(.05,.94,m)),f.go,9*out(clamp(k))));pen.poly(q.map(v=>pt(v.x,v.y+4)),{fill:EDGE,alpha:.7*(1-m)});pen.poly(q,{fill:ICE,stroke:WHITE,width:1.6,alpha:.95*(1-m*.7)})}}
+export function breakup(pen,s,k){for(const f of s.floes){const m=inn(clamp(k)),q=f.p.map(v=>add(lerp(v,f.c,mix(.05,.94,m)),f.go,9*out(clamp(k))));pen.poly(q.map(v=>pt(v.x,v.y+4)),{fill:EDGE,alpha:.7*(1-m)});pen.poly(q,{fill:ICE,stroke:WHITE,width:1.6,alpha:.95*(1-m*.7)})}}
 // One standing crystal: a light face, a dark face, a bright ridge.
-function crystal(pen,base,h,w,lean,k=1,alpha=1){
+export function crystal(pen,base,h,w,lean,k=1,alpha=1){
  if(k<=0)return
  const tip=pt(base.x+lean*h*k,base.y-h*k),L=pt(base.x-w,base.y),R=pt(base.x+w,base.y),M=pt(base.x+w*.15,base.y+w*.42),sl=lerp(L,tip,.62),sr=lerp(R,tip,.62);sl.x-=w*.28*k;sr.x+=w*.28*k
  pen.poly([L,sl,tip,sr,R,M],{fill:DEEP,stroke:'#1d5470',width:4,alpha});pen.poly([L,sl,tip,M],{fill:WHITE,alpha});pen.poly([M,tip,sr,R],{fill:'#69b9d4',alpha});pen.line([M,lerp(M,tip,.86)],{stroke:ICE,width:1.6,alpha})
 }
 const FLAKE=[0,1,2,3,4,5].map(i=>spin(pt(0,-1),i*Math.PI/3))
-function flake(pen,c,r,turn,alpha){const d=[0,1,2].map(i=>{const v=spin(FLAKE[i],turn,r);return poly([add(c,v),add(c,v,-1)],true)}).join('');pen.shape(d,{stroke:DEEP,width:4.2,alpha:alpha*.8});pen.shape(d,{stroke:WHITE,width:2.2,alpha})}
+export function flake(pen,c,r,turn,alpha){const d=[0,1,2].map(i=>{const v=spin(FLAKE[i],turn,r);return poly([add(c,v),add(c,v,-1)],true)}).join('');pen.shape(d,{stroke:DEEP,width:4.2,alpha:alpha*.8});pen.shape(d,{stroke:WHITE,width:2.2,alpha})}
 // Cold takes hold of a unit: as many crystals as Chill, or a full setting when frozen.
-function grip(water,air,u,t,seed,hold=430){
+export function grip(water,air,u,t,seed,hold=430){
  if(t<=0)return
  const r=random(seed),leave=1-inn(seg(t,hold,hold+240)),f=foot(u)
  if(u.froze){

@@ -64,6 +64,15 @@ test('offline service worker resolves both entry points and every referenced fil
  };
  assert.equal(await load('?tab=decks',true),'index.html');
  assert.equal(await load('campaign/index.html?play=ranked',true),'campaign/');
+ // Bare directory links must not open the cached Home page.
+ for(const suffix of ['', '?from=inbox&label=one%20two']){
+  const redirect=await load('campaign'+suffix,true);
+  assert.equal(redirect.status,302);
+  assert.equal(redirect.headers.get('location'),origin+'campaign/'+suffix);
+  assert.equal(await load('campaign/'+suffix,true),'campaign/');
+  for(const callback of ['google-auth','google-auth/','google-auth/index.html'])
+   assert.equal(await load(callback+suffix,true),undefined);
+ }
  assert.equal(await load('api/progression'),undefined);
  assert.equal(await load('.netlify/functions/relay-accounts'),undefined);
  const links=[...page.matchAll(/(?:href|src)="([^"#]+)"/g)].map(m=>m[1]).filter(f=>!f.startsWith('splash/'));
@@ -98,4 +107,33 @@ test('offline service worker resolves both entry points and every referenced fil
  assert.equal((await fetchArt()).status,200);
  assert.equal(await fetchArt(),legacy);
  assert.equal(calls,1);
+});
+
+test('installed navigation falls back to the network when storage permission changes',async()=>{
+ for(const failure of ['open','match']){
+  const listeners={},requests=[];
+  const deny=()=>{throw new DOMException('Storage blocked','SecurityError')};
+  const caches={async open(){if(failure==='open')deny();return {match:deny}}};
+  const self={registration:{scope:origin},addEventListener(name,fn){listeners[name]=fn}};
+  let online=true;
+  const fetch=async req=>{requests.push(req.url);if(!online)throw Error('offline');return new Response('current')};
+  vm.runInNewContext(read('sw.js').toString(),{self,URL,location:new URL(origin),Request,Response,caches,fetch});
+  const request={method:'GET',mode:'navigate',url:origin+'campaign/?play=ranked'};
+  const load=async()=>{
+   let result;
+   listeners.fetch({request,respondWith:job=>result=job,waitUntil(){}});
+   return await result;
+  };
+  assert.equal(await (await load()).text(),'current');
+  online=false;
+  assert.equal((await load()).status,503);
+  assert.deepEqual(requests,[request.url,request.url]);
+  request.url=origin+'regal-detail-assets/bastion.webp';
+  request.mode='same-origin';
+  online=true;
+  assert.equal(await (await load()).text(),'current');
+  online=false;
+  assert.equal((await load()).status,503);
+  assert.equal(requests.length,4);
+ }
 });

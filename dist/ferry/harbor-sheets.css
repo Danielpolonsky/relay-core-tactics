@@ -1,5 +1,10 @@
 /* Auxiliary panels share the harbor's brass rail, dark cloth and cut paper. */
 @layer ferryLayout {
+ .ferry-ui #modal-root .faction-sheet .sb-head>span{
+  color:#302531!important;-webkit-text-fill-color:#302531!important;text-shadow:none!important
+ }
+ .ferry-ui #modal-root .faction-sheet .sb-fold-head{min-height:44px!important}
+ .ferry-ui #modal-root .faction-sheet .sb-fold-head:disabled{opacity:1!important;background:transparent!important}
  .ferry-ui #modal-root .log-cap {
   display:grid; place-items:center; position:relative; isolation:isolate;
   flex:none; width:auto; height:clamp(58px,8.6dvh,78px); box-sizing:border-box;

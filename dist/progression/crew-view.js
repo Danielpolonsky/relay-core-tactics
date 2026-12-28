@@ -242,7 +242,10 @@ export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='o
     try{onChanged?.(crewId);}catch{}
    }
   }catch(err){notice=String(err?.message||'Could not save. Try again.');}
-  finally{busy=false;render();}
+  finally{
+   busy=false;render();
+   if(!disposed&&ferrySheet())host.querySelector('.cp-notice')?.scrollIntoView({block:'nearest'});
+  }
  };
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
  // Keep app's gallery navigation keyboard from treating this as a unit arrow.

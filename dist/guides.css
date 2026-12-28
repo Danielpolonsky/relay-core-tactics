@@ -40,7 +40,7 @@
  :is(#ferry-lesson .lesson-kicker,#ferry-guide .fg-head){letter-spacing:0!important;text-transform:none!important;color:var(--brass)!important;margin:0!important;padding:0!important}
  :is(#ferry-lesson .lesson-kicker span,#ferry-guide small){flex:none!important;color:var(--sand)!important;font:500 13px/1.2 Space,sans-serif!important}
  :is(#ferry-lesson .lesson-kicker b,#ferry-guide strong,#kw-pop #kw-title){
-  color:var(--brass)!important;font:bold clamp(17px,4.7vw,20px)/1.2 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
+  color:var(--brass)!important;font:bold clamp(17px,4.7vw,20px)/1.2 "Bill serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
  /* Sentence */
  :is(#ferry-lesson [role=status],#ferry-guide p,#kw-pop .kw-pop-body,#order-help){
   color:var(--chalk)!important;text-wrap:pretty;font:500 clamp(15px,4.1vw,17px)/1.36 "Harbor text",system-ui,sans-serif!important}
@@ -50,7 +50,7 @@
   display:grid!important;place-items:center!important;min-width:44px!important;min-height:44px!important;touch-action:manipulation!important;
  }
  :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back])){
-  min-width:74px!important;min-height:46px!important;padding:8px 14px 7px!important;color:#2d2331!important;font:bold 17px/1 Georgia,serif!important;
+  min-width:74px!important;min-height:46px!important;padding:8px 14px 7px!important;color:#2d2331!important;font:bold 17px/1 "Bill serif",Georgia,serif!important;
  }
  :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back]))::before{content:""!important;position:absolute!important;inset:4px 1px 0!important;z-index:-1!important;background:var(--cloth-note) center/100% 100% no-repeat!important}
  :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back])):active{translate:var(--press)!important;filter:brightness(1.12)!important}
@@ -81,7 +81,7 @@
  #ferry-guide:not([data-wide]) .fg-actions button:not([data-back]){grid-area:2/2!important;align-self:end!important;margin:4px 3px 0 0!important}
  #ferry-guide[data-wide] .fg-actions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:6px 14px!important;margin:8px 3px 0 0!important;padding:0!important;background:none!important;height:auto!important;position:static!important}
  #ferry-guide#ferry-guide [data-back]{position:absolute!important;top:6px!important;right:55px!important}
- #ferry-guide .fg-show{grid-area:3/1/4/3!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin-top:6px!important;color:var(--brass)!important;font:bold 16px/1.25 Georgia,serif!important}
+ #ferry-guide .fg-show{grid-area:3/1/4/3!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin-top:6px!important;color:var(--brass)!important;font:bold 16px/1.25 "Bill serif",Georgia,serif!important}
  #ferry-guide .fg-show :is(.fg-sample,.fg-effect,b,span,small){font-family:inherit!important;letter-spacing:0!important}
  #ferry-guide figure{margin:0!important;flex:0 0 56px!important;line-height:0!important}
  #ferry-guide figure svg{width:56px!important;height:62px!important;display:block!important}
@@ -108,7 +108,7 @@
   position:relative!important;margin:20px 4px 14px!important;padding:13px 14px 13px!important;background:linear-gradient(#392838,#2d2331 38px)!important;color:#fff0cd!important;border:0!important;
   border-radius:0 0 4px 4px!important;box-shadow:0 3px 0 #19172a!important;font:500 clamp(15px,4.1vw,17px)/1.36 "Harbor text",system-ui,sans-serif!important;text-align:left!important;text-shadow:none!important}
  #modal-root#modal-root .arena-tip:not(#_)::before{content:""!important;position:absolute!important;inset:-6px -4px auto!important;height:13px!important;background:var(--rod-note)!important}
- #modal-root#modal-root .arena-tip:not(#_) b{display:block!important;margin:0 0 3px!important;color:#ffcb77!important;font:bold clamp(17px,4.7vw,20px)/1.2 Georgia,serif!important}
+ #modal-root#modal-root .arena-tip:not(#_) b{display:block!important;margin:0 0 3px!important;color:#ffcb77!important;font:bold clamp(17px,4.7vw,20px)/1.2 "Bill serif",Georgia,serif!important}
  #order-help{width:max-content!important;max-width:min(300px,calc(100vw - 20px))!important;padding:9px 13px 10px!important;font-size:15px!important}
  @media(max-height:620px){
   :is(#ferry-lesson section,#ferry-guide){padding:2px 7px 9px 13px!important}
@@ -126,6 +126,7 @@
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
   background:#2b2130 url(ferry/playbill-wall.webp) center/100% 100% no-repeat!important;overflow:hidden!important
  }
+ @media(min-width:700px){#modal-root .overlay.home-origin:has(>.guidebook){background:linear-gradient(180deg,#0d30364a,#10162bb3),linear-gradient(90deg,#18313a calc(50% - 33.3vh),#18313a00 calc(50% - 22vh),#18313a00 calc(50% + 22vh),#18313a calc(50% + 33.3vh)),url(ferry/land0.png) center top/auto 100% no-repeat,#18313a!important}}
  .guidebook{
   --gb-ink:#211c2a;--gb-soft:#4a3036;--gb-teal:#1c4a51;--gb-link:#1a5558;--gb-red:#ab4229;--gb-cream:#fbe8c4;--gb-gold:#dba45f;--gb-rule:#b7865599;
   --gb-sign:"Bill serif",Georgia,serif;--g:1px;

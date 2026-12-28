@@ -9,7 +9,7 @@
   .ferry-ui #modal-root .fc-new-lineup p b {color:#ffd589!important}
   .ferry-ui #modal-root .fc-new-lineup button {
     min-height:44px!important;background:#235e59!important;color:#ffefce!important;
-    font:700 15px/1.15 Georgia,serif!important;border:1px solid #bc9356!important;border-radius:2px 8px!important;
+    font:700 15px/1.15 "Bill serif",Georgia,serif!important;border:1px solid #bc9356!important;border-radius:2px 8px!important;
   }
   .ferry-ui #modal-root .fc-new-lineup [data-hide-lineup] {background:#163136!important}
   .ferry-ui .ferry-face {
@@ -28,7 +28,7 @@
     --fc-ink:#242332; --fc-red:#a4442e; --fc-teal:#1e6064;
     --fc-body:500 clamp(13px,3.45vw,16px)/1.35 "Harbor text",system-ui,sans-serif;
     --sb-font:"Harbor text",system-ui,sans-serif;
-    --fc-title:bold clamp(14px,3.7vw,18px)/1.15 Georgia,serif;
+    --fc-title:bold clamp(14px,3.7vw,18px)/1.15 "Bill serif",Georgia,serif;
     color:var(--fc-paper)!important;text-shadow:none!important;
   }
   .ferry-ui :is(.relay-deck-catalog,.wb-shell,.fc-detail,.gallery) [hidden] {display:none!important}
@@ -57,7 +57,7 @@
   .ferry-ui :is(.dc-hero h1,.gallery-sign h1) {
     display:block!important;clip-path:none!important;inset:auto!important;position:relative!important;
     width:auto!important;height:auto!important;margin:0!important;padding:0!important;
-    letter-spacing:-.035em!important;font:bold clamp(20px,6cqw,30px)/1.12 Georgia,serif!important;
+    letter-spacing:-.035em!important;font:bold clamp(20px,6cqw,30px)/1.12 "Bill serif",Georgia,serif!important;
     color:var(--fc-paper)!important;text-shadow:none!important;
   }
   .ferry-ui .dc-hero::after {
@@ -68,7 +68,7 @@
   }
   .ferry-ui :is(.dc-back,.gallery-back,.gallery-help,.gallery-turn,.gallery-switch,[id="back-setup"],.fc-close,.sp-back) {
     all:revert!important;box-sizing:border-box!important;position:relative!important;display:grid!important;place-items:center!important;
-    background:#282832!important;color:#ffdc9f!important;font:700 24px/1 Georgia,serif!important;
+    background:#282832!important;color:#ffdc9f!important;font:700 24px/1 "Bill serif",Georgia,serif!important;
     padding:0!important;flex:0 0 40px!important;width:40px!important;height:40px!important;
     border:1.5px solid var(--fc-edge,#e0b171)!important;border-radius:50%!important;cursor:pointer!important;
   }
@@ -185,7 +185,7 @@
   .ferry-ui .dc-active-name span {opacity:1!important;visibility:visible!important;clip:auto!important;-webkit-text-fill-color:currentColor!important}
   .ferry-ui .dc-active-name {display:flex!important}
   .ferry-ui :is(.dc-tabs,.wb-tabs) > button {flex:1!important}
-  .ferry-ui .dc-hero h1 {font-family:Georgia,serif!important}
+  .ferry-ui .dc-hero h1 {font-family:"Bill serif",Georgia,serif!important}
   .ferry-ui :is(.dc-tabs,.dc-deck-strip,.dc-hero) :is(button,h1,.dc-active-name)::before,
   .ferry-ui .dc-tabs::before,.ferry-ui .dc-tabs::after {content:none!important}
   .ferry-ui .ferry-face :is(.ferry-card-scene,.ferry-card-trim,.ferry-card-portrait > svg) {
@@ -223,7 +223,7 @@
   .ferry-ui :is(.dc-legacy .mode-switch button,.gd-tools button,.gd-new,.gd-sync,.wb-factions button,.wb-jump,.wb-sheet-actions button,.fc-actions button) {
     all:revert!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;
     cursor:pointer!important;color:var(--fc-paper,#fff0cd)!important;background:#1a4c50!important;
-    border:1px solid #ceaa6a!important;border-radius:3px 3px 6px 4px!important;font:var(--fc-title,bold 15px Georgia)!important;
+    border:1px solid #ceaa6a!important;border-radius:3px 3px 6px 4px!important;font:var(--fc-title,bold 15px "Bill serif",Georgia)!important;
     text-shadow:none!important;text-align:center!important;min-height:40px!important;padding:4px!important;
     -webkit-text-fill-color:currentColor!important;
   }
@@ -235,7 +235,7 @@
   .ferry-ui .dc-legacy .sb-lu {all:revert!important;box-sizing:border-box!important;position:relative!important;
     width:19%!important;padding:0!important;border:1px solid #ffdf9338!important;border-radius:4px!important;
     display:block!important;background:#1a383dbd!important;color:var(--fc-paper)!important;cursor:pointer!important}
-  .ferry-ui .dc-legacy .sb-lu b {all:revert!important;font:bold clamp(9px,2.55cqw,14px) Georgia!important;display:block!important;padding:3px 0!important}
+  .ferry-ui .dc-legacy .sb-lu b {all:revert!important;font:bold clamp(9px,2.55cqw,14px) "Bill serif",Georgia!important;display:block!important;padding:3px 0!important}
   .ferry-ui .dc-legacy .sb-lu > :is(i,.rarity-badge,.rarity-mark) {display:none!important}
   .ferry-ui .dc-legacy .sb-cards-head {display:flex!important;justify-content:space-between!important}
   .ferry-ui .dc-legacy :is(.sb-cards-head span,.home-sub,.gd-title) {font:var(--fc-title)!important;color:var(--fc-amber)!important;text-shadow:none!important}
@@ -264,7 +264,7 @@
     display:flex!important;gap:4px!important;justify-content:space-evenly!important;
     padding-block:4px!important;border-top:1px solid #cea76b99!important;
   }
-  .ferry-ui #modal-root .dc-legacy .deck-counts>* {font:600 12px/1.25 system-ui!important;color:#ffdda0!important}
+  .ferry-ui #modal-root .dc-legacy .deck-counts>* {font:600 12px/1.25 "Harbor text",system-ui!important;color:#ffdda0!important}
   .ferry-ui #modal-root .dc-legacy .gd-tools:not([hidden]) {margin-top:8px!important}
   .ferry-ui #modal-root .dc-legacy .gd-tools button {flex:1!important}
   .ferry-ui #modal-root .dc-legacy .gd-confirm {
@@ -298,7 +298,7 @@
   }
   .ferry-ui #deck-name {
     all:revert!important;box-sizing:border-box!important;flex:1!important;min-width:0!important;height:42px!important;
-    background:#142f38!important;color:var(--fc-paper)!important;font:bold clamp(15px,4.4cqw,19px) Georgia!important;
+    background:#142f38!important;color:var(--fc-paper)!important;font:bold clamp(15px,4.4cqw,19px) "Bill serif",Georgia!important;
     border:1px solid #e5b367!important;border-radius:7px 7px 45% 45% / 6px 6px 8px 8px!important;
     text-align:center!important;padding:5px 12px!important;box-shadow:inset 0 0 0 3px #1e474c,0 3px 0 #0d2630!important;
   }
@@ -317,7 +317,7 @@
   .ferry-ui #modal-root .wb-shell .wb-factions > button:focus-visible {outline-offset:-5px!important}
   .ferry-ui .wb-factions button svg,.ferry-ui .wb-shell .wb-factions button::after,
   .ferry-ui .wb-shell .wb-factions button::before {display:none!important}
-  .ferry-ui .wb-factions button span {all:revert!important;font:bold clamp(10px,3.1cqw,15px)/1.2 Georgia!important}
+  .ferry-ui .wb-factions button span {all:revert!important;font:bold clamp(10px,3.1cqw,15px)/1.2 "Bill serif",Georgia!important}
   .ferry-ui .wb-shell :is(.wb-crew-row,.wb-crew-grid,.wb-lib,.wb-slots) {display:grid!important;gap:12px 2.3cqw!important}
   .ferry-ui .wb-shell .wb-deck {position:relative!important;inset:auto!important;overflow:visible!important}
   .ferry-ui .wb-shell .wb-collapse {display:flex!important;width:100%!important;justify-content:space-between!important;margin:0 0 10px!important}
@@ -337,10 +337,10 @@
   .ferry-ui .wb-shell :is(.wb-crew-slot,.wb-slot).empty {
     aspect-ratio:.7!important;border:1px dashed #ffda85b5!important;background:#162e3e80!important;border-radius:4px!important;
   }
-  .ferry-ui .wb-shell button.wb-crew-slot.empty::after {content:"+"!important;display:block!important;color:#ffde91!important;font:26px Georgia!important}
+  .ferry-ui .wb-shell button.wb-crew-slot.empty::after {content:"+"!important;display:block!important;color:#ffde91!important;font:26px "Bill serif",Georgia!important}
   .ferry-ui .wb-shell :is(.wb-card,.wb-unit) {position:relative!important;overflow:visible!important;display:flex!important;flex-direction:column!important}
   .ferry-ui .wb-shell .wb-status {
-    all:revert!important;display:block!important;padding:2px 0 6px!important;font:600 12px system-ui!important;
+    all:revert!important;display:block!important;padding:2px 0 6px!important;font:600 12px "Harbor text",system-ui!important;
     color:#ffe3aa!important;text-align:center!important;
   }
   .ferry-ui .wb-shell .active .wb-status {color:#9be4c1!important}
@@ -353,12 +353,12 @@
   .ferry-ui .wb-shell .wb-info span {font:var(--fc-title)!important}
   .ferry-ui .wb-shell :is(.wb-sub,.wb-legend,.wb-head,.wb-faction-line,.wb-sheet-why) {font:var(--fc-body)!important;color:var(--fc-paper)!important;text-shadow:none!important}
   .ferry-ui .wb-shell .wb-sub:not([hidden]) {display:grid!important;grid-template-columns:1fr auto!important;gap:4px!important;margin:18px 0 12px!important}
-  .ferry-ui .wb-shell .wb-sub h3 {grid-area:1/1!important;margin:0!important;font:bold 20px Georgia!important;color:#ffdc99!important;text-shadow:none!important}
-  .ferry-ui .wb-shell .wb-sub small {grid-area:2/1!important;display:block!important;font:12px system-ui!important;color:inherit!important}
+  .ferry-ui .wb-shell .wb-sub h3 {grid-area:1/1!important;margin:0!important;font:bold 20px "Bill serif",Georgia!important;color:#ffdc99!important;text-shadow:none!important}
+  .ferry-ui .wb-shell .wb-sub small {grid-area:2/1!important;display:block!important;font:12px "Harbor text",system-ui!important;color:inherit!important}
   .ferry-ui .wb-shell .wb-jump {grid-area:1/2/3/3!important;padding-inline:9px!important}
   .ferry-ui .wb-shell .wb-tabs:not([hidden]) {margin-bottom:14px!important}
   .ferry-ui .wb-shell .wb-count:not([hidden]) {justify-content:space-between!important;margin-top:5px!important}
-  .ferry-ui .wb-shell .wb-count button {min-width:32px!important;font:22px Georgia!important;padding:0!important}
+  .ferry-ui .wb-shell .wb-count button {min-width:32px!important;font:22px "Bill serif",Georgia!important;padding:0!important}
   .ferry-ui .wb-shell button:is([aria-disabled="true"],:disabled) {opacity:.56!important;filter:grayscale(.65)!important}
   .ferry-ui .wb-shell .builder-footer:not([hidden]) {
     position:relative!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;
@@ -391,7 +391,7 @@
   .ferry-ui #modal-root .wb-shell .wb-count button {min-width:30px!important}
   .ferry-ui #modal-root .wb-shell .wb-factions .fc-portrait {display:none!important}
   .ferry-ui #modal-root :is(#pick-detail,#back-builder,#undo-bar-btn) {
-    font:bold 14px Georgia!important;color:#fff2d6!important;background:#1e6064!important;
+    font:bold 14px "Bill serif",Georgia!important;color:#fff2d6!important;background:#1e6064!important;
     border:1px solid #daa764!important;border-radius:5px!important;text-shadow:none!important;
     box-shadow:none!important;padding:9px!important;
   }
@@ -401,12 +401,12 @@
   .ferry-ui #modal-root .dc-hero {min-height:clamp(54px,16cqw,80px)!important;border:none!important;isolation:isolate!important}
   .ferry-ui .dc-hero .fc-canopy {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;pointer-events:none!important}
   .ferry-ui #modal-root .dc-hero::after {content:none!important}
-  .ferry-ui #modal-root .dc-hero h1 {--sb-font:Georgia,serif;font:bold clamp(19px,5.6cqw,26px)/1 Georgia,serif!important;padding-top:5px!important}
+  .ferry-ui #modal-root .dc-hero h1 {--sb-font:"Bill serif",Georgia,serif;font:bold clamp(19px,5.6cqw,26px)/1 "Bill serif",Georgia,serif!important;padding-top:5px!important}
   .ferry-ui #modal-root :is(.dc-tabs,.dc-legacy .mode-switch,.wb-tabs,.wb-factions)>button {flex:1 1 0!important;min-width:0!important}
   .ferry-ui #modal-root :is(.dc-tabs,.wb-tabs)>button {border-block-start:2px solid #f5c06d!important}
   .ferry-ui #modal-root .dc-tabs,.ferry-ui #modal-root .dc-filter,.ferry-ui #modal-root .dc-deck-strip {background-color:#172f37b0!important}
   .ferry-ui #modal-root .dc-scroll {background:linear-gradient(#112d3926,#1f2b38b0)!important}
-  .ferry-ui #modal-root .dc-select b {font:600 14px system-ui!important}
+  .ferry-ui #modal-root .dc-select b {font:600 14px "Harbor text",system-ui!important}
 
   /* Roster lists and inspection share the same art, with a different scale. */
   .ferry-ui :is([data-realm="frost"],[data-gallery="frost"],[data-fd-land="frost"]) {--fc-scene:url("./land1.png")}
@@ -417,7 +417,7 @@
   .ferry-ui #modal-root .gallery {--art:none!important;--world:none!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;position:relative!important}
   .ferry-ui .gallery :is(.gallery-world,.gallery-tag,.gallery-pinned-name,.gallery-stage .gallery-price) {display:none!important}
   .ferry-ui #modal-root .gallery-sign {
-    display:grid!important;grid-template-columns:42px 44px minmax(0,1fr) 44px 42px!important;
+    display:grid!important;grid-template-columns:44px 44px minmax(0,1fr) 44px 44px!important;
     gap:0!important;padding:0 3%!important;min-height:clamp(62px,16.5cqw,78px)!important;
     border:0!important;background:#173942!important;box-shadow:none!important;isolation:isolate;
   }
@@ -428,8 +428,9 @@
   .ferry-ui #modal-root .gallery-sign h1 {
     text-align:center!important;font-size:clamp(13px,4.6cqw,23px)!important;padding-top:9px!important;
   }
+  .ferry-ui #modal-root .gallery-sign :is(.gallery-back,.gallery-help) {flex-basis:44px!important;width:44px!important;height:44px!important}
   .ferry-ui #modal-root .gallery-sign .gallery-switch {
-    margin-top:9px!important;width:44px!important;height:44px!important;font:bold 32px/.8 Georgia!important;
+    margin-top:9px!important;width:44px!important;height:44px!important;font:bold 32px/.8 "Bill serif",Georgia!important;
     background:transparent!important;color:#ffda8a!important;border:none!important;border-radius:0!important;
   }
   .ferry-ui #modal-root .gallery-sign .gallery-switch.prev {justify-self:end!important}
@@ -453,10 +454,19 @@
   .ferry-ui .gallery .gallery-lock-chip {z-index:2!important}
   .ferry-ui #modal-root .gallery-general:not([hidden]) {
     display:grid!important;grid-template-columns:28% 1fr!important;align-items:center!important;
-    gap:10px!important;background:#1c3a45!important;padding:12px!important;border:1px solid var(--fc-edge)!important;
+    gap:14px!important;padding:12px 14px 12px 12px!important;border:2px solid #e8c07d!important;border-radius:8px!important;
+    background:var(--general,#123e40)!important;box-shadow:inset 0 0 0 3px #10202a55,0 3px 0 #11202b88!important;
   }
+  .ferry-ui [data-gallery="aliens"] .gallery-general {--general:#3b253f}
+  .ferry-ui [data-gallery="squirrels"] .gallery-general {--general:#632d21}
+  .ferry-ui [data-gallery="frost"] .gallery-general {--general:#19344f}
   .ferry-ui #modal-root .gallery-general .ferry-face {margin:0!important}
-  .ferry-ui #modal-root .gallery-general > span {font:var(--fc-title)!important;text-shadow:none!important;color:#ffdfaf!important}
+  .ferry-ui #modal-root .gallery-general > [data-user-text] {
+    display:grid!important;place-items:center!important;box-sizing:border-box!important;width:100%!important;min-height:52px!important;
+    padding:8px 16px 12px!important;background:linear-gradient(#a9472f,#8c3827)!important;
+    clip-path:polygon(0 0,100% 0,96% 88%,50% 100%,4% 88%)!important;
+    font:700 clamp(15px,4.4cqw,20px)/1.12 "Bill serif",Georgia,serif!important;text-align:center!important;text-wrap:balance;text-shadow:none!important;color:#fff0cd!important;
+  }
   .ferry-ui .gallery .gallery-general > .rarity-badge {display:none!important}
   .ferry-ui #modal-root .gallery-stage:not([hidden]) {
     display:grid!important;position:relative!important;aspect-ratio:auto!important;
@@ -522,7 +532,7 @@
   .ferry-ui #modal-root .gallery-stats .book-stat::before {content:none!important}
   .ferry-ui #modal-root .gallery-stats .book-stat :is(span,b) {
     all:revert!important;display:block!important;color:#194b50!important;
-    font:600 12px/1.3 FerryCardDigits,system-ui!important;text-shadow:none!important;
+    font:600 12px/1.3 FerryCardDigits,"Harbor text",system-ui!important;text-shadow:none!important;
   }
   .ferry-ui #modal-root .gallery-stats .book-stat b {
     display:flex!important;align-items:center!important;gap:4px!important;font:700 19px/1.3 FerryCardDigits,sans-serif!important;
@@ -531,7 +541,7 @@
   .ferry-ui #modal-root .gallery-copy .gallery-summary + .book-entry {
     border-top:0!important;padding-top:0!important;
   }
-  .ferry-ui #modal-root .gallery-copy .book-entry :is(h3,h4) {color:#843b26!important;font:bold clamp(16px,4.4cqw,20px)/1.2 Georgia,serif!important}
+  .ferry-ui #modal-root .gallery-copy .book-entry :is(h3,h4) {color:#843b26!important;font:bold clamp(16px,4.4cqw,20px)/1.2 "Bill serif",Georgia,serif!important}
   .ferry-ui .reserve-card > .ferry-face {width:66px!important}
   .ferry-ui :is(.ch-reveal-face,.ch-reward-thumb,.sp-face) {container-type:size!important;display:grid!important;place-items:center!important}
   .ferry-ui :is(.ch-reveal-face,.ch-reward-thumb,.sp-face) > .ferry-face {
@@ -559,17 +569,17 @@
     background:#19464b!important;padding:8px 11px 8px 16px!important;border-bottom:3px solid #daa15d!important;
   }
   .ferry-ui #modal-root .fc-detail h2 {
-    all:revert!important;min-width:0!important;font:bold clamp(19px,5.9cqw,28px)/1.1 Georgia!important;
+    all:revert!important;min-width:0!important;font:bold clamp(19px,5.9cqw,28px)/1.1 "Bill serif",Georgia!important;
     color:#fff2d4!important;margin:0!important;letter-spacing:-.025em!important;
   }
   .ferry-ui .fc-detail .fc-detail-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px}
   .ferry-ui .fc-detail-layout {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:5%}
   .ferry-ui #modal-root .fc-detail .fc-caption {font:700 14px/1.25 FerryCardDigits,sans-serif!important;color:#8c321f!important}
-  .ferry-ui #modal-root .fc-detail .fc-rule {font:600 clamp(14px,4cqw,18px)/1.4 system-ui!important;margin-top:8px}
+  .ferry-ui #modal-root .fc-detail .fc-rule {font:600 clamp(14px,4cqw,18px)/1.4 "Harbor text",system-ui!important;margin-top:8px}
   .ferry-ui #modal-root .fc-notes:not(:empty) {margin-top:12px;border-top:1px solid #92683699;padding-top:6px}
   .ferry-ui #modal-root .fc-notes p {font:var(--fc-body)!important;color:#252333!important;margin:5px 0!important;text-shadow:none!important}
   .ferry-ui .fc-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}
-  .ferry-ui .fc-stats > div {text-align:center;background:#1a4449;color:#fff1c9;border-radius:4px;padding:5px 0;font:13px system-ui}
+  .ferry-ui .fc-stats > div {text-align:center;background:#1a4449;color:#fff1c9;border-radius:4px;padding:5px 0;font:13px "Harbor text",system-ui}
   .ferry-ui .fc-stats dd {margin:0;font:bold 20px FerryCardDigits,sans-serif}
   .ferry-ui #modal-root .fc-actions {display:block!important;position:static!important;padding:6px 12px 12px!important}
   .ferry-ui #modal-root .fc-actions button {width:100%!important}
@@ -604,7 +614,7 @@
   }
   .ferry-ui #modal-root .sp-decks-header .sp-header-art {display:none!important}
   .ferry-ui #modal-root .sp-decks-header .sp-sr {
-    all:revert!important;color:#fff2ce!important;font:bold 23px Georgia!important;margin:0!important;
+    all:revert!important;color:#fff2ce!important;font:bold 23px "Bill serif",Georgia!important;margin:0!important;
   }
   .ferry-ui #modal-root .sp-decks-header .sp-back {position:absolute!important;inset:50% auto auto 3%!important;transform:translateY(-50%)!important}
   .ferry-ui #modal-root .spell-progression-page .sp-hero {
@@ -621,10 +631,10 @@
     border-radius:5px!important;border:1px solid #c79e65!important;background:#ffefcf!important;
     color:#292432!important;text-shadow:none!important;
   }
-  .ferry-ui #modal-root .spell-progression-page .sp-info h2 {font:bold clamp(18px,5.2cqw,25px)/1.1 Georgia!important;text-shadow:none!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-info h2 {font:bold clamp(18px,5.2cqw,25px)/1.1 "Bill serif",Georgia!important;text-shadow:none!important}
   .ferry-ui #modal-root .spell-progression-page :is(.sp-tabs button,.sp-action-footer button,.sp-level-pill,.sp-rule-close) {
     background:#1a4c50!important;color:#fff0ca!important;opacity:1!important;text-shadow:none!important;
-    font:bold clamp(12px,3.6cqw,18px)/1.15 Georgia!important;-webkit-text-fill-color:currentColor!important;
+    font:bold clamp(12px,3.6cqw,18px)/1.15 "Bill serif",Georgia!important;-webkit-text-fill-color:currentColor!important;
     border:1px solid #cca361!important;border-radius:4px!important;box-shadow:none!important;
     text-indent:0!important;
   }
@@ -669,11 +679,11 @@
   .ferry-ui #modal-root .cp-content .cp-stat {gap:3px!important;font:700 15px FerryCardDigits,sans-serif!important}
   .ferry-ui #modal-root .cp-content .cp-rarity {
     color:var(--fc-paper)!important;background:#252837!important;border-bottom:3px solid var(--tier)!important;
-    padding:4px 6px!important;border-radius:4px!important;font:bold 13px Georgia!important;
+    padding:4px 6px!important;border-radius:4px!important;font:bold 13px "Bill serif",Georgia!important;
   }
   .ferry-ui #modal-root .cp-content :is(.cp-balance,.cp-balance>div,.cp-general-meter,.cp-research-progress>div) {flex:1!important}
   .ferry-ui #modal-root .cp-content :is(.cp-levelchip,.cp-level-preview) {
-    font:bold clamp(15px,5cqw,18px)/1.3 Georgia!important;
+    font:bold clamp(15px,5cqw,18px)/1.3 "Bill serif",Georgia!important;
   }
   .ferry-ui #modal-root .cp-content :is(.cp-balance,.cp-general-meter) {text-align:right!important}
   .ferry-ui #modal-root .cp-content :is(.cp-balance>svg,.cp-levelchip>svg) {width:24px!important;height:24px!important}
@@ -689,7 +699,7 @@
   .ferry-ui #modal-root .cp-content .cp-progress i {width:var(--fill)!important}
   .ferry-ui #modal-root .cp-content button {
     appearance:none!important;border:1px solid #b88b51!important;background:#1b4e55!important;color:#fff0cb!important;
-    font:bold clamp(13px,4.4cqw,17px)/1.2 Georgia!important;cursor:pointer!important;
+    font:bold clamp(13px,4.4cqw,17px)/1.2 "Bill serif",Georgia!important;cursor:pointer!important;
     min-height:40px!important;padding:6px!important;border-radius:4px!important;text-align:center!important;
   }
   .ferry-ui #modal-root .cp-content :is(.cp-tabs,.cp-milestones,.rp-receipt-actions) button {flex:1!important}
@@ -702,7 +712,7 @@
     align-items:start!important;background:#ffdeaa!important;text-align:left!important;color:#242332!important;
   }
   .ferry-ui #modal-root .cp-content .cp-passive-meta {display:inline-block!important;margin-left:8px!important}
-  .ferry-ui #modal-root .cp-content :is(small,.cp-detail-label) {display:block!important;color:#12605b!important;font:700 12px/1.25 system-ui!important}
+  .ferry-ui #modal-root .cp-content :is(small,.cp-detail-label) {display:block!important;color:#12605b!important;font:700 12px/1.25 "Harbor text",system-ui!important}
   .ferry-ui #modal-root .cp-content :is(.cp-growrow,.cp-general-stat) {
     display:grid!important;grid-template-columns:22px 1fr auto auto auto!important;align-items:center!important;
     gap:7px!important;border-block:1px solid #d4a568!important;padding:5px!important;
@@ -713,10 +723,10 @@
     padding:8px!important;background:#fff8df!important;border:1px solid #d4a568!important;
   }
   .ferry-ui #modal-root .cp-content .cp-expanded > b {
-    font:bold 17px/1.2 Georgia,serif!important;color:#833b29!important;text-align:center!important;
+    font:bold 17px/1.2 "Bill serif",Georgia,serif!important;color:#833b29!important;text-align:center!important;
   }
   .ferry-ui #modal-root .cp-content .cp-expanded > p {
-    margin:0!important;font:500 14px/1.4 system-ui,sans-serif!important;color:#203338!important;
+    margin:0!important;font:500 14px/1.4 "Harbor text",system-ui,sans-serif!important;color:#203338!important;
   }
   .ferry-ui #modal-root .cp-content .cp-branches {display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
   .ferry-ui #modal-root .cp-content .cp-branch {
@@ -734,7 +744,7 @@
   }
   .ferry-ui #modal-root .cp-content .cp-branch .cp-detail-label {
     display:grid!important;place-items:center!important;min-height:40px!important;width:100%!important;
-    color:#fff0cd!important;background:#235357!important;border-radius:3px 3px 7px 5px!important;font:bold 14px/1.2 Georgia!important;
+    color:#fff0cd!important;background:#235357!important;border-radius:3px 3px 7px 5px!important;font:bold 14px/1.2 "Bill serif",Georgia!important;
   }
   .ferry-ui #modal-root .cp-content .cp-branch .cp-branch-gate.unmet {color:#862e1d!important}
   .ferry-ui #modal-root .cp-content .cp-branch-art,
@@ -766,26 +776,28 @@
     font-family:inherit!important;line-height:inherit!important;color:inherit!important;letter-spacing:0!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-stat-row b {font:700 20px FerryCardDigits,sans-serif!important}
+  .ferry-ui #modal-root .spell-progression-page :is(.sp-level-pill,.sp-owner button),
+  .ferry-ui #modal-root .cp-content :is(.cp-milestones button,.cp-branch-gate) {min-height:44px!important}
   .ferry-ui #modal-root .spell-progression-page .sp-level-pill[aria-pressed=true] {background:#a4442e!important}
   .ferry-ui #modal-root .spell-progression-page .sp-branch-art {filter:saturate(.55) sepia(.16)!important}
   .ferry-ui #modal-root .spell-progression-page .sp-choice[aria-pressed="true"] {
     background:#ffda99!important;outline:2px solid #a4442e!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-decks-header h1.sp-sr {
-    font:bold 22px/1 Georgia,serif!important;letter-spacing:0!important;
+    font:bold 22px/1 "Bill serif",Georgia,serif!important;letter-spacing:0!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-paper {padding-top:10px!important}
   .ferry-ui #modal-root .spell-progression-page :is(.sp-summary,.sp-rule,.sp-choice strong,.sp-owner,.sp-copy-row,.sp-locked-note,.sp-stat-row,.sp-rarity,.sp-levels,.sp-pair,.sp-rule-detail) {
     font-family:"Harbor text",system-ui,sans-serif!important;letter-spacing:0!important;text-shadow:none!important;
     line-height:1.2!important;font-weight:600!important;
   }
-  .ferry-ui #modal-root .spell-progression-page .sp-levels b {font:bold clamp(15px,4.8cqi,19px)/1.2 Georgia!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-levels b {font:bold clamp(15px,4.8cqi,19px)/1.2 "Bill serif",Georgia!important}
   .ferry-ui #modal-root .spell-progression-page .sp-summary {font-size:clamp(12px,3.55cqi,17px)!important}
   .ferry-ui #modal-root .spell-progression-page .sp-rule {
     max-height:clamp(45px,9dvh,88px)!important;overflow:auto!important;overscroll-behavior:contain!important;
   }
   .ferry-ui #modal-root .spell-progression-page :is(.sp-choice strong,.sp-locked-note>b) {
-    font:bold clamp(14px,4.25cqi,19px)/1.2 Georgia!important;
+    font:bold clamp(14px,4.25cqi,19px)/1.2 "Bill serif",Georgia!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-choice {
     height:auto!important;max-height:none!important;min-height:fit-content!important;
@@ -809,13 +821,13 @@
     letter-spacing:0!important;margin:0!important;
   }
   .ferry-ui .rp-complete-frame .rp-complete-stamp {width:min(47%,26dvh)!important}
-  .ferry-ui .rp-complete-frame .rp-sr {font:bold 25px Georgia!important;text-shadow:0 2px 4px #18282b!important}
+  .ferry-ui .rp-complete-frame .rp-sr {font:bold 25px "Bill serif",Georgia!important;text-shadow:0 2px 4px #18282b!important}
   .ferry-ui .rp-complete-frame :is(.rp-three-points,.rp-complete-points,.rp-emblem) {display:none!important}
-  .ferry-ui .rp-complete-frame .rp-earned {font:bold 22px Georgia!important;color:#ffcd7a!important}
+  .ferry-ui .rp-complete-frame .rp-earned {font:bold 22px "Bill serif",Georgia!important;color:#ffcd7a!important}
   .ferry-ui .rp-complete-frame .rp-reward-message {padding:10px!important;border-block:1px solid #dfad65!important}
   .ferry-ui .rp-complete-frame .rp-complete-continue {
     cursor:pointer!important;min-height:44px!important;border:1px solid #e8bb69!important;background:#99402a!important;
-    border-radius:4px!important;font:bold 17px Georgia!important;width:100%!important;
+    border-radius:4px!important;font:bold 17px "Bill serif",Georgia!important;width:100%!important;
   }
   @media (prefers-reduced-motion:no-preference) {
     .ferry-ui:not(.reduced-motion) .fc-lamp {animation:fc-glow 8s ease-in-out infinite alternate}
@@ -850,9 +862,28 @@
     transform:none!important;scale:none!important;max-width:100%!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-choice .sp-read-hint {
-    display:block!important;font:600 12px/1.2 FerryCardDigits,system-ui!important;color:#285755!important;
+    display:block!important;font:600 12px/1.2 FerryCardDigits,"Harbor text",system-ui!important;color:#285755!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-choice[aria-pressed="true"] .sp-read-hint {
     color:#833823!important;
   }
+
+  /* Workshop: every control is a full touch target. */
+  .ferry-ui #modal-root .wb-shell :is(#back-setup,.wb-collapse,.wb-jump,.wb-info,.wb-tabs>button,.wb-sheet-actions button,#deck-name) {min-height:44px!important}
+  .ferry-ui #modal-root .wb-shell #back-setup {flex:none!important;width:44px!important;min-width:44px!important;height:44px!important}
+  .ferry-ui #modal-root .wb-shell .wb-factions button span {font:700 clamp(11px,3.1cqw,15px)/1.2 "Bill serif",Georgia,serif!important}
+  .ferry-ui #modal-root .wb-shell .wb-count button {
+    width:44px!important;min-width:44px!important;height:44px!important;color:#272333!important;background:#ffe2ae!important;
+    border:1px solid #ffca79!important;box-shadow:inset 0 -3px #d9a65c!important;font:700 24px/1 "Bill serif",Georgia,serif!important;
+  }
+  .ferry-ui #modal-root .wb-shell .wb-count button:is(:disabled,[aria-disabled="true"]) {opacity:.6!important;filter:none!important;background:#bba982!important;border-color:#a28f69!important;box-shadow:none!important}
+  /* Two targets and the copy marks do not fit side by side under a phone's card. */
+  @container (max-width:480px) {
+    .ferry-ui #modal-root .wb-shell .wb-count:not([hidden]) {display:grid!important;grid-template-columns:44px 44px!important;gap:5px 0!important;justify-items:center!important}
+    .ferry-ui #modal-root .wb-shell .wb-count .pips {grid-area:1/1/2/3!important}
+  }
+  /* The open inspector has its own actions. Nothing else shows through behind them. */
+  .ferry-ui #modal-root .workshop-behind-inspector .builder-footer>*,
+  .ferry-ui #modal-root .modal:has(.regal-builder-shell.with-actions) .builder-footer>* {visibility:hidden!important}
+  .ferry-ui #modal-root .regal-workshop-actions button {min-height:44px!important;padding-inline:4px!important}
 }

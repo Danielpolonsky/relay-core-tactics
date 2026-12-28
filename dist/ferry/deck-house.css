@@ -100,7 +100,9 @@
  /* Shelves */
  .deck-house .dc-pane:not([hidden]):not(#dl){min-height:0!important;flex:1 1 0!important}
  .deck-house .dc-scroll:not(#dl){padding:0!important;background:none!important;scroll-padding:0!important;overflow:hidden auto!important}
- .deck-house .dl-shelf:not([hidden]){display:block!important;position:relative!important;content-visibility:auto;contain-intrinsic-size:auto 230px}
+ /* Keep the nine shelves laid out during rapid reversals. Skipping offscreen
+    shelves can leave an entire visible row unpainted in WebKit. */
+ .deck-house .dl-shelf:not([hidden]){display:block!important;position:relative!important;content-visibility:visible}
  .deck-house .dl-row{box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;gap:calc(var(--u) * 12.5)!important;padding:calc(var(--u) * 13) calc(var(--u) * 14) calc(var(--u) * 6)!important;overflow:auto hidden!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important;
   scroll-padding-inline:calc(var(--u) * 14)!important;background:linear-gradient(#06131aa8,#06131a29 25%,#06131a4d),radial-gradient(62% 60% at 50% 50%,#ffb75a42,#ffb75a00)!important}
  .deck-house .dl-row::-webkit-scrollbar{display:none!important}

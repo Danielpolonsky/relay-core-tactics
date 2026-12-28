@@ -167,8 +167,9 @@ export class FriendRoom{
    }
   }catch(error){
    if(serial!==this.serial)return;
-   this.connection(error.status===410?'expired':'reconnecting');
-   if([401,403,404,410].includes(error.status))this.stop();
+   const terminal=[401,403,404,410].includes(error.status);
+   this.connection(terminal?'expired':'reconnecting');
+   if(terminal)this.stop();
   }
   if(serial===this.serial)this.queue();
  }

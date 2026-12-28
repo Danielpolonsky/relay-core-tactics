@@ -597,7 +597,7 @@ async function main() {
     assert.equal((await session(b)).revision,restored.revision)
     console.log('PASS dirty startup, offline failure, conflict, repeated sync, isolated guest and reload')
     await b.waitForSelector('.sync-dot.synced')
-    assert.match(await b.innerText('.audit-sync-copy'),/4 saved deck recipes synced/)
+    assert.match(await b.innerText('.audit-sync-copy'),/4 decks synced/)
 
     // An invalid or missing list must not be mistaken for an intentional delete.
     const prime = list=>b.evaluate(({key,list})=>{

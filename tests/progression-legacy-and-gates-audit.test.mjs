@@ -6,9 +6,22 @@ const OE=await import(process.env.RELAY_LEGACY_ENGINE?pathToFileURL(process.env.
 const raw=JSON.parse(fs.readFileSync(process.env.RELAY_STAGE||new URL('../dist/campaign/catalog.private.json',import.meta.url))),cat=compileStagingCatalog({...raw,content:C,rarities:Object.fromEntries(raw.rows.map(r=>[r.id,r.rarity]))});
 // A published historical multi-target command accidentally left an own
 // targetId:undefined key in the in-memory history. JSON removed that key on
-// reload, causing non-identical playback. Only this known serialization
-// defect is normalized when comparing the immutable legacy engine.
-const normalizeLegacy=s=>{const n=structuredClone(s);for(const h of n.history)if(Array.isArray(h.targetIds)&&Object.hasOwn(h,'targetId')&&h.targetId===undefined)delete h.targetId;return n;};
+// reload, causing non-identical playback.
+// The old Link Line also emitted +1 even when max health prevented healing.
+// Exclude only that impossible receipt from the old event list. All health,
+// shield, turn and history values must still match exactly.
+function normalizeLegacy(s,before,cmd){
+ const n=structuredClone(s);
+ for(const h of n.history)if(Array.isArray(h.targetIds)&&Object.hasOwn(h,'targetId')&&h.targetId===undefined)delete h.targetId;
+ if(cmd.type==='play'&&before.cardInstances[cmd.cardId]?.definitionId==='sig_link_line'){
+  n.events=n.events.filter(e=>{
+   if(e.type!=='heal'||e.amount!==1||!cmd.targetIds?.includes(e.unitId))return true;
+   const unit=before.units[e.unitId];
+   return !(unit.shield>0&&unit.health===E.CH[unit.characterId].maxHealth&&unit.health===s.units[e.unitId].health);
+  });
+ }
+ return n;
+}
 const clans=['robots','aliens','squirrels','frost'],players=(f,n,required=[])=>E.completeDeck({characters:[...new Set([...required,...C.characters.filter(u=>u.faction===f).map(u=>u.id)])].slice(0,n),commonCards:[]}),key=x=>JSON.stringify(x),keys=xs=>xs.map(key).sort();
 for(let i=0;i<16;i++){const f=clans[Math.floor(i/4)],g=clans[i%4],objective=i%2?'assault':'heist',deploymentMode=i%3?'classic':'paid',size=objective==='assault'?4:3;test('legacy parity '+f+'/'+g+' '+objective+' '+deploymentMode,()=>{
 // Preserve the pre-ultimate rule set when comparing to the archived engine.
@@ -16,7 +29,7 @@ const opts={ultimates:false,south:players(f,size),north:players(g,size),objectiv
 let seed=8431+i;for(let j=0;j<26&&a.phase==='actions';j++){
  const acts=E.legalActions(a,{includeCycle:true}),old=OE.legalActions(b,{includeCycle:true}),equal=E.legalActions(c,{includeCycle:true});A.deepEqual(keys(acts),keys(old),'legacy action-set mismatch at '+j);A.deepEqual(keys(acts),keys(equal),'level-one action-set mismatch at '+j);seed=(Math.imul(seed,1664525)+1013904223)>>>0;
  let pool=acts.filter(v=>v.type==='deploy'||v.type==='play'&&v.targetId||v.type==='basic'&&v.action==='jab');if(!pool.length||seed%3===0)pool=acts.filter(v=>v.type!=='cycle');const cmd=pool.length?pool[seed%pool.length]:{type:'end'};
- a=E.apply(a,cmd);b=OE.apply(b,cmd);c=E.apply(c,cmd);A.deepEqual(a,normalizeLegacy(b),'legacy resolved mismatch '+JSON.stringify(cmd));A.deepEqual(a,c,'equalized level one mismatch');A.ok(E.invariants(a));A.ok(OE.invariants(b));
+ const previous=b; a=E.apply(a,cmd);b=OE.apply(b,cmd);c=E.apply(c,cmd);A.deepEqual(a,normalizeLegacy(b,previous,cmd),'legacy resolved mismatch '+JSON.stringify(cmd));A.deepEqual(a,c,'equalized level one mismatch');A.ok(E.invariants(a));A.ok(OE.invariants(b));
 }
 });}
 test('all staged IDs canonical, independently computed gap and implementation registrations',()=>{

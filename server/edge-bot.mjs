@@ -129,7 +129,7 @@ export function edgeBotOrder(s,{diagnostics}={}){
  const mobile=ours.filter(u=>!E.frozen(s,u)),crew=mobile.filter(u=>!u.isGeneral);
  // Each actor/target pair's public distance/LOS is computed once, not
  // again for every card. Sort before filtering to retain deterministic ties.
- const foeOrder=foes.slice().sort((x,y)=>Number(y.isGeneral)-Number(x.isGeneral)||(x.health+x.shield)-(y.health+y.shield)||byId(x,y));
+ const foeOrder=foes.slice().sort((x,y)=>Number(!!y.isGeneral)-Number(!!x.isGeneral)||(x.health+x.shield)-(y.health+y.shield)||byId(x,y));
  const allyOrder=ours.slice().sort((x,y)=>(max(y)-y.health)-(max(x)-x.health)||x.shield-y.shield||byId(x,y)),vision=new Map();
  const visible=(a,t,range)=>{const d=E.dist(a.position,t.position);if(d>range)return false;const k=a.id+'|'+t.id;if(!vision.has(k))vision.set(k,E.los(s,a.position,t.position));return vision.get(k);};
  const own=E.general(s,team),danger=new Set();
@@ -138,9 +138,9 @@ export function edgeBotOrder(s,{diagnostics}={}){
   for(const t of foes)if(!t.isBuilding&&visible(t,own,E.jabRange(t))&&jabEstimate(s,t,own)>=own.health+own.shield)danger.add(t.id);
   // Select lethal attackers before the two-target shortlist is cut. Retain
   // the general first and preserve existing order for every other tie.
-  if(danger.size)foeOrder.sort((x,y)=>Number(y.isGeneral)-Number(x.isGeneral)||Number(danger.has(y.id))-Number(danger.has(x.id)));
+  if(danger.size)foeOrder.sort((x,y)=>Number(!!y.isGeneral)-Number(!!x.isGeneral)||Number(danger.has(y.id))-Number(danger.has(x.id)));
  }
- const rankedFoes=(a,range=3)=>foeOrder.filter(t=>visible(a,t,range));
+ const rankedFoes=(a,range=3)=>foeOrder.filter(t=>visible(a,t,t.isGeneral?Math.min(2,range):range));
  const rankedAllies=(a,range=3)=>allyOrder.filter(t=>visible(a,t,range));
  const aggressive=1+(w.offense||0)*.13,advance=1+(w.advance||0)*.12,guard=1+(w.guard||0)*.12,support=1+(w.support||0)*.14,build=1+(w.build||0)*.2;
  // Only plan a setup when an available crew member can actually follow it
@@ -204,8 +204,12 @@ export function edgeBotOrder(s,{diagnostics}={}){
    if(!t||t.team===team||(!t.isGeneral&&!danger.has(t.id)))continue;
    const e=a.type==='play'?E.matchCardDefinition(s,a.cardId)?.effect:null;
    const flank=e?.flankBonus&&ours.some(u=>u!==actor&&E.dist(u.position,t.position)===1);
+   // Count direct hits on targeted spells too. A general with one health
+   // otherwise scores below a full-health crew member and misses the probe budget.
+   const direct=e?.handler==='spell'&&e.target==='enemy'?
+    (e.ops||[]).reduce((n,op)=>op.type==='hit'?n+amount(op):n,0):0;
    const power=a.action==='jab'?jabEstimate(s,actor,t):e?.handler==='damage'?
-    e.damage+(flank?e.flankBonus:0)+(t.mark?e.markedDamage||0:0):0;
+    e.damage+(flank?e.flankBonus:0)+(t.mark?e.markedDamage||0:0):direct;
    if(power>=t.health+t.shield)candidate.priority=t.isGeneral?2:1;
   }
  }

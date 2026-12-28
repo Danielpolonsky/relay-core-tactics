@@ -92,11 +92,11 @@
  html.landscape-ok body #modal-root [data-lantern-home] .lr-turn svg{width:16px!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-dock{padding:0 0 max(var(--safe-d),6px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-place{gap:3px!important;min-height:48px!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-spot{height:min(12cqh,46px)!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-place .lr-spot{height:min(56cqh,46px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-place>span{font-size:16px!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-more{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,var(--safe-r))!important;bottom:calc(max(74px,20cqh) + max(var(--safe-d),6px) + 10px)!important;grid-auto-rows:min(98px,calc((100cqh - 118px - var(--safe-u) - max(var(--safe-d),6px)) / 2 - 7.5cqh))!important;gap:10px 16px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-more{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,var(--safe-r))!important;bottom:calc(max(74px,20cqh) + max(var(--safe-d),6px) + 10px)!important;grid-template-rows:48px repeat(2,clamp(48px,calc(34cqh - 42px),96px))!important;gap:10px 16px!important}
  html.landscape-ok body #modal-root [data-lantern-home]:has(.lr-more:not([hidden])) .lr-menu{visibility:hidden!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant{padding:3px 2px 14px!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant{padding:0 2px 8px!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant svg{width:min(9cqh,34px)!important;height:min(9cqh,34px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant>span{font-size:16px!important}
 }

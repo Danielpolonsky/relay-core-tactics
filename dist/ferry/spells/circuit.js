@@ -21,13 +21,13 @@ export function trace(cells,a,b){
  return [a,b]
 }
 // Both ways round a hex from one corner, so a loop closes on the far side.
-function loop(c,corner){const h=hexAt(c),i=Math.max(0,h.findIndex(p=>id(p)===id(corner)));return [1,-1].map(s=>[0,1,2,3].map(k=>h[(i+s*k+6)%6]))}
-function wire(pen,p,{live=1,width=4.4}={}){
+export function loop(c,corner){const h=hexAt(c),i=Math.max(0,h.findIndex(p=>id(p)===id(corner)));return [1,-1].map(s=>[0,1,2,3].map(k=>h[(i+s*k+6)%6]))}
+export function wire(pen,p,{live=1,width=4.4}={}){
  if(p.length<2)return
  pen.line(p,{stroke:INK,width:width+4,alpha:.78*live});pen.line(p,{stroke:GOLD,width:width+.6,alpha:live});pen.line(p,{stroke:'#fff0b8',width:width*.42,alpha:live})
 }
-function pad(pen,p,k,s=5.4){if(k<=0)return;const r=s*k;pen.poly([pt(p.x,p.y-r),pt(p.x+r,p.y),pt(p.x,p.y+r),pt(p.x-r,p.y)],{fill:CREAM,stroke:INK,width:1.8})}
-function head(pen,p){pad(pen,p,1,11);pad(pen,p,1,5)}
+export function pad(pen,p,k,s=5.4){if(k<=0)return;const r=s*k;pen.poly([pt(p.x,p.y-r),pt(p.x+r,p.y),pt(p.x,p.y+r),pt(p.x-r,p.y)],{fill:CREAM,stroke:INK,width:1.8})}
+export function head(pen,p){pad(pen,p,1,11);pad(pen,p,1,5)}
 
 // ---- Lightning ---------------------------------------------------------------------
 // Cut-paper lightning: straight edges, one clear direction, never a glow.
@@ -37,25 +37,25 @@ function bolt(a,b,seed,bends){
  p.push(b);return p
 }
 // Width jumps at every bend, so each stroke is a blade rather than a pipe.
-function strike(pen,p,w,alpha=1){
+export function strike(pen,p,w,alpha=1){
  const last=p.length-1,m=[0];for(let i=1;i<=last;i++)m.push(m[i-1]+gap(p[i-1],p[i]))
  const wide=(k,scale,more)=>{const d=k*m[last];let i=1;while(i<last&&m[i]<d-.01)i++;const near=Math.abs(m[i]-d)<.02?i:i-1;return (near===0||near===last?.34:near%2?1.34:.82)*w*scale+more}
  pen.shape(brush(p,k=>wide(k,1,6.5),false),{fill:INK,alpha});pen.shape(brush(p,k=>wide(k,1,0),false),{fill:AMBER,alpha});pen.shape(brush(p,k=>wide(k,.46,0),false),{fill:'#fffdf0',alpha})
 }
 // The bolt re-forms on twos: the same line, a new crackle.
-function crackle(pen,a,b,t,span,w,seed){
+export function crackle(pen,a,b,t,span,w,seed){
  if(t<0||t>=span)return
  const beat=Math.floor(t/46),grow=outHard(clamp(t/46)),fade=t>span-60?(span-t)/60:1
  strike(pen,slice(bolt(a,b,seed+beat*7),0,mix(.55,1,grow)),w*(beat%2?.72:1)*mix(.55,1,fade))
 }
 const SPIKE=[pt(0,-1),pt(1,0),pt(0,1),pt(-.1,0)]
-function sparks(pen,c,t,size,seed,count=8){
+export function sparks(pen,c,t,size,seed,count=8){
  if(t<0||t>=230)return
  const r=random(seed),k=outHard(clamp(t/70)),fade=1-inn(seg(t,90,230))
  for(let i=0;i<count;i++){const a=(i+r()*.5)/count*Math.PI*2,len=size*mix(.72,1.2,r()),d=pt(Math.cos(a),Math.sin(a)*.82),o=add(c,d,size*.3*k+t*.05),tip=add(c,d,(size*.3+len)*k+t*.05),w=5.4*fade
   pen.poly([o,add(lerp(o,tip,.35),pt(-d.y,d.x),w),tip,add(lerp(o,tip,.35),pt(-d.y,d.x),-w)],{fill:i%2?AMBER:CREAM,stroke:INK,width:1.7,alpha:Math.min(1,fade*1.6)})}
 }
-function chips(pen,c,t,seed,count=5){
+export function chips(pen,c,t,seed,count=5){
  if(t<0)return;const r=random(seed)
  for(let i=0;i<count;i++){const v=pt((r()-.5)*.34,-.16-r()*.16),k=seg(t,0,380+r()*120);if(k>=1)continue;const p=toss(c,v,t,.0009);pad(pen,p,1-k*.8,4.2)}
 }

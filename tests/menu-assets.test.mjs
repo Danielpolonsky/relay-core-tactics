@@ -39,8 +39,8 @@ test('all 143 Distant Worlds card faces embed unchanged original WebP; no title,
  const exactExamples={"cmd_dash":"298cf9bc6a4654069c5900ea994017c6ea5533edd6648ac19af36e76f7a09900","sig_patch_up":"758e82f4797ed12d5009219c1949c4236dbf0950dacce8731d5aa3ba926bc3dd","sig_willow_trail":"46c67a173d3389a37ee99f3c1db1783974151b4158bb676eaefcaf4cd26399e5","sig_rimeguard_shell":"99373ce3dd168efc6752f9d153aa01da7cec118a166e96b504a4068b8c10c5a0","sig_wisp_rift":"383ed95ce16df7bdad3c402c9d7047c2967265d9fa8bc6f83b026e69f4f67f86"};for(const [id,hash] of Object.entries(exactExamples)){assert(manifest[id].distantWorlds.approvedExample,id);assert.equal(createHash('sha256').update(readFileSync(at('foliage-atmosphere/'+id+'.svg'))).digest('hex'),hash,id);}
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261228-assault-1';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261228-harbor-2'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261228-harbor-2';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261228-playtest-1'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -55,7 +55,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='a153e78974e9fffedfcf7cbc76b72cc03799f585';
+ const cwd=fileURLToPath(at('')),base='737c57aa3634dc91aaa48515bf1480656fe07039';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -65,7 +65,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=['ferry/land2.png', 'ferry/lantern-home.js', 'ferry/lantern-scene.js', 'ferry/lantern-serpent.webp', 'ferry/leviathan.js'];
+ const refreshed=['./', 'app.js', 'bot-opponent-ui.js', 'campaign/campaign.js', 'campaign/starter-codex.css', 'engine.js', 'ferry/account.css', 'ferry/account.js', 'ferry/bill-king.js', 'ferry/card-detail.css', 'ferry/collection.css', 'ferry/collection.js', 'ferry/combat.js', 'ferry/common.css', 'ferry/deck-house.css', 'ferry/extra.css', 'ferry/harbor-king.js', 'ferry/harbor-sheets.css', 'ferry/harbor.js', 'ferry/home-motion.css', 'ferry/inspection.css', 'ferry/lantern-home.css', 'ferry/lantern-home.js', 'ferry/lantern-scene.js', 'ferry/orientation.css', 'ferry/playbill-window.webp', 'ferry/progression.css', 'ferry/progression.js', 'ferry/setup.css', 'ferry/sheets.css', 'ferry/shores.css', 'ferry/spells/bloom-set.js', 'ferry/spells/bloom.js', 'ferry/spells/bramble-set.js', 'ferry/spells/bramble.js', 'ferry/spells/brief.js', 'ferry/spells/circuit-set.js', 'ferry/spells/circuit.js', 'ferry/spells/ferry-set.js', 'ferry/spells/index.js', 'ferry/spells/rime-set.js', 'ferry/spells/rime.js', 'ferry/spells/stage.js', 'ferry/world.css', 'ferry/world.js', 'garden/garden.css', 'guides-data.js', 'guides.css', 'guides.js', 'index.html', 'keywords.js', 'online.js', 'progression/crew-view.js', 'ranked-online.js', 'turn-announcement.js', 'ultimate-ui.js', 'ultimate.css'];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}

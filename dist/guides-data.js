@@ -9,7 +9,7 @@ export const titles = {
 export const screens={
  home:[
  ['#battle','Battle launches a match. Campaign lets you earn new factions.'],
- ['#campaign-trail','Try a starter here, then challenge rivals to unlock more crews.'],
+ ['#home-more','Open More for Campaign. Challenge rivals there to unlock more crews.'],
  ['[data-home-tab="decks"]','Build a deck in Decks. Meet each general and their crew in Factions.'],
  ['.art-settings summary','Open Settings for Help & Tutorials. Replay any lesson there.']
  ],
@@ -57,8 +57,8 @@ export const screens={
  ['.relay-chest-ui','Daily limits include 20 battle chests and 40 rewarded matches. Repeat opponents or stages have separate limits.']
  ],
  arenas:[
- ['#arena-practice','Practice against three rivals per arena. Win the badge to move on. Practice uses fixed levels.'],
- ['#arena-ladder','Ranked arenas use trophies. Daily battles offer a fresh matchup. Win on consecutive days to extend your daily streak.']
+ ['#arena-practice','Beat three rivals to earn a badge.'],
+ ['#arena-ladder','Win trophies to climb the ranked arenas.']
  ],
  ranked:[
  ['.rk-human','Search for a human first. After 25 seconds a ranked AI rival may step in.'],

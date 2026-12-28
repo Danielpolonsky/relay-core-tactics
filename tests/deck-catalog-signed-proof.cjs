@@ -17,7 +17,9 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
  const dist=path.resolve(__dirname,'../dist'),errors=[],failed=[],sent=[],evidence=[];
  const browser=await chromium.launch({headless:true,...process.env.CHROME_BIN&&{executablePath:process.env.CHROME_BIN},args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote','--disable-gpu']});
- const open=async(w=390,height=844)=>{const ctx=await browser.newContext({viewport:{width:w,height},deviceScaleFactor:1,hasTouch:w<700,isMobile:w<700,reducedMotion:'reduce',serviceWorkers:'block'});await ctx.addInitScript(()=>{localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:true}));});const p=await ctx.newPage();
+ const open=async(w=390,height=844)=>{const ctx=await browser.newContext({viewport:{width:w,height},deviceScaleFactor:1,hasTouch:w<700,isMobile:w<700,reducedMotion:'reduce',serviceWorkers:'block'});await ctx.addInitScript(()=>{localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:true}));});await ctx.addInitScript(()=>localStorage.setItem('relay.first-visit-tutorial.v1','skip'));
+ const p=await ctx.newPage();
+ await p.addLocatorHandler(p.locator('#ferry-guide [data-fg-close]').first(),async b=>b.tap());
   p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure()?.errorText?.includes('ERR_ABORTED'))failed.push(r.url());});
   await p.route(origin+'/**',async route=>{const rq=route.request(),u=new URL(rq.url()),hnd=handlers[u.pathname];
    if(hnd){try{at+=1600;const b=rq.postDataBuffer(),req=new Request(rq.url(),{method:rq.method(),headers:rq.headers(),...(b?{body:b}:{})});const resp=await hnd(req);let bytes=Buffer.from(await resp.arrayBuffer());const body=b?JSON.parse(b):null;
@@ -37,8 +39,54 @@ const ensure=async(name,fn)=>{try{await fn();record(name,'pass')}catch(e){record
 try{const res=await accounts(new Request(origin+'/api/accounts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'signup',username:'collectionaudit',password:'origin-fixture-password'})}));const account=await res.json(),auth=account.token;
  const direct=async(path,body)=>{at+=1600;const q=await handlers[path](new Request(origin+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+auth,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));return{code:q.status,...await q.json()};};
  const init=await direct('/api/progression');assert.equal((await direct('/api/progression',{op:'mutate',command:{type:'starter',faction:'robots'},expectedRevision:init.profile.revision,requestId:'ready-audit-starter'})).code,200);
- const win=JSON.parse(fs.readFileSync(path.join(__dirname,'../tests/progression-campaign-wins.json'),'utf8'))[0][0];let r=await direct('/api/ranked',{op:'start',mode:'campaign',stageId:win.opponentId});assert.equal(r.code,200);let i=0,k=0;while(r.room.phase==='playing'&&k++<500){if(r.room.state.activeTeam==='S'){const command=win.commands[i++];assert(command);r=await direct('/api/ranked',{op:'command',matchId:r.room.id,revision:r.room.revision,requestId:'ready-win-'+String(++nonce).padStart(8,'0'),command});}else r=await direct('/api/ranked');assert.equal(r.code,200)}assert.equal(r.room.state.winner,'S');assert(r.reward.receipt.campaign.firstClear);assert.equal((await direct('/api/chests',{op:'open',chestId:r.reward.receipt.chestId})).code,200);await direct('/api/ranked',{op:'leave'});const final=await direct('/api/progression');record('earned',Object.entries(final.profile.items).filter(([id,v])=>v.copies).map(([id,v])=>[id,v.copies]));
- const {p,ctx}=await open();await ctx.addInitScript(s=>localStorage.setItem('relay.account.v1',JSON.stringify(s)),{token:auth,username:account.profile.username,displayName:account.profile.displayName,revision:account.profile.revision,dirty:false});await go(p);await click(p,'[data-home-tab="decks"]');await p.waitForSelector('.dc-scroll .dc-progression[data-progress-status="ready"]');
-  await shot(p,'catalog-final-signed');const proof=await p.locator('.dc-scroll .dc-card.dc-progressed').first().evaluate(e=>{const c=e.getBoundingClientRect(),art=e.querySelector('.dc-painted-card').getBoundingClientRect(),plate=e.querySelector('.dc-progression').getBoundingClientRect();return {card:c.toJSON(),art:art.toJSON(),plate:plate.toJSON()}});console.log('plaque geometry',JSON.stringify(proof));assert(proof.plate.top<=proof.art.bottom+1,'level plaque overlaps transparent image boundary');assert(proof.plate.left>proof.card.left&&proof.plate.right<proof.card.right);const gap=await p.locator('.dc-scroll .dc-progression[data-progress-status=ready]').first().evaluate(e=>e.querySelector('span').getBoundingClientRect().left-e.querySelector('b').getBoundingClientRect().right);assert(gap>=1,'level and copies separated');assert.deepEqual(errors,[]);console.log('PASS signed catalog plaque attachment',JSON.stringify(proof));await ctx.close();
+ const win=JSON.parse(fs.readFileSync(path.join(__dirname,'../tests/ultimate-campaign-wins.json'),'utf8'))[0][0];let r=await direct('/api/ranked',{op:'start',mode:'campaign',stageId:win.opponentId});assert.equal(r.code,200);let i=0,k=0;while(r.room.phase==='playing'&&k++<500){if(r.room.state.activeTeam==='S'){const command=win.commands[i++];assert(command);r=await direct('/api/ranked',{op:'command',matchId:r.room.id,revision:r.room.revision,requestId:'ready-win-'+String(++nonce).padStart(8,'0'),command});}else r=await direct('/api/ranked');assert.equal(r.code,200)}assert.equal(r.room.state.winner,'S');assert(r.reward.receipt.campaign.firstClear);assert.equal((await direct('/api/chests',{op:'open',chestId:r.reward.receipt.chestId})).code,200);await direct('/api/ranked',{op:'leave'});const final=await direct('/api/progression');record('earned',Object.entries(final.profile.items).filter(([id,v])=>v.copies).map(([id,v])=>[id,v.copies]));
+ const {p,ctx}=await open();await ctx.addInitScript(s=>localStorage.setItem('relay.account.v1',JSON.stringify(s)),{token:auth,username:account.profile.username,displayName:account.profile.displayName,revision:account.profile.revision,dirty:false});await go(p);await click(p,'[data-home-tab="decks"]');if(!await p.locator('[data-catalog-tab=catalog][aria-selected=true]').count())await click(p,'[data-catalog-tab=catalog]');
+ await p.waitForSelector('.dc-scroll .dc-progression[data-progress-status="ready"]');
+  await shot(p,'catalog-final-signed');
+  const proof=await p.locator('.dc-scroll .dc-card.dc-progressed:visible').first().evaluate(e=>{
+   const box=selector=>e.querySelector(selector)?.getBoundingClientRect().toJSON();
+   return {card:e.getBoundingClientRect().toJSON(),art:box('.ferry-face, .dc-painted-card'),cost:box('.ferry-card-cost'),plate:box('.dc-progression')};
+  });
+  console.log('plaque geometry',JSON.stringify(proof));
+  // The Ferry cost seal overhangs the art. The plaque sits just below that seal.
+  const {art,card,plate,cost}=proof;
+  if(cost){
+   assert(cost.top<art.bottom&&cost.bottom>art.bottom,'seal straddles the bottom edge');
+   assert(plate.top>=cost.bottom-1&&plate.top<=cost.bottom+3,'plaque sits just below the cost');
+   assert(plate.left>=card.left-1&&plate.right<=card.right+1,'plaque stays inside the card');
+  }else{
+   assert(plate.top<=art.bottom+1,'level plaque overlaps transparent image boundary');
+   assert(plate.left>card.left&&plate.right<card.right);
+  }
+  const gap=await p.locator('.dc-scroll .dc-progression[data-progress-status=ready]:visible').first().evaluate(e=>e.querySelector('span').getBoundingClientRect().left-e.querySelector('b').getBoundingClientRect().right);
+  assert(gap>=1,'level and copies separated');
+  console.log('PASS signed catalog plaque attachment');
+  await p.tap('[data-catalog-tab=my]');
+  await p.tap('#new-deck');
+  for(const tab of ['faction','neutral','faction']){
+   const control=p.locator('.wb-tabs [data-tab='+tab+']');
+   await control.tap();
+   const shown=await p.locator('.wb-lib .wb-card').count();
+   assert.equal(await control.getAttribute('aria-selected'),'true');
+   assert.equal(Number((await control.textContent()).split('·').at(-1)),shown,tab+' count must match available shared cards');
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS signed Workshop shared card counts');
+  // Returning from a Workshop draft must preserve the Decks tab and its rail.
+  await p.tap('#back-setup');
+  const dock=p.locator('nav.lr-dock:visible');
+  await dock.waitFor();
+  assert.equal(await dock.locator('[aria-current=page]').getAttribute('aria-label'),'Decks');
+  const tab=p.locator('[data-catalog-tab][aria-selected=true]').first();
+  const previous=await tab.getAttribute('data-catalog-tab');
+  await p.tap('#home-more');
+  await p.waitForSelector('dialog.lr-popup #campaign-trail');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('dialog.lr-popup',{state:'detached'});
+  assert.equal(await tab.getAttribute('data-catalog-tab'),previous);
+  assert.equal(await dock.locator('#home-more').getAttribute('aria-expanded'),'false');
+  assert.deepEqual(errors,[]);
+  console.log('PASS Workshop return and More dismissal preserve Decks');
+  await ctx.close();
  }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}
 })();

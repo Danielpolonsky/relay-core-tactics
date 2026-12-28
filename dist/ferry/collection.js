@@ -63,15 +63,20 @@ const lampMarks = {
   pull:a=>ink(a,'M23 9H11V3L1 12 11 21V15H23Z'),
   spores:(a,b)=>ink(a,'M12 1C19 1 23 7 22 13H2C1 7 5 1 12 1ZM8 13H16L17 23H7Z')+ink(b,'M7 6H11V10H7ZM15 5H18V9H15Z')
 }
+// Account lanterns
+lampMarks.trophies = (a,b)=>ink(a,'M6 2H18V5H23Q22 13 16 14 14.5 16.5 13.5 17V19H17V22H7V19H10.5V17Q9.5 16.5 8 14 2 13 1 5H6Z')+(a===b ? '' : ink('#ffe28c','M4 7H6.2L7 11Q4.5 10 4 7ZM20 7H17.8L17 11Q19.5 10 20 7Z'))
+lampMarks.ranked = (a,b)=>ink(a,'M2 2L7 3 21 18 18 21 3 7ZM22 2L17 3 3 18 6 21 21 7Z')+ink(b,'M1 15L9 23 7 24 0 17ZM23 15L15 23 17 24 24 17Z')
+lampMarks.factions = (a,b)=>ink(a,'M1 6L7 11 12 2 17 11 23 6 20 21H4Z')+ink(a===b ? '#74525a' : '#ffe28c','M12 12L14.5 15 12 18 9.5 15Z')
+lampMarks.wins = (a,b)=>ink(a,'M5 1V24H2V1ZM5 2Q12 6 22 2L19 9 22 16Q12 20 5 15Z')+ink(a===b ? '#74525a' : b,'M8 9L11 12 17 6 18 8 11 15 7 11Z')
 lampMarks.damage = lampMarks.attack
-const lampArt = (part,lit) => `<svg viewBox="-34 -36 68 90" class="gd-lamp" aria-hidden="true"><g transform="scale(2.75)">${lit ?
+export const lampArt = (part,lit) => `<svg viewBox="-34 -36 68 90" class="gd-lamp" aria-hidden="true"><g transform="scale(2.75)">${lit ?
   ink('#af482d','M-6 -10Q-18 0 -6 10L6 10Q18 1 6 -10Z')+ink('#fb9951','M-5 -10Q-14 0 -6 10L6 10Q14 0 5 -10Z')+
   ink('#ffe28c','M-4 -10Q-12.5 0 -4 10L4 10Q12.5 -2 4 -10Z')+ink('#fff3ae','M-1.5 -9.6Q-7.5 0 -1.5 9.6H1.5Q7.5 0 1.5 -9.6Z') :
   ink('#4b3440','M-6 -10Q-18 0 -6 10L6 10Q18 1 6 -10Z')+ink('#74525a','M-5 -10Q-14 0 -6 10L6 10Q14 0 5 -10Z')+ink('#8d6a69','M-3 -10Q-11 0 -3 10L3 10Q11 -2 3 -10Z')}
   ${rope('#682f2c',2.4,'M-5 -11H5M-5 11H5')}${rope('#f4b163',.9,'M-5 -11.8H4M-4 10.6H3')}${ink('#d36b33','M-1 12L-2.6 18L0 17L2 18.6L1 12Z')}</g>
   <g transform="translate(-8 -22) scale(.667)">${(lampMarks[part]||lampMarks.range)(...(lit?['#a4442e','#7a3022']:['#dcc6ad','#dcc6ad']))}</g></svg>`
 
-const roofArt = plaque => `<svg viewBox="-30 -40 380 104" class="gd-roof" aria-hidden="true">
+export const roofArt = plaque => `<svg viewBox="-30 -40 380 104" class="gd-roof" aria-hidden="true">
   ${ink('#4a2430','M-24 8Q70 20 160 -14Q250 20 344 8L328 38H-8Z')}
   ${ink('#23525a','M-28 1Q72 17 160 -18Q248 17 348 1L329 28Q160 36 -9 28Z')}${ink('#50837a','M-20 7Q82 22 152 -10Q100 26 20 27L-7 26Z')}
   ${ink('#50837a','M340 7Q238 22 168 -10Q220 26 300 27L327 26Z','opacity=".55"')}
@@ -81,9 +86,9 @@ const roofArt = plaque => `<svg viewBox="-30 -40 380 104" class="gd-roof" aria-h
     <g transform="translate(-29 -14) scale(1.167)">${ink('#ffc874','M14 0L3 14H11L8 24L21 9H13Z')}</g></g>` :
     `<g transform="translate(160 -14)">${ink('#8a5130','M0 -20L21 0 0 20 -21 0Z')}${ink('#ffc874','M0 -17L18 0 0 17 -18 0Z')}${ink('#17343a','M0 -13L13 0 0 13 -13 0Z')}${ink('#ffc874','M0 -6L6 0 0 6 -6 0Z')}</g>`}
 </svg>`
-const footArt = `<svg viewBox="0 0 328 38" preserveAspectRatio="none" class="gd-foot" aria-hidden="true">
+export const footArt = `<svg viewBox="0 0 328 38" preserveAspectRatio="none" class="gd-foot" aria-hidden="true">
   ${ink('#242332','M4 0H324Q234 12 164 32Q94 12 4 0Z')}${rope('#2a1f2c',8,'M4 0Q94 12 164 32Q234 12 324 0')}${rope('#e9b160',1.8,'M4 0Q94 12 164 32Q234 12 324 0')}</svg>`
-const signArt = half => `<svg viewBox="${-half-4} -2 ${2*half+8} 68" class="gd-cloth" aria-hidden="true">
+export const signArt = half => `<svg viewBox="${-half-4} -2 ${2*half+8} 68" class="gd-cloth" aria-hidden="true">
   ${ink('#0a162055',`M${4-half} 4H${half-4}L${half-11} 58Q0 66 ${11-half} 58Z`)}${ink('#743327',`M${-half} 0H${half}L${half-7} 54Q0 64 ${7-half} 54Z`)}
   ${ink('#a4412a',`M${3-half} 0H${half-3}L${half-10} 49Q0 58 ${10-half} 49Z`)}${rope('#f0b065',1.2,`M${10-half} 6L${15-half} 43Q0 52 ${half-15} 43L${half-10} 6`,'opacity=".9"')}</svg>`
 const medalArt = `<svg viewBox="-24 -32 48 76" class="gd-medal" aria-hidden="true">${rope('#d79554',1.4,'M-14 -18L-7 -30M14 -18L7 -30')}

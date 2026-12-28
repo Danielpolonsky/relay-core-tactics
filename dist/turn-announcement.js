@@ -18,6 +18,15 @@ export function openWater(){
  const report=box('#turn-recap:not([hidden])')||box('#action-caption:not([hidden])');
  const bottom=Math.min(firstRow-(tile?.height||0)*.3,(report?.top??Infinity)-3),owner=box('#ferry-owner');
  let top=Math.max(field.top,menu&&menu.top<firstRow?menu.bottom:field.top)+4;
+ // An ultimate paints its name just above the first row. Use the gap beside
+ // the turn counter for the brief ribbon instead of covering that name.
+ const head=box('#ferry-head');
+ if(!owner&&head&&flag&&document.querySelector('#ufx-air,.ufx-still')){
+  const start=head.left+head.width*.31,stop=flag.left-3;
+  // The invisible menu hit area extends beyond the painted 12cqw header.
+  const ribbonTop=head.top+head.width*.125;
+  if(stop-start>=120)return {left:start,right:stop,top:ribbonTop,bottom:ribbonTop+32,free:false};
+ }
  // Sit below the standing turn plate whenever both fit.
  if(owner&&owner.bottom>top&&bottom-owner.bottom>=32)top=owner.bottom+2;
  return {left,right,top,bottom,free:document.body.classList.contains('board-focus')||bottom-top<24||right-left<110};

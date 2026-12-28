@@ -558,10 +558,14 @@ var cells = [[6, 6, 405, 160, -80, -60, 82, 4], [423, 6, 650, 315, -130, -312, 1
 // src/artwork.js
 function artwork(doc, refresh) {
   const sheet2 = doc.createElement("img");
-  let ready = false;
+  let ready = false, settle;
+  // Resolves once the painted parts can be drawn, or false if they never can.
+  const painted = new Promise((ok) => settle = ok);
+  sheet2.onerror = () => settle(false);
   sheet2.onload = () => {
     ready = cells.every(([x, y, w, h]) => x + w <= sheet2.naturalWidth && y + h <= sheet2.naturalHeight);
     if (ready) refresh();
+    Promise.resolve(ready && sheet2.decode?.()).then(() => settle(ready), () => settle(false));
   };
   sheet2.src = "ferry/lantern-king.webp";
   let index = 0;
@@ -592,8 +596,8 @@ function artwork(doc, refresh) {
       c.restore();
     };
   }
-  return { bake: bake2, destroy() {
-    sheet2.onload = null;
+  return { bake: bake2, painted, destroy() {
+    sheet2.onload = sheet2.onerror = null;
   } };
 }
 
@@ -1008,8 +1012,8 @@ var rand2 = (seed) => () => {
 };
 var REST = [1.5, 3.3];
 var APART = 5;
-function programme({ seed = Math.random() * 2 ** 32, first } = {}) {
-  const r = rand2(seed | 0), names = Object.keys(ACTIONS), list = [];
+function programme({ seed = Math.random() * 2 ** 32, first, cast = Object.keys(ACTIONS) } = {}) {
+  const r = rand2(seed | 0), names = cast.length > APART + 1 ? cast : Object.keys(ACTIONS), list = [];
   if (!(first in ACTIONS)) first = void 0;
   const add = () => {
     const n = list.length, last = list.slice(-APART).map((e) => e.name), from = names.filter((k) => !last.includes(k) && (k !== first || n !== 0));
@@ -1399,7 +1403,7 @@ function mount(host, index = 0, options = {}) {
     if (!dead && fit()) draw(last);
   }) : null;
   watch?.observe(host);
-  return { draw, still: () => draw(0), destroy() {
+  return { draw, ready: art.painted, still: () => draw(0), destroy() {
     if (dead) return;
     dead = true;
     targets?.destroy();

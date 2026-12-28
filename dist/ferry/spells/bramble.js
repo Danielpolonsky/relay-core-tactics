@@ -4,20 +4,20 @@ import {INK,CREAM,MOSS,LEAF,RUST,BRICK,AMBER,pt,add,lerp,unit,gap,put,spin,soft,
 const BARK='#2c3a22',CANE='#6f5a2c',CANE_LIGHT='#a98a45',LEAVES=[RUST,LEAF,AMBER,MOSS,BRICK]
 
 const LEAFLET=[pt(-1,0),pt(-.35,-.52),pt(.35,-.46),pt(1.05,0),pt(.35,.46),pt(-.35,.52)]
-function leaf(pen,c,s,turn,tone,flat=1){pen.shape(soft(put(LEAFLET,c,turn,s+1.5,flat)),{fill:BARK});pen.shape(soft(put(LEAFLET,c,turn,s,flat)),{fill:tone});const d=spin(pt(1,0),turn,s*.7);pen.line([pt(c.x-d.x,c.y-d.y*flat),pt(c.x+d.x,c.y+d.y*flat)],{stroke:BARK,width:1,alpha:.55})}
+export function leaf(pen,c,s,turn,tone,flat=1){pen.shape(soft(put(LEAFLET,c,turn,s+1.5,flat)),{fill:BARK});pen.shape(soft(put(LEAFLET,c,turn,s,flat)),{fill:tone});const d=spin(pt(1,0),turn,s*.7);pen.line([pt(c.x-d.x,c.y-d.y*flat),pt(c.x+d.x,c.y+d.y*flat)],{stroke:BARK,width:1,alpha:.55})}
 // Leaves tumble: thrown out, then falling side to side.
-function scatter(pen,water,c,t,seed,count,force=1){
+export function scatter(pen,water,c,t,seed,count,force=1){
  if(t<0)return
  for(let i=0;i<count;i++){const r=random(seed+i*19),a=(i+r()*.6)/count*Math.PI*2,go=mix(34,76,r())*force,span=mix(560,900,r()),k=t/span;if(k>=1)continue
   const e=out(k),p=pt(c.x+Math.cos(a)*go*e+Math.sin(k*9+i)*6*k,c.y+Math.sin(a)*go*.55*e-34*Math.sin(Math.PI*Math.min(1,k*1.35))*mix(.6,1.2,r())+30*k*k);leaf(i%3?pen:water,p,mix(6,9.5,r())*(1-inn(seg(k,.72,1))),a+k*mix(3,8,r())*(i%2?1:-1),LEAVES[i%5],mix(.35,1,Math.abs(Math.cos(k*7+i))))}
 }
 // Contact opens behind the target, never over it.
-function burst(pen,c,t,size){
+export function burst(pen,c,t,size){
  if(t<0||t>=260)return
  const k=outHard(clamp(t/70)),gone=1-inn(seg(t,90,260));for(let i=0;i<9;i++){const g=(i+.5)/9*Math.PI*2,e=pt(Math.cos(g),Math.sin(g)*.85),l=(i%2?52:70)*size*k;pen.shape(brush([add(c,e,14*k),add(c,e,l*.5),add(c,e,l)],v=>Math.sin(Math.PI*mix(.12,.97,v))*13*gone+1,false),{fill:i%2?AMBER:CREAM,stroke:INK,width:2,alpha:Math.min(1,gone*1.5)})}
 }
 // A thorned cane. `p` is its line; thorns lean with the direction of growth.
-function cane(pen,p,w,seed,leaves=true){
+export function cane(pen,p,w,seed,leaves=true){
  if(p.length<3)return
  const width=k=>w*mix(1,.34,k),len=measure(p).at(-1),count=Math.floor(len/13),spikes=[]
  for(let i=1;i<=count;i++){const k=i/(count+.6),c=along(p,k),d=unit(along(p,Math.max(.01,k-.04)),along(p,Math.min(1,k+.04))),s=i%2?1:-1,b=add(c,pt(-d.y,d.x),s*width(k)*.35);spikes.push([add(b,d,-3.4),add(add(b,pt(-d.y,d.x),s*(6.5+w*.35)),d,2.4),add(b,d,3.4)])}
@@ -72,7 +72,7 @@ export function snap(brief){
 }
 
 const REED=[[-.5,34,-.12],[.35,42,.05],[1.1,30,.2]]
-function reeds(pen,at,k,side,seed){
+export function reeds(pen,at,k,side,seed){
  if(k<=0)return
  REED.forEach(([x,h,l],i)=>{const b=pt(at.x+x*9*side,at.y+(i%2)*4),tip=pt(b.x+l*h*side*k,b.y-h*k),p=[b,pt(b.x,b.y-h*.5*k),tip];pen.shape(brush(p,v=>mix(6.4,1.4,v)+2.8),{fill:BARK});pen.shape(brush(p,v=>mix(6.4,1.4,v)),{fill:i%2?LEAF:MOSS});if(i===1){const q=[lerp(b,tip,.62),lerp(b,tip,.8),lerp(b,tip,.94)];pen.shape(brush(q,()=>9),{fill:BARK});pen.shape(brush(q,()=>6),{fill:RUST})}})
 }

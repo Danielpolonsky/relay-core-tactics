@@ -60,14 +60,14 @@ async function check(browser,width,height,motion){
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'})
   await tap('#first-tutorial-skip')
   await wait('#ferry-guide[data-guide=home]')
-  const battle='#battle',campaign='#campaign-trail',decks='[data-home-tab=decks]',settings='.art-settings summary'
-  const targets=[battle,campaign,decks,settings]
+  const battle='#battle',more='#home-more',decks='[data-home-tab=decks]',settings='.art-settings summary'
+  const targets=[battle,more,decks,settings]
   for(const [index,el] of targets.entries()){
    if(index)await next()
    await sample('home-'+index,[el],targets.filter(other=>other!==el))
   }
   await dismiss()
-  await sample('home-dismiss',[battle,campaign,decks],[])
+  await sample('home-dismiss',[battle,more,decks],[])
   await tap(decks)
   await wait('#ferry-guide[data-guide=decks]')
   const strip='.dc-deck-strip',tabs='.dc-tabs'

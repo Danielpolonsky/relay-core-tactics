@@ -29,8 +29,17 @@ export const SCENES=[
   full:{us:[['burrow',1,1]],them:[['rook',0,0]],move:{bramble:[0,-1],scout:[2,-1],coil:[1,-2],zip:[2,-2]}}}
 ]
 const other=t=>t==='S'?'N':'S'
+// The library scenes are short, so their crowded version is worked out: both
+// crews are topped up to four, on the free hexes closest to the action.
+function fill(E,scene){
+ const [foe,...them]=scene.them,taken=new Set([...scene.us,...them].map(u=>u[1]+','+u[2])),aim=scene.hex||[...scene.us,...them].find(u=>u[0]===scene.target)?.slice(1,3)||scene.us[0].slice(1,3)
+ const span=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[0]+a[1]-b[0]-b[1])),from=scene.us[0].slice(1,3),between=(q,r)=>span(from,[q,r])+span([q,r],aim)===span(from,aim) // the way there stays open
+ const near=[];for(let q=-3;q<=3;q++)for(let r=-2;r<=2;r++){const d=Math.max(Math.abs(q-aim[0]),Math.abs(r-aim[1]),Math.abs(q+r-aim[0]-aim[1]));if(Math.abs(q+r)<=3&&d&&!taken.has(q+','+r)&&![[2,2],[-2,0],[2,0]].some(p=>p[0]===q&&p[1]===r)&&!between(q,r))near.push([d,Math.abs(r),q,r])}
+ near.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);const add=(faction,list)=>E.C.characters.filter(c=>c.faction===faction&&!c.isGeneral&&!list.some(u=>u[0]===c.id)).slice(0,Math.max(0,4-list.length)).map(c=>{const [,,q,r]=near.shift();return [c.id,q,r]})
+ return {them:add(foe,them),us:add(scene.faction,scene.us)}
+}
 export function build(E,scene,{side='S',crowded=false,seed=11,change}={}){
- const x=crowded?scene.full||{}:{},[foe,...them]=scene.them,at=p=>side==='S'?{q:p[0],r:p[1]}:{q:-p[0],r:-p[1]}
+ const x=crowded?scene.full||(scene.library?fill(E,scene):{}):{},[foe,...them]=scene.them,at=p=>side==='S'?{q:p[0],r:p[1]}:{q:-p[0],r:-p[1]}
  const move=x.move||{},teams={[side]:[...scene.us,...x.us||[]],[other(side)]:[...them,...x.them||[]]}
  const deck=(faction,list,card)=>{
   const d=structuredClone(E.C.assaultPresets.find(p=>p.faction===faction)),spare=E.C.characters.filter(c=>c.faction===faction).map(c=>c.id)
@@ -43,7 +52,8 @@ export function build(E,scene,{side='S',crowded=false,seed=11,change}={}){
  s.globalTurn=9;s.players[side].turnsStarted=5;s.players[other(side)].turnsStarted=4;s.players[side].energy=6
  for(const team of ['S','N'])for(const [id,q,r,more={}] of teams[team]){
   const p=move[id]||[q,r],u=s.units[team+':'+id];if(!u)throw Error(scene.id+': no '+id)
-  Object.assign(u,{position:at(p),deployments:1,health:E.CH[id].maxHealth,...structuredClone(more)})
+  Object.assign(u,{position:at(p),deployments:1,health:E.CH[id].maxHealth,...structuredClone(more),...id===scene.actor?scene.own:{}})
+  if(more.mark)u.mark={sourceTeam:other(team),expiresAfterSourceTurn:s.players[other(team)].turnsStarted+1}
   if(more.frozen)u.frozen={untilOwnerTurn:s.players[team].turnsStarted+1}
  }
  // The deck really holds the card. Bring it into the opening hand as if drawn.
@@ -55,8 +65,14 @@ export function build(E,scene,{side='S',crowded=false,seed=11,change}={}){
 }
 // The order this scene is about, as the engine lists it. Nothing is invented.
 export function order(E,s,scene,side='S'){
- const hex=scene.hex&&(side==='S'?{q:scene.hex[0],r:scene.hex[1]}:{q:-scene.hex[0],r:-scene.hex[1]})
- return E.legalActions(s).find(a=>a.type==='play'&&s.cardInstances[a.cardId].definitionId===scene.card&&a.actorId===side+':'+scene.actor&&(!scene.target||a.targetId===other(side)+':'+scene.target)&&(!hex||a.hex&&E.eq(a.hex,hex)))
+ const at=p=>side==='S'?{q:p[0],r:p[1]}:{q:-p[0],r:-p[1]},hex=scene.hex&&at(scene.hex),same=(id,name)=>id===side+':'+name||id===other(side)+':'+name
+ const fits=a=>a.type==='play'&&s.cardInstances[a.cardId].definitionId===scene.card&&a.actorId===side+':'+scene.actor
+  &&(!scene.target||same(a.targetId,scene.target)||a.targetIds?.some(id=>same(id,scene.target)))
+  &&(!scene.also||same(a.recipientId,scene.also)||a.targetIds?.length===2&&a.targetIds.some(id=>same(id,scene.also)))
+  &&(!hex||(a.hex||a.path?.at(-1))&&E.eq(a.hex||a.path.at(-1),hex))
+ // Listing one card is much quicker than listing the whole turn.
+ const held=scene.library&&s.players[side].hand.find(k=>s.cardInstances[k].definitionId===scene.card)
+ return E.legalActions(s,held?{cardId:held,actorId:side+':'+scene.actor}:{}).find(fits)
 }
 // Whoever the trap is waiting for, stepping onto it.
 export function step(E,s,scene,side='S'){

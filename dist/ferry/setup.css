@@ -152,6 +152,7 @@
  @media(orientation:landscape) and (max-height:520px){
   .ferry-ui #modal-root .modal.match-setup{width:min(100vw,860px)!important}
   .ferry-ui #modal-root .match-setup .setup-view{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto auto 1fr!important;align-content:start!important;gap:6px 16px!important}
+  .ferry-ui #modal-root .match-setup .setup-view .seg.big button{font-size:clamp(15px,2.75vw,19px)!important;white-space:normal!important}
   .ferry-ui #modal-root .match-setup .setup-view>*{grid-column:2}
   .ferry-ui #modal-root .match-setup .setup-view .matchup{grid-column:1!important;grid-row:1/-1!important;align-self:start!important;position:sticky!important;top:0!important;margin:0!important}
   .ferry-ui #modal-root .match-setup .setup-foot #start-match{min-height:50px!important;max-width:440px!important;margin:auto!important}

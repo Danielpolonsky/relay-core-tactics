@@ -18,7 +18,8 @@ const tab=new Function('E','localStorage',`
   request:async()=>{throw Error('offline')}};
  let collectionUI=null,collectionError=null,savedDecks=[],selectedDecks={},custom=null;
  let state=E.createMatch({objective:'assault'}),initial,log,restored=false,setupObjective,pagehide;
- const noop=()=>{},$=()=>({}),toast=noop,drawTiles=noop,clearSelection=noop,closeModal=noop;
+ let message="",left=false;const controls={},modal=m=>message=m;
+ const noop=()=>{},$=k=>controls[k]??={},toast=noop,drawTiles=noop,clearSelection=noop,closeModal=noop;
  const standalonePractice=false,trialRequested=false,authAccount=account;
  const starterTrial=null,campaignRun=null,onlineEnabled=false,scene=null,replay=null,tutorial=null;
  const arena={saveMatch:()=>false},document={hidden:true,addEventListener:noop};
@@ -42,6 +43,8 @@ const tab=new Function('E','localStorage',`
    scopeCollectionLocal({username:verified,decks:[],activeDeck:{}});
   },
   get saved(){return savedGame},get key(){return practiceKey},
+  leave(){leaveAfterSave(()=>{left=true});return message},
+  retry(){controls['#retry-save'].onclick();return left},
   resume:resumeMatch,pagehide,
   start(board){initial=state=board;log=[];restored=true},
   move(){state=E.apply(state,{type:'end'})}
@@ -135,4 +138,36 @@ test('original three-map classic boards and current boards continue in both slot
   assert.deepEqual(JSON.parse(s.data.get(target)).state,E.apply(JSON.parse(bytes).state,{type:'end'}));
   assert.equal(s.data.get(target===slot?guest:slot),target===slot?heist:assault);
  }
+});
+
+test('a fresh practice needs explicit consent to save separately and resume beside unreadable bytes',()=>{
+ for(const target of [guest,slot]){
+  const s=store(),original='{',alternate='relay.recovery.'+target;
+  const open=()=>{const t=tab(s);if(target===slot)t.bind();return t};
+  s.data.set(target,original);
+  const a=open(),stale=open();
+  for(const t of [a,stale]){
+   t.start(board().initial);
+   assert.match(t.leave(),/Save separately/);
+   assert.equal(s.data.has(alternate),false);
+  }
+  assert.equal(a.retry(),true);
+  const bytes=s.data.get(alternate);
+  assert.equal(s.data.get(target),original);
+  assert.equal(open().saved.state.globalTurn,1);
+  stale.move();
+  assert.equal(stale.retry(),false);
+  assert.equal(s.data.get(alternate),bytes);
+  const b=open();b.resume();b.move();b.pagehide();
+  assert.equal(open().saved.state.globalTurn,2);
+  assert.equal(s.data.get(target),original);
+ }
+});
+test('save separately refuses a changed primary or unreadable recovery copy',()=>{
+ const s=store();s.data.set(guest,'{');
+ const a=tab(s);a.start(board().initial);assert.match(a.leave(),/Save separately/);
+ s.data.set(guest,heist);assert.equal(a.retry(),false);assert.equal(s.writes.length,0);
+ s.data.set(guest,'{');s.data.set('relay.recovery.'+guest,'{');
+ const b=tab(s);b.start(board().initial);assert.doesNotMatch(b.leave(),/Save separately/);
+ assert.equal(b.retry(),false);assert.equal(s.writes.length,0);
 });

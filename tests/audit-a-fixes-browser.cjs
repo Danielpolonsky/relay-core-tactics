@@ -36,6 +36,8 @@ const origin='https://relay-fixture.test',out=process.env.RELAY_AUTH_QA_OUT||pat
  const baseline=!!process.env.RELAY_A_BASELINE,proof=[],capture=[];
  const shot=async(p,n)=>{await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(80);await SS(p,n);capture.push(n);fs.writeFileSync(path.join(out,'checkpoint.json'),JSON.stringify({proof,capture,errors,failed},null,2));};
  const tap=async(p,selector,{scroll=false}={})=>{
+  // Close a first-visit tip as a player would before using the page.
+  const tip=p.locator('#ferry-guide [data-fg-close]').first();if(await tip.isVisible())await tip.tap();
   const x=p.locator(selector).first();await x.waitFor({state:'visible',timeout:30000});if(scroll)await x.scrollIntoViewIfNeeded();const b=await x.boundingBox();assert(b,selector);
   const hit=await x.evaluate(e=>{const a=e.getBoundingClientRect(),t=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2);return t===e||e.contains(t);});assert(hit,'Actual tap center blocked: '+selector+' '+JSON.stringify(b));
   await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);

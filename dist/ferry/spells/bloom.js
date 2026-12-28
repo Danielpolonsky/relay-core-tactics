@@ -3,21 +3,21 @@ import {INK,CREAM,PLUM,ROSE,LIME,pt,add,lerp,unit,gap,put,soft,brush,arc,slice,a
 const DARK='#4b2a52',FLESH='#b9679c',PALE='#f6d3e2',GLOW='#f4f7b4'
 
 // A lobed, living outline. `t` slowly turns the lobes so it never looks stamped.
-function lobes(c,r,seed,t=0,count=7,squash=.72){
+export function lobes(c,r,seed,t=0,count=7,squash=.72){
  const q=random(seed),p=[];for(let i=0;i<count*2;i++){const a=i/(count*2)*Math.PI*2+t,k=(i%2?.8:1.1)*mix(.9,1.1,q());p.push(pt(c.x+Math.cos(a)*r*k,c.y+Math.sin(a)*r*k*squash))}
  return soft(p)
 }
 // Puffs share one outline, so together they read as a single low, rolling cloud.
-function billow(c,r,seed,t){
+export function billow(c,r,seed,t){
  const q=random(seed),l=[{x:c.x,y:c.y+2,r:r*.74}];for(let i=0;i<6;i++){const a=i/6*Math.PI*2+t+q()*.5,k=mix(.52,.7,q());l.push({x:c.x+Math.cos(a)*r*k,y:c.y+Math.sin(a)*r*k*.58,r:r*mix(.36,.54,q())})}return l
 }
-function cloud(pen,puffs){
+export function cloud(pen,puffs){
  const all=puffs.flat(),tops=(size,up)=>all.map(l=>({x:l.x-l.r*.12,y:l.y-l.r*up,r:l.r*size}))
  pen.mass(all.map(l=>({...l,y:l.y+4})),{fill:DARK},2.4,.66);pen.mass(all,{fill:'#87507f'},0,.66);pen.mass(tops(.8,.14),{fill:'#a5619a'},0,.6);pen.mass(tops(.5,.3),{fill:'#c483b1'},0,.5)
 }
-function spore(pen,c,r,alpha=1){pen.dot(c,r+1.5,{fill:DARK,alpha});pen.dot(c,r,{fill:LIME,alpha});if(r>2.6)pen.dot(pt(c.x-r*.3,c.y-r*.35),r*.34,{fill:'#fffef0',alpha})}
+export function spore(pen,c,r,alpha=1){pen.dot(c,r+1.5,{fill:DARK,alpha});pen.dot(c,r,{fill:LIME,alpha});if(r>2.6)pen.dot(pt(c.x-r*.3,c.y-r*.35),r*.34,{fill:'#fffef0',alpha})}
 // A small cap that comes up out of the water where spores took hold.
-function cap(pen,c,h,k,lean=0,tone=FLESH){
+export function cap(pen,c,h,k,lean=0,tone=FLESH){
  if(k<=.02)return
  const top=pt(c.x+lean*h*k,c.y-h*k),w=h*.52*mix(.5,1,k);pen.shape(brush([c,lerp(c,top,.5),top],v=>mix(h*.26,h*.17,v)+2.6),{fill:DARK});pen.shape(brush([c,lerp(c,top,.5),top],v=>mix(h*.26,h*.17,v)),{fill:PALE})
  const dome=[pt(-1,.22),pt(-.86,-.5),pt(0,-1.02),pt(.86,-.5),pt(1,.22),pt(0,.42)];pen.shape(soft(put(dome,top,lean*.5,w+1.7)),{fill:DARK});pen.shape(soft(put(dome,top,lean*.5,w)),{fill:tone});pen.dot(add(top,pt(-w*.3,-w*.38)),w*.17,{fill:PALE});pen.dot(add(top,pt(w*.28,-w*.2)),w*.12,{fill:PALE})

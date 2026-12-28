@@ -20,7 +20,7 @@ const line=a=>part(a,'\n');
 const factory=new Function('E','account','localSaveId','policy','profile','verified',`
 const {C,CH}=E, SETTINGS='relay.settings.v1', CUSTOM='relay.crew.v1',SAVE='relay.match.v7';
 let settings=JSON.parse(localStorage.getItem(SETTINGS)||'{}'), custom=null, syncState='synced', lastDeletedDeck=null,deleteArmed=null;
-let practiceKey,practiceBytes,savedGame=null,restored=false;
+let practiceKey,practiceBytes,protectedPractice,savedGame=null,restored=false;
 ${part('function bindPractice(key)','bindPractice(SAVE);')}
 const messages=[],toast=x=>messages.push(x),syncAccount=()=>{},welcome=()=>{},builderFrom='home';
 ${part('let savedDecks=[]','const faction=id=>')}

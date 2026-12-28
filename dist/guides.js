@@ -66,7 +66,7 @@ function finish(skipped=false){
 }
 // The part of a target the player can see: a long list never counts, or lights,
 // beyond the page it scrolls in.
-const pane=el=>el?.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.gallery-list,.help-body');
+const pane=el=>el?.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.gallery-list,.help-body,.account-page-scroll');
 function inView(el){
  if(!el?.isConnected)return null;
  const r=el.getBoundingClientRect(),v=pane(el)?.getBoundingClientRect();
@@ -94,6 +94,16 @@ function align(){
  let x=Math.max(margin,Math.min(innerWidth-margin-box.width,mid-box.width/2));
  if(r&&r.right+box.width+22<innerWidth&&r.height>innerHeight*.35)x=r.right+12;
  if(active.id==='home'||box.width>innerWidth*.9)x=(innerWidth-box.width)/2;
+ if(active.id==='arenas'&&r){
+  // Keep the choice being explained clear. Prefer leaving both paths visible.
+  const practice=first('#arena-practice')?.getBoundingClientRect();
+  const ranked=first('#arena-ladder')?.getBoundingClientRect();
+  if(practice&&ranked){
+   const above=practice.top-8-box.height,below=ranked.bottom+8;
+   y=above>=top?above:below+box.height<=bottom?below:
+     r.top-top>bottom-r.bottom?top:bottom-box.height;
+  }
+ }
  if(active.id==='friends'){
   // Leave the name, mode, create and join controls available together.
   const mode=first('#online-objective')?.getBoundingClientRect();
@@ -103,6 +113,8 @@ function align(){
  if(active.id==='cards'&&first('#def-back'))y=top;
  // Rest over the page title, never on Sign in or the rivals to fight.
  if(['account','campaign'].includes(active.id)&&(!r||r.top>=top+box.height))y=top;
+ // The compact form fills the top: rest below its buttons instead.
+ else if(active.id==='account')y=bottom-box.height;
  if(active.id==='decks'&&!r)y=bottom-box.height;
  if(active.id==='results'){
   // Never hide the outcome or its buttons: hang above the sheet, or else over
@@ -111,10 +123,14 @@ function align(){
   y=sheet?Math.max(top,sheet.top-box.height-12):bottom-box.height;
   if(scene)x=Math.max(margin,scene.left+scene.width/2-box.width/2);
  }
- if(active.type==='tip'&&r){
-  // If a note would land in the hand, pin it on the other side.
-  const hand=first('#hand [data-card]')?.getBoundingClientRect();
-  if(hand&&y+box.height>hand.top&&r.top-box.height-12>=top)y=r.top-box.height-12;
+ if(active.type==='tip'){
+  // Only use open space. An unseen note can wait for the next safe opportunity.
+  const occupied=[...document.querySelectorAll('#board [data-hex].available,#board [id^="unit-"],#board [id^="building-"],#app button,#hand [data-card],#energy,#action-caption,#match-turn-note')]
+   .filter(visible).map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height&&b.right>x-6&&b.left<x+box.width+6);
+  if(r)occupied.push(r);
+  const fits=t=>t>=top&&t+box.height<=bottom&&occupied.every(b=>t+box.height+8<=b.top||t>=b.bottom+8);
+  y=[y,top,...occupied.map(b=>b.bottom+8)].find(fits);
+  if(y===undefined){close();return;}
  }
  Object.assign(host.style,{left:Math.round(x)+'px',top:Math.round(Math.min(bottom-box.height,Math.max(top,y)))+'px'});
  Focus.relight('guide');
@@ -137,7 +153,7 @@ function paint(){
  const el=a.anchor=first(selector);
  if(el&&a.type!=='tip'){
   const r=el.getBoundingClientRect();
-  if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
+  if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.account-page-scroll')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
   el.classList.add('ferry-bell');
  }
  // The page goes grey around the one thing being explained, exactly as in a
@@ -270,6 +286,12 @@ function guide(id,automatic=false){
   ]});
  }else{
   const rows=screens[id].map(r=>[...r]);
+  if(id==='account'&&first('.account-progression')){
+   rows[0]=['.account-progression','Your trophies, unlocked factions and wins are here. Use Sync now to refresh your progress.'];
+   rows[1]=['.account-recovery',$('#recovery-generate')?
+    'Keep your recovery key private. You can set or replace it under Recovery key.':
+    'Use your Google account to manage sign-in and recovery.'];
+  }
   if(!automatic&&samples[id]&&base.route!==id)rows.unshift([null,'Practice with sample progress. Your account stays unchanged.','preview']);
   show({...base,type:'page',rows});
  }
@@ -331,6 +353,7 @@ function tip(key,selector,heading='Field note',message=tips[key]){
  if(!message||!key||seen('tip:'+key)||active||first('#modal-root .modal')||!allowed())return false;
  if(!first(selector)||first('#coach:not([hidden])'))return false;
  show({id:key,type:'tip',title:heading,n:0,rows:[[selector,word(message)]]});
+ if(!active)return true; // Stop this pass. Leave the note unseen until there is room.
  api.mark('tip:'+key);
  active.timer=setTimeout(close,6500);
  return true;
@@ -378,8 +401,8 @@ export function observeMatch(s,{disabled,team}){
  clearTimeout(pendingNote);
  const available=!disabled&&s?.phase==='actions'&&team===s.activeTeam&&s.players[team]&&s.mode!=='local'&&allowed();
  if(lastMatch!==s||!available){if(active?.type==='tip')close();lastMatch=s;}
- if(!available||active||s.boardTest)return;
- pendingNote=setTimeout(()=>{if(s===lastMatch&&!active&&!first('#modal-root .modal'))matchNotes(s,team)},700);
+ if(!available||active||s.boardTest||s.events?.some(e=>e.type.startsWith('ultimate')))return;
+ pendingNote=setTimeout(()=>{if(s===lastMatch&&!active&&!$('#ult-aim,#ufx-air,.ufx-still,#match-turn-note')&&!first('#modal-root .modal'))matchNotes(s,team)},700);
 }
 export function install(options){
  controller?.abort();modalWatch?.disconnect();close();lastScreen='';

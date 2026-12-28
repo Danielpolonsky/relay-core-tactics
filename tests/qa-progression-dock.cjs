@@ -13,6 +13,7 @@ async function main(){
   await ctx.route('**/*',services.routeRequest)
   const page=await ctx.newPage()
   page.on('pageerror',e=>services.errors.push(e.message))
+  page.setDefaultTimeout(8000)
   const tap=async sel=>{
    console.log('Tap',sel)
    await page.locator(sel).first().tap()
@@ -28,13 +29,45 @@ async function main(){
   await tap('[data-confirm]')
   await page.waitForSelector('[data-rival]')
   const failures=[]
+  async function checkDock(current){
+   const dock=page.locator('nav.lr-dock')
+   await dock.waitFor()
+   assert.deepEqual(await dock.locator(':scope > .lr-place').allTextContents().then(list=>list.map(x=>x.trim())),['Battle','Decks','Factions','More'])
+   assert.equal(await dock.locator('[aria-current=page]').getAttribute('aria-label'),current)
+   await tap('#home-more')
+   await page.waitForSelector('.lr-more #campaign-trail')
+   assert.equal(await page.locator('.lr-pennant').count(),7)
+   assert.equal(await page.locator('.lr-pennant > svg, .lr-pennant > i.lr-spot').count(),7)
+   assert.equal(await page.locator('.lr-pennant > span').count(),7)
+   if(await page.locator('dialog.lr-popup').count()){
+    await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'home-ranked')
+   }
+   await page.keyboard.press('Escape')
+   await page.waitForSelector('.lr-more',{state:'hidden'})
+  }
+  await checkDock('More')
+  await tap('.camNav [data-home-tab=battle]')
+  await page.waitForSelector('#battle')
+  await checkDock('Battle')
+  for(const name of ['Decks','Factions']){
+   await tap('.lr-dock [data-home-tab='+name.toLowerCase()+']')
+   await checkDock(name)
+  }
+  await tap('#home-more')
+  await tap('#campaign-trail')
+  await page.waitForSelector('[data-rival]')
+  await tap('#home-more')
+  await tap('#home-arenas')
+  await page.waitForSelector('#arena-practice')
   for(const route of ['arenas','chests']){
    await page.goto(origin)
    await tap('#home-more')
    await tap('#home-'+route)
    if(route==='arenas')await tap('#arena-ladder')
-   const buttons=page.locator('#modal-root nav.fp-dock [data-home-tab]')
+   const buttons=page.locator('#modal-root nav.fp-dock .lr-place')
    await buttons.last().waitFor()
+   await checkDock('More')
    for(const [width,height] of [[390,844],[375,667],[360,800],[430,932],[768,1024],[1280,800]]){
     await page.setViewportSize({width,height})
     const boxes=await buttons.evaluateAll(async items=>{
@@ -42,10 +75,10 @@ async function main(){
      for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)
      return items.map(el=>{
       const {x,y,width:w,height:h}=el.getBoundingClientRect()
-      return {id:el.dataset.homeTab,x,y,w,h}
+      return {id:el.dataset.homeTab||el.id,x,y,w,h}
      })
     })
-    assert.deepEqual(boxes.map(b=>b.id),['battle','decks','factions'])
+    assert.deepEqual(boxes.map(b=>b.id),['battle','decks','factions','home-more'])
     if(boxes.some((b,i)=>Math.abs(b.y-boxes[0].y)>1||b.y<0||b.y+b.h>height+1||
      b.x<0||b.x+b.w>width+1||b.w<=0||b.h<=0||(i&&boxes[i-1].x+boxes[i-1].w>b.x+1)))
      failures.push({route,width,boxes})

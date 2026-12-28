@@ -116,7 +116,22 @@ export function createUltimateUI(app) {
     const targets = can ? E.ultimateTargets(state()) : [];
     app.modal(`<h2>Ultimates</h2><div class="ult-scroll" tabindex="0" role="region" aria-label="Ultimate rules"><p class="ult-lead">Each general has one ultimate per match. It charges when that side removes enemy crew or general health, up to ${E.CHARGE_PER_TURN} per turn. Damage soaked by Shield does not count. Once announced, the other side gets a full turn to answer.</p>
       ${card(mine)}${card(foe)}</div>
+      <div class="ult-more" hidden>Scroll for more ↓</div>
       <div class="modal-actions">${can ? `<button class="primary" id="ult-choose" ${targets.length?'':'disabled'}>${targets.length?'Choose target':'No crew to mark yet'}</button>` : ''}<button class="secondary" id="ult-close">Back to battle</button></div>`,'match-sheet standard-sheet ult-sheet');
+    const scroll = $('.ult-sheet .ult-scroll'), hint = $('.ult-sheet .ult-more');
+    const refresh = () => {
+      const overflow = scroll.scrollHeight > scroll.clientHeight + 1;
+      hint.hidden = !overflow;
+      scroll.toggleAttribute('data-more',scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 2);
+      hint.textContent = scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2 ? '↑ Scroll up for earlier rules' : 'Scroll for more ↓';
+    };
+    scroll.addEventListener('scroll',refresh,{passive:true});
+    const observer = new ResizeObserver(() => {
+      if (!scroll.isConnected) observer.disconnect();
+      else refresh();
+    });
+    observer.observe(scroll);
+    refresh();
     $('#ult-close').onclick = app.closeModal;
     if ($('#ult-choose')) $('#ult-choose').onclick = () => { app.closeModal(); startAim(); };
   }
@@ -201,7 +216,7 @@ export function createUltimateUI(app) {
     effect(prev,next,next.events);
     const news = next.events.filter(e => ['ultimateCharged','ultimateSignal','ultimateOverdrive','ultimateBlizzard','ultimateStampede','ultimateMetamorphosis','ultimateCountered'].includes(e.type));
     const line = news.map(text).filter(Boolean).at(-1);
-    if (line && next.phase==='actions') app.toast(line);
+    if (line && next.phase==='actions') app.ultimateNotice(line);
   }
   return {sync, played, reset, text, describe, explain, stopAim};
 }

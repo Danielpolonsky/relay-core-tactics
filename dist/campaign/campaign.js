@@ -6,7 +6,7 @@ import {Account} from '../account.js';
 import {crewPortrait,fieldVignette} from '../ferry/field.js';
 import {crewCard,orderCard} from '../ferry/cards.js';
 import {getRarityMeta} from '../rarity.js';
-import {mark,dockFace} from '../ferry/harbor.js';
+import {mark,dockFace,moreButton,wireMore} from '../ferry/harbor.js';
 import {lantern} from '../ferry/trimmings.js';
 
 try {
@@ -89,9 +89,9 @@ function researchSuggestion(s){
 const stamp=(s)=>'<span class="nodeseal"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="'+(s==='lock'?'#725f46':s==='clear'?'#a9762c':'#237960')+'" stroke="#efd48d" stroke-width="2"/>'+(s==='lock'?'<path d="M8 10V8a3 3 0 0 1 6 0v2" fill="none" stroke="#fff3c7" stroke-width="1.8"/><rect x="6.5" y="10" width="9" height="6.5" rx="1.4" fill="#fff0b7"/>':s==='clear'?'<path d="m6.8 11.3 2.6 2.7 5.8-6.1" fill="none" stroke="#fff2bc" stroke-width="2.4" stroke-linecap="round"/>':'<path d="m8.3 6.6 7.6 4.4-7.6 4.4z" fill="#fff2bc"/>')+'</svg></span>';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uiNames=['Battle','Decks','Factions'],deckTab=i=>'../?tab='+uiNames[i].toLowerCase();
-const tails=()=>`<footer class="dock campaign-dock"><nav class="port-dock camNav" aria-label="Relay screens">
- ${uiNames.map((n,i)=>`<a href="${deckTab(i)}" aria-label="${n}" data-home-tab="${n.toLowerCase()}" ${i===0?'aria-current="page"':''}>${dockFace(n.toLowerCase(),n)}</a>`).join('')}
- </nav></footer>`;
+const tails=()=>`<footer class="dock campaign-dock"><nav class="port-dock camNav lr-dock" aria-label="Relay screens">
+ ${uiNames.map((n,i)=>`<a class="lr-place" href="${deckTab(i)}" aria-label="${n}" data-home-tab="${n.toLowerCase()}">${dockFace(n.toLowerCase(),n)}</a>`).join('')}
+ ${moreButton(true)}</nav></footer>`;
 function starterPanel(){
  const f=candidate===null?null:content.factions.find(x=>x.id===fids[candidate]),d=f&&content.assaultPresets.find(x=>x.id===cabinet.campaign().tracks.find(t=>t.faction===f.id)?.deckId),crew=d?.characters.map(id=>content.characters.find(c=>c.id===id)?.name).filter(Boolean)||[];
  const animate=!starterEntered;starterEntered=true;
@@ -289,14 +289,26 @@ async function goTo(view){
  message='';paint();
  if(restore)Array.from(root.querySelectorAll('[data-go]')).find(b=>b.dataset.go===view)?.focus({preventScroll:true});
 }
-root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el||el.disabled||pending)return;const a=el.dataset;if(view==='campaign'&&(a.trailFaction||a.stop)){
+wireMore(root,id=>{
+ if(pending)return;
+ if(id==='campaign-trail'){if(view!=='starter'&&view!=='campaign')void goTo('campaign');return;}
+ location.href=deckTab(0)+'&place='+encodeURIComponent(id);
+});
+root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el||el.disabled||pending||el.id==='home-more')return;const a=el.dataset;if(view==='campaign'&&(a.trailFaction||a.stop)){
  const v=cabinet.campaign(),track=v.tracks.find(t=>a.stop?stops(t).some(o=>o.id===a.stop):t.faction===a.trailFaction);
  if(!track)return;
  const stop=a.stop&&stops(track).find(o=>o.id===a.stop),top=root.querySelector('.body')?.scrollTop||0;
  choose(track,stop);paint();root.querySelector('.body').scrollTop=top;
  if(e.detail===0)root.querySelector(stop?'.stop[data-stop="'+stop.id+'"]':'[data-trail-faction="'+track.faction+'"]')?.focus({preventScroll:true});
  return;
-}if(a.pick!==undefined&&view==='starter'){const n=Number(a.pick);if(!Number.isInteger(n)||n<0||n>=fids.length)return;const top=root.querySelector('.body')?.scrollTop||0;candidate=n;paint();const body=root.querySelector('.body');if(body)body.scrollTop=top;if(e.detail===0)root.querySelector('[data-pick="'+n+'"]')?.focus({preventScroll:true});return;}pending=true;try{await cabinet.refresh();
+}if(a.pick!==undefined&&view==='starter'){const n=Number(a.pick);if(!Number.isInteger(n)||n<0||n>=fids.length)return;const top=root.querySelector('.body')?.scrollTop||0;candidate=n;paint();const body=root.querySelector('.body');if(body)body.scrollTop=top;if(e.detail===0)root.querySelector('[data-pick="'+n+'"]')?.focus({preventScroll:true});return;}
+ if(a.go==='starter'){
+  if(view==='starter'||view==='campaign')location.href=deckTab(0);
+  else await goTo('campaign');
+  return;
+ }
+ if(a.go==='campaign'){await goTo('campaign');return;}
+ pending=true;try{await cabinet.refresh();
  if(a.trial){
   const v=cabinet.campaign();
   if(view!=='starter'||!v.needsStarter||candidate===null||a.trial!==fids[candidate]||!v.tracks.some(t=>t.faction===a.trial)){
@@ -310,7 +322,6 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
   if(new URLSearchParams(location.search).get('play')==='ranked')trial.searchParams.set('play','ranked');
   el.setAttribute('aria-busy','true');location.assign(trial);
  }
- else if(a.go==='starter'){if(view==='starter'||view==='campaign')location.href=deckTab(0);else await goTo('campaign');}
  else if(a.go==='catalog')location.href=deckTab(1);else if(a.go)await goTo(a.go);
  else if(a.confirm){if(view!=='starter'||candidate===null||!fids[candidate])throw Error('Choose your starter faction first.');await cabinet.chooseCampaignStarter(fids[candidate]);candidate=null;if(new URLSearchParams(location.search).get('play')==='ranked')location.href='../?play=ranked';else await goTo('campaign');}
  else if(a.rival){
@@ -344,8 +355,17 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
   root.querySelector('.research-back')?.focus({preventScroll:true});
  }
  else if(a.claim){const g=cabinet.rewardChoices().find(x=>x.grantId===a.claim);if(!g)throw Error('This reward was already claimed.');await cabinet.claim(g.grantId,chosenReward||g.choices[0].id);chosenReward=null;message='Reward claimed';paint();}
- }catch(err){message=err instanceof TypeError&&/fetch|network|load failed/i.test(err.message)?'No connection. Your progress is safe. Try again when you are online.':err.message;paint();if(!root.querySelector('.nextbrief')){const n=document.createElement('p');n.id='campaign-error';n.setAttribute('role','alert');n.textContent=message;root.prepend(n);}}finally{pending=false;}});
-const sync=async()=>{try{await cabinet.refresh();paint();}catch(e){const n=document.createElement('p');n.setAttribute('role','alert');n.textContent=e.message;root.replaceChildren(n);}};
+ }catch(err){showError(err);}finally{pending=false;}});
+function showError(err){
+ message=err instanceof TypeError&&/fetch|network|load failed/i.test(err.message)?'No connection. Your progress is safe. Try again when you are online.':err.message;paint();if(!root.querySelector('.nextbrief')){const n=document.createElement('p');n.id='campaign-error';n.setAttribute('role','alert');n.textContent=message;root.prepend(n);}
+}
+const sync=async()=>{
+ try{await cabinet.refresh();message='';paint();}
+ catch(e){
+  if(account.read()?.token!==account.session?.token){location.reload();return;}
+  showError(e);
+ }
+};
 addEventListener('storage',e=>{if(e.key==='relay.account.v1'&&account.read()?.token!==account.session?.token)location.reload();});addEventListener('hashchange',sync);addEventListener('pageshow',sync);addEventListener('focus',sync);paint();
 
 }

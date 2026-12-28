@@ -175,7 +175,7 @@
  }
  .ferry-ui #modal-root .port-study h2 .quay-heading,
  .ferry-ui #modal-root .port-study h2 .quay-heading * {
-   font:700 1em/1.06 Georgia,"Times New Roman",serif!important;
+   font:700 1em/1.06 "Bill serif",Georgia,"Times New Roman",serif!important;
    color:inherit!important; letter-spacing:inherit!important;
  }
  .ferry-ui #modal-root .port-landing .port-choices #welcome-portal-description .quay-reading,

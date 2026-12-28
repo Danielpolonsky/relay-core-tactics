@@ -340,6 +340,8 @@ export class LanternScene{
   for(const f of this.fish)this.leap(c,f)
   this.swallows(c)
  }
+ // How clear a point of sky is of the words and buttons laid over it.
+ open(x,y){const {view:{width:X},scale:u,top}=this,px=x*u/X,py=(y*u+top)/X;return (this.keep||[]).reduce((a,[l,t,r,b])=>min(a,smooth(.052,.1,hypot(max(l-px,0,px-r),max(t-py,0,py-b)))),1)}
  heavens(c){
   const {phase}=this.clock,{w}=this,ember=w.dusk+w.dawn*.8
   if(ember>.02){const x=w.dusk?330:548,g=c.createRadialGradient(x,500,10,x,500,300);g.addColorStop(0,`rgba(255,214,140,${.75*ember})`);g.addColorStop(.4,`rgba(255,180,110,${.3*ember})`);g.addColorStop(1,'rgba(255,170,110,0)');c.fillStyle=g;c.fillRect(20,200,812,320)}
@@ -350,7 +352,7 @@ export class LanternScene{
    const g=c.createRadialGradient(x,y,20,x,y,mix(120,250,low));g.addColorStop(0,rgb(core,.55));g.addColorStop(.35,rgb(core,.2));g.addColorStop(1,rgb(core,0));c.fillStyle=g;c.fillRect(x-260,y-260,520,520)
    c.fillStyle=rgb(core);c.beginPath();c.arc(x,y,mix(34,43,low),0,TAU);c.fill();c.globalAlpha=1}
   if(moon<=1.02){const [x,y]=arc(min(1,moon)),a=smooth(-.02,.35,1-w.day)*(1-.55*w.dusk);if(!(sun<=1.02))this.orb={x,y,k:.5,low:smooth(250,500,y),color:[246,226,184]}
-   c.globalAlpha=a*veil(x,y);const g=c.createRadialGradient(x+8,y+10,14,x+8,y+10,86);g.addColorStop(0,'rgba(250,220,170,.15)');g.addColorStop(1,'rgba(250,220,170,0)');c.fillStyle=g;c.fillRect(x-90,y-90,190,190)
+   c.globalAlpha=a*veil(x,y)*this.open(x,y);const g=c.createRadialGradient(x+8,y+10,14,x+8,y+10,86);g.addColorStop(0,'rgba(250,220,170,.15)');g.addColorStop(1,'rgba(250,220,170,0)');c.fillStyle=g;c.fillRect(x-90,y-90,190,190)
    c.save();c.translate(x-441,y-75);shape(c,'#f6dcae','M462 33Q482 52 477 78 470 108 438 114 418 116 404 103 430 106 447 91 466 72 462 33Z');c.restore();c.globalAlpha=1}
  }
  // Wind carries every cloud, and each cloud rolls: lobes rise at its tail, pass

@@ -40,9 +40,36 @@ async function main(){
   await shot('ladder')
   await tap('[data-arena-milestone]')
   await p.waitForSelector('.ar-milestone-sheet')
+  async function checkClose(selector){
+   const button=p.locator(selector)
+   await button.scrollIntoViewIfNeeded()
+   const actual=await button.evaluate(b=>{
+    const r=b.getBoundingClientRect(),style=getComputedStyle(b)
+    const reachable=[[3,r.height/2],[r.width-3,r.height/2],[r.width/2,3],[r.width/2,r.height-3]]
+      .every(([x,y])=>b.contains(document.elementFromPoint(r.x+x,r.y+y)))
+    return {width:r.width,height:r.height,reachable,icon:style.backgroundImage,size:parseFloat(style.backgroundSize)}
+   })
+   assert.ok(actual.width>=44&&actual.height>=44&&actual.reachable,selector+' touch area')
+   assert.ok(actual.icon.includes('image/svg+xml')&&actual.size>=24,selector+' visible close icon')
+  }
+  await checkClose('[data-arena-milestone-close]')
   await shot('milestone')
   await tap('[data-arena-milestone-close]')
   await tap('[data-arena-back]')
+  for(const [width,height] of [[320,568],[430,932]]){
+   await p.setViewportSize({width,height})
+   for(const key of ['Escape','Enter',null]){
+    await tap('#battle')
+    await tap('#battle-ranked')
+    await p.waitForSelector('#ranked-back:focus')
+    await checkClose('#ranked-back')
+    if(key)await p.keyboard.press(key)
+    else await p.locator('#ranked-back').tap({position:{x:4,y:22}})
+    await p.waitForSelector('#battle:focus')
+    assert.equal(await p.locator('#ranked-start').count(),0)
+   }
+  }
+  await p.setViewportSize({width:390,height:844})
   for(const cancel of [true,false]){
    await tap('#battle')
    await tap('#battle-ranked')

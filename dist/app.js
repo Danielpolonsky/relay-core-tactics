@@ -2,10 +2,11 @@ import {createUltimateUI} from './ultimate-ui.js';
 import {createAudio} from './ferry/audio.js';
 import {collectionFace,collectionPortrait,setCollectionLevels,collectionHeader,statGlyph} from './ferry/collection.js';
 import {inspectionHarbor} from './ferry/insignia.js';
-import {mark as harborMark} from './ferry/harbor.js';
+import {mark as harborMark,wireMore} from './ferry/harbor.js';
 import {resultScene} from './ferry/results.js';
 import {wireLanternHome} from './ferry/lantern-home.js';
 import * as Field from './ferry/field.js';
+import {accountPage,accountLabel,fitAccountName} from './ferry/account.js';
 import * as River from './ferry/river.js';
 import * as Spells from './ferry/spells/index.js';
 import * as Combat from './ferry/combat.js';
@@ -325,7 +326,7 @@ function fitRoomKeyboard(dialog){
 function onlineLobby(){
  const room=onlineView;setupObjective=room.objective;const decks=friendDecks(room.progression?.kind??'baseline'),own=room.players[room.you],other=room.players[E.other(room.you)],selected=decks.findIndex(d=>own.deck?JSON.stringify(d.characters)===JSON.stringify(own.deck.characters)&&JSON.stringify(d.commonCards)===JSON.stringify(own.deck.commonCards):d.id===activeDeck().id);
  const code=room.id.match(/.{4}/g).join('-'),startWhy=!other?'Waiting for friend.':!own.ready?'Lock in your deck.':!other.ready?'Waiting for friend’s deck.':'';
- modal(`<button class="lobby-back secondary" id="online-back" aria-label="Leave the room and go back to the menu">← Menu</button><div class="eyebrow">FRIEND ROOM · ${room.objective==='assault'?'GENERAL ASSAULT':'CORE HEIST'}</div><h2>Your table</h2><div class="room-code-card"><small>ROOM CODE</small><b class="room-code" aria-label="Room code ${code.replaceAll('-','').split('').join(' ')}">${code.split('-').map(group=>'<span>'+group+'</span>').join('<i aria-hidden="true">·</i>')}</b><div class="room-code-actions"><button id="online-copy" class="secondary">Copy invite link</button><button id="online-copy-code" class="secondary">Copy code</button></div><label class="invite-label">INVITE LINK<textarea id="online-invite" readonly rows="2" dir="ltr" spellcheck="false">${esc(roomLink())}</textarea></label></div><div class="room-players"><div class="room-player"><small>You</small><strong>${esc(own.name)}</strong><span class="room-ready ${own.ready?'ready':''}">${own.ready?'Deck locked in ✓':'Choose a deck, then lock it in'}</span></div><div class="room-player"><small>Friend</small><strong>${other?esc(other.name):'Waiting for your friend…'}</strong><span class="room-ready ${other?.ready?'ready':''}">${other?(other.ready?'Deck ready ✓':'Choosing a deck…'):'Share your invite link'}</span></div></div><label class="room-deck-label">YOUR DECK<select id="online-lobby-deck">${decks.map((d,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><div class="modal-actions"><button class="${own.ready?'secondary':'primary'}" id="online-ready" data-ready="${own.ready?1:0}">${own.ready?'Deck locked in ✓':'Lock in this deck'}</button>${room.you==='S'?'<button class="primary" id="online-start" '+(!room.players.S.ready||!room.players.N?.ready?'disabled aria-describedby="start-why"':'')+'>Start match →</button>'+(startWhy?'<p class="start-why" id="start-why">'+startWhy+'</p>':''):'<p class="start-why">'+(startWhy||'Both decks ready? Friend starts match.')+'</p>'}<button class="secondary" id="online-home">Back to menu</button></div><p id="online-error" role="alert"></p><p class="corner-tip">${room.progression?.kind==='friend-collection'?'Owned levels and selected evolutions.':'Equalized printed stats.'} Collection rewards and ranked play are unavailable. Private hands. Sent moves cannot be undone.</p>`,'match-sheet standard-sheet friend-room');
+ modal(`<button class="lobby-back secondary" id="online-back" aria-label="Leave the room and go back to the menu">← Menu</button><div class="eyebrow">FRIEND ROOM · ${room.objective==='assault'?'GENERAL ASSAULT':'CORE HEIST'}</div><h2>Your table</h2><div class="room-code-card"><small>ROOM CODE</small><b class="room-code" aria-label="Room code ${code.replaceAll('-','').split('').join(' ')}">${code.split('-').map(group=>'<span>'+group+'</span>').join('<i aria-hidden="true">·</i>')}</b><div class="room-code-actions"><button id="online-copy" class="secondary">Copy invite link</button><button id="online-copy-code" class="secondary">Copy code</button></div><label class="invite-label">INVITE LINK<input type="text" id="online-invite" readonly dir="ltr" spellcheck="false" value="${esc(roomLink())}"></label></div><div class="room-players"><div class="room-player"><small>You</small><strong>${esc(own.name)}</strong><span class="room-ready ${own.ready?'ready':''}">${own.ready?'Deck locked in ✓':'Choose a deck, then lock it in'}</span></div><div class="room-player"><small>Friend</small><strong>${other?esc(other.name):'Waiting for your friend…'}</strong><span class="room-ready ${other?.ready?'ready':''}">${other?(other.ready?'Deck ready ✓':'Choosing a deck…'):'Share your invite link'}</span></div></div><label class="room-deck-label">YOUR DECK<select id="online-lobby-deck">${decks.map((d,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><div class="modal-actions"><button class="${own.ready?'secondary':'primary'}" id="online-ready" data-ready="${own.ready?1:0}">${own.ready?'Deck locked in ✓':'Lock in this deck'}</button>${room.you==='S'?'<button class="primary" id="online-start" '+(!room.players.S.ready||!room.players.N?.ready?'disabled aria-describedby="start-why"':'')+'>Start match →</button>'+(startWhy?'<p class="start-why" id="start-why">'+startWhy+'</p>':''):'<p class="start-why">'+(startWhy||'Both decks ready? Friend starts match.')+'</p>'}<button class="secondary" id="online-home">Back to menu</button></div><p id="online-error" role="alert"></p><p class="corner-tip">${room.progression?.kind==='friend-collection'?'Owned levels and selected evolutions.':'Equalized printed stats.'} Collection rewards and ranked play are unavailable. Private hands. Sent moves cannot be undone.</p>`,'match-sheet standard-sheet friend-room');
  $('#online-copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());$('#online-copy').textContent='Copied ✓';}catch{$('#online-invite').select();toast('Select and copy the invite link.');}};
  $('#online-copy-code').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#online-copy-code').textContent='Copied ✓';}catch{toast('Room code: '+code);}};$('#online-back').onclick=leaveOnline;
  $('#online-lobby-deck').onchange=()=>{const b=$('#online-ready');b.className='primary';b.textContent='Lock in this deck';};
@@ -683,22 +684,37 @@ const spotlight=new Lantern({next:()=>lessonInput('next'),pause:tutorialMenu,hin
 }});
 // Compare with the exact bytes loaded by this page. A frozen practice tab
 // must never replace a later save, including a rematch or an undo.
-let practiceKey=SAVE,practiceBytes,savedGame=null;
+let practiceKey=SAVE,practiceBytes,savedGame=null,protectedPractice;
 function bindPractice(key){
  // Never carry the previous board or its write permission into another slot.
  // Only a genuinely missing record (null) permits a first save.
- practiceKey=key;practiceBytes=undefined;savedGame=null;restored=false;
+ practiceKey=key;practiceBytes=undefined;savedGame=null;restored=false;protectedPractice=undefined;
  if(!key)return;
+ function read(bytes){
+  try{
+   const v=JSON.parse(bytes);
+   if(v?.version!==1||!Array.isArray(v.log)||!E.compatibleContent(v.state)||
+      v.initial?.contentHash!==v.state.contentHash||v.initial.mapId!==v.state.mapId||
+      [v.initial,v.state].some(s=>s.cabinetOwner!=null&&s.cabinetOwner!==collectionUI?.scope))return false;
+   E.invariants(v.state);E.invariants(v.initial);
+   savedGame=v;practiceBytes=bytes;
+   return true;
+  }catch{return false;}
+ }
  try{
   const bytes=localStorage.getItem(key);
   if(bytes===null){practiceBytes=null;return;}
-  const v=JSON.parse(bytes);
-  if(v?.version!==1||!Array.isArray(v.log)||!E.compatibleContent(v.state)||
-     v.initial?.contentHash!==v.state.contentHash||v.initial.mapId!==v.state.mapId||
-     [v.initial,v.state].some(s=>s.cabinetOwner!=null&&s.cabinetOwner!==collectionUI?.scope))return;
-  E.invariants(v.state);E.invariants(v.initial);
-  savedGame=v;practiceBytes=bytes;
+  if(read(bytes))return;
+  // Leave damaged, incompatible and foreign slots untouched. A fresh board
+  // may use a separate slot only after an explicit choice in the save dialog.
+  const alternate=localStorage.getItem('relay.recovery.'+key);
+  if(alternate===null||read(alternate))protectedPractice=bytes;
  }catch{if(collectionUI)collectionError='Stored collection data could not be read safely.';}
+}
+function practiceSlot(){
+ if(protectedPractice===undefined)return practiceKey;
+ if(localStorage.getItem(practiceKey)!==protectedPractice)return null;
+ return 'relay.recovery.'+practiceKey;
 }
 bindPractice(SAVE);
 const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved),topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
@@ -1138,7 +1154,8 @@ let captionTimer=0,animEndAt=0,animK=1,botRush=false,botFresh=true,botReadyAt=0,
 function actionCaption(command,prev,next){
  const ev=next.events||[],damage=ev.filter(e=>e.type==='damage'&&e.unitId!==e.sourceId&&e.amount>0);
  const el=$('#action-caption'),play=ev.find(e=>e.type==='play'),special=ev.find(e=>e.type==='general');
- if(!el||(!damage.length&&!play&&!special))return;
+ // Stampede already reports each struck unit in the ultimate result.
+ if(!el||(!damage.length&&!play&&!special)||ev.some(e=>e.type==='ultimateStampede'))return;
  const src=damage[0]?.sourceId||play?.actorId||special?.actorId||command.actorId;
  const unit=E.entity(next,src)||E.entity(prev,src);
  if(!unit)return;
@@ -1157,6 +1174,24 @@ function actionCaption(command,prev,next){
  el.hidden=false;
  clearTimeout(captionTimer);
  captionTimer=setTimeout(hideCaption,mine?1800:2750);
+}
+// Use the existing combat report slot. Keep the turn recap available after the notice.
+function ultimateNotice(line){
+ const snapshot=state, deadline=performance.now()+6000;
+ // Leave room for the turn ribbon, the ability name and the preceding damage summary.
+ function present(){
+  if(snapshot!==state||modalOpen||document.hidden||performance.now()>deadline)return;
+  if($('#ufx-air,.ufx-still,#match-turn-note,#action-caption.show:not([hidden])')){
+   setTimeout(present,120);return;
+  }
+  const el=$('#action-caption');
+  clearTimeout(captionTimer);
+  el.textContent=line;
+  el.className='action-caption mine ultimate-notice show';
+  el.hidden=false;
+  captionTimer=setTimeout(hideCaption,3000);
+ }
+ setTimeout(present,120);
 }
 function hideCaption(){
  clearTimeout(captionTimer);
@@ -1308,6 +1343,7 @@ function banner(text){
 function applySettings(){syncMusic();$('#help').innerHTML=icon('help');$('#menu').innerHTML=icon('menu');$('#threat-toggle').innerHTML=icon('eye')+'<span class="tt-label">Enemy reach</span>';$('#threat-toggle').setAttribute('aria-label','Enemy reach');$('#undo').innerHTML=icon('undo')+'Undo';$('#end-turn').innerHTML='End<i class="et-word"> turn</i> <span>'+icon('next')+'</span>';$('#end-turn').setAttribute('aria-label','End turn');document.body.classList.toggle('reduced-motion',!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('high-contrast',settings.contrast);$('#sound').innerHTML=icon(settings.sound?'sound':'mute');$('#sound').style.opacity=settings.sound?'1':'.45';$('#sound').title=`Sound is ${settings.sound?'on':'off'}`;$('#sound').setAttribute('aria-pressed',String(settings.sound));saveSettings();}
 // Only report a saved local battle after its current position reached storage.
 const localSaveProblems={
+ protected:{status:'Not saved',note:'This version cannot open the previous battle. Save this match separately to keep both.'},
  changed:{status:'Save changed',note:'The saved battle changed in another tab. This position has not been saved.'},
  unavailable:{status:'Not saved',note:'This position could not be saved. Free up space on this device and retry.'}
 };
@@ -1327,11 +1363,20 @@ function leaveAfterSave(leave){
  showSaveProblem(problem,()=>leaveAfterSave(leave));
 }
 function showSaveProblem(problem,retry,finished=false){
- modal(`<h2>${problem.status}</h2><p>${problem.note} Reloading will discard unsaved moves.</p>
-  <div class="modal-actions"><button class="primary" id="retry-save">Retry save</button>
+ const separate=problem===localSaveProblems.protected;
+ modal(`<h2>${problem.status}</h2><p role="alert">${problem.note} Reloading will discard unsaved moves.</p>
+  <div class="modal-actions"><button class="primary" id="retry-save">${separate?'Save separately':'Retry save'}</button>
   <button class="secondary" id="keep-playing">${finished?'View without saving':'Keep playing'}</button>
   <button class="danger" id="discard-and-reload">Reload without saving</button></div>`);
- $('#retry-save').onclick=retry;
+ const key=practiceKey,original=protectedPractice;
+ $('#retry-save').onclick=()=>{
+  if(separate){
+   if(key!==practiceKey||key!==scopedKey(SAVE)||original!==protectedPractice||!restored)return;
+   // The normal write guard checks both slots again, including stale tabs.
+   if(practiceBytes===undefined)practiceBytes=null;
+  }
+  retry();
+ };
  $('#keep-playing').onclick=finished?()=>{restored=false;result();}:closeModal;
  // Do not let pagehide revive the position the player chose to discard.
  $('#discard-and-reload').onclick=()=>{restored=false;location.reload();};
@@ -1344,7 +1389,8 @@ async function recoverPractice(){
  if(!first||s?.phase!=='ended'||s.mode!=='solo'||s.boardTest||s.arenaRun||s.campaignRun)return true;
  if(first.cabinetOwner&&first.cabinetOwner!==collectionUI?.scope)return true;
  try{
-  if(!practiceBytes||localStorage.getItem(practiceKey)!==practiceBytes)return true;
+  const slot=practiceSlot();
+  if(!slot||!practiceBytes||localStorage.getItem(slot)!==practiceBytes)return true;
   const stored=JSON.parse(practiceBytes);
   if(stored?.version!==1||JSON.stringify(stored.state)!==JSON.stringify(s)||!E.compatibleContent(s))return true;
   if(s.botOpponentId)return savePracticeResult(s,first,localStorage)!=='failed';
@@ -1358,10 +1404,13 @@ async function recoverPractice(){
 function savePractice(){
  const status=$('#save-status');
  try{
-  if(practiceBytes===undefined||practiceKey!==scopedKey(SAVE)||(!collectionUI&&!fixedStatOnly()))throw Error('Save unavailable');
-  if(localStorage.getItem(practiceKey)!==practiceBytes){status.textContent='SAVE CHANGED · RELOAD';return 'changed';}
+  if(practiceKey!==scopedKey(SAVE)||(!collectionUI&&!fixedStatOnly()))throw Error('Save unavailable');
+  if(practiceBytes===undefined&&protectedPractice!==undefined){status.textContent='NOT SAVED';return 'protected';}
+  if(practiceBytes===undefined)throw Error('Save unavailable');
+  const slot=practiceSlot();
+  if(!slot||localStorage.getItem(slot)!==practiceBytes){status.textContent='SAVE CHANGED · RELOAD';return 'changed';}
   const current=structuredClone({version:1,state,initial,log}),bytes=JSON.stringify(current);
-  if(bytes!==practiceBytes)localStorage.setItem(practiceKey,bytes);
+  if(bytes!==practiceBytes)localStorage.setItem(slot,bytes);
   practiceBytes=bytes;savedGame=current;status.textContent='● SAVED';
  }catch{status.textContent='SAVE UNAVAILABLE';return 'unavailable';}
 }
@@ -2063,7 +2112,7 @@ function factionHelp(id,team=null){const f=faction(id),g=C.generals.find(x=>x.fa
  const term=k=>{const [t,full,meta]=GLOSSARY[k];return foldCard(t,meta?.short||'',meta?.points||[full],{cls:'fx-term'});};
  const row=u=>{const c=CH[u.characterId],r=definingRule(c);return `<button type="button" class="fx-unit ${u.position?'':'off'}" data-fx-unit="${u.id}" aria-label="${esc(c.name)}: full details">${robot(c.id,u.team,40)}<span class="fx-unit-text"><b data-user-text>${u.isGeneral?'♛ ':''}${esc(c.name)}${u.position||u.isGeneral?'':` <em>${esc(returnLabel(u))}</em>`}</b>${r?`<small data-user-text><i>${esc(r.name)}</i> ${esc(ruleLine(r))}</small>`:''}</span></button>`;};
  modal(closeButton()+`<div class="crew-hero ${id}"><div class="inspect-row crew-info-hero"><span class="crew-hero-portrait">${robot(g.id,'S',112)}<span class="crew-hero-gem crown" aria-hidden="true">${inkIcon('crown',16)}</span></span><div class="crew-hero-text"><div class="crew-hero-kicker" data-user-text>${facKicker(f)}</div><h2>${f.name}</h2><p class="crew-info-role">${esc(factionIdentity(f))}</p></div></div></div>${units.length?`<section class="crew-info-section sb-sec">${sbHead(team===viewTeam()?'Your units':'Rival units')}<div class="fx-units">${units.map(row).join('')}</div></section>`:''}<section class="crew-info-section sb-sec">${sbHead('Rules')}<div class="sb-folds">${foldCard('How '+esc(f.name)+' plays','',factionRules(f),{cls:'fx-rules'})}${terms.map(term).join('')}</div></section><p class="sb-foot">Statuses and shields are public. Hold any unit for full details.</p>`,'match-sheet faction-sheet page-sheet sb-sheet');wireClose();wireFolds($('#modal-root'));$$('#modal-root [data-fx-unit]').forEach(el=>el.onclick=()=>inspect(el.dataset.fxUnit));}
-function eventText(e){const told=Ult?.text(e);if(told)return told;if(e.type==='deploy')return name(e.unitId)+(e.redeployment?' redeployed':' deployed')+' for '+e.cost+' energy.';if(e.type==='freeze')return name(e.unitId)+' Frozen: until thawed or next own turn end.';if(e.type==='chill')return name(e.unitId)+' has '+e.amount+' / 3 Chill.';if(e.type==='chillDecay')return name(e.unitId)+' has '+e.amount+' Chill after turn-end decay.';if(e.type==='thaw')return name(e.unitId)+' Thaws and gains Warm.';if(e.type==='shatter')return name(e.unitId)+' Shattered.';if(e.type==='build')return name(e.actorId)+' builds '+e.name+'.';if(e.type==='buildingReady')return name(e.unitId)+' construction complete.';if(e.type==='buildingDestroyed')return e.name+' destroyed; card returns to discard.';if(e.type==='evolve')return name(e.unitId)+' evolved into '+e.name+'.';if(e.type==='surround')return name(e.unitId)+' took Surround bonus.';if(e.type==='fire')return name(e.unitId)+' fired at '+name(e.targetId)+'.';if(e.type==='travel')return name(e.unitId)+' used '+name(e.entryId)+'.';if(e.type==='repairBuilding')return name(e.unitId)+' repaired '+e.amount+' health.';if(e.type==='ready')return name(e.unitId)+' readied basic '+(e.action==='step'?'Move':'Attack')+'.';if(e.type==='general')return name(e.actorId)+' used '+CH[state.units[e.actorId].characterId].ability.name+'.';if(e.type==='resource')return teamName(e.team)+' '+(e.amount>0?'gained ':'spent ')+Math.abs(e.amount)+' '+(sharedRes(state.players[e.team].faction)||'resource')+'.';if(e.type==='spore')return name(e.unitId)+' gained '+e.amount+' Spores.';if(e.type==='consume')return name(e.unitId)+' had '+e.amount+' Spores consumed.';if(e.type==='root')return name(e.unitId)+' is Rooted through its next turn.';if(e.type==='power')return name(e.unitId)+' gains Power +'+e.amount+'.';if(e.type==='fieldTriggered')return name(e.unitId)+' triggered a '+e.kind+' field.';if(e.type==='basic')return (e.team==='S'?'South':'North')+' · '+name(e.actorId)+' used basic '+({step:'Move',jab:'Attack',handoff:'Pass'}[e.mode])+'.';if(e.type==='play')return `${e.team==='S'?'South':'North'} · ${name(e.actorId)} used ${e.mode==='printed'?CA[e.cardId].name:e.mode}.`;if(e.type==='damage')return `${name(e.unitId)} took ${e.amount} damage${e.absorbed?` (${e.absorbed} shielded)`:''}.`;if(e.type==='ko')return state.deploymentMode==='paid'?`${name(e.unitId)} ${e.permanent?'is permanently knocked out.':'knocked out; 1 paid redeploy available.'}`:`${name(e.unitId)} is returning.`;if(e.type==='bank')return `${teamName(e.team)} banked a core!`;if(e.type==='armed')return `${name(e.unitId)} began extraction.`;if(e.type==='pickup')return `${name(e.unitId)} took the core.`;if(e.type==='respawn')return `${name(e.unitId)} returned.`;if(e.type==='echo')return `Signal echoed to ${name(e.unitId)}.`;if(e.type==='disarmed')return 'Extraction interrupted.';if(e.type==='turn')return `—— ${teamName(e.team)} · turn ${Math.ceil(state.globalTurn/2)} ——`;return null;}
+function eventText(e){const told=Ult?.text(e);if(told)return told;if(e.type==='cycle')return teamName(e.team)+' cycled a card.';if(e.type==='deploy')return name(e.unitId)+(e.redeployment?' redeployed':' deployed')+' for '+e.cost+' energy.';if(e.type==='freeze')return name(e.unitId)+' Frozen: until thawed or next own turn end.';if(e.type==='chill')return name(e.unitId)+' has '+e.amount+' / 3 Chill.';if(e.type==='chillDecay')return name(e.unitId)+' has '+e.amount+' Chill after turn-end decay.';if(e.type==='thaw')return name(e.unitId)+' Thaws and gains Warm.';if(e.type==='shatter')return name(e.unitId)+' Shattered.';if(e.type==='build')return name(e.actorId)+' builds '+e.name+'.';if(e.type==='buildingReady')return name(e.unitId)+' construction complete.';if(e.type==='buildingDestroyed')return e.name+' destroyed; card returns to discard.';if(e.type==='evolve')return name(e.unitId)+' evolved into '+e.name+'.';if(e.type==='surround')return name(e.unitId)+' took Surround bonus.';if(e.type==='fire')return name(e.unitId)+' fired at '+name(e.targetId)+'.';if(e.type==='travel')return name(e.unitId)+' used '+name(e.entryId)+'.';if(e.type==='repairBuilding')return name(e.unitId)+' repaired '+e.amount+' health.';if(e.type==='ready')return name(e.unitId)+' readied basic '+(e.action==='step'?'Move':'Attack')+'.';if(e.type==='general')return name(e.actorId)+' used '+CH[state.units[e.actorId].characterId].ability.name+'.';if(e.type==='resource')return teamName(e.team)+' '+(e.amount>0?'gained ':'spent ')+Math.abs(e.amount)+' '+(sharedRes(state.players[e.team].faction)||'resource')+'.';if(e.type==='spore')return name(e.unitId)+' gained '+e.amount+' Spores.';if(e.type==='consume')return name(e.unitId)+' had '+e.amount+' Spores consumed.';if(e.type==='root')return name(e.unitId)+' is Rooted through its next turn.';if(e.type==='power')return name(e.unitId)+' gains Power +'+e.amount+'.';if(e.type==='fieldTriggered')return name(e.unitId)+' triggered a '+e.kind+' field.';if(e.type==='basic')return (e.team==='S'?'South':'North')+' · '+name(e.actorId)+' used basic '+({step:'Move',jab:'Attack',handoff:'Pass'}[e.mode])+'.';if(e.type==='play')return `${e.team==='S'?'South':'North'} · ${name(e.actorId)} used ${e.mode==='printed'?CA[e.cardId].name:e.mode}.`;if(e.type==='damage')return `${name(e.unitId)} took ${e.amount} damage${e.absorbed?` (${e.absorbed} shielded)`:''}.`;if(e.type==='ko')return state.deploymentMode==='paid'?`${name(e.unitId)} ${e.permanent?'is permanently knocked out.':'knocked out; 1 paid redeploy available.'}`:`${name(e.unitId)} is returning.`;if(e.type==='bank')return `${teamName(e.team)} banked a core!`;if(e.type==='armed')return `${name(e.unitId)} began extraction.`;if(e.type==='pickup')return `${name(e.unitId)} took the core.`;if(e.type==='respawn')return `${name(e.unitId)} returned.`;if(e.type==='echo')return `Signal echoed to ${name(e.unitId)}.`;if(e.type==='disarmed')return 'Extraction interrupted.';if(e.type==='turn')return `—— ${teamName(e.team)} · turn ${Math.ceil(state.globalTurn/2)} ——`;return null;}
 function effects(events,delay=0){if(Combat.enabled()){if(!Combat.tells(events)){Combat.reset(true);Combat.tally(events,e=>{const p=e.position||E.entity(state,e.unitId)?.position;return p&&xy(p);},delay);}}else setTimeout(()=>{for(const e of events.filter(e=>['damage','heal','shield'].includes(e.type))){const p=e.position||E.entity(state,e.unitId)?.position;if(!p)continue;const v=xy(p),text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('x',v.x);text.setAttribute('y',v.y-34);text.setAttribute('class',`float-text ${e.type}`);text.setAttribute('text-anchor','middle');text.textContent=e.type==='damage'?`−${e.amount}`:`+${e.amount}${e.type==='shield'?' ◆':''}`;text.style.transformOrigin=`${v.x}px ${v.y-40}px`;$('#effects').append(text);setTimeout(()=>text.remove(),1100);}},delay);if(events.some(e=>e.type==='bank')){sound('bank');banner('CORE BANKED');}}
 async function commitCampaign(command,fromBot){
  if(campaignPending||(!fromBot&&!humanTurn())||(fromBot&&state.activeTeam!=='N'))return;
@@ -2135,13 +2184,13 @@ function syncBattleAccess(open=modalOpen){
  // A sheet over the board ends the forecast. Closing it asks again.
  showForecast();
 }
-function modal(html,className=''){spotlight.hide();const rushButton=$('#rival-skip');if(rushButton)rushButton.hidden=true;if(screenRelease){const release=screenRelease;screenRelease=null;try{release();}catch{}}clearTurnNote();if(/(?:regal-detail-popup|painted-popup)/.test(html)){clearTimeout(toast.timer);$('#toast').classList.remove('show');}if(entryActive())cancelEntry();if(!swappingLanding)landingPages.clear();const wasModal=modalOpen;const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}if(!wasModal||document.body.classList.contains('board-focus'))setBoardFocus(false);modalResizeObserver?.disconnect();syncBattleAccess(true);ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';$('#modal-root').innerHTML=`<div class="overlay"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(!wasModal&&state.mode==='local')renderHand();const dialog=$('#modal-root .modal');
+function modal(html,className=''){spotlight.hide();const rushButton=$('#rival-skip');if(rushButton)rushButton.hidden=true;if(screenRelease){const release=screenRelease;screenRelease=null;try{release();}catch{}}clearTurnNote();if(/(?:regal-detail-popup|painted-popup)/.test(html)){clearTimeout(toast.timer);$('#toast').classList.remove('show');}if(entryActive())cancelEntry();if(!swappingLanding)landingPages.clear();const wasModal=modalOpen;const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}if(!wasModal||document.body.classList.contains('board-focus'))setBoardFocus(false);modalResizeObserver?.disconnect();syncBattleAccess(true);ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';const fromHome=!!$('#modal-root .home-shell,#modal-root>.home-origin');$('#modal-root').innerHTML=`<div class="overlay${fromHome?' home-origin':''}"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(!wasModal&&state.mode==='local')renderHand();const dialog=$('#modal-root .modal');
  themeDialog(dialog,dialog.querySelector('[data-cohesive-home]')?E.factionOf(activeDeck()):null);
  const framedScroll=dialog.matches('.arena-page,.pause-sheet,.quest-board,.friend-room,.reserve-journal,.home-preferences-sheet,.difficulty-sheet')||!!dialog.querySelector('#online-create');
  let scrollHost=dialog;
  if(framedScroll){
   dialog.classList.add('has-inner-paper');scrollHost=document.createElement('div');scrollHost.className='inner-paper-scroll';
-  for(const item of [...dialog.children])if(!item.matches('.close-modal,.lobby-back'))scrollHost.append(item);
+  for(const item of [...dialog.children])if(!item.matches('.close-modal,.lobby-back')||dialog.classList.contains('fp-friend'))scrollHost.append(item);
   dialog.append(scrollHost);
   if(dialog.classList.contains('pause-sheet')){const heading=scrollHost.querySelector('.sheet-heading');if(heading){heading.classList.add('battle-pause-heading');dialog.insertBefore(heading,scrollHost);}}
   if(dialog.classList.contains('friend-room')){
@@ -2243,6 +2292,24 @@ const account=new Account({changed:why=>{
  }
  renderProfileChip();
 }});authAccount=account;
+// Use the same account and progression gates on every page. Only these
+// menu destinations are accepted from a Campaign return link.
+function openPlace(id){
+ switch(id){
+  case 'campaign-trail':return campaignLink();
+  case 'home-ranked':return openRanked();
+  case 'home-arenas':return openArenas();
+  case 'home-chests':return showChests();
+  case 'play-friend':return onlineIntro();
+  case 'quick-play':returnHome=true;return setup(activeDeck().id);
+  case 'home-help':return openHelpHub();
+ }
+}
+wireMore(document,id=>{
+ if(canonicalActive&&$('.relay-chest-page-host')){
+  void closeCanonicalView({navigate:false,leave:true}).then(ok=>{if(ok)openPlace(id);});
+ }else openPlace(id);
+});
 const HOME_TABS=[['battle','Battle','jab'],['decks','Decks','card'],['factions','Factions','crown']];
 // Retain complete live pages (event handlers, accessibility and catalog scroll included).
 // Only clean top-level landings are reusable. Any settings/deck/account/game action that
@@ -2465,19 +2532,19 @@ function profileChipHTML(){const fid=E.factionOf(activeDeck()),g=C.generals.find
  return `<button id="profile" class="profile-chip" aria-label="Account: ${esc(account.signedIn?account.name:'Guest')}"><span class="avatar ${fid}">${robot(g.id,'S',46)}</span><span class="who"><b data-user-text>${esc(account.signedIn?account.name:'Guest')}</b><small>${status}</small></span></button>`;}
 // Local record: wins against the bot, streaks and a cosmetic title. Kept on this device.
 function recordCardHTML(){const r=X.rank(record),f=Object.entries(record.byFaction).filter(([id])=>faction(id)).sort((a,b)=>b[1].games-a[1].games);return `<div class="record-card" data-user-text><div class="record-top"><span class="record-rank">${esc(r.name)}</span><span class="record-next">${record.games?(r.next?plural(r.toNext,'win')+' to '+esc(r.next):'Top title reached'):'Win a battle against the bot to earn your first title.'}</span></div><div class="record-stats"><div><b>${record.wins}</b><small>Wins</small></div><div><b>${record.games}</b><small>Battles</small></div><div><b>${record.streak}</b><small>Streak</small></div><div><b>${record.bestStreak}</b><small>Best streak</small></div></div>${f.length?`<div class="record-factions">${f.map(([id,v])=>`<span class="${id}">${inkIcon(factionIcon(id),16)} ${esc(faction(id).species||faction(id).name)} <b>${v.wins}/${v.games}</b></span>`).join('')}</div>`:''}${record.daily.wins?`<p class="record-note">Daily battles won: ${record.daily.wins} · best streak ${plural(record.daily.best,'day')}.</p>`:''}${record.fastestWin?`<p class="record-note">Fastest General Assault win: ${plural(record.fastestWin,'round')}.</p>`:''}<p class="record-note">Battles against the bot. Kept on this device.</p></div>`;}
-function syncMessage(ownedFactions){
+function syncMessage(){
  if(syncState==='blocked')return 'Saved decks could not be read. Sync paused.';
  if(!collectionUI)return 'Collection unavailable. Reload to retry sync.';
  if(syncState==='saving')return 'Saving your decks…';
  if(syncState==='limit')return 'Saved on this device. Remove a deck to sync within the '+syncLimit+'-deck limit.';
  if(syncState==='offline')return 'Server unreachable. Decks saved here. Sync later.';
- return `${savedDecks.length} saved deck recipe${savedDecks.length===1?'':'s'} synced · ${ownedFactions} starter faction${ownedFactions===1?'':'s'} unlocked.`;
+ return savedDecks.length?plural(savedDecks.length,'deck')+' synced':'No saved decks yet';
 }
-function syncDot(){return syncState==='limit'||syncState==='blocked'?'offline '+syncState:syncState;}
+function syncDot(){return !collectionUI?'offline':syncState==='limit'||syncState==='blocked'?'offline '+syncState:syncState;}
 function renderProfileChip(){
  const status=$('.audit-sync-copy');
  if(status){
-  status.textContent=syncMessage(Number(status.dataset.owned));
+  status.textContent=syncMessage();
   status.previousElementSibling.className='sync-dot '+syncDot();
  }
  const el=$('#profile');if(!el)return;el.outerHTML=profileChipHTML();$('#profile').onclick=()=>welcome('account');}
@@ -2577,27 +2644,14 @@ const homeViews={
    house:{crew:C.characters,team:unlocked?act.characters.map(id=>CH[id]):[],general:unlocked&&A&&g?g:null,ring:deckRing(),crewState:id=>collectionState(id),crewRarity:id=>rarityLabel('unit',id)}});
  },
  account(){
-  const signedProfile=collectionUI?.authoritative?collectionUI.snapshot():null,arenaView=collectionUI?.getArenaView?.()?.current,ownedFactions=collectionUI?.campaign?.()?.tracks?.filter(t=>t.owned).length??0;
-  const profileStats=signedProfile?`<section class="account-progression"><h3>Account progression</h3><div class="account-stat-grid"><span><b>${signedProfile.ranked?.trophies??0}</b>Trophies</span><span><b>${signedProfile.rankedRecord?.wins??0}</b>Ranked wins</span><span><b>${ownedFactions}/4</b>Factions</span></div><p class="record-arena">${esc(arenaView?.name||'Lily Pool')} · Level cap ${arenaView?.cap??'—'}</p><p class="record-line"><strong>Ranked record</strong><span>${signedProfile.rankedRecord?.wins??0} W · ${signedProfile.rankedRecord?.losses??0} L · ${signedProfile.rankedRecord?.draws??0} D</span></p><p class="record-line"><strong>All modes</strong><span>${signedProfile.verifiedWins??0} verified ${signedProfile.verifiedWins===1?'win':'wins'}</span></p><p><b>General XP</b> is earned by individual generals. See Factions for each general.</p></section>`:'<p>Collection progress is connecting. Try Sync now if unavailable.</p>';
-  if(!account.online())return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card"><p>Accounts: website or installed app. Offline decks stay on this device.</p></div>`;
-  if(account.signedIn)return `<div class="home-head"><h2 data-user-text>Account</h2></div><div class="account-card signed"><div class="account-who">${robot(C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,'S',64)}<div><b data-user-text>${esc(account.name)}</b><small data-user-text>Username · public player name</small></div></div>
-   <div class="sync-line"><span class="sync-dot ${syncDot()}"></span><span role="status" class="audit-sync-copy" data-owned="${ownedFactions}">${syncMessage(ownedFactions)}</span></div>
-   <div class="modal-actions"><button id="sync-now" class="secondary">Sync now</button><button id="sign-out" class="secondary">Sign out</button></div>${profileStats}${account.session.googleOnly?'<section class="account-recovery"><p>This account uses Google sign-in. Manage account recovery through Google.</p></section>':`<details class="account-recovery"><summary>Recovery key · ${account.session.recoveryEnabled?'enabled':'not set'}</summary><p>Create a single-use recovery key to reset your password if lost. No email needed. Generating a new key replaces the old one.</p><form id="recovery-generate" class="account-form"><label>Current password<input id="recovery-current" type="password" autocomplete="current-password" maxlength="128" required></label><button class="primary" type="submit">Generate recovery key</button><p id="recovery-status" role="status" hidden></p></form><div id="recovery-reveal" hidden><p>Save this key privately now. It will never be shown again.</p><output id="recovery-key"></output><button id="recovery-hide" class="secondary" type="button">I saved it</button></div></details>`}<p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;
-  const create=accountMode==='create',recover=accountMode==='recover';
-  return `<div class="home-head"><button type="button" class="account-back" data-home-tab="battle" aria-label="Back to Home"><span aria-hidden="true">‹</span></button><h2 data-user-text>${recover?'Recover account':create?'Create account':'Sign in'}</h2></div><div class="account-card">
-   <div class="mode-switch" role="radiogroup" aria-label="Account"><button role="radio" data-account-mode="signin" aria-checked="${!create&&!recover}">Sign in</button><button role="radio" data-account-mode="create" aria-checked="${create}">Create account</button></div>
-   ${recover?'':'<button type="button" id="acct-google" hidden>Continue with Google</button>'}<form id="account-form" class="account-form" novalidate>${create?'<p class="account-warn" data-user-text>Next, set up a recovery key in Account settings.</p>':recover?'<p class="account-warn">Your one-time key signs out every other device. Relay cannot recover accounts without it.</p>':''}<label>Username <small>3–20 characters</small><input id="acct-user" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" aria-describedby="acct-user-err"><span id="acct-user-err" class="field-error" hidden></span></label>
-   ${recover?'<label>Recovery key<input id="acct-recovery" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="96" placeholder="Saved recovery key" required></label>':''}<label for="acct-pass">${recover?'New password':'Password'}</label><span class="pw-wrap"><input id="acct-pass" name="password" type="password" maxlength="128" autocomplete="${create||recover?'new-password':'current-password'}" required placeholder="${create||recover?'8+ characters':''}" aria-describedby="acct-pass-err"><button type="button" id="pw-toggle" class="pw-toggle" aria-controls="acct-pass" aria-pressed="false" aria-label="Show password">Show</button></span><span id="acct-pass-err" class="field-error" hidden></span>${!create&&!recover?'<button type="button" class="account-forgot secondary" data-account-mode="recover">Forgot password?</button>':''}
-   <p id="account-error" class="account-error" role="alert" hidden></p>
-</form>
-   <p class="account-fine" data-user-text>${recover?'Use your saved key and choose a new password.':create?'No email needed. Start an account-backed collection.':'Sign in to access your collection and progression on this device.'}</p></div>`;}
+  if(!account.online()||!account.signedIn)return accountPage({online:account.online(),mode:accountMode});
+  const own=collectionUI?.authoritative?collectionUI.snapshot():null,arenaView=collectionUI?.getArenaView?.()?.current;
+  return accountPage({online:true,name:account.name,connecting:!!collectionUI,general:C.generals.find(x=>x.faction===E.factionOf(activeDeck())).id,
+   progress:own&&{trophies:own.ranked?.trophies??0,wins:own.rankedRecord?.wins??0,losses:own.rankedRecord?.losses??0,draws:own.rankedRecord?.draws??0,verified:own.verifiedWins??0,
+    factions:collectionUI.campaign?.()?.tracks?.filter(t=>t.owned).length??0,arena:arenaView?.name||'Lily Pool',cap:arenaView?.cap??'—'},
+   sync:syncMessage(),dot:syncDot(),rank:X.rank(record).name,record:recordCardHTML(),googleOnly:account.session.googleOnly,recoveryEnabled:account.session.recoveryEnabled});
+ }
 };
-
-function accountActionFooter(){
- if(account.signedIn||!account.online())return '';
- const label=accountMode==='recover'?'Reset password':accountMode==='create'?'Create account':'Sign in';
- return `<div class="account-action-footer"><button id="account-submit" class="primary" type="submit" form="account-form">${label}</button><p class="account-privacy"><a href="./privacy/">Privacy Policy</a></p></div>`;
-}
 let starterFilter='all',homeReturn=null;
 function inspectorFace(c,team,cost){return collectionFace(c,cost);}
 function defSheet(id,back){const c=CA[id];if(!c)return;
@@ -2754,9 +2808,9 @@ function welcome(tab=homeTab,unit=null,restore=null){audio.scene(false);const ar
  const actions=`<button id="home-sound" class="icon-btn" aria-label="${settings.sound?'Turn sound off':'Turn sound on'}">${icon(settings.sound?'sound':'mute')}</button><button id="learn" class="icon-btn" aria-label="How to play">${icon('help')}</button>`;
  const scene=tab==='battle'?()=>homeViews.battle():tab==='factions'?()=>openFaction?factionRoster(openFaction,unit):factionLanding():()=>learnLanding({settingsHTML:gardenSettings()});
  modal(illustrated?`<div class="home-shell" data-illustrated-home data-exact-home>${scene()}${gardenDock(tab)}</div>`:
- `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}><header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>
- <div class="home-view home-${tab}${tab==='account'&&!account.signedIn&&account.online()?' guidebook':''}">${tab==='account'?'<div class="account-page-scroll" role="region" aria-label="Account and battle record">'+homeViews.account()+(account.signedIn?'<h3 class="local-record-heading">This device · practice record</h3>'+recordCardHTML():'')+accountActionFooter()+'</div><p class="account-scroll-cue" hidden>Scroll for more account details</p>':homeViews[tab]()}</div>
- ${tab==="decks"||tab==="account"?gardenDock(tab):`<nav class="home-tabs" aria-label="Main menu">${HOME_TABS.map(([id,label])=>`<button data-home-tab="${id}" class="${id===tab?'active':''}" ${id===tab?'aria-current="page"':''}>${SB.navIcon(id)}<span>${label}</span></button>`).join('')}</nav>`}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
+ `<div class="home-shell"${tab==='decks'?' data-catalog-shell':''}>${tab==='account'?'':`<header class="home-top">${profileChipHTML()}<div class="home-actions">${actions}</div></header>`}
+ <div class="home-view home-${tab}">${homeViews[tab]()}</div>
+ ${gardenDock(tab)}</div>`,'welcome home'+(illustrated?' illustrated-lobby exact-lobby':tab==='decks'?' deck-catalog-home':''));
  const homePaint=$('#modal-root .home-menu-paint');if(homePaint&&!homePaint.closest('[data-menu-painted]'))homePaint.decode().then(()=>{homePaint.closest('.home-command-menu')?.setAttribute('data-menu-painted','');}).catch(()=>{});
  const landingBitmap=$('#modal-root .secondary-approved-bitmap');if(landingBitmap&&!landingBitmap?.getAttribute('src')?.startsWith('arena-environments/'))paintLanding(landingBitmap,!preparingLanding);
  for(const im of $$('#modal-root .figurine image[href]')){
@@ -2769,7 +2823,7 @@ function welcome(tab=homeTab,unit=null,restore=null){audio.scene(false);const ar
  const pref=$('#secondary-settings-trigger');if(pref)pref.onclick=()=>{const back=settingsReturn('#secondary-settings-trigger');returnHome=true;modal(`<header class="guide-head">${closeButton()}<h2>Game preferences</h2></header><div class="help-body">${prefsHTML()}</div>`,'match-sheet standard-sheet home-origin-sheet home-preferences-sheet guidebook option-sheet');bindPrefs();$$('.home-preferences-sheet .toggle-line').forEach(row=>{const input=row.querySelector('input');if(!input)return;const state=document.createElement('span');state.className='preference-state';state.setAttribute('aria-hidden','true');const sync=()=>state.textContent=input.checked?'ON':'OFF';sync();input.addEventListener('change',sync);row.append(state);});$('[data-close]').onclick=back;};
 
  if(!preparingLanding&&$('.sb-dc-name,.sb-porch')){fitDeckNames();fitHomePorch();document.fonts?.ready.then(()=>{fitDeckNames();fitHomePorch();});}
- const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.id==='profile'&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
+ const view=$('.home-view');if(view)view.scrollTop=0;setTimeout(()=>{if(document.activeElement?.matches('#profile,#sync-now,.ac-back')&&!welcome.kb)document.activeElement.blur();welcome.kb=false;},40); // no focus ring on arrival; Tab still starts at the top
  if($('#profile'))$('#profile').onclick=e=>{welcome.kb=e.detail===0;welcome('account');if(welcome.kb)$('#profile')?.focus({preventScroll:true});};
  if(homeOpener){const t=$(homeOpener);homeOpener=null;if(t&&(document.activeElement===document.body||!$('#modal-root').contains(document.activeElement)||document.activeElement?.id==='profile'))t.focus({preventScroll:tab==='decks'});}
  if($('#view-crew'))$('#view-crew').onclick=()=>navigateWelcome('decks');
@@ -2957,13 +3011,13 @@ function confirmBattle(){
 }
 async function signOutAccount(){
  const finish=()=>location.replace(location.pathname+'?tab=account');
- const checking=()=>modal('<h2>Signed out on this device</h2><p role="status">Checking server sign-out…</p>');
+ const checking=()=>modal('<h2>Signed out on this device</h2><p role="status">Checking server sign-out…</p>','account-out');
  const warning='<h2>Signed out on this device</h2><p role="alert">Relay could not confirm sign-out on the server. Your previous session may still be active.</p>';
- const next='<button class="secondary" id="logout-continue">Continue</button>';
+ const next='<button class="ac-cloth" data-cloth="sand" id="logout-continue">Continue</button>';
  let dismissed=false;
  function retry(){
   return new Promise(resolve=>{
-   modal(warning+'<p>Reconnect and retry within one minute.</p><div class="modal-actions"><button class="primary" id="logout-retry">Retry sign-out</button>'+next+'</div>');
+   modal(warning+'<p>Reconnect and retry within one minute.</p><div class="modal-actions">'+next+'<button class="ac-cloth" data-cloth="red" id="logout-retry" aria-label="Retry sign-out">Retry</button></div>','account-out');
    const timer=setTimeout(()=>answer(false),60000);
    const leave=()=>answer(false);
    function answer(value){
@@ -2980,30 +3034,32 @@ async function signOutAccount(){
  checking();
  const {confirmed}=await request;
  if(confirmed||dismissed){finish();return;}
- modal(warning+'<div class="modal-actions">'+next+'</div>');
+ modal(warning+'<div class="modal-actions">'+next+'</div>','account-out');
  $('#logout-continue').onclick=finish;
 }
 function wireAccount(){
- const page=$('.home-account'),scroll=page?.querySelector('.account-page-scroll'),cue=page?.querySelector('.account-scroll-cue'),vv=window.visualViewport;
+ const page=$('.home-account'),scroll=page?.querySelector('.account-page-scroll'),vv=window.visualViewport;
  if(page&&scroll){
   let raf=0;
   const revealFocus=()=>{const active=document.activeElement;if(!active||!scroll.contains(active)||!active.matches('input,textarea,select'))return;
    const a=active.getBoundingClientRect(),r=scroll.getBoundingClientRect();
-   if(a.bottom>r.bottom-8)scroll.scrollTop+=a.bottom-r.bottom+12;
+   // From the last field, keep the main button in view too when both fit.
+   const end=active.id==='acct-pass'?$('#account-submit').getBoundingClientRect().bottom:0,bottom=end-a.top<r.height-20?Math.max(a.bottom,end):a.bottom;
+   if(bottom>r.bottom-8)scroll.scrollTop+=bottom-r.bottom+12;
    else if(a.top<r.top+8)scroll.scrollTop-=r.top+8-a.top;
   };
   const sync=()=>{if(!page.isConnected)return;
    const keyed=!!vv&&vv.height<innerHeight-90&&page.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
    if(keyed){page.dataset.softKeyboard='1';page.closest('.modal')?.style.setProperty('--account-visible-height',Math.round(vv.height)+'px');}
    else{delete page.dataset.softKeyboard;page.closest('.modal')?.style.removeProperty('--account-visible-height');}
-   if(cue){const more=scroll.scrollHeight-scroll.clientHeight>4&&scroll.scrollTop+scroll.clientHeight<scroll.scrollHeight-4;cue.hidden=!more;}
   };
   const changed=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{sync();revealFocus();});};
-  scroll.addEventListener('scroll',sync,{passive:true});page.addEventListener('focusin',changed);page.addEventListener('focusout',changed);vv?.addEventListener('resize',changed);window.addEventListener('resize',changed);
-  const ro=new ResizeObserver(sync);ro.observe(scroll);const card=scroll.querySelector('.account-card');if(card)ro.observe(card);
+  page.addEventListener('focusin',changed);page.addEventListener('focusout',changed);vv?.addEventListener('resize',changed);window.addEventListener('resize',changed);
+  fitAccountName(page);document.fonts?.ready.then(()=>fitAccountName(page));
+  const ro=new ResizeObserver(()=>{sync();fitAccountName(page);});ro.observe(scroll);
   const prev=screenRelease;screenRelease=()=>{cancelAnimationFrame(raf);ro.disconnect();vv?.removeEventListener('resize',changed);window.removeEventListener('resize',changed);prev?.();};requestAnimationFrame(sync);
  }
- if($('#acct-google'))void import('./google-account.js').then(({wireGoogleAccount})=>wireGoogleAccount($('#acct-google'),{entry:new URLSearchParams(location.search).get('play')==='ranked'?'ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'campaign':'default',onError:m=>{const e=$('#account-error');if(e){e.textContent=m;e.hidden=false;}}})).catch(()=>{const b=$('#acct-google');if(b){b.hidden=false;b.disabled=true;b.textContent='Google sign-in unavailable';}});
+ if($('#acct-google'))void import('./google-account.js').then(({wireGoogleAccount})=>wireGoogleAccount($('#acct-google'),{entry:new URLSearchParams(location.search).get('play')==='ranked'?'ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'campaign':'default',onError:m=>{const e=$('#account-error');if(e){e.textContent=m;e.hidden=false;}}})).catch(()=>{const b=$('#acct-google');if(b){b.disabled=true;b.title=b.textContent='Google sign-in unavailable';}});
  if($('[data-keep-local]'))$('[data-keep-local]').onclick=()=>{welcome('decks');$('[data-catalog-tab="my"]')?.click();};
  if($('[data-start-new]'))$('[data-start-new]').onclick=()=>{accountMode='create';welcome('account');$('#acct-user')?.focus();};
  $$('[data-account-mode]').forEach(el=>el.onclick=()=>{accountMode=el.dataset.accountMode;welcome('account');});
@@ -3015,7 +3071,7 @@ function wireAccount(){
   if((create||recover)&&password.length<8)return field('acct-pass','Passwords need at least 8 characters.');if(!password)return field('acct-pass','Enter your password.');
   btn.disabled=true;btn.textContent=recover?'Recovering…':create?'Creating…':'Signing in…';
   try{const local={decks:[],activeDeck:{}},p=recover?await account.recoverPassword({username,recoveryKey:$('#acct-recovery')?.value,password}):create?await account.signUp({username,password},local):await account.signIn({username,password},local);School.attach(account,create);location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'&entry=campaign':''));}
-  catch(x){btn.disabled=false;btn.textContent=recover?'Reset password':create?'Create account':'Sign in';show(x.message);}};
+  catch(x){btn.disabled=false;btn.textContent=accountLabel(accountMode);show(x.message);}};
  if($('#recovery-generate'))$('#recovery-generate').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),status=$('#recovery-status'),reveal=$('#recovery-reveal'),out=$('#recovery-key');b.disabled=true;status.hidden=true;out.textContent='';reveal.hidden=true;try{const key=await account.generateRecovery($('#recovery-current').value);if(!f.isConnected)return;out.textContent=key;reveal.hidden=false;reveal.scrollIntoView({block:'nearest'});}catch(x){if(f.isConnected){status.textContent=x.message;status.hidden=false;}}finally{if(f.isConnected){$('#recovery-current').value='';b.disabled=false;}}};
  if($('#recovery-hide'))$('#recovery-hide').onclick=()=>{$('#recovery-key').textContent='';$('#recovery-reveal').hidden=true;welcome('account');};
  if($('#sync-now'))$('#sync-now').onclick=syncAccount;
@@ -3147,7 +3203,9 @@ function crewBuilder(draft=structuredClone(activeDeck()),tab='faction',drafts=ne
  if(!$('.wb-shell')&&!drafts.size&&!$('.realm-inspector'))wbFolded=true;
  const scroll=$('.wb-shell')?.dataset.realm===fid?$('.wb-view').scrollTop:0,spellText=c=>size===4&&c.assaultText?c.assaultText:c.text;
  const all=[...signatures,...draft.commonCards],avg=all.length?(all.reduce((n,id)=>n+CA[id].energy,0)/all.length).toFixed(1):'–';
- const library=C.cards.filter(c=>ownedCard(c.id)&&c.kind==='common'&&(tab==='faction'?c.faction===fid:!c.faction)).sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
+ const shared=C.cards.filter(c=>c.kind==='common'&&(!c.faction||c.faction===fid)&&ownedCard(c.id));
+ const libraries={faction:shared.filter(c=>c.faction===fid),neutral:shared.filter(c=>!c.faction)};
+ const library=libraries[tab].sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
    const mini=(c,extra='')=>collectionFace(c,c.energy)+extra;
  const count=id=>draft.commonCards.filter(x=>x===id).length;
  const folded=wbFolded&&remaining>=0;
@@ -3170,7 +3228,7 @@ function crewBuilder(draft=structuredClone(activeDeck()),tab='faction',drafts=ne
    <div class="wb-sub" data-user-text><h3>${esc(f.name)}</h3><small>Tap a unit to add or remove it</small><button class="wb-jump" data-jump-shared>Shared cards ↓</button></div>
    <div class="wb-crew-grid">${C.characters.filter(c=>c.faction===fid&&ownedCard(c.id)).map(c=>{const n=draft.characters.indexOf(c.id),sp=c.signatureCardIds.length;return `<article class="wb-unit ${n>=0?'active':''}"><button class="unit-select" aria-label="${esc(c.name)}, ${c.deploymentCost} energy, ${rarityLabel('unit',c.id)}" data-robot="${c.id}"${rarityAttrs('unit',c.id)} aria-pressed="${n>=0}">${n>=0?`<span class="pick-number" aria-label="In your crew">✓${''}</span>`:''}${realmCard(c)}<span class="wb-status" data-user-text>${n>=0?'In deck':'Add to deck'}</span></button><button class="wb-info" data-peek="${c.id}" aria-label="Details: ${c.name}, abilities and spells">${inkIcon('info',16)}<span>Details</span></button></article>`;}).join('')}</div>
    <div class="wb-sub" data-user-text><h3>Shared cards <b>${draft.commonCards.length}/${slots}</b></h3><small>Tap a card to read it</small></div>
-   <div class="seg wb-tabs" role="tablist" aria-label="Shared cards" id="wb-shared"><button data-tab="faction" role="tab" aria-checked="${tab==='faction'}" aria-selected="${tab==='faction'}">${f.species} · ${C.cards.filter(c=>c.kind==='common'&&c.faction===fid).length}</button><button data-tab="neutral" role="tab" aria-checked="${tab==='neutral'}" aria-selected="${tab==='neutral'}">Neutral · ${C.cards.filter(c=>c.kind==='common'&&!c.faction).length}</button></div>
+   <div class="seg wb-tabs" role="tablist" aria-label="Shared cards" id="wb-shared"><button data-tab="faction" role="tab" aria-checked="${tab==='faction'}" aria-selected="${tab==='faction'}">${f.species} · ${libraries.faction.length}</button><button data-tab="neutral" role="tab" aria-checked="${tab==='neutral'}" aria-selected="${tab==='neutral'}">Neutral · ${libraries.neutral.length}</button></div>
    <div class="spell-library wb-lib">${library.map(c=>{const n=count(c.id),k=cardKind(c);return `<article class="wb-card ${k} ${c.faction||'neutral'} ${n?'in-deck':''}"><button class="wb-face"${paintedMark(c)} data-card-info="${c.id}"${rarityAttrs('card',c.id)} aria-label="${esc(c.name)}: read card, ${rarityLabel('card',c.id)} rarity">${collectionFace(c,c.energy)}</button><div class="wb-count"><button data-minus="${c.id}" aria-label="Remove ${esc(c.name)}" ${!n?'disabled':''}>−</button><span class="pips" aria-label="${n} of 2 in deck"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i></span><button data-plus="${c.id}" aria-label="Add ${esc(c.name)}${n>=2?'. Two copies already, the most a deck can hold':remaining<=0?'. Deck is full at 14':''}" ${n>=2||remaining<=0?`aria-disabled="true" data-block="${n>=2?'Max 2 copies/deck.':'Deck full: 14 cards. Remove 1 first.'}"`:''}>+</button></div></article>`;}).join('')}</div>
   </section>
  </div>
@@ -3293,7 +3351,7 @@ function wireCrewPager(root){const pager=root.querySelector('.crew-pager'),tabs=
 function boardLegend(legendHex){const B=C.help.board,row=(k,pic)=>B[k]?`<div class="legend-row">${pic}<span><b>${B[k].title||''}</b>${ptsHTML(B[k].points)}</span></div>`:'';
  return row('move',legendHex('#00ceff'))+row('target',legendHex('#ff5258'))+row('chosen',legendHex('#ffad04'))+row('readiness','<svg width="34" height="34" viewBox="-17 -17 34 34"><circle cx="-7" r="7" fill="#3dafa5" stroke="#102225" stroke-width="1.8"/><circle cx="8" r="7" fill="#df785e" stroke="#102225" stroke-width="1.8"/></svg>')+row('badges','<svg width="34" height="34" viewBox="-17 -17 34 34"><circle r="12" fill="#3dafa5" stroke="#102225" stroke-width="2.2"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">5</text></svg>')+row('reach',legendHex('#ac82d6'))+row('circuit','<svg width="34" height="34" viewBox="-17 -17 34 34"><line x1="-14" y1="0" x2="14" y2="0" stroke="#f4c443" stroke-width="4"/></svg>')+(B.inspection?`<p class="sb-foot">${linkify(tidyPoints(B.inspection.points).join(' '))}</p>`:'');}
 const guideMedallion=(i,n='')=>`<span aria-hidden="true" class="guide-medal harbor-medal">${Field.crewPortrait(['patch','coil','hook','ram','zip','spark'][i%6])}${n?'<b>'+esc(n)+'</b>':''}</span>`;
-function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';const atHome=!tutorial&&(returnHome||!!$('#modal-root .home-shell')),paid=atHome||state.deploymentMode==='paid',A=atHome?setupObjective==='assault':E.isAssault(state),legendHex=fill=>{const glyph=fill==='#00ceff'?'M8 19l6 6 12-14':fill==='#ff5258'?'M11 11l14 14m0-14L11 25':fill==='#ac82d6'?'M7 23q5-12 20-11m-6-3 7 3-5 6':'M18 8l8 10-8 10-8-10Z';return `<svg class="living-legend-lily" width="44" height="42" viewBox="0 0 36 36" aria-hidden="true"><svg x="0" y="1" width="36" height="33" viewBox="144 0 144 124" overflow="hidden"><image href="lagoon/pond-leaves.webp" width="1008" height="868"/></svg><path d="${glyph}" stroke="#273a20" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${glyph}" stroke="${fill}" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`;};
+function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';const atHome=!tutorial&&(back===openHelpHub||returnHome||!!$('#modal-root .home-shell')),paid=atHome||state.deploymentMode==='paid',A=atHome?setupObjective==='assault':E.isAssault(state),legendHex=fill=>{const glyph=fill==='#00ceff'?'M8 19l6 6 12-14':fill==='#ff5258'?'M11 11l14 14m0-14L11 25':fill==='#ac82d6'?'M7 23q5-12 20-11m-6-3 7 3-5 6':'M18 8l8 10-8 10-8-10Z';return `<svg class="living-legend-lily" width="44" height="42" viewBox="0 0 36 36" aria-hidden="true"><svg x="0" y="1" width="36" height="33" viewBox="144 0 144 124" overflow="hidden"><image href="lagoon/pond-leaves.webp" width="1008" height="868"/></svg><path d="${glyph}" stroke="#273a20" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${glyph}" stroke="${fill}" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`;};
  const tabs={basics:'Basics',board:'Board',factions:'Factions',keywords:'Keywords'};
  const body={
   basics:(()=>{const HB=C.help?.basics||{},step=(k,extra=[])=>HB[k]?{title:HB[k].title,points:[...HB[k].points,...extra]}:null;
@@ -3320,7 +3378,7 @@ function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';cons
   // remains available even when the device refuses to save.
   const leaveFor=next=>atHome?next():leaveAfterSave(next);
   $('#guided-tutorial').onclick=()=>leaveFor(tutorialIntro);
-  $('#practice').onclick=()=>leaveFor(lessonsMenu);
+  $('#practice').onclick=()=>leaveFor(()=>lessonsMenu(back===openHelpHub?()=>help(tab,back):null));
   $('#reset-tips').onclick=()=>{School.setTips(true,true);settings.coach=0;saveSettings();if(!atHome)closeModal();toast('Beginner tips will show during your turns.');};}if($('#glossary-filter')){const f=$('#glossary-filter');$('#clear-terms').onclick=()=>{f.value='';f.oninput();f.focus();};f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;$$('#glossary-list>.sb-fold').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;if(hit)n++;});$('.glossary-no-results').hidden=!!n;$('.glossary-empty').classList.toggle('glossary-status-only',!n);$('.glossary-empty').textContent=n?(q?n+' term'+(n===1?'':'s')+' found.':''):'No results for '+f.value+'.';};}}
 function inspect(id){
  const u=state.units[id];if(!u)return;const c=CH[u.characterId],status=crewStatus(c,u);
@@ -3333,14 +3391,14 @@ function inspect(id){
 }
 function inspectUnitJournal(id){const u=state.units[id];if(!u)return;const c=CH[u.characterId];modal(`${rosterInspector(c,u)}${crewInfoSections(c,u,shownText)}<div class="modal-actions"><button class="secondary" id="back-to-match">Back to battle</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');wireClose();$('#back-to-match').textContent='Back to '+c.name;$('.log-back').setAttribute('aria-label','Back to '+c.name);$('.log-back').onclick=$('#back-to-match').onclick=()=>inspect(id);}
 const lessonTips=['Dash onto the core. Pickup stops movement.','Siphon: choose Patch, Hook, then Coil.','Tag Coil and Patch. Pulse with Spark on Coil.','Use Grapple to pull Patch off the pad.','Pass to Coil. Formation on Coil. End turn.','Dash Kiro beside Spark, avoiding the core. Use Crossfire.'];
-function lessonsMenu(){
+function lessonsMenu(back){
  const art=[7,8,9,10,3,11];
  const hints=['Dash to the core. Picking it up ends your move.', 'Move Hook’s shield to Coil and watch who gets protected.', 'Mark two targets so Pulse can hit both.', 'Pull Patch off the extraction pad with Grapple.', 'Pass the core from Kiro to Coil, then shield Coil.', 'Move Kiro next to Spark for a stronger strike.'];
  modal(`<header class="guide-head">${closeButton()}${paintedSign('puzzles','Tactical puzzles')}</header>
  <div class="guide-mode">Core Heist practice</div>
  <p class="lesson-mode-note">Bring the core home and bank it. Your match stays saved while you practice.</p>
  <div class="help-body">${lessonData.scenes.map((s,i)=>`<button class="lesson-row" data-lesson="${i}">${guideMedallion(art[i]??3,i+1)}<span><b>${s.name}</b><span class="lesson-tip">${hints[i]||lessonTips[i]}</span></span><i class="quest-arrow" aria-hidden="true"></i></button>`).join('')}</div>`,'match-sheet guide-board quest-board guidebook');
- wireClose();$$('[data-lesson]').forEach(el=>el.onclick=()=>startLesson(Number(el.dataset.lesson)));
+ if(typeof back==='function')$('[data-close]').onclick=back;else wireClose();$$('[data-lesson]').forEach(el=>el.onclick=()=>startLesson(Number(el.dataset.lesson)));
 }
 function startLesson(i){save();restored=false;Guides.lessonStarted(i);sceneIndex=i;scene=lessonData.scenes[i];state=makeLesson(scene);initial=structuredClone(state);log=[];replay=null;lastUndo=null;clearSelection();drawTiles();closeModal();banner(scene.name);}
 function lessonWon(){if(Guides.lessonWon(sceneIndex))return;modal(`<div class="eyebrow">LESSON COMPLETE</div>${guideMedallion(sceneIndex)}<h2 class="reward-title">Nicely played.</h2><p>${lessonTips[sceneIndex]}</p><div class="start-row">${sceneIndex<5?'<button class="primary" id="next-lesson">Next puzzle →</button>':'<button class="primary" id="finish-lessons">Play a full match →</button>'}<button class="secondary" id="all-lessons">All puzzles</button></div>`,'result match-sheet standard-sheet reward-page training-finish');if($('#next-lesson'))$('#next-lesson').onclick=()=>startLesson(sceneIndex+1);if($('#finish-lessons'))$('#finish-lessons').onclick=setup;$('#all-lessons').onclick=lessonsMenu;}
@@ -3434,7 +3492,7 @@ function showPracticeRecord(settled){
  if(settled?.pending)settled.pending.then(show);else show(settled);
 }
 function practiceStillCurrent(){
- try{return practiceKey===scopedKey(SAVE)&&!!practiceBytes&&localStorage.getItem(practiceKey)===practiceBytes;}
+ try{const slot=practiceSlot();return !!slot&&practiceKey===scopedKey(SAVE)&&!!practiceBytes&&localStorage.getItem(slot)===practiceBytes;}
  catch{return false;}
 }
 // A finished solo match against the bot counts once towards the local record (wins, streak, title). Lessons, pass & play and friend rooms do not.
@@ -3510,7 +3568,13 @@ function leaveReplay(){if(!replay)return;Action.reset();Combat.reset();Pond.clea
   $('#watch')?.focus({preventScroll:true});
  }
 }
-function replayWhat(a){if(!a)return 'Start of match';if(a.type==='ultimateSignal')return Ult.describe(a);if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end')return (a.team==='N'?'North':'South')+' ends the turn';if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
+function replayWhat(a){if(!a)return 'Start of match';if(a.type==='ultimateSignal')return Ult.describe(a);if(a.type==='deploy'&&replay){const before=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='deploy'&&c.unitId===a.unitId).length,u=state.units[a.unitId];return (before?'Redeploy ':'Deploy ')+(u?CH[u.characterId].name:'crew');}if(a.type==='end'){
+ // End orders don't store a team. Count prior switches, including when
+ // the last end reaches the turn cap without switching the active seat.
+ const turns=replay.commands.slice(0,replay.index-1).filter(c=>c.type==='end').length;
+ const first=replay.initial.activeTeam;
+ return ((turns%2?E.other(first):first)==='N'?'North':'South')+' ends the turn';
+}if(a.type==='cycle')return 'Cycle a card';if(a.type==='concede')return 'Concede';try{return describe(a);}catch{return a.type==='deploy'?'Deploy':a.type==='play'?'Play a card':'Order';}}
 function renderReplayBar(){let b=$('#replay-bar');document.body.classList.toggle('replaying',!!replay);arrangeBattle();if(!replay){b?.remove();return;}if(!b){b=document.createElement('div');b.id='replay-bar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Replay controls');$('#app').append(b);}const n=replay.commands.length,i=replay.index;b.innerHTML=`<button class="secondary" id="rb-prev" ${i===0?'disabled':''} aria-label="Previous command"><svg class="replay-carving" viewBox="0 0 36 32" aria-hidden="true"><g transform="translate(36 0) scale(-1 1)"><path d="M4 11.5H18V3l14 13-14 13v-8H4Z" stroke="#6c431a" stroke-width="2.7" fill="#f6ce79" stroke-linejoin="round"/><path d="M7 14h14V9l7 7" fill="none" stroke="#fff1bb" stroke-width="2.1" stroke-linecap="round"/></g></svg></button><span class="rb-text" aria-live="polite"><b>Command ${i} of ${n}</b><small>${esc(replayWhat(replay.commands[i-1]))}</small></span><button class="primary" id="rb-next" ${i===n?'disabled':''} aria-label="Next command"><svg class="replay-carving" viewBox="0 0 36 32" aria-hidden="true"><g><path d="M4 11.5H18V3l14 13-14 13v-8H4Z" stroke="#6c431a" stroke-width="2.7" fill="#f6ce79" stroke-linejoin="round"/><path d="M7 14h14V9l7 7" fill="none" stroke="#fff1bb" stroke-width="2.1" stroke-linecap="round"/></g></svg></button><button class="secondary" id="rb-leave" aria-label="Exit replay">Exit replay</button>`;$('#rb-prev').onclick=()=>replayStep(i-1);$('#rb-next').onclick=()=>replayStep(i+1);$('#rb-leave').onclick=leaveReplay;}
 function replayMenu(){modal(`<div class="eyebrow">MATCH REPLAY</div><h2 style="margin-top:12px">Review orders</h2><p class="log-count">Command ${replay.index} of ${replay.commands.length}</p><progress class="log-progress" aria-label="Replay position" max="${Math.max(1,replay.commands.length)}" value="${replay.index}"></progress><div class="replay-controls"><button id="prev" class="secondary" ${replay.index===0?'disabled':''}>← Previous</button><button id="next" class="primary" ${replay.index===replay.commands.length?'disabled':''}>Next →</button></div><div class="modal-actions"><button id="view-replay" class="secondary">Back to the board</button><button id="leave-replay" class="secondary">Exit replay</button></div>`);$('#prev').onclick=()=>{replayStep(replay.index-1);replayMenu();};$('#next').onclick=()=>{replayStep(replay.index+1);replayMenu();};$('#view-replay').onclick=closeModal;$('#leave-replay').onclick=leaveReplay;}
 // Saved journals store the south crew as "Your crew", including in pass-and-play.
@@ -3939,7 +4003,7 @@ function openHelpHub(){
  $$('[data-training]').forEach(b=>b.onclick=()=>tutorialIntro(+b.dataset.training))
  $('#training-rules').onclick=()=>help('basics',openHelpHub)
  $('#training-glossary').onclick=()=>help('keywords',openHelpHub)
- $('#training-puzzles').onclick=lessonsMenu
+ $('#training-puzzles').onclick=()=>lessonsMenu(openHelpHub)
  $('#toggle-guides').onclick=e=>{School.setTips(!School.enabled());e.currentTarget.textContent='Tips · '+(School.enabled()?'On':'Off')}
  $('#reset-guides').onclick=()=>{School.setTips(true,true);openHelpHub();toast('Beginner tips reset.')}
  $$('[data-guide]').forEach(b=>b.onclick=()=>Guides.replay(b.dataset.guide))
@@ -3995,6 +4059,7 @@ else{
   if(inviteCode)onlineIntro(inviteCode);
   else if(gameQuery.get('entry')==='campaign'&&gameQuery.get('play')!=='ranked'){if(account.signedIn)campaignLink();else openPlayEntry();}
   else if(gameQuery.get('play')==='ranked'&&!standalonePractice){if(collectionUI?.ranked()?.status==='matched'||collectionUI?.ranked()?.status==='queued')await resumeAuthoritativeBattle({expected:'ranked'});else openRanked();}
+  else if(gameQuery.has('place'))openPlace(gameQuery.get('place'));
  };
  const direct=gameQuery.get('entry')==='tutorial'&&!inviteCode&&!gameQuery.has('play')
  let activeLesson
@@ -4106,5 +4171,5 @@ function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(
  if(mode==='travel'&&actorId){const u=state.units[actorId];instruction=E.rooted(state,u)?'This unit is Rooted; travel is blocked.':E.carries(state,u)?'Core carriers cannot use tunnels or gates.':basicUsed(u,'step')?'This unit already used its basic Move this turn.':!available.length?'Pair the entrances and clear an exit.':'Choose a highlighted exit hex.';}
  if(state.players[b.team].energy<1)instruction='Not enough energy.';$('#instruction').textContent=instruction;if(selectedAction)$('#preview').innerHTML=previewHTML(selectedAction);}
 
-var Ult=createUltimateUI({E,state:()=>state,view:viewTeam,human:humanTurn,xy,esc,name,icon:inkIcon,crew:Living.order,modal,closeModal,commit,toast,render,clearSelection:()=>clearSelection()});
+var Ult=createUltimateUI({E,state:()=>state,view:viewTeam,human:humanTurn,xy,esc,name,icon:inkIcon,crew:Living.order,modal,closeModal,commit,toast,ultimateNotice,render,clearSelection:()=>clearSelection()});
 Ult.sync();

@@ -13,4 +13,9 @@
   background:linear-gradient(180deg,#0d30364a,#10162bb3),url(land0.png) center top / auto 100% no-repeat,#18313a!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  }
+ /* Opened from Home: the harbor, never the idle board. Battle keeps its own. */
+ .ferry-ui #modal-root > .overlay.home-origin:has(> :is(.match-setup,.battle-picker)) {
+  background:linear-gradient(180deg,#0d30364a,#10162bb3),linear-gradient(90deg,#18313a calc(50% - 33.3vh),#18313a00 calc(50% - 22vh),#18313a00 calc(50% + 22vh),#18313a calc(50% + 33.3vh)),url(land0.png) center top/auto 100% no-repeat,#18313a!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
 }

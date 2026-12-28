@@ -20,7 +20,7 @@ async function check(browser,width,height){
   for(let n=0;n<4;n++){
    assert.ok(await guide.evaluate(el=>{
     const r=el.getBoundingClientRect();
-    const targets=['#battle','#campaign-trail','.art-settings summary','[data-home-tab="decks"]'];
+    const targets=['#battle','#home-more','.art-settings summary','[data-home-tab="decks"]'];
     return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&targets.every(s=>{
       const b=document.querySelector(s).getBoundingClientRect();
       return b.top>=r.bottom||b.bottom<=r.top||b.right<=r.left||b.left>=r.right;

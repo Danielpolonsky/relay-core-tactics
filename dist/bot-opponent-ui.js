@@ -7,15 +7,16 @@ const FACTIONS=[['all','All'],['robots','Circuit'],['aliens','Bloom'],['squirrel
 const difficultyName={'very-easy':'Very easy',easy:'Easy',standard:'Normal',hard:'Hard',nightmare:'Nightmare'};
 const styleNames={advance:'Forward pressure',offense:'Damage',guard:'Defense',support:'Healing & shields',control:'Status control',build:'Infrastructure',mobility:'Movement',flank:'Flanking positions',formation:'Team formation',resource:'Resource setup',focus:'Focused strikes',objective:'Objective play'};
 const storageKey='relay.practice-bot-record.v1';
-function readRecord(storage=globalThis.localStorage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return {results:Array.isArray(data.results)?data.results:[],seen:Array.isArray(data.seen)?data.seen:[]};}catch{return {results:[],seen:[]};}}
-export function practiceOpponentStats(id,storage=globalThis.localStorage){const rows=readRecord(storage).results.filter(x=>x.id===id);return {wins:rows.filter(x=>x.result==='won').length,draws:rows.filter(x=>x.result==='draw').length,losses:rows.filter(x=>x.result==='lost').length};}
+function readRecord(storage){try{storage??=globalThis.localStorage;const data=JSON.parse(storage.getItem(storageKey)||'{}');return {results:Array.isArray(data.results)?data.results:[],seen:Array.isArray(data.seen)?data.seen:[]};}catch{return {results:[],seen:[]};}}
+export function practiceOpponentStats(id,storage){const rows=readRecord(storage).results.filter(x=>x?.id===id);return {wins:rows.filter(x=>x.result==='won').length,draws:rows.filter(x=>x.result==='draw').length,losses:rows.filter(x=>x.result==='lost').length};}
 // Distinguish an existing receipt from a failed write so a rematch cannot
 // replace the last recoverable copy of a named rival's result.
-export function savePracticeResult(s,initial,storage=globalThis.localStorage){
+export function savePracticeResult(s,initial,storage){
  const p=practiceBot(s);if(!p||!initial||s.phase!=='ended')return 'skipped';
  const id=[p.id,initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.firstTeam].join('|');
  try{
   // A failed read must never be interpreted as an empty history.
+  storage??=globalThis.localStorage;
   const r=JSON.parse(storage.getItem(storageKey)??'{"results":[],"seen":[]}');
   if(!Array.isArray(r?.results)||!Array.isArray(r?.seen))return 'failed';
   if(r.seen.includes(id))return 'duplicate';

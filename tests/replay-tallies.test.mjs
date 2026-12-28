@@ -24,10 +24,12 @@ const handler=new Function('E','X','Combat','Spells','replay','settings','animat
 function setup(t,scene,{motion=false,system=false}={}){
  const m=build(scene),texts=[],shown=[]
  const effects={querySelectorAll:q=>q==='.cx-num'?texts:[],append:n=>texts.push(n),replaceChildren:()=>{texts.length=0}}
+ // The still picture of a painted spell needs somewhere to be put down.
+ const plane={append(){},after(){},before(){}},board={querySelector:()=>plane,replaceChildren(){}}
  const doc={
   activeElement:null,body:{classList:{contains:k=>k==='ferry-ui'||(k==='reduced-motion'&&(!motion||system))}},
-  querySelectorAll:()=>[],getElementById:id=>id==='effects'?effects:id==='ff-readings'?null:{replaceChildren(){}},
-  createElementNS:()=>({setAttribute(k,v){this[k]=v},remove(){},animate(){assert.fail('static numbers must not move')}})
+  querySelectorAll:()=>[],getElementById:id=>id==='effects'?effects:id==='ff-readings'?null:id==='board'?board:{...plane,replaceChildren(){}},
+  createElementNS:()=>({setAttribute(k,v){this[k]=v},remove(){},append(){},removeAttribute(){},animate(){assert.fail('static numbers must not move')}})
  }
  const previous=Object.getOwnPropertyDescriptor(globalThis,'document')
  Object.defineProperty(globalThis,'document',{value:doc,configurable:true})

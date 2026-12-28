@@ -37,14 +37,14 @@ const shot=process.env.LANTERN_SHOTS||artifacts
    assert(Math.abs(day-.5)<.01)
    assert.equal(await host.locator('.lr-actor canvas').count(),1)
    await picture('day')
-   await hits(['#change-deck','#battle','#home-account-entry','.art-settings summary','#campaign-trail','[data-home-tab="decks"]','[data-home-tab="factions"]','#home-more'])
+   await hits(['#change-deck','#battle','#home-account-entry','.art-settings summary','[data-home-tab=battle]','[data-home-tab="decks"]','[data-home-tab="factions"]','#home-more'])
    if(await p.locator('#deck-next').isVisible()){
     const name=()=>p.locator('#change-deck').textContent(),before=await name()
     await click('#deck-next');assert.notEqual(await name(),before)
     await click('#deck-previous');assert.equal(await name(),before)
    }
    await click('#home-more')
-   await hits(['#home-ranked','#home-arenas','#home-chests','#play-friend','#quick-play','#home-help'])
+   await hits(['#campaign-trail','#home-ranked','#home-arenas','#home-chests','#play-friend','#quick-play','#home-help'])
    await picture('more')
    await p.keyboard.press('Escape')
    await click('.art-settings summary')

@@ -19,8 +19,8 @@ const play=({x,side,crowded},change)=>{const prev=build(E,x,{side,crowded,change
 const wait=({x,side},after)=>{const s=E.apply(after,{type:'end'}),command=step(E,s,x,side);assert.ok(command,x.id+' can be entered');return {command,prev:s,next:E.apply(s,command)}}
 const touched=(o,tells)=>new Set(o.next.events.filter(e=>e.unitId&&tells.has(e.type)&&(e.type!=='damage'||e.sourceId===o.command.actorId)).map(e=>e.unitId))
 
-test('the eight cards, and only those, have a painted effect',()=>{
- assert.deepEqual(Object.keys(SPELLS).sort(),SCENES.map(x=>x.card).sort())
+test('every spell in the rules has a painted effect, buildings and basic orders do not',()=>{
+ assert.deepEqual(Object.keys(SPELLS).sort(),content.cards.filter(c=>c.effect.handler!=='build').map(c=>c.id).sort())
  for(const c of cases.filter(c=>!c.crowded&&c.side==='S')){const o=play(c),other=E.legalActions(o.prev).filter(a=>a.type!=='play'||!SPELLS[o.prev.cardInstances[a.cardId].definitionId]);assert.ok(other.length)
   for(const command of other.slice(0,40)){const next=E.apply(o.prev,command);assert.equal(forOrder({command,prev:o.prev,next,E,xy})?.main??null,null)}}
 })

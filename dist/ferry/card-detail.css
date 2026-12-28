@@ -6,8 +6,8 @@
     --fd-ink:#203338;
     --fd-gold:#e9b368;
     --fd-rust:#963e27;
-    --fd-font:Georgia,serif;
-    --fd-ui:FerryCardDigits,system-ui,sans-serif;
+    --fd-font:"Bill serif",Georgia,serif;
+    --fd-ui:FerryCardDigits,"Harbor text",system-ui,sans-serif;
     --fd-body:clamp(14px,3.95cqw,17px);
     --fd-button:polygon(0 4%, 48% 0, 100% 4%, 98.6% 90%, 51% 100%, 1.4% 90%);
     --fd-scroll:linear-gradient(90deg,#e1b36a28,transparent 7% 93%,#d099512a),linear-gradient(#ffefcb,#fff7dc 43%,#f9e7be);
@@ -45,7 +45,7 @@
   }
   .ferry-ui #modal-root .sp-info h2::after {transform:scaleX(-1)}
   .ferry-ui #modal-root .spell-progression-page .sp-rule {
-    color:var(--fd-ink)!important;font:500 var(--fd-body)/1.36 system-ui,sans-serif!important;
+    color:var(--fd-ink)!important;font:500 var(--fd-body)/1.36 "Harbor text",system-ui,sans-serif!important;
     padding:0!important;margin:0 auto!important;text-wrap:pretty;letter-spacing:0!important;
     text-shadow:none!important;text-align:center;white-space:normal!important;
     height:auto!important;max-height:none!important;overflow:visible!important;
@@ -117,10 +117,10 @@
   .ferry-ui #modal-root .spell-progression-page .sp-plateau {
     text-shadow:none!important;padding:4px 0!important;border:0!important;
     color:var(--fd-ink)!important;background:none!important;margin:0!important;
-    font:500 clamp(13px,3.6cqw,16px)/1.35 system-ui,sans-serif!important;
+    font:500 clamp(13px,3.6cqw,16px)/1.35 "Harbor text",system-ui,sans-serif!important;
   }
   .ferry-ui #modal-root .spell-progression-page .sp-plateau b {color:var(--fd-rust)!important;font-weight:700}
-  .ferry-ui #modal-root .spell-progression-page .sp-plateau p {margin:3px 0!important;font:500 clamp(13px,3.65cqw,16px)/1.35 system-ui,sans-serif!important;text-wrap:balance}
+  .ferry-ui #modal-root .spell-progression-page .sp-plateau p {margin:3px 0!important;font:500 clamp(13px,3.65cqw,16px)/1.35 "Harbor text",system-ui,sans-serif!important;text-wrap:balance}
   .ferry-ui #modal-root .spell-progression-page .sp-plateau p .kw-flow {font:inherit!important}
   .ferry-ui #modal-root .spell-progression-page .sp-stat-row {
     grid-template-columns:auto 1fr auto auto auto!important;gap:10px!important;
@@ -161,7 +161,7 @@
     border-radius:0!important;
   }
   .ferry-ui #modal-root .cp-content .cp-passive strong {font:bold 17px/1.2 var(--fd-font)!important;color:var(--fd-rust)!important}
-  .ferry-ui #modal-root .cp-content .cp-passive-copy p {font:500 var(--fd-body)/1.35 system-ui,sans-serif!important;margin-top:4px!important}
+  .ferry-ui #modal-root .cp-content .cp-passive-copy p {font:500 var(--fd-body)/1.35 "Harbor text",system-ui,sans-serif!important;margin-top:4px!important}
   .ferry-ui #modal-root .cp-content .cp-passive::after {
     content:"›"!important;display:block!important;font:bold 22px/1 var(--fd-font)!important;color:var(--fd-rust)!important;
   }
@@ -239,7 +239,7 @@
   .ferry-ui #modal-root .spell-progression-page .sp-plateau {
     font-size:clamp(14px,3.8cqw,17px)!important;color:#264946!important;
   }
-  .ferry-ui #modal-root .spell-progression-page .sp-locked-note h3 {font:bold 21px/1.16 Georgia,serif!important;color:#24494e!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-locked-note h3 {font:bold 21px/1.16 "Bill serif",Georgia,serif!important;color:#24494e!important}
   .ferry-ui #modal-root .spell-progression-page .sp-locked-note p {font-size:15px!important;line-height:1.4!important}
   .ferry-ui #modal-root :is(.spell-progression-page,.cp-content) :is(.sp-branch-art,.cp-branch-art):has(.fd-print) {
     display:block!important;width:100%!important;height:auto!important;filter:none!important;background:none!important;
@@ -274,6 +274,8 @@
    Painting, roof, name cloth and lanterns share it; reading text does not. */
 @layer ferryLayout {
   .ferry-ui #modal-root .overlay:has(.painted-inspector .fc-detail) {padding:0!important;background:#0d1d2a94!important}
+  /* The Workshop fades out completely before the inspector's action row. */
+  .ferry-ui #modal-root .overlay:has(>.regal-workshop-modal .fc-detail) {background:linear-gradient(#0d1d2a94 55%,#12252f 82%)!important}
   .ferry-ui #modal-root :is(.modal.painted-inspector,.regal-builder-shell):has(.fc-detail) {
     --gd-room:100dvh;
     --u:min(calc(100vw / 390),1.15px,calc(var(--gd-room) / 690));
@@ -282,6 +284,8 @@
     background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:auto!important;
   }
   .ferry-ui #modal-root :is(.regal-workshop-modal,.regal-builder-shell.with-actions):has(.fc-detail) {--gd-room:calc(100dvh - 76px)}
+  /* A shared card's tray also carries a line of help. */
+  .ferry-ui #modal-root .regal-builder-shell.with-actions:has(.fc-detail) {--gd-room:calc(100dvh - 112px)}
   .ferry-ui #modal-root .fc-detail {
     --low:#242332;--brass:#ffcf82;--chalk:#fff1d3;--sand:#f1dcb1;--read:"Harbor text",system-ui,sans-serif;--figure:Space,FerryCardDigits,sans-serif;
     --book:"Bill serif","Lantern serif",Georgia,serif;--squeeze:0;
@@ -488,7 +492,7 @@
       linear-gradient(45deg,#0000 calc(50% - 1.6px),#fff1d3 0 calc(50% + 1.6px),#0000 0) center/14px 14px no-repeat,
       linear-gradient(-45deg,#0000 calc(50% - 1.6px),#fff1d3 0 calc(50% + 1.6px),#0000 0) center/14px 14px no-repeat!important;
   }
-  .ferry-ui #modal-root .fc-detail .fc-close.reserve-back {background:none!important;color:#fff1d3!important;font:700 23px/43px system-ui,sans-serif!important;text-align:center!important}
+  .ferry-ui #modal-root .fc-detail .fc-close.reserve-back {background:none!important;color:#fff1d3!important;font:700 23px/43px "Harbor text",system-ui,sans-serif!important;text-align:center!important}
   .ferry-ui #modal-root .fc-detail .fc-close::before,.ferry-ui #modal-root .fc-detail .fc-close::after {content:none!important}
   .ferry-ui #modal-root .fc-detail .fc-close:active {background-color:#fff1d333!important}
   .ferry-ui #modal-root .fc-detail :focus-visible {outline:2px solid #ffebac!important;outline-offset:2px!important}
@@ -500,7 +504,14 @@
   }
 
   /* Short screens lower the ceiling: lamps and figure close up before text does. */
+  @media (max-height:760px) {.ferry-ui #modal-root :is(.regal-workshop-modal,.regal-builder-shell.with-actions) .fc-detail {--squeeze:1}}
   @media (max-height:640px) {.ferry-ui #modal-root .fc-detail {--squeeze:1} .ferry-ui #modal-root .fc-detail .fc-rule {line-height:1.3!important}}
+  /* The Workshop's action row takes more height, so its painting gives up a little more. */
+  @media (max-height:640px) and (max-aspect-ratio:1) {
+    .ferry-ui #modal-root :is(.regal-workshop-modal,.regal-builder-shell.with-actions) .fc-detail {--squeeze:1.45}
+    .ferry-ui #modal-root .regal-workshop-modal .fc-detail {max-height:calc(100dvh - 72px)!important}
+    .ferry-ui #modal-root .regal-workshop-modal .fc-detail-portrait .ferry-card-portrait {top:calc(48*var(--u))!important}
+  }
 
   /* On a wide, short screen the painting and its text stand side by side. */
   @media (max-height:480px) and (min-aspect-ratio:1) {

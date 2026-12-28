@@ -1,6 +1,7 @@
 import {themeProgress} from './progression.js'
-import {mark, crossing, emblem, dockFace, rally} from './harbor.js'
+import {mark, crossing, emblem, dockFace, moreButton, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
+import {billKing} from './bill-king.js'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
   aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],
@@ -28,7 +29,7 @@ const billLetters=`<svg class="bill-letters" aria-hidden="true" focusable="false
  <path fill="none" stroke="#211c2a" stroke-width="1.5" stroke-linecap="round" d="M58 221H150M240 221H332"/><path fill="#ab4229" d="M195 215L199.32 221L195 227L190.68 221Z"/><path fill="#211c2a" d="M176 217.6L178.448 221L176 224.4L173.552 221Z"/><path fill="#211c2a" d="M214 217.6L216.448 221L214 224.4L211.552 221Z"/></svg>`
 export const welcomePortalHTML=()=>`<div class="port-landing playbill">
  <div class="bill-paper" data-user-text><h2 id="welcome-portal-title">${billLetters}<span class="sr-only">Your first battle</span></h2><p class="bill-new">New here?</p>
- <img class="bill-king" src="ferry/playbill-king.webp" width="750" height="924" alt="" decoding="async" draggable="false">
+ ${billKing()}
  <p id="welcome-portal-description" class="bill-words"><strong>Four short battles.</strong> <span>I’ll show you how to win.</span></p>
  <span class="sr-only" hidden id="welcome-portal-summary">${welcomeHelp}</span></div>
  <div class="bill-actions"><svg class="bill-rope" aria-hidden="true" focusable="false" viewBox="0 0 390 16" preserveAspectRatio="none" fill="none"><path d="M-6 4Q195 20 396 4" stroke="#5f3a2c" stroke-width="4.4"/><path d="M-6 4Q195 20 396 4" stroke="#c99757" stroke-width="3"/><path d="M-6 4Q195 20 396 4" stroke="#5f3a2c" stroke-width="2.85" stroke-dasharray="1 3.75" opacity=".55"/></svg>
@@ -59,8 +60,8 @@ export function bindWelcomePortal(dialog,{choose,reduced}){
  }
 }
 export function dock(tab,tabs){
- return '<nav class="garden-dock port-dock" aria-label="Main menu" data-current="'+tab+'">'+tabs.map(([id,title])=>`<button type="button" data-home-tab="${id}" aria-label="${title}" ${id===tab?'aria-current="page"':''}>
-  ${dockFace(id,title)}</button>`).join('')+'</nav>'
+ return '<nav class="garden-dock port-dock lr-dock" aria-label="Main menu" data-current="'+tab+'">'+tabs.map(([id,title])=>`<button type="button" class="lr-place" data-home-tab="${id}" aria-label="${title}" ${id===tab?'aria-current="page"':''}>
+  ${dockFace(id,title)}</button>`).join('')+moreButton(!tabs.some(([id])=>id===tab))+'</nav>'
 }
 export function learnLanding({settingsHTML}){
  return `<div class="home-art-plane port-learn" data-approved-secondary="learn">
@@ -279,11 +280,42 @@ function prepareLog(dialog){
      cue.textContent='More settings ↓'
      cue.onclick=()=>view.scrollBy({top:view.clientHeight*.78,behavior:'instant'})
      footer.before(cue)
-     const sync=()=>{cue.hidden=view.scrollHeight-view.clientHeight-view.scrollTop<8}
+     // At rest, stop at the last whole row. Keep the scroll height and
+     // native details behavior intact for touch, keyboard and saved options.
+     const trim=()=>{
+       view.style.clipPath=''
+       if(view.scrollTop>0||cue.hidden||view.contains(document.activeElement))return
+       const edge=view.getBoundingClientRect().bottom
+       for(const row of view.querySelectorAll('.setup-fold summary,.setup-card .setup-row,.setup-links,.setup-rules')){
+         const {top,bottom}=row.getBoundingClientRect()
+         if(top<edge&&bottom>edge+1&&top>view.getBoundingClientRect().top){
+           view.style.clipPath='inset(0 0 '+Math.ceil(edge-top+1)+'px 0)'
+           break
+         }
+       }
+     }
+     const sync=()=>{
+       cue.hidden=view.scrollHeight-view.clientHeight-view.scrollTop<8
+       if(!view.scrollTop)trim()
+       else if(view.style.clipPath)view.style.clipPath=''
+     }
+     // Let the first tap on the summary reveal an expanded but off-screen row.
+     const fold=view.querySelector('.setup-fold')
+     fold?.querySelector('summary')?.addEventListener('click',event=>{
+       if(!fold.open)return
+       const first=fold.querySelector('.setup-card .setup-row')
+       if(first&&first.getBoundingClientRect().bottom>view.getBoundingClientRect().bottom){
+         event.preventDefault()
+         view.style.clipPath=''
+         view.scrollBy({top:fold.getBoundingClientRect().top-view.getBoundingClientRect().top,behavior:'instant'})
+       }
+     })
+     view.addEventListener('focusin',()=>{view.style.clipPath=''})
+     view.addEventListener('focusout',()=>requestAnimationFrame(trim))
      view.addEventListener('scroll',sync,{passive:true})
      const observer=new ResizeObserver(sync)
      observer.observe(view)
-     for(const child of view.children)observer.observe(child)
+     for(const child of view.querySelectorAll(':scope > *,.setup-fold,.setup-card'))observer.observe(child)
      sync()
    }
  }

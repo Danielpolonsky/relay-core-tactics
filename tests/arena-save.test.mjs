@@ -323,7 +323,7 @@ test('A blocked progress read cannot make a second-rival win look settled',t=>{
 });
 
 const recover=new Function('savePracticeResult','X','E','savedGame','practiceKey','practiceBytes','collectionUI',`
- let record=X.emptyRecord();
+ let record=X.emptyRecord();const practiceSlot=()=>practiceKey;
  ${app.slice(app.indexOf('async function recoverPractice(){'),app.indexOf('function savePractice(){'))}
  return recoverPractice();
 `).bind(null,savePracticeResult);

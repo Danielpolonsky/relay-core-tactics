@@ -7,20 +7,23 @@
  .ferry-ui #app #replay-bar{
   position:absolute!important;z-index:36!important;inset:auto 0 40cqw!important;height:22cqw!important;
   background:linear-gradient(180deg,#2e2631,#231e28)!important;border-block:1px solid #cd935b!important;
-  display:grid!important;grid-template-columns:max(40px,12.5cqw) minmax(0,1fr) max(40px,12.5cqw) 23cqw!important;
+  display:grid!important;grid-template-columns:max(44px,12.5cqw) minmax(0,1fr) max(44px,12.5cqw) 23cqw!important;
   align-items:center!important;gap:1.6cqw!important;padding:1cqw 2cqw!important;
   color:var(--chalk)!important;text-align:center!important;pointer-events:auto!important
  }
  .ferry-ui #app #replay-bar :is(button,.rb-text)::before,.ferry-ui #app #replay-bar :is(button,.rb-text)::after,
  .ferry-ui #app #replay-bar::before,.ferry-ui #app #replay-bar::after,.ferry-ui .zoom-hint::before,.ferry-ui .zoom-hint::after{content:none!important}
  .ferry-ui #app #replay-bar button{
-  display:grid!important;place-items:center!important;min-height:clamp(42px,12.5cqw,66px)!important;
-  background-color:#1b5358!important;color:var(--chalk)!important;
+  display:grid!important;place-items:center!important;min-height:clamp(44px,12.5cqw,66px)!important;
+  --paint:#19575b;--shade:#113339;
+  background:linear-gradient(176deg,#fff5cd28 0 12%,transparent 13% 84%,#31152438 85%),linear-gradient(var(--paint),var(--shade))!important;
+  color:var(--chalk)!important;
+  box-shadow:inset 0 0 0 2px #331d2566,inset 0 0 0 3px #ffda8e91,0 3px 0 #141624!important;
   border:1px solid #d79d62!important;border-top:2px solid #efc77b!important;
-  border-radius:1px 2px 25% 25%/2px 1px 11% 11%!important;box-shadow:0 .65cqw 0 #141624!important;
+  border-radius:3px 3px 48% 48%/3px 3px 11% 11%!important;
   padding:.3cqw!important;cursor:pointer!important;touch-action:manipulation!important
  }
- .ferry-ui #app #replay-bar #rb-leave{font:700 clamp(12px,3.3cqw,18px)/1.1 var(--book)!important;background:#9d402c!important}
+ .ferry-ui #app #replay-bar #rb-leave{--paint:#c35532;--shade:#8a3023;font:700 clamp(13px,3.6cqw,18px)/1.05 "Bill serif",Georgia,serif!important;padding-inline:4px!important}
  .ferry-ui #app #replay-bar .replay-carving{display:block!important;width:8cqw!important;height:7cqw!important;pointer-events:none!important}
  .ferry-ui #app #replay-bar button:disabled{filter:saturate(.4)!important;opacity:.5!important;cursor:default!important}
  .ferry-ui #app #replay-bar button:enabled:active{translate:0 .5cqw!important;filter:brightness(1.12)!important}
@@ -28,7 +31,7 @@
   outline:2px solid #fadc84!important;outline-offset:2px!important
  }
  .ferry-ui #app #replay-bar .rb-text{display:grid!important;gap:1cqw!important;line-height:1.1!important}
- .ferry-ui #app #replay-bar .rb-text b{font:700 clamp(12px,3.65cqw,19px)/1.08 var(--book)!important;color:#ffe2ab!important}
+ .ferry-ui #app #replay-bar .rb-text b{font:700 clamp(13px,3.8cqw,19px)/1.08 "Bill serif",Georgia,serif!important;color:#ffe2ab!important}
  .ferry-ui #app #replay-bar .rb-text small{
   display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
   overflow:hidden!important;overflow-wrap:anywhere!important;font:clamp(11px,3.2cqw,17px)/1.1 var(--read)!important;color:var(--chalk)!important

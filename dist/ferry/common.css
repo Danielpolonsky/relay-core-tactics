@@ -97,8 +97,8 @@
  .ferry-ui #modal-root .arena-choice .port-routes h2{margin:0!important}
  .ferry-ui #modal-root .arena-choice .route-ticket>svg{height:clamp(64px,12svh,120px)!important}
 
- /* Same three places and spacing as Decks and Factions. */
- .ferry-ui #modal-root .fp-page nav.fp-dock.port-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ /* Same four places and spacing as Decks and Factions. */
+ .ferry-ui #modal-root .fp-page nav.fp-dock.port-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 
  /* Deploy instruction: leftover rounded lettering. */
  .ferry-ui #app #selected-details .deploy-sel :is(h2,h3,h4,.f-slip-title,.f-slip-title b){font-family:"Bill serif",Georgia,serif!important}

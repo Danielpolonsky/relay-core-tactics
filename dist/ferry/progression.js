@@ -1,6 +1,6 @@
 // Presentation for arena, chest and match dialogs. Keep the authority's
 // buttons and data attributes so all actions still follow their original paths.
-import {mark,dockFace,printMode} from './harbor.js'
+import {mark,dockFace,moreButton,printMode} from './harbor.js'
 import {crewPortrait,fieldVignette} from './field.js'
 import {lantern} from './trimmings.js'
 import {collectionFace} from './collection.js'
@@ -125,15 +125,17 @@ export function themeProgress(dialog){
 
 function prepareDock(dock,attribute){
  if(!dock)return
- dock.classList.add('fp-dock','port-dock','garden-dock')
- dock.dataset.current='battle'
+ dock.classList.add('fp-dock','port-dock','garden-dock','lr-dock')
+ dock.dataset.current='more'
  for(const button of dock.querySelectorAll('button')){
   const id=(button.dataset[attribute]||button.dataset.homeTab)?.replace(/^nav-/,'')
   if(!id)continue
   button.dataset.homeTab=id
-  if(id==='battle')button.setAttribute('aria-current','page')
+  button.classList.add('lr-place')
+  button.removeAttribute('aria-current')
   button.innerHTML=dockFace(id,text(button.getAttribute('aria-label')||id))
  }
+ if(!dock.querySelector('#home-more'))dock.insertAdjacentHTML('beforeend',moreButton(true))
 }
 function back(button){
  if(!button)return

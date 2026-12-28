@@ -688,7 +688,9 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  if(entries.size){at(40,()=>sound('deploy'));t=Math.max(t,landed)}
 
  // 1. Who moved, and whether the walk comes before or after the blow.
- const walks=[],shoves=[],arrivals=new Map(),spell=spells?.main,traps=spells?.traps||[],trapped=new Set(traps.map(v=>v.hit).filter(Boolean))
+ const walks=[],shoves=[],arrivals=new Map(),traps=spells?.traps||[],trapped=new Set(traps.map(v=>v.hit).filter(Boolean))
+ // Some spells are the walk itself: they start with it and learn its real pace.
+ let spell=spells?.main,rode=null
  // When someone's feet reach each hex on their way: a trap waits for exactly that.
  const reach=(id,p,when)=>arrivals.set(id,[...(arrivals.get(id)||[]),{...p,when}])
  for(const u of E.units(next)){
@@ -742,7 +744,10 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  // Taking ground from the fallen: the engine moves them after the blow, so they walk after it.
  const follows=id=>{const hit=ev.findIndex(e=>e.type==='damage'&&e.sourceId===id),step=ev.findIndex(e=>e.type==='move'&&e.unitId===id);return hit>=0&&step>hit}
  const after=walks.filter(m=>retreat||follows(m.id)),late=new Set(after.map(m=>m.id)),ahead=walks.filter(m=>!late.has(m.id))
- if(ahead.length){const start=t;for(const m of ahead)t=Math.max(t,go(m,start,false))}
+ if(ahead.length){const start=t;for(const m of ahead)t=Math.max(t,go(m,start,false))
+  if(spell?.ride&&ahead.some(m=>m.id===main)){
+   const whens=(arrivals.get(main)||[]).map(p=>(p.when-start)/K),lead=whens.length>1?Math.max(0,2*whens[0]-whens[1]):whens[0]*.4
+   rode=start;spell=spell.ride((t-start)/K,[lead,...whens])}}
  // Felled by a trap on the way: they still walk into it on their own feet.
  const doomed=new Map()
  for(const v of traps)if(v.unitId===command.actorId&&was(v.unitId)?.position&&!now(v.unitId)?.position&&command.path?.length&&type!=='travel'){
@@ -797,17 +802,30 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   return Math.max(start,...[...seen].map(due))
  }
  let tail=0
- if(spell){
+ if(spell&&rode!=null){
+  // The walk, dive or swap is the gesture. Whoever trades places goes with it.
+  tail=perform(spell,rode,K);for(const id in spell.contacts)contact.set(id,rode+spell.contacts[id]*K)
+  first=rode+spell.first*K;t=Math.max(t,first)
+  if(shoves.length&&TOGETHER.has(style))shove(Math.max(rode,walked-360*K))
+  for(const e of ev)if(e.type==='damage'&&spelled(e))land([e],contact.get(e.unitId),toward(standing(main),xy(seat(e.unitId,e))),true,faction(was(main).characterId),was(main),0,true)
+  if(beats.length)t+=190*K
+ }else if(spell){
   // The caster's own gesture lets the effect go. It decides when each unit is
   // reached, and the blow, number, badge and flinch all wait for that moment.
   const el=root(main),from=standing(main),goal=spell.goal
   if(intent&&goal){thread(foot(from),foot(goal),t,TIME.intent*K,BRICK,{where:'cx-water',lift:0,linger:240*K,width:3});MARKS.mark(goal,t+90*K);t+=TIME.intent*K}
+  // A rival's help or hex names its targets first, as every other card does.
+  const named=spell.wide&&!intent&&rivalry(main)&&goal?targets.filter(p=>Math.hypot(p.x-from.x,p.y-from.y)>8).slice(0,5):[],opened=t
+  if(named.length){origin(from,t,BRICK,K);t+=TIME.intent*K}
   let free=t+TIME.wind*K
   if(performs)free=crew.act(main,t,{from,to:goal?[goal]:[],K,...motive,prop:false})
   else raise(el,t,Math.max(240,spell.first)*K,K)
   const zero=Math.max(t,free-spell.release*K),groups=new Map();tail=perform(spell,zero,K)
   for(const id in spell.contacts)contact.set(id,zero+spell.contacts[id]*K)
   first=zero+spell.first*K;t=first
+  for(const p of named){const there=E.combatants(prev).find(u=>u.position&&Math.hypot(xy(u.position).x-p.x,xy(u.position).y-p.y)<1);aim(p,opened+60*K,contact.get(there?.id)??first,there&&there.team===was(main)?.team?AID:BRICK)}
+  // A rope pulls when it has caught, which is before the blow at the end of it.
+  if(spell.drag!=null&&shoves.length)shove(zero+spell.drag*K)
   for(const e of ev)if(e.type==='damage'&&spelled(e)){const w=contact.get(e.unitId);groups.set(w,[...(groups.get(w)||[]),e])}
   for(const [w,hits] of [...groups].sort((a,b)=>a[0]-b[0])){
    for(const id of new Set(hits.map(e=>e.unitId))){const p=xy(seat(id,hits.find(e=>e.unitId===id)));land(hits.filter(e=>e.unitId===id),w,toward(from,p),true,faction(was(main).characterId),was(main),0,true)}
@@ -902,7 +920,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const sounds=new Set()
  for(const e of ev){
   const p=now(e.unitId)?.position||e.position,time=when(e.unitId)
-  if(cast(e.unitId)&&spell.tells.has(e.type)){if(SOUNDS[e.type]&&!sounds.has(e.type)){sounds.add(e.type);at(time,()=>sound(SOUNDS[e.type]))}continue}
+  if(cast(e.unitId)&&spell.tells.has(e.type)){if(SOUNDS[e.type]&&!sounds.has(e.type)){sounds.add(e.type);at(time,()=>sound(SOUNDS[e.type]))}if(['heal','power','ready'].includes(e.type)&&e.unitId!==main&&live(e.unitId))crew.cheer(e.unitId,time+60);continue}
   const drawn=(type,n)=>crew?.mark(type,xy(p),time,n)||MARKS[type]?.(xy(p),time,n)
   if(MARKS[e.type]&&p)drawn(e.type,e.amount)
   if(e.type==='shatter'&&p)drawn('thaw')
@@ -911,7 +929,9 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   if(e.type==='build'&&p&&root(e.unitId)){const b=root(e.unitId),v=xy(p);ripple(v,Math.max(0,time-200*K),1.3);animate(b.querySelector('.ff-token'),[{opacity:0},{opacity:1}],{delay:Math.max(0,time-200*K),duration:90,fill:'backwards'});act(b,[{transform:'translate(0,18px)',filter:INKED,opacity:0,easing:STRIKE},{transform:'translate(0,0)',filter:INKED,opacity:1,offset:.6,easing:SETTLE},{transform:'translate(0,0)',filter:'none',opacity:1}],Math.max(0,time-200*K),TIME.deploy,'backwards');animate(holderOf(dom(e.unitId)),[{opacity:0},{opacity:0}],{duration:time+100*K})}
   if(SOUNDS[e.type]&&!sounds.has(e.type)){sounds.add(e.type);at(time+(e.type==='ko'?120:0),()=>sound(SOUNDS[e.type]))}
  }
- tally(ev.filter(e=>e.type==='heal'),e=>{const p=now(e.unitId)?.position;return p&&xy(p)},first+60)
+ const healed=e=>{const p=now(e.unitId)?.position;return p&&xy(p)},mended=ev.filter(e=>e.type==='heal')
+ tally(mended.filter(e=>!cast(e.unitId)),healed,first+60)
+ for(const e of mended)if(cast(e.unitId))tally([e],healed,spell.wide?contact.get(e.unitId):first+60)
  // An order can hurt its own caster; that number arrives with the order.
  const own=ev.filter(e=>e.type==='damage'&&e.unitId===e.sourceId)
  for(const e of own){const p=seat(e.unitId,e);if(p&&now(e.unitId)?.position)live(e.unitId)?crew.hit(e.unitId,xy(p),when(e.unitId),{x:0,y:0},{by:now(e.unitId).characterId}):wound(root(e.unitId),{x:0,y:-1},when(e.unitId))}
