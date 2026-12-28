@@ -82,7 +82,7 @@
  html.landscape-ok body #modal-root [data-lantern-home] #home-account-entry{padding-left:max(16px,env(safe-area-inset-left,0px))!important;font-size:17px!important}
  html.landscape-ok body #modal-root [data-lantern-home] .art-settings summary:not(#lr){right:max(6px,var(--safe-r))!important;width:48px!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-gear{width:26px!important}
- html.landscape-ok body #modal-root [data-lantern-home] :is(.lr-menu,.lr-dock){--foot:calc(max(74px,20cqh) + max(var(--safe-d),6px));left:calc(100cqw - var(--rail))!important;right:max(12px,var(--safe-r))!important}
+ html.landscape-ok body #modal-root [data-lantern-home] .lr-menu{--foot:calc(var(--dock) + var(--safe-d));left:calc(100cqw - var(--rail))!important;right:max(12px,var(--safe-r))!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-menu{top:calc(var(--safe-u) + 14px + min(15cqh,58px) + 6px)!important;bottom:calc(var(--foot) + 6px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-battle{flex:1 1 auto!important;max-height:150px!important;margin:auto 8px!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-swords{height:50%!important}
@@ -90,10 +90,12 @@
  html.landscape-ok body #modal-root [data-lantern-home] .lr-deck{max-width:calc(var(--rail) - 130px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .home-menu-deck-name{font-size:clamp(19px,6cqh,24px)!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-turn svg{width:16px!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-dock{padding:0 0 max(var(--safe-d),6px)!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-place{gap:3px!important;min-height:48px!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-place .lr-spot{height:min(56cqh,46px)!important}
- html.landscape-ok body #modal-root [data-lantern-home] .lr-place>span{font-size:16px!important}
+ /* Keep navigation in view while the taller Decks and Factions pages scroll. */
+ html.landscape-ok body #modal-root .home-shell nav.lr-dock{
+  position:fixed!important;left:50%!important;right:auto!important;translate:-50% 0!important;
+  width:min(420px,100vw)!important;bottom:env(safe-area-inset-bottom,0px)!important;
+  height:var(--dock)!important;padding:0 min(11.76px,2.8vw)!important
+ }
  html.landscape-ok body #modal-root [data-lantern-home] .lr-more{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,var(--safe-r))!important;bottom:calc(max(74px,20cqh) + max(var(--safe-d),6px) + 10px)!important;grid-template-rows:48px repeat(2,clamp(48px,calc(34cqh - 42px),96px))!important;gap:10px 16px!important}
  html.landscape-ok body #modal-root [data-lantern-home]:has(.lr-more:not([hidden])) .lr-menu{visibility:hidden!important}
  html.landscape-ok body #modal-root [data-lantern-home] .lr-pennant{padding:0 2px 8px!important}

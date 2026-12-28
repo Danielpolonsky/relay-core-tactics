@@ -127,20 +127,37 @@ export class LanternScene{
   this.wisps=[0,1,2,3].map(i=>({k:i%2,x:-20+i*470,y:r.span(-14,10),v:8,o:r.span(0,9),flip:i>1&&r()<.5}))
   this.sweep=[r.span(.45,1),r.span(.45,1),r.span(0,9)]
   this.walkers=[];this.boats=[];this.fish=[];this.flocks=[]
-  this.nextWalker=r.span(2,9);this.nextBoat=r.span(16,34);this.nextFish=r.span(4,11);this.nextFlock=r.span(5,24)
+  this.nextWalker=r.span(2,9);this.nextBoat=r.span(6,14);this.nextFish=r.span(4,11);this.nextFlock=r.span(5,24)
   this.who=Array.from({length:crewSize},(_,i)=>i).sort(()=>r()-.5)
   for(let i=r.whole(1,3);i--;)this.walk(r.span(.12,.88))
-  this.launch(r.span(.12,.3));if(r()<.6)this.launch(r.span(.55,.75))
+  // Stagger the ferries along separate routes, already under way at startup.
+  const side=r()<.5?1:-1
+  this.launch(r.span(.21,.32),0,side)
+  this.launch(r.span(.23,.34),1,-side)
+  this.launch(r.span(.23,.36),2,-side)
+  this.launch(r.span(.16,.24),3,side)
   this.pair=[{x:405,y:328,s:1,o:r.span(0,20)},{x:485,y:348,s:.59,o:r.span(0,20)}]
   this.away={at:r.span(22,50),n:0}
  }
  cloud(o){const {r}=this,q=decks[o.deck];return Object.assign(o,{y:r.span(...q.y),s:r.span(...q.s),v:r.span(...q.v),a:r.span(...q.a),k:r.whole(0,3),flip:r()<.5,turn:r.span(...q.turn),o:r.span(0,60)})}
  ripple(o){const {r}=this;return Object.assign(o,{X:r.span(-1,1),z:mix(.03,1,r()**1.25),w:r.span(9,34),n:r.span(3.2,7.5),age:0})}
  walk(at=0){const r=this.dice||this.r,dir=r()<.5?1:-1,pace=r.span(4.2,8),who=this.who.shift();this.who.push(who);this.walkers.push({who,dir,pace,x:dir>0?mix(250,625,at):mix(625,250,at),o:r.span(0,6),h:r.span(19,24),lamp:r()<.4,pause:r()<.45?r.span(365,505):0,wait:r.span(3,8)})}
- launch(at=0){
-  const r=this.dice||this.r,kind=r.pick(['sampan','sampan','skiff','raft']),used=this.boats.map(b=>b.lane)
-  const lanes=['cross','cross','come','go'].filter(l=>!used.includes(l)),lane=r.pick(lanes.length?lanes:['cross']),dir=r()<.5?1:-1
-  const y=r.span(652,742),b={kind,lane,dir,u:at,was:at,off:0,wasOff:0,tip:null,o:r.span(0,9),time:r.span(lane==='cross'?64:80,lane==='cross'?96:120),y,trail:[]}
+ launch(at=0,route,dir){
+  const r=this.dice||this.r,kind=r.pick(['sampan','sampan','skiff','raft'])
+  const used=this.boats.filter(b=>!b.gone)
+  if(route==null){
+   const free=[0,1,2,3,4].filter(i=>!used.some(b=>b.route===i))
+   if(!free.length)return
+   route=free.includes(2)&&used.length<4?2:r.pick(free)
+  }
+  const lane=['cross','cross','come','go','cross'][route]
+  const partner=used.find(b=>b.lane!=='cross')
+  if(lane!=='cross'&&partner)dir=-partner.dir
+  dir??=r()<.5?1:-1
+  // Enter just outside the frame, or through the distant arch.
+  const y=[665,734,0,0,610][route]+r.span(-5,5)
+  if(!at&&lane==='cross')at=(140-125*(.48+.004*(y-640)))/1150
+  const b={kind,route,lane,dir,u:at,was:at,off:0,wasOff:0,tip:null,o:r.span(0,9),time:r.span(lane==='cross'?60:74,lane==='cross'?84:105),y,trail:[]}
   const art=fresh(250*2,100*2),c=art.getContext('2d'),crew=[];c.scale(2,2)
   b.lamp=craft[kind](c,(x,y,h)=>{const who=this.who.shift();this.who.push(who);crew.push([who,x,y,h]);this.p?this.sit(c,who,x,y,h):b.late=true},r)
   b.crew=crew;b.art=art;this.boats.push(b)
@@ -246,7 +263,7 @@ export class LanternScene{
   if((this.nextWalker-=dt)<=0){if(this.walkers.length<4)this.walk();this.nextWalker=r.span(7,24)}
   for(const m of this.walkers){if(m.wary){m.idle=true;continue}if(m.pause&&abs(m.x-m.pause)<1.5&&m.wait>0){m.wait-=dt;m.idle=true;continue}m.idle=false;m.hurry=max(0,(m.hurry||0)-dt);m.x+=m.dir*m.pace*(1+1.1*smooth(0,.8,m.hurry))*dt}
   this.walkers=this.walkers.filter(m=>m.x>248&&m.x<628)
-  if((this.nextBoat-=dt)<=0){if(this.boats.length<3)this.launch();this.nextBoat=r.span(26,60)}
+  if((this.nextBoat-=dt)<=0){this.launch();this.nextBoat=r.span(16,29)}
   for(const b of this.boats){
    b.was=b.u;b.wasOff=b.off
    if(b.gone){while(b.trail.length&&this.t-b.trail.at(-1).t>WAKE)b.trail.pop();continue}
@@ -255,13 +272,21 @@ export class LanternScene{
    if(!b.tip&&(!b.trail.length||hypot(q.x-b.trail[0].x,q.y-b.trail[0].y)>13*q.s+1)){b.trail.unshift({x:q.x-q.f*92*q.s,y:q.y+5*q.s,s:q.s,f:q.f,t:this.t});b.trail.length=min(b.trail.length,18)}
    while(b.trail.length&&this.t-b.trail.at(-1).t>WAKE)b.trail.pop()}
   this.boats=this.boats.filter(b=>b.gone?b.trail.length:b.u<1||b.tip)
+  // A wake can outlive its ship. Count only sailing hulls when refilling.
+  let sailing=0,visible=0
+  for(const b of this.boats)if(!b.gone){
+   sailing++
+   const q=this.place(b)
+   if(q.x>0&&q.x<W&&q.y>511)visible++
+  }
+  if(sailing<4||visible<3&&sailing<5)this.launch()
   this.serpent.live(dt,this)
   if((this.nextFish-=dt)<=0){const left=r()<.5;this.fish.push({x:left?r.span(52,190):r.span(660,800),y:r.span(800,930),dir:r()<.5?1:-1,t:0,h:r.span(24,44),kind:r.whole(0,1)});this.nextFish=r.span(9,26)}
   for(const f of this.fish)f.t+=dt;this.fish=this.fish.filter(f=>f.t<3.4)
  }
  // ---- A boat the serpent has tipped ------------------------------------------------
  // Called on contact. The same boat is never tipped twice.
- upset(b,dir=1){if(b.gone||b.tip||b.tipped)return false;b.tipped=true;b.tip={t:0,was:0,dir,from:b.off,sinks:this.dice()<.4,said:0};this.serpent.crossings++;return true}
+ upset(b,dir=1){if(b.gone||b.tip||b.tipped)return false;b.tipped=true;b.tip={t:0,was:0,dir,from:b.off,sinks:this.dice()<.7,said:0};this.serpent.crossings++;return true}
  way(b){return b.tip?mix(1,.08,smooth(0,.9,b.tip.t))+.92*smooth(6.2,AFLOAT,b.tip.t):1}
  toss(b,dt){
   const o=b.tip;o.was=o.t;o.t+=dt;b.off=o.from+o.dir*52*smooth(.45,2.2,o.t)
@@ -270,7 +295,7 @@ export class LanternScene{
   cue(1,.5,()=>p.splash(12,.75,at,130));cue(2,1.5,()=>p.splash(20,1,at,110))
   if(o.sinks)cue(3,5.6,()=>p.splash(7,.4,at,40));else cue(3,5.5,()=>p.splash(12,.7,at,100))
   if(o.sinks&&o.t>=SUNK){b.gone=true;b.tip=null;this.nextBoat=min(this.nextBoat,this.dice.span(4,9))}
-  else if(!o.sinks&&o.t>=AFLOAT)b.tip=null
+  else if(!o.sinks&&o.t>=AFLOAT){b.tip=null;b.tipped=false}
  }
  // How that boat lies at this moment: lift, roll about its length, pitch, depth.
  lie(b,k=this.part){
@@ -428,9 +453,14 @@ export class LanternScene{
   const tone=[rgb(this.dash),rgb(this.dip),rgb(this.dash.map(v=>mix(v,255,.55)))]
   pots.forEach((p,i)=>{if(!p.length)return;c.fillStyle=tone[floor(i/10)];c.globalAlpha=(i%10+.5)/18;c.beginPath();for(let k=0;k<p.length;k+=5)touch(c,p[k],p[k+1],p[k+2],p[k+3],p[k+4]);c.fill()})
   // Lamplight breaks into strokes. Wider in the middle, loose at the end.
+  const lights=this.lights||=Array.from({length:60},()=>[])
+  for(const p of lights)p.length=0
+  const streak=(tone,alpha,x,y,w,h,lean=0)=>lights[tone*20+min(19,floor(alpha*20))].push(x,y,w,h,lean)
   for(const o of this.lamps){const [x,,wide,a,b]=o.q,on=this.glow(o,dark);if(on<.02)continue
-   const n=round(clamp((b-a)/11,5,19));for(let i=0;i<n;i++){const k=(i+.35)/n,v=t*(.8+(i%4)*.21)+i*1.9+o.o,body=sin(PI*min(1,k*1.25+.12))**.7,ww=wide*.5*body*(.68+.4*sin(v)**2)+1.5;c.globalAlpha=on*(k<.55?.95:mix(.95,.2,(k-.55)/.45))*(.78+.22*sin(v*.7));c.fillStyle=i%3===1&&k<.6?'#ffe09a':'#f8bd58';c.beginPath();touch(c,x+(sin(k*8.5-t*2.3+o.o)*.17+sin(k*3.7-t*1.1)*.1+sin(v*.6+i)*.05)*wide*(.35+k),mix(a,b,k)+sin(k*11-t*2.6)*2.2*(.4+k),ww,mix(1.3,4.700,min(1,wide/36))*(1-.5*k)*(.75+.35*sin(i*2.3)**2),sin(i*3+t*.2)*.9);c.fill()}}
-  for(const o of this.windows)if(o.on>.05&&o.q[1]>425){const x=(o.q[0]+o.q[2])/2,y0=x<426?mix(590,520,x/230):mix(520,590,(x-630)/222);c.fillStyle='#e9a24a';for(let i=0;i<6;i++){const v=t*.8+i*2+x;c.globalAlpha=o.on*.6*(1-i/6)*(.6+.4*sin(v));c.beginPath();touch(c,x+2.6*sin(i*1.1-t*2.1+x),y0+12+i*15+1.5*sin(i*.9-t*2.4),4.5*(.6+.4*sin(v*1.2)**2)+1,1.5);c.fill()}}
+   const n=round(clamp((b-a)/11,5,19));for(let i=0;i<n;i++){const k=(i+.35)/n,v=t*(.8+(i%4)*.21)+i*1.9+o.o,body=sin(PI*min(1,k*1.25+.12))**.7,ww=wide*.5*body*(.68+.4*sin(v)**2)+1.5;const alpha=on*(k<.55?.95:mix(.95,.2,(k-.55)/.45))*(.78+.22*sin(v*.7));streak(i%3===1&&k<.6?0:1,alpha,x+(sin(k*8.5-t*2.3+o.o)*.17+sin(k*3.7-t*1.1)*.1+sin(v*.6+i)*.05)*wide*(.35+k),mix(a,b,k)+sin(k*11-t*2.6)*2.2*(.4+k),ww,mix(1.3,4.700,min(1,wide/36))*(1-.5*k)*(.75+.35*sin(i*2.3)**2),sin(i*3+t*.2)*.9)}}
+  for(const o of this.windows)if(o.on>.05&&o.q[1]>425){const x=(o.q[0]+o.q[2])/2,y0=x<426?mix(590,520,x/230):mix(520,590,(x-630)/222);for(let i=0;i<6;i++){const v=t*.8+i*2+x;streak(2,o.on*.6*(1-i/6)*(.6+.4*sin(v)),x+2.6*sin(i*1.1-t*2.1+x),y0+12+i*15+1.5*sin(i*.9-t*2.4),4.5*(.6+.4*sin(v*1.2)**2)+1,1.5)}}
+  const amber=['#ffe09a','#f8bd58','#e9a24a']
+  lights.forEach((p,i)=>{if(!p.length)return;c.fillStyle=amber[floor(i/20)];c.globalAlpha=(i%20+.5)/20;c.beginPath();for(let k=0;k<p.length;k+=5)touch(c,p[k],p[k+1],p[k+2],p[k+3],p[k+4]);c.fill()})
   c.globalAlpha=1
  }
  glow(o,dark){return smooth(o.dusk,o.dusk+.1,dark)*(.94+.06*sin(this.t*2.1+o.o)*sin(this.t*.77+o.o*2))}
@@ -446,9 +476,13 @@ export class LanternScene{
   const on=m.lamp?smooth(.35,.6,dark):0;if(on>.05){const lx=h*.52,ly=-h*.5+swing;c.globalAlpha=on*.4;c.fillStyle='#ffbf62';c.beginPath();c.arc(lx,ly,6,0,TAU);c.fill();c.globalAlpha=on;c.fillStyle='#ffdc90';c.fillRect(lx-1.5,ly-2.2,3,4.4)}
   c.restore();c.globalAlpha=1
  }
- boat(c,b,q,dark=0){
+ prepareBoat(b){
   if(b.late){const x=b.art.getContext('2d');x.save();x.globalCompositeOperation='destination-over';for(const [who,cx,cy,h] of b.crew)this.sit(x,who,cx,cy,h);x.restore();b.late=false;b.tinted=null}
-  const lie=this.lie(b);if(!b.tinted){const k=b.tinted=b.tint||=fresh(b.art.width,b.art.height),x=k.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,k.width,k.height);x.drawImage(b.art,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgb(this.ink,this.boatShade);x.fillRect(0,0,999,999)}
+  if(!b.tinted){const k=b.tinted=b.tint||=fresh(b.art.width,b.art.height),x=k.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,k.width,k.height);x.drawImage(b.art,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgb(this.ink,this.boatShade);x.fillRect(0,0,999,999)}
+ }
+ boat(c,b,q,dark=0){
+  this.prepareBoat(b)
+  const lie=this.lie(b)
   const {t}=this,{x,s,f}=q,wet=lie?.wet||0,y=q.y-(lie?.up||0)*s,bob=(sin(t*1.35+b.o)*2.3+sin(t*.83+b.o*2)*1.2)*s,roll=sin(t*1.05+b.o+.7)*.026+sin(t*.61+b.o)*.01
   // The wake spreads and thins as the water forgets.
   c.fillStyle=rgb(this.dash);b.trail.forEach((v,i)=>{const old=t-v.t,age=old/WAKE;if(age>=1)return;const open=(3+old*4.6)*v.s;c.globalAlpha=.62*(1-age)**1.3*smooth(0,.5,old);c.beginPath();for(const side of [-1,1])touch(c,v.x-v.f*old*1.4*v.s,v.y+old*.5*v.s+side*open*.62+1.8*v.s*sin(t*2.1-old*1.3),(10+old*2.5)*v.s*(.85+.15*sin(t*1.6+v.t)),1.7*v.s+.25,side*(.8+old*.12));c.fill()})

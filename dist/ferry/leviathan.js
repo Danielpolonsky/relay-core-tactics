@@ -52,6 +52,7 @@ export const clearance=(h,X,D,r)=>hypot(max(0,abs(X-h.X)-h.half),D-h.D)-h.beam-r
 export function sweep(p,q,a,b,r){
  // In the hull's frame the round travels a straight line past a level segment.
  const x0=a.X-p.X,y0=a.D-p.D,x1=b.X-q.X,y1=b.D-q.D,R=p.beam+r,H=p.half,dx=x1-x0,dy=y1-y0
+ if(min(y0,y1)>R||max(y0,y1)<-R||min(x0,x1)>H+R||max(x0,x1)<-H-R)return false
  const at=t=>hypot(max(0,abs(x0+dx*t)-H),y0+dy*t),best=[0,1]
  if(dy)best.push(clamp(-y0/dy));for(const e of [-H,H]){const l=dx*dx+dy*dy;if(l)best.push(clamp(((e-x0)*dx-y0*dy)/l));if(dx)best.push(clamp((e-x0)/dx))}
  return min(...best.map(at))<=R
@@ -138,12 +139,22 @@ export class Serpent{
  begin(kind,scene){
   if(this.hunt||this.leap>=0)return false
   const list=this.candidates(kind,scene);if(!list.length)return false
-  this.hunt={kind,target:this.r.pick(list),stage:'stalk',t:0}
+  // Prefer a crossing we can reach while it is still visible beside the King.
+  let target=this.r.pick(list)
+  if(kind!=='bridge'&&list.length>1){
+   let best=Infinity
+   for(const b of list){
+    const q=scene.place({...b,u:b.u+6/b.time}),at=world(q.x,max(552,q.y))
+    const score=hypot(at.X-this.X,at.D-this.D)+this.r.span(0,450)+((kind==='cross'?onStage:inView)(q.x,q.y)?0:1100)
+    if(score<best){target=b;best=score}
+   }
+  }
+  this.hunt={kind,target,stage:'stalk',t:0}
   return true
  }
  plan(scene){
-  const bridge=this.sinceBridge>=2&&this.r()<.42,cross=!bridge&&this.sinceCross>=1&&this.r()<.6
-  if((bridge&&this.begin('bridge',scene))||(cross&&this.begin('cross',scene))||this.begin('boat',scene))this.next=this.r.span(30,52)
+  const bridge=this.sinceBridge>=3&&this.r()<.38,cross=!bridge&&this.sinceCross>=1&&this.r()<.6
+  if((bridge&&this.begin('bridge',scene))||(cross&&this.begin('cross',scene))||this.begin('boat',scene))this.next=this.r.span(8,13)
   else this.next=2
  }
  release(){const m=this.hunt?.target;if(m&&this.hunt.kind==='bridge')m.wary=false;this.hunt=null;this.gait='cruise';this.until=this.r.span(5,9);this.wander()}
@@ -174,13 +185,13 @@ export class Serpent{
    h.t+=dt;const at=this.aim(scene),hull=this.hulls.find(o=>o.b===h.target)
    if(h.stage==='stalk'){
     // Only the dorsal fins show. The rest of him is a shadow.
-    [speed,amp,float,lift]=[225,8,-52,h.kind==='cross'?-92:-130]
+    [speed,amp,float,lift]=[225,8,-82,h.kind==='cross'?-92:-130]
     const side=h.side||=ground(this.X,this.D).x<at.x?-1:1
     if(h.kind!=='bridge'){const q=scene.place({...h.target,u:min(.99,h.target.u+1.5/h.target.time)});goal=world(q.x,clamp(q.y,560,742))}
     else goal=world(at.x+side*30,ARCH)
-    const gone=h.kind!=='bridge'?!scene.boats.includes(h.target)||h.target.gone||h.target.u>.95:!scene.walkers.includes(h.target)||at.x<296||at.x>574
+    const gone=h.kind!=='bridge'?!scene.boats.includes(h.target)||h.target.gone||h.target.tip||h.target.u>.95:!scene.walkers.includes(h.target)||at.x<296||at.x>574
     const far=hypot(goal.X-this.X,goal.D-this.D),turn=abs(wrap(atan2(goal.D-this.D,goal.X-this.X)-this.a))
-    if(gone||h.t>28){this.release();this.next=min(this.next,this.r.span(6,12))}
+    if(gone||h.t>16){this.release();this.next=min(this.next,this.r.span(1,3))}
     else if(h.kind==='bridge'){speed=min(speed,max(40,far*.9));if(far<130&&this.clear(scene,goal)){h.stage='strike';h.t=0;h.side=ground(this.X,this.D).x<at.x?-1:1;h.target.wary=true}}
     else if(hull){
      const gap=clearance(hull,this.X+cos(this.a)*150,this.D+sin(this.a)*150,62)
@@ -237,7 +248,7 @@ export class Serpent{
   // Hulls are solid. He reads the water ahead and bends round them.
   if(!strike&&!out)for(const o of this.hulls){if(o.b.gone||(h&&o.b===h.target))continue
    let near=1e3,left=1e3,right=1e3;for(const q of [130,270,410]){near=min(near,clearance(o,this.X+cos(this.a)*q,this.D+sin(this.a)*q,60)+q*.12);left=min(left,clearance(o,this.X+cos(this.a+.5)*q,this.D+sin(this.a+.5)*q,60));right=min(right,clearance(o,this.X+cos(this.a-.5)*q,this.D+sin(this.a-.5)*q,60))}
-   const press=ease(190,20,near);if(press>0)want=this.a+mix(wrap(want-this.a),left>right?1.1:-1.1,press)}
+   const press=ease(260,55,near)*(h?.75:1);if(press>0)want=this.a+mix(wrap(want-this.a),left>right?1.1:-1.1,press)}
   this.spring('speed',speed,strike?5:2.2,dt)
   const rate=strike?.8:this.speed/(h?150:160)+.12
   this.turn+=(clamp(wrap(want-this.a)*1.8,-rate,rate)-this.turn)*(1-exp(-dt*4.5));this.a=wrap(this.a+this.turn*dt)
@@ -263,10 +274,14 @@ export class Serpent{
  // The last word on contact. Anything of his that shows above the surface and
  // meets a hull, however fast either moved, tips that boat once and only once.
  touchHulls(scene){
-  const now=this.rounds(this.now,this.hulls),was=this.felt;this.felt={now,hulls:this.hulls}
-  if(!was)return
-  for(const o of this.hulls){const p=was.hulls.find(q=>q.b===o.b);if(!p||o.on<.95||o.b.gone||o.b.tip||o.b.tipped||(this.hunt?.stage==='strike'&&this.hunt.target===o.b))continue
-   for(let i=0;i<now.length;i++){const a=was.now[i],b=now[i];if(max(a.top,b.top)<=DRAFT||!sweep(p,o,a,b,b.r))continue
+  // Test the physical path before the painted coils dip beneath a keel.
+  const now=this.rounds(this.now,[]),was=this.felt;this.felt={now,hulls:this.hulls}
+  for(const o of this.hulls){const p=was?.hulls.find(q=>q.b===o.b)||o;if(o.on<=0||o.b.gone||o.b.tip||o.b.tipped||(this.hunt?.stage==='strike'&&this.hunt.target===o.b))continue
+   for(let i=0;i<now.length;i++){const b=now[i],a=was?.now[i]||b;const top=max(a.top,b.top)-DRAFT
+    if(top<=0)continue
+    // At the keel a submerged coil presents only a chord of its full width.
+    const r=top>=b.r?b.r:sqrt(top*(2*b.r-top))
+    if(!sweep(p,o,a,b,r))continue
     scene.upset(o.b,sign(o.X-b.X)||1);break}}
  }
  // His own solid shape: skull, snout, neck, then the whole length of the body.
@@ -277,11 +292,18 @@ export class Serpent{
   for(let q=STEP;q<LENGTH;q+=STEP*2){const o=this.onPath(P,q),r=girth(q);out.push({part:q>700?'tail':'body',X:o.X,D:o.D,r,top:this.yieldTo(hulls,o.X,o.D,o.h,r).h+r})}
   return out
  }
- // Coils give way to a keel: the closer a hull, the deeper they ride, and the
- // fins fold with them. A function of place alone, so it can never jump.
- // Only a deliberate bite, begun in clear water, lets the head and neck past.
+ // Let the swell lift the boat before slipping under it. Fade this offset
+ // back out as the wreck sinks or the hull rights itself.
  yieldTo(hulls,X,D,h,r,free=0){
-  let fold=1;for(const o of hulls||[]){const c=clearance(o,X,D,r),most=c-42-r+900*(1-o.on+free);if(most<h+34)h=smin(h,most,34);if(c<100)fold=min(fold,max(1-o.on,ease(4,100,c)))}
+  let fold=1
+  for(const o of hulls||[]){
+   const tip=o.b.tip
+   if(!tip)continue
+   const gap=clearance(o,X,D,r)
+   if(gap>=185)continue
+   const k=o.on*(1-free)*bell(0,.9,4,7,tip.t)*ease(185,0,gap)
+   h=mix(h,smin(h,-42-r,34),k);fold*=1-k
+  }
   return {h,fold}
  }
  onPath(P,q){
@@ -302,7 +324,7 @@ export class Serpent{
  }
  take(scene,at){
   const {kind,target:b}=this.hunt
-  if(kind==='boat'){const side=this.head().facing*at.f;this.prey={kind,b,s:at.s,f:at.f,...scene.sway(b),side,w:at.ground,cut:[],drip:0,parts:this.split(b,side,scene)};scene.takeBoat(b);this.splash(20,1,{x:at.x,y:at.ground,s:at.s})}
+  if(kind==='boat'){scene.prepareBoat(b);const side=this.head().facing*at.f;this.prey={kind,b,s:at.s,f:at.f,...scene.sway(b),side,w:at.ground,cut:[],drip:0,parts:this.split(b,side,scene)};scene.takeBoat(b);this.splash(20,1,{x:at.x,y:at.ground,s:at.s})}
   else{this.prey={kind,m:b,s:1,f:b.dir,bob:0,roll:0};scene.takeWalker(b)}
  }
 
@@ -395,6 +417,7 @@ export class Serpent{
   const {w,p}=scene,shade=.5*w.night+.2*(w.dusk+w.dawn)+.03*w.day,im=p.serpent
   if(!this.art||(!this.vat&&abs(this.shade-shade)>.012)){this.shade=shade;this.vat=[[0,CELL],[CELL,CELL],[CELL*2,CELL],[JAWY,JAWH*3],[RINGY,RING]];this.ink=scene.ink
    const lit=q=>`rgb(${q.map((v,i)=>round(mix(v,scene.ink[i],shade))).join()})`;this.fin=[lit([138,58,40]),lit([205,98,52]),lit([246,184,108])];this.lid=[lit([40,104,108]),lit([30,82,90])]
+   this.skin=[[196,153,90],[249,201,123],[22,60,70],[25,83,88],[35,107,106],[54,130,119],[97,157,133],[155,188,142]].map(lit)
    if(!this.art){this.art=document.createElement('canvas');this.art.width=im.width;this.art.height=im.height;this.skull=document.createElement('canvas');this.chin=document.createElement('canvas');for(const c of [this.skull,this.chin])c.width=c.height=CELL;all=true}}
   if(!this.vat)return
   const x=this.art.getContext('2d');while(this.vat?.length){const [y,h]=this.vat.shift(),W=im.width;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,y,W,h);x.drawImage(im,0,y,W,h,0,y,W,h);x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(${this.ink.map(round).join()},${this.shade})`;x.fillRect(0,y,W,h);if(!all)break}
@@ -428,11 +451,15 @@ export class Serpent{
   c.strokeStyle=rgb(foam,1);c.lineCap='round'
   for(const o of this.rings){const k=(t-o.t)/o.n;if(k<=0||k>=1||o.y<this.shore(o.x)+8)continue;c.globalAlpha=.62*(1-k)**1.4*ease(0,.08,k);c.lineWidth=(3.4*(1-k)+.7)*o.s;const w=(48+92*k)*o.s,h=(7+25*k)*o.s,e=PI*1.12;c.beginPath();c.ellipse(o.x,o.y+2*o.s,w,h,0,.25+o.o*.1,PI*.82);c.moveTo(o.x+w*cos(e),o.y+2*o.s+h*sin(e));c.ellipse(o.x,o.y+2*o.s,w,h,0,e,e+.9+.12*o.o);c.stroke()}
   c.globalAlpha=1
+  // A single skin stays behind the boats as a hull rolls onto the swell.
+  // Only separate objects can trade depth, never two neighbouring scales.
+  this.foam=rgb(foam,1);this.touch=touch;this.back(c)
+  items.length=0
   // Paint order. The neck and head go with the water they rise from.
-  items.push({w:G.water+P.front,i:-1,head:G});for(const o of this.bits)if(t>o.t)items.push({w:max(o.w,t<o.t+o.land?G.water+P.front+1:0),i:-2,bit:o});items.sort((a,b)=>a.w-b.w||b.i-a.i);this.drawn=0;this.foam=rgb(foam,1);this.touch=touch
+  items.push({w:G.water+P.front,i:-1,head:G});for(const o of this.bits)if(t>o.t)items.push({w:max(o.w,t<o.t+o.land?G.water+P.front+1:0),i:-2,bit:o});items.sort((a,b)=>a.w-b.w||b.i-a.i);this.drawn=0
  }
  // Paint every part of him farther than this waterline that is still to come.
- to(c,w,scene){for(const {items}=this;this.drawn<items.length&&items[this.drawn].w<w;this.drawn++){const o=items[this.drawn];o.head?this.top(c,o.head,scene):o.bit?this.flotsam(c,o.bit):this.ring(c,o)}}
+ to(c,w,scene){for(const {items}=this;this.drawn<items.length&&items[this.drawn].w<w;this.drawn++){const o=items[this.drawn];o.head?this.top(c,o.head,scene):this.flotsam(c,o.bit)}}
  dorsal(c,x,y,bx,by,ux,uy,h){ // base centre, half base, up vector, height
   const ax=x+ux*h-bx*1.5,ay=y+uy*h-by*1.5,p=(...q)=>{c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=4)c.quadraticCurveTo(q[i],q[i+1],q[i+2],q[i+3]);c.closePath();c.fill()}
   const lx=x+bx,ly=y+by,tx=x-bx,ty=y-by
@@ -440,17 +467,69 @@ export class Serpent{
   c.fillStyle=this.fin[1];p(lx,ly,lx+ux*h*.75,ly+uy*h*.75,ax,ay,mix(ax,x,.55)+bx*.32,mix(ay,y,.55)+by*.32,x+bx*.15,y+by*.15)
   c.fillStyle=this.fin[2];p(lx,ly,lx+ux*h*.75,ly+uy*h*.75,ax,ay,lx+ux*h*.55-bx*.22,ly+uy*h*.55-by*.22,lx-bx*.3,ly-by*.3)
  }
- ring(c,o){
-  const {x,y,r,w,s,i,q,fold}=o,show=clamp((w-y+r)/(2*r)),S=this.spots
-  if(i%4===2&&q<LENGTH-90&&fold>.02){
-   // The fin leans back along the body and foreshortens with it.
-   const a=S[max(0,i-3)],b=S[min(S.length-1,i+1)];let bx=(a.x-b.x)*.4,by=(a.y-b.y)*.4,h=(q<430?52:mix(52,22,(q-430)/440))*s*fold,top=y-r*.86
-   if(top-h<w-1){c.save();c.beginPath();c.rect(x-150*s,top-h*2,300*s,max(0,w-top+h*2));c.clip();const l=hypot(bx,5*s);this.dorsal(c,x,top,bx<0?-l:l,clamp(by,-l,l),0,-1,h);c.restore()}}
-  if(q>LENGTH-26&&y<w){const a=S[max(0,i-4)],dx=x-a.x,dy=y-a.y,l=hypot(dx,dy)||1,k=46*s*ease(0,14,(w-y)/s);c.fillStyle=this.fin[1];c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+dx/l*k*.3,y-k*.7,x+dx/l*k*1.2,min(w,y-k*.85));c.quadraticCurveTo(x+dx/l*k*.7,y,x+dx/l*k,min(w,y+k*.4));c.closePath();c.fill()}
-  if(show<=0)return
-  c.drawImage(this.art,(17+i*5%7)*RING+1,RINGY+1,78,78*show,x-r,y-r,2*r,2*r*show)
-  // The surface laps at him.
-  const lap=bell(0,.12,.86,.98,show);if(lap>.02&&i%3===0){c.globalAlpha=.55*lap;c.fillStyle=this.foam;c.beginPath();this.touch(c,x+2*sin(this.t0*2.4+i),w+.8*s,r*.95,2.6*s+.3,sin(i));c.fill();c.globalAlpha=1}
+ // Sweep the same smooth spine through each paint band. Each band is one
+ // nonzero fill, so even a tight turn has no internal edges or doubled ink.
+ back(c){
+  const S=this.spots,skin=this.skin,points=[]
+  for(let i=0;i<S.length;i++){
+   const o=S[i],{x,y,r,w,s,q,fold}=o,a=S[max(0,i-2)],b=S[min(S.length-1,i+2)]
+   const dx=a.x-b.x,dy=a.y-b.y
+   if(i%4===1&&q<LENGTH-90&&fold>.02){
+    const h=(q<430?52:mix(52,22,(q-430)/440))*s*fold,top=y-r*.86
+    // The fin turns edge-on before it faces the other way.
+    if(top-h<w&&abs(dx)>.01){
+     c.save();c.beginPath();c.rect(x-150*s,top-h*2,300*s,max(0,w-top+h*2));c.clip()
+     this.dorsal(c,x,top,dx*.4,clamp(dy*.4,-abs(dx)*.4,abs(dx)*.4),0,-1,h);c.restore()
+    }
+   }
+   if(i===S.length-1&&y<w){
+    const l=hypot(dx,dy)||1,k=46*s*ease(0,14,(w-y)/s)
+    c.fillStyle=this.fin[1];c.beginPath();c.moveTo(x,y)
+    c.quadraticCurveTo(x-dx/l*k*.3,y-k*.7,x-dx/l*k*1.2,min(w,y-k*.85))
+    c.quadraticCurveTo(x-dx/l*k*.7,y,x-dx/l*k,min(w,y+k*.4));c.closePath();c.fill()
+   }
+   const next=S[i+1]
+   if(y-r>=w&&(!next||next.y-next.r>=next.w))continue
+   points.push(o)
+   // Taper to a connected tail even where the projected samples spread out.
+   if(next){
+    const steps=min(8,Math.ceil(hypot(next.x-x,next.y-y)/max(.5,next.r*.65)))
+    for(let j=1;j<steps;j++){
+     const u=j/steps
+     points.push({x:mix(x,next.x,u),y:mix(y,next.y,u),r:mix(r,next.r,u),w:mix(w,next.w,u)})
+    }
+   }
+  }
+  if(!points.length)return
+  const band=(paint,offset,width)=>{
+   c.fillStyle=skin[paint];c.beginPath()
+   for(const p of points){
+    const cy=p.y+offset*p.r,R=p.r*width,d=p.w-cy
+    if(d<=-R)continue
+    const end=d>=R?PI/2:Math.asin(d/R)
+    c.moveTo(p.x-R*cos(end),cy+min(R,d));c.arc(p.x,cy,R,PI-end,TAU+end);c.closePath()
+   }
+   c.fill()
+  }
+  band(0,0,1);band(1,.12,.81);band(2,-.2,.8);band(3,-.29,.7)
+  band(4,-.39,.56);band(5,-.55,.37);band(6,-.73,.17)
+  // Scutes move with the skin. Foreshorten and fade them into a turn
+  // instead of stacking copies of the same circular sprite.
+  c.lineCap='round'
+  for(let i=1;i<S.length-1;i++){
+   const {x,y,r,w,s}=S[i],show=clamp((w-y+r)/(2*r))
+   if(!show)continue
+   const dx=S[i-1].x-S[i+1].x,spread=ease(6,26,abs(dx)/s)
+   if(spread>0&&show>.12){
+    const dir=dx*.18,top=y-.77*r,low=min(w-.6*s,y+.42*r)
+    c.globalAlpha=.65*spread*ease(.12,.32,show);c.strokeStyle=skin[2];c.lineWidth=2*s
+    c.beginPath();c.moveTo(x,top);c.quadraticCurveTo(x-dir,(top+low)*.5,x,low);c.stroke()
+    c.globalAlpha*=.78;c.strokeStyle=skin[7];c.beginPath();c.moveTo(x+dir*.5,top);c.lineTo(x,min(low,top+.31*r));c.stroke()
+   }
+   const lap=bell(0,.12,.86,.98,show)
+   if(lap>.02&&i%3===0){c.globalAlpha=.55*lap;c.fillStyle=this.foam;c.beginPath();this.touch(c,x+2*sin(this.t0*2.4+i),w+.8*s,r*.95,2.6*s+.3,sin(i));c.fill()}
+  }
+  c.globalAlpha=1
  }
  top(c,G,scene){
   const {P,g,facing:f,s,pitch,yaw}=G,t=P.t,W=scene.view.width/scene.scale,low=ease(-34,-14,(G.y-G.water)/s),n=18

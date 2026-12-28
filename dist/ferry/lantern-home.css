@@ -29,11 +29,11 @@
 
  /* The whole phone is the picture. Controls keep to the safe area by themselves. */
  #modal-root .overlay:has(>.home [data-lantern-home]){padding:0!important}
- .modal.home:has([data-lantern-home]){height:100dvh!important;width:min(100vw,60dvh)!important;max-width:620px!important}
+ .modal.home:has([data-lantern-home]){height:100dvh!important;width:min(100vw,calc(var(--sky)*.60))!important;max-width:570px!important}
  .home-shell[data-lantern-home]{padding:0!important;container-type:size!important;position:relative!important;height:100%!important;overflow:hidden!important;
   --safe-u:env(safe-area-inset-top,0px);--safe-d:env(safe-area-inset-bottom,0px);--cream:#f6dfb4;--ink:#17323d;--serif:"Lantern serif",Georgia,"Times New Roman",serif}
  [data-lantern-home]>.home-art-plane{--u:calc(100cqw / 852);--lift:calc(min(0px,100cqh - 216.67cqw) * .42);
-  --lr-drop:max(0px,var(--safe-u) - 24px);--foot:calc(clamp(68px,10.2cqh,96px) + max(var(--safe-d) + 2px,min(5.2cqh,(100cqh - 560px) * .16),4px));
+  --lr-drop:max(0px,var(--safe-u) - 24px);--foot:calc(var(--dock) + var(--safe-d));
   position:absolute!important;inset:0!important;height:100%!important;display:block!important;background:#122734!important;overflow:hidden!important}
  /* Later arenas restyle the old Home by data-arena-theme. None of that belongs over the canal. */
  [data-lantern-home]>.home-art-plane{width:100%!important;max-width:none!important;transform:none!important;clip-path:none!important;mask-image:none!important}
@@ -71,8 +71,8 @@
  [data-lantern-home] .lr-battle>span{all:unset!important;display:grid!important;font:600 clamp(34px,min(15.2cqw,8cqh),68px)/1 var(--serif)!important;letter-spacing:.002em!important;color:var(--ink)!important;translate:0 .04em!important}
  [data-lantern-home] .lr-battle small{all:unset!important;display:block!important;font:560 .36em/1 var(--serif)!important;text-align:center!important;margin-top:.2em!important}
 
- [data-lantern-home] .lr-dock{all:unset!important;--u:calc(100cqw / 852);--foot:calc(clamp(68px,10.2cqh,96px) + max(var(--safe-d) + 2px,min(5.2cqh,(100cqh - 560px) * .16),4px));box-sizing:border-box!important;position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;height:var(--foot)!important;
-  padding:0 calc(var(--u) * 24) calc(var(--foot) - clamp(68px,10.2cqh,96px))!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important}
+ [data-lantern-home] .lr-dock{all:unset!important;--u:calc(100cqw / 852);--foot:calc(var(--dock) + var(--safe-d));box-sizing:border-box!important;position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;height:var(--foot)!important;
+  padding:0 2.8% var(--safe-d)!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important}
  [data-lantern-home] .lr-veil{position:absolute!important;inset:0!important;z-index:4!important;background:linear-gradient(#12273400 30%,#122734b8 58%,#122734f2 78%)!important}
  [data-lantern-home] :is(.lr-veil,.lr-more)[hidden]{display:none!important}
  [data-lantern-home] .lr-more{position:absolute!important;z-index:5!important;left:calc(var(--u) * 36)!important;right:calc(var(--u) * 36)!important;bottom:calc(var(--foot) + 12px)!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:clamp(56px,8cqh,74px) repeat(2,clamp(80px,14.4cqh,128px))!important;gap:clamp(12px,2.2cqh,22px) calc(var(--u) * 24)!important}

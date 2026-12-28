@@ -16,7 +16,7 @@ test('four lights always share the hour, night at :00 and day at :30',()=>{
 })
 test('every visit draws cleanly through the hour and stays small',async()=>{
  for(let seed=1;seed<=6;seed++){const s=new LanternScene(canvas(),canvas(),{seed:seed*7919});await s.loading;s.fit(390,844,2);const from=base+seed*hour/6;s.settle(from)
-  for(let i=0;i<420;i++){s.step(1/10,from+i*8000);assert(s.boats.length<=3&&s.walkers.length<=5&&s.fish.length<=2)}}
+  for(let i=0;i<420;i++){s.step(1/10,from+i*8000);assert(s.boats.filter(b=>!b.gone).length<=5&&s.boats.every(b=>!b.gone||b.trail.length>0)&&s.walkers.length<=5&&s.fish.length<=2)}}
 })
 test('lamps and windows are lit at midnight and dark at noon',async()=>{
  const s=new LanternScene(canvas(),canvas(),{seed:3});await s.loading;s.fit(390,844,1)

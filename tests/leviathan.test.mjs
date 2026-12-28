@@ -8,10 +8,11 @@ globalThis.Image=class{decode(){this.serpent=/serpent/.test(this.src);this.width
 const {LanternScene}=await import('../dist/ferry/lantern-scene.js')
 const {ground,inView,sweep,clearance}=await import('../dist/ferry/leviathan.js')
 const DT=1/30,noon=500000.5*3600000
-const make=async(seed,lively=true)=>{const s=new LanternScene(canvas(),canvas(),{seed,lively});await s.loading;s.fit(390,844,2);s.settle(noon);s.grade(noon);s.go=()=>s.advance(s.serpent.hunt?.stage==='strike'&&!s.serpent.prey?1/60:DT/.74);return s}
+const make=async(seed,lively=true)=>{const s=new LanternScene(canvas(),canvas(),{seed,lively});await s.loading;s.fit(390,844,2);s.settle(noon);s.step(0,noon);s.go=()=>s.advance(s.serpent.hunt?.stage==='strike'&&!s.serpent.prey?1/60:DT/.74);return s}
 // Run until the condition holds, or fail with what he was doing.
 const until=(s,ok,limit=90)=>{const end=s.t+limit;while(s.t<end){if(ok())return true;s.go()}return false}
-const ask=(s,kind)=>until(s,()=>s.serpent.hunt?.kind===kind||s.serpent.begin(kind,s),240)
+// Isolate one requested hunt from the faster ambient scheduler.
+const ask=(s,kind)=>{s.serpent.next=Infinity;return until(s,()=>s.serpent.hunt?.kind===kind||s.serpent.begin(kind,s),240)}
 
 test('the jaws close exactly on the chosen boat, in clear water, and only that boat goes',async()=>{
  for(let seed=1;seed<=10;seed++){const s=await make(seed*31),p=s.serpent
@@ -34,10 +35,29 @@ test('a walker is lifted from the bridge, the rest hurry, and the bridge fills a
   assert(!s.walkers.includes(target));assert(s.walkers.every(m=>m.hurry>0));s.draw();assert(until(s,()=>!p.hunt,8));assert.equal(p.sinceBridge,0);assert(until(s,()=>s.walkers.length>0,12))}
  assert(who.size>=3)
 })
-test('left alone he eats now and then, and takes from the bridge more rarely',async()=>{
- let boat=0,bridge=0;const harbor=6*60,visits=8
- for(let seed=1;seed<=visits;seed++){const s=await make(seed*613);let had;const end=s.t+harbor;while(s.t<end){s.go();const p=s.serpent.prey;if(p&&p!==had){p.kind==='boat'?boat++:bridge++}had=p}}
- const every=visits*harbor/boat;assert(every>45&&every<130,'a boat every '+every);assert(bridge>0&&bridge*2.5<boat,`${bridge} against ${boat}`)
+test('busy harbor keeps two to five boats in view and triples the former encounter rate',async()=>{
+ let boat=0,bridge=0,tips=0,visible=0,samples=0
+ const seconds=360,visits=8
+ for(let seed=1;seed<=visits;seed++){
+  const s=await make(seed*613);let had
+  for(let i=0;i<seconds*30;i++){
+   s.advance(1/30);const p=s.serpent.prey
+   if(p&&p!==had)p.kind==='boat'?boat++:bridge++
+   had=p
+   if(i%30)continue
+   const fleet=s.boats.filter(b=>!b.gone)
+   assert(fleet.length<=5)
+   assert.equal(new Set(fleet.map(b=>b.route)).size,fleet.length)
+   const n=fleet.filter(b=>{const q=s.place(b);return q.x>-65*q.s&&q.x<852+65*q.s}).length
+   samples++;if(n>=2)visible++
+  }
+  tips+=s.serpent.crossings
+ }
+ // Prior build measured 69 total encounters over 96 wall-clock minutes.
+ const perMinute=60*(boat+bridge+tips)/(visits*seconds)
+ assert(perMinute>1.6&&perMinute<2.8,'encounters per minute '+perMinute)
+ assert(bridge>0&&bridge*2.5<boat&&tips>0,JSON.stringify({boat,bridge,tips}))
+ assert(visible/samples>.99,'two or more hulls visible '+visible+'/'+samples)
 })
 test('he roams the reach and both sides, stays in the water, and never jumps',async()=>{
  let back=0,left=0,right=0,n=0;for(let seed=1;seed<=5;seed++){const s=await make(seed*271),p=s.serpent;let last
@@ -53,13 +73,29 @@ test('the swept test catches a round that jumps clean over a hull, and lets a ne
  assert(!sweep(h,h,at(151,600),at(151,1400),30));assert(sweep({...h,D:600},{...h,D:1400},at(0,1000),at(0,1000),5),'a fast hull counts too')
  assert(!sweep(h,{...h,X:900},at(200,1000),at(1100,1000),30),'moving together never closes')
 })
-test('nothing of his that shows ever lies inside a boat, and no boat tips by accident',async()=>{
- let near=0;for(let seed=1;seed<=4;seed++){const s=await make(seed*7919),p=s.serpent,up=s.upset.bind(s)
-  s.upset=(b,d)=>{assert(p.hunt?.stage==='cross'&&p.hunt.target===b,'accidental capsize');return up(b,d)}
-  for(let i=0;i<6000;i++){s.go();if(i%3)continue;const hulls=s.hulls(),solid=p.rounds(p.now,hulls)
-   for(const o of hulls){if(o.on<1||o.b.gone||o.b.tip||(p.hunt?.stage==='strike'&&p.hunt.target===o.b))continue
-    for(const q of solid){const gap=clearance(o,q.X,q.D,q.r);if(gap<40)near++;assert(gap>=0||q.top<=-6,`${q.part} ${gap}`)}}}}
- assert(near>20,'he never even came close, so this proved nothing')
+test('incidental collisions tip sailing boats even outside a scripted crossing',async()=>{
+ let incidental=0
+ for(let seed=1;seed<=4;seed++){
+  const s=await make(seed*7919),p=s.serpent,up=s.upset.bind(s)
+  s.upset=(b,d)=>{
+   if(p.hunt?.stage!=='cross'||p.hunt.target!==b)incidental++
+   assert(!b.gone&&!b.tip);return up(b,d)
+  }
+  for(let i=0;i<3500;i++){
+   s.go();if(i%3)continue
+   const solid=p.rounds(p.now,[])
+   for(const o of p.hulls){
+    if(o.b.gone||o.b.tip||(p.hunt?.stage==='strike'&&p.hunt.target===o.b))continue
+    for(const q of solid){
+     const d=q.top+6
+     if(d<=0)continue
+     const r=d>=q.r?q.r:Math.sqrt(d*(2*q.r-d))
+     assert(clearance(o,q.X,q.D,r)>=-1e-5,'unanswered '+q.part+' contact')
+    }
+   }
+  }
+ }
+ assert(incidental>0)
 })
 test('head, body and tail each tip a boat they strike, once, and a miss tips nothing',async()=>{
  for(const part of ['head','body','tail'])for(const miss of [false,true]){const s=await make(77),p=s.serpent;let n=0;s.upset=b=>{b.tipped=true;n++;return true}
@@ -94,7 +130,7 @@ test('interrupted anywhere, a new visit owes nothing to the last',async()=>{
 })
 test('a bitten boat stays in his jaws, breaks twice where it was held, and every piece lands, floats and sinks',async()=>{
  let seen=0
- for(let seed=1;seed<=12&&seen<3;seed++){const s=await make(seed*31),p=s.serpent;if(!ask(s,'boat')||!until(s,()=>p.hunt?.stage!=='stalk'))continue;s.draw();if(!until(s,()=>p.prey||!p.hunt)||!p.prey)continue
+ for(let seed=1;seed<=30&&seen<3;seed++){const s=await make(seed*31),p=s.serpent;if(!ask(s,'boat')||!until(s,()=>p.hunt?.stage!=='stalk'))continue;s.draw();if(!until(s,()=>p.prey||!p.hunt)||!p.prey)continue
   seen++;p.hunt.target.tinted=null
   const prey=p.prey,started=s.t;let grip=null,most=0,shown=0;const carry=p.carry.bind(p);p.carry=(...a)=>{shown++;carry(...a)}
   for(let i=0;i<280;i++){if(p.prey!==prey)break;const cuts=prey.cut.length,G=p.head(),g=p.grip(G,p.hunt.t);if(grip)assert(Math.hypot(g.x-grip.x,g.y-grip.y)<34,'a jolt in the jaws')

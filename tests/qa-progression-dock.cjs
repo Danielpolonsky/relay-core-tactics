@@ -29,11 +29,20 @@ async function main(){
   await tap('[data-confirm]')
   await page.waitForSelector('[data-rival]')
   const failures=[]
+  let battleLayout
   async function checkDock(current){
    const dock=page.locator('nav.lr-dock')
    await dock.waitFor()
    assert.deepEqual(await dock.locator(':scope > .lr-place').allTextContents().then(list=>list.map(x=>x.trim())),['Battle','Decks','Factions','More'])
    assert.equal(await dock.locator('[aria-current=page]').getAttribute('aria-label'),current)
+   if(current!=='More'){
+    const layout=await dock.evaluate(nav=>[nav,...nav.querySelectorAll('.lr-place,.lr-place > *')].map(el=>{
+     const {x,y,width,height}=el.getBoundingClientRect()
+     return [x,y,width,height].map(n=>Math.round(n*10))
+    }))
+    if(current==='Battle')battleLayout=layout
+    else assert.deepEqual(layout,battleLayout,current+' shifted the dock or its contents')
+   }
    await tap('#home-more')
    await page.waitForSelector('.lr-more #campaign-trail')
    assert.equal(await page.locator('.lr-pennant').count(),7)
