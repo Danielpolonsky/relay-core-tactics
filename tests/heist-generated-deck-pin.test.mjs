@@ -71,7 +71,9 @@ const withSnowcap=()=>earn(withSwap(),'snowcap','sig_snowcap_cocoa');
 
 test('fixture: generated Frost Heist deck uses Hail until Snowcap makes frost_easy the default',()=>{
  const dev=device();
- assert.equal(dev.open(fresh()).policy.defaultDeck('heist'),null);
+ // Two starter faction orders give a new Frost crew enough slots for Heist.
+ const first=dev.open(fresh()).policy.defaultDeck('heist');
+ assert.equal(first.id,GEN);assert.deepEqual(first.characters,['flurry','rimeguard','hail']);
  const a=dev.open(withSwap());
  assert.equal(a.active.id,GEN);assert.deepEqual(a.active.characters,['flurry','rimeguard','hail']);
  assert.equal(dev.open(withSnowcap()).policy.defaultDeck('heist').id,'frost_easy');

@@ -79,6 +79,26 @@ export const CARD_ART={
  // Bastion
  sig_bastion_battery:`${at(-6,2,1.1,battery(T,.55))}${at(-6,5,.5,heart(RL))}${at(16,-13,.6,shield())}${qArrow(14,-3,20,4,14,12,G,2.6)}`,
  sig_bastion_siege:`<path d="M-18 6q8-30 30-22" fill="none" stroke="${MD}" stroke-width="2.6" stroke-dasharray="2 5"/><circle cx="14" cy="-17" r="6" fill="${I}"/><circle cx="12" cy="-19" r="1.8" fill="${M}" stroke="none"/>${at(-18,14,.6,shield())}${at(-4,16,.6,shield())}${at(10,14,.6,shield())}`,
+ // Tappet
+ sig_tappet_piston:at(0,2.4,1,`${at(-15,11,.85,gear(M,9))}<path d="M-15 11 6-4" stroke="${I}" stroke-width="8.5"/><path d="M-15 11 6-4" stroke="${CR}" stroke-width="3.8"/>${at(9,-6,1,`<rect x="-8" y="-13" width="17" height="26" rx="3" fill="${T}"/><path d="M-3-13v26M2-13v26" stroke="${TD}" stroke-width="2"/>`,-35)}<path d="M18-25l7 10M23-10l4 6M8-26l-6-2" stroke="${G}" stroke-width="3.2"/>`),
+ // Gantry
+ sig_gantry_hoist:`<path d="M-21 24v-41M21 24v-41" stroke="${I}" stroke-width="8"/><path d="M-21 24v-41M21 24v-41" stroke="${M}" stroke-width="3.4"/><rect x="-27" y="-24" width="54" height="9" rx="2" fill="${G}"/><path d="M-17-24l-5 9M-5-24l-5 9M7-24l-5 9M19-24l-5 9" stroke="${GD}" stroke-width="2.4"/><path d="M0-15v9M-9 1l9-8 9 8" fill="none"/>${at(0,9,1.3,bot(TL))}`,
+ // Fresnel
+ sig_fresnel_lens:`<path d="M-17-21 21 2-17 25z" fill="${GL}" stroke="none"/><path d="M-17-21 21 2M-17 25 21 2" stroke="${G}" stroke-width="3"/><circle cx="1" cy="2" r="5" fill="${M}"/><path d="M-22-23q15 25 0 50-10-25 0-50z" fill="${BL}"/><path d="M-22-13q6 15 0 30M-22-5q2 7 0 14" fill="none" stroke="${W}" stroke-width="2"/>${at(18.6,2,.8,burst())}`,
+ // Solder
+ sig_solder_jumper:`${tendril('M-17 2C-22-30 22-30 17 2',R,4.4)}${[-17,17].map(x=>at(x,8,1,`<path d="M-6-9H6L4 1 8 9H2L0 3l-2 6h-6l4-8z" fill="${G}"/><circle cy="-2" r="1.6" fill="${I}" stroke="none"/>`)).join('')}<rect x="-27" y="17" width="20" height="9" rx="2.5" fill="${T}"/><rect x="7" y="17" width="20" height="9" rx="2.5" fill="${T}"/>${at(0,6,.7,bolt())}`,
+ // Ohm
+ sig_ohm_ground:`${at(0,-15,1.05,bolt())}<path d="M0-3V8M-20 8h40M-12 16h24M-5 24H5" stroke="${I}" stroke-width="7.4"/><path d="M0-3V8M-20 8h40M-12 16h24M-5 24H5" stroke="${T}" stroke-width="3.4"/>${arrowHead(-20,-8,180,O)}${arrowHead(20,-8,0,O)}<path d="M-14-8h3M11-8h3" stroke="${O}" stroke-width="3"/>`,
+ // Caisson
+ sig_caisson_plate:`<path d="M-11-25v6M0-27v8M11-25v6" stroke="${BL}" stroke-width="3"/><path d="M-22-13h44v32h-44z" fill="${M}"/><path d="M-22 8h44v11h-44z" fill="${G}"/><path d="M-17 19l6-11M-6 19 0 8M5 19l6-11M16 19l5-9" stroke="${I}" stroke-width="3.6"/><path d="M-15-6h.1M0-6h.1M15-6h.1" stroke="${I}" stroke-width="4.4"/><path d="M-12 1h24" stroke="${MD}" stroke-width="2.4"/><path d="M-27 24H27" stroke="${I}" stroke-width="3"/>`,
+ // Parallax
+ sig_parallax_cross:`<path d="M-19 17 8-20M19 17-8-20" stroke="${I}" stroke-width="6.4"/><path d="M-19 17 8-20M19 17-8-20" stroke="${G}" stroke-width="3.2"/>${at(0,-9,1,mark(R))}${at(-18,17,1,`<rect x="-9" y="-7" width="17" height="13" rx="3" fill="${T}"/><circle cx="4" r="3.4" fill="${CR}"/>`,-54)}${at(18,17,1,`<rect x="-9" y="-7" width="17" height="13" rx="3" fill="${T}"/><circle cx="4" r="3.4" fill="${CR}"/>`,-126)}`,
+ // Gyre
+ sig_gyre_turntable:`<circle r="21" fill="${TD}"/><circle r="12" fill="${M}"/>${[0,60,120,180,240,300].map((a,i)=>`<circle cx="${(Math.cos(a*Math.PI/180)*21).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*21).toFixed(1)}" r="5.8" fill="${i%2?R:TL}"/>`).join('')}<path d="M5.5-4.5A7 7 0 1 0 6.5 3" fill="none" stroke="${I}" stroke-width="3"/><path d="M1-4h8v-7z" fill="${G}" stroke-width="1.6"/>`,
+ // Longcoil
+ sig_longcoil_slow:`<rect x="-27" y="3" width="33" height="9" rx="2" fill="${M}"/><path d="M-21 1v13M-14 1v13M-7 1v13M0 1v13" stroke="${I}" stroke-width="5.6"/><path d="M-21 1v13M-14 1v13M-7 1v13M0 1v13" stroke="${G}" stroke-width="2.6"/><path d="M-23 14l-3 11h12l2-11z" fill="${TD}"/><path d="M12 2h6q8 1 9 5.5-1 4.5-9 5.5h-6z" fill="${R}"/><circle cx="9" cy="-14" r="11.5" fill="${CR}"/><path d="M9-21v7l5 3" fill="none" stroke-width="2.8"/>`,
+ // Crossbar
+ sig_crossbar_forward:`<path d="M-15-12Q-24 3-9 15" fill="none" stroke="${I}" stroke-width="13"/><path d="M-15-12Q-24 3-9 15" fill="none" stroke="${T}" stroke-width="8"/><rect x="-18" y="-26" width="16" height="13" rx="3.5" fill="${TD}" transform="rotate(18 -10 -20)"/><rect x="-12" y="12" width="16" height="13" rx="3.5" fill="${TD}" transform="rotate(-35 -4 18)"/><path d="M-5-4H9v-8L27 2 9 16V8H-5z" fill="${G}"/><path d="M0 0h12" stroke="${GL}" stroke-width="2.4"/>`,
  // ── The Circuit · shared cards ────────────────────────────────
  fac_overcharge:`${at(0,2,1.1,battery(T,1))}${at(0,4,.6,bolt(GL))}${at(-17,-14,.55,bolt())}${at(17,-12,.55,bolt())}<path d="M-6-22l-3-4M6-22l3-4" stroke="${G}" stroke-width="2.6"/>`,
  fac_discharge:`${at(-12,-12,.75,battery(T,.4))}<path d="M-4-10 6-2 0 2l10 8" fill="none" stroke="${G}" stroke-width="4"/>${at(10,12,.8,burst())}${at(-15,16,.42,mark())}${at(23,-6,.42,mark())}`,
@@ -134,6 +154,26 @@ export const CARD_ART={
  // Eclipse
  sig_eclipse_nova:`<circle r="9" fill="${NV}"/><path d="M0-9a9 9 0 0 1 0 18" fill="${PD}" stroke="none"/>${[0,60,120,180,240,300].map(a=>at(Math.round(Math.cos(a*Math.PI/180)*20),Math.round(Math.sin(a*Math.PI/180)*20),.5,spore())).join('')}<path d="M-13-4l-3-1M13 4l3 1M-4 13l-1 3M4-13l1-3" stroke="${GW}" stroke-width="2"/>`,
  sig_eclipse_dark:`<path d="M0 22v-14" stroke="${SH}" stroke-width="3"/>${[0,72,144,216,288].map(a=>at(0,-4,1,`<path d="M0 0q-6-8 0-17 6 9 0 17z" fill="${NV}"/>`,a)).join('')}<circle cy="-4" r="4.5" fill="${GW}"/>${at(17,15,.6,shield())}`,
+ // Tick
+ sig_tick_vein:`${tendril('M-24 19Q-10 10 0 18T24 16',R,6)}<path d="M-12-6l-11-4M-13 0l-11 5M12-6l11-4M13 0l11 5M-9-13l-8-8M9-13l8-8" fill="none" stroke-width="3"/><path d="M0 4v13" stroke-width="4.4"/><ellipse cy="-9" rx="14" ry="15" fill="${PD}"/><path d="M0-23v17" stroke="${NV}" stroke-width="2"/><circle cx="-6" cy="-12" r="3" fill="${PL}" stroke="none"/><path d="M-6 0q6-6 12 0l-3 7h-6z" fill="${SK}"/>`,
+ // Puffball
+ sig_puffball_burst:`<path d="M-22 10q0-16 13-17l4 6 5-7 5 7 4-6q13 1 13 17 0 15-22 15T-22 10z" fill="${PL}"/><path d="M-9-7l4 6 5-7 5 7 4-6 1 9H-10z" fill="${NV}"/><path d="M-15 11q2 7 9 8" fill="none" stroke="${W}" stroke-width="2.4"/>${at(0,-18,.95,spore())}${at(-18,-16,.7,spore())}${at(18,-16,.7,spore())}<path d="M-6 13h.1M7 16h.1M13 8h.1" stroke="${SH}" stroke-width="4"/>`,
+ // Barnacle
+ sig_barnacle_cement:`<path d="M-27 22q-1-9 8-9H18q10 0 9 9l-5 4h-44z" fill="${GW}"/><path d="M-25 15-17-9q8-6 16 0L7 15q-16 6-32 0z" fill="${SK}"/><path d="M4 16l5-14q6-4 11 0l5 14q-11 5-21 0z" fill="${SH}"/><ellipse cx="-9" cy="-10" rx="8" ry="4.5" fill="${NV}"/><ellipse cx="14.5" cy="1.5" rx="5.5" ry="3" fill="${NV}"/><path d="M-13-1l-3 15M-5-1l3 15M12 7l-2 8M18 7l1 8" stroke="${PL}" stroke-width="2"/>${at(14,-15,.8,shield())}`,
+ // Pitcher
+ sig_pitcher_nectar:at(-3,0.6,1,`<path d="M-14-9H12q-3 11 2 19 3 16-13 16T-14 10q3-8 0-19z" fill="${PD}"/><path d="M-9 8q-2 11 6 13" fill="none" stroke="${PL}" stroke-width="2.6"/><ellipse cx="-1" cy="-9" rx="14" ry="5.5" fill="${G}"/><path d="M-14-10q-10-14 4-17 15-2 20 9-13-4-24 8z" fill="${SK}"/><path d="M12-4q3 5 9 3" fill="none" stroke="${G}" stroke-width="3.4"/><path d="M21 5q6 7 0 11-7-3 0-11z" fill="${G}"/>`),
+ // Cuckoo
+ sig_cuckoo_egg:`<path d="M0-27q17 12 17 28T0 18-17 1 0-27z" fill="${PL}"/><path d="M-6-16h.1M8-11h.1M5-19h.1M-11 1h.1" stroke="${PD}" stroke-width="5"/><path d="M-12-5l5-3 5 3 5-4 9 4-4 8-6-2-5 3-6-3z" fill="${NV}" stroke-width="2"/><circle cx="1" cy="-1.5" r="2.8" fill="${GW}" stroke="none"/><path d="M-26 9q26 14 52 0-3 17-26 17T-26 9z" fill="${SH}"/><path d="M-20 15l9 7M-10 16l12 7M2 17l10 5M20 14l-11 9" stroke="${SK}" stroke-width="2.4"/>`,
+ // Vector
+ sig_vector_flyby:`<path d="M2-10Q-8-31-21-24-20-11 2-10zM5-10q2-21 16-16 1 13-16 16z" fill="${GW}"/><path d="M-20-5q12-9 27-6 11 1 13 6-14 11-40 0z" fill="${PD}"/><path d="M-9-9l2 8M0-11l1 11" stroke="${PL}" stroke-width="2.4"/><path d="M19-4l8 4" stroke-width="2.8"/><path d="M-13 4v4M9 4v4" stroke="${GW}" stroke-width="3"/>${at(-13,18,.95,blob(R))}${at(10,18,.95,blob(R))}`,
+ // Lichen
+ sig_lichen_skin:`${at(-11,0,1.55,shield())}${at(11,0,1.55,shield())}${at(0,-1,1.2,`<path d="M-13-6q4-7 9-3 5-6 9 0 8-2 8 5 6 4 1 9 1 8-7 7-4 6-9 1-8 3-9-5-7-3-3-8-3-4 1-6z" fill="${GW}"/><path d="M-6-1q5-5 10 0t-1 9-9-1" fill="none" stroke="${LF}" stroke-width="2.6"/>${dots([[-8,6],[9,-1],[7,9]],LF,1.4)}`)}`,
+ // Cordyx
+ sig_cordyx_walk:`<path d="M-18-23h36M0-25v5" stroke="${I}" stroke-width="7"/><path d="M-18-23h36M0-25v5" stroke="${PD}" stroke-width="3.2"/><path d="M-17-22l3 31M17-22l-2 26M0-20v10" stroke-width="1.8"/><path d="M-6 17l-5 9M6 17l9 6" stroke-width="4"/><path d="M-10 6l-6 4M10 6l6-2" stroke-width="4"/><rect x="-11" y="-2" width="22" height="19" rx="5" fill="${R}"/><path d="M-5 5l4 4M-1 5l-4 4M4 7h3" stroke-width="2"/><path d="M-9-3q0-9 9-9t9 9z" fill="${PL}"/>`,
+ // Gulper
+ sig_gulper_swallow:`<path d="M-26 5q0-21 25-21 27 0 27 21 0 20-26 20T-26 5z" fill="${SH}"/><circle cx="-13" cy="-16" r="6.5" fill="${GW}"/><circle cx="13" cy="-16" r="6.5" fill="${GW}"/><path d="M-13-16h.1M13-16h.1" stroke-width="5"/><path d="M-20-4q20 7 40 0" fill="none" stroke-width="2.8"/><ellipse cy="11" rx="15" ry="10.5" fill="${PL}"/>${at(0,11,.95,bot(TL))}`,
+ // Nightcap
+ sig_nightcap_chain:`<path d="M1-27a14 14 0 1 0 12 20A16 16 0 0 1 1-27z" fill="${GW}"/>${[-5,3].map(x=>`<ellipse cx="${x}" cy="13" rx="5.5" ry="4" fill="none" stroke="${I}" stroke-width="6"/><ellipse cx="${x}" cy="13" rx="5.5" ry="4" fill="none" stroke="${PL}" stroke-width="2.6"/>`).join('')}${at(-18,13,1.05,spore())}${at(15.5,12,1.05,burst(R,GW))}`,
  // ── The Bloom · shared cards ──────────────────────────────────
  fac_seed:`<path d="M-6-22q12 4 10 18-2 10-10 10t-10-10q-2-14 10-18z" fill="${SK}"/><path d="M-6-22v-4" stroke="${I}" stroke-width="2.4"/><path d="M-12-10q3-5 8-5" fill="none" stroke="${PL}" stroke-width="2"/>${at(10,10,.6,spore())}${at(20,20,.5,spore())}<path d="M2 3l4 3M10 18l4 1" stroke="${PL}" stroke-width="2" stroke-dasharray="1 3"/>`,
  fac_bloom:`<path d="M0 22V4" stroke="${T}" stroke-width="3"/><path d="M0 14q-10-2-12-10 10 0 12 8" fill="${T}"/>${[0,60,120,180,240,300].map(a=>at(0,-6,1,`<ellipse cy="-9" rx="5" ry="8" fill="${PL}"/>`,a)).join('')}<circle cy="-6" r="5" fill="${GW}"/>${at(17,14,.5,heart())}${at(-17,14,.5,spore())}`,
@@ -178,6 +218,26 @@ export const CARD_ART={
  // Kingnut
  sig_kingnut_decree:`<rect x="-16" y="-14" width="30" height="30" rx="3" fill="${CR}"/><path d="M-16-14q-6 0-6 6h6M14 16q6 0 6-6h-6" fill="${WL}"/><path d="M-10-6h18M-10 0h14M-10 6h10" stroke="${MD}" stroke-width="2"/><circle cx="10" cy="12" r="6" fill="${R}"/>${at(10,12,.35,acorn())}<path d="M-12-24l4 5 4-6 4 6 4-5v6h-16z" fill="${G}"/>`,
  sig_kingnut_crown:`<path d="M-14 8V-10l7 7 7-10 7 10 7-7V8z" fill="${G}"/><path d="M-14 8h28" stroke="${GD}" stroke-width="2.4"/><circle cy="-2" r="2.6" fill="${R}"/>${[-150,-30,30,150,90].map((a,i)=>at(Math.round(Math.cos(a*Math.PI/180)*22),Math.round(Math.sin(a*Math.PI/180)*20)+(i===4?2:0),.5,acorn())).join('')}`,
+ // Cleaver
+ sig_cleaver_yank:at(0,-3,1,`${tendril('M-25-14Q-14-22-6-8',WL,3.6)}${at(16,1,1.55,bot(R))}${at(-4,0,1,`<path d="M-4-15V9M-16-3H8M-12.5-11.5 4.5 5.5M-12.5 5.5 4.5-11.5" stroke="${I}" stroke-width="5"/><path d="M-4-15V9M-16-3H8M-12.5-11.5 4.5 5.5M-12.5 5.5 4.5-11.5" stroke="${AC}" stroke-width="1.8"/><circle cx="-4" cy="-3" r="7.6" fill="${WD}"/><path d="M-6.5-5h.1M-1-4h.1M-4 0h.1" stroke="${AC}" stroke-width="2.8"/>`)}${qArrow(20,23,2,27,-19,17,G,3.6)}`),
+ // Teasel
+ sig_teasel_goad:`<path d="M-25 25-6 6" stroke="${I}" stroke-width="7"/><path d="M-25 25-6 6" stroke="${LF}" stroke-width="3.4"/>${at(2,-2,1,`<path d="M-15 0q-3-8 3-14M-15 0q-3 8 3 14" fill="none" stroke="${LFD}" stroke-width="4"/><path d="M-13-6-10-12-5-8-1-14 4-8 9-11 11-5 18 0 11 5 9 11 4 8-1 14-5 8-10 12-13 6z" fill="${PD}"/><path d="M-8-3l4 6M-2-4l5 7M5-3l3 5M-8 4l4-7M-2 4l5-8" stroke="${PL}" stroke-width="1.8"/>`,-45)}<path d="M20-12l6 6M10-23l-5-4" stroke="${G}" stroke-width="3"/>${at(20,-20,.6,burst())}${qArrow(4,22,18,22,22,8,O,3)}`,
+ // Filbert
+ sig_filbert_bait:`<path d="M12 8Q28-4 17-25" fill="none" stroke="${I}" stroke-width="6.4"/><path d="M12 8Q28-4 17-25" fill="none" stroke="${WL}" stroke-width="3"/>${at(-3,-3,1.55,acorn())}<ellipse cx="-2" cy="16" rx="23" ry="8" fill="none" stroke="${I}" stroke-width="6.4"/><ellipse cx="-2" cy="16" rx="23" ry="8" fill="none" stroke="${WL}" stroke-width="3"/><path d="M13 6l7 7M20 5l-7 9" stroke="${WD}" stroke-width="3.4"/>${at(-20,-15,.5,heart())}`,
+ // Juniper
+ sig_juniper_drop:`<path d="M-7-17q0-9 7-9t7 9" fill="none" stroke-width="3.4"/><rect x="-24" y="0" width="10" height="17" rx="4" fill="${WD}"/><rect x="14" y="0" width="10" height="17" rx="4" fill="${WD}"/><rect x="-17" y="-18" width="34" height="41" rx="8" fill="${FR}"/><path d="M-17-10q0-8 8-8H9q8 0 8 8V0q-17 9-34 0z" fill="${LF}"/><path d="M0-3v10" stroke="${I}" stroke-width="6"/><path d="M0-3v9" stroke="${G}" stroke-width="2.6"/><path d="M-9 14H9" stroke="${WD}" stroke-width="2.4"/>${dots([[-7,-11],[0,-13],[-3,-7]],B,3)}<path d="M-26 26h52" stroke-width="2.6"/>`,
+ // Bracken
+ sig_bracken_burst:`${[-1,1].map(s=>`<g transform="scale(${s} 1)"><path d="M8 25Q12 2 24-14" fill="none" stroke-width="3"/><path d="M12 6q2-9-4-12-4 8 4 12zM17-5q1-8-5-11-3 8 5 11zM9 16q9 4 15-2-9-5-15 2zM12 4q8 3 13-3-8-4-13 3zM18-6q6 2 10-3-6-4-10 3z" fill="${LF}" stroke-width="1.8"/></g>`).join('')}${at(0,-14,1,burst())}${at(0,13,1.7,paw(FR))}`,
+ // Sumac
+ sig_sumac_spoils:`<path d="M-27 22q4-12 13-16M-17 26q3-8 9-11" fill="none" stroke="${CR}" stroke-width="3"/>${at(1,-2,1.1,`<path d="M-16 8v-8q0-15 16-15t16 15v8h-9V0H-7v8z" fill="${M}"/><path d="M0-15v15M-16 1h32" stroke="${MD}" stroke-width="2.4"/><path d="M-3-14q-3-10 8-12 8 0 11 7-8-3-12 5z" fill="${R}"/>`,28)}${at(17,15,.85,burst())}`,
+ // Hickory
+ sig_hickory_deadfall:`<path d="M-27 23h54" stroke-width="3"/><path d="M11 22 7-7" stroke="${I}" stroke-width="7"/><path d="M11 22 7-7" stroke="${WL}" stroke-width="3.2"/>${at(-1,-5,1,`<rect x="-26" y="-9" width="48" height="18" rx="5" fill="${WD}"/><path d="M-19-3h17M-14 3h24M4-3h10" stroke="${WL}" stroke-width="2"/><ellipse cx="21" rx="5.5" ry="9" fill="${WL}"/><ellipse cx="21" rx="2" ry="4" fill="none" stroke="${WD}" stroke-width="1.6"/>`,-28)}${at(-2,16,.5,shield())}`,
+ // Yarrow
+ sig_yarrow_wrong:`<path d="M0 8v17M-19 9h38" stroke="${I}" stroke-width="6.4"/><path d="M0 8v17M-19 9h38" stroke="${WD}" stroke-width="3"/><path d="M-24 4l5 5-5 5M24 4l-5 5 5 5" fill="none" stroke="${AC}" stroke-width="3"/><path d="M-9 4H9l5 14-6-2-3 5-5-4-5 4-3-5-6 2z" fill="${AC}"/><path d="M-13-13l-1-13 9 6H5l9-6-1 13q2 16-13 16T-13-13z" fill="${WL}"/><path d="M-8-12l5 5M-3-12l-5 5M3-12l5 5M8-12l-5 5M-5-2H5" stroke-width="2.2"/>`,
+ // Tamarack
+ sig_tamarack_acorn:`<path d="M-27 24h54" stroke-width="3"/><path d="M-26-8h8M-27 2h6M-26 12h7" stroke="${CR}" stroke-width="3"/>${at(1,3,1.75,acorn(),118)}${at(20,-15,.7,burst())}<path d="M-12-17Q0-27 12-22" fill="none" stroke="${G}" stroke-width="3"/>`,
+ // Outrider
+ sig_outrider_ride:`<path d="M20-16Q28 4 8 6T-8 20" fill="none" stroke="${I}" stroke-width="8"/><path d="M20-16Q28 4 8 6T-8 20" fill="none" stroke="${WL}" stroke-width="4.2" stroke-dasharray="5 6"/>${at(-9,20,1.2,`<path d="M3-6-7 0 3 6z" fill="${G}"/>`,-15)}<path d="M-20 25v-46" stroke="${I}" stroke-width="7"/><path d="M-20 25v-46" stroke="${WD}" stroke-width="3.2"/><path d="M-20-23H2l-6 7 6 7h-22z" fill="${R}"/>${at(19,-17,1,paw())}`,
  // ── The Bramblefolk · shared cards ────────────────────────────
  fac_forage:`<path d="M-22 18q22-8 44 0" fill="none" stroke="${WD}" stroke-width="6"/><path d="M-16-22 4 6" stroke="${I}" stroke-width="5.6"/><path d="M-16-22 4 6" stroke="${WL}" stroke-width="2.6"/><path d="M0 2l10-4 6 9-10 6z" fill="${M}"/>${at(-6,12,.7,acorn())}${at(17,-14,.6,shield())}`,
  fac_barrage:`${at(-12,-12,.65,acorn(),90)}${at(-4,2,.65,acorn(),90)}${at(-12,16,.65,acorn(),90)}${speed(-20,-12,WL)}${speed(-12,2,WL)}${speed(-20,16,WL)}${at(20,2,.7,burst())}`,
@@ -222,6 +282,32 @@ export const CARD_ART={
  // Meltwick
  sig_meltwick_trail:`<path d="M-8-18h16l-2 4h-12z" fill="${FN}"/><path d="M-10-14h20v22q0 6-6 6h-8q-6 0-6-6z" fill="${GL}"/><path d="M-10-14h20v22q0 6-6 6h-8q-6 0-6-6z" fill="none"/><path d="M-6-20q6-8 12 0" fill="none" stroke="${I}" stroke-width="2.4"/>${at(0,0,.6,flame())}${at(-20,16,.45,paw(FS))}${at(20,18,.45,paw(FS))}`,
  sig_meltwick_glow:`<path d="M0-24v6M-17-17l4 4M17-17l-4 4M-24 0h6M24 0h-6M-17 17l4-4M17 17l-4-4" stroke="${G}" stroke-width="3"/><circle r="11" fill="${GL}"/>${at(0,1,.8,flame())}${at(16,18,.5,shield())}${at(-16,18,.4,flake())}`,
+ // Tusk
+ sig_tusk_shoulder:`<path d="M-27 22q-2-46 19-46 19 0 18 24 0 14-6 22z" fill="${FN}"/><path d="M-20-8q3-9 10-10" fill="none" stroke="${FB}" stroke-width="2.6"/><path d="M-8-9h.1M4-9h.1" stroke="${SNW}" stroke-width="5"/><path d="M-10 6l1 17q6-6 6-16zM2 7l2 16q6-7 5-17z" fill="${CR}"/><path d="M-2 0q-6-6-11-1-4 9 5 10 5 0 6-3 2 3 7 3 8-2 5-10-5-5-12 1z" fill="${SNW}"/><ellipse cx="-2" cy="-1" rx="3" ry="2.2" fill="${I}" stroke="none"/>${at(20,7,.95,bot(R),20)}<path d="M15-9l1-6M22-8l4-5" stroke="${G}" stroke-width="3"/>`,
+ // Sprat
+ sig_sprat_windward:at(2,0.4,1,`<path d="M-26-1Q-9-15 9-3l12-9q-3 11 0 20L9 0Q-9 13-26-1z" fill="${FB}"/><path d="M-13 3Q-3 7 5 0" fill="none" stroke="${SNW}" stroke-width="2.6"/><path d="M-17-3h.1" stroke-width="4"/>${qArrow(-20,-14,0,-30,19,-18,SNW,3.4)}${qArrow(20,15,0,30,-19,16,SNW,3.4)}`),
+ // Skiff
+ sig_skiff_towline:`<path d="M-27 1H2l-6 14h-17z" fill="${WD}"/><path d="M-23 7h20" stroke="${WL}" stroke-width="2.4"/><path d="M-13 1v-26" stroke-width="3"/><path d="M-10-24Q4-17 3-4h-13z" fill="${SNW}"/><path d="M1 4q6 9 13 6" fill="none" stroke="${I}" stroke-width="5"/><path d="M1 4q6 9 13 6" fill="none" stroke="${WL}" stroke-width="2.2"/><circle cx="19" cy="12" r="6" fill="none" stroke="${I}" stroke-width="7.4"/><circle cx="19" cy="12" r="6" fill="none" stroke="${O}" stroke-width="4"/><path d="M-27 21q7-5 13 0t13 0 13 0 13 0" fill="none" stroke="${FB}" stroke-width="3.4"/>`,
+ // Auger
+ sig_auger_borehole:`<path d="M-27 16 0 5l27 11L0 27z" fill="${ICE}"/><ellipse cy="16" rx="13" ry="6" fill="${FN}"/><path d="M0-22v36" stroke="${I}" stroke-width="6"/><path d="M-13-25h26" stroke="${I}" stroke-width="7"/><path d="M-13-25h26" stroke="${WL}" stroke-width="3.2"/><path d="M-9-14Q0-6 9-13v6Q0 1-9-7zM-9-3Q0 5 9-2v6q-9 8-18 0zM-7 8q7 6 14 0l-7 10z" fill="${M}"/><path d="M-19 7l-5-5M19 7l5-5" stroke="${SNW}" stroke-width="3.2"/>`,
+ // Sextant
+ sig_sextant_plotfall:`<path d="M-8-24-25 9Q-8 21 9 9z" fill="${GL}"/><path d="M-8-12l-8 17q8 4 16 0z" fill="${FS}"/><path d="M-25 9Q-8 21 9 9" fill="none" stroke="${I}" stroke-width="7.6"/><path d="M-25 9Q-8 21 9 9" fill="none" stroke="${G}" stroke-width="3.8"/><path d="M-8-23 0 14" stroke-width="3"/><circle cx="-8" cy="-23" r="4" fill="${G}"/>${at(18,-10,.95,shard(SNW))}<ellipse cx="17" cy="20" rx="10" ry="5.5" fill="${R}"/><ellipse cx="17" cy="20" rx="4" ry="1.8" fill="${CR}" stroke="none"/>`,
+ // Tallow
+ sig_tallow_borrow:`<path d="M-24 22V-1h18v23z" fill="${CR}"/><path d="M-24 0v8q4 4 5-1 3-2 4 3 4 3 4-3 3-2 5-1v-6z" fill="${W}"/><path d="M-27 23h24" stroke-width="4"/>${at(-15,-12,.95,flame())}${qArrow(-6,-16,8,-27,17,-11,FB,3.4)}${at(15,9,1.35,flake())}`,
+ // Lancet
+ sig_lancet_keelrush:`${at(0,-1,1,`<path d="M-26-4h20v8h-20z" fill="${WD}"/><path d="M-6-9 27 0-6 9z" fill="${ICE}"/><path d="M-4 0h24" stroke="${FB}" stroke-width="2.2"/><path d="M-10-13q9 13 0 26l-5-3q5-10 0-20z" fill="${FS}"/>`,-24)}<path d="M-26 22Q0 26 24 12" fill="none" stroke="${SNW}" stroke-width="3.4"/><path d="M-10 17l-5-6M2 17l-3-7M12 13l-2-6" stroke="${FB}" stroke-width="3"/><path d="M-24-9h12M-20-17h14" stroke="${SNW}" stroke-width="3"/>${at(21,-18,.55,burst())}`,
+ // Brume
+ sig_brume_fogbound:`<path d="M-14 22v-23q0-23 14-26 14 3 14 26v23z" fill="${FN}"/><path d="M-8-4q0-12 8-13 8 1 8 13-8 6-16 0z" fill="${NV}"/><path d="M-3-7h.1M4-7h.1" stroke="${GL}" stroke-width="3.6"/>${puff(-13,10,1.4)}${puff(14,13,1.4)}${puff(-4,22,1.4)}`,
+ // Cairn
+ sig_cairn_waymark:`<path d="M2 23 9-4l5 9 6-17 7 35z" fill="${ICE}"/><path d="M20-11v25M10 1v14" stroke="${FB}" stroke-width="2"/><rect x="-27" y="12" width="32" height="12" rx="5.5" fill="${MD}"/><rect x="-23" y="1" width="25" height="11" rx="5" fill="${M}"/><rect x="-20" y="-9" width="18" height="10" rx="4.5" fill="${MD}"/><rect x="-17" y="-18" width="12" height="9" rx="4" fill="${M}"/><path d="M-18-17q1-9 7-9t7 9q-3 3-6 0-4 3-8 0z" fill="${SNW}"/>`,
+ // Toll
+ sig_toll_terms:`<path d="M-7-20q0-7 7-7t7 7" fill="none" stroke-width="3.4"/><circle cy="13" r="5" fill="${FN}"/><path d="M-20 11q6-5 6-15 0-16 14-16T14-4q0 10 6 15z" fill="${G}"/><path d="M-9-3q0-10 7-11" fill="none" stroke="${GL}" stroke-width="2.6"/><path d="M-17 6h34" stroke="${GD}" stroke-width="2.4"/>${at(-17,18,.85,flake())}${at(17,18,.8,burst())}`,
+ // Aurora
+ sig_aurora_waylight:`${tendril('M-24-4Q-18-24-4-17T24-21',T,6)}${tendril('M-23 7Q-16-12-2-8T24-10',P,5)}<path d="M-5 9H5l5 17h-20z" fill="${ICE}"/><path d="M-6 18H6" stroke="${FB}" stroke-width="2.2"/><path d="M0-13 4-1 15 3 4 7 0 17-4 7-15 3-4-1z" fill="${G}"/><circle cy="3" r="3" fill="${GL}" stroke="none"/>`,
+ // Hush
+ sig_hush_suspend:`<path d="M-14-19h28q0 13-11 20 11 7 11 20h-28q0-13 11-20-11-7-11-20z" fill="${ICE}"/><path d="M-10-12h20q-3 7-10 11-7-4-10-11z" fill="${FS}" stroke="none"/><path d="M0 4h.1M0 10h.1" stroke="${FS}" stroke-width="3.4"/><rect x="-19" y="-26" width="38" height="7" rx="2.5" fill="${FN}"/><rect x="-19" y="20" width="38" height="7" rx="2.5" fill="${FN}"/>${at(-20,0,.72,flake())}${at(20,0,.72,flake())}`,
+ // Breakwater
+ sig_breakwater_breakline:`<path d="M-21 24-16 3l7 6L-3-8 1 2l-4 7 5 6-3 9zM8 24l3-8-4-6 4-8 5 9 4-4 2 17z" fill="${ICE}"/><path d="M-12 13l2 8M-4-1l-3 14M14 9l1 12" stroke="${FB}" stroke-width="2"/>${qArrow(-14,-4,-17,-10,-22,-14,O,3.6)}${qArrow(3,-8,3,-14,3,-22,O,3.6)}${qArrow(17,-4,20,-10,24,-14,O,3.6)}<path d="M-27 25h54" stroke-width="3"/>`,
  // ── The Rimebound · shared cards ──────────────────────────────
  fac_rime_frostbite:`${at(-2,-2,1.9,flake(FB,2.4))}${at(16,16,.45,flake())}`,
  fac_rime_flashfreeze:`${at(0,4,1.4,cube())}<path d="M-20-16l5 5M20-16l-5 5M0-26v7M-26 0h6M26 0h-6" stroke="${FB}" stroke-width="3"/>${at(16,-18,.45,flake())}${at(-16,-18,.45,flake())}`,
@@ -310,51 +396,51 @@ const QUIET_GLYPHS={
  rune:()=>qpath('M0-22 19-11v22L0 22-19 11v-22z',QP)+qpath('M0-13 10 0 0 13-10 0Z',QB)+qglint('M-15-9-5-15'),
 };
 const ORDER_GROUPS={
- dash:'cmd_dash sig_slipstream sig_pip_scamper sig_scout_signal',
+ dash:'cmd_dash sig_slipstream sig_pip_scamper sig_scout_signal sig_vector_flyby sig_outrider_ride',
  repair:'cmd_repair sig_patch_up sig_bastion_battery sig_glaze_compress',
  fist:'cmd_strike sig_permafrost_fist',
- shove:'cmd_shove sig_repulsor sig_lunge sig_backstep sig_oak_ram',
- swap:'cmd_swap sig_intercept sig_maple_trade',
- shield:'cmd_guard sig_brace sig_bastion_siege sig_prism_shell sig_molt_adapt fac_grid fac_cache sig_rimeguard_shell',
- lens:'cmd_mark sig_tag sig_primer sig_oracle_vision sig_sleet_read',
- bolt:'cmd_bolt sig_pulse sig_volt_arc fac_overcharge fac_discharge fac_rail',
+ shove:'cmd_shove sig_repulsor sig_lunge sig_backstep sig_oak_ram sig_tappet_piston sig_teasel_goad sig_tusk_shoulder',
+ swap:'cmd_swap sig_intercept sig_maple_trade sig_yarrow_wrong sig_sprat_windward',
+ shield:'cmd_guard sig_brace sig_bastion_siege sig_prism_shell sig_molt_adapt fac_grid fac_cache sig_rimeguard_shell sig_caisson_plate sig_lichen_skin',
+ lens:'cmd_mark sig_tag sig_primer sig_oracle_vision sig_sleet_read sig_fresnel_lens',
+ bolt:'cmd_bolt sig_pulse sig_volt_arc fac_overcharge fac_discharge fac_rail sig_ohm_ground',
  brush:'cmd_cleanse sig_glaze_polish',
  coil:'cmd_jam sig_volt_capacitor build_charge_generator',
- hook:'sig_reel_in sig_snatch sig_grapple sig_maw_tug',
- chain:'sig_link_line sig_tuck_ransom',
- orders:'sig_relay_orders sig_tuck_rob',
- strike:'sig_scatterburst sig_ricochet sig_oracle_doom sig_eclipse_nova sig_flint_bomb fac_rupture sig_hail_storm sig_permafrost_avalanche',
+ hook:'sig_reel_in sig_snatch sig_grapple sig_maw_tug sig_gantry_hoist sig_cleaver_yank sig_skiff_towline',
+ chain:'sig_link_line sig_tuck_ransom sig_solder_jumper sig_nightcap_chain',
+ orders:'sig_relay_orders sig_tuck_rob sig_crossbar_forward sig_toll_terms',
+ strike:'sig_scatterburst sig_ricochet sig_oracle_doom sig_eclipse_nova sig_flint_bomb fac_rupture sig_hail_storm sig_permafrost_avalanche sig_parallax_cross sig_sextant_plotfall',
  portal:'sig_relay_gate sig_wisp_rift sig_nexus_fold build_phase_gate',
- vent:'fac_vent sig_wisp_veil sig_pip_pocket fac_rally sig_whiteout_veil sig_hoarfang_howl fac_rime_whiteout',
- cog:'fac_reboot',
- seed:'sig_vesper_seed sig_vesper_bloom sig_thorn_barb fac_seed fac_exchange',
- mushroom:'sig_mycel_grow sig_eclipse_dark fac_bloom build_spore_organ',
- tendril:'sig_mycel_web sig_thorn_snare fac_tendrils build_mycel_root',
+ vent:'fac_vent sig_wisp_veil sig_pip_pocket fac_rally sig_whiteout_veil sig_hoarfang_howl fac_rime_whiteout sig_brume_fogbound',
+ cog:'fac_reboot sig_gyre_turntable',
+ seed:'sig_vesper_seed sig_vesper_bloom sig_thorn_barb fac_seed fac_exchange sig_cuckoo_egg',
+ mushroom:'sig_mycel_grow sig_eclipse_dark fac_bloom build_spore_organ sig_puffball_burst',
+ tendril:'sig_mycel_web sig_thorn_snare fac_tendrils build_mycel_root sig_cordyx_walk',
  eye:'sig_nexus_awakening sig_scout_ambush',
- mouth:'sig_siphon sig_consume_signal sig_leech_drain sig_leech_harvest sig_maw_bite',
- gem:'sig_prism_ray sig_icicle_pierce sig_icicle_cut fac_rime_icebolt',
- carapace:'sig_molt_shed sig_grafter_husk',
- pool:'sig_brood_pool sig_brood_chorus fac_miasma',
- paw:'sig_bramble_stampede sig_willow_trail sig_willow_rally fac_pincer sig_flurry_pounce',
- acorn:'sig_hazel_harvest sig_nib_volley fac_forage fac_barrage',
- basket:'sig_hazel_feast sig_nib_cache sig_maple_pantry fac_picnic build_acorn_cache',
+ mouth:'sig_siphon sig_consume_signal sig_leech_drain sig_leech_harvest sig_maw_bite sig_tick_vein sig_gulper_swallow',
+ gem:'sig_prism_ray sig_icicle_pierce sig_icicle_cut fac_rime_icebolt sig_lancet_keelrush',
+ carapace:'sig_molt_shed sig_grafter_husk sig_barnacle_cement',
+ pool:'sig_brood_pool sig_brood_chorus fac_miasma sig_pitcher_nectar',
+ paw:'sig_bramble_stampede sig_willow_trail sig_willow_rally fac_pincer sig_flurry_pounce sig_bracken_burst',
+ acorn:'sig_hazel_harvest sig_nib_volley fac_forage fac_barrage sig_tamarack_acorn',
+ basket:'sig_hazel_feast sig_nib_cache sig_maple_pantry fac_picnic build_acorn_cache sig_juniper_drop',
  branch:'sig_bramble_wall sig_oak_shelter',
- sling:'sig_flint_slingshot',
- trap:'sig_burrow_trap',
+ sling:'sig_flint_slingshot sig_sumac_spoils',
+ trap:'sig_burrow_trap sig_filbert_bait sig_hickory_deadfall sig_auger_borehole',
  tunnel:'sig_burrow_tunnel build_tunnel_entrance',
  crown:'sig_kingnut_decree sig_kingnut_crown',
  plume:'sig_sleet_feather',
- ice:'sig_whiteout_deepfreeze fac_rime_flashfreeze',
- crack:'sig_hoarfang_fang fac_rime_shatter',
- flake:'fac_rime_frostbite',
+ ice:'sig_whiteout_deepfreeze fac_rime_flashfreeze sig_cairn_waymark sig_hush_suspend',
+ crack:'sig_hoarfang_fang fac_rime_shatter sig_breakwater_breakline',
+ flake:'fac_rime_frostbite sig_tallow_borrow',
  snowball:'sig_flurry_snowball sig_hail_hailstone',
  cocoa:'sig_snowcap_cocoa',
  blanket:'sig_snowcap_blanket fac_rime_snowdrift',
  skate:'sig_drift_skate sig_drift_froststep fac_rime_slide',
- lantern:'sig_meltwick_trail sig_meltwick_glow',
+ lantern:'sig_meltwick_trail sig_meltwick_glow sig_aurora_waylight',
  hut:'sig_rimeguard_shelter fac_rime_shelter sig_waykeeper_decoy',
  pylon:'build_relay_pylon',
- cannon:'build_arc_turret sig_architect_siege',
+ cannon:'build_arc_turret sig_architect_siege sig_longcoil_slow',
 };
 const ORDER_GLYPH_FOR=Object.fromEntries(Object.entries(ORDER_GROUPS).flatMap(([glyph,ids])=>ids.split(' ').map(id=>[id,glyph])));
 export const quietOrderIcon=definition=>ORDER_GLYPH_FOR[typeof definition==='string'?definition:definition?.id]||'rune';

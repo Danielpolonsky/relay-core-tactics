@@ -1,8 +1,9 @@
+import {orderLabel} from '../mantle/rules.js';
 // Battle-side client adapter. No invented command payloads: the caller passes
 // exact engine-produced orders, the view only describes/selects them.
 import {dirs,reservedApproach} from '../engine.js';
 export const BASE_ORDER_KEYS=new Set(['type','action','mode','actorId','unitId','cardId','targetId','targetIds','recipientId','hex','hexes','path','buildingId','exitId']);
-export const STANDING_TYPES=Object.freeze(['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
+export const STANDING_TYPES=Object.freeze(['mantleOrder','passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
 const validSeat=t=>t==='S'||t==='N';
 const capWords=x=>String(x||'').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,v=>v.toUpperCase());
 const isHex=x=>x&&typeof x==='object'&&Number.isInteger(x.q)&&Number.isInteger(x.r);
@@ -22,7 +23,7 @@ export function needsOrderChoice(s,actions){
 }
 export const uniqueOrders=orders=>[...new Map(orders.map(o=>[JSON.stringify(o),o])).values()];
 const tryLegal=(E,s,o)=>{try{return E.legalActions(s,{...o,includeCrewEvolutions:true});}catch{return [];}};
-export function battleOrders(E,s,request={}){return s.collectionRules?uniqueOrders(tryLegal(E,s,request)):E.legalActions(s,request);}
+export function battleOrders(E,s,request={}){return s.collectionRules||s.mantle?uniqueOrders(tryLegal(E,s,request)):E.legalActions(s,request);}
 export const endOrders=(E,s)=>uniqueOrders([{type:'end'},...battleOrders(E,s,{mode:'end'}).filter(c=>c.type==='end'&&isVariant(c))]);
 // Build only the selected combination. The engine supplies every individual
 // choice and remains the authority on whether the combined command is legal.
@@ -44,7 +45,7 @@ export function bramblePlan(orders,indices){
 // contextual subsets. The drawer enumerates exactly legal evolution and
 // standing orders (including choices with an independent supporting target).
 export function availableEvolutionOrders(E,s){
- if(!s.collectionRules||s.phase!=='actions')return[];
+ if(!(s.collectionRules||s.mantle)||s.phase!=='actions')return[];
  return uniqueOrders([...battleOrders(E,s,{includeCycle:false}),...endOrders(E,s)]).filter(c=>isVariant(c));
 }
 export function displayCatalog(data){
@@ -63,6 +64,7 @@ function equipped(s,c,copy){const actors=[s.units?.[c.actorId],s.units?.[c.unitI
 function directIDs(x,copy,out){if(typeof x==='string'){if(copy[x])out.add(x);return;}if(x&&typeof x==='object')Object.values(x).forEach(v=>directIDs(v,copy,out));}
 export function choiceRows(s,c,copy={}){
  if(!isVariant(c))return[];const ids=new Set();directIDs(c,copy,ids);
+ if(c.mantle)for(const id of s.cardInstances[c.cardId]?.training?.evolutions||[])if(copy[id]&&orderLabel(c)?.includes(id))ids.add(id);
  const choices=equipped(s,c,copy),card=defFor(s,c),actor=s.units?.[c.actorId]?.characterId;
  const findHook=(hook,item)=>choices.filter(r=>r.hook===hook&&(!item||r.itemId===item)).forEach(r=>ids.add(r.id));
  for(const [key,v]of Object.entries(c)){
@@ -111,6 +113,10 @@ function endTitle(c,copy){
  return ids.map(id=>Object.hasOwn(endNames,id)?copy[id]?.name||endNames[id]:fallback).join(' + ')||fallback;
 }
 export function orderTitle(s,c,C,copy={}){
+ if(c.mantle||c.type==='mantleOrder'){
+  const title=orderLabel(c)?.replace(/[a-z_]+\.[123]\.[ab]/g,id=>copy[id]?.name||'Evolution');
+  if(title)return title;
+ }
  if(c.type==='end')return endTitle(c,copy);
  const rows=choiceRows(s,c,copy);if(c.rimeField?.id==='sig_drift_froststep.2.a'&&isHex(c.rimeField.origin)){const partner=entity(s,c.rimeField.unit),name=C.characters.find(x=>x.id===partner?.characterId)?.name||'Ally';return (rows[0]?.name||'Mirror Blink')+' · '+name+' via '+hexText(c.rimeField.origin);}
  if(rows.length)return rows.map(r=>r.name).join(' + ');
@@ -147,7 +153,7 @@ export function ownDrawFaces(s,c,view,{online=false,preview=null,replay=false,le
  return{faces,drawIndex:q.kind==='draw'?index:1-index,bottomIndex:q.kind==='draw'?1-index:index};
 }
 const roleKeys={actorId:'Acts',unitId:'Crew',targetId:'Target',targetIds:'Targets',recipientId:'Recipient',buildingId:'Building',exitId:'Exit',via:'Via',helperId:'Helper',secondId:'Second target',who:'Crew',t:'Target',u:'Crew',v:'Other target',peer:'Teammate',vId:'Other target',target:'Target',otherId:'Other crew',menderPatientId:'Patient',medicalOriginId:'Cast from',p:'Destination',hex:'Destination',hexes:'Sites',skip:'Spare tile',origin:'Origin',from:'From',to:'To',path:'Route',l:'Route',royalRoadPath:'Royal route',evacHex:'Evacuation lily',amount:'Amount',n:'Amount',phase:'Timing',status:'Status to clear',mode:'Method',dir:'Direction'};
-const rawNever=new Set(['id','cardId','choiceId','type','k','kind','index','i','bottom','top','ownerId','sourceId','source','turn','life','receipt','definitionId','bankMender','circuitSight','bloomWatch','bloomSight','railBreach','rubbleAdvance']);
+const rawNever=new Set(['mantle','plan','id','cardId','choiceId','type','k','kind','index','i','bottom','top','ownerId','sourceId','source','turn','life','receipt','definitionId','bankMender','circuitSight','bloomWatch','bloomSight','railBreach','rubbleAdvance']);
 const bankLabel=action=>action==='step'?'Move':action==='jab'?'Attack':null;
 // The engine tests previous position + direction against the trap hex.
 function trapOrigin(tile,dir){
@@ -241,7 +247,7 @@ export function publicOutcome(E,s,c,C,scope={}){
  const names=Object.fromEntries([...C.characters,...C.generals,...C.buildings].map(x=>[x.id,x.name])),rows=[],used=s.activeTeam,fmt=(u,k)=> (u.team===used?'Your ':'Rival ')+(names[u.characterId]||'crew')+': '+k;
  for(const u of [...Object.values(s.units||{}),...Object.values(s.buildings||{})]){
   const v=entity(next,u.id);if(!u.position&&!v?.position)continue;
-  if(u.position&&!v?.position){rows.push(fmt(u,u.isBuilding?'destroyed':'knocked out'));continue;}
+  if(u.position&&!v?.position){rows.push(fmt(u,v?.inside?'sheltered':u.isBuilding?'destroyed':'knocked out'));continue;}
   if(!u.position&&v?.position){rows.push(fmt(u,'deploys at '+hexText(v.position)));continue;}
   if(v&&v.health!==u.health)rows.push(fmt(u,(v.health-u.health>0?'+':'')+(v.health-u.health)+' health'));
   if(v&&v.shield!==u.shield)rows.push(fmt(u,(v.shield-u.shield>0?'+':'')+(v.shield-u.shield)+' shield'));
@@ -304,9 +310,21 @@ const teamOf=(s,f)=>f.team||entity(s,f.source||f.owner||f.actor)?.team||null;
 function fieldName(f,fallback,known,copy){return copy[f.id]?.name||known[f.kind||f.slot||f.k]||fallback;}
 function fieldTarget(s,f){for(const k of ['target','who','subject','on','only','receiver','center']){const v=f[k];if(typeof v==='string'){const u=entity(s,v)||entity(s,v.split('@')[0]);if(u?.position)return u;}}return null;}
 export function battleMarkers(s,view,C,{allowOwn=false,replay=false,copy={}}={}){
- if(!s.collectionRules)return [];
+ if(!s.collectionRules&&!s.mantle)return [];
  const units=[...Object.values(s.units||{}),...Object.values(s.buildings||{})],names=Object.fromEntries([...C.characters,...C.generals,...C.buildings].map(d=>[d.id,d.name])),out=[];
  const push=(title,team,position,detail,scope='public',faction='Field')=>{if(!validSeat(team))return;out.push({title,team,position:isHex(position)?{q:position.q,r:position.r}:null,detail,scope,faction});};
+ if(s.mantle){
+  for(const f of s.mantle.fields){
+   const owner=names[s.units[f.owner]?.characterId];
+   const places=f.tiles.length?f.tiles:[...(f.ends||[]),f.who].map(id=>s.units[id]?.position).filter(Boolean);
+   for(const p of places)push(f.kind,f.team,p,[owner,hexText(p),f.hp&&f.hp+' health',f.end?'Through turn '+f.expires:'Until turn '+f.expires].filter(Boolean).join(' · '));
+  }
+  for(const u of units)if(u.position&&u.m){
+   const m=u.m;
+   for(const p of m.route||[])push('Trail',u.team,p,names[u.characterId]+' · '+hexText(p));
+   for(const [k,label] of [['hidden','Hidden'],['cement','Cement'],['burr','Burr'],['wheel','Flywheel'],['breath','Bated Breath'],['guide','Guide Star'],['unseen','Unseen Growth'],['latch','Latch'],['spoils','Spoils'],['rations','Rations']])if(m[k])push(label,u.team,u.position,names[u.characterId]+(['spoils','rations'].includes(k)?' · '+m[k]:''));
+  }
+ }
  for(const [key,pKey,fallback,faction,known]of fieldGroups)for(const f of s[key]||[]){
   const team=teamOf(s,f);if(!validSeat(team))continue;
   const tile=isHex(f[pKey])?f[pKey]:null,host=fieldTarget(s,f);

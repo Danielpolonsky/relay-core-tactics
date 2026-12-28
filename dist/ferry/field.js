@@ -1,3 +1,4 @@
+import {still as mantleArt,newcomers} from './crew/mantle/index.js'
 import {livingBoard} from './living-board.js'
 // Relay's battle renderer. Keep gameplay in axial coordinates. The projection below
 // matches the two painted axes in the 400 x 852 H02 composition, including its
@@ -348,13 +349,13 @@ function rhythm(id,key){
  const tempo={scout:2.35,march:2.8,wings:2.45,tide:3.3,ice:3.2,armour:3.55,regent:3.7}[role]
  return `data-gait="${role}" data-actor-art="${id}" style="--delay:-${(seed*.047).toFixed(2)}s;--breath:${(tempo+(seed%11)*.085).toFixed(2)}s"`
 }
-function figure(id,front,moving=false){
+function figure(id,front,moving=false,red=front){
  const slot=(front?frontSlots:backSlots)[id]
  const size=width*1.033*(leaders.has(id)?.157:.143)
  // A pattern contains the whole texture without enlarging the unit's SVG
  // bounds. Browser focus, press-and-hold and drag all use these bounds.
  const texture=`<rect width="100" height="100" fill="url(#ff-art-${slot})"/>`
- const art=slot==null?character(id,front):moving?articulated(slot,texture):texture
+ const art=mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
  return `<svg class="board-skin" x="${-size*.5}" y="${-size*.78}" width="${size}" height="${size}" viewBox="0 0 100 100" overflow="visible" data-facing="${front?'front':'back'}" data-slot="${slot??id}">${art}</svg>`
 }
 let portraitSerial=0
@@ -533,10 +534,11 @@ function unit(g,{u,front,left,right,showDots,mvReady,jbReady,carrier,badgeIcon})
  const mark=JSON.stringify([id,front,rival,u.health,u.shield,left,right,showDots,mvReady,jbReady,carrier])
  if(g.dataset.fieldUnit===mark)return true
  const size=u.isGeneral?1.1:1
- if(!g.querySelector('.ff-token')||g.dataset.portrait!==`${id}-${front}`){
+ if(!g.querySelector('.ff-token')||g.dataset.teamInk!==String(rival)||g.dataset.portrait!==`${id}-${front}`){
   g.dataset.portrait=`${id}-${front}`
-  const skin=figure(id,front)
-  const animated=(front?frontSlots:backSlots)[id]==null?skin:figure(id,front,true)
+  g.dataset.teamInk=String(rival)
+  const skin=figure(id,front,false,rival)
+  const animated=(front?frontSlots:backSlots)[id]==null?skin:figure(id,front,true,rival)
   g.innerHTML=`<path class="unit-hit" d="${hex(44)}" fill="transparent"/>
   <rect x="-78" y="-87" width="156" height="154" fill="none" pointer-events="none" aria-hidden="true"/>
   <g transform="scale(1 ${unitScale})" class="ff-token" pointer-events="none" aria-hidden="true">
@@ -653,6 +655,11 @@ guild('snow',{
  whiteout:[cream,frost,'snow','hood'],hoarfang:[ocean,sand,'claw','fang'],
  meltwick:[wine,cream,'lamp','ears'],wintermere:[blue,frost,'star','crown']
 })
+// Inherit movement cadence from the original rigs.
+for(const [id,m] of Object.entries(newcomers)){
+ const [type,a,b]=profiles[m.base]
+ profiles[id]=[type,a,b,m.tool,m.hat]
+}
 const curve=(c,w,d)=>`<path stroke="${c}" fill="none" stroke-width="${w}" stroke-linecap="round" d="${d}"/>`
 const wind=art=>joint('cape',50,39,art)
 const held=art=>art?joint('gear',76,55,art):''

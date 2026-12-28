@@ -32,7 +32,7 @@ const other=t=>t==='S'?'N':'S'
 // The library scenes are short, so their crowded version is worked out: both
 // crews are topped up to four, on the free hexes closest to the action.
 function fill(E,scene){
- const [foe,...them]=scene.them,taken=new Set([...scene.us,...them].map(u=>u[1]+','+u[2])),aim=scene.hex||[...scene.us,...them].find(u=>u[0]===scene.target)?.slice(1,3)||scene.us[0].slice(1,3)
+ const [foe,...them]=scene.them,taken=new Set([...[...scene.us,...them].map(u=>u[1]+','+u[2]),...[...Object.values(scene.ends||{}),...scene.keep||[]].map(p=>p.join())]),aim=scene.hex||[...scene.us,...them].find(u=>u[0]===scene.target)?.slice(1,3)||scene.us[0].slice(1,3)
  const span=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[0]+a[1]-b[0]-b[1])),from=scene.us[0].slice(1,3),between=(q,r)=>span(from,[q,r])+span([q,r],aim)===span(from,aim) // the way there stays open
  const near=[];for(let q=-3;q<=3;q++)for(let r=-2;r<=2;r++){const d=Math.max(Math.abs(q-aim[0]),Math.abs(r-aim[1]),Math.abs(q+r-aim[0]-aim[1]));if(Math.abs(q+r)<=3&&d&&!taken.has(q+','+r)&&![[2,2],[-2,0],[2,0]].some(p=>p[0]===q&&p[1]===r)&&!between(q,r))near.push([d,Math.abs(r),q,r])}
  near.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);const add=(faction,list)=>E.C.characters.filter(c=>c.faction===faction&&!c.isGeneral&&!list.some(u=>u[0]===c.id)).slice(0,Math.max(0,4-list.length)).map(c=>{const [,,q,r]=near.shift();return [c.id,q,r]})
@@ -53,9 +53,12 @@ export function build(E,scene,{side='S',crowded=false,seed=11,change}={}){
  for(const team of ['S','N'])for(const [id,q,r,more={}] of teams[team]){
   const p=move[id]||[q,r],u=s.units[team+':'+id];if(!u)throw Error(scene.id+': no '+id)
   Object.assign(u,{position:at(p),deployments:1,health:E.CH[id].maxHealth,...structuredClone(more),...id===scene.actor?scene.own:{}})
+  // Crew with an order book of their own keep it from the moment they deploy.
+  if(s.mantle){const m={...more.m,...id===scene.actor?scene.own?.m:{}};u.m={seq:++s.mantle.sequence,once:{},...m,...m.route&&{route:m.route.map(at)},...m.burr&&{burr:{owner:side+':'+scene.actor,expires:99}}};u.spores??=0;u.chill??=0}
   if(more.mark)u.mark={sourceTeam:other(team),expiresAfterSourceTurn:s.players[other(team)].turnsStarted+1}
   if(more.frozen)u.frozen={untilOwnerTurn:s.players[team].turnsStarted+1}
  }
+ for(const [kind,q,r,more={}] of scene.fields||[])s.mantle.fields.push({kind,owner:side+':'+scene.actor,team:side,tiles:[at([q,r])],expires:s.globalTurn+2,...more})
  // The deck really holds the card. Bring it into the opening hand as if drawn.
  const p=s.players[side],card=Object.keys(s.cardInstances).find(k=>s.cardInstances[k].owner===side&&s.cardInstances[k].definitionId===scene.card)
  if(!card)throw Error(scene.card+' is not in the deck')
@@ -67,12 +70,15 @@ export function build(E,scene,{side='S',crowded=false,seed=11,change}={}){
 export function order(E,s,scene,side='S'){
  const at=p=>side==='S'?{q:p[0],r:p[1]}:{q:-p[0],r:-p[1]},hex=scene.hex&&at(scene.hex),same=(id,name)=>id===side+':'+name||id===other(side)+':'+name
  const fits=a=>a.type==='play'&&s.cardInstances[a.cardId].definitionId===scene.card&&a.actorId===side+':'+scene.actor
-  &&(!scene.target||same(a.targetId,scene.target)||a.targetIds?.some(id=>same(id,scene.target)))
+  &&(!scene.target||same(a.targetId||a.hex&&!a.path&&E.at(s,a.hex)?.id,scene.target)||a.targetIds?.some(id=>same(id,scene.target)))
   &&(!scene.also||same(a.recipientId,scene.also)||a.targetIds?.length===2&&a.targetIds.some(id=>same(id,scene.also)))
   &&(!hex||(a.hex||a.path?.at(-1))&&E.eq(a.hex||a.path.at(-1),hex))
+ // Some orders name only the first hex and settle the rest in numbered choices.
+ // `ends` and `when` say which outcome is meant; the engine works each one out.
+ const meant=a=>{if(!scene.ends&&!scene.when)return true;const v=E.apply(s,a),unit=id=>v.units[side+':'+id]||v.units[other(side)+':'+id];return Object.entries(scene.ends||{}).every(([id,p])=>unit(id).position&&E.eq(unit(id).position,at(p)))&&(!scene.when||scene.when(unit))}
  // Listing one card is much quicker than listing the whole turn.
  const held=scene.library&&s.players[side].hand.find(k=>s.cardInstances[k].definitionId===scene.card)
- return E.legalActions(s,held?{cardId:held,actorId:side+':'+scene.actor}:{}).find(fits)
+ return E.legalActions(s,held?{cardId:held,actorId:side+':'+scene.actor}:{}).filter(fits).find(meant)
 }
 // Whoever the trap is waiting for, stepping onto it.
 export function step(E,s,scene,side='S'){

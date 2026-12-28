@@ -96,7 +96,7 @@ test('only validated completed arena wins grant progress, with deterministic fro
  const lost=battle(1,{type:'concede',team:'S'});s=settleArena(c,s,lost);assert.equal(s.verifiedWins,0);
  for(let n=2;n<5;n++){const b=battle(n);s=settleArena(c,s,b);assert.equal(settleArena(c,s,b),s);}
  assert.equal(s.verifiedWins,3);assert.deepEqual(Object.keys(s.pending).sort(),['clear:fence-runners','research:3']);
- assert.throws(()=>applyCommand(c,s,track('cmd_dash')),/Only crew/);s=applyCommand(c,s,track('ram'));assert.equal(s.pending['research:3'].choices[0].id,'patch');
+ assert.throws(()=>applyCommand(c,newCollection(c,{starters:['patch']}),track('ram')),/Unlock this card/);assert.equal(s.pending['research:3'].choices[0].id,'patch');
  assert.throws(()=>settleArena(c,s,{...battle(9),commands:[]}),/not complete/);
 });
 test('storage adapter only exposes committed writes; old collections and deck saves are not clobbered',async()=>{
@@ -153,8 +153,8 @@ test('trusted room policy: rated caps selected branches; guests get fair equaliz
 });
 test('release report must not present unsupported hooks, all-branches-incomplete items or missing IDs as playable',async()=>{
  const {reviewReadiness,compileRelease}=await import('../dist/progression/release.js');
- const a=reviewReadiness({content,rows});assert.equal(a.length,215);assert.equal(a.filter(r=>r.state==='planned').length,215);
- assert.ok(a.find(r=>r.id==='patch').issues.some(m=>m.includes('two-way')));assert.throws(()=>compileRelease(cfg),/215 unfinished/);
+ const a=reviewReadiness({content,rows});assert.equal(a.length,301);assert.equal(a.filter(r=>r.state==='planned').length,301);
+ assert.ok(a.find(r=>r.id==='patch').issues.some(m=>m.includes('two-way')));assert.throws(()=>compileRelease(cfg),/301 unfinished/);
 });
 test('actual arena candidates: four current starter teams, deterministic rarity packet and XP totals; first-clear gated once, no end-turn farming',async()=>{
  const {STAGING_RULES,STARTER_PRESETS}=await import('../dist/progression/tuning.js');

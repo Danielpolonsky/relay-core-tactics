@@ -15,7 +15,7 @@ const h=await harness();
 for(const user of ['alice','bobby'])await account(h.accountsHandler,user);
 // QA fixture only. Valid existing trained crew plus 6 saved copies, exactly
 // match the approved Wisp stage; the battle must actually award the next 6.
-await h.collections.transact('alice',p=>{const q=structuredClone(p);grantMissing(catalog,q,['wisp']);q.items.wisp.level=5;q.items.wisp.copies=6;q.stamps=1;q.revision++;validateCollection(q,catalog);return {profile:q};});
+await h.collections.transact('alice',p=>{const q=structuredClone(p);grantMissing(catalog,q,['wisp']);q.tracked='wisp';q.items.wisp.level=5;q.items.wisp.copies=6;q.stamps=1;q.revision++;validateCollection(q,catalog);return {profile:q};});
 let running=null,settled=null,commands=0,opens=0,loseOpen=process.argv.includes('--lose-open');
 const allowedKeys=['version','revision','items','generals','wildcards','tracked','verifiedWins','stamps','earnedDrops','stageClears','receipts','pending'];
 function safeProfile(p){return structuredClone(Object.fromEntries(allowedKeys.map(k=>[k,p[k]])));}

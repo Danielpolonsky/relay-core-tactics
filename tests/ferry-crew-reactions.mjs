@@ -9,7 +9,7 @@ import {trackCrew,readBoard} from './ferry-crew-observer.mjs'
 import * as E from '../dist/engine.js'
 const rewind=process.argv.includes('--rewind')
 const args=process.argv.slice(2).filter(x=>x!=='--rewind')
-const indices=args.length?args.map(Number):Array.from({length:15},(_,i)=>i)
+const indices=args.length?args.map(Number):Array.from({length:28},(_,i)=>i)
 const g=await launch({width:390,height:844,scale:.5})
 const {page}=g
 let first=true

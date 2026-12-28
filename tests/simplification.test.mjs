@@ -20,7 +20,7 @@ test('Content has a small ability budget and no unprinted faction resource costs
  for(const u of C.characters){assert.ok(u.passive.type!=='family');assert.ok(u.signatureCardIds.length<=1);assert.ok(!u.evolution);}
  for(const d of [...C.cards,...C.generals.map(g=>({effect:g.ability}))]){assert.ok(!d.effect.spend);assert.ok((d.effect.ops?.length||0)<=2);assert.ok(!d.effect.drawOnPair&&!d.effect.healUnshielded&&!d.effect.retreatShield&&!d.effect.markedRangeBonus);assert.ok(!d.effect.ops?.some(o=>['gain','formationGain','koGain','convertShield','optionalShield','optionalRoot'].includes(o.type)));}
  for(const id of ['robots','squirrels'])assert.equal(C.factions.find(f=>f.id===id).resource,null);
- assert.equal(C.characters.length,57);assert.equal(C.cards.length,143);
+ assert.equal(C.characters.length,100);assert.equal(C.cards.length,186);
 });
 test('Saved decks keep their name, crew and legal choices when personal slots shrink',()=>{
  const old={id:'saved-team',name:'My team',characters:['patch','coil','zip','rook'],commonCards:['cmd_dash','cmd_dash','cmd_strike','cmd_swap','cmd_guard','cmd_shove']};

@@ -18,7 +18,8 @@ const branchBrief={
 export const spellUpgradePlan=(v,useWildcards=false)=>{
  const cost=v.copiesRequired,missing=cost==null?0:Math.max(0,cost-v.copiesOwned);
  const offered=cost!=null&&missing>0&&v.wildcardsAvailable>=missing&&!v.requirements?.length;
- return {missing,offered,wildcards:offered&&useWildcards?missing:0,ready:v.level>0&&cost!=null&&!v.requirements?.length&&(!missing||offered&&useWildcards)};
+ const gold=v.goldRequired??0,goldShort=Math.max(0,gold-(v.goldOwned??0));
+ return {missing,offered,gold,goldShort,wildcards:offered&&useWildcards?missing:0,ready:v.level>0&&cost!=null&&!v.requirements?.length&&(!missing||offered&&useWildcards)&&!goldShort};
 };
 const displayRule=t=>String(t||'').replace(/\bBuild a Arc Turret\b/g,'Build an Arc Turret');
 const previewRule=t=>{t=String(t||'');if(t.length<=82)return t;const m=t.match(/^.{18,82}?[.!?](?=\s|$)/);if(m)return m[0];return t.slice(0,75).replace(/\s+\S*$/,'')+'…';};
@@ -58,20 +59,27 @@ function upgradePane(v,def,api,useWild,busy){
   (future.length?'<p>'+esc(future[0].label)+' increases to '+future[0].value+' at Lv '+future[0].level+'.'+'</p>':'')+(pending?'<p>Next evolution at Lv '+pending.level+'.</p>':'')+'</div>';
 
  let state;
- if(locked)state='<div class="sp-locked-note">This card is not collected.<p>Unlock its faction starter deck or earn an offered card reward.</p><button data-sp-go-campaign class="sp-jade">Campaign</button></div>';
+ if(locked)state='<div class="sp-locked-note">This card is not collected.<p>Find its copies in chests, or unlock its faction in Campaign.</p><button data-sp-go-campaign class="sp-jade">Campaign</button></div>';
  else if(v.status==='reference')state='<p class="sp-empty-stat">This card is a reference and does not have its own collection level.</p>';
  else if(max)state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b><span>Mastered</span></div>'+rows+'<p class="sp-empty-stat">Maximum level reached.</p>';
  else state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b>'+arrow+'<b>'+referenceLevel(v.level+1)+'</b></div>'+
    frameNote+(rows||plateau)+
 
    (plan.offered?'<label class="sp-wildcards"><input data-sp-wildcards type="checkbox" '+(useWild?'checked':'')+' '+(busy?'disabled':'')+'> Use '+plan.missing+' wildcard '+(plan.missing===1?'copy':'copies')+' ('+(plan.missing*v.wildcardUnitsPerCopy)+' '+esc(factions[v.faction])+' units)</label>':'')+
-   requirementHTML(v.requirements,api.catalog);
+   requirementHTML(v.requirements,api.catalog)+researchRow(v,api,busy);
  return state;
+}
+// Any owned action card can be the one research target. The server applies the
+// same rule and pays the same Research Points as it does for crew.
+function researchRow(v,api,busy){
+ if(!(v.level>0)||v.status==='max'||!api.catalog.rules.researchCopies||typeof api.track!=='function')return '';
+ const goal=api.catalog.rules.stampCost,n=api.catalog.rules.researchCopies[v.rarity],points=api.snapshot().stamps||0;
+ return '<div class="sp-research"><div><b>'+(v.tracked?'Researching this card':'Research')+'</b><small>'+(v.tracked?points+' / '+goal+' points. ':'')+'Every '+goal+' points pays '+n+' '+(n===1?'copy':'copies')+'.</small></div><button type="button" data-sp-track class="sp-rule-close" aria-pressed="'+v.tracked+'"'+(busy?' disabled':'')+'>'+(v.tracked?'Unpin':'Pin')+'</button></div>';
 }
 function copyMeter(v){const cost=v.copiesRequired;return v.level>0&&cost!=null?'<div class="sp-copy-row"><img src="'+esc(asset('exact-sp-copies.webp'))+'" alt=""><div><b>'+referenceCopies(v.copiesOwned,cost)+'</b><div class="sp-meter" role="progressbar" aria-label="Copies toward upgrade" aria-valuemin="0" aria-valuemax="'+cost+'" aria-valuenow="'+Math.min(cost,v.copiesOwned)+'"><i style="width:'+Math.max(0,Math.min(100,100*v.copiesOwned/cost))+'%"></i></div></div></div>':'';}
 function upgradeAction(v,api,useWild,busy,message){
- const plan=spellUpgradePlan(v,useWild),label=busy?'Upgrading…':v.requirements.length?'Upgrade gated':plan.ready?'Upgrade':'Need copies';
- return '<div class="sp-action-footer sp-upgrade-footer">'+copyMeter(v)+(v.level>0&&v.copiesRequired!=null?'<button type="button" class="sp-jade sp-upgrade" data-sp-upgrade data-art-cta="'+(label==='Upgrade'?'upgrade':'dynamic')+'" '+(!plan.ready||busy?'disabled':'')+'>'+label+'</button>':'')+
+ const plan=spellUpgradePlan(v,useWild),label=busy?'Upgrading…':v.requirements.length?'Upgrade gated':plan.ready?'Upgrade':plan.missing&&!plan.wildcards?'Need copies':'Need Gold';
+ return '<div class="sp-action-footer sp-upgrade-footer">'+copyMeter(v)+(v.goldRequired!=null?'<div class="sp-gold-row" data-short="'+(plan.goldShort>0)+'">'+insignia('gold')+'<b>'+plan.gold+' Gold</b><small>You have '+(v.goldOwned??0)+'</small></div>':'')+(v.level>0&&v.copiesRequired!=null?'<button type="button" class="sp-jade sp-upgrade" data-sp-upgrade data-art-cta="'+(label==='Upgrade'?'upgrade':'dynamic')+'" '+(!plan.ready||busy?'disabled':'')+'>'+label+'</button>':'')+
  (v.crewId?'<p class="sp-owner">Owner: <button type="button" data-sp-owner>'+linkIcon+esc(api.catalog.byId[v.crewId]?.name||v.crewId)+'</button></p>':'')+
  (message?'<p role="status" class="sp-message">'+esc(message)+'</p>':'')+'</div>';
 }
@@ -142,7 +150,7 @@ export function mountSpellDetail(host,api,{id,target='',onBack=()=>{},onCrew=()=
   // actual card name, rules, evolution names or named owner as a spoiler.
   if(v.status==='locked'){
    root.dataset.mystery='true';
-   root.innerHTML='<header class="sp-decks-header"><img class="sp-header-art" src="'+esc(asset('decks-header.webp'))+'" alt="" fetchpriority="high"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2 data-short-title>Locked card</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'">'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+esc(def?.energy??'')+' energy · Not collected</p></div><div class="sp-panel-body" data-pane="mystery"><div class="sp-scroll" role="region" aria-label="How to collect this card"><div class="sp-locked-note"><h3>Discover this card</h3><p>'+(v.crewId?'Recruit its associated crew member through Campaign rewards or targeted research.':'Earn card rewards or unlock faction starter decks through Campaign.')+'</p></div></div><div class="sp-action-footer sp-upgrade-footer"><button type="button" data-sp-go-campaign class="sp-jade">Campaign</button>'+(v.crewId?'<button type="button" data-sp-owner class="sp-rule-close">Find related crew</button>':'')+'</div></div></div><div class="sp-dock">'+dockHTML+'</div>';
+   root.innerHTML='<header class="sp-decks-header"><img class="sp-header-art" src="'+esc(asset('decks-header.webp'))+'" alt="" fetchpriority="high"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2 data-short-title>'+esc(v.discoveryCopies?v.name:'Locked card')+'</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'">'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+esc(def?.energy??'')+' energy · Not collected</p></div><div class="sp-panel-body" data-pane="mystery"><div class="sp-scroll" role="region" aria-label="How to collect this card"><div class="sp-locked-note"><h3>Discover this card</h3><p>'+(v.crewId?'Unlock its crew member. This card joins your collection at the same time.':'Find '+v.discoveryRequired+' copies in chests to unlock it. Daily gifts, challenges and battle wins all pay chest rolls.')+'</p>'+(v.discoveryRequired?'<div class="sp-found"><b>'+v.discoveryCopies+' / '+v.discoveryRequired+' found</b><div class="sp-meter" role="progressbar" aria-label="Copies toward unlock" aria-valuemin="0" aria-valuemax="'+v.discoveryRequired+'" aria-valuenow="'+v.discoveryCopies+'"><i style="width:'+100*v.discoveryCopies/v.discoveryRequired+'%"></i></div></div>':'')+'</div></div><div class="sp-action-footer sp-upgrade-footer"><button type="button" data-sp-go-campaign class="sp-jade">Campaign</button>'+(v.crewId?'<button type="button" data-sp-owner class="sp-rule-close">Find related crew</button>':'')+'</div></div></div><div class="sp-dock">'+dockHTML+'</div>';
    finishSpellSheet(root,v,target);
    return;
   }
@@ -173,6 +181,7 @@ export function mountSpellDetail(host,api,{id,target='',onBack=()=>{},onCrew=()=
  if(b.hasAttribute('data-sp-read-rule')){inspect=true;render();root.querySelector('[data-sp-close-rule]')?.focus({preventScroll:true});return;}
  if(b.hasAttribute('data-sp-close-rule')){inspect=false;render();root.querySelector('[data-sp-read-rule]')?.focus({preventScroll:true});return;}
  if(busy)return;
+  if(b.hasAttribute('data-sp-track')){mutate(()=>api.track(v.tracked?null:id),v.tracked?'Unpinned.':'Pinned for research.');return;}
   if(b.hasAttribute('data-sp-upgrade')){const p=spellUpgradePlan(v,wild);if(p.ready)mutate(()=>api.upgrade(id,p.wildcards),'Upgraded to Lv '+(v.level+1)+'.');}
  if(b.hasAttribute('data-sp-evolve')){const c=v.evolutions.find(x=>x.id===choice);if(c?.ready&&!c.disabled)mutate(()=>api.evolve(id,c.id),c.name+' chosen.');}
  });

@@ -1,8 +1,10 @@
-// One real position for each of the other 124 spells. Same rules as the eight
+// One real position for each of the other 167 spells. Same rules as the eight
 // in spell-scenes.js: positions are the caster's own side, the engine lists the
 // order and resolves it, and nothing about the outcome is written here.
 //   card, actor, target, us, them, extra
 // `hex` is where an order lands or a walk ends; `also` is a second chosen unit.
+// `ends` and `when` pick one outcome where an order leaves more to choose, `fields`
+// are already on the board, and `m` is what a unit remembers from earlier turns.
 const S=(faction,foe)=>(card,actor,target,us,them,more={})=>({id:card,card,faction,actor,...target?{target}:{},us:[[actor,...more.at||[0,1]],...us],them:[foe,...them],library:true,...more})
 const spent={basicMoveTurn:9,basicJabTurn:9},mark={mark:1},hurt=n=>({health:n})
 const c=S('robots','squirrels'),b=S('aliens','robots'),g=S('squirrels','robots'),r=S('frost','aliens'),n=S('robots','aliens')
@@ -135,5 +137,75 @@ export const LIBRARY=[
  n('cmd_bolt','volt','mycel',[['patch',-2,2],['zip',2,1]],[['mycel',1,-1,mark],['vesper',-1,-1]]),
  n('cmd_repair','patch','rook',[['rook',2,-1,hurt(2)],['zip',-2,2]],[['mycel',0,-1],['vesper',2,-2]]),
  n('cmd_cleanse','patch','rook',[['rook',2,-1,{...mark,spores:2}],['zip',-2,2]],[['mycel',0,-1],['vesper',2,-2]]),
- n('cmd_jam','spark',null,[['volt',-2,2],['zip',2,1]],[['mycel',1,-1,{shield:3}],['vesper',0,-1],['thorn',-2,-1]],{hex:[1,-1]})
+ n('cmd_jam','spark',null,[['volt',-2,2],['zip',2,1]],[['mycel',1,-1,{shield:3}],['vesper',0,-1],['thorn',-2,-1]],{hex:[1,-1]}),
+ // The Circuit, second crew
+ c('sig_tappet_piston','tappet',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,-2],['pip',-2,-1]],{keep:[[0,0]],ends:{tappet:[0,-1],bramble:[0,-3]}}),
+ c('sig_gantry_hoist','gantry','volt',[['volt',0,-1],['zip',-2,2]],[['bramble',0,0],['pip',2,-2]],{ends:{volt:[1,0]}}),
+ c('sig_fresnel_lens','fresnel','bramble',[['volt',-2,2],['zip',2,1]],[['bramble',0,0],['hazel',0,-2],['pip',2,-2]]),
+ c('sig_solder_jumper','solder','volt',[['volt',2,-1],['zip',-2,2]],[['bramble',1,-1],['pip',-1,-1]]),
+ c('sig_ohm_ground','ohm',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,0],['pip',1,0],['scout',-1,1]],{own:{m:{hurt:8}}}),
+ c('sig_caisson_plate','caisson',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,-2],['pip',-1,-1]],{hex:[0,-1]}),
+ c('sig_parallax_cross','parallax','bramble',[['volt',2,-2]],[['bramble',0,-1],['pip',-2,-1]]),
+ c('sig_gyre_turntable','gyre',null,[['volt',1,-1],['zip',-2,2]],[['bramble',-1,0],['pip',0,-2]],{hex:[0,-1]}),
+ c('sig_longcoil_slow','longcoil',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,-1],['pip',2,-2]],{hex:[0,0]}),
+ c('sig_crossbar_forward','crossbar','volt',[['volt',2,-1],['zip',-2,2]],[['bramble',1,-1],['pip',-1,-1]]),
+ // The Bloom, second crew
+ b('sig_tick_vein','tick','rook',[['mycel',-2,2],['thorn',2,1]],[['rook',0,0,{spores:2}],['patch',2,-2]]),
+ b('sig_puffball_burst','puffball',null,[['mycel',-2,2],['thorn',2,1]],[['rook',0,0],['patch',1,0],['zip',-1,1]]),
+ b('sig_barnacle_cement','barnacle','thorn',[['thorn',1,0],['mycel',-2,2]],[['rook',1,-1],['patch',-1,-1]]),
+ b('sig_pitcher_nectar','pitcher',null,[['mycel',-2,2],['thorn',2,1]],[['rook',2,-2],['patch',-1,-1]],{hex:[1,-1]}),
+ b('sig_cuckoo_egg','cuckoo','rook',[['mycel',-2,2],['thorn',2,1]],[['rook',1,-1],['patch',-1,-1]]),
+ b('sig_vector_flyby','vector',null,[['mycel',-2,2],['thorn',2,1]],[['rook',0,0],['patch',0,-1],['zip',2,-2]],{hex:[0,-2]}),
+ b('sig_lichen_skin','lichen','thorn',[['thorn',2,-1],['mycel',-2,2]],[['rook',1,-1],['patch',-1,-1]]),
+ b('sig_cordyx_walk','cordyx','rook',[['mycel',-2,2],['thorn',2,1]],[['rook',1,-1,{spores:2}],['patch',-1,-1]],{ends:{rook:[0,-1]}}),
+ b('sig_gulper_swallow','gulper','thorn',[['thorn',1,0,hurt(2)],['mycel',-2,2]],[['rook',1,-1],['patch',-1,-1]]),
+ b('sig_nightcap_chain','nightcap','rook',[['mycel',-2,2],['thorn',2,1]],[['rook',1,-1,{spores:2}],['patch',0,-1,{spores:1}],['zip',-1,0]],{when:u=>!u('patch').spores}),
+ // The Bramblefolk, second crew
+ g('sig_cleaver_yank','cleaver','rook',[['pip',-2,2],['hazel',2,1]],[['rook',0,-2,{m:{burr:1}}],['patch',2,-2]]),
+ g('sig_teasel_goad','teasel','rook',[['pip',-2,2],['hazel',2,1]],[['rook',1,-1],['patch',-1,-1]],{ends:{rook:[2,-2]}}),
+ g('sig_filbert_bait','filbert',null,[['pip',-2,2],['hazel',2,1]],[['rook',2,-2],['patch',-1,-1]],{hex:[1,-1]}),
+ g('sig_juniper_drop','juniper',null,[['pip',-2,2],['hazel',2,1]],[['rook',2,-2],['patch',-1,-1]],{hex:[1,-1]}),
+ g('sig_bracken_burst','bracken','rook',[['pip',-2,2],['hazel',2,1]],[['rook',0,-1],['patch',2,-2]],{own:{m:{hidden:99}},ends:{bracken:[0,0]}}),
+ g('sig_sumac_spoils','sumac','rook',[['pip',-2,2],['hazel',2,1]],[['rook',1,-1],['patch',-1,-1]],{own:{m:{spoils:2}},when:u=>!u('sumac').m.spoils}),
+ g('sig_hickory_deadfall','hickory',null,[['pip',-2,2],['hazel',2,1]],[['rook',0,-2],['patch',2,-2]],{hex:[0,-1]}),
+ g('sig_yarrow_wrong','yarrow','hazel',[['hazel',2,-1],['pip',-2,2]],[['rook',1,-1],['patch',-1,-1]],{fields:[['Double',-1,0,{end:true}]]}),
+ g('sig_tamarack_acorn','tamarack',null,[['pip',-2,2],['hazel',2,1]],[['rook',0,-1],['patch',2,-2]],{hex:[0,0]}),
+ g('sig_outrider_ride','outrider',null,[['pip',-2,2],['hazel',0,0]],[['rook',1,-2],['patch',-1,-1]],{at:[1,-1],own:{basicJabTurn:9,m:{route:[[0,1],[0,0],[1,-1]]}}}),
+ // The Rimebound, second crew
+ r('sig_tusk_shoulder','tusk','mycel',[['icicle',2,1],['flurry',-2,2]],[['mycel',0,0],['vesper',2,-2]]),
+ r('sig_sprat_windward','sprat','icicle',[['icicle',1,0,{chill:2}],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]]),
+ r('sig_skiff_towline','skiff','icicle',[['icicle',2,-1,{chill:2}],['flurry',-2,2]],[['mycel',2,-2],['vesper',-1,-1]],{ends:{icicle:[1,0]}}),
+ r('sig_auger_borehole','auger',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',2,-2],['vesper',-1,-1]],{hex:[1,-1]}),
+ r('sig_sextant_plotfall','sextant',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]],{hex:[1,-1]}),
+ r('sig_tallow_borrow','tallow','icicle',[['icicle',1,0,{chill:2}],['flurry',-2,2]],[['mycel',0,-1],['vesper',2,-2]],{when:u=>u('mycel').chill===2}),
+ r('sig_lancet_keelrush','lancet',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',0,-2,{chill:1}],['vesper',2,-2]],{hex:[0,-1]}),
+ r('sig_brume_fogbound','brume','icicle',[['icicle',1,-1],['flurry',-2,2]],[['mycel',2,-3],['vesper',-1,-1]]),
+ r('sig_cairn_waymark','cairn',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',2,-2],['vesper',-1,-1]],{hex:[1,-1]}),
+ r('sig_toll_terms','toll','mycel',[['icicle',2,1],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]]),
+ r('sig_aurora_waylight','aurora',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',2,-2],['vesper',-1,-1]],{hex:[1,-1]}),
+ r('sig_hush_suspend','hush','icicle',[['icicle',1,0],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]]),
+ r('sig_breakwater_breakline','breakwater',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',0,0],['vesper',1,0],['thorn',-1,1]],{when:u=>['mycel','vesper','thorn'].every(id=>u('breakwater').position.r===1?Math.max(Math.abs(u(id).position.q),Math.abs(u(id).position.r-1))===2:1)})
+]
+// The same orders where the rules take their other road: nothing to pull, a push
+// that cannot move, no double to run to, a ridge to spend, no one on the line.
+export const ROADS=[
+ c('sig_tappet_piston','tappet',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,-2],['pip',0,-3]],{keep:[[0,0]],ends:{tappet:[0,-1],bramble:[0,-2]}}),
+ c('sig_ohm_ground','ohm',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,0],['pip',2,-2]]),
+ c('sig_gyre_turntable','gyre',null,[['volt',-2,2],['zip',2,1]],[['bramble',0,0],['pip',1,-1]],{hex:[1,0]}),
+ b('sig_vector_flyby','vector',null,[['mycel',0,0],['thorn',2,1]],[['rook',2,-2],['patch',-1,-1]],{hex:[0,-1]}),
+ b('sig_nightcap_chain','nightcap','rook',[['mycel',-2,2],['thorn',2,1]],[['rook',1,-1,{spores:2}],['patch',0,-1]],{when:u=>u('patch').spores===1}),
+ b('sig_puffball_burst','puffball',null,[['mycel',-2,2],['thorn',2,1]],[['rook',2,-2],['patch',-1,-1]]),
+ g('sig_cleaver_yank','cleaver','rook',[['pip',-2,2],['hazel',2,1]],[['rook',1,-1],['patch',-1,-1]]),
+ g('sig_teasel_goad','teasel','rook',[['pip',-2,2],['hazel',2,1]],[['rook',0,0],['patch',-1,-1]],{ends:{rook:[0,-1]}}),
+ g('sig_yarrow_wrong','yarrow','hazel',[['hazel',2,-1],['pip',-2,2]],[['rook',1,-1],['patch',-1,-1]]),
+ g('sig_tamarack_acorn','tamarack',null,[['pip',-2,2],['hazel',2,1]],[['rook',2,-2],['patch',-1,-1]],{hex:[0,0],keep:[[0,0],[0,-1],[0,-2]]}),
+ g('sig_tamarack_acorn','tamarack',null,[['pip',-2,2],['hazel',0,-1]],[['rook',0,-2],['patch',-1,-1]],{hex:[0,0]}),
+ g('sig_outrider_ride','outrider',null,[['pip',-2,2],['hazel',2,1]],[['rook',0,0],['patch',-1,-1]],{at:[1,-2],own:{basicJabTurn:9,m:{route:[[0,1],[0,0],[1,-1],[1,-2]]}},keep:[[1,-1]]}),
+ r('sig_tusk_shoulder','tusk','mycel',[['icicle',2,1],['flurry',-2,2]],[['mycel',0,0],['vesper',0,-1]]),
+ r('sig_sprat_windward','sprat','icicle',[['icicle',1,0],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]]),
+ r('sig_tallow_borrow','tallow',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',0,-1,{chill:1}],['vesper',2,-2]],{hex:[0,1],own:{chill:2},when:u=>!!u('mycel').frozen}),
+ r('sig_lancet_keelrush','lancet',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',2,-2],['vesper',-1,-1]],{hex:[0,0],keep:[[0,-1]]}),
+ r('sig_brume_fogbound','brume',null,[['icicle',2,-1],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,-1]],{hex:[0,1]}),
+ r('sig_breakwater_breakline','breakwater',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',1,-1],['vesper',-1,0],['thorn',0,-2]],{hex:[0,-1],fields:[['Ridge',0,-1,{solid:true}]],keep:[[0,-1]],when:u=>u('mycel').position.q!==1&&u('mycel').position.q!==-1&&u('vesper').position.r!==0}),
+ r('sig_breakwater_breakline','breakwater',null,[['icicle',2,1],['flurry',-2,2]],[['mycel',0,0],['vesper',0,-1]],{hex:[0,1]})
 ]

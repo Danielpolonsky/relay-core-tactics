@@ -93,7 +93,7 @@ function recruit(uid,id,front,rival,general,at){
 }
 function wear(a){
  if(a.puppet||!a.lib)return !!a.puppet
- const views=wardrobe.get(a.id,wake)
+ const views=wardrobe.get(a.id,wake,a.rival)
  if(!views||performance.now()<a.late)return false
  const p=a.puppet=new Puppet(a.id,views,a.lib,{home:a.front?'front':'back',seed:a.seed})
  a.scale=K*(a.general?ROYAL:1);p.scale=a.scale*a.size;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge

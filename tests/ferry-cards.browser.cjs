@@ -30,6 +30,12 @@ async function inspect(page, width) {
         r.bottom<=a.top || r.top>=a.bottom || r.right<=a.left || r.left>=a.right))
       return {
         id, x, y, w, h, order, trimFits,
+        fullBleed:!!el.querySelector('.fc-oil'),
+        clearTrim:[...el.querySelectorAll('.ferry-card-pennant,.ferry-card-lives')].every(item=>{
+          const b=item.getBoundingClientRect(),s=el.querySelector('.fc-oil')
+          return !s||(b.width>0&&b.height>0&&b.bottom<y+h*.30&&getComputedStyle(item).visibility==='visible'&&
+            !!(s.compareDocumentPosition(item)&Node.DOCUMENT_POSITION_FOLLOWING))
+        }),
         titleFits: parseFloat(getComputedStyle(name).fontSize)>=11.99 &&
           title.left>=x-.5 && title.right<=x+w+.5 && title.top>y+h*.62 && title.bottom<y+h*.89,
         centered: !seal || Math.abs(seal.left+seal.width/2-(x+w/2))<.2 && Math.abs(seal.top+seal.height/2-(y+h))<.2
@@ -54,19 +60,19 @@ async function inspect(page, width) {
     const ctx=canvas.getContext('2d',{willReadFrequently:true})
     ctx.drawImage(img,0,0)
     const problems={empty:[],corner:[],pips:[],title:[],seal:[],trim:[]}
-    for(const {id,x,y,w,h,order,titleFits,centered,trimFits} of cards){
+    for(const {id,x,y,w,h,order,titleFits,centered,trimFits,fullBleed,clearTrim} of cards){
       const alphaCount=(left,top,right,bottom)=>{
         const dots=ctx.getImageData(Math.ceil(left),Math.ceil(top),Math.floor(right)-Math.ceil(left),Math.floor(bottom)-Math.ceil(top)).data
         let count=0
         for(let n=3;n<dots.length;n+=4) if(dots[n]>0) count++
         return count
       }
-      if(alphaCount(x,y,x+w,y+h)<w*h*.015) problems.empty.push(id)
-      if(alphaCount(x+w*2/3,y,x+w,y+h*(order ? 27/136 : 34/132))) problems.corner.push(id)
-      if(!order && alphaCount(x,y,x+w*.215,y+h*.094)) problems.pips.push(id)
+      if(alphaCount(x,y,x+w,y+h)<w*h*(fullBleed ? .50 : .015)) problems.empty.push(id)
+      if(!fullBleed&&alphaCount(x+w*2/3,y,x+w,y+h*(order ? 27/136 : 34/132))) problems.corner.push(id)
+      if(!fullBleed && !order && alphaCount(x,y,x+w*.215,y+h*.094)) problems.pips.push(id)
       if(!titleFits) problems.title.push(id)
       if(!centered) problems.seal.push(id)
-      if(!trimFits) problems.trim.push(id)
+      if(!trimFits||!clearTrim) problems.trim.push(id)
     }
     return problems
   },{image:png.toString('base64'),cards})

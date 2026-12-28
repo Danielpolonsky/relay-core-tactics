@@ -6,6 +6,7 @@ import {createHash,randomInt} from 'node:crypto';
 import * as E from '../dist/engine.js';
 import content from '../dist/content.json' with {type:'json'};
 import {campaignView,TRACKS} from '../dist/progression/campaign.js';
+import {viewAchievements} from '../dist/progression/achievements.js';
 import {safeKey,copy,requireRule as need} from '../dist/progression/catalog.js';
 import {createChestService,createChestHandler,createAuthoritativeCollectionStore} from './chest-service.mjs';
 import {createRewardMatchJournal,accountKey} from './reward-match-journal.mjs';
@@ -14,7 +15,8 @@ import {rankedBattleMap,rankedBotSelection} from './ranked-ai.mjs';
 import {createCollectionRoomService} from './collection-match-policy.mjs';
 import {playerView} from './rooms.mjs';
 import {projectChestInventory,projectResearch,enterRankedArena,claimArenaMilestone} from './chest-economy.mjs';
-import {LIVE_REWARD_POLICY,RANKED_ARENA_CAPS,rankedArenaForProfile,rankMatchArena,projectArenaView,rewardCardAvailable} from './release-economy.mjs';
+import {rewardsDue,advanceRewards,projectRewards} from './collection-rewards.mjs';
+import {LIVE_REWARD_POLICY,RANKED_ARENA_CAPS,rankedArenaForProfile,rankMatchArena,projectArenaView} from './release-economy.mjs';
 import {check,fail,strictKeys,nat,prepareAccountCollection,lockedDeck,deckList,collectionOperation,authoredDeck,campaignEncounter,arenaEncounter,afterVerifiedSettlement} from './collection-lifecycle.mjs';
 E.configure(content);
 const BODY_LIMIT=32_768, MUTATION_HISTORY=96;
@@ -23,8 +25,8 @@ const canon=x=>x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?
 const digest=x=>createHash('sha256').update(canon(x)).digest('hex');
 const matchToken=id=>typeof id==='string'&&/^reward:[a-f0-9]{40}$/.test(id);
 const requestToken=id=>safeKey(id)&&id.length>=8&&id.length<=100;
-const profileFields=['version','revision','items','generals','wildcards','tracked','verifiedWins','stamps','earnedDrops','stageClears','receipts','pending','campaign'];
-const mutationTypes=new Set(['starter','upgrade','evolve','claim','track','enterArena','claimMilestone']);
+const profileFields=['version','revision','items','discovery','generals','wildcards','gold','achievements','tracked','verifiedWins','stamps','earnedDrops','stageClears','receipts','pending','campaign'];
+const mutationTypes=new Set(['starter','upgrade','evolve','claim','track','enterArena','claimMilestone','claimReward','buyPack','exchange','achievement']);
 async function verifiedAccount(request,accounts){
  const url=new URL(request.url);
  check(!request.headers.get('origin')||request.headers.get('origin')===url.origin,403,'Use Relay from its own site');
@@ -57,8 +59,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
  const journal=createRewardMatchJournal({store,engine:E,catalog,loadAccountCollection:collections.loadAccountCollection,authorizeStart:queue.authorizeStart,arenaCaps:RANKED_ARENA_CAPS,now,...journalOptions});
  queue.setJournal(journal);
  const service=createChestService({catalog,collections,journal,policy,allowPrivateTest,now,rng,
-  afterSettlement:({profile,receipt,proof})=>afterVerifiedSettlement(d,profile,receipt,proof),
-  canTrack:(p,id)=>rewardCardAvailable(catalog,p,id)});
+  afterSettlement:({profile,receipt,proof})=>afterVerifiedSettlement(d,profile,receipt,proof)});
  const chestHandler=createChestHandler({service,accountsHandler});
  const collectionRoomService=createCollectionRoomService({catalog,accountsHandler,loadAccountCollection:collections.loadAccountCollection,strictOwnership:true});
  const economy={enterRankedArena,claimArenaMilestone};
@@ -68,7 +69,13 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   return p;
  }
  async function projection(owner,account,researchOnly=false){
-  const p=await enroll(owner),entry=await queue.getEntry(owner);const pub=safeProfile(p);
+  let p=await enroll(owner);
+  // A new UTC day starts once, on the first account read or battle after midnight.
+  if(rewardsDue(p,now()))p=(await collections.transact(owner,prior=>{
+   if(!rewardsDue(prior,now()))return {profile:prior};
+   const next=copy(prior);advanceRewards(catalog,next,now(),rng);next.revision++;return {profile:next};
+  })).profile;
+  const entry=await queue.getEntry(owner);const pub=safeProfile(p);
   if(entry?.status==='matched'&&entry.kind==='campaign'){
    pub.campaign.active={runId:entry.matchId,opponentId:entry.stageId};
   }else pub.campaign.active=null;
@@ -76,7 +83,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   // Older clients and explicit chest reads keep the complete projection.
   const inventory=researchOnly?{revision:p.revision,chests:[],partial:true,research:projectResearch(p,catalog)}:projectChestInventory(p,catalog);
   return {owner,profile:pub,inventory,campaign:campaignView(d,pub),
-   arena:projectArenaView(p,catalog),decks:deckList(d,p,account),
+   arena:projectArenaView(p,catalog),rewards:projectRewards(catalog,p,now()),achievements:viewAchievements(catalog,p),decks:deckList(d,p,account),
    ranked:entry&&entry.status!=='changing-arena'?(entry.status==='queued'?queuedView(entry):activeView(entry)):{status:'idle'}};
  }
  async function mutate(owner,data){
@@ -92,7 +99,6 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    const history=Array.isArray(p.commandReceipts)?p.commandReceipts:[],prior=history.find(x=>x.id===data.requestId);
    if(prior){check(prior.hash===hash,409,'Request ID already used for a different change');return {profile:p,receipt:copy(prior.receipt)};}
    check(p.revision===data.expectedRevision,409,'Collection changed; refresh before trying again');
-   if(data.command.type==='track'&&data.command.id!==null)check(rewardCardAvailable(catalog,p,data.command.id),409,'Crew unavailable in your arena');
    const out=collectionOperation(d,p,data.command,economy,{now:now(),rng});
    const profile=copy(out.profile);
    if(profile.revision===p.revision)profile.revision++;

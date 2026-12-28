@@ -1,3 +1,5 @@
+import {inflateOffline} from '../tools/offline-inflate.mjs';
+import {inflateRawSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
@@ -7,10 +9,14 @@ import {runInNewContext} from 'node:vm';
 import {buildStandalone,packStrings} from '../build-standalone.mjs';
 
 function unpack(html){
- const start=html.indexOf('})({',html.indexOf('<script>(function unpack('));
+ const start=html.indexOf('})({',html.indexOf('(function unpack('));
  const end=html.indexOf(')</script>',start);
  assert.ok(start>0&&end>start);
- const [media,styles,modules,entry,bot]=JSON.parse('['+html.slice(start+3,end)+']');
+ const [media,archive,entry,bot]=JSON.parse('['+html.slice(start+3,end)+']');
+ const text=inflateOffline(...archive);
+ assert.equal(text,inflateRawSync(Buffer.from(archive[0],'base64')).toString('utf8'));
+ const [data,styles,modules]=JSON.parse(text);
+ Object.assign(media,data);
  const decode=text=>text.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':styles.jsTokens['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)]);
  return {media,styles,modules:modules.map(decode),entry,bot};
 }
@@ -26,9 +32,9 @@ test('temporary review packages isolate saves without changing the normal guest 
  const normal=build(),preview=build({temporary:true});
  assert.ok(preview!==normal,'temporary preview must be opt-in');
  assert.ok(preview.includes("default-src 'none'")&&preview.includes('connect-src blob: data:;'));
- assert.ok(preview.includes('Reloading clears this practice match.'));
- assert.ok(!normal.includes('relayPreviewLocal')&&normal.includes('Match saves automatically on this device.'));
  const a=unpack(normal),b=unpack(preview);
+ assert.ok(b.modules.join('').includes('Reloading clears this practice match.'));
+ assert.ok(!normal.includes('relayPreviewLocal')&&a.modules.join('').includes('Match saves automatically on this device.'));
  assert.equal(a.modules.length,b.modules.length);
  for(const key of ['media','styles','entry','bot'])assert.deepEqual(b[key],a[key]);
  assert.deepEqual(b.modules.slice(0,b.bot+1),a.modules.slice(0,a.bot+1));

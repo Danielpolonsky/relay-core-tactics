@@ -10,6 +10,7 @@ import {validateCollection,viewItem} from './collection.js';
 import {createOwnershipPolicy} from './ownership.js';
 import {copy,requireRule as need,safeKey} from './catalog.js';
 import {readArenaView} from './arena-route-view.js';
+import {isAchievementView} from './achievements.js';
 import {normalizeChestInventory} from '../chest-ui.js';
 const base=new URL('../',import.meta.url);
 const nat=v=>Number.isSafeInteger(v)&&v>=0;
@@ -45,19 +46,21 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
  function accept(raw){
   check();
   need(raw?.owner===owner&&noSecrets(raw),'Collection response belongs to another account or contains private server data.');
-  const {profile,inventory,campaign,arena,ranked,decks}=raw;
+  const {profile,inventory,campaign,arena,ranked,decks,rewards=null,achievements=null}=raw;
   validateCollection(profile,catalog);
   const inv=normalizeChestInventory(inventory);
   need(inv.revision===profile.revision&&inventory?.research?.tracked===profile.tracked&&inventory.research.points===profile.stamps&&inventory.research.goal===catalog.rules.stampCost,'Inconsistent account projection.');
   need(inv.chests.every(c=>c.status==='opened'||!Object.hasOwn(c,'reveal')&&!Object.hasOwn(c,'openedAt')),'Unopened chest leaked.');
   need(campaign&&Array.isArray(campaign.tracks)&&typeof campaign.needsStarter==='boolean','Missing Campaign view.');
+  need(rewards===null||rewards.gold===(profile.gold??0)&&Array.isArray(rewards.daily)&&Array.isArray(rewards.odds),'Invalid rewards view.');
+  need(achievements===null||isAchievementView(achievements),'Invalid achievements view.');
   if(latest&&profile.revision<latest.profile.revision)return false;
   // Do not turn legacy unowned deck recipes into grants. Policy is derived solely from
   // verified collection holdings and explicit faction unlocks from the authority.
   const localProfile=copy(profile);
   localProfile.campaign={owned:campaign.tracks.filter(t=>t.owned).map(t=>t.faction),starterFaction:campaign.starterFaction??null};
   const av=readArenaView(arena);
-  latest=copy({profile:localProfile,inventory,campaign,arena:{...av,pendingUnlock:av.pendingUnlock?{...av.pendingUnlock,eligible:true}:null},ranked:ranked??{status:'idle'},decks:Array.isArray(decks)?decks:[]});
+  latest=copy({profile:localProfile,inventory,campaign,arena:{...av,pendingUnlock:av.pendingUnlock?{...av.pendingUnlock,eligible:true}:null},ranked:ranked??{status:'idle'},decks:Array.isArray(decks)?decks:[],rewards,achievements});
   return true;
  }
  async function sync(fullInventory){
@@ -108,6 +111,9 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
   claim:(grantId,choiceId)=>mutate({type:'claim',grantId,choiceId}),
   enterArena:arenaId=>mutate({type:'enterArena',arenaId}),
   claimMilestone:milestoneId=>mutate({type:'claimMilestone',milestoneId}),
+  rewards:()=>copy(projection().rewards),achievements:()=>copy(projection().achievements),
+  claimReward:rewardId=>mutate({type:'claimReward',rewardId}),buyPack:()=>mutate({type:'buyPack'}),
+  exchange:(faction,points=1)=>mutate({type:'exchange',faction,points}),claimAchievement:id=>mutate({type:'achievement',id}),
   toCampaign:onCampaign??((view='')=>{location.href=new URL('campaign/'+(view?'#'+view:''),base);}),
   getChests(){return sync(true);},
   async openChest(id){need(safeKey(id),'Invalid chest ID');return chest('open',{chestId:id});},

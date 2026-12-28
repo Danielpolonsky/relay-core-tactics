@@ -42,6 +42,7 @@ test('an earned branch stays visible without copies and clears after equipping',
  const api={catalog,content:catalog.content,view:k=>viewItem(catalog,profile,k),snapshot:()=>profile,campaign:()=>({tracks:[]})}
  const render=()=>renderCrewProgression(api,{crewId:id})
  assert.doesNotMatch(render(),/Evolution available now/)
+ profile.gold=210
  profile.items.patch.copies=catalog.rules.costs.common.slice(0,6).reduce((a,b)=>a+b)
  for(let n=0;n<6;n++)profile=applyCommand(catalog,profile,{type:'upgrade',id})
  assert.equal(profile.items.patch.copies,0)

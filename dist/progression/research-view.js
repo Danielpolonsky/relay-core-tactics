@@ -10,7 +10,7 @@ const art=(k,cls='')=>'<img class="'+cls+'" src="'+RA+k+'.webp" alt="" aria-hidd
 const noun=(n,s)=>n+' '+s+(n===1?'':'s'),point=n=>noun(n,'Research Point');
 const button=(label,action,busy=false,extra='')=>'<button type="button" class="cp-button" data-cp-action="'+action+'"'+(busy?' disabled':'')+' '+extra+'>'+esc(label)+'</button>';
 const bar=(n,g)=>'<span class="cp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+Math.max(1,g)+'" aria-valuenow="'+Math.min(n,Math.max(1,g))+'"><i style="--fill:'+Math.min(100,100*n/Math.max(1,g))+'%"></i></span>';
-const rewardRows=r=>Array.isArray(r?.rewards)?r.rewards.filter(x=>x&&x.kind==='crew'&&typeof x.id==='string'&&int(x.count)>0&&x.id===r.tracked):[];
+const rewardRows=r=>Array.isArray(r?.rewards)?r.rewards.filter(x=>x&&['crew','spell'].includes(x.kind)&&typeof x.id==='string'&&int(x.count)>0&&x.id===r.tracked):[];
 // Authenticated adapter can supply cached synchronous getResearch result;
 // legacy local cabinet does not fabricate a new authority receipt.
 export function researchState(api,p=api.snapshot(),cached=null){
@@ -18,7 +18,9 @@ export function researchState(api,p=api.snapshot(),cached=null){
  const rules=api.catalog.rules,tracked=rr?rr.tracked??null:p.tracked??null,target=tracked&&api.catalog.byId[tracked];
  return {tracked,points:int(rr?.points??p.stamps),goal:int(rr?.goal??rules.stampCost),targetCopies:int(rr?.targetCopies??(target?rules.researchCopies?.[target.rarity]??rules.copiesPerDrop:0)),lastReward:rr?rr.lastReward??null:p.chestLedger?.lastResearch??null};
 }
+const researchCard=(api,id)=>api.content.characters.find(x=>x.id===id)||api.content.cards?.find(x=>x.id===id)||null;
 function portrait(c,complete=false){
+ if(c.kind&&c.energy!==undefined&&!c.maxHealth)return '<span class="fc-portrait rp-action-card" aria-hidden="true">'+inkIcon('card',56)+'</span>';
  if(ferrySheet())return '<span class="fc-portrait" aria-hidden="true">'+crewPortrait(c.id)+'</span>';
  if(c.id==='wisp')return complete?art('wisp-complete-stamp','rp-wisp-complete'):img('exact-wisp-stamp');
  return '<div class="'+(complete?'rp-complete-model':'cp-stamp-blank')+'" data-faction="'+esc(c.faction)+'">'+robot(c.id,'S',120)+'</div>';
@@ -71,18 +73,22 @@ export function researchUnlock(c,v,p,api){
 }
 export function renderResearchPanel(c,v,p,api,busy=false){
  const s=researchState(api,p),rules=api.catalog.rules,pinned=s.tracked===c.id,other=s.tracked&&!pinned,
- otherName=other?(api.content.characters.find(x=>x.id===s.tracked)?.name||'another crew'):'',
+ otherName=other?(api.catalog.byId[s.tracked]?.name||'another card'):'',
  reward=int(pinned?s.targetCopies:rules.researchCopies?.[v.rarity]??rules.copiesPerDrop),
  grant=Object.entries(p.pending||{}).filter(([id])=>id.startsWith('research:')).find(([,g])=>g.choices.some(o=>o.id===c.id)),offer=grant?.[1]?.choices.find(o=>o.id===c.id),receipt=latestFor(c,s,api);
  if(receipt)return '<section class="cp-research rp-research rp-receipt" aria-label="Research reward receipt"><div class="rp-receipt-plate"><h3>'+esc(summaryText(c,receipt))+'</h3>'+fan(c,receipt.count)+(summaryText(c,receipt)===rewardLabel(c,receipt)?'':'<span class="rp-receipt-detail">'+esc(rewardLabel(c,receipt))+'</span>')+'</div><div class="rp-receipt-actions">'+button('Continue research','research-continue',busy)+(pinned?button('Unpin '+c.name,'track',busy):button((other?'Switch to ':'Pin ')+c.name,'track',busy))+'</div></section>';
  const visiblePoints=other?0:s.points,gate=researchUnlock(c,v,p,api);
+ if(!(v.level>0)&&!pinned&&!offer)return '<section class="cp-research rp-research" aria-label="Locked research">'+
+  '<div class="cp-research-top"><div class="cp-research-portrait">'+portrait(c)+'</div><div class="cp-research-meter">'+
+  '<b>'+int(v.discoveryCopies)+' / '+int(v.discoveryRequired)+' copies found</b>'+bar(int(v.discoveryCopies),int(v.discoveryRequired))+'<p class="cp-note" data-research-state="locked">Unlock '+esc(c.name)+' from chests first. Research trains cards you own.</p></div></div>'+
+  (gate?'<p class="cp-note">'+esc(c.name)+' starts to drop after you enter '+esc(gate.name)+' ('+int(gate.threshold)+' trophies).</p>':'')+'</section>';
  if(gate&&!pinned&&!offer)return '<section class="cp-research rp-research" aria-label="Locked research">'+
   '<div class="cp-research-top"><div class="cp-research-portrait">'+portrait(c)+'</div><div class="cp-research-meter">'+
   '<b>Research locked</b><p class="cp-note" data-research-state="locked">Enter '+esc(gate.name)+' ('+int(gate.threshold)+' trophies) to research '+esc(c.name)+'.</p></div></div>'+
   '<p class="cp-note">'+(other?esc(otherName)+' stays pinned. You have '+point(s.points)+'.':'Pin an available crew member before battle to earn points.')+'</p></section>';
  const note=gate?'Enter '+gate.name+' ('+gate.threshold+' trophies) to research '+c.name+'.':
    other?'Switching keeps your '+point(s.points)+'.':pinned?'Campaign awards points on the first qualifying win against each rival.':
-   'Pin a crew member before battle to earn points. Only the first qualifying win against each Campaign rival counts.';
+   'Pin a card you own before battle to earn points. Only the first qualifying win against each Campaign rival counts.';
  return '<section class="cp-research rp-research" aria-label="Research Points">'+
  '<div class="cp-research-top"><div class="cp-research-portrait">'+portrait(c)+'</div><div class="cp-research-meter"><b>'+esc(other?'Pinned: '+otherName:c.name+' crew only')+'</b>'+
  '<div class="cp-research-progress">'+img('exact-research-stamp')+'<div><b class="rp-point-label">'+esc(other?'Switch target to research':visiblePoints+'/'+s.goal+' Research Points')+'</b>'+bar(visiblePoints,s.goal)+'</div></div>'+
@@ -95,7 +101,7 @@ export function renderResearchPanel(c,v,p,api,busy=false){
 export function validResearchCompletion(receipt){return !!receipt?.alreadyAwarded&&int(receipt.goal)>0&&rewardRows(receipt).length>0;}
 export function renderResearchCompletion(api,receipt) {
  if(!validResearchCompletion(receipt))return '';
- const r=rewardRows(receipt)[0],c=api.content.characters.find(x=>x.id===r.id);if(!c)return '';
+ const r=rewardRows(receipt)[0],c=researchCard(api,r.id);if(!c)return '';
  const goal=int(receipt.goal),earned=int(receipt.pointsEarned),factionIcon={robots:'charge',aliens:'spore',squirrels:'acorn',frost:'chill'}[c.faction]||'card';
  return '<section class="rp-complete-frame" data-rp-faction="'+esc(c.faction)+'" role="document"><h2 id="rp-complete-title" class="rp-sr">Research complete</h2>'+
  (c.faction==='aliens'?'':'<div class="rp-emblem">'+inkIcon(factionIcon,42)+'</div>')+
@@ -107,7 +113,7 @@ export function renderResearchCompletion(api,receipt) {
 }
 export function presentResearchCompletion(api,receipt,{matchId=receipt?.matchId,onContinue}={}){
  if(!validResearchCompletion(receipt)||!matchId||typeof document==='undefined')return false;
- const r=rewardRows(receipt)[0],c=api.content.characters.find(x=>x.id===r.id);
+ const r=rewardRows(receipt)[0],c=researchCard(api,r.id);
  if(!c||seen(shown,receiptKey({matchId},c,api),'shown')||document.querySelector('.rp-complete-overlay'))return false;
  const html=renderResearchCompletion(api,receipt);if(!html)return false;
  mark(shown,receiptKey({matchId},c,api),'shown');

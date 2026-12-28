@@ -45,7 +45,7 @@ test('Every printed action has supported explanations in both modes',()=>{
 });
 test('Current rules agree with the explanations shown to new players',()=>{
  const gates=catalog.rows.flatMap(x=>x.milestones);
- assert.deepEqual([source.characters.length,source.generals.length,source.cards.length,source.cards.filter(c=>c.kind==='signature').length,source.cards.filter(c=>c.kind==='common').length,source.buildings.length,new Set(source.characters.map(c=>c.passive.type)).size,gates.length,gates.flatMap(m=>m.choices).length],[57,4,143,51,92,11,21,612,1224]);
+ assert.deepEqual([source.characters.length,source.generals.length,source.cards.length,source.cards.filter(c=>c.kind==='signature').length,source.cards.filter(c=>c.kind==='common').length,source.buildings.length,new Set(source.characters.map(c=>c.passive.type)).size,gates.length,gates.flatMap(m=>m.choices).length],[100,4,186,94,92,11,22,870,1740]);
  assert.deepEqual(Object.values(catalog.rules.wildcardUnit),[2,3,4,6,12]);
  assert.equal(catalog.rules.allowRespec,true);
  assert.equal(catalog.rows.find(r=>r.id==='zip').milestones[0].choices[0].name,'Slip guard');

@@ -14,19 +14,19 @@ export const screens={
  ['.art-settings summary','Open Settings for Help & Tutorials. Replay any lesson there.']
  ],
  campaign:[
- ['[data-pick],.council-preview','Try a faction first. Choosing it awards its starter deck.'],
- ['[data-trail-faction]','Defeat both rivals on another faction’s trail to unlock its deck.'],
+ ['[data-pick],.council-preview','Try a faction first. Keep 6 crew, their personal actions and 2 faction orders. The starter deck fields 4 crew.'],
+ ['[data-trail-faction]','Beat both rivals to earn that faction’s 6 crew and orders. Find more cards in chests.'],
  ['[data-rival]','First clears can earn rewards. Resume an unfinished battle before starting another.'],
  ['[data-go="mastery"]','Mastery is an optional third challenge for factions you own.']
  ],
  decks:[
  ['.dc-deck-strip','Your active deck goes into battle. To switch, open My decks and use the arrows.'],
  ['.dc-tabs','Crew fight on the board. Actions are the cards they play. Personal cards follow their owners.'],
- ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Locked cards need discovery or their faction. Campaign and chests can unlock cards.'],
+ ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Find enough copies in chests to unlock this card. A crew member brings its personal actions along.'],
  ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"],.dl-order','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
  ],
  cards:[
- ['.cp-statline,.sp-upgrade-footer,.painted-popup','Extra copies pay for upgrades. Costs depend on rarity. Cards reach level 15.'],
+ ['.cp-statline,.sp-upgrade-footer,.painted-popup','Each upgrade costs copies and Gold. Copies depend on rarity. Gold rises with level, up to level 15.'],
  ['.cp-growrow,.sp-upgrade','Compare current and upcoming values. Some levels leave combat stats unchanged.'],
  ['.cp-levelrow,.sp-action-footer','Surplus beyond level 15 becomes wildcards. Spend matching wildcards to cover missing copies.'],
  ['.cp-levelrow,.sp-action-footer','Wildcard units per copy · Common 2, uncommon 3, rare 4, epic 6, legendary 12.'],
@@ -39,9 +39,9 @@ export const screens={
  ['.cp-tabs,[data-sp-tab]','Some upgrades are passive. Others add optional orders, reactions or delayed effects. Inspect their timing.']
  ],
  research:[
- ['[data-cp-tab="research"],[data-research-pin]','Select a crew member and pin them for research. Spells and generals cannot be pinned.'],
- ['#crew-panel-research,[data-research-pin]','Pin eligible crew. Qualifying wins give 2 points, losses give 1. At 3 points you automatically earn copies.'],
- ['#crew-panel-research,[data-reward]','Switch targets to pursue a different crew. Your points carry over.']
+ ['[data-cp-tab="research"],[data-research-pin]','Pin one crew or action card you own. Generals earn their own XP instead.'],
+ ['#crew-panel-research,[data-research-pin]','Qualifying wins give 2 points, losses give 1. Every 3 points automatically pays copies of your pinned card.'],
+ ['#crew-panel-research,[data-reward]','Switch cards at any time. Your points carry over. Research cannot unlock a new card.']
  ],
  builder:[
  ['.wb-factions','Choose one faction. Bring four different crew for General Assault or three for Core Heist.'],
@@ -51,10 +51,12 @@ export const screens={
  ['#save-crew','Save when the deck is complete. Select it under My Decks.']
  ],
  chests:[
- ['.relay-chest-ui','Open a chest from a qualifying win. New cards expand your collection. Copies help you upgrade.'],
- ['.relay-chest-ui','Drops can include your played faction and neutral cards. Arena progress unlocks higher rarities.'],
- ['.relay-chest-ui','Matching wildcards replace missing copies. Campaign rewards require first clears.'],
- ['.relay-chest-ui','Daily limits include 20 battle chests and 40 rewarded matches. Repeat opponents or stages have separate limits.']
+ ['.relay-chest-ui,.fp-rewards','A battle chest holds 3 random rolls. Each roll finds copies of one card from any faction you own, or a neutral card.'],
+ ['.relay-chest-ui,.fp-rewards','Copies fill a new card’s bar. Common cards unlock at 12, uncommon 8, rare 5, epic 4, legendary 3. Extra copies carry over.'],
+ ['.relay-chest-ui,.fp-rewards','Open Rewards for your daily gift, challenges, and weekly, season and faction goals. Achievements pay Gold for lifetime goals.'],
+ ['.relay-chest-ui,.fp-rewards','Battles earn Gold too: 40 for a qualifying win, 20 for a loss. Spend it with copies to upgrade cards.'],
+ ['.relay-chest-ui,.fp-rewards','Arena progress unlocks higher rarities. Matching wildcards replace missing copies, never Gold.'],
+ ['.relay-chest-ui,.fp-rewards','Daily limits include 20 battle chests and 40 rewarded matches. Repeat opponents or stages have separate limits.']
  ],
  arenas:[
  ['#arena-practice','Beat three rivals to earn a badge.'],
@@ -80,7 +82,7 @@ export const screens={
  ['[data-seg="collection-mode"]','Practice uses fixed stats. Collection battles use your account and apply progression rules.']
  ],
  results:[
- ['#collection-result:not(:empty),.rs-record','Qualifying results can grant general XP and pinned research. Eligible wins can also award chests.'],
+ ['#collection-result:not(:empty),.rs-record','Qualifying results grant general XP, Gold and Research Points for your pinned card. Eligible wins can also award chests.'],
  ['#rematch,#online-home','Rematch when available. Review the match journal or watch a supported replay without earning duplicate rewards.']
  ],
  account:[
@@ -140,6 +142,7 @@ export const heist={
 
 
 export const tips={
+ mantle:'This action belongs to one crew member. Select the card to see its targets and any choices you can make.',
  mark:'Marked targets take extra damage from some cards. Pulse can bounce between them.',
  root:'Rooted crew can still attack. They cannot move until the effect ends or is cleansed.',
  spore:'Infection stacks up to 3 Spores. Some cards hit harder or consume the Spores.',
@@ -199,7 +202,7 @@ export const tips={
  timer:'Some effects expire at a turn boundary. Hold the affected piece for current details.',
  command:'A commander uses its own ability. Hold a general to compare its range and effect.'
 };
-export const handlerTips={
+export const handlerTips={mantle:'mantle',
  siphon:'siphon',heal:'heal',shield_self:'shield',intercept:'swap',link_line:'multiple',reel_in:'pull',
  mark_many:'mark',pulse:'bounce',scatterburst:'scatterburst',primer:'mark',ricochet:'bounce',consume_signal:'conditional',
  move:'move',snatch:'pickup',grapple:'pull',repulsor:'push',lunge:'lunge',backstep:'backstep',damage:'conditional',

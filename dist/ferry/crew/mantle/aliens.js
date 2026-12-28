@@ -1,0 +1,279 @@
+// Mantle board art for the Bloom: sixteen drifting aliens as cut, painted planes.
+// paint(id,front,red) -> {layer: svg fragment} in the drawing's own 100-unit square.
+// Layer names, pivots and chains are the original rigs'. Nothing here moves.
+const INK='#102b35',DEEP='#0a1f28',NAVY='#1d4655',STEEL='#3a6a78',IVORY='#ead8b6',BONE='#f8ecd0',TAN='#c2a678',GOLD='#dcab55',AMBER='#b9782f',
+ FROST='#bfe3de',ICE='#7fb4bb',SNOW='#e6f6ee',MOSS='#7d9659',FERN='#a5b877',PINE='#475f3d',PLUM='#5d4460',MAUVE='#8a6a86',EYE='#dffcf0',SUN='#ffe59a'
+const TEAL={c:'#216467',l:'#438984',d:'#123e46'},RED={c:'#b0432c',l:'#d36747',d:'#76272a'}
+
+// ---- Pigment ---------------------------------------------------------------
+const n2=v=>+v.toFixed(2)
+const seedOf=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+const random=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const fill=(c,d)=>`<path fill="${c}" d="${d}"/>`
+// Flatten a drawn path (absolute M L Q Z) and let the knife wander a little.
+function cut(d,amp=.2){
+ const r=random(seedOf(d)),t=d.match(/[MLQZ]|-?\d*\.?\d+/g);let i=0,op='',x=0,y=0,sx=0,sy=0,out=''
+ const num=()=>+t[i++]
+ const run=(cx,cy,ex,ey)=>{
+  const len=Math.hypot(cx-x,cy-y)+Math.hypot(ex-cx,ey-cy),m=Math.max(1,Math.round(len/1.7));let o=0
+  for(let j=1;j<=m;j++){const k=j/m,u=1-k;let px=u*u*x+2*u*k*cx+k*k*ex,py=u*u*y+2*u*k*cy+k*k*ey
+   if(j<m){const tx=u*(cx-x)+k*(ex-cx),ty=u*(cy-y)+k*(ey-cy),l=Math.hypot(tx,ty)||1;o=o*.4+(r()-.5)*2*amp;px-=ty/l*o;py+=tx/l*o}
+   out+='L'+n2(px)+' '+n2(py)}
+  x=ex;y=ey}
+ while(i<t.length){
+  if(/[MLQZ]/.test(t[i]))op=t[i++]
+  if(op==='M'){x=sx=num();y=sy=num();out+='M'+x+' '+y;op='L'}
+  else if(op==='L'){const ex=num(),ey=num();run((x+ex)/2,(y+ey)/2,ex,ey)}
+  else if(op==='Q'){const cx=num(),cy=num(),ex=num(),ey=num();run(cx,cy,ex,ey)}
+  else{if(Math.hypot(x-sx,y-sy)>.1)run((x+sx)/2,(y+sy)/2,sx,sy);out+='Z';op='M'}
+ }
+ return out
+}
+const F=(c,d,amp)=>fill(c,cut(d,amp))
+const all=(...a)=>a.flat().join('')
+// Dry bristles dragged from an edge.
+function dry(c,x0,y0,x1,y1,bx,by,n){
+ const r=random(seedOf([x0,y0,x1,y1,bx,by].join())),dx=x1-x0,dy=y1-y0;let d=''
+ for(let i=0;i<n;i++){const t=(i+.2+r()*.6)/n,w=(.3+r()*.35)/n,k=.35+r()*.65,p=(q,e)=>n2(x0+dx*q+bx*e)+' '+n2(y0+dy*q+by*e);d+='M'+p(t-w,0)+'L'+p(t+w,0)+'L'+p(t+w*.3,k)+'Z'}
+ return fill(c,d)
+}
+// A faceted round: never a perfect circle.
+function gem(c,x,y,rx,ry=rx,n=11,turn=.2){
+ const r=random(seedOf([x,y,rx].join()));let d=''
+ for(let i=0;i<n;i++){const a=turn+i/n*Math.PI*2,k=.96+r()*.08;d+=(i?'L':'M')+n2(x+Math.cos(a)*rx*k)+' '+n2(y+Math.sin(a)*ry*k)}
+ return fill(c,d+'Z')
+}
+// A tapered limb along its spine, with one lit plane and an optional pale tip.
+function limb(pts,w,o={}){
+ const {c=INK,l=NAVY,end=.5,pow=.8,tip,from=.06,to=.78,flip=1}=o,P=[],m=22,g=i=>pts[Math.max(0,Math.min(pts.length-1,i))]
+ for(let j=0;j<=m;j++){const u=j/m*(pts.length-1),i=Math.min(pts.length-2,Math.floor(u)),t=u-i,[a,b,q,e]=[g(i-1),g(i),g(i+1),g(i+2)]
+  P.push([0,1].map(k=>.5*(2*b[k]+(q[k]-a[k])*t+(2*a[k]-5*b[k]+4*q[k]-e[k])*t*t+(3*b[k]-a[k]-3*q[k]+e[k])*t*t*t)))}
+ const at=(j,s)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(m,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,h=(end+(w-end)*(1-j/m)**pow)/2;return n2(P[j][0]+dy/L*h*s)+' '+n2(P[j][1]-dx/L*h*s)}
+ const strip=(j0,j1,s0,s1)=>{let d='';for(let j=j0;j<=j1;j++)d+=(j>j0?'L':'M')+at(j,s0);for(let j=j1;j>=j0;j--)d+='L'+at(j,s0+(s1-s0)*Math.min(1,(j1-j)/3,(j-j0+.6)/2));return d+'Z'}
+ return fill(c,strip(0,m,1,-1))+(l?fill(l,strip(Math.round(m*from),Math.round(m*to),.82*flip,.05*flip)):'')+(tip?fill(tip,strip(Math.round(m*.74),m,1,-1)):'')
+}
+const limbs=(list,o)=>list.map(([w,...pts])=>limb(pts,w,o)).join('')
+// Two hard, slanted eyes. drop is how far the inner corners fall.
+const eyes=(x,y,gap,w,h,drop,c=EYE)=>[-1,1].map(s=>fill(c,`M${n2(x+s*gap)} ${n2(y+drop)}L${n2(x+s*(gap+w))} ${n2(y-drop*.6)}L${n2(x+s*(gap+w*.86))} ${n2(y+h*.55)}L${n2(x+s*(gap+w*.3))} ${n2(y+drop+h*.62)}Z`)).join('')
+// Living grip: a tendril comes off the body and wraps the shaft at (74,57).
+const coil=all(limb([[61,66],[67,64],[72,61],[79,58]],5.4,{end:3,l:NAVY}),limb([[69,54],[74,56.5],[80,54.5]],4,{end:1.6,l:STEEL}))
+const pole=(top,c=INK,l=STEEL)=>all(F(c,`M72.4 ${top}L76 ${top}L79.6 91L77.6 93L75.6 91Z`,.12),F(l,`M73 ${top+3}L74.3 ${top+3}L76.6 86L75.9 86Z`,.08))
+
+// ---- The sixteen -----------------------------------------------------------
+const crew={
+ // Fly-agaric drifter: one tilted sail of a cap, two gill fins, a long curl.
+ vesper(f,K){
+  if(f)return {
+   tendrils:all(limbs([[6,[43,52],[39,62],[43,71],[37,80]],[5.5,[65,51],[70,60],[66,69],[71,77]]]),limb([[55,50],[52,63],[56,74],[58,82],[51,92]],10,{end:.6}),F(INK,'M38 44L70 43L68 56L55 64L41 57Z')),
+   cap:all(F(TAN,'M15 53L44 49L37 57L29 71L25 61L16 62Z'),F(IVORY,'M17 53L40 50L31 57L27 67L24 58L17 59Z'),F(TAN,'M68 47L98 46L91 53L84 65L79 56Z'),F(BONE,'M72 47L95 47L87 52L83 61L79 53Z'),
+    F(INK,'M12 56Q24 45 50 49Q74 34 99 48L97 52Q82 47 72 51L68 60L55 66L41 60L36 53Q22 52 13 60Z'),
+    eyes(54,55.5,2.4,7.5,4,1.6),
+    F(K.d,'M11 57Q11 44 31 39Q38 22 55 20Q71 21 86 34Q97 41 99 49Q84 37 69 42Q54 53 35 50Q20 49 11 57Z'),
+    F(K.c,'M12 54Q14 43 32 40Q39 23 54 21L66 24L58 34L62 42Q50 50 35 48Q21 46 12 54Z'),
+    F(K.l,'M15 50Q18 43 33 41Q40 25 53 22L48 32L40 38L42 45L28 45Z'),dry(K.l,42,45,46,33,8,1,6),
+    F(IVORY,'M11 57Q21 47 36 49Q54 51 68 41Q83 35 99 49Q83 39 70 44Q55 55 35 52Q21 51 11 57Z'),
+    F(BONE,'M50 27L57 24L62 27L60 33L53 35L49 32Z'),F(BONE,'M31 42L37 40L41 43L38 47L32 47Z'),F(IVORY,'M74 30L80 32L83 36L77 36Z'))}
+  return {
+   tendrils:all(limbs([[6,[45,46],[41,56],[45,65],[40,74]],[5.5,[64,46],[69,55],[65,64],[71,71]]]),limb([[55,44],[58,57],[58,66],[51,76],[57,87]],10,{end:.6}),F(INK,'M40 38L70 38L68 51L55 59L42 52Z')),
+   cap:all(F(TAN,'M17 47L42 44L35 52L28 63L25 54L17 55Z'),F(IVORY,'M20 47L38 45L30 52L27 59L25 52L19 52Z'),F(TAN,'M67 44L92 46L85 53L83 63L77 55Z'),F(IVORY,'M71 45L88 47L82 51L81 58L77 52Z'),
+    F(INK,'M11 47Q30 40 53 44Q78 38 96 47L93 51Q80 48 70 49L55 56L40 50Q25 48 12 51Z'),
+    F(K.d,'M11 47Q17 38 34 32Q42 15 54 14Q66 15 75 29Q92 38 96 48Q75 41 54 46Q32 47 11 47Z'),
+    F(K.c,'M12 46Q19 38 35 33Q43 16 54 15L62 18L60 30L66 42L54 45Q31 46 12 46Z'),
+    F(K.l,'M17 43Q24 38 36 34Q44 18 53 16L47 29L40 35L42 43L28 43Z'),dry(K.l,42,43,47,30,8,1,6),
+    F(IVORY,'M11 47Q32 45 54 44Q77 38 96 48Q76 43 55 48Q30 50 11 47Z'),
+    F(BONE,'M55 19L61 21L64 26L60 29L55 26L53 22Z'),F(IVORY,'M70 32L76 33L80 38L74 39L69 36Z'),F(BONE,'M34 37L40 36L42 40L37 42L33 41Z'))}
+ },
+ // Tiered bracket fungus with a flowering staff.
+ mycel(f,K){return {
+  near:limbs([[8,[42,48],[30,55],[22,66],[28,78],[20,86]],[4.5,[40,54],[36,64],[34,74],[38,82]]]),
+  far:limbs([[7,[64,48],[67,58],[64,70],[70,82],[66,89]]]),
+  mid:limbs([[8,[50,55],[53,68],[48,79],[52,87],[44,95]]]),
+  bowl:all(F(INK,'M27 45L77 44L70 61L57 73L49 74L35 64Z'),F(NAVY,'M31 48L44 50L42 64L36 60Z'),f?'':F(NAVY,'M52 52L62 51L56 70L51 71Z')),
+  cap:all(F(TAN,'M8 51L93 49L79 56L64 53L51 60L38 55L22 59Z'),F(IVORY,'M9 50L60 50L50 56L38 53L22 56Z'),
+   F(K.d,'M4 52Q8 36 29 32L73 31Q92 36 96 50L80 46L65 50L51 55L37 50L21 54Z'),F(K.c,'M5 51Q10 37 30 33L62 32L58 41L64 49L51 53L37 48L21 52Z'),F(K.l,'M8 47Q14 37 31 34L43 33L33 41L36 47L21 49Z'),dry(K.l,36,47,33,40,9,1,6),
+   F(IVORY,'M27 37L52 41L75 35L73 40L52 46L30 41Z'),
+   F(K.d,'M25 38Q28 15 49 12Q70 14 77 36L63 38L52 43L40 38Z'),F(K.c,'M26 37Q29 16 48 13L58 15L54 27L59 38L52 41L40 36Z'),F(K.l,'M28 34Q31 18 46 14L42 25L39 34Z'),dry(K.l,39,34,42,24,8,1,6),
+   f?'':all(F(IVORY,'M52 14L57 24L53 39L49 25Z'),F(TAN,'M53 15L57 24L53 39Z'))),
+  crest:all(F(INK,'M47 20L48 8L53 8L56 20Z'),F(IVORY,'M50 18L49 9L51.6 9L52 18Z'),F(MOSS,'M40 11Q43 1 52 1Q61 3 64 12L52 9Z'),F(FERN,'M41 10Q44 2 51 1.6L48 8Z'),F(TAN,'M31.4 27L30 19L33 18L35.6 24.6Z'),F(MOSS,'M22 21Q24 12 32 13L39 19L31 18Z'),F(FERN,'M23 20Q25 13 31 14L30 17Z')),
+  face:all(F(DEEP,'M35 54L51 60L67 53L61 65L50 71L41 65Z'),eyes(51,60.5,2.6,8.5,4.2,2)),
+  gear:all(pole(26),F(PINE,'M75 41Q61 38 57 24Q71 25 75 41Z'),F(MOSS,'M74 39Q62 35 58 25Q68 27 74 39Z'),F(PINE,'M75 34Q75 14 94 10Q94 29 75 34Z'),F(FERN,'M76 32Q78 17 93 11Q88 24 76 32Z'),F(IVORY,'M66 21L70 15L73 19L78 18L77 23L81 27L75 28L72 32L69 27L64 26Z'),gem(GOLD,72.6,23.4,3),coil)
+ }},
+ // A hooded lamprey: leaning teardrop, ringed mouth, one sickle fang.
+ leech(f,K){return {
+  near:limbs([[11,[42,48],[29,56],[21,68],[27,79],[20,90]]],{tip:K.c}),
+  far:limbs([[6,[66,48],[69,60],[66,72],[73,82]]],{tip:K.c}),
+  mid:limbs([[10,[51,55],[54,68],[49,78],[36,84],[33,94]]],{tip:K.c}),
+  bowl:all(F(INK,'M28 40L74 40L73 58L62 71L50 76L36 68L28 55Z'),F(NAVY,'M31 48L40 52L43 69L36 64Z')),
+  cap:all(F(K.d,'M20 66Q12 46 24 28Q36 9 58 9Q79 12 83 33Q86 50 77 63L70 47L51 40L34 47Z'),F(K.c,'M20 65Q14 46 25 29Q37 11 56 10L66 13L58 24L61 39L51 38L34 45Z'),F(K.l,'M20 60Q17 45 27 30Q37 15 50 11L42 24L37 36L31 45Z'),dry(K.l,31,45,41,25,9,1,8),
+   f?F(IVORY,'M20 66L33 46L51 38L70 46L77 63L68 50L51 43L36 50Z'):all(F(K.d,'M20 66L31 40L51 34L74 40L77 63L66 71L50 76L33 71Z'),F(K.c,'M21 65L31 42L52 35L55 54L49 74L34 70Z'),F(K.l,'M22 63L31 45L38 42L35 56L37 69L33 69Z'),dry(K.l,36,68,36,50,9,1,7),F(IVORY,'M20 65L35 71L50 75L66 70L77 62L68 74L50 80L32 74Z'))),
+  crest:all(F(DEEP,'M31 33Q36 14 57 14Q73 17 72 27Q68 36 53 34L60 29Q64 23 55 22Q42 22 31 33Z'),F(IVORY,'M32 31Q38 16 56 15.5Q69 18 70 25Q58 14 32 31Z'),F(K.l,'M53 34Q66 35 71 26Q70 31 65 34Z'),f?'':F(IVORY,'M50 37L56 46L51 66L47 46Z')),
+  face:all(F(DEEP,'M35 52L51 45L68 52L68 64L60 74L43 74L34 64Z'),gem(PLUM,51,63,9.6,8.8,11),gem(DEEP,51,63.4,5.6,5,9),Array.from({length:10},(_,i)=>{const a=i/10*6.283+.2,p=(r,b)=>n2(51+Math.cos(b)*r)+' '+n2(63+Math.sin(b)*r*.92);return fill(BONE,'M'+p(10.6,a-.2)+'L'+p(10.6,a+.2)+'L'+p(5.2,a)+'Z')}),eyes(51,49.6,2.6,9.5,3.6,2,SUN)),
+  gear:all(F(TAN,'M63 45Q70 62 95 48Q96 74 65 88Q81 71 63 45Z'),F(BONE,'M63 45Q71 65 95 48Q89 65 76 72Q75 62 63 45Z'),F(K.d,'M62 44L74 53L85 53L81 61L71 62Z'),F(GOLD,'M69 60L82 58L80 62.5L72 64Z'),coil)
+ }},
+ // The seer: a tall cowl with wide points and a single great eye.
+ oracle(f,K){return {
+  near:limbs([[7,[42,48],[33,58],[30,70],[25,81]],[4,[38,50],[25,56],[18,65],[12,70]]]),
+  far:limbs([[7,[62,50],[64,60],[66,72],[72,84]]]),
+  mid:limbs([[9,[50,56],[51,68],[50,80],[43,94]]]),
+  bowl:all(F(INK,'M32 44L70 44L66 65L51 80L38 66Z'),F(PLUM,'M37 58L50 66L50 77L41 66Z'),F(MAUVE,'M37 58L43 62L44 68L41 66Z')),
+  cap:all(F(K.d,'M2 47L26 35L44 7L52 2L60 7L77 34L98 46L82 50L70 60L51 66L32 60L18 51Z'),F(K.c,'M3 47L27 36L45 8L52 3L55 24L52 63L33 58L19 50Z'),F(K.l,'M6 46L28 37L44 11L41 30L31 41L33 53L20 48Z'),dry(K.l,33,53,41,30,8,1,8),
+   F(IVORY,'M2 47L19 49L33 57L51 62L70 57L82 48L98 46L82 52L71 61L51 67L32 61L18 52Z'),F(GOLD,'M52 2L56 12L52 20L48 12Z'),f?'':all(F(IVORY,'M52 22L57 40L52 60L47 40Z'),F(TAN,'M52 22L57 40L52 60Z'))),
+  crest:f?all(F(GOLD,'M18 42Q31 24 46 24Q60 25 71 41Q59 55 45 56Q30 55 18 42Z'),F(DEEP,'M21 42Q33 27 46 27Q58 28 68 41Q58 52 45 53Q32 52 21 42Z'),F(BONE,'M25 42Q35 30 46 30Q57 31 64.5 41Q56 49 45 50Q34 49 25 42Z'),gem(AMBER,46.6,39.8,9.4,9.4,12),gem(SUN,45.2,38.2,6.2,5.8,10),F(DEEP,'M46.6 29.5L49.4 40L46.6 50.5L43.8 40Z'),gem(BONE,42.4,35.8,1.7)):all(F(GOLD,'M30 34L52 22L74 33L69 36L52 28L35 37Z'),F(AMBER,'M52 22L74 33L69 36L52 28Z'),gem(GOLD,52,41,6.5),gem(DEEP,52,41,3.6)),
+  face:all(F(GOLD,'M46 68L51 65L57 68L51 75Z'),F(BONE,'M48 68L51 66.6L51 72Z')),
+  gear:all(pole(34),'<g transform="translate(76 26) scale(.86) translate(-74.5 -28)">',gem(AMBER,74.5,28,13,13,14),gem(DEEP,74.5,28,10.4,10.4,14),F(GOLD,'M74.5 8L79 23L94 28L79 33L74.5 48L70 33L56 28L70 23Z'),F(BONE,'M74.5 11L76 27L58 28L70.6 24Z'),F(BONE,'M74.5 45L76 28L91 28L78.6 32Z'),'</g>',coil)
+ }},
+ // Cold flame: tall licking petals over a narrow body, with a scrying lens.
+ wisp(f,K){return {
+  near:limbs([[5,[43,50],[35,60],[37,72],[29,84]],[3.6,[40,49],[29,54],[24,64],[17,72]]],{l:STEEL,tip:ICE}),
+  far:limbs([[5,[62,50],[65,60],[62,72],[69,84]]],{l:STEEL,tip:ICE}),
+  mid:limbs([[6.5,[51,55],[54,67],[48,79],[50,87],[42,97]]],{l:STEEL,tip:ICE}),
+  bowl:all(F(INK,'M32 46L70 46L63 64L51 76L40 64Z'),F(NAVY,'M36 50L46 53L47 68L41 62Z')),
+  cap:all(F(K.d,'M13 47Q15 33 30 28L51 22L73 28Q86 34 89 46L76 50L64 57L51 53L38 58L26 50Z'),F(K.c,'M14 46Q17 34 31 29L51 23L57 34L51 51L38 56L26 48Z'),F(K.l,'M16 44Q20 35 32 30L42 27L34 38L36 51L27 46Z'),dry(K.l,36,50,35,37,8,1,6),
+   F(FROST,'M13 47L26 49L38 57L51 52L64 56L76 49L89 46L76 53L64 61L51 57L38 62L25 53Z'),f?'':all(F(FROST,'M51 30L56 42L51 58L46 42Z'),F(ICE,'M51 30L56 42L51 58Z'))),
+  crest:all(F(ICE,'M30 45Q12 28 19 9Q23 22 34 24Q31 34 44 45Z'),F(FROST,'M31 43Q15 27 19.5 12Q23 24 31 26Q30 35 40 43Z'),F(ICE,'M70 45Q90 32 86 13Q80 23 69 25Q71 36 58 45Z'),F(ICE,'M51 48Q30 32 42 15Q50 10 50 1Q64 11 63 24Q68 35 51 48Z'),F(FROST,'M51 46Q33 32 43 17Q51 11 51 4Q55 16 50 26Z'),F(SNOW,'M50 43Q38 31 45 20Q50 16 51 11Q51 22 48 29Z'),F(K.c,'M52 47Q60 38 57 28Q66 32 60 41Z')),
+  face:all(F(DEEP,'M36 61L51 56L66 60L60 68L51 72L42 68Z'),eyes(51,62.4,2.4,9,3.4,1.4,SNOW)),
+  gear:all(F(GOLD,'M71 71L78 71L77 86L74 90L72 86Z'),gem(INK,75,57,17,17,14),gem(GOLD,75,57,14.6,14.6,14),gem(K.d,75,57,11.6,11.6,12),gem(ICE,75,57,10,10,12),F(FROST,'M66 54Q69 47 77 47.4L69 64Q65 60 66 54Z'),F(SNOW,'M71 49.6L75 48.6L69.6 58L68 55Z'),F(INK,'M80 53L84 57L80 63L76 58Z'),limb([[58,70],[65,79],[74,81],[80,77]],4.8,{end:2,l:STEEL}))
+ }},
+ // Nest-mother: squat, four-eyed, plated dome and a clutch in her coils.
+ brood(f,K){return {
+  near:limbs([[8,[40,52],[25,57],[14,68],[17,82]],[8,[43,54],[35,65],[36,76],[29,88]]],{tip:IVORY}),
+  far:limbs([[8,[63,52],[70,62],[68,74],[75,87]],[6,[68,50],[82,60],[88,72],[85,82]]],{tip:IVORY}),
+  mid:limbs([[8,[51,56],[53,68],[51,80],[46,92]]],{tip:IVORY}),
+  bowl:all(F(INK,'M17 46L85 46L78 63L62 73L40 73L24 63Z'),F(NAVY,'M22 50L36 53L38 69L26 61Z')),
+  cap:all(F(K.d,'M5 55Q5 29 27 19Q51 9 75 19Q96 29 97 54L84 58L68 54L51 58L34 54L18 59Z'),F(K.c,'M6 54Q6 30 28 20Q42 14 54 14L49 30L52 56L34 52L18 57Z'),F(K.l,'M8 52Q9 31 29 21L37 18L26 34L27 52L18 54Z'),dry(K.l,27,52,28,33,8,0,7),
+   F(IVORY,'M5 55L18 57L34 52L51 56L68 52L84 56L97 54L86 63L68 59L51 63L34 59L17 64Z'),F(TAN,'M51 56L68 52L84 56L97 54L86 63L68 59L51 63Z')),
+  crest:all(F(TAN,'M14 36L30 15L51 8L74 15L89 35L74 29L67 41L51 31L36 42L28 30Z'),F(IVORY,'M14 36L30 15L51 8L53 24L51 31L36 42L28 30Z'),F(BONE,'M18 31L31 17L47 11L37 24L35 37L29 27Z'),f?'':all(F(K.d,'M51 13L56 22L51 29L46 22Z'),F(K.l,'M51 13L51 29L46 22Z'))),
+  face:all(F(DEEP,'M20 58L43 63L66 59L60 69L44 73L28 69Z'),eyes(43,64,2.2,7.4,4,1.7,SUN),eyes(43,61.6,12,5.6,3,1.2,SUN)),
+  gear:all(limb([[60,66],[66,78],[82,80],[92,68],[90,58]],6,{end:2.4}),[[72,65,8,9.4],[86,64,7.8,9],[79,53,8.4,9.8]].map(([x,y,a,b])=>all(gem(AMBER,x,y,a,b,12),gem(IVORY,x-.7,y-.8,a-1.3,b-1.3,12),gem(BONE,x-2.4,y-3,a*.46,b*.46,9),F(K.c,`M${x+1} ${y+1}L${x+4} ${y-1}L${x+4} ${y+5}L${x} ${y+7}Z`))),limb([[59,60],[66,72],[76,73],[86,72]],5,{end:1.6,l:STEEL}))
+ }},
+ // A walking bramble: a burst of hooked spines, a living blade.
+ thorn(f,K){const barb=(x,y,s,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${fill(FERN,'M-2 1L0 -6L2 1Z')}</g>`;return {
+  near:all(limbs([[8,[42,48],[30,56],[24,68],[29,79],[22,89]]],{c:PINE,l:MOSS}),barb(26,62,.9,-70),barb(29,76,.8,80)),
+  far:all(limbs([[7,[65,48],[68,60],[64,72],[72,84]]],{c:PINE,l:MOSS}),barb(69,64,.8,80)),
+  mid:all(limbs([[9,[50,55],[54,68],[48,80],[40,94]]],{c:PINE,l:MOSS}),barb(55,69,.9,85),barb(46,78,.8,-80)),
+  bowl:all(F(INK,'M28 44L74 44L69 62L51 76L35 63Z'),F(PINE,'M35 57L51 66L67 56L60 69L51 75L42 69Z')),
+  cap:all(F(K.d,'M11 51L20 36L34 26L66 25L82 35L91 50L77 48L68 58L52 53L37 59L25 49Z'),F(K.c,'M12 50L21 37L35 27L55 26L50 38L52 51L37 57L25 47Z'),F(K.l,'M15 47L22 38L35 29L30 41L36 52L26 45Z'),dry(K.l,36,52,30,41,8,1,6),F(IVORY,'M11 51L25 48L37 58L52 52L68 57L77 47L91 50L78 52L68 62L52 57L37 63L25 53Z')),
+  crest:all(F(PINE,'M20 42L1 30L23 29L10 8L33 20L38 1L49 17L58 3L62 19L78 10L73 27L87 28L79 41L66 34L51 42L36 34Z'),F(MOSS,'M20 41L4 31L25 31L13 11L34 23L39 5L49 20L50 40L36 32Z'),F(FERN,'M34 23L39 5L43 22L38 30ZM25 31L13 11L32 24L30 32ZM51 21L57.6 6L58 22L54 28Z'),F(MOSS,'M64 21L76 12.6L70 27L66 28Z'),f?'':all(F(K.c,'M51 22L58 34L51 47L44 34Z'),F(K.l,'M51 22L51 47L44 34Z'))),
+  face:all(F(DEEP,'M35 61L52 56L69 60L61 68L51 74L42 69Z'),eyes(52,62.4,2.6,9,4.2,2.4,SUN)),
+  gear:all(F(PINE,'M61 73Q86 60 82 33L79 26L92 9Q105 60 72 81Z'),F(IVORY,'M62 72.6Q88 59 84 33L81.6 26L89 15Q91 56 70 75Z'),F(BONE,'M70 67Q86 55 84 33L81.6 26L85 21Q87 50 73 69Z'),F(MOSS,'M71 78Q95 60 92 14Q100 56 73 79Z'),F(PINE,'M95 43L100 37L97 54ZM88 66L96 65L84 74Z'),F(K.c,'M62 63L79 61L81 66L65 71Z'),coil)
+ }},
+ // All jaw: a hinged bite wider than the body, brows of bone.
+ maw(f,K){return {
+  near:limbs([[9,[32,58],[20,68],[12,80],[19,93]],[7,[40,64],[33,76],[35,85],[27,95]]],{l:PLUM}),
+  far:limbs([[9,[66,60],[71,72],[68,82],[78,94]]],{l:PLUM}),
+  mid:limbs([[9,[51,64],[55,76],[52,87],[45,98]]],{l:PLUM}),
+  bowl:f?all('<g transform="translate(0 3) scale(1 .93)">',F(DEEP,'M15 42L88 42L86 60L70 76L51 81L32 76L17 61Z'),F('#4a2333','M25 47L78 47L72 63L51 70L31 63Z'),F('#7c3440','M38 61Q51 54 65 61L51 69Z'),F(PLUM,'M14 55L30 66L51 71L72 66L88 54L84 69L69 80L51 85L33 80L18 70Z'),F(MAUVE,'M14 55L30 66L34 79L18 70Z'),F(BONE,'M18 59L23 44L28 65ZM30 66L35 52L41 69ZM62 69L68 52L73 65ZM75 64L81 44L85 57Z'),'</g>'):all(F(PLUM,'M15 42L88 42L86 60L70 76L51 83L32 76L17 61Z'),F(MAUVE,'M17 50L36 55L38 76L32 74L18 60Z'),F(INK,'M50 54L54 54L53 80L50 81Z'),F('#46334b','M56 54L86 50L84 60L69 75L55 80Z')),
+  cap:all(F(K.d,'M4 50Q6 26 27 16L52 10L77 16Q96 26 98 48L88 45L78 51L64 43L51 48L38 43L24 52L14 46Z'),F(K.c,'M5 49Q8 27 28 17L51 11L58 22L51 46L38 41L24 50L14 44Z'),F(K.l,'M7 45Q11 28 29 18L39 15L30 28L30 43L24 47L14 41Z'),dry(K.l,30,44,30,28,8,1,7),
+   f?all(F(BONE,'M13 45L24 51L20 63ZM27 49L38 42L35 60ZM41 43L51 47L47 57ZM53 47L62 43L57 57ZM65 43L76 50L69 60ZM79 50L89 45L84 63Z'),F(TAN,'M20 49L24 51L20 63ZM34 45L38 42L35 60ZM71 47L76 50L69 60ZM85 47L89 45L84 63Z')):F(IVORY,'M4 50L14 45L24 51L38 42L51 47L64 42L78 50L88 44L98 48L88 51L78 57L64 49L51 54L38 49L24 58L14 51Z')),
+  crest:all(F(TAN,'M29 23L38 6L45 14L52 3L59 14L68 6L75 23L64 25L52 34L40 25Z'),F(IVORY,'M29 23L38 6L45 14L52 3L52 34L40 25Z'),F(BONE,'M32 21L38 9L42 17L39 23Z')),
+  face:all(F(DEEP,'M21 29L44 35L40 42L27 38ZM83 28L60 35L64 42L77 37Z'),F(SUN,'M26 32L41 36.4L38 39.6L30 37ZM78 31L63 36.4L66 39.6L74 36Z')),
+  gear:all(F(INK,'M60 62L72 53L86 55L84 64L70 68Z'),[[66,58,-14],[75,60,0],[84,58,14]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${F(TAN,'M-5 -7L5 -7Q8 12 -4 27Q0 10 -5 -7Z')}${F(BONE,'M-5 -7L1 -7Q4 10 -3 24Q0 9 -5 -7Z')}</g>`),F(K.d,'M57 55L73 46L93 52L90 60L74 56L62 63Z'),F(K.c,'M58 55L73 47L82 49L74 54L62 61Z'),F(GOLD,'M62 63L74 56L90 60L89 63L74 59.6L63 66Z'))
+ }},
+ // Grown from crystal: hard splinters, no curves at all.
+ prism(f,K){return {
+  near:all(F(INK,'M44 47L33 55L25 68L22 86L31 73L38 64L46 57Z'),F(ICE,'M33 56L26 68L22 86L28 72L36 60Z'),F(INK,'M42 54L38 68L35 82L43 72L47 58Z')),
+  far:all(F(INK,'M60 48L69 60L70 72L78 86L64 74L59 60Z'),F(ICE,'M66 59L70 72L78 86L67 73Z')),
+  mid:all(F(INK,'M45 54L57 54L58 70L51 96L45 72Z'),F(ICE,'M49 60L51 60L51 90L47 72Z'),F(FROST,'M50 70L51 70L51 92Z')),
+  bowl:all(F(INK,'M29 44L74 44L66 63L51 74L37 64Z'),F(NAVY,'M33 48L45 51L46 68L39 62Z')),
+  cap:all(F(K.d,'M7 45L24 30L51 22L79 30L96 44L83 55L68 50L51 59L35 51L19 56Z'),F(K.c,'M8 45L25 31L51 23L51 57L35 49L19 54Z'),F(K.l,'M9 45L25 32L38 28L35 48L19 52Z'),F(K.l,'M51 24L62 31L51 40Z'),dry(K.l,35,48,37,30,6,1,6),F(FROST,'M7 45L19 54L35 49L51 57L68 48L83 53L96 44L83 59L68 54L51 63L35 55L19 60Z'),F(ICE,'M51 57L68 48L83 53L96 44L83 59L68 54L51 63Z')),
+  crest:all(F(ICE,'M29 40L14 24L12 9L28 19L41 38Z'),F(FROST,'M29 40L14 24L12 9L23 24Z'),F(ICE,'M73 40L88 24L91 9L74 19L61 38Z'),F('#4f8795','M73 40L88 24L91 9L79 24Z'),F(ICE,'M37 42L35 16L51 1L67 16L65 42L51 49Z'),F(FROST,'M37 42L35 16L51 1L51 21L46 38Z'),F(SNOW,'M38 32L37 17L49 5L45 20Z'),F('#4f8795','M65 42L67 16L51 1L56 21L55 47Z'),f?'':F(K.c,'M51 26L55 36L51 46L47 36Z')),
+  face:all(F(DEEP,'M34 55L51 63L69 54L63 66L51 73L40 66Z'),F(SNOW,'M38 59L49 65L45 67.6L41 65ZM64 58.6L53 65L57 67.6L61 65Z')),
+  gear:all(pole(36),'<g transform="translate(78 50) scale(.84) translate(-74.5 -51)">',F(INK,'M74.5 4L88 16L93 31L84 44L74.5 51L65 44L56 31L61 16Z'),F(ICE,'M74.5 7L86 17L90 31L82 42L74.5 48Z'),F(FROST,'M74.5 7L63 17L59 31L67 42L74.5 48Z'),F(SNOW,'M74.5 7L63 17L59 31L70 27Z'),F(GOLD,'M74.5 17L78 28L87 31L78 34L74.5 43L71 34L62 31L71 28Z'),F(BONE,'M74.5 17L74.5 31L62 31L71 28Z'),'</g>',F(INK,'M70 45L80 45L78 54L73 54Z'),coil)
+ }},
+ // Half out of an old skin: split husk raked back, a shepherd's hook.
+ molt(f,K){return {
+  near:all(limbs([[9,[42,48],[29,54],[20,66],[24,80]]],{tip:TAN}),F(TAN,'M31 51L39 57L33 66L25 65L27 57Z'),F(IVORY,'M31 51L34 56L28 64L25 65L27 57Z')),
+  far:all(limbs([[7,[65,48],[67,58],[69,70],[76,83]]],{tip:TAN}),F(TAN,'M62 59L72 60L73 69L66 68Z')),
+  mid:all(limbs([[9,[50,55],[53,68],[50,80],[39,93]]],{tip:TAN}),F(TAN,'M46 66L58 65L57 73L50 77L47 72Z'),F(IVORY,'M46 66L52 66L50 77L47 72Z')),
+  bowl:all(F(INK,'M27 44L75 44L70 62L51 75L34 62Z'),F(K.c,'M37 63L51 70L66 61L51 75Z')),
+  cap:all(F(K.d,'M9 56L16 37L34 25L62 20L84 31L94 48L80 47L74 57L58 50L44 57L32 51L20 60Z'),F(K.c,'M10 55L17 38L35 26L61 21L54 35L58 48L44 55L32 49L20 57Z'),F(K.l,'M12 51L18 39L35 28L45 26L32 38L32 47L21 52Z'),dry(K.l,33,47,34,37,9,1,6),F(TAN,'M9 56L20 58L32 50L44 56L58 49L74 56L80 46L94 48L82 52L76 63L58 55L44 62L32 56L18 66Z')),
+  crest:all(F(AMBER,'M72 38L57 16L40 14L47 21L20 8L29 20L2 17L19 28L1 33L23 37L12 47L40 41L52 47Z'),F(TAN,'M71 37L56 18L42 15L50 24L22 10L32 22L6 18L23 29L5 33L27 36L18 44L41 38L52 44Z'),F(IVORY,'M66 30L56 18L44 16L54 27L26 13L37 25L12 20L30 30L52 34Z'),F(K.d,'M44 34L50 29L52 34L58 30L57 38L63 38L52 44Z'),f?'':F(IVORY,'M66 32L78 38L84 47L72 43Z')),
+  face:all(F(DEEP,'M33 59L44 62L58 55L72 61L63 69L51 74L40 69Z'),F(IVORY,'M53 58L58 55L72 61L64 69L56 72Z'),F(TAN,'M62 58L72 61L64 69L56 72Z'),F(DEEP,'M56 64.6L67 61L64 66L58 67Z'),F(SUN,'M58 64.6L65 62.4L62.6 65.4L59.4 66ZM36.6 62.4L48 66L44 68.4L39.6 66.6Z')),
+  gear:all(pole(28),F(AMBER,'M71 40Q71 6 88 6Q101 9 97 26L90 33Q94 15 86 14Q78 15 78 40Z'),F(IVORY,'M72 38Q73 9 87 8Q95 9 97 16Q88 9 82 14Q76 21 75.4 38Z'),F(BONE,'M90 33L97 26L95 15L92 24Z'),F(K.c,'M69.6 38L80 37L81 44L70.6 46Z'),F(K.d,'M71 45L78 45L88 58L79 53Z'),coil)
+ }},
+ // The switchboard mind: three stalked nodes and a whip.
+ nexus(f,K){const node=(x,y,r)=>all(gem(INK,x,y,r+1.6,r+1.6,11),gem(GOLD,x,y,r,r,11),gem(EYE,x-.5,y-.6,r*.62,r*.62,9));return {
+  near:all(limbs([[5,[43,50],[30,55],[22,66],[25,80]],[4.4,[45,54],[38,65],[40,76],[35,86]]]),node(25,81,2.6),node(35,87,2.6)),
+  far:all(limbs([[5,[62,51],[66,62],[63,74],[69,84]]]),node(69,85,2.6)),
+  mid:all(limbs([[7,[51,56],[53,68],[50,80],[49,90]]]),node(49,92,3)),
+  bowl:all(F(INK,'M30 45L72 45L67 62L51 76L36 63Z'),F(NAVY,'M34 49L46 52L47 69L39 61Z')),
+  cap:all(F(K.d,'M12 50Q11 32 29 27L51 32L74 27Q91 32 91 49L79 55L69 48L52 60L34 49L24 57Z'),F(K.c,'M13 49Q13 33 30 28L51 33L54 44L52 57L34 47L24 54Z'),F(K.l,'M14 47Q16 34 30 30L41 33L32 40L33 46L24 51Z'),dry(K.l,33,46,34,39,8,2,5),F(IVORY,'M12 50L24 55L34 47L52 58L69 46L79 53L91 49L79 60L69 53L52 65L34 54L24 62Z'),f?'':all(F(IVORY,'M51 34L55 44L51 56L47 44Z'))),
+  crest:all(limbs([[8,[40,40],[30,30],[27,20],[18,12]],[8,[62,40],[73,30],[75,20],[85,12]],[10,[51,44],[49,30],[53,20],[51,10]]],{c:TAN,l:IVORY,end:3}),F(K.d,'M34 41L51 31L69 40L51 50Z'),F(K.l,'M34 41L51 31L51 50Z'),node(17,11,5),node(86,11,5),node(51,8,6.2)),
+  face:all(F(DEEP,'M37 57L52 66L67 56L62 67L51 74L41 67Z'),eyes(52,62.6,2.4,8,3.8,3)),
+  gear:all(limb([[62,64],[74,60],[90,74],[97,58],[92,40],[80,36],[76,44],[83,48]],8,{c:TAN,l:IVORY,end:2,to:.92}),F(K.c,'M67 58L76 56L80 64L70 67Z'),F(K.l,'M67 58L72 57L73 65L70 67Z'),node(83,48,3.2),limb([[60,58],[66,60],[72,66],[77,69]],4.6,{end:1.4,l:STEEL}))
+ }},
+ // Horned by a dark sun: crescent crown, black orb with a corona.
+ eclipse(f,K){return {
+  near:limbs([[9,[42,48],[31,57],[23,68],[24,79],[16,88]]],{l:PLUM}),
+  far:limbs([[8,[65,48],[67,60],[71,72],[78,86]]],{l:PLUM}),
+  mid:limbs([[10,[50,55],[52,68],[52,80],[45,95]]],{l:PLUM}),
+  bowl:all(F(DEEP,'M27 42L75 42L71 62L52 80L33 62Z'),F(PLUM,'M32 50L43 54L49 74L36 62Z'),F(GOLD,'M34 62L52 72L70 61L69 64.6L52 77L35 65.6Z')),
+  cap:all(F(K.d,'M10 63Q15 41 29 30Q51 20 73 30Q88 41 93 62L76 53L63 45L51 43L39 45L27 54Z'),F(K.c,'M11 62Q16 42 30 31Q41 25 52 25L50 41L38 43L27 52Z'),F(K.l,'M13 58Q18 43 31 33L38 30L32 43L26 50Z'),dry(K.l,28,49,36,33,8,1,6),F(GOLD,'M10 63L27 51L39 43L51 41L63 43L76 51L93 62L76 56L63 48L51 46L39 48L27 57Z'),f?'':all(F(K.d,'M27 57L51 47L76 56L70 66L52 78L33 66Z'),F(K.c,'M28 58L51 48L51 75L34 65Z'),F(GOLD,'M51 50L55 60L51 72L47 60Z'))),
+  crest:all(F(AMBER,'M51 42Q18 40 14 5Q29 26 51 25Q73 26 89 5Q85 40 51 42Z'),F(GOLD,'M51 40Q22 38 15 9Q29 29 51 28Z'),F(SUN,'M42 37Q23 31 17 14Q28 31 42 33Z'),gem(AMBER,51,19,11.4,11.4,13),gem(DEEP,52,19.6,9.2,9.2,13),F(PLUM,'M45 19Q46 13 53 12L48 22Z'),f?'':F(GOLD,'M50 14L54 19.6L50 26L47 19.6Z')),
+  face:all(F(DEEP,'M29 53L48 46L69 51L64 63L48 70L35 63Z'),F(SUN,'M31.6 53L44.6 57L42 61.4L35.4 59ZM60.4 53L48.4 57L51 61.4L57 59Z')),
+  gear:all(Array.from({length:9},(_,i)=>{const a=i/9*6.283+.3,p=(r,b)=>n2(81+Math.cos(b)*r)+' '+n2(56+Math.sin(b)*r);return fill(i%2?AMBER:GOLD,'M'+p(12,a-.27)+'L'+p(i%2?16.6:18.8,a+.1)+'L'+p(12,a+.27)+'Z')}),gem(GOLD,81,56,13.8,13.8,15),gem(DEEP,82.2,56.8,11.8,11.8,15),F(PLUM,'M72.6 56Q73.4 48.6 81 46.6Q75.4 52 77 62Z'),limb([[60,68],[68,73],[79,73],[88,68]],5.4,{end:1.6,l:NAVY}),limb([[62,60],[66,64],[70,66]],3.6,{end:1,l:0}))
+ }},
+ // Ambusher: one long raked blade of a head, black body, three talons.
+ stalker(f,K){return {
+  near:limbs([[9,[43,50],[30,53],[17,62],[10,76],[15,88]],[5,[44,54],[34,65],[33,77],[26,89]]],{l:NAVY}),
+  far:limbs([[7,[64,50],[70,61],[67,73],[76,87]]],{l:NAVY}),
+  mid:limbs([[8,[52,56],[55,68],[50,80],[42,93]]],{l:NAVY}),
+  bowl:all(F(DEEP,'M31 42L76 44L73 60L56 74L37 62Z'),F(NAVY,'M36 50L47 53L50 68L39 60Z'),F(K.c,'M39 63L56 69L72 60L56 75Z')),
+  cap:all('<g transform="translate(1 -3) scale(.89 1)">',F(INK,'M1 22L30 20L58 19L78 28L92 46L88 57L74 54L60 58L44 53L31 45L38 37L17 33L25 29Z'),F(STEEL,'M4 23L31 22L57 21L46 28L27 29Z'),F(NAVY,'M31 45L41 37L58 40L60 56L45 51Z'),
+   F(K.d,'M36 34L60 24L78 30L91 46L87 55L72 45L54 41Z'),F(K.c,'M36 34L59 25L70 28L64 35L72 44L54 40Z'),F(K.l,'M40 33L59 26L56 33L54 38Z'),dry(K.l,55,38,58,27,8,2,6),f?'':F(IVORY,'M70 30L78 32L90 47L88 54L79 42Z'),'</g>'),
+  crest:all('<g transform="translate(1 -3) scale(.89 1)">',F(K.d,'M60 27L42 9L9 6L28 14L12 17L36 22L30 27L52 31Z'),F(K.c,'M58 26L41 10L14 7L33 15L19 17.6L41 22L38 26L52 29Z'),F(K.l,'M50 20L40 11L19 8L38 16Z'),F(IVORY,'M60 27L42 9L31 8L47 20Z'),'</g>'),
+  face:all('<g transform="translate(1 -3) scale(.89 1)">',F(DEEP,'M47 45L70 44L90 50L88 57L74 59L61 65L50 58Z'),F(EYE,'M51 47.4L66 51.6L62.6 56L55 53.4ZM87 51L73 51.6L74.6 55.4L82 55.2Z'),F(BONE,'M56 60.6L60 68L62.4 63Z'),'</g>'),
+  gear:all(limb([[50,68],[57,75],[66,75],[75,66]],7,{end:4.6,l:NAVY}),[['M71 67Q63 80 71 97Q73 84 80 71Z','M71 67Q65 80 70 93Q70 81 76 69Z'],['M77 65Q80 82 91 94Q88 79 87 65Z','M77 65Q82 81 89 91Q84 77 83 65Z'],['M81 58Q92 67 100 80Q99 62 88 52Z','M81 58Q93 66 98.6 77Q95 63 85 55Z']].map(([a,b])=>F(TAN,a,.12)+F(BONE,b,.12)),F(INK,'M68 63L73 55L83 51L90 56L88 67L79 74L70 71Z'),F(K.c,'M71 63L75 57L82.6 53.6L81 61L74 68Z'),F(K.d,'M82.6 53.6L88 57L86 65.6L79 71.6L74 68L81 61Z'),F(GOLD,'M66 66L69 63L75 71L72.6 74Z'))
+ }},
+ // A living bunker: ridged horseshoe shell and a shell-plate shield.
+ carapace(f,K){return {
+  near:limbs([[10,[32,54],[20,64],[14,76],[18,90]],[9,[40,58],[34,72],[36,82],[30,92]]],{end:2,pow:.7}),
+  far:limbs([[12,[65,54],[70,64],[71,75],[76,88]]],{end:3,pow:.6}),
+  mid:limbs([[12,[51,58],[54,72],[52,84],[47,96]]],{end:2,pow:.7}),
+  bowl:all(F(INK,'M20 48L84 48L78 66L63 76L40 76L25 67Z'),F(STEEL,'M27 62L51 68L75 62L73 67L51 74L30 67Z'),F(NAVY,'M31 69L51 73.6L51 76L40 76Z')),
+  cap:all(F(K.d,'M2 69L7 41Q14 17 38 10L66 10Q90 17 95 41L99 67L84 56L69 52L51 50L34 52L18 57Z'),F(K.c,'M3 67L8 42Q15 18 39 11L53 11L50 28L51 48L34 50L18 55Z'),F(K.l,'M5 62L10 42Q17 21 36 13L25 31L22 50L15 54Z'),dry(K.l,22,51,25,31,8,0,7),F(IVORY,'M2 69L18 54L34 49L51 47L69 49L84 53L99 67L84 60L69 56L51 54L34 56L18 61Z'),F(TAN,'M51 47L69 49L84 53L99 67L84 60L69 56L51 54Z')),
+  crest:all(F(TAN,'M45 47L41 26L45 7L51 2L58 7L62 26L58 47Z'),F(IVORY,'M45 47L41 26L45 7L51 2L51 47Z'),F(INK,'M42 20L51 23L61 20L61 23L51 27L41.6 23ZM41.6 32L51 36L61 32L60.4 35.4L51 39.6L42.4 35.4Z'),F(TAN,'M31 47Q23 31 34 14L37 16Q29 32 37 46ZM71 47Q80 31 69 14L66 16Q74 32 66 46Z'),F(IVORY,'M31 47Q23 31 34 14L35 15Q27 32 34 46.6Z')),
+  face:all(F(DEEP,'M23 58L41 55L60 56L56 66L42 69L28 67Z'),F(EYE,'M26.6 59L39.4 61L38.6 64.4L30 63.6ZM56 59L43.6 61L44.4 64.4L53 63.6Z')),
+  gear:all(F(INK,'M55 43L76 34L97 43L96 66L87 82L76 91L65 82L56 66Z'),F(IVORY,'M57 45L76 37L76 88L66 80L58 65Z'),F(TAN,'M95 45L76 37L76 88L86 80L94 65Z'),F(K.c,'M61 48L76 42L76 81L69 75L62 63Z'),F(K.d,'M91 48L76 42L76 81L83 75L90 63Z'),F(K.l,'M61 48L70 45L67 58L63 62Z'),F(GOLD,'M76 47L84 57L76 72L68 57Z'),F(BONE,'M76 47L76 72L68 57Z'))
+ }},
+ // Field surgeon of rot: lopsided, patched, stitched, pods at the ready.
+ grafter(f,K){return {
+  near:all(limbs([[11,[42,49],[29,55],[20,67],[25,83]]],{c:PINE,l:MOSS}),F(BONE,'M20 61L30 65L29.4 67L19.4 63ZM20 70L28 71L28 73L20 72Z')),
+  far:limbs([[5,[64,50],[68,61],[65,72],[72,84]],[4,[61,53],[60,65],[63,76],[59,85]]]),
+  mid:limbs([[9,[50,56],[52,68],[49,80],[39,92]]]),
+  bowl:all(F(INK,'M27 45L75 43L71 61L53 76L35 64Z'),F(PINE,'M31 49L44 52L46 69L37 62Z')),
+  cap:all(F(K.d,'M6 60Q3 38 21 27Q36 11 57 15Q71 19 78 32L92 40L95 51L79 50L66 48L52 55L38 53L22 58Z'),F(K.c,'M7 59Q5 39 22 28Q36 13 55 16L62 30L52 53L38 51L22 56Z'),F(K.l,'M8 55Q8 40 23 30Q32 20 44 17L33 32L28 49L20 52Z'),dry(K.l,27,50,33,31,8,1,7),
+   F(PINE,'M54 15Q71 18 78 32L92 40L95 51L79 48L65 47L58 34Z'),F(MOSS,'M56 17Q69 20 75 32L86 39L78 45L66 44L61 33Z'),F(FERN,'M58 19L68 24L73 33L66 34L62 28Z'),F(BONE,'M52 20L61 18L61.6 20L52.6 22ZM54 27L64 25L64.6 27L54.6 29ZM55 34.6L65 33L65.6 35L55.6 36.6ZM57 41.6L67 41L67.4 43L57.4 43.6Z'),
+   F(IVORY,'M6 60L22 56L38 51L52 53L66 46L79 48L95 51L80 54L67 53L53 60L38 58L22 63Z')),
+  crest:all(F(PINE,'M41 23L38 12L42 11L46 22Z'),gem(PINE,38,9.6,8,7.4,10),gem(MOSS,37.4,9,6.6,6,10),F(FERN,'M32 8L37 3.6L41 5L36 9Z'),F(TAN,'M26 29L18 22L20 18.6L30 25.6Z'),gem(AMBER,18,20,6.6),gem(GOLD,17.2,19.2,4.6),gem(TAN,60,9,5),gem(BONE,59.4,8.4,3.4),F(PINE,'M55 20L58.6 11L61.4 11L64 21Z'),f?'':all(F(TAN,'M30 38L44 34L47 44L34 48Z'),F(IVORY,'M30 38L44 34L36 47L34 48Z'),F(INK,'M29 41L34 40L34 41.6L29 42.6ZM43 37L48 36L48 37.6L43 38.6ZM38 44L39.6 44L41 49L39.4 49Z'))),
+  face:all(F(DEEP,'M31 59L51 61L64 54L61 65L48 73L36 68Z'),gem(GOLD,54.4,62.4,6.6),gem(DEEP,54.4,62.4,5),gem(EYE,54,62,3.3),F(EYE,'M33.6 61.4L46 65.4L43 68.6L37 66.4Z')),
+  gear:all(F(INK,'M74 92L70 80L73 56L78 56L81 79L77 92Z'),limb([[75,72],[69,66],[67,58],[69,52]],4,{c:PINE,l:0,end:2}),limb([[76,72],[84,64],[89,58],[88,50]],4,{c:PINE,l:0,end:2}),[[69,50,7],[90,49,7.2],[80,37,9]].map(([x,y,r])=>all(gem(K.d,x,y,r,r,12),gem(K.c,x-.6,y-.6,r-1.4,r-1.4,12),gem(K.l,x-2,y-2.2,r*.5,r*.5,9),gem(BONE,x+r*.3,y+r*.2,r*.2),gem(BONE,x-r*.1,y+r*.5,r*.15))),F(GOLD,'M70.4 74L80.6 73L81 78L70.4 79Z'),coil)
+ }},
+ // The queen: four sail petals, ivory-cheeked mask, gold crown.
+ matriarch(f,K){
+  const crown=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${all(F(AMBER,'M-10 0L-13 -13L-6 -7L0 -18L6 -7L13 -13L10 0L0 3Z'),F(GOLD,'M-10 0L-13 -13L-6 -7L0 -18L1 -2L0 3Z'),F(SUN,'M-8 -2L-10.6 -9.6L-5 -5L-1 -13L-2 -3Z'),gem(GOLD,-13,-13.4,2),gem(GOLD,13,-13.4,2),gem(SUN,0,-18,2.2))}</g>`
+  if(f)return {
+   trainL:all(F(K.d,'M47 49L32 50L14 56L2 68L6 77L4 83L14 90L30 84L42 72L48 58Z'),F(K.c,'M45 50L32 51L15 57L3 68L10 76L26 70L40 60Z'),F(K.l,'M36 51L16 57L4 67L13 67L28 60Z'),dry(K.l,13,67,28,60,3,6,6),F(IVORY,'M47 53L38 65L24 73L10 77L4 83L14 90L18 82L33 75L44 64Z'),F(BONE,'M10 77L4 83L13 89L15 80Z')),
+   trainR:all(F(K.d,'M41 46L56 53L66 45L77 43L86 50L85 58L75 58L68 60L84 66L86 76L78 82L73 89L69 78L56 70L45 58Z'),F(K.c,'M44 48L56 55L67 46L77 44L85 50L74 53L62 59L56 62Z'),F(K.l,'M60 53L68 47L76 45L82 48L71 51Z'),F(K.c,'M54 60L68 61L83 67L80 76L68 72L56 67Z'),F(K.l,'M60 61L70 62.6L82 67.6L70 67Z'),F(IVORY,'M85 58L75 58L68 60L62 59L74 54L86 51ZM86 76L78 82L73 89L72 80L80 75Z')),
+   off:all(F(K.d,'M42 30L34 25L22 27L12 38L17 41L18 47L30 52L40 48Z'),F(K.c,'M40 30L33 26L23 28L13 38L24 41L36 42Z'),F(K.l,'M35 28L24 29L15 37L25 36Z'),F(IVORY,'M12 38L24 42L38 44L30 52L18 47L17 41Z'),F(TAN,'M24 42L38 44L30 52Z')),
+   arm:all(F(K.d,'M45 30L54 24L65 26L73 38L69 41L68 46L57 50L47 47Z'),F(K.c,'M46 31L54 25L64 27L72 38L60 41L49 42Z'),F(K.l,'M50 30L55 26L62 28L58 33Z'),F(IVORY,'M73 38L60 42L48 44L57 50L68 46L69 41Z'),F(TAN,'M60 42L48 44L57 50Z')),
+   body:all(limb([[36,82],[29,88],[21,89],[17,87]],5,{end:.8}),limb([[53,82],[57,89],[63,91]],5,{end:.8}),F(INK,'M34 34L54 34L55 44L51 54L56 68L65 83L55 92L49 88L46 99L42 99L39 88L30 92L26 86L36 68L38 54L33 44Z'),F(NAVY,'M39 57L43 58L36 82L30 88Z'),F(K.d,'M44 54L51 70L55 89L44 82L34 89L38 70Z'),F(K.c,'M44 55L44 81L35 88L39 71Z'),F(K.l,'M43 58L42 76L37 82L40 70Z'),F(K.d,'M28 46L43 41L60 45L57 53L44 58L31 54Z'),F(K.c,'M28 46L43 42L44 56L32 53Z'),F(IVORY,'M28 46L44 50L60 45L57 50L44 55L31 51Z'),F(GOLD,'M44 47L48 53L44 60L40 53Z'),F(SUN,'M44 47L44 60L40 53Z')),
+   head:all(F(TAN,'M31.8 28L55 28L53 37L44 43L35 37Z'),F(IVORY,'M31.8 28L43 27L44 43L35 37Z'),F(DEEP,'M35 28L52 28L49 36L43.6 40.6L38 36Z'),F(SUN,'M37 31L42.4 33.4L41 35.4L38.4 34ZM50 31L44.6 33.4L46 35.4L48.6 34Z'),crown(43.4,28,.7))}
+  return {
+   train:all(limb([[43,78],[36,88],[28,91],[22,96]],7,{end:.8}),limb([[60,78],[66,88],[75,90],[80,95]],7,{end:.8}),limb([[51,76],[53,86],[49,92],[52,98]],9,{end:1}),F(INK,'M37 40L65 40L76 78L62 86L51 90L40 86L26 78Z'),F(K.d,'M42 46L61 46L66 82L51 88L36 82Z'),F(K.c,'M43 46L51 46L51 87L37 81Z')),
+   skirt:all(F(K.d,'M36 36L22 48L7 56L2 68L6 78L16 76L24 85L38 78L48 60L51 74L55 60L66 80L80 85L88 77L97 75L98 66L90 56L79 48L66 36L51 42Z'),
+    F(K.c,'M38 38L23 49L8 57L3 68L14 70L27 78L40 66L46 46Z'),F(K.l,'M34 42L23 50L9 58L4 67L16 64L29 56Z'),dry(K.l,16,64,30,55,4,8,8),F(K.c,'M57 46L63 40L78 50L89 58L97 67L87 70L75 76L63 64Z'),F(K.l,'M66 44L78 51.6L88 59L76 58Z'),
+    F(IVORY,'M2 68L14 69L27 76L41 64L47 47L49 58L38 78L24 85L16 76L6 78Z'),F(TAN,'M98 66L87 69L75 75L62 63L55 47L53 58L66 80L80 85L88 77L97 75Z'),
+    F(K.d,'M51 42L60 58L51 80L42 58Z'),F(K.l,'M51 44L51 76L43.6 58Z'),F(K.c,'M51 44L58.4 58L51 76Z')),
+   head:all(F(INK,'M36 20L66 20L71 32L65 42L51 47L37 42L31 32Z'),F(IVORY,'M36 21L44 21L42 42L37 41L31.6 32Z'),F(TAN,'M66 21L59 21L61 42L65 41L70.4 32Z'),F(NAVY,'M44 21L51 21L51 46L42 42Z'),crown(51,21,1.02)),
+   collar:all(F(K.d,'M9 42L11 25L24 22L40 35L51 40L62 35L77 22L91 26L94 42L79 52L62 49L51 56L40 49L23 53Z'),F(K.c,'M10 42L12 26L24 23L39 36L51 41L51 53L40 47L23 51Z'),F(K.l,'M12 39L13.6 27L23 24L32 32L24 35Z'),dry(K.l,12,40,28,33,5,7,7),F(K.c,'M61 37L77 23L89 27L82 38L67 41Z'),F(K.l,'M66 34L77 24L83 26L76 33Z'),F(IVORY,'M9 42L23 50L40 45L51 52L62 45L79 49L94 42L80 56L62 52L51 60L40 52L22 56Z'),F(TAN,'M51 52L62 45L79 49L94 42L80 56L62 52L51 60Z'),F(GOLD,'M51 41L57 50L51 60L45 50Z'),F(SUN,'M51 41L51 60L45 50Z'))}
+ }
+}
+const order={vesper:[['tendrils','cap'],['tendrils','cap']],matriarch:[['trainL','trainR','off','arm','body','head'],['train','skirt','head','collar']]}
+const drifter=[['near','far','mid','bowl','cap','crest','face','gear'],['near','far','mid','bowl','cap','crest','gear']]
+export function paint(id,front,red){
+ if(!Object.hasOwn(crew,id))return null
+ const art=crew[id](!!front,red?RED:TEAL),out={}
+ for(const name of (order[id]||drifter)[front?0:1])out[name]=art[name]
+ return out
+}

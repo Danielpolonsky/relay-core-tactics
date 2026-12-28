@@ -1,0 +1,108 @@
+/* Account collection only. Loaded when a signed-in collection opens, so the
+   offline guest file does not carry it. */
+/* Rewards and Achievements share the chest page frame, paper rows and dock. */
+@layer ferryProgress {
+ .ferry-ui .fp-page .fp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ferry-ui .fp-page .fp-hub{display:grid!important;grid-template-columns:1fr 1fr 1.25fr;gap:6px;padding-top:clamp(8px,1.5dvh,14px)}
+ .ferry-ui .fp-cache .fp-hub{padding-top:clamp(11px,2dvh,22px)}
+ .ferry-ui .fp-page .fp-hub button{
+  position:relative!important;min-width:0!important;min-height:44px!important;padding:6px 4px!important;border-color:#8c7356!important;
+  background:#1d3a40!important;box-shadow:none!important;color:#ecdcbc!important;font:700 clamp(13px,3.75cqw,17px)/1.1 var(--book)!important;overflow-wrap:normal
+ }
+ .ferry-ui .fp-page .fp-hub button[aria-current]{background:linear-gradient(174deg,#f6dfae,#dfb981)!important;color:#2c2430!important;border-color:#ffdc9b!important}
+ .ferry-ui .fp-page .fp-hub i{
+  position:absolute;top:-7px;right:-2px;box-sizing:border-box;min-width:21px;height:21px;padding:0 5px;border-radius:11px;border:1.5px solid #ffe0a0;
+  background:#a8402b;color:#fff3d7;font:700 12px/18px var(--read);text-align:center
+ }
+ .ferry-ui .fp-page .fp-gold{display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap;vertical-align:-.2em}
+ .ferry-ui .fp-page :is(.fp-gold,.fp-purse) svg{width:18px!important;height:18px!important;flex:none;display:block}
+ .ferry-ui .fp-page .fp-purse{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;color:#ffe3a3;font:700 clamp(14px,4cqw,18px)/1 var(--read)}
+ .ferry-ui .fp-rewards .fp-header{padding-inline:58px 76px}
+ .ferry-ui .fp-rewards .fp-header h1{font-size:clamp(20px,6cqw,32px)!important}
+ .ferry-ui .fp-rewards h1:focus{outline:none!important}
+ .ferry-ui .fp-rewards .fp-chest-body{gap:clamp(10px,1.7dvh,16px)!important}
+ .ferry-ui .fp-rewards .fp-block{
+  box-sizing:border-box;display:grid;gap:10px;padding:12px 11px 13px;text-align:left;
+  background:linear-gradient(164deg,#2a5859,#1c3d49 63%,#213344);border:1.5px solid #b98a5a;border-radius:5px 6px 8px 5px;box-shadow:inset 0 2px #fbe0ae30,0 3px #171928
+ }
+ .ferry-ui .fp-rewards .fp-block>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+ .ferry-ui .fp-rewards .fp-block h2{font-size:clamp(19px,5.5cqw,26px)!important}
+ .ferry-ui .fp-rewards .fp-block>header small{color:#ffd48f;font:600 13px/1.2 var(--read)}
+ .ferry-ui .fp-rewards .fp-block p{font-size:14px!important}
+ .ferry-ui .fp-rewards .fp-block .fp-hint{color:#cfdccd!important;font-size:13px!important}
+ .ferry-ui .fp-rewards :is(ul,ol){display:grid;gap:7px;margin:0;padding:0;list-style:none}
+ .ferry-ui .fp-rewards :is(.fp-row,.fp-goal>button){
+  box-sizing:border-box!important;width:100%!important;min-height:60px!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;
+  padding:8px 9px!important;text-align:left!important;color:#2c2430!important;border:1px solid #674132!important;border-radius:4px 6px 5px 3px!important;
+  background:linear-gradient(146deg,#faeac6,#e3c597)!important;box-shadow:inset 0 0 0 1.5px #ffefcb,0 2px #161e2b!important
+ }
+ .ferry-ui .fp-rewards :is(.fp-row,.fp-goal>button)>.harbor-mark{box-sizing:border-box;padding:6px;width:34px!important;height:38px!important;color:#fff0c7!important;background:#2a5855;clip-path:polygon(2% 0,98% 0,100% 79%,49% 100%,0 80%)}
+ .ferry-ui .fp-rewards .fp-row[data-state=ready]{background:linear-gradient(161deg,#fae0a0,#efb06e)!important;border-color:#ffda85!important}
+ .ferry-ui .fp-rewards .fp-row[data-state=ready]>.harbor-mark{background:#9b3326}
+ .ferry-ui .fp-rewards :is(.fp-row,.fp-goal)[data-state=claimed]:not(#fp),.ferry-ui .fp-rewards .fp-goal[data-state=claimed]>button{background:#bfcdb0!important}
+ .ferry-ui .fp-rewards .fp-goal[data-state=claimed]:not(#fp){background:none!important}
+ .ferry-ui .fp-rewards .fp-row-copy{display:grid!important;gap:3px;min-width:0}
+ .ferry-ui .fp-rewards .fp-row-copy b{font:700 clamp(15px,4.2cqw,19px)/1.16 var(--book)!important;overflow-wrap:anywhere}
+ .ferry-ui .fp-rewards .fp-row-copy small{color:#55443f!important;font:500 13px/1.25 var(--read)!important}
+ .ferry-ui .fp-rewards :is(.fp-prize,.fp-count){display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:#1b4b4c;font:600 13px/1.4 var(--read)}
+ .ferry-ui .fp-rewards .fp-goal>button :is(.fp-prize,.fp-count){color:#1b4b4c!important;font:600 13px/1.4 var(--read)!important}
+ .ferry-ui .fp-rewards .fp-goal>button :is(.fp-prize,.fp-count) *{font:inherit!important;color:inherit!important}
+ .ferry-ui .fp-rewards em{color:#40564a;font:600 13px/1.2 var(--read);text-align:right}
+ .ferry-ui .fp-rewards button.fp-claim{min-width:68px!important;padding:6px 10px!important;border-color:#ffd48a!important;background:linear-gradient(174deg,#be542d,#993a29)!important;box-shadow:inset 0 2px #d27645,0 2px #55302a!important;font-size:16px!important}
+ .ferry-ui .fp-rewards button.fp-more{min-height:44px!important;padding:4px!important;border:0!important;background:none!important;box-shadow:none!important;color:#ffdc9b!important;font:600 14px/1.2 var(--read)!important;text-decoration:underline!important;text-underline-offset:3px}
+ .ferry-ui .fp-rewards button.fp-wide{width:100%!important;font-size:17px!important}
+ .ferry-ui .fp-rewards .fp-confirm{display:grid;grid-template-columns:1.7fr 1fr;gap:8px}
+ .ferry-ui .fp-rewards .fp-confirm button{min-height:50px!important;font-size:16px!important}
+ .ferry-ui .fp-rewards .fp-progress{display:grid;gap:6px;font:600 14px/1.2 var(--read)}
+ .ferry-ui .fp-rewards .fp-track{display:block}
+ .ferry-ui .fp-rewards :is(.fp-row,.fp-goal) .fp-track{height:8px!important;background:#604c43!important}
+ .ferry-ui .fp-rewards .fp-goal ol{gap:0;margin:-2px 5px 0;padding:6px 10px;background:#152b35;border:1px solid #8c7356;border-top:0}
+ .ferry-ui .fp-rewards .fp-goal ol li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;color:#f5e6c7;font:500 14px/1.25 var(--read);border-bottom:1px solid #ffffff1c}
+ .ferry-ui .fp-rewards .fp-goal ol li:last-child{border:0}
+ .ferry-ui .fp-rewards .fp-goal ol li[data-state=claimed]>span:first-child{color:#a9c0b0!important}
+ .ferry-ui .fp-rewards .fp-goal ol li>span{color:#f5e6c7!important}
+ .ferry-ui .fp-rewards .fp-goal ol li>span:last-child{flex:none;color:#ffd993!important}
+ .ferry-ui .fp-rewards .fp-odds{width:100%;border-collapse:collapse;color:var(--chalk);font:500 13px/1.25 var(--read)}
+ .ferry-ui .fp-rewards .fp-odds :is(th,td){padding:6px 2px;text-align:right;border-bottom:1px solid #ffffff24;font-weight:600}
+ .ferry-ui .fp-rewards .fp-odds :is(th:first-child){text-align:left}
+ .ferry-ui .fp-rewards .fp-odds thead th{color:#ffd48f;font-size:12px}
+ .ferry-ui .fp-rewards .fp-odds i{display:inline-block;width:10px;height:10px;margin-right:7px;transform:rotate(45deg);background:var(--tier);border:1px solid #fff2cd}
+ .ferry-ui .fp-rewards .fp-notice{padding:9px 12px!important;border-radius:4px;background:#d9e6bf;color:#1f3d33!important;font:600 14px/1.35 var(--read)!important}
+ .ferry-ui .fp-rewards .fp-notice[data-kind=error]{background:#ffd9b0;color:#6b2419!important}
+ .ferry-ui .fp-page .fp-won{text-align:center}
+ .ferry-ui .fp-page .fp-won p{display:flex;justify-content:center;gap:7px}
+ .ferry-ui .fp-page .fp-won button{width:100%!important;margin-top:9px!important}
+ .ferry-ui .fp-page .fp-chest-odds{color:#f2dfba;font:600 14px/1.3 var(--read)}
+ .ferry-ui .fp-page .fp-chest-odds summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+ .ferry-ui .fp-page .fp-chest-odds p{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px;font-size:14px!important}
+ .ferry-ui .fp-page .fp-chest-odds p span{text-transform:capitalize}
+ .ferry-ui .fp-cache .ch-found{position:relative;display:block;box-sizing:border-box;width:94%;height:23px;overflow:hidden;background:#13262d;border:1px solid #c99561;border-radius:3px;text-align:center}
+ .ferry-ui .fp-cache .ch-found i{position:absolute;inset:0 auto 0 0;width:var(--found);background:#a4552f}
+ .ferry-ui .fp-cache .ch-found b{position:relative;color:#fff3d7;font:700 13px/21px var(--read)}
+ .ferry-ui .fp-cache .ch-found[data-new=true]{background:#d9a23f}
+ .ferry-ui .fp-cache .ch-found[data-new=true] b{color:#2c2430}
+}
+
+/* Gold sits beside copies wherever an upgrade can be bought. */
+@layer ferryCard {
+  .ferry-ui #modal-root .cp-content .cp-purse {display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+  .ferry-ui #modal-root :is(.cp-purse,.sp-gold-row)>svg {width:21px!important;height:21px!important;flex:none!important;margin:0!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-upgrade-footer:has(.sp-gold-row) {grid-template-columns:1fr auto!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-upgrade-footer:has(.sp-gold-row) .sp-upgrade {grid-column:1/-1;width:100%!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-gold-row {
+    display:grid!important;grid-template-columns:auto auto;align-items:center;gap:0 6px;color:var(--fd-teal);
+    font:500 13px/1.25 "Harbor text",system-ui,sans-serif;text-align:left
+  }
+  .ferry-ui #modal-root .spell-progression-page .sp-gold-row>svg {grid-row:1/3;width:26px!important;height:26px!important}
+  .ferry-ui #modal-root .spell-progression-page .sp-gold-row b {font:700 15px/1.2 var(--fd-ui)}
+  .ferry-ui #modal-root .spell-progression-page .sp-gold-row[data-short=true] small {color:var(--fd-rust);font-weight:700}
+  .ferry-ui #modal-root .spell-progression-page .sp-gold-row small {font-size:13px}
+  .ferry-ui #modal-root .spell-progression-page .sp-research {
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;width:100%;
+    margin-top:4px;padding:8px 10px;border:1px solid #c99a5c;background:#f6dcaa;text-align:left;color:#264946
+  }
+  .ferry-ui #modal-root .spell-progression-page .sp-research>div {display:grid;gap:2px}
+  .ferry-ui #modal-root .spell-progression-page .sp-research b {font:700 15px/1.2 var(--fd-ui)}
+  .ferry-ui #modal-root .spell-progression-page .sp-research small {font:500 13px/1.3 "Harbor text",system-ui,sans-serif}
+  .ferry-ui #modal-root .spell-progression-page .sp-research button {min-width:70px;min-height:44px!important;margin:0!important}
+}

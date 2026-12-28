@@ -18,6 +18,13 @@ export const target=b=>b.units.find(u=>u.main)||(b.to?{...b.to,id:null}:b.units.
 export const landed=b=>({...b,units:b.units.map(u=>u.moved&&u.now?{...u,...u.now}:u)})
 export const others=(b,u)=>b.units.filter(v=>v!==u)
 export const own=(b,u)=>u.id===b.from.id
+// What an order left behind, where it left it. Spores a host quietly gave away are spent ones.
+export const given=b=>landed({...b,units:b.units.map(u=>u.tapped&&!u.spent?{...u,spent:u.tapped}:u)})
+export const harmed=b=>b.units.filter(u=>u.id!==b.from.id&&u.damage!=null)
+// The hexes straight ahead of the caster through the chosen one, as far as the board goes.
+export const lane=(b,n)=>{const l=[],d=b.to?pt(b.to.x-b.from.x,b.to.y-b.from.y):pt(0,0);if(gap(d,pt(0,0))>4)for(let i=1;i<=n;i++){const c=b.board.find(h=>gap(h,add(b.from,d,i))<8);if(!c?.open)break;l.push(c)}return l}
+// A walk that may not have happened: a caster already in place still gets a line of no length.
+export const stride=(b,ms,marks)=>{const path=b.path.length>1?b.path:[b.from,b.end];return {path,where:walker(path,marks?.length===path.length?marks:pacing({path},ms))}}
 export const seedOf=b=>hash(b.seed)
 export const hand=(b,to)=>pt(b.from.x+(to&&to.x<b.from.x-1?-16:16),b.from.y-33)
 export const flight=(a,b,pace=.95,lo=120,hi=270)=>clamp(70+gap(a,b)*pace,lo,hi)

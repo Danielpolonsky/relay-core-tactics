@@ -78,7 +78,7 @@ export function exercise(index){
 // An advancing attacker meets a reserve on its home row. Run both contact
 // outcomes for each defender without setting HP, energy or any board position.
 export function reactions(index){
- assert(Number.isInteger(index)&&index>=0&&index<15)
+ assert(Number.isInteger(index)&&index>=0&&index<28)
  const faction=['robots','aliens','squirrels','frost'][index%4]
  const group=Math.floor(index/4),north=deck(faction,group)
  const south=deck(faction==='aliens'?'robots':'aliens',3)

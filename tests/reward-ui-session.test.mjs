@@ -11,9 +11,9 @@ async function setup(){
  return {h,read,command,owner,content,catalog};
 }
 test('combined private UI bridge reads authenticated immutable state and pins exactly one crew without awarding copies or points',async()=>{
- const cfg=await setup(),api=await openRewardUI(cfg),old=api.snapshot();assert.equal(api.researchSnapshot().tracked,'wisp');await api.track('patch');assert.equal(api.researchSnapshot().tracked,'patch');assert.equal(api.snapshot().stamps,old.stamps);assert.deepEqual(api.snapshot().items,old.items);
+ const cfg=await setup(),api=await openRewardUI(cfg),old=api.snapshot();assert.equal(api.researchSnapshot().tracked,'patch');await api.track('ram');assert.equal(api.researchSnapshot().tracked,'ram');assert.equal(api.snapshot().stamps,old.stamps);assert.deepEqual(api.snapshot().items,old.items);
  const leaked=api.snapshot();leaked.stamps=1000;assert.equal(api.snapshot().stamps,old.stamps);assert.equal(api.getArenaView().available,false);assert.equal(api.getArenaView().trophies,null);assert.equal(api.getArenaView().canPractice,true);
- await assert.rejects(api.track('sig_patch_up'),/Only crew/);assert.throws(()=>api.upgrade('patch'),/not enabled/);assert.throws(()=>api.evolve('patch','x'),/not enabled/);assert.throws(()=>api.claim('x','patch'),/not enabled/);
+ await api.track('sig_patch_up');assert.equal(api.researchSnapshot().tracked,'sig_patch_up');await assert.rejects(api.track('architect'),/Unlock this card/);assert.throws(()=>api.upgrade('patch'),/not enabled/);assert.throws(()=>api.evolve('patch','x'),/not enabled/);assert.throws(()=>api.claim('x','patch'),/not enabled/);
 });
 test('bridge rejects wrong owner, inconsistent revision or leaked unopened reward before rendering',async()=>{
  const cfg=await setup(),valid=await cfg.read();

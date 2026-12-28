@@ -10,8 +10,8 @@ const rejects=(s,c)=>{const prev=JSON.stringify(s);assert.throws(()=>E.apply(s,c
 const packet=s=>s.circuitParcels?.find(x=>x.slot==='returnCell');
 const dash=(s,actorId,...path)=>({type:'play',mode:'printed',actorId,cardId:cCard(s,'cmd_dash'),path});
 test('Both previously quarantined masteries have actual engine bindings, exact staged choices, positive+control+negative replay evidence',()=>{
- assert.equal(catalog.stageReport.disabled.length,0);assert.equal(catalog.stageReport.enabled.length,1224);
- assert.equal(new Set(D.acceptedChoices).size,1224);assert.equal(D.report.counts.unavailable,0);assert.equal(reviewReadiness({content:catalog.content,rows:D.rows}).filter(r=>r.state==='planned').length,0);
+ assert.equal(catalog.stageReport.disabled.length,0);assert.equal(catalog.stageReport.enabled.length,1740);
+ assert.equal(new Set(D.acceptedChoices).size,1740);assert.equal(D.report.counts.unavailable,0);assert.equal(reviewReadiness({content:catalog.content,rows:D.rows}).filter(r=>r.state==='planned').length,0);
  const receipts=finalCircuitReceipts();assert.deepEqual(receipts,storedReceipts);assert.equal(Object.keys(receipts.cases).length,2);
  for(const id of ['sig_repulsor','sig_relay_gate']){const r=row(id),m=r.milestones.at(-1),c=m.choices.find(x=>x.id===id+'.3.b');assert(hasCombatReceipt(receipts,r,m,c,D.rules.id,E.COLLECTION_RULES_PROTOCOL));}
 });

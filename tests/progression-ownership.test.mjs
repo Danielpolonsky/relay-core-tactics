@@ -21,8 +21,10 @@ for(const track of TRACKS)test('fresh '+track.faction+': only actual collection 
   assert.equal(policy.canBuild(rival.characters[0]),false);assert.equal(policy.canResearch(rival.characters[0]),true);
  }
  const heist=policy.defaultDeck('heist');
- if(track.faction==='frost'){assert.equal(heist,null);assert.throws(()=>a.createTrainingMatch({objective:'heist'},{train:true,runId:'not-yet'}),/unavailable/);}
- else{assert.equal(policy.canPlay(heist,{objective:'heist'}),true);assert.doesNotThrow(()=>a.createTrainingMatch({objective:'heist',south:heist},{train:true,runId:'heist'}));}
+ // The new faction orders also cover Frost's previously missing eleventh shared slot.
+ assert.equal(policy.canPlay(heist,{objective:'heist'}),true);
+ assert.ok(heist.commonCards.every(id=>policy.canBuild(id)));
+ assert.doesNotThrow(()=>a.createTrainingMatch({objective:'heist',south:heist},{train:true,runId:'heist'}));
  const bad={...d,commonCards:d.commonCards.slice(1)};
  assert.equal(policy.canPlay(bad),false);assert.throws(()=>a.createTrainingMatch({south:bad},{train:true,runId:'bad'}),/unavailable/);
  const rival=starter(TRACKS.find(t=>t!==track).faction),before=a.snapshot();
@@ -66,13 +68,13 @@ test('invalid legacy owners and partial decks cannot be completed into free inve
  const fake={version:1,owner:'guest',source:good.source,decks:[d]};
  const g=await app(db,'guest',{legacyDeckSnapshot:fake});assert.deepEqual(g.snapshot().items,{});
 });
-test('earned research grants actual claimed cards after legal wins; crew-only pin; rewards and scope one-time',async()=>{
+test('device training adds copies to owned cards only; an earlier saved choice still unlocks its card once',async()=>{
  const db=localMemory(),a=await app(db,'acct:earned'),b=await app(db,'acct:other');
  await a.chooseCampaignStarter('robots');await b.chooseCampaignStarter('robots');
  const d=starter('robots'),before=a.ownershipPolicy();assert.equal(before.canBuild('architect'),false);assert.equal(before.canBuild('build_arc_turret'),false);
  await a.dispatch({type:'track',id:'patch'});
- await assert.rejects(a.dispatch({type:'track',id:'cmd_dash'}),/Only crew/);
- await assert.rejects(a.dispatch({type:'track',id:'build_arc_turret'}),/Only crew/);
+ await assert.rejects(a.dispatch({type:'track',id:'architect'}),/Unlock this card/);
+ await assert.rejects(a.dispatch({type:'track',id:'build_arc_turret'}),/Unlock this card/);
  await assert.rejects(a.dispatch({type:'claim',grantId:'fake',choiceId:'architect'}),/already claimed/);
  // Real legal Jab endings from deterministic one-HP tactical test scenarios, no fabricated win flag.
  function win(id){
@@ -84,14 +86,19 @@ test('earned research grants actual claimed cards after legal wins; crew-only pi
  }
  const r1=win('earned-1');await assert.rejects(b.finish(r1),/different collection/);
  await a.finish(r1);await a.finish(r1);assert.equal(a.snapshot().verifiedWins,1);
- await a.finish(win('earned-2'));let reward=a.rewardChoices().find(x=>x.choices.some(v=>v.id==='architect'));assert.ok(reward);
+ await a.finish(win('earned-2'));const offered=a.rewardChoices().flatMap(x=>x.choices);assert.ok(offered.length);
+ assert.ok(offered.every(x=>a.snapshot().items[x.id]),'new training never offers an undiscovered card');
  assert.equal(a.ownershipPolicy().canBuild('architect'),false);
+ // Choices earned under the earlier rules keep their original promise.
+ const reward={grantId:'older-choice'},saved=db.data.get('v1:acct:earned');
+ for(const [grantId,id] of [['older-choice','architect'],['older-order','build_arc_turret']])saved.pending[grantId]={grantId,choices:[{id,count:1}]};
+ db.data.set('v1:acct:earned',saved);await a.refresh();
  await a.dispatch({type:'claim',grantId:reward.grantId,choiceId:'architect'});
  assert.equal(a.ownershipPolicy().canBuild('architect'),true);
  for(const id of E.CH.architect.signatureCardIds)assert.ok(a.snapshot().items[id]);
  await assert.rejects(a.dispatch({type:'claim',grantId:reward.grantId,choiceId:'architect'}),/already claimed/);
- await a.finish(win('earned-3'));reward=a.rewardChoices().find(x=>x.choices.some(v=>v.id==='build_arc_turret'));assert.ok(reward);
- await a.dispatch({type:'claim',grantId:reward.grantId,choiceId:'build_arc_turret'});
+ await a.finish(win('earned-3'));
+ await a.dispatch({type:'claim',grantId:'older-order',choiceId:'build_arc_turret'});
  const withBuilding={...d,commonCards:[...d.commonCards]};withBuilding.commonCards[0]='build_arc_turret';
  assert.equal(a.ownershipPolicy().canBuild('build_arc_turret'),true);
  assert.equal(a.ownershipPolicy().canPlay(withBuilding),true);assert.equal(a.snapshot().tracked,'patch');

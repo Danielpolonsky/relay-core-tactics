@@ -1,6 +1,6 @@
 # Card art
 
-Every spell card has its own hand-drawn illustration: all 132 spells across The Circuit (30), The Bloom (30), The Bramblefolk (30), The Rimebound (32) and the 10 neutral cards. Building cards keep their building drawing from `art.js`. New cards need a drawing before they ship: `tests/card-art.test.mjs` fails for any finished faction (now all of them) with a spell missing art.
+The icon library covers 175 spells. The Circuit, Bloom and Bramblefolk each have 40, Rimebound has 45, and 10 are neutral. Building cards use the drawings in `art.js`. The full card frames use the separate painted sheets in `dist/ferry`. Add a drawing for each new spell before release. The coverage check lives in `tests/card-art.test.mjs`.
 
 ## Where it lives
 

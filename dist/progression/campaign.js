@@ -67,7 +67,29 @@ export function initializeCampaign(d,s){if(has(s,'campaign'))return migrateStart
  // Only recognize complete pre-existing rosters. Similar names, one shared spell or a party of trial units are not ownership.
  const owned=TRACKS.filter(r=>hasRoster(d,s,r.faction)).map(r=>r.faction);
  return migrateStarters(d.c,{...s,campaign:{version:1,starterFaction:null,owned,clears:[],active:null,last:null,sequence:0}});}
-function grant(d,s,f){const ids=roster(d,f);need(ids.every(id=>d.c.byId[id]?.collectible),'Starter roster is not available in this catalog');grantMissing(d.c,s,ids);if(!s.campaign.owned.includes(f))s.campaign.owned.push(f);}
+// Keep the authored four-person lineup and its neutral orders playable. The
+// two reserves are collection options, never substitutions in a saved deck.
+const reserves={
+ robots:['coil','spark','fac_overcharge','fac_vent'],
+ aliens:['mycel','oracle','fac_seed','fac_rupture'],
+ squirrels:['flint','scout','fac_forage','fac_pincer'],
+ frost:['drift','glaze','fac_rime_frostbite','fac_rime_slide']
+};
+export function factionKit(content,f){
+ const t=byFaction(f),preset=t&&content.assaultPresets.find(x=>x.id===t.deckId);
+ need(preset&&reserves[f],'Unknown starter faction');
+ const [a,b,...orders]=reserves[f];
+ return {crew:[...preset.characters,a,b],orders};
+}
+export function grantFaction(d,s,f){
+ const {crew,orders}=factionKit(d.content,f),shared=[...new Set(deck(d,byFaction(f).deckId).commonCards)];
+ const valid=(id,kind)=>d.c.byId[id]?.collectible&&d.c.byId[id].kind===kind&&d.c.byId[id].faction===f;
+ need(new Set(crew).size===6&&crew.every(id=>valid(id,'crew'))&&new Set(orders).size===2&&
+  orders.every(id=>valid(id,'spell')&&d.c.source.get(id)?.d.kind==='common')&&
+  shared.every(id=>orders.includes(id)||d.c.byId[id]?.faction==='neutral'),'Invalid faction starter');
+ grantMissing(d.c,s,[...crew,...orders,...shared]);
+ if(!s.campaign.owned.includes(f))s.campaign.owned.push(f);
+}
 function status(p,r,i){
  const o=r.opponents[i],owned=p.owned.includes(r.faction);
  if(p.clears.includes(o.id))return 'cleared';
@@ -83,7 +105,7 @@ export function campaignView(d,s){verify(s);const p=s.campaign,a=p.active;return
    opponents,mastery:rivals.find(o=>o.mastery)};
  })};}
 function pick(d,s,f){need(byFaction(f),'Unknown starter faction');const p=s.campaign;if(p.starterFaction===f)return s;
- need(!p.owned.length,'A starter or legacy roster already exists');return commit(d,s,(n,v)=>{grant(d,n,f);v.starterFaction=f;});}
+ need(!p.owned.length,'A starter or legacy roster already exists');return commit(d,s,(n,v)=>{grantFaction(d,n,f);v.starterFaction=f;});}
 const nonce=()=>{const a=new Uint32Array(4);globalThis.crypto.getRandomValues(a);return Array.from(a,n=>n.toString(16).padStart(8,'0')).join('');};
 // Authored openings recur on retries, so players can learn each challenge.
 const seed=id=>Array.from(id).reduce((a,x)=>(Math.imul(a,31)+x.charCodeAt(0))>>>0,431)||1;
@@ -99,7 +121,7 @@ function settle(d,s,a,end){const {r,i,o}=encounter(a.opponentId),p=s.campaign;co
  let n=s;if(first){need(status(p,r,i)==='ready','Campaign clear no longer available');
  // Reuse the ordinary win/General XP and research logic once per authored rival.
  const run={runId:a.runId,stageId:'solo'};n=settleSolo(d.c,n,{run,initial:{...a.initial,cabinetRun:run},commands:end.history,engine:d.engine});}
- return commit(d,n,(n,v)=>{if(first){v.clears.push(o.id);if(i===1)grant(d,n,r.faction);}
+ return commit(d,n,(n,v)=>{if(first){v.clears.push(o.id);if(i===1)grantFaction(d,n,r.faction);}
  v.active=null;v.last={runId:a.runId,opponentId:o.id,reason:end.resultReason,won,firstClear:first,unlockedFaction:first&&i===1?r.faction:null};});}
 // A real worker computes search outside the IDB transaction; an expired/stale move never writes.
 function campaignAI(content,E){const main=createBot();let worker,seq=0;const wait=new Map();

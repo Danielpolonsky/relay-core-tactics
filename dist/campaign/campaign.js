@@ -1,6 +1,6 @@
 import {royalStarter,bindRoyalStarter} from './starter-codex.js';
 import {openAccountCollectionUI} from '../progression/account-ui-session.js';
-import {firstChallengeFaction} from '../progression/campaign.js';
+import {firstChallengeFaction,factionKit} from '../progression/campaign.js';
 import {RankedRoom} from '../ranked-online.js';
 import {Account} from '../account.js';
 import {crewPortrait,fieldVignette} from '../ferry/field.js';
@@ -78,13 +78,15 @@ const starterStyles=['Shield & heal','Spread Spores','Rush & flank','Chill & fre
 // after the player explicitly confirms it. A suggestion never edits a deck.
 const ideas={
  robots:['patch','Deploy Patch for 1 energy. End your turn beside a wounded ally to heal them when your next turn starts.'],
- aliens:['wisp','Hit with Vesper, then use Host Rupture on the infected target. Research Wisp for another opening option.'],
+ aliens:['wisp','Hit with Vesper, then use Host Rupture on the infected target. Watch for Wisp in chests for another opening option.'],
  squirrels:['pip','Open with Pip and Dart for 1 energy each. Pip gains a shield after a basic Move. Use it to cover Dart.'],
  frost:['sleet','Start with Flurry or Icicle. Hailstorm chills nearby enemy crew. Icicle hits Chilled targets for 1 extra damage.']
 };
 function researchSuggestion(s){
- const f=s.campaign?.starterFaction||s.campaign?.owned?.[0],id=ideas[f]?.[0],r=catalog.byId[id];
- return r?.kind==='crew'&&r.collectible&&r.faction===f?r:null;
+ // Research trains owned cards only, so suggest a crew member already here.
+ const f=s.campaign?.starterFaction||s.campaign?.owned?.[0],own=id=>s.items[id]&&catalog.byId[id]?.kind==='crew'&&catalog.byId[id].faction===f;
+ const id=[ideas[f]?.[0],...Object.keys(s.items)].find(own);
+ return id?catalog.byId[id]:null;
 }
 const stamp=(s)=>'<span class="nodeseal"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="'+(s==='lock'?'#725f46':s==='clear'?'#a9762c':'#237960')+'" stroke="#efd48d" stroke-width="2"/>'+(s==='lock'?'<path d="M8 10V8a3 3 0 0 1 6 0v2" fill="none" stroke="#fff3c7" stroke-width="1.8"/><rect x="6.5" y="10" width="9" height="6.5" rx="1.4" fill="#fff0b7"/>':s==='clear'?'<path d="m6.8 11.3 2.6 2.7 5.8-6.1" fill="none" stroke="#fff2bc" stroke-width="2.4" stroke-linecap="round"/>':'<path d="m8.3 6.6 7.6 4.4-7.6 4.4z" fill="#fff2bc"/>')+'</svg></span>';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,9 +95,9 @@ const tails=()=>`<footer class="dock campaign-dock"><nav class="port-dock camNav
  ${uiNames.map((n,i)=>`<a class="lr-place" href="${deckTab(i)}" aria-label="${n}" data-home-tab="${n.toLowerCase()}">${dockFace(n.toLowerCase(),n)}</a>`).join('')}
  ${moreButton(true)}</nav></footer>`;
 function starterPanel(){
- const f=candidate===null?null:content.factions.find(x=>x.id===fids[candidate]),d=f&&content.assaultPresets.find(x=>x.id===cabinet.campaign().tracks.find(t=>t.faction===f.id)?.deckId),crew=d?.characters.map(id=>content.characters.find(c=>c.id===id)?.name).filter(Boolean)||[];
+ const f=candidate===null?null:content.factions.find(x=>x.id===fids[candidate]),kit=f&&factionKit(content,f.id),crew=kit?.crew.map(id=>content.characters.find(c=>c.id===id)?.name).filter(Boolean)||[];
  const animate=!starterEntered;starterEntered=true;
- return royalStarter({candidate,factions,generals,styles:starterStyles,faction:f,crew,animate,hint:ideas[f?.id]?.[1]});
+ return royalStarter({candidate,factions,generals,styles:starterStyles,faction:f,crew,orders:kit?.orders.map(id=>content.cards.find(c=>c.id===id).name),animate,hint:ideas[f?.id]?.[1]});
 }
 const currentBattle=v=>v.active?'<div class="council-active" aria-label="Active Campaign battle">'+bt('Resume battle','data-resume="1"',true)+bt('Abandon battle','data-abandon="1"',false)+'</div>':'';
 const short=s=>s.replace(/^The /,'');
@@ -191,13 +193,13 @@ const everyStop=v=>v.tracks.flatMap(stops);
 function campaignMap(v){
  const {track,stop}=selection(v);trailFaction=track.faction;
  const reward=cabinet.rewardChoices().length,pin=cabinet.researchSnapshot(),pinned=catalog.byId[pin.tracked];
- const research=reward?'Claim copies':pinned?escape(pinned.name)+' · '+pin.points+'/'+pin.goal:'Pin crew to earn points';
+ const research=reward?'Claim copies':pinned?escape(pinned.name)+' · '+pin.points+'/'+pin.goal:'Pin a card to earn points';
  return `<section class="campaign-map" aria-label="Campaign map">
   <nav class="regions campaign-paths" aria-label="Factions">${v.tracks.map(t=>regionButton(v,t,t===track)).join('')}</nav>
   ${routeMap(v,track,stop)}
   ${briefing(v,track,stop)}
   <button type="button" class="research-shortcut ${reward?'reward':''}" data-go="rewards">
-   <span>${reward?'Reward ready':'Crew research'}</span><strong>${research} <span aria-hidden="true">›</span></strong>
+   <span>${reward?'Reward ready':'Research'}</span><strong>${research} <span aria-hidden="true">›</span></strong>
   </button>
  </section>`;
 }
@@ -205,7 +207,9 @@ function unlock(v){
  const id=location.hash.split(':')[1];
  const t=v.tracks.find(t=>t.faction===id)||v.tracks.find(t=>t.faction!==v.starterFaction);
  if(!t)return title('All faction decks unlocked')+go('Return to Campaign','campaign',true,'action');
- const idx=fids.indexOf(t.faction),won=t.owned||t.cleared===2,roster=content.assaultPresets.find(x=>x.id===t.deckId).characters,items=cabinet.snapshot().items;
+ const idx=fids.indexOf(t.faction),won=t.owned||t.cleared===2,items=cabinet.snapshot().items;
+ const kit=factionKit(content,t.faction),roster=kit.crew.filter(id=>!won||items[id]);
+ const orders=kit.orders.filter(id=>!won||items[id]).map(id=>content.cards.find(c=>c.id===id).name);
  const deckName=t.deckName.split(' · ').at(-1);
  return `<div class="celebrate scene-${idx} ${won?'reward-won':'reward-preview'}">
    <div class="celebrationhero">${robot(generalIds[idx])}</div>
@@ -214,8 +218,10 @@ function unlock(v){
   ${ey(won?'Faction unlocked':'Faction reward')}
   ${title(deckName+(won?' is yours':' awaits'))}
   ${copy(won?(t.faction===v.starterFaction?'You began your Campaign with this faction. ':t.cleared===2?'You defeated both rivals. ':'This faction is already unlocked. ')+generals[idx]+' and this faction’s starting deck are ready in your collection.':'Defeat both rivals to unlock '+generals[idx]+' and this faction’s starting deck.')}
+  ${orders.length?copy('Faction orders · '+orders.join(' and ')):''}
+  ${copy('Open chests to find new cards. Pin a card you own in Research for more copies. Spend copies and Gold in Decks to upgrade.')}
   ${sub('Meet your crew','Deploy energy')}
-  <div class="squad">${roster.map(id=>{
+  <div class="squad${roster.length>4?' expanded':''}">${roster.map(id=>{
     const c=content.characters.find(x=>x.id===id);
     return `<div class="squad-member" aria-label="${escape(c.name)}, ${Number(c.deploymentCost)} energy to deploy">${rewardCard(id,items)}</div>`;
   }).join('')}</div>
@@ -233,30 +239,28 @@ function rewardCard(id,items){
  const art=c?crewCard(c,c.deploymentCost,rarity,null,level):orderCard(order,order.energy,rarity,level);
  return `<span class="cardimage ${c?'crewreward':'orderreward'}">${localArt(art)}</span>`;
 }
-function rewards(){const g=cabinet.rewardChoices()[0],s=cabinet.snapshot(),r=g?.choices.find(x=>x.id===chosenReward)||g?.choices[0],target=s.tracked&&catalog.byId[s.tracked]?.kind==='crew'?s.tracked:null;
+function rewards(){const g=cabinet.rewardChoices()[0],s=cabinet.snapshot(),r=g?.choices.find(x=>x.id===chosenReward)||g?.choices[0],target=s.tracked&&s.items[s.tracked]?s.tracked:null;
  const suggested=!g&&!target&&researchSuggestion(s);
  if(suggested){
   const {stampCost:goal,stampWin:win,stampLoss:loss,researchCopies}=catalog.rules;
-  const id=suggested.id,count=researchCopies[suggested.rarity],owned=!!s.items[id];
-  const detail=owned?'Earn copies to level up '+suggested.name+'.':
-   id==='sleet'?'Sleet can Chill a rival from two hexes away. Add Sleet to a deck after recruitment.':
-   'Wisp gives the Bloom another 2-energy opening. Add Wisp to a deck after recruitment.';
-  const prompt=ey('Before your next battle')+title('Pin one crew member')+
+  const id=suggested.id,count=researchCopies[suggested.rarity];
+  const detail='Earn copies to level up '+suggested.name+'.';
+  const prompt=ey('Before your next battle')+title('Pin one card you own')+
    copy('Qualifying win +'+win+' points, loss or draw +'+loss+'. Only your first qualifying win per Campaign rival counts.')+
    '<section class="research-delivery research-first" aria-label="Suggested research">'+
-   sub('Suggested crew',owned?'OWNED':'RECRUIT')+
+   sub('Suggested crew','OWNED')+
    '<div class="research-target">'+rewardCard(id,s.items)+'<div><strong>'+escape(suggested.name)+'</strong><span>'+escape(detail)+'</span></div></div>'+
    row('Research Points',s.stamps+' / '+goal)+meter(s.stamps,goal)+
-   copy('At '+goal+' points, earn '+count+' '+suggested.name+' copies.'+(owned?'':' The first recruits '+suggested.name+'.'))+
+   copy('At '+goal+' points, earn '+count+' '+suggested.name+' copies.')+
    bt('Pin '+suggested.name,'data-research-pin="'+escape(id)+'"')+
-   '<a class="research-link" href="../?tab=factions">Choose another crew member</a></section>'+
+   '<a class="research-link" href="../?tab=factions">Choose another card</a></section>'+
    go('Back to Campaign','campaign',false,'research-back');
-  return header()+band('Crew research')+body(prompt)+tails();
+  return header()+band('Research')+body(prompt)+tails();
  }
 
  const lead=g?ey('A RESEARCH REWARD IS READY')+title('Choose your copies')+copy('One choice goes into your collection. Choose the card you want to build next.'):'';
  const offers=g?'<div class=rewardset>'+g.choices.map(x=>'<button data-reward="'+x.id+'" class="'+(x.id===r.id?'on':'')+'" aria-pressed="'+(x.id===r.id)+'">'+rewardCard(x.id,s.items)+'<span class=rewardplate>'+x.count+' copies</span></button>').join('')+'</div>'+sub('Selected reward',catalog.byId[r.id].rarity.toUpperCase())+'<div class=tilebox>'+row(catalog.byId[r.id].name,r.count+' copies')+'</div>'+bt('Claim '+catalog.byId[r.id].name,'data-claim="'+g.grantId+'"',true,'action'):ey('RESEARCH PROGRESS')+title(message==='Reward claimed'?'Reward claimed':'The next delivery')+copy('Earn Research Points in qualifying battles.');
- const pin='<section class="research-delivery" aria-label="Research delivery">'+sub('Pinned research','NEXT DELIVERY')+(target?'<div class="research-target">'+rewardCard(target,s.items)+'<div><strong>'+escape(catalog.byId[target].name)+'</strong><span>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</span>'+meter(s.stamps,catalog.rules.stampCost)+'</div></div>':'<div class="research-empty">'+mark('learn')+'<h3>No crew pinned</h3><p>Open a crew member’s Research tab in Factions.</p><strong>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</strong>'+meter(s.stamps,catalog.rules.stampCost)+'</div>')+'<a class="research-link" href="../?tab=factions">'+(target?'View crew research':'Choose a crew member')+'</a></section>';
+ const pin='<section class="research-delivery" aria-label="Research delivery">'+sub('Pinned research','NEXT DELIVERY')+(target?'<div class="research-target">'+rewardCard(target,s.items)+'<div><strong>'+escape(catalog.byId[target].name)+'</strong><span>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</span>'+meter(s.stamps,catalog.rules.stampCost)+'</div></div>':'<div class="research-empty">'+mark('learn')+'<h3>Nothing pinned</h3><p>Open a crew member’s Research tab in Factions, or any action card you own in Decks.</p><strong>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</strong>'+meter(s.stamps,catalog.rules.stampCost)+'</div>')+'<a class="research-link" href="../?tab=factions">'+(target?'View crew':'Choose a crew member')+'</a></section>';
  return header()+band('Research delivery')+body(lead+offers+pin+go('Back to Campaign','campaign',false,'research-back'))+tails();}
 function paint(){
  const v=cabinet.campaign(),[wanted,place]=location.hash.slice(1).split(':');

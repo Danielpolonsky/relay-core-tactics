@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {setImmediate as yieldToHost} from 'node:timers/promises';
+import {playMatch} from './ferry-match.mjs';
 import content from '../dist/content.json' with {type:'json'};
 import * as E from '../dist/engine.js';
 import {createBot} from '../dist/bot.js';
@@ -82,18 +82,7 @@ async function play(options){
  const initial=E.createMatch({...options,rankedOpening});
  if(replyEnergy&&!rankedOpening)initial.openingRule='ranked-reply-v1';
  const bots=serverBots?{S:edgeBotOrder,N:edgeBotOrder}:{S:createBot(),N:createBot()};
- let state=initial;
- while(state.phase!=='ended'&&state.history.length<600){
-  const order=bots[state.activeTeam](state);
-  state=E.apply(state,order);
-  E.invariants(state);
-  if(state.history.length%8===0)await yieldToHost();
- }
- assert.equal(state.phase,'ended',options.mapId+' timed out');
- assert.deepEqual(state.history.reduce((s,order)=>E.apply(s,order),initial),state);
- return {map:state.mapId,objective:state.objective,seed:options.seed,first:options.firstTeam,
-  seats:['S','N'].map(t=>state.players[t].faction),winner:state.winner,reason:state.resultReason,
-  turns:state.completedPlayerTurns,commands:state.history.length};
+ return playMatch(initial,options.seed,bots);
 }
 const games=[];
 for(let round=0;round<rounds;round++)for(const objective of modes)

@@ -8,6 +8,7 @@ const go='<svg class="ac-go" viewBox="-2.5 0 14 14" aria-hidden="true"><path fil
 const rule='<svg class="ac-rule" viewBox="0 0 278 12" aria-hidden="true"><path fill="none" stroke="#211c2a" stroke-width="1.5" stroke-linecap="round" d="M4 6H96M182 6H274"/><path fill="#ab4229" d="M139 0L143.3 6 139 12 134.7 6Z"/><path fill="#211c2a" d="M120 2.6L122.4 6 120 9.4 117.6 6ZM158 2.6L160.4 6 158 9.4 155.6 6Z"/></svg>'
 const line='<svg class="ac-line" aria-hidden="true" viewBox="0 0 390 16" preserveAspectRatio="none" fill="none"><path d="M-6 4Q195 20 396 4" stroke="#5f3a2c" stroke-width="4.4"/><path d="M-6 4Q195 20 396 4" stroke="#c99757" stroke-width="3"/><path d="M-6 4Q195 20 396 4" stroke="#5f3a2c" stroke-width="2.85" stroke-dasharray="1 3.75" opacity=".55"/></svg>'
 const lantern=side=>`<svg class="ac-lantern" data-side="${side}" aria-hidden="true" viewBox="0 0 40 62"><defs><radialGradient id="ac-${side}" gradientUnits="userSpaceOnUse" cx="0" cy="14" r="17"><stop stop-color="#fff6cf"/><stop offset=".55" stop-color="#ffd07a"/><stop offset="1" stop-color="#e58a3c"/></radialGradient></defs><g transform="translate(20 20) scale(.95)" fill="none"><path d="M0-8V-1" stroke="#3b2430" stroke-width="1.8"/><path d="M-7-2H7L9 3H-9Z" fill="#8c3a28"/><path d="M-9 3H9Q15 14 9 26H-9Q-15 14-9 3Z" fill="url(#ac-${side})"/><path d="M-3.4 3Q-6 14-3.4 26M3.4 3Q6 14 3.4 26M-12 10H12M-12 19H12" stroke="#b8622d" stroke-width=".9" opacity=".75"/><path d="M-9 26H9L6.5 30H-6.5Z" fill="#8c3a28"/><path d="M0 30V39M-2 33V38M2 33V38" stroke="#d9843f" stroke-width="1.4"/></g></svg>`
+const historyButton='<button id="match-history" type="button" class="ac-cloth" data-cloth="teal">Match history &amp; stats</button>'
 const privacy='<a class="ac-text ac-night" href="./privacy/">Privacy Policy</a>'
 const back='<button type="button" class="ac-back" data-home-tab="battle" aria-label="Back to Home"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="#fff1d3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M11.5 2.5L5 9 11.5 15.5"/></svg></button>'
 const region=html=>`<div class="account-page-scroll" role="region" aria-label="Account" data-user-text>${html}</div>`
@@ -34,7 +35,7 @@ function guest(mode){
   ${create?'<p class="ac-warn ac-next">Afterwards, set up a recovery key in Account.</p>':recover?'':'<button type="button" class="ac-text" data-account-mode="recover">Forgot password?</button>'}
  </div></div>
  <div class="ac-hang">${line}<button id="account-submit" class="ac-main" type="submit" form="account-form">${label}</button>
-  <div class="ac-pair">${lantern('l')}<button type="button" class="ac-second" data-account-mode="${other}">${words[other].label}</button>${lantern('r')}</div>${privacy}</div>`)}`
+  <div class="ac-pair">${lantern('l')}<button type="button" class="ac-second" data-account-mode="${other}">${words[other].label}</button>${lantern('r')}</div>${mode==='signin'?historyButton:''}${privacy}</div>`)}`
 }
 
 // Numbers are unknown, not zero, until the account's collection has answered.
@@ -59,13 +60,14 @@ function gatehouse(v){
   <div class="ac-desk"><div class="ac-row sync-line"><p><i class="sync-dot ${v.dot}"></i><span role="status" class="audit-sync-copy">${esc(v.sync)}</span></p><button id="sync-now" type="button" class="ac-cloth" data-cloth="teal">Sync now</button></div>
    ${p?row('Ranked record',`<span class="ac-score"><span><b>${p.wins}</b>W</span> <span><b>${p.losses}</b>L</span> <span><b>${p.draws}</b>D</span></span>`,'<p>All wins counts verified wins in every mode.</p><p><strong>General XP</strong> is earned by individual generals. See Factions for each general.</p>'):''}
    ${row('Practice',esc(v.rank),v.record)}
+   ${historyButton}
    ${recovery}
    <div class="ac-last"><button id="sign-out" type="button" class="ac-cloth" data-cloth="sand">Sign out</button>${privacy}</div>
    <p class="ac-public">Your username is your public player name.</p></div></div>`)
 }
 
 export function accountPage(view){
- if(!view.online)return region(`<div class="ac-post" data-mode="offline"><i class="ac-king" aria-hidden="true"></i><div class="ac-paper">${title('Account',58)}<p class="ac-lead">Accounts: website or installed app. Offline decks stay on this device.</p></div></div>`)
+ if(!view.online)return region(`<div class="ac-post" data-mode="offline"><i class="ac-king" aria-hidden="true"></i><div class="ac-paper">${title('Account',58)}<p class="ac-lead">Accounts: website or installed app. Offline decks stay on this device.</p>${historyButton}</div></div>`)
  return view.name?gatehouse(view):guest(view.mode)
 }
 

@@ -36,3 +36,13 @@ export const CHOICE_BINDINGS={...brambleCommonBindings,...brambleOrderBindings,.
  'sig_patch_up.2.a':{hook:'heal.splitBudget'},'sig_patch_up.2.b':{hook:'heal.pressureGuard'},
  'sig_patch_up.3.a':{hook:'heal.returnVisit'},'sig_patch_up.3.b':{hook:'heal.evacuate'}
 };
+
+// Keep the signature and owner's choices independent, even at the same level.
+export const mantleBindings={}
+for(const owner of ["tappet", "sig_tappet_piston", "gantry", "sig_gantry_hoist", "fresnel", "sig_fresnel_lens", "solder", "sig_solder_jumper", "ohm", "sig_ohm_ground", "caisson", "sig_caisson_plate", "parallax", "sig_parallax_cross", "gyre", "sig_gyre_turntable", "longcoil", "sig_longcoil_slow", "crossbar", "sig_crossbar_forward", "tick", "sig_tick_vein", "puffball", "sig_puffball_burst", "barnacle", "sig_barnacle_cement", "pitcher", "sig_pitcher_nectar", "cuckoo", "sig_cuckoo_egg", "vector", "sig_vector_flyby", "lichen", "sig_lichen_skin", "cordyx", "sig_cordyx_walk", "gulper", "sig_gulper_swallow", "nightcap", "sig_nightcap_chain", "cleaver", "sig_cleaver_yank", "teasel", "sig_teasel_goad", "filbert", "sig_filbert_bait", "juniper", "sig_juniper_drop", "bracken", "sig_bracken_burst", "sumac", "sig_sumac_spoils", "hickory", "sig_hickory_deadfall", "yarrow", "sig_yarrow_wrong", "tamarack", "sig_tamarack_acorn", "outrider", "sig_outrider_ride", "tusk", "sig_tusk_shoulder", "sprat", "sig_sprat_windward", "skiff", "sig_skiff_towline", "auger", "sig_auger_borehole", "sextant", "sig_sextant_plotfall", "tallow", "sig_tallow_borrow", "lancet", "sig_lancet_keelrush", "brume", "sig_brume_fogbound", "cairn", "sig_cairn_waymark", "toll", "sig_toll_terms", "aurora", "sig_aurora_waylight", "hush", "sig_hush_suspend", "breakwater", "sig_breakwater_breakline"]){
+ for(const branch of ['1.a','1.b','2.a','2.b','3.a','3.b']){
+  const id=owner+'.'+branch
+  mantleBindings[id]={hook:'mantle.'+id}
+ }
+}
+Object.assign(CHOICE_BINDINGS,mantleBindings)

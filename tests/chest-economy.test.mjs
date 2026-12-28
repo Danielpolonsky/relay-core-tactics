@@ -33,18 +33,18 @@ test('Provisional policy cannot enable itself; no default probabilities or caps'
  assert.throws(()=>testPolicy({maxRankedPairPerDay:null}),/caps/);
  assert.throws(()=>testPolicy({drops:{...DRAFT.drops,weights:{common:0,uncommon:0,rare:0,epic:0,legendary:0}}}),/weights/);
 });
-for(const faction of Object.keys(CHEST_TYPES))test('Actual '+faction+' compatible pool, one themed chest; no baked/shown unopened rewards; true copies on claim',()=>{
+for(const faction of Object.keys(CHEST_TYPES))test('Actual '+faction+' pool, one themed chest with three independent rolls; sealed contents stay private; exact copies or discovery on opening',()=>{
  const p=profile(faction);assert.ok(p.campaign.owned.includes(faction));const g=content.generals.find(v=>v.faction===faction);
  const snap=structuredClone(p),q=proof(faction),x=tx(p,q);
  assert.deepEqual(p,snap);assert.ok(x.receipt.eligible);assert.equal(x.receipt.generalXP.generalId,g.id);assert.equal(x.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
  const inventory=projectChestInventory(x.profile,catalog);assert.equal(inventory.chests.length,1);const chest=inventory.chests[0];assert.equal(chest.type,CHEST_TYPES[faction].type);assert.equal(chest.name,CHEST_TYPES[faction].name);
  assert.equal(chest.status,'unopened');assert.equal(chest.reveal,undefined);assert.equal(chest.sealedDrops,undefined);
  const sealed=x.profile.chestLedger.chests[chest.id].sealedDrops;
- assert.equal(sealed.length,3);assert.equal(new Set(sealed.map(r=>r.id)).size,3);
- for(const d of sealed){const row=catalog.byId[d.id];assert.equal(row.faction,faction);assert.ok(row.collectible&&row.kind!=='general'&&row.kind!=='building');assert.ok(!row.ownerId||x.profile.items[row.ownerId]);}
+ assert.equal(sealed.length,3);assert.equal(chest.odds.reduce((n,t)=>n+t.percent,0).toFixed(0),'100');
+ for(const d of sealed){const row=catalog.byId[d.id];assert.ok([faction,'neutral'].includes(row.faction));assert.ok(row.collectible&&row.kind!=='general'&&row.kind!=='building');assert.ok(!row.ownerId||x.profile.items[row.ownerId]);}
  const same=tx(x.profile,q);assert.equal(same.profile,x.profile);assert.deepEqual(same.receipt,x.receipt);
  const next=openEarnedChest(catalog,x.profile,chest.id,{now:day+2000});assert.equal(next.chest.status,'opened');assert.equal(next.receipt.cards.length,sealed.length);
- for(const d of next.receipt.cards){const r=catalog.byId[d.id];assert.equal(d.name,r.name);assert.equal(d.rarity,r.rarity);assert.equal(d.count,sealed.find(a=>a.id===d.id).count);assert.ok(next.profile.items[d.id]);}
+ for(const [i,d] of next.receipt.cards.entries()){const r=catalog.byId[d.id];assert.equal(d.name,r.name);assert.equal(d.rarity,r.rarity);assert.equal(d.count,sealed[i].count);assert.ok(next.profile.items[d.id]||next.profile.discovery[d.id]);}
  assert.deepEqual(next.profile.generals,x.profile.generals);assert.deepEqual(next.profile.chestLedger.settled,x.profile.chestLedger.settled);
  const repeated=openEarnedChest(catalog,next.profile,chest.id,{now:day+999999});assert.equal(repeated.profile,next.profile);assert.deepEqual(repeated.receipt,next.receipt);
 });
@@ -56,27 +56,30 @@ test('Delayed reveal uses locked drops, does not reroll, consume General XP agai
  const opened=openEarnedChest(catalog,retry.profile,id,{now:day+86400000*20});assert.deepEqual(opened.profile.items.wisp,p.items.wisp);assert.deepEqual(opened.profile.pending['historic-grant'],p.pending['historic-grant']);
  assert.equal(opened.profile.generals.mechanarch.xp,x.profile.generals.mechanarch.xp);assert.deepEqual(opened.receipt.cards.map(r=>[r.id,r.count]),content.map(r=>[r.id,r.count]));
 });
-test('True max-copy conversion stays identical to existing deposit; crew recruitment consumes one copy and retains signature ownership',()=>{
- let p=profile('robots');let x=tx(p,proof());let id=x.receipt.chestId,rows=x.profile.chestLedger.chests[id].sealedDrops;
+test('A chest sealed under the earlier rules keeps its one-copy unlock, linked actions and max-copy conversion',()=>{
+ const legacy=x=>{const chest=x.profile.chestLedger.chests[x.receipt.chestId];delete chest.rules;delete chest.odds;
+  chest.sealedDrops=[{id:'patch',count:3},{id:'architect',count:2},{id:'fac_reboot',count:4}];return validateChestLedger(x.profile,catalog);};
+ let p=profile('robots');let x=tx(p,proof());legacy(x);let id=x.receipt.chestId,rows=x.profile.chestLedger.chests[id].sealedDrops;
  // Exercise both an actual previously recruited max-level card and an unowned card when drawn.
  const r=rows[0];grantMissing(catalog,x.profile,[r.id]);x.profile.items[r.id].level=catalog.rules.maxLevel;x.profile.items[r.id].copies=0;
  const before=x.profile.wildcards.robots||0,opened=openEarnedChest(catalog,x.profile,id,{now:day+1});
  const got=opened.receipt.cards.find(d=>d.id===r.id);assert.equal(got.copiesAdded,0);assert.equal(got.wildcardsAdded,r.count*catalog.rules.wildcardUnit[catalog.byId[r.id].rarity]);
  assert.ok(opened.profile.wildcards.robots>=before+got.wildcardsAdded);
- let y=tx(profile('robots'),proof(),testPolicy(),high),sealed=y.profile.chestLedger.chests[y.receipt.chestId].sealedDrops;
+ let y=tx(profile('robots'),proof(),testPolicy(),high);legacy(y);const sealed=y.profile.chestLedger.chests[y.receipt.chestId].sealedDrops;
  const unowned=sealed.filter(d=>!y.profile.items[d.id]);assert.ok(unowned.length);
  const z=openEarnedChest(catalog,y.profile,y.receipt.chestId,{now:day+1});
  for(const d of unowned){const r=catalog.byId[d.id],reveal=z.receipt.cards.find(x=>x.id===d.id);assert.ok(reveal.recruited);assert.equal(reveal.copiesAdded,d.count-1);if(r.kind==='crew')for(const sig of r.signatureIds)assert.ok(z.profile.items[sig]);}
 });
-test('Existing Research Points are carried, exact pinned guaranteed reward, no new currency and no cross-faction unlock',()=>{
+test('Training Points carry between owned cards, pay exact copies, and never touch an undiscovered card',()=>{
  let p=profile('robots');p.stamps=catalog.rules.stampCost-catalog.rules.stampWin;
  p=applyCommand(catalog,p,{type:'track',id:'patch'});const prior=p.stamps;
- p=applyCommand(catalog,p,{type:'track',id:'wisp'});assert.equal(p.stamps,prior);
+ p=applyCommand(catalog,p,{type:'track',id:'sig_patch_up'});assert.equal(p.stamps,prior);
+ assert.throws(()=>applyCommand(catalog,p,{type:'track',id:'wisp'}),/Unlock this card/);
  p.pending['historic-research']={grantId:'historic-research',choices:[{id:'ram',count:2}]};
  const q=proof();const x=tx(p,q),r=x.receipt.research;
- assert.equal(r.tracked,'wisp');assert.equal(r.pointsBefore,prior);assert.equal(r.pointsEarned,catalog.rules.stampWin);assert.equal(r.pointsAfter,0);
- assert.equal(r.rewards.length,1);assert.equal(r.rewards[0].id,'wisp');assert.equal(r.rewards[0].count,catalog.rules.researchCopies[catalog.byId.wisp.rarity]);
- assert.ok(x.profile.items.wisp);assert.equal(x.profile.items.wisp.copies,r.rewards[0].count-1);assert.ok(!x.profile.campaign.owned.includes('aliens'));assert.ok(x.profile.pending['historic-research']);
+ assert.equal(r.tracked,'sig_patch_up');assert.equal(r.pointsBefore,prior);assert.equal(r.pointsEarned,catalog.rules.stampWin);assert.equal(r.pointsAfter,0);
+ assert.equal(r.rewards.length,1);assert.equal(r.rewards[0].id,'sig_patch_up');assert.equal(r.rewards[0].count,catalog.rules.researchCopies[catalog.byId.sig_patch_up.rarity]);
+ assert.equal(x.profile.items.sig_patch_up.copies,r.rewards[0].count);assert.equal(r.rewards[0].recruited,false);assert.ok(!x.profile.campaign.owned.includes('aliens'));assert.ok(x.profile.pending['historic-research']);
  assert.equal(x.profile.earnedDrops,p.earnedDrops+1);assert.deepEqual(tx(x.profile,q).profile,x.profile);
  const open=openEarnedChest(catalog,x.profile,x.receipt.chestId,{now:day+1});
  assert.equal(open.profile.stamps,x.profile.stamps);assert.equal(open.profile.earnedDrops,x.profile.earnedDrops);assert.deepEqual(open.profile.generals,x.profile.generals);
@@ -100,11 +103,11 @@ test('All anti-farm caps explicit, same ranked pair cannot farm, across UTC day 
  const opened=openEarnedChest(catalog,f.profile,a.receipt.chestId,{now:day+86400000+1});const q=proof('robots',{opponentAccount:'nextopponent',startedAt:day+85200000,endedAt:day+86400000});
  const g=tx(opened.profile,q,policy);assert.ok(g.receipt.chestId);
 });
-test('Real arena first-clear bonus and prior pending choice exactly once; repeated campaign authored stage does not farm',()=>{
+test('Arena first clear gives one extra sealed roll and XP exactly once; repeated campaign authored stage does not farm',()=>{
  const p=profile('robots'),policy=testPolicy();
  let q=proof('robots',{kind:'arena',opponentAccount:null,stageId:'arena-fence'}),x=tx(p,q,policy);assert.equal(x.receipt.firstClear,true);
- assert.equal(x.receipt.generalXP.xpGranted,catalog.rules.generalXPWin+catalog.rules.generalXPFirstClear);assert.ok(x.profile.stageClears.includes('arena-fence'));assert.ok(x.profile.pending['clear:arena-fence'].choices.every(a=>catalog.byId[a.id].faction===q.opponentFaction));
- let y=tx(x.profile,proof('robots',{kind:'arena',opponentAccount:null,stageId:'arena-fence'}),policy);assert.equal(y.receipt.firstClear,false);assert.equal(y.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
+ assert.equal(x.receipt.generalXP.xpGranted,catalog.rules.generalXPWin+catalog.rules.generalXPFirstClear);assert.ok(x.profile.stageClears.includes('arena-fence'));assert.deepEqual(x.profile.pending,p.pending);const bonus=x.profile.chestLedger.chests[x.receipt.bonusChestId];assert.equal(bonus.sourceKind,'first-clear');assert.equal(bonus.sealedDrops.length,1);
+ let y=tx(x.profile,proof('robots',{kind:'arena',opponentAccount:null,stageId:'arena-fence'}),policy);assert.equal(y.receipt.firstClear,false);assert.equal(y.receipt.bonusChestId,undefined);assert.equal(y.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
  let a=tx(profile('robots'),proof('robots',{kind:'campaign',opponentAccount:null,stageId:'squirrels-stash-keepers'}),policy);
  let b=tx(a.profile,proof('robots',{kind:'campaign',opponentAccount:null,stageId:'squirrels-stash-keepers'}),policy);assert.equal(b.receipt.reason,'campaign-first-clear-only');assert.equal(b.profile.generals.mechanarch.xp,a.profile.generals.mechanarch.xp);
 });
@@ -151,17 +154,17 @@ test('a qualified Arena win after either daily cap advances without payout and d
   const tomorrow=()=>arena({startedAt:day+86280000,endedAt:day+86400000});
   const paid=tx(again.profile,tomorrow(),policy);
   assert.equal(paid.receipt.generalXP.xpGranted,catalog.rules.generalXPWin+catalog.rules.generalXPFirstClear);
-  assert.ok(paid.profile.pending['clear:fence-runners']);
+  assert.ok(paid.profile.chestLedger.chests[paid.receipt.bonusChestId]);
   assert.deepEqual(paid.profile.stageClears,['fence-runners']);
   const replay=tx(paid.profile,win,policy);
   assert.deepEqual(replay.receipt,capped.receipt);
   assert.deepEqual(replay.profile,paid.profile);
   const repeat=tx(paid.profile,tomorrow(),policy);
   assert.equal(repeat.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);
-  assert.deepEqual(repeat.profile.pending,paid.profile.pending);
+  assert.deepEqual(repeat.profile.pending,paid.profile.pending);assert.equal(repeat.receipt.bonusChestId,undefined);
   const legacy=profile('robots');legacy.stageClears.push('fence-runners');
   const old=tx(legacy,tomorrow(),policy);
   assert.equal(old.receipt.firstClear,false);
-  assert.deepEqual(old.profile.pending,legacy.pending);
+  assert.deepEqual(old.profile.pending,legacy.pending);assert.equal(old.receipt.bonusChestId,undefined);
  }
 });

@@ -1,3 +1,4 @@
+import {ECONOMY} from '../dist/progression/economy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
@@ -15,7 +16,7 @@ test('all released upgrades and branch choices are reachable, replaceable and at
  // Mechanical reachability only. This fixture supplies the exact spending
  // budget. The account test separately earns upgrades by playing matches.
  const rows=all.filter(r=>r.kind!=='general');
- let p=newCollection(catalog,{starters:rows.map(r=>r.id)});
+ let p=newCollection(catalog,{starters:rows.map(r=>r.id)});p.gold=ECONOMY.gold.upgrade.reduce((a,b)=>a+b)*rows.length;
  for(const r of rows){
   const copies=catalog.rules.costs[r.rarity].reduce((a,b)=>a+b,0);
   p.wildcards[r.faction]=(p.wildcards[r.faction]||0)+copies*catalog.rules.wildcardUnit[r.rarity];
@@ -24,8 +25,8 @@ test('all released upgrades and branch choices are reachable, replaceable and at
   g.level=catalog.rules.maxLevel;
   g.xp=catalog.rules.generalXPThresholds.at(-1);
  }
- assert.equal(rows.length,200);
- assert.equal(all.length,204);
+ assert.equal(rows.length,286);
+ assert.equal(all.length,290);
  assert.equal(builds.length,11);
  assert.equal(new Set(builds.map(c=>c.effect.buildingId)).size,builds.length);
  for(const card of builds){
@@ -39,7 +40,7 @@ test('all released upgrades and branch choices are reachable, replaceable and at
   assert.equal(p.items[row.id].level,level,row.id);
   upgrades++;
  }
- assert.equal(upgrades,2800);
+ assert.equal(upgrades,4004);
  assert.ok(Object.values(p.wildcards).every(n=>n===0));
  for(const row of all){
   const info=viewItem(catalog,p,row.id);
@@ -57,7 +58,7 @@ test('all released upgrades and branch choices are reachable, replaceable and at
    }
   }
  }
- assert.equal(choices,1224);
+ assert.equal(choices,1740);
  validateCollection(JSON.parse(JSON.stringify(p)),catalog);
  // Exercise real legal decks at all four ranked caps. A higher level must
  // never leak its stats or an unequipped branch into a capped match.

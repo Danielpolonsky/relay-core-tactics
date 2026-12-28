@@ -2,6 +2,8 @@
 // each dependency and asset once, even if several imports use it. This avoids
 // recursively expanding data: URLs and creating a second copy of the engine.
 import fs from 'node:fs';
+import {deflateRawSync} from 'node:zlib';
+import {inflateOffline} from './tools/offline-inflate.mjs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
@@ -30,6 +32,10 @@ const sharedArt=new Set([
 ].map(file=>file+'.webp'));
 const included=name=>name.startsWith('ferry/')||sharedArt.has(name)||!/^\.(webp|png)$/.test(path.extname(name));
 
+// app.js loads these only for a signed-in account, which an offline file never
+// has (see standalonePractice). Leave them empty rather than shipping dead code.
+const accountOnly=new Set(['account-ui-session','crew-view','catalog-view','rewards-view'].map(f=>'progression/'+f+'.js'));
+
 export function packStrings(strings,tokens){
  const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
  if(tokens.length>alphabet.length)throw Error('Packing token needs more than one digit');
@@ -42,10 +48,12 @@ export function packStrings(strings,tokens){
 
 // Serialized into the file, no server or import-map support needed. Blob URLs
 // remain valid for the entire session, including lazy imports and new workers.
-function unpack(resources,styles,modules,entry,workerIndex){
+function unpack(resources,archive,entry,workerIndex){
+ const [data,styles,modules]=JSON.parse(inflateOffline(...archive));
+ Object.assign(resources,data);
  const files=Object.create(null),urls=[];
  const decode=(text,dict)=>text.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':dict['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)]);
- modules=modules.map(code=>decode(code,styles.jsTokens));
+ const sources=modules.map(code=>decode(code,styles.jsTokens));
  for(const [name,[type,encoded]] of Object.entries(resources)){
   const bytes=type==='application/json'?JSON.stringify(encoded):
    Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -77,9 +85,9 @@ function unpack(resources,styles,modules,entry,workerIndex){
    pending.length=0;
   }).catch(err=>setTimeout(()=>{throw err},0));
  }
- for(const [index,source] of modules.entries()){
+ for(const [index,source] of sources.entries()){
   const code=index===workerIndex
-   ?'('+botBootstrap.toString()+')('+JSON.stringify(modules.slice(0,index+1))+')'
+   ?'('+botBootstrap.toString()+')('+JSON.stringify(sources.slice(0,index+1))+')'
    :resolve(source);
   urls.push(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
  }
@@ -160,6 +168,7 @@ export function buildStandalone(destination,{temporary=false}={}){
  // Landscapes are selected by map at runtime, including in practice previews.
  for(const file of fs.readdirSync(local('ferry')))if(/\.(png|webp)$/.test(file))media('ferry/'+file);
  const embed=moduleEncoder(name=>{
+  if(accountOnly.has(name))return 'export {};';
   let code=read(name);
   if(name==='app.js'){
    // Keep the real fetch responses for JSON consumers. This is important for
@@ -210,12 +219,18 @@ export function buildStandalone(destination,{temporary=false}={}){
   'assets','adjacent','ruleScroll','rarityFont','paper.webp','document.body.classList.contains','s.cardInstances','break','rarity','hidden',
   '.onclick','titleFont','ruleLines','priceIcon','factsFont','background','ultimate'];
  const sheets=packStrings(styles,tokens),sources=packStrings(modules,jsTokens);
- const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets,jsTokens},sources,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
+ // Keep binary media separately addressable. Compress text together to share
+ // dictionary matches between the two catalogs, styles and source modules.
+ const data={};
+ for(const [name,file] of Object.entries(resources))if(file[0]==='application/json'){data[name]=file;delete resources[name];}
+ const raw=Buffer.from(JSON.stringify([data,{tokens,sheets,jsTokens},sources]));
+ const archive=[deflateRawSync(raw,{level:9}).toString('base64'),raw.length];
+ const script='<script>'+inflateOffline.toString()+';('+unpack.toString()+')('+[resources,archive,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');
  for(const f of fs.readdirSync(local('fonts')).filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';
  fs.mkdirSync(path.dirname(destination),{recursive:true});
  fs.writeFileSync(destination,html);
- return {bytes:Buffer.byteLength(html),modules:modules.length,resources:Object.keys(resources).length};
+ return {bytes:Buffer.byteLength(html),modules:modules.length,resources:Object.keys(resources).length+Object.keys(data).length};
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

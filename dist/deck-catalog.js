@@ -25,9 +25,10 @@ export const collectionStateLabel=state=>({locked:'Locked – not collected','fa
 export function renderCatalogProgress(v){
   const unlocked=v.level>0, ready=v.status==='ready', evolved=v.milestones?.some(m=>m.ready);
   const marker=ready||evolved?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#3ba330" stroke="#226a22" stroke-width="1.5"/><path d="M10 4l5.5 6H12v5H8v-5H4.5Z" fill="#fff8c9"/></svg>':'';
-  const state=!unlocked?'Locked':v.status==='max'?'Max':v.copiesRequired!=null?v.copiesOwned+'/'+v.copiesRequired:'';
-  return {label:(!unlocked?'Not collected':'Level '+v.level+', '+state)+(ready?', upgrade ready':evolved?', evolution ready':''),
-    html:'<span class="dc-progression" data-progress-status="'+escape(v.status)+'"'+(unlocked&&('Lv '+v.level+state).length>9?' data-dense-label':'')+' aria-hidden="true"><b>'+(!unlocked?'Locked':'Lv '+escape(v.level))+'</b>'+(unlocked?'<span>'+escape(state)+'</span>':'')+marker+'</span>'};
+  const found=!unlocked&&v.discoveryRequired&&v.discoveryCopies?v.discoveryCopies+'/'+v.discoveryRequired:'';
+  const state=!unlocked?found:v.status==='max'?'Max':v.copiesRequired!=null?v.copiesOwned+'/'+v.copiesRequired:'';
+  return {label:(!unlocked?'Not collected'+(found?', '+found+' copies found':''):'Level '+v.level+', '+state)+(ready?', upgrade ready':evolved?', evolution ready':''),
+    html:'<span class="dc-progression" data-progress-status="'+escape(v.status)+'"'+(unlocked&&('Lv '+v.level+state).length>9?' data-dense-label':'')+' aria-hidden="true"><b>'+(!unlocked?'Locked':'Lv '+escape(v.level))+'</b>'+(state?'<span>'+escape(state)+'</span>':'')+marker+'</span>'};
 }
 
 export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,activeFaction='robots',factionOfDef=()=>null,cardArt=()=>'',paintedCard=()=>null,firstPaint=x=>x,rarityMeta=()=>null,myDecksHTML=()=>'',progressionView=null,collectionState=null,house=null}) {

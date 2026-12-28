@@ -4,6 +4,7 @@
 // anything except an order verified by the same reducer used for human orders.
 import {installBot} from '../dist/ultimate-bot.js';
 import * as E from '../dist/engine.js';
+import {actions as mantleOrders} from '../dist/mantle/rules.js';
 import {botProfile} from '../dist/bot-opponents.js';
 export const EDGE_BOT_PROBES=Object.freeze({'very-easy':2,easy:3,standard:4,hard:5,nightmare:6});
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
@@ -120,12 +121,29 @@ export function edgeBotOrder(s,{diagnostics}={}){
  const team=s.activeTeam,p=s.players[team],profile=botProfile(s.botOpponentId),w=profile?.weights||{},limit=EDGE_BOT_PROBES[s.difficulty]??EDGE_BOT_PROBES.standard;
  const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return s.ultimates?finish(s,a):a;};
  if(s.phase!=='actions')return result({type:'end'},0,0);
- if(p.energy===0){if(!p.cyclesUsed&&p.hand.length){const choice=p.hand.slice().sort((a,b)=>(E.CA[s.cardInstances[b].definitionId]?.energy||0)-(E.CA[s.cardInstances[a].definitionId]?.energy||0)||a.localeCompare(b))[0];return result({type:'cycle',cardId:choice},0,0);}return result({type:'end'},0,0);}
+ // Standalone field orders can be free, including after the last paid cast.
+ // Skip standing instructions. They do not themselves change the board.
+ const fields=s.mantle?[...mantleOrders(s)]:[];
+ if(p.energy===0){
+  if(fields.length)s=E.prepareSearchSnapshot(s);
+  let probes=0;
+  for(const action of fields){
+   if(probes>=limit)break;
+   probes++;
+   try{
+    const next=E.apply(s,action,{record:false});
+    if(boardGain(s,next,team,null)>0)return result(action,probes,fields.length);
+   }catch{}
+  }
+  if(!p.cyclesUsed&&p.hand.length){const choice=p.hand.slice().sort((a,b)=>(E.CA[s.cardInstances[b].definitionId]?.energy||0)-(E.CA[s.cardInstances[a].definitionId]?.energy||0)||a.localeCompare(b))[0];return result({type:'cycle',cardId:choice},probes,fields.length);}
+  return result({type:'end'},probes,fields.length);
+ }
  // A journal read loses the engine's immutable training references. Restore
  // them on a private snapshot once so all candidate probes can reuse them.
  s=E.prepareSearchSnapshot(s);
  const ours=E.alive(s,team).sort(byId),foes=E.combatants(s,E.other(team)).sort(byId),goal=E.general(s,E.other(team))?.position||{q:0,r:0},ar=[];
- const add=(a,score)=>{if(Number.isFinite(score)&&score>0)ar.push({a,score});};
+ const add=(a,score,signature=false)=>{if(Number.isFinite(score)&&score>0)ar.push({a,score,signature});};
+ for(const action of fields)add(action,10);
  const mobile=ours.filter(u=>!E.frozen(s,u)),crew=mobile.filter(u=>!u.isGeneral);
  // Each actor/target pair's public distance/LOS is computed once, not
  // again for every card. Sort before filtering to retain deterministic ties.
@@ -177,7 +195,14 @@ export function edgeBotOrder(s,{diagnostics}={}){
  for(const id of p.hand){
   const d=E.matchCardDefinition(s,id);if(!d)continue;const e=d.effect,h=e.handler;
   for(const a of crew.filter(u=>d.actor==='anyFriendly'||d.actor===u.characterId)){
-   if(E.cardCost(s,d,a)>p.energy)continue;const base={type:'play',mode:'printed',cardId:id,actorId:a.id},range=e.range??2;
+   const base={type:'play',mode:'printed',cardId:id,actorId:a.id};
+   // Equipped Mantle choices can lower the printed cost during resolution.
+   if(h==='mantle'){
+    if(d.energy<=p.energy||s.cardInstances[id].training?.evolutions?.length)add(base,14,true);
+    continue;
+   }
+   if(E.cardCost(s,d,a)>p.energy)continue;
+   const range=e.range??2;
    const es=rankedFoes(a,range),as=rankedAllies(a,range);
    if(h==='damage'||['pulse','primer','ricochet','consume_signal','grapple','repulsor','push','lunge','backstep','siphon','mark_many'].includes(h)){
     for(const t of es.slice(0,2)){const n=e.damage||e.amount||1,extra=t.health+t.shield<=n?30:0,cmd=h==='mark_many'?{...base,targetIds:[t.id]}:h==='lunge'||h==='backstep'?{...base,targetId:t.id,path:[]}:h==='siphon'?{...base,targetId:t.id,recipientId:a.id}:{...base,targetId:t.id};add(cmd,(n*7+extra+(t.isGeneral?8:0)+4)*aggressive);}
@@ -215,11 +240,37 @@ export function edgeBotOrder(s,{diagnostics}={}){
  }
  ar.sort((x,y)=>(y.priority||0)-(x.priority||0)||y.score-x.score); // stable insertion order is deterministic
  const seen=new Set();let probes=0,best=null,bestValue=-Infinity;
+ const lastOrdinary=ar.findLastIndex(x=>!x.signature);
  // Very Easy selects the first purposeful legal move. Higher difficulties
  // compare more actual consequences, prioritizing lethal and sound moves.
- for(const {a,score} of ar){
-  if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);probes++;
+ for(const [index,{a,score,signature}] of ar.entries()){
+  if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);
+  if(signature){
+   // Only this card and owner. Each fork consumes a real reducer probe,
+   // including rejected prefixes. Reuse the successor instead of reapplying.
+   // Keep one ordinary fallback probe if a deep choice tree might otherwise
+   // consume the entire budget before finding any useful legal command.
+   const cap=limit-Number(bestValue<=0&&index<lastOrdinary);
+   const searchBudget={take(kind){
+    if(kind!=='attempt')return true;
+    if(probes>=cap)return false;
+    probes++;
+    return true;
+   }};
+   const moves=E.legalActions(s,{mode:'printed',cardId:a.cardId,actorId:a.actorId,withStates:true,searchBudget});
+   for(const {action,state} of moves){
+    const gain=boardGain(s,state,team,goal);
+    if(state.phase==='ended'&&state.winner===team)return result(action,probes,ar.length);
+    if(gain<=0&&state.mantle.fields.length<=s.mantle.fields.length)continue;
+    const value=gain+score*.45;
+    if(value>bestValue){best=action;bestValue=value;}
+   }
+   if(s.difficulty==='very-easy'&&best)break;
+   continue;
+  }
+  probes++;
   try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45+(danger.has(a.targetId)&&!n.units[a.targetId]?.position?100:0);if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
+   if(a.type==='mantleOrder'&&v<=score*.45)continue;
    if(v>bestValue){best=a;bestValue=v;}if(s.difficulty==='very-easy'&&best)break;
   }catch{}
  }

@@ -1,9 +1,10 @@
 // Server-owned account enrollment, immutable saved deck recipes and campaign
 // unlocks. Device/IndexedDB balances and posted deck lists are never authority.
-import {newCollection,grantMissing,applyCommand,validateCollection} from '../dist/progression/collection.js';
-import {initializeCampaign,campaignView,TRACKS} from '../dist/progression/campaign.js';
+import {newCollection,applyCommand,validateCollection} from '../dist/progression/collection.js';
+import {initializeCampaign,campaignView,grantFaction,TRACKS} from '../dist/progression/campaign.js';
 import {createOwnershipPolicy} from '../dist/progression/ownership.js';
 import {safeKey,copy} from '../dist/progression/catalog.js';
+import {claimReward,buyPack} from './collection-rewards.mjs';
 import {arenaOf,opponent,opponentDeck,stageStatus,ARENA_ID} from '../dist/arena.js';
 export const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 export const check=(condition,status,message)=>{if(!condition)fail(status,message);};
@@ -21,10 +22,6 @@ export function authoredDeck({content,engine},id){
 export function prepareAccountCollection(d){
  return initializeCampaign(d,newCollection(d.c));
 }
-function starterIds(d,faction){
- const deck=authoredDeck(d,factionTrack(faction)?.deckId);
- return [...new Set([...deck.characters,...deck.commonCards])];
-}
 export function chooseStarter(d,profile,faction){
  check(factionTrack(faction),400,'Choose a known starter faction');
  const p=profile.campaign;
@@ -32,7 +29,7 @@ export function chooseStarter(d,profile,faction){
  if(p.starterFaction===faction)return profile;
  check(p.owned.length===0,409,'Your starter faction is already selected');
  const out=copy(profile);
- grantMissing(d.c,out,starterIds(d,faction));out.campaign.owned.push(faction);out.campaign.starterFaction=faction;
+ grantFaction(d,out,faction);out.campaign.starterFaction=faction;
  out.revision++;return validateCollection(out,d.c);
 }
 function ownership(d,p){return createOwnershipPolicy({catalog:d.c,engine:d.engine,profile:p,owner:'server'});}
@@ -94,7 +91,7 @@ export function afterVerifiedSettlement(d,profile,receipt,proof){
  if(p.clears.includes(proof.stageId)||own&&!mastery)return {profile,receipt};
  check(mastery?own:p.owned.length>0&&(!i||p.clears.includes(track.opponents[i-1].id)),409,'Campaign stage not unlocked');
  const out=copy(profile);out.campaign.clears.push(proof.stageId);
- if(i===1){grantMissing(d.c,out,starterIds(d,track.faction));out.campaign.owned.push(track.faction);}
+ if(i===1)grantFaction(d,out,track.faction);
  const clear={runId:proof.matchId,opponentId:proof.stageId,reason:proof.resultReason,won:true,firstClear:true,unlockedFaction:i===1?track.faction:null};
  out.campaign.last=clear;
  const result={...copy(receipt),campaign:clear};
@@ -107,9 +104,13 @@ export function collectionOperation(d,p,a,economy,clock){
  if(a.type==='starter'&&strictKeys(a,['type','faction']))return {profile:chooseStarter(d,p,a.faction)};
  if(a.type==='enterArena'&&strictKeys(a,['type','arenaId'])&&safeKey(a.arenaId)){try{return economy.enterRankedArena(d.c,p,a.arenaId,clock);}catch(e){fail(409,e.message);}}
  if(a.type==='claimMilestone'&&strictKeys(a,['type','milestoneId'])&&safeKey(a.milestoneId)){try{return economy.claimArenaMilestone(d.c,p,a.milestoneId,clock);}catch(e){fail(409,e.message);}}
+ if(a.type==='claimReward'&&strictKeys(a,['type','rewardId'])&&safeKey(a.rewardId))return claimReward(d.c,p,a.rewardId,clock.now,clock.rng);
+ if(a.type==='buyPack'&&strictKeys(a,['type']))return buyPack(d.c,p,clock.now,clock.rng);
  const valid=a.type==='upgrade'?strictKeys(a,['type','id'],['wildcards'])&&safeKey(a.id)&&(a.wildcards===undefined||nat(a.wildcards)):
   a.type==='evolve'?strictKeys(a,['type','id','evolutionId'])&&safeKey(a.id)&&safeKey(a.evolutionId):
   a.type==='claim'?strictKeys(a,['type','grantId','choiceId'])&&safeKey(a.grantId)&&safeKey(a.choiceId):
+  a.type==='exchange'?strictKeys(a,['type','faction','points'])&&safeKey(a.faction)&&nat(a.points)&&a.points>0:
+  a.type==='achievement'?strictKeys(a,['type','id'])&&safeKey(a.id):
   a.type==='track'?strictKeys(a,['type','id'])&&(a.id===null||safeKey(a.id)):
   false;
  check(valid,400,'Only valid collection action IDs may be submitted');

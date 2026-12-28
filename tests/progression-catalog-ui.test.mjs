@@ -26,10 +26,11 @@ test('catalog only adds badges through optional real callback; does not alter or
 });
 test('wildcards never applied silently and exact deficit matches collection command',()=>{
  let p=starter();p.items[patch].copies=1;p.wildcards.robots=2;
- let plan=spellUpgradePlan(view(p));assert.deepEqual(plan,{missing:1,offered:true,wildcards:0,ready:false});
+ let plan=spellUpgradePlan(view(p));assert.deepEqual(plan,{missing:1,offered:true,gold:10,goldShort:0,wildcards:0,ready:false});
  plan=spellUpgradePlan(view(p),true);assert.equal(plan.wildcards,1);assert.equal(plan.ready,true);
  p=applyCommand(catalog,p,{type:'upgrade',id:patch,wildcards:plan.wildcards});
- assert.equal(view(p).level,2);assert.equal(view(p).copiesOwned,0);assert.equal(p.wildcards.robots,0);
+ assert.equal(view(p).level,2);assert.equal(view(p).copiesOwned,0);assert.equal(p.wildcards.robots,0);assert.equal(p.gold,90);
+ p.gold=5;p.items[patch].copies=9;plan=spellUpgradePlan(view(p));assert.equal(plan.ready,false);assert.equal(plan.goldShort,15);
 });
 test('card evolution gate uses actual paired level and is not a fake catalog milestone',()=>{
  let p=starter();for(let n=1;n<3;n++){p.items[patch].copies=view(p).copiesRequired;p=applyCommand(catalog,p,{type:'upgrade',id:patch});}
@@ -39,5 +40,6 @@ test('card evolution gate uses actual paired level and is not a fake catalog mil
  c=view(p).evolutions.find(e=>e.id==='sig_patch_up.1.a');assert.equal(c.ready,true);assert.equal(c.linkedRequirements[0].met,true);
  p=applyCommand(catalog,p,{type:'evolve',id:patch,evolutionId:c.id});
  assert.equal(view(p).milestones[0].selectedId,c.id);assert.equal(view(p).evolutions.find(e=>e.id===c.id).active,true);assert.equal(view(p).milestones[1].choices.some(e=>e.ready),false);
- assert.throws(()=>applyCommand(catalog,p,{type:'track',id:patch}),/Only crew/);
+ assert.equal(applyCommand(catalog,p,{type:'track',id:patch}).tracked,patch);
+ assert.throws(()=>applyCommand(catalog,p,{type:'track',id:'sig_wisp_rift'}),/Unlock this card/);
 });

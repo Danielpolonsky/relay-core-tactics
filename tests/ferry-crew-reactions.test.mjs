@@ -8,7 +8,7 @@ import {reactions} from './ferry-crew-orders.mjs'
 test('every crew member and general has both a nonlethal hit and a knockout in legal replay',()=>{
  const everyone=[...content.characters,...content.generals].map(c=>c.id)
  const covered=new Set()
- for(let index=0;index<15;index++){
+ for(let index=0;index<28;index++){
   const {initial,state,commands,cases}=reactions(index)
   assert.equal(initial.history.length,0)
   assert.equal(initial.objective,'assault')

@@ -1,14 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {app,c,content,engine as E,localMemory} from './progression-campaign-harness.mjs';
-import {newCollection,grandfatherDecks} from '../dist/progression/collection.js';import {TRACKS} from '../dist/progression/campaign.js';
+import {newCollection,grandfatherDecks} from '../dist/progression/collection.js';import {TRACKS,factionKit} from '../dist/progression/campaign.js';
 const starter=f=>E.completeDeck(content.assaultPresets.find(d=>d.id===f.deckId));
 const crew=(t)=>starter(t).characters;
 const owned=(a)=>a.campaign().tracks.filter(t=>t.owned).map(t=>t.faction);
-for(const track of TRACKS)test('new '+track.faction+' player owns exactly their real starter and all its signatures; other chapters available in any order',async()=>{
+for(const track of TRACKS)test('new '+track.faction+' player owns six crew, their signatures, two faction orders and the starter basics; other chapters available in any order',async()=>{
  const db=localMemory(),a=await app(db);assert.deepEqual(owned(a),[]);assert.ok(a.campaign().needsStarter);assert.deepEqual(a.snapshot().items,{});
  assert.equal(a.campaign().tracks.length,4);await assert.rejects(a.startCampaign(track.opponents[0].id),/starter/);await assert.rejects(a.chooseCampaignStarter('neutral'),/Unknown/);
  await a.chooseCampaignStarter(track.faction);assert.deepEqual(owned(a),[track.faction]);const d=starter(track);
- assert.deepEqual(Object.keys(a.snapshot().items).sort(),[...new Set([...d.characters,...d.commonCards,...d.characters.flatMap(id=>E.CH[id].signatureCardIds)])].sort());const before=a.snapshot();
+ const {crew,orders}=factionKit(content,track.faction),ids=Object.keys(a.snapshot().items);
+ assert.equal(ids.filter(id=>c.byId[id].kind==='crew').length,6);
+ assert.equal(ids.filter(id=>E.CA[id]?.kind==='common'&&E.CA[id].faction===track.faction).length,2);
+ assert.deepEqual(ids.sort(),[...new Set([...crew,...orders,...d.commonCards,...crew.flatMap(id=>E.CH[id].signatureCardIds)])].sort());const before=a.snapshot();
  await a.chooseCampaignStarter(track.faction);assert.deepEqual(a.snapshot(),before);await assert.rejects(a.chooseCampaignStarter(TRACKS.find(t=>t!==track).faction),/already/);
  const other=(await app(db)).campaign();assert.equal(other.starterFaction,track.faction);
  assert.deepEqual(other.tracks.map(t=>t.opponents.map(o=>o.status)),TRACKS.map(t=>t===track?['owned','owned']:['ready','locked']));

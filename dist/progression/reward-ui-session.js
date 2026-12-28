@@ -45,7 +45,7 @@ export async function openRewardUI({owner,content,catalog,read,command,onCampaig
   getArenaView:()=>copy(latest.arena),toCampaign:onCampaign,
   async getChests(){await refresh();return copy(latest.inventory);},
   async openChest(id){need(safeKey(id),'Invalid chest ID');const r=await execute({op:'open',chestId:id});need(r.chest?.id===id&&r.receipt?.chestId===id&&r.chest.status==='opened','Chest receipt mismatch');return r;},
-  async track(id){need(id===null||safeKey(id)&&catalog.byId[id]?.kind==='crew','Only crew can be pinned');return execute({op:'track',crewId:id});},
+  async track(id){need(id===null||safeKey(id)&&['crew','spell'].includes(catalog.byId[id]?.kind),'Only crew and action cards can be researched');return execute({op:'track',crewId:id});},
   async recoverMatch(id){need(safeKey(id),'Invalid canonical match ID');const r=await execute({op:'settle',matchId:id});need(r.receipt?.matchId===id,'Match settlement mismatch');return r;},
   upgrade:unavailable,evolve:unavailable,claim:unavailable
  };

@@ -10,7 +10,7 @@ const cheap=(s,t)=>crew(s,t).sort((a,b)=>E.deployCost(s,a)-E.deployCost(s,b))[0]
 function battle(){let s=create();s.players.S.energy=6;let a=cheap(s,'S');s=E.apply(s,{type:'deploy',unitId:a.id});s=end(s);s.players.N.energy=6;let b=cheap(s,'N');s=E.apply(s,{type:'deploy',unitId:b.id});s=end(s);s.players.S.energy=6;Object.assign(s.units[a.id],{position:{q:0,r:0}});Object.assign(s.units[b.id],{position:{q:1,r:0},health:1});return {s,a:a.id,b:b.id};}
 
 test('Every crew has an authored deployment cost and every starter has an opening option',()=>{
- assert.equal(C.characters.length,57);for(const c of C.characters)assert.ok(Number.isInteger(c.deploymentCost)&&c.deploymentCost>=1&&c.deploymentCost<=4,c.name+' has a 1–4 energy price');
+ assert.equal(C.characters.length,100);for(const c of C.characters)assert.ok(Number.isInteger(c.deploymentCost)&&c.deploymentCost>=1&&c.deploymentCost<=4,c.name+' has a 1–4 energy price');
  for(const d of [...C.presets,...C.assaultPresets])assert.ok(d.characters.some(id=>E.CH[id].deploymentCost<=C.rules.startingEnergy),d.name+' has an affordable opening');
  assert.ok(new Set(C.characters.map(c=>c.deploymentCost)).size>=3);
 });

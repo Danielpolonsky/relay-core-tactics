@@ -25,8 +25,8 @@ const freeze=(s,id)=>Object.assign(s.units[id],{chill:0,frozen:{untilOwnerTurn:s
 const coldUnit=(s,id,n=1)=>Object.assign(s.units[id],{chill:n,frozen:null,warm:null});
 const damage=n=>n.events.find(e=>e.type==='damage')?.amount;
 
-test('Rimebound has 12 crew, 32 owned/shared spells and seven valid 14-card presets including both starters',()=>{
- assert.equal(frost.length,12);assert.equal(C.cards.filter(d=>d.faction==='frost').length,32);
+test('Rimebound has 25 crew, 45 owned/shared spells and seven valid 14-card presets including both starters',()=>{
+ assert.equal(frost.length,25);assert.equal(C.cards.filter(d=>d.faction==='frost').length,45);
  assert.equal(C.cards.filter(d=>d.faction==='frost'&&d.kind==='common').length,20);
  assert.equal(new Set(C.cards.map(d=>d.id)).size,C.cards.length);
  for(const u of frost){assert.equal(u.signatureCardIds.length,1);for(const id of u.signatureCardIds){assert.equal(E.CA[id].actor,u.id);assert.equal(E.CA[id].faction,'frost');}}
@@ -167,7 +167,7 @@ test('Every frost spell has a reachable real command in both modes and personal 
   for(const id of chars){s.units['S:'+id].health=Math.max(1,E.CH[id].maxHealth-2);coldUnit(s,'S:'+id);}
   coldUnit(s,'N:hook');freeze(s,'N:coil');
   for(const d of C.cards.filter(d=>d.faction==='frost'&&(d.actor===u.id||d.kind==='common'))){const cardId=addCard(s,d.id),actions=E.legalActions(s,{cardId,mode:'printed',actorId:'S:'+u.id});assert.ok(actions.length,d.id+' must be playable in '+objective);covered.add(d.id);for(const a of actions)E.invariants(E.apply(s,a));if(d.kind==='signature'){const other=chars.find(id=>id!==u.id);assert.equal(E.legalActions(s,{cardId,mode:'printed',actorId:'S:'+other}).length,0);}}
- }assert.equal(covered.size,32);}
+ }assert.equal(covered.size,45);}
 });
 
 test('Cold, damage, Thaw and turn transitions reproduce exactly through command replay',()=>{

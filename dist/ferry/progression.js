@@ -193,7 +193,7 @@ export function themeArena(host,v,unlocking,page){
   ${!v.available&&v.canPractice?'<button type="button" data-arena-practice>Arena practice</button>':''}`+status
 }
 
-export function themeChest(root,{chest,faction,title,xp}){
+export function themeChest(root,{chest,faction,title,xp,source='',hub=''}){
  if(!active(root))return
  const find=selector=>root.querySelector(selector)
  const view=root.dataset.chestView
@@ -222,6 +222,7 @@ export function themeChest(root,{chest,faction,title,xp}){
  const heading=find('h1')
  if(heading){heading.classList.remove('ch-sr');header.append(heading)}
  panel.append(header)
+ if(hub)panel.insertAdjacentHTML('beforeend',hub)
  const add=(...els)=>{for(const el of els)if(el)panel.append(el)}
  const pages=(prev,index,next)=>{
   if(!prev||!next)return
@@ -236,7 +237,6 @@ export function themeChest(root,{chest,faction,title,xp}){
    `<div class="fp-cache-label"><small>${text(gallery.getAttribute('aria-label'))}</small>${chest?'<h2>'+text(title)+'</h2>':''}</div>`)
   add(find('.ch-empty-message'),find('.ch-history-meta'))
   if(chest&&!history){
-   const source=chest.sourceKind==='arena-milestone'?'Arena milestone':chest.sourceMatchId?'Battle reward':''
    const when=chest.earnedAt?new Date(chest.earnedAt):null
    const date=when&&Number.isFinite(+when)?when.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''
    if(source||date){
@@ -245,6 +245,13 @@ export function themeChest(root,{chest,faction,title,xp}){
     info.textContent=[source,date].filter(Boolean).join(' · ')
     add(info)
    }
+  }
+  if(chest?.odds&&!history){
+   // The odds sealed with this chest, not the current ones.
+   const odds=doc.createElement('details')
+   odds.className='fp-chest-odds'
+   odds.innerHTML='<summary>'+chest.rolls+(chest.rolls===1?' roll':' rolls')+' · Odds</summary><p>'+chest.odds.map(o=>'<span>'+text(o.rarity)+' '+Number(o.percent)+'%</span>').join('')+'</p>'
+   add(odds)
   }
   if(!chest&&!history){
    panel.insertAdjacentHTML('beforeend',`<div class="fp-earn" role="group" aria-label="Battle for chests">

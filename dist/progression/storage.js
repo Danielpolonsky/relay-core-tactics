@@ -1,6 +1,6 @@
 // IDB read-write transactions are serialized across tabs. Never clear old storage or swallow failed writes.
 // Account sync and ranked authority must stay on their own server path, never from this device database.
-import {validateCollection,newCollection,applyCommand,viewItem,settleArena,settleSolo} from './collection.js';
+import {validateCollection,newCollection,applyCommand,normalizePin,migrateGold,viewItem,settleArena,settleSolo} from './collection.js';
 import {requireRule as need,copy,safeKey} from './catalog.js';
 export function openCollectionDB(factory=globalThis.indexedDB){
  need(factory,'Device collection storage is unavailable');
@@ -16,8 +16,8 @@ export function openCollectionDB(factory=globalThis.indexedDB){
 export async function openProgression({catalog,storage,owner='guest',starters=[],initialize=s=>s,extension=null}){
  need(safeKey(owner),'Invalid collection namespace');const db=storage||await openCollectionDB(),key='v1:'+owner;
  const normalize=raw=>{const firstOpen=raw===undefined;let s=firstOpen?newCollection(catalog,{starters}):validateCollection(raw,catalog);
-  // Preserve an earned spell bundle and its receipt; only retire the old noncrew pin.
-  if(s.tracked&&catalog.byId[s.tracked]?.kind!=='crew')s={...s,tracked:null,revision:s.revision+1};return initialize(s,{firstOpen});};
+  // Preserve every earned bundle, point and receipt. Only an undiscovered pin is retired.
+  return migrateGold(catalog,normalizePin(initialize(s,{firstOpen})));};
  let current=await db.transact(key,normalize);
  const save=async fn=>{const s=await db.transact(key,raw=>fn(normalize(raw)));if(s.revision>=current.revision)current=s;return copy(s);};
  const extra=extension?.({save,snapshot:()=>copy(current)})||{};

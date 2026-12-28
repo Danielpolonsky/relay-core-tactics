@@ -1,11 +1,12 @@
 // Relay launch-balance v1. This is a server-side policy; no client result,
 // trophy total, drop table or wildcard count is taken from an HTTP request.
-// No cash costs, opening timers, or new currency. The cabinet's existing
+// No cash costs or opening timers. Gold is only ever earned. The cabinet's existing
 // per-rarity price curve, General XP and Research Points stay unchanged.
+import {ECONOMY} from '../dist/progression/economy.js';
 import {copy,obj,safeKey,requireRule as need} from '../dist/progression/catalog.js';
 const freeze=x=>{for(const v of Object.values(x))if(v&&typeof v==='object'&&!Object.isFrozen(v))freeze(v);return Object.freeze(x);};
 export const LIVE_REWARD_POLICY=freeze({
- id:'relay-earning-v1',status:'approved',rewardModes:['ranked','ranked-ai','solo','arena','campaign'],
+ id:'relay-earning-v2',status:'approved',rewardModes:['ranked','ranked-ai','solo','arena','campaign'],
  minimumTurns:4,minimumActions:3,minimumOpponentActions:2,minimumElapsedMs:45000,
  requireHostileContact:true,requireOpponentHostileContact:false,rankedOpponentContact:true,
  allowQualifiedConcessionWin:true,
@@ -13,10 +14,8 @@ export const LIVE_REWARD_POLICY=freeze({
  // Never lose an earned chest because you have not opened your previous ones.
  // A normal player may earn many wins/day without needing to spend or wait.
  maxChestsPerDay:20,maxUnopened:null,campaignFirstClearOnly:true,
- drops:{slots:3,deckFocusedSlots:1,distinct:true,includeNeutral:true,
-  factionSource:'played-faction',arenaTierUnlocks:true,
-  weights:{common:50,uncommon:28,rare:14,epic:6,legendary:2},
-  copies:{common:[6,9],uncommon:[4,6],rare:[2,4],epic:[1,3],legendary:[1,2]}},
+ drops:{slots:ECONOMY.chestRolls,independent:true,includeNeutral:true,factionSource:'unlocked-factions',
+  arenaTierUnlocks:true,weights:ECONOMY.odds,copies:ECONOMY.copies},
  research:{accrueWhenUnpinned:false,pinSwitchPolicy:'carry'},
  ranked:{enabled:true,maxWinsPerOpponentDay:3,ai:{winTrophies:18,lossTrophies:8,maxWinsPerDay:10,maxWinsPerBotDay:2,maxRewardedMatchesPerDay:16,maxRewardedMatchesPerBotDay:4}}
 });

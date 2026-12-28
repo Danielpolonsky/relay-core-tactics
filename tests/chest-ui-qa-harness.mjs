@@ -36,7 +36,7 @@ async function request(handler,token,data=null,originOverride=origin){
 async function harness({store=memory(),privatePolicy=policy}={}){
  let clock=Date.parse('2026-12-23T12:00:00Z'),count=0;
  const now=()=>++clock,collections=createAuthoritativeCollectionStore({store,catalog});
- const p=profile('robots');p.tracked='wisp';p.stamps=catalog.rules.stampCost-catalog.rules.stampWin;
+ const p=profile('robots');p.tracked='patch';p.stamps=catalog.rules.stampCost-catalog.rules.stampWin;
  const players=['alice','bobby','carol'];for(const user of players){
   const owned=user==='alice'?p:profile('squirrels');
   if(user==='bobby')grantMissing(catalog,owned,[...opponent.characters,...opponent.commonCards]);

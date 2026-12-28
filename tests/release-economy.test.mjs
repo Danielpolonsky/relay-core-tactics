@@ -17,13 +17,12 @@ test('Launch configuration is immutable, matches existing price and research eco
   (a.cap>l[i-1].cap||a.cap===l[i-1].cap&&a.cap===catalog.rules.maxLevel)));
  assert.deepEqual(RANKED_ARENAS.map(x=>[x.threshold,x.cap]),[[0,4],[500,6],[1200,10],[2400,15],[4200,15]]);
 });
-for(const f of factions)test('Live-balance starter '+f+': first slot always played deck, every other draw compatible, real counts and no hidden cards',()=>{
+for(const f of factions)test('Live-balance starter '+f+': three independent rolls, no deck slot, exact receipts and no hidden cards',()=>{
  let p=starter(f);const random=rng(f.charCodeAt(0)*1234);
  for(let i=0;i<12;i++){
   const q=proof(f,{opponentAccount:'rival'+i,endedAt:day+i*120000,startedAt:day+i*120000-90000}),x=settle(p,q,launchFixture,random);
   assert(x.receipt.eligible);const chest=x.profile.chestLedger.chests[x.receipt.chestId],drops=chest.sealedDrops;
-  assert.equal(drops.length,3);assert.equal(new Set(drops.map(d=>d.id)).size,3);
-  assert(played(f).includes(drops[0].id));
+  assert.equal(drops.length,3);
   for(const d of drops){const row=catalog.byId[d.id];assert([f,'neutral'].includes(row.faction));assert(!row.ownerId||x.profile.items[row.ownerId]);assert(rewardCardAvailable(catalog,p,d.id));
    const [lo,hi]=LIVE_REWARD_POLICY.drops.copies[row.rarity];assert(d.count>=lo&&d.count<=hi);}
   assert.equal(projectChestInventory(x.profile,catalog).chests.find(c=>c.id===chest.id).sealedDrops,undefined);
@@ -33,8 +32,10 @@ for(const f of factions)test('Live-balance starter '+f+': first slot always play
  }
  assert.equal(p.ranked.trophies,360);assert.equal(p.generals[content.generals.find(x=>x.faction===f).id].xp,144);
 });
-test('Invalid/forged absent deck, too short match, idling and opponent nonparticipation fail closed for rank credit/chest',()=>{
- const p=starter('robots');for(const over of [{playedCardIds:null},{playedCardIds:['eclipse']},{playedCardIds:['non-existent']}])assert.throws(()=>settle(p,proof('robots',over)),/played deck/i);
+test('Deck contents never bias a roll; too short match, idling and opponent nonparticipation fail closed for rank credit/chest',()=>{
+ const p=starter('robots');// The played deck has no influence on a roll.
+ const same=ids=>settle(p,proof('robots',{matchId:'deck-free',playedCardIds:ids}),launchFixture,rng(77)).profile.chestLedger.chests;
+ const contents=ids=>Object.values(same(ids)).map(x=>x.sealedDrops);assert.deepEqual(contents(null),contents(played('robots')));
  for(const over of [{completedPlayerTurns:1},{participationActions:1},{opponentParticipationActions:0},{contested:false},{opponentContested:false},{startedAt:day-1000}]){
   const x=settle(p,proof('robots',over));assert.equal(x.receipt.eligible,false);assert.equal(x.receipt.chestId,null);assert.equal(x.receipt.ranked.change,0);assert.equal(x.profile.ranked.trophies,0);}
  assert.equal(p.ranked,undefined);
@@ -62,12 +63,12 @@ test('Reward caps never remove already-entitled chests; ranked gain independent 
  assert.equal(Object.keys(p.chestLedger.chests).length,1);assert.equal(p.ranked.trophies,90);
  assert(open(p,Object.keys(p.chestLedger.chests)[0]).receipt.cards.length===3);
 });
-test('Pin existing owned or arena-available crew; preserve unspent points when switch/unpin; locked future rarity earns no new points',()=>{
+test('Only owned cards can be pinned; unspent points survive switching and unpinning',()=>{
  let p=starter('robots');const epic=catalog.playable.find(id=>catalog.byId[id].kind==='crew'&&catalog.byId[id].rarity==='epic');
- assert(!rewardCardAvailable(catalog,p,epic));p=applyCommand(catalog,p,{type:'track',id:epic});const locked=settle(p,proof());assert.equal(locked.profile.stamps,0);assert.equal(locked.receipt.research.pointsEarned,0);
- p=applyCommand(catalog,p,{type:'track',id:'wisp'});p.stamps=1;
- let a=settle(p,proof());assert.equal(a.receipt.research.rewards[0].id,'wisp');assert.equal(a.receipt.research.rewards[0].count,6);assert.equal(a.profile.items.wisp.copies,5);assert.equal(a.profile.stamps,0);
- assert(!a.profile.campaign.owned.includes('aliens'));assert.equal(a.profile.items[catalog.byId.wisp.signatureIds[0]].level,1);
+ assert(!rewardCardAvailable(catalog,p,epic));for(const id of [epic,'wisp'])assert.throws(()=>applyCommand(catalog,p,{type:'track',id}),/Unlock this card/);
+ p=applyCommand(catalog,p,{type:'track',id:'patch'});p.stamps=1;
+ let a=settle(p,proof());assert.equal(a.receipt.research.rewards[0].id,'patch');assert.equal(a.receipt.research.rewards[0].count,6);assert.equal(a.profile.items.patch.copies,6);assert.equal(a.profile.stamps,0);
+ assert(!a.profile.items.wisp);
  a.profile.stamps=2;a.profile=applyCommand(catalog,a.profile,{type:'track',id:null});const b=settle(a.profile,proof('robots',{winner:'N'}));assert.equal(b.profile.stamps,2);assert.equal(b.receipt.research.pointsEarned,0);
 });
 test('Arena progression from actual server-shaped rank settlements expands pool, preserves floor, claims real milestones/chests once and never fabricates matches',()=>{

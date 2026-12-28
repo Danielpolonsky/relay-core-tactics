@@ -1,3 +1,4 @@
+import {newcomers} from './mantle/index.js'
 // Casting: who walks how, strikes with what, and falls in which way.
 // crew walk stance near far fall arrive pastime tempo heft pace
 // Tempo is how quickly they breathe, heft stretches or tightens every
@@ -64,6 +65,7 @@ matriarch glide reign envelop exhale abdicate throne throb .78 1.08 140
 kingbriar strut reign rout decree abdicate throne survey .84 1.08 150
 wintermere glide reign gust squall shatter throne survey .78 1.06 145`
 export const roster=new Map(table.trim().split('\n').map(line=>{const [id,walk,stance,near,far,fall,arrive,pastime,tempo,heft,pace]=line.split(' ');return [id,{walk,stance,near,far,fall,arrive,pastime,tempo:+tempo,heft:+heft,pace:+pace}]}))
+for(const [id,profile] of Object.entries(newcomers))roster.set(id,profile)
 // The five from the test battle keep the performances they were approved with.
 const originals={patch:{lib:patch,pace:180,near:'attack',far:'card'},vesper:{lib:vesper,pace:198,near:'attack',far:'attack'},pip:{lib:pip,pace:270,near:'attack',far:'card'},rimeguard:{lib:rimeguard,pace:132,near:'attack',far:'attack'},flint:{lib:flint,pace:228,near:'attack',far:'attack'}}
 
@@ -143,8 +145,9 @@ export function missile(id){
  if(id==='rimeguard'||id==='wintermere')return 'shard'
  const [guild,,,tool]=anatomy.profiles[id]||[]
  if(id==='scout')return 'nut'
- if(id==='snowcap')return 'snowball'
- if(!guild||guild==='bloom')return ['oracle','prism','wisp','eclipse','nexus'].includes(id)?'spark':'pod'
+ if(id==='snowcap'||id==='skiff')return 'snowball'
+ if(['lancet','brume','hush','breakwater'].includes(id))return 'shard'
+ if(!guild||guild==='bloom')return ['oracle','prism','wisp','eclipse','nexus','lichen','cordyx','nightcap'].includes(id)?'spark':'pod'
  if(guild==='snow'&&tool==='claw')return 'shard'
  return shots[tool]||'spark'
 }

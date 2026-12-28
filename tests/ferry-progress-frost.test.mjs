@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as engine from '../dist/engine.js';
-import {grantMissing,applyCommand,migrateStarters,validateCollection} from '../dist/progression/collection.js';
+import {grantMissing,depositCopies,applyCommand,migrateStarters,validateCollection} from '../dist/progression/collection.js';
 import {createOwnershipPolicy} from '../dist/progression/ownership.js';
 import {prepareAccountCollection,chooseStarter,lockedDeck} from '../server/collection-lifecycle.mjs';
 import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
@@ -111,14 +111,11 @@ test('The original Snowcap preset remains playable and the Hail preset matches t
  assert.equal(rewardCardAvailable(c,profile,'hail'),true);
  assert.equal(rewardCardAvailable(c,profile,'sig_hail_storm'),false);
 
- // An older save before its first migration can also recruit Hail normally.
- const random=rng(4276);
- let earned=applyCommand(c,profile,{type:'track',id:'hail'});
- for(let i=0;i<4&&!earned.items.hail;i++){
-  const end=day+i*300000;
-  const result=settleVerifiedReward(c,earned,proof('frost',{startedAt:end-120000,endedAt:end,opponentAccount:'rival'+i}),LIVE_REWARD_POLICY,{rng:random});
-  earned=result.profile;
- }
+ // Hail can also be discovered from random copies. Training cannot unlock it.
+ assert.throws(()=>applyCommand(c,profile,{type:'track',id:'hail'}),/Unlock this card/);
+ const earned=structuredClone(profile);earned.tracked=null;
+ depositCopies(c,earned,'hail',5);assert.ok(!earned.items.hail);
+ depositCopies(c,earned,'hail',6);assert.equal(earned.items.hail.copies,3);
  assert.ok(earned.items.hail);
  assert.equal(earned.items.sig_hail_storm.copies,0);
  assert.equal(earned.items.sig_hail_storm.level,1);
@@ -133,7 +130,8 @@ test('Fresh Frost unlocks get exactly the new crew, signatures and common orders
  const deck=lockedDeck(d,p,{});
  assert.equal(deck.id,frostId);
  assert.deepEqual(deck.characters,['flurry','rimeguard','hail','icicle']);
- const expected=[...new Set([...deck.characters,...engine.personalCards(deck),...deck.commonCards])];
+ const expected=[...new Set([...deck.characters,...engine.personalCards(deck),...deck.commonCards,
+  'drift','sig_drift_skate','glaze','sig_glaze_polish','fac_rime_frostbite','fac_rime_slide'])];
  assert.deepEqual(Object.keys(p.items).sort(),expected.sort());
  assert.ok(!p.items.snowcap);
  assert.equal(p.items.sig_hail_storm.level,1);
@@ -209,8 +207,10 @@ test('Concurrent hosted reads commit one Frost migration and the UI exposes both
   assert.equal(response.status,200);return response.json();
  };
  const [a,b]=await Promise.all([request('/api/progression'),request('/api/progression')]);
- assert.deepEqual(a.profile,b.profile);assert.equal(a.profile.revision,8);
- assert.equal(store.rows.get(key).version,2);
+ assert.deepEqual(a.profile,b.profile);
+ // One write for the Hail update and one that starts today's challenges.
+ assert.equal(a.profile.revision,9);assert.deepEqual(a.rewards.daily,b.rewards.daily);
+ assert.equal(store.rows.get(key).version,3);
  assert.equal(store.rows.get(key).data.profile.items.hail.copies,0);
  const session={username:owner,token:'local-fixture'};
  const ui=await openAccountCollectionUI({account:{session,read:()=>session},loaded:{catalog:d.c,engine,content:d.content},request});
@@ -218,6 +218,6 @@ test('Concurrent hosted reads commit one Frost migration and the UI exposes both
  for(const id of [classicId,frostId])assert.ok(ui.getDecks().some(x=>x.id===id&&x.owned));
  assert.ok(ui.policy().canBuild('hail'));
  assert.equal(ui.snapshot().items.sig_hail_storm.level,1);
- await ui.refresh();assert.equal(store.rows.get(key).version,2);
+ await ui.refresh();assert.equal(store.rows.get(key).version,3);
  assert.equal(lockedDeck(d,ui.snapshot(),account).id,classicId);ui.close();
 });

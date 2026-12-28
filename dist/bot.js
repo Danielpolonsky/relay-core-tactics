@@ -185,7 +185,7 @@ const budgetLeft=b=>b.remaining().attempts>0&&b.remaining().work>0;
 // paths to the same destination cannot crowd out all other tactical families.
 function family(a){return [a.type,a.action||'',a.actorId||a.unitId||a.buildingId||'',a.cardId||'',a.circuit?.id||a.rime?.id||a.bloomCrew?.id||a.brambleOrders?.[0]?.id||a.circuitVariant?.k||a.rimeSignature?.id||a.brambleSpell?.kind||a.bown?.k||a.circuitOrder?.id||a.rimeOrder?.id||''].join(':');}
 const ordinaryKeys=new Set(['type','action','actorId','unitId','targetId','targetIds','recipientId','mode','cardId','hex','hexes','path','buildingId','exitId']);
-function hasVariant(a){return ['passiveOrder','nominateMender','bloomOrder','brambleRelease','packTransfer','ownedBrambleMove'].includes(a.type)||Object.keys(a).some(k=>!ordinaryKeys.has(k));}
+function hasVariant(a){return ['mantleOrder','passiveOrder','nominateMender','bloomOrder','brambleRelease','packTransfer','ownedBrambleMove'].includes(a.type)||Object.keys(a).some(k=>!ordinaryKeys.has(k));}
 function picks(nodes,n,keepEnd=false){const sorted=[...nodes].sort((a,b)=>b.value-a.value),out=[],seen=new Set(),first=new Set(),reserved=new Set();
  const add=x=>{if(!x||out.includes(x)||out.length>=n)return false;const key=searchPositionKey(x.s);if(seen.has(key))return false;seen.add(key);out.push(x);first.add(family(x.first));return true;};
  // Always reserve strongest score. At least one genuine standing order (which

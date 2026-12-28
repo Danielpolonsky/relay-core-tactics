@@ -17,6 +17,7 @@ const glyphs = {
   'exact-research-stamp': '<path d="M12 0L22 12 12 24 2 12Z"/><path fill="#f3b356" d="M12 3L13 10 19 12 13 14 12 21 11 14 5 12 11 10Z"/>',
   'exact-research-empty': '<path stroke="#a0805a" stroke-width="1.5" fill="none" d="M12 2L21 12 12 22 3 12Z"/>',
   'exact-gift': '<path fill="#ad4532" d="M2 7H22V20H2Z"/><path d="M1 6H23V10H1Z"/><path fill="#e69f47" d="M10 6Q3 8 5 2Q10 1 12 6Q17 0 20 3Q21 7 14 6V20H10Z"/>',
+  gold: '<path fill="#8a4a24" d="M12 1L20 4 23 12 20 20 12 23 4 20 1 12 4 4Z"/><path fill="#f3b84f" d="M12 3L18 5 21 12 18 18 12 21 6 18 3 12 6 5Z"/><path fill="#ffe6a0" d="M12 3L18 5 6 18 3 12 6 5Z" opacity=".7"/><path fill="#8a4a24" d="M8 7L12 5 16 7V9H13V15H16V17H8V15H11V9H8Z"/>',
   win: '<path d="M1 3L8 10 12 2 16 10 23 3 20 18 12 21 4 18Z"/><path fill="#ffda80" d="M12 9L15 14 12 18 9 14Z"/>',
   loss: '<path fill="#a4442e" d="M5 2H7V22H5ZM8 2Q14 2 21 6L16 9 20 14 8 12Z"/>'
 }

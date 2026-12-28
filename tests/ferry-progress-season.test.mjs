@@ -147,8 +147,10 @@ test('release reward policy from first starter to every trophy milestone and per
  assert.deepEqual(claims,RANKED_ARENAS.flatMap(a=>a.milestones.map(m=>m.id)));
  assert.equal(state.ranked.claims['beacon-sound-pouch'].wildcardUnits,40);
  assert.equal(state.ranked.claims['beacon-sound-crystals'].wildcardUnits,80);
- assert.equal(Object.keys(state.chestLedger.chests).length,199);
- assert.ok(Object.values(state.chestLedger.chests).every(x=>x.status==='opened'));
+ // Finished daily, weekly and season rewards also arrive as chests of their own.
+ const [earned,delivered]=[true,false].map(battle=>Object.values(state.chestLedger.chests).filter(x=>battle===(!x.sourceKind||x.sourceKind==='arena-milestone')));
+ assert.equal(earned.length,199);assert.ok(earned.every(x=>x.status==='opened'));
+ assert.ok(delivered.length>0&&delivered.every(x=>x.status==='unopened'));
  assert.equal(view().trophies,5820);
  assert.equal(view().current.id,'beacon-sound');
  assert.equal(view().next,null);

@@ -8,8 +8,10 @@ const encoder=new TextEncoder();
 export const recordBytes=value=>encoder.encode(value).byteLength;
 const MAX_BYTES=2048,MAX_DEPTH=6,MAX_NODES=128,MAX_ARRAY=16,MAX_STRING=120;
 const rules={
+  "mantleOrder|":"type actorId kind plan mantle",
+  "basic|hex":"q r",
   "ultimateSignal|":"targetId type",
-  "basic|":"action actorId bloomSight bloomWatch brambleLookout bramblePass brambleSight circuit circuitSight crewEvolution menderPatientId path railBreach rime rimeCross rimeLane rimeLookout rimeSight royalRoadPath rubbleAdvance sightOrder targetId type",
+  "basic|":"mantle hex action actorId bloomSight bloomWatch brambleLookout bramblePass brambleSight circuit circuitSight crewEvolution menderPatientId path railBreach rime rimeCross rimeLane rimeLookout rimeSight royalRoadPath rubbleAdvance sightOrder targetId type",
   "basic|bloomSight":"id source",
   "basic|brambleLookout":"q r",
   "basic|bramblePass":"from to",
@@ -25,11 +27,11 @@ const rules={
   "brambleRelease|":"actorId type",
   "concede|":"team type",
   "cycle|":"cardId type",
-  "deploy|":"crewEvolution hex type unitId",
+  "deploy|":"mantle crewEvolution hex type unitId",
   "deploy|crewEvolution":"helperId hex id sourceId targetId",
   "deploy|crewEvolution.hex":"q r",
   "deploy|hex":"q r",
-  "end|":"bankMender brambleOrders circuitOrder rimeOrder type",
+  "end|":"mantle bankMender brambleOrders circuitOrder rimeOrder type",
   "end|brambleOrders[]":"actorId choice",
   "end|brambleOrders[].choice":"helperId hex id sourceId targetId",
   "end|brambleOrders[].choice.hex":"q r",
@@ -38,7 +40,7 @@ const rules={
   "end|rimeOrder":"actorId choice",
   "end|rimeOrder.choice":"helperId hex id targetId",
   "end|rimeOrder.choice.hex":"q r",
-  "general|":"actorId generalEvolution hex hexes path targetId targetIds type",
+  "general|":"mantle actorId generalEvolution hex hexes path targetId targetIds type",
   "general|generalEvolution":"actorId amount giveRest hex id secondId sourceId targetId unitId",
   "general|generalEvolution.hex":"q r",
   "general|hex":"q r",
@@ -50,7 +52,7 @@ const rules={
   "ownedBrambleMove|p":"q r",
   "packTransfer|":"actorId targetId type",
   "passiveOrder|":"actorId choiceId targetId type",
-  "play|":"actorId bloomCrew bloomField bloomSight bloomSpell bloomWatch bown brambleLookout bramblePass brambleSight brambleSpell burstOrder cardId circuit circuitArea circuitSight circuitSupport circuitVariant coldStripTargetId colonySpell crewEvolution crossfire dash empOrder evacHex evolutionOps fieldRepair formation healSplit hex hexes medicalOriginId mode overload packOrder path pressureDressing purgeOrder railBreach railOrder recipientId returnVisit rime rimeField rimeLane rimeSight rimeSignature scramble shoveOrder sightOrder supplyOrder swapOrder targetId targetIds type",
+  "play|":"mantle actorId bloomCrew bloomField bloomSight bloomSpell bloomWatch bown brambleLookout bramblePass brambleSight brambleSpell burstOrder cardId circuit circuitArea circuitSight circuitSupport circuitVariant coldStripTargetId colonySpell crewEvolution crossfire dash empOrder evacHex evolutionOps fieldRepair formation healSplit hex hexes medicalOriginId mode overload packOrder path pressureDressing purgeOrder railBreach railOrder recipientId returnVisit rime rimeField rimeLane rimeSight rimeSignature scramble shoveOrder sightOrder supplyOrder swapOrder targetId targetIds type",
   "play|bloomCrew":"helperId hex id index sourceId targetId",
   "play|bloomCrew.hex":"q r",
   "play|bloomField":"building dir hex kind peer target",
@@ -118,14 +120,14 @@ const rules={
   "play|supplyOrder":"cache kind n p peer unit",
   "play|supplyOrder.p":"q r",
   "play|swapOrder":"fromId kind",
-  "structure|":"action actorId buildingId crewEvolution dischargeAim targetId type",
+  "structure|":"mantle action actorId buildingId crewEvolution dischargeAim targetId type",
   "structure|crewEvolution":"helperId hex id sourceId targetId",
   "structure|crewEvolution.hex":"q r",
-  "thaw|":"crewEvolution rime targetId type",
+  "thaw|":"mantle crewEvolution rime targetId type",
   "thaw|crewEvolution":"helperId hex id sourceId targetId",
   "thaw|crewEvolution.hex":"q r",
   "thaw|rime":"id targetId",
-  "travel|":"actorId buildingId crewEvolution exitId hex type",
+  "travel|":"mantle actorId buildingId crewEvolution exitId hex type",
   "travel|crewEvolution":"helperId hex id sourceId targetId",
   "travel|crewEvolution.hex":"q r",
   "travel|hex":"q r",
@@ -152,6 +154,7 @@ export function validateBattleCommand(input){
   for(const k of Object.keys(v)){if(!allowed.has(k)||['__proto__','prototype','constructor'].includes(k))deny();const item=v[k];if(!path&&idFields.has(k)&&!(item===null&&k==='targetId')&&!safeKey(item))deny();if(k==='choiceId'&&item!==null&&!safeKey(item))deny();walk(item,path?path+'.'+k:k,depth+1);}
  }
  walk(cmd,'',0);
+ if(own(cmd,'mantle')&&(!Array.isArray(cmd.mantle)||!cmd.mantle.length||!cmd.mantle.every(n=>Number.isSafeInteger(n)&&n>=0&&n<256)))deny();
  if(recordBytes(JSON.stringify(cmd))>MAX_BYTES)deny();
  if(cmd.team!==undefined&&!['S','N'].includes(cmd.team))deny();
  if(cmd.mode!==undefined&&cmd.mode!=='printed')deny();

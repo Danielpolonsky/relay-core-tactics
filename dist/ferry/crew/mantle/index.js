@@ -1,0 +1,128 @@
+import {paint as extrafrost,motion as mfrost} from './extra-frost.js'
+import {paint as extrasquirrels,motion as msquirrels} from './extra-squirrels.js'
+import {paint as extraaliens,motion as maliens} from './extra-aliens.js'
+import {paint as extrarobots,motion as mrobots} from './extra-robots.js'
+import {paint as robots} from './robots.js'
+import {paint as aliens} from './aliens.js'
+import {paint as squirrels} from './squirrels.js'
+import {paint as frost} from './frost.js'
+export const newcomers={...mrobots,...maliens,...msquirrels,...mfrost}
+const roster={
+ tappet:[extrarobots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ gantry:[extrarobots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ fresnel:[extrarobots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ solder:[extrarobots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ ohm:[extrarobots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ caisson:[extrarobots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ parallax:[extrarobots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ gyre:[extrarobots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ longcoil:[extrarobots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ crossbar:[extrarobots,"wingL wingR legF legN body cape off arm collar head gear","wingL wingR off legF legN body cape arm collar gear head"],
+ tick:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ puffball:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ barnacle:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ pitcher:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ cuckoo:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ vector:[extraaliens,"wingL wingR near far mid bowl cap crest face gear","wingL wingR near far mid bowl cap crest gear"],
+ lichen:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ cordyx:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ gulper:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ nightcap:[extraaliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ cleaver:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ teasel:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ filbert:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ juniper:[extrasquirrels,"tail legF legN body cape off arm collar head gear grip","off legF legN body cape arm collar head tail gear grip"],
+ bracken:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body hat cape arm collar tail gear head"],
+ sumac:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ hickory:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ yarrow:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ tamarack:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar head tail gear grip hat"],
+ outrider:[extrasquirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ tusk:[extrafrost,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ sprat:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ skiff:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ auger:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ sextant:[extrafrost,"wingL wingR legF legN body cape off arm collar head gear grip","wingL wingR off legF legN body cape arm collar gear grip head"],
+ tallow:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ lancet:[extrafrost,"legF legN body cape off arm collar head gear","off legF legN body cape arm collar gear head"],
+ brume:[extrafrost,"legF legN body cape off arm collar head gear","off legF legN body cape arm collar gear head"],
+ cairn:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ toll:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ aurora:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ hush:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ breakwater:[extrafrost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ patch:[robots,"off cape legF legN body arm collar head antenna","off arm legF legN head body pack"],
+ coil:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ loom:[robots,"wingL wingR legF legN body cape off arm collar head gear","wingL wingR off legF legN body cape arm collar gear head"],
+ spark:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ fuse:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ glint:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ zip:[robots,"wingL wingR legF legN body cape off arm collar head gear","wingL wingR off legF legN body cape arm collar gear head"],
+ hook:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ rook:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ volt:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ relay:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ bastion:[robots,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ ram:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ sentinel:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ architect:[robots,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ mechanarch:[robots,"cape gown chest off collar gear head badge","gear stem body collar head"],
+ vesper:[aliens,"tendrils cap","tendrils cap"],
+ mycel:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ leech:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ oracle:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ wisp:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ brood:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ thorn:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ maw:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ prism:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ molt:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ nexus:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ eclipse:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ stalker:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ carapace:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ grafter:[aliens,"near far mid bowl cap crest face gear","near far mid bowl cap crest gear"],
+ matriarch:[aliens,"trainL trainR off arm body head","train skirt head collar"],
+ pip:[squirrels,"tail off arm legF legN body scarf head","off arm legF legN head body scarf tail"],
+ hazel:[squirrels,"tail legF legN body cape off arm collar head gear","off legF legN body cape arm collar tail gear head"],
+ bramble:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body hat cape arm collar tail gear head"],
+ flint:[squirrels,"tail legF legN body cape arm collar head hat bow arrow off","bow arrow off arm legF legN body hat head cape collar tail"],
+ tuck:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body hat cape arm collar tail gear head"],
+ willow:[squirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ scout:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head"],
+ burrow:[squirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ oak:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ nib:[squirrels,"tail legF legN body cape off arm collar head gear grip","off legF legN body cape arm collar tail gear grip head"],
+ maple:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ kingnut:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ scrapper:[squirrels,"tail legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar tail gear head hat"],
+ dart:[squirrels,"tail legF legN body cape arm collar head hat bow arrow off","bow arrow off arm legF legN body hat head cape collar tail"],
+ waykeeper:[squirrels,"tail legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar tail gear grip head hat"],
+ kingbriar:[squirrels,"tail legs coat chest off gear collar head badge","legs coat head collar tail arm gear grip"],
+ flurry:[frost,"legF legN body cape off arm collar head gear","off legF legN body cape arm collar gear head"],
+ sleet:[frost,"wingL wingR legF legN body cape off arm collar head gear grip","wingL wingR off legF legN body cape arm collar gear grip head"],
+ rimeguard:[frost,"off legF legN body head shield","shield legF legN head body"],
+ icicle:[frost,"legF legN body cape off arm collar head gear","off legF legN body cape arm collar gear head"],
+ snowcap:[frost,"legF legN body cape off arm collar head hat gear grip","off legF legN body hat cape arm collar gear grip head"],
+ drift:[frost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head"],
+ hail:[frost,"wingL wingR legF legN body cape off arm collar head gear","wingL wingR off legF legN body cape arm collar gear head"],
+ permafrost:[frost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ glaze:[frost,"legF legN body cape off arm collar head hat gear","off legF legN body cape arm collar gear head hat"],
+ whiteout:[frost,"legF legN body cape off arm collar head hat gear grip","off legF legN body hat cape arm collar gear grip head"],
+ hoarfang:[frost,"legF legN body cape off arm collar head gear","off legF legN body cape arm collar gear head"],
+ meltwick:[frost,"legF legN body cape off arm collar head hat gear grip","off legF legN body cape arm collar gear grip head hat"],
+ wintermere:[frost,"wingL wingR gown badge head","wingL wingR gown head collar"],
+}
+export function layers(id,front,red){
+ const ref=roster[id]
+ if(!ref)return null
+ const art=ref[0](id,front,red),names=ref[front?1:2].split(' ')
+ for(const n of names)if(!art?.[n]?.trim())throw Error(id+' missing '+n)
+ return {art,names}
+}
+export function still(id,front,red){
+ const parts=layers(id,front,red)
+ if(!parts)return ''
+ const string='<path d="M66 18L54 52L72 86" stroke="#e6d2af" fill="none" stroke-width=".74"/>'
+ return parts.names.map(n=>(n==='bow'?string:'')+parts.art[n]).join('')
+}

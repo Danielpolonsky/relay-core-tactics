@@ -121,7 +121,7 @@ function pennant(tier, isOrder) {
   const [cloth, thread, shape] = silk[tier.shape]
   const mark = path('#211c25',shape) + group('scale(.81)',path(thread,shape)) +
     group('scale(.45)',path(cloth,shape)) + path('#fff5cc','M-2-3L1-4 -1-1Z')
-  const transform = isOrder ? 'translate(60 13) scale(.8)' : 'translate(75 13)'
+  const transform = isOrder ? 'translate(62 11) scale(.69)' : 'translate(78 10) scale(.78)'
   return `<g class="ferry-card-pennant" transform="${transform}">` +
     path(cloth,'M-10-16H10L9 16L0 11 -9 16Z') +
     stroke(thread,1,'M-8-14L-7 13 0 9 7 13 8-14') + mark +
@@ -179,6 +179,67 @@ function frame(kind, definition, cost, rarity, lives, color, art, level) {
   </div>`
 }
 
+// Six by seven, row major, 4px extended edge padding per tile.
+const paintings = new Map((
+  "icicle flurry sig_flurry_pounce sleet sig_sleet_feather rimeguard " +
+  "sig_rimeguard_shell sig_icicle_pierce snowcap sig_snowcap_cocoa drift sig_drift_skate " +
+  "hail sig_hail_storm permafrost sig_permafrost_fist glaze sig_glaze_polish " +
+  "whiteout sig_whiteout_deepfreeze hoarfang sig_hoarfang_fang meltwick sig_meltwick_trail " +
+  "tusk sig_tusk_shoulder sprat sig_sprat_windward skiff sig_skiff_towline " +
+  "auger sig_auger_borehole sextant sig_sextant_plotfall tallow sig_tallow_borrow " +
+  "lancet sig_lancet_keelrush brume sig_brume_fogbound cairn sig_cairn_waymark " +
+  "toll sig_toll_terms aurora sig_aurora_waylight hush sig_hush_suspend " +
+  "breakwater sig_breakwater_breakline patch sig_patch_up coil sig_brace " +
+  "loom sig_link_line spark sig_tag fuse sig_scatterburst " +
+  "glint sig_ricochet zip sig_slipstream hook sig_grapple " +
+  "rook sig_lunge volt sig_volt_capacitor relay sig_relay_orders " +
+  "bastion sig_bastion_battery ram sentinel architect sig_architect_siege " +
+  "tappet sig_tappet_piston gantry sig_gantry_hoist fresnel sig_fresnel_lens " +
+  "solder sig_solder_jumper ohm sig_ohm_ground caisson sig_caisson_plate " +
+  "parallax sig_parallax_cross gyre sig_gyre_turntable longcoil sig_longcoil_slow " +
+  "crossbar sig_crossbar_forward vesper sig_vesper_seed mycel sig_mycel_web " +
+  "leech sig_leech_drain oracle sig_oracle_vision wisp sig_wisp_rift " +
+  "brood sig_brood_pool thorn sig_thorn_snare maw sig_maw_bite " +
+  "prism sig_prism_ray molt sig_molt_shed nexus sig_nexus_fold " +
+  "eclipse sig_eclipse_nova stalker carapace grafter sig_grafter_husk " +
+  "tick sig_tick_vein puffball sig_puffball_burst barnacle sig_barnacle_cement " +
+  "pitcher sig_pitcher_nectar cuckoo sig_cuckoo_egg vector sig_vector_flyby " +
+  "lichen sig_lichen_skin cordyx sig_cordyx_walk gulper sig_gulper_swallow " +
+  "nightcap sig_nightcap_chain pip sig_pip_scamper hazel sig_hazel_harvest " +
+  "bramble sig_bramble_wall flint sig_flint_slingshot tuck sig_tuck_rob " +
+  "willow sig_willow_trail scout sig_scout_signal burrow sig_burrow_tunnel " +
+  "oak sig_oak_shelter nib sig_nib_cache maple sig_maple_trade " +
+  "kingnut sig_kingnut_decree scrapper dart waykeeper sig_waykeeper_decoy " +
+  "cleaver sig_cleaver_yank teasel sig_teasel_goad filbert sig_filbert_bait " +
+  "juniper sig_juniper_drop bracken sig_bracken_burst sumac sig_sumac_spoils " +
+  "hickory sig_hickory_deadfall yarrow sig_yarrow_wrong tamarack sig_tamarack_acorn " +
+  "outrider sig_outrider_ride sig_siphon sig_intercept sig_reel_in sig_pulse " +
+  "sig_primer sig_consume_signal sig_snatch sig_repulsor sig_backstep cmd_dash " +
+  "cmd_strike cmd_shove cmd_swap cmd_guard cmd_mark cmd_bolt " +
+  "cmd_repair cmd_cleanse cmd_jam sig_volt_arc sig_relay_gate sig_bastion_siege " +
+  "sig_vesper_bloom sig_mycel_grow sig_leech_harvest sig_oracle_doom sig_wisp_veil sig_brood_chorus " +
+  "sig_thorn_barb sig_maw_tug sig_prism_shell sig_molt_adapt sig_nexus_awakening sig_eclipse_dark " +
+  "sig_pip_pocket sig_hazel_feast sig_bramble_stampede sig_flint_bomb sig_tuck_ransom sig_willow_rally " +
+  "sig_scout_ambush sig_burrow_trap sig_oak_ram sig_nib_volley sig_maple_pantry sig_kingnut_crown " +
+  "fac_overcharge fac_discharge fac_grid fac_vent fac_reboot fac_rail " +
+  "fac_seed fac_bloom fac_rupture fac_tendrils fac_exchange fac_miasma " +
+  "fac_forage fac_barrage fac_picnic fac_pincer fac_rally fac_cache " +
+  "build_relay_pylon build_charge_generator build_arc_turret build_phase_gate build_spore_organ build_mycel_root " +
+  "build_tunnel_entrance build_acorn_cache sig_flurry_snowball sig_sleet_read sig_rimeguard_shelter sig_icicle_cut " +
+  "sig_snowcap_blanket sig_drift_froststep sig_hail_hailstone sig_permafrost_avalanche sig_glaze_compress sig_whiteout_veil " +
+  "sig_hoarfang_howl sig_meltwick_glow fac_rime_frostbite fac_rime_flashfreeze fac_rime_icebolt fac_rime_shatter " +
+  "fac_rime_snowdrift fac_rime_shelter fac_rime_slide fac_rime_whiteout mechanarch matriarch " +
+  "kingbriar wintermere"
+).split(' ').map((id,index)=>[id,index]))
+function painting(id) {
+  const index=paintings.get(id)
+  if(index==null)return null
+  const page=Math.floor(index/42)
+  const pos=(n,span)=>((n*184+4)*100/span).toFixed(5)+'%'
+  const xy=pos(index%6,928)+' '+pos(Math.floor(index/6)%7,1112)
+  return `<div class="fc-oil fc-sheet-${page}" aria-hidden="true"><div class="ferry-card-subject" style="background-position:${xy}"></div></div>`
+}
+
 const e01 = new Set(['patch','pip','rimeguard','vesper'])
 function landscape(faction) {
   return Object.hasOwn(realm,faction) ? realm[faction] : realm.neutral
@@ -186,6 +247,8 @@ function landscape(faction) {
 
 export function crewCard(character, cost, rarity, lives = null, level = 0) {
   const [scene, sky, base] = landscape(character.faction)
+  const face=painting(character.id)
+  if(face)return frame('crew',character,cost,rarity,lives,base,face,level)
   const portrait = e01.has(character.id) ?
     '<div class="ferry-card-subject ferry-card-atlas"></div>' :
     `<div class="ferry-card-subject ferry-card-portrait">${crewPortrait(character.id)}</div>`
@@ -195,8 +258,23 @@ export function crewCard(character, cost, rarity, lives = null, level = 0) {
   return frame('crew',character,cost,rarity,lives,base,art,level)
 }
 
+// Older signatures without a printed faction use the owner's colors.
+const inheritedFaction={"sig_brace": "robots", "sig_link_line": "robots", "sig_tag": "robots", "sig_scatterburst": "robots", "sig_ricochet": "robots", "sig_slipstream": "robots", "sig_grapple": "robots", "sig_lunge": "robots"}
 export function orderCard(card,cost,rarity,level = 0) {
+  if(!card.faction && Object.hasOwn(inheritedFaction,card.id))card={...card,faction:inheritedFaction[card.id]}
   const [,sky,base,hill] = landscape(card.faction)
+  const face=painting(card.id)
+  if(face)return frame('order',card,cost,rarity,null,base,face,level)
+  return illustratedOrder(card,cost,rarity,level,sky,base,hill)
+}
+
+// The Practice ticket consumes the vector target, independently of card art.
+export function practiceTarget(card) {
+  const [,sky,base,hill]=landscape(card.faction)
+  return illustratedOrder(card,1,undefined,0,sky,base,hill)
+}
+
+function illustratedOrder(card,cost,rarity,level,sky,base,hill) {
   const design = Object.hasOwn(painted,card.id) ? painted[card.id] : null
   const [place,subject]=design ? [] : orderPlate(card)||[]
   const symbol = design ? group('translate(1 15) scale(.90 .84)',design[0]) :

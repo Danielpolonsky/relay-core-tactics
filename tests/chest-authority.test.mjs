@@ -21,8 +21,8 @@ test('Actual complete server-generated campaign victory: accepted user commands 
  const concurrent=await Promise.all(Array.from({length:5},()=>request(h.api,aliceToken,{op:'settle',matchId:r.matchId}).then(async res=>{assert.equal(res.status,200);return res.json()})));
  const first=concurrent[0];for(const x of concurrent)assert.deepEqual(x.receipt,first.receipt);
  assert.equal(first.receipt.generalXP.xpGranted,catalog.rules.generalXPWin);assert.equal(first.chest.type,'circuit');assert.equal(first.chest.status,'unopened');assert.equal(first.chest.sealedDrops,undefined);
- assert.equal(first.receipt.research.pointsAfter,0);assert.equal(first.receipt.research.rewards.length,1);assert.equal(first.receipt.research.rewards[0].id,'wisp');
- const v=await h.collections.loadAccountCollection('alice');assert.equal(v.verifiedWins,before.verifiedWins+1);assert.equal(v.generals.mechanarch.xp,catalog.rules.generalXPWin);assert.ok(v.items.wisp&&!v.campaign.owned.includes('aliens'));assert.equal(v.earnedDrops,before.earnedDrops+1);
+ assert.equal(first.receipt.research.pointsAfter,0);assert.equal(first.receipt.research.rewards.length,1);assert.equal(first.receipt.research.rewards[0].id,'patch');
+ const v=await h.collections.loadAccountCollection('alice');assert.equal(v.verifiedWins,before.verifiedWins+1);assert.equal(v.generals.mechanarch.xp,catalog.rules.generalXPWin);assert.equal(v.items.patch.copies,before.items.patch.copies+catalog.rules.researchCopies.common);assert.ok(!v.items.wisp&&!v.campaign.owned.includes('aliens'));assert.equal(v.earnedDrops,before.earnedDrops+1);
  const inv=await (await request(h.api,aliceToken)).json();assert.equal(inv.chests.length,1);
  assert.ok(!JSON.stringify(inv).includes('sealedDrops'));assert.equal(inv.research.points,0);
  const id=first.chest.id;
@@ -95,11 +95,12 @@ test('Authoritative store refuses browser import HTTP, no authenticated collecti
  try{
   const a=createAuthoritativeCollectionStore({store:localStore(dir),catalog});const p=profile('robots');p.stamps=1;
   await a.provisionVerifiedCollection('alice',p);const service=createChestService({catalog,collections:a,journal:{loadVerifiedMatch:()=>{throw Error('No canonical match')}} ,policy,allowPrivateTest:true});
-  await service.setResearchTarget('alice','wisp');
-  await assert.rejects(service.setResearchTarget('alice','sig_patch_up'),/crew/);
+  await service.setResearchTarget('alice','patch');
+  await assert.rejects(service.setResearchTarget('alice','wisp'),/Unlock this card/);
+  await assert.rejects(service.setResearchTarget('alice','mechanarch'),/crew or action/);
   const restarted=createAuthoritativeCollectionStore({store:localStore(dir),catalog});
   const b=createChestService({catalog,collections:restarted,journal:{loadVerifiedMatch:()=>{throw Error('No canonical match')}},policy,allowPrivateTest:true});
-  assert.equal((await b.getResearch('alice')).tracked,'wisp');assert.equal((await b.getResearch('alice')).points,1);
+  assert.equal((await b.getResearch('alice')).tracked,'patch');assert.equal((await b.getResearch('alice')).points,1);
   const old=await restarted.loadAccountCollection('alice');await restarted.provisionVerifiedCollection('alice',profile('aliens'));assert.deepEqual(await restarted.loadAccountCollection('alice'),old);
   await assert.rejects(b.getChests('nobody'),/Authoritative collection unavailable/);
   assert.throws(()=>createChestService({catalog,collections:restarted,journal:{loadVerifiedMatch(){}},policy}),/not approved/);
@@ -114,12 +115,13 @@ test('Automatic terminal match flow provides immediate real chest; reload is ide
  assert.deepEqual(again.receipt,last.reward.receipt);assert.deepEqual(await h.reopen().getChests('alice'),await h.service.getChests('alice'));
  console.log('AUTOMATIC_TERMINAL_REWARD',JSON.stringify({commands:result.commands,chestId:last.reward.chest.id,available:true,rewardPending:last.rewardPending}));
 });
-test('Legacy spell pin migration keeps earned Research Points, pending choices and copies',async()=>{
+test('An undiscovered pin clears and an owned action pin stays, with all earned Research Points, pending choices and copies',async()=>{
  const store=memory(),collections=createAuthoritativeCollectionStore({store,catalog});
- const p=profile('robots');p.tracked='sig_patch_up';p.stamps=1;p.pending.legacy={grantId:'legacy',choices:[{id:'patch',count:2}]};
+ const p=profile('robots');p.tracked='wisp';p.stamps=1;p.pending.legacy={grantId:'legacy',choices:[{id:'patch',count:2}]};
  const provisioned=await collections.provisionVerifiedCollection('legacyuser',p);assert.equal(provisioned.tracked,null);assert.equal(provisioned.stamps,1);assert.deepEqual(provisioned.pending,p.pending);assert.deepEqual(provisioned.items,p.items);
  const service=createChestService({catalog,collections,journal:{loadVerifiedMatch(){}},policy,allowPrivateTest:true});
  assert.equal((await service.getResearch('legacyuser')).tracked,null);assert.equal((await service.getResearch('legacyuser')).points,1);
+ await service.setResearchTarget('legacyuser','sig_patch_up');assert.equal((await service.getResearch('legacyuser')).tracked,'sig_patch_up');
 });
 
 test('Actual non-concession ranked match with two authenticated test seats replays the real accepted battle orders and auto-settles each side independently',async()=>{

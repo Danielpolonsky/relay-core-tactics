@@ -1,3 +1,5 @@
+import {special} from './mantle/special.js'
+import {layers,newcomers} from './mantle/index.js'
 // The crew as jointed puppets. Every shape comes from the drawings in
 // field.js; only limbs that are printed as one silhouette there (two legs, two
 // sleeves) are cut apart here so they can walk, reach and strike.
@@ -102,6 +104,13 @@ const crowned={
    gown,...front?[{name:'badge',bone:'torso',art:m.badge}]:[],{name:'head',bone:'head',art:m.head,bulge:[50,34,28,24]},...front?[]:[{name:'collar',bone:'torso',art:m.collar}]]}}
 }
 export function plan(id,front){
+ if(id==="vector"){
+  const rig=plan(newcomers[id].base,front)
+  rig.bones.wingL={at:[46,36],up:"cap"};rig.bones.wingR={at:[57,36],up:"cap"}
+  rig.layers.unshift({name:"wingL",bone:"wingL"},{name:"wingR",bone:"wingR"})
+  return rig
+ }
+ if(Object.hasOwn(newcomers,id))id=newcomers[id].base
  if(!Object.hasOwn(profiles,id))return null
  if(crowned[id])return crowned[id](front)
  return profiles[id][0]==='bloom'?blossom(id,front):robed(id,front)
@@ -124,9 +133,25 @@ function grid([x,y,w,h],step){
  return [V,T]
 }
 // Both views of one character, packed on a sheet of their own.
-export function sheet(id,quality=1){
+export function dressed(id,front,red=false){
+ const rig=plan(id,front)||special(id,front)
+ const parts=layers(id,front,red)
+ const tip={tick:[96,56],puffball:[81,74],barnacle:[77,39],pitcher:[77,70],cuckoo:[80,65],vector:[98,92],lichen:[80,33],cordyx:[88,46],gulper:[81,46],nightcap:[90,30],cleaver:[96,17],teasel:[89,-6],filbert:[80,28],juniper:[83,20],bracken:[104,36],sumac:[105,57],hickory:[106,3],yarrow:[84,16],tamarack:[104,11],outrider:[86,-12],tappet:[99,59],gantry:[76,8],fresnel:[76,30],solder:[75,4],ohm:[76,5],parallax:[76,30],longcoil:[77,-11],crossbar:[76,18],sleet:[78,21],whiteout:[81,18],permafrost:[82,21]}[id]
+ if(tip&&rig)rig.marks.tip=tip
+ if(!rig||!parts)throw Error('Missing Mantle rig for '+id)
+ // Preserve all animation bindings but put the sword hand in front of the tail.
+ // The bedroll and acorn fill the rear head slot, but travel with the pack.
+ if(!front && (id==='juniper'||id==='tamarack')){
+  const load=rig.layers.find(l=>l.name==='head')
+  load.bone='torso';delete load.bulge
+ }
+ if(!front && ['kingbriar','juniper','tamarack'].includes(id))rig.layers.sort((a,b)=>parts.names.indexOf(a.name)-parts.names.indexOf(b.name))
+ for(const L of rig.layers)L.art=parts.art[L.name]
+ return rig
+}
+export function sheet(id,quality=1,red=false){
  const views={},all=[],k=UNIT*quality
- for(const view of ['front','back']){const rig=plan(id,view==='front');if(rig){views[view]=rig;all.push(...rig.layers)}}
+ for(const view of ['front','back']){const rig=dressed(id,view==='front',red);if(rig){views[view]=rig;all.push(...rig.layers)}}
  const boxes=bounds(all.map(L=>L.art)),W=1024;let x=0,y=0,row=0;const drawn=[]
  all.forEach((L,i)=>{L.box=boxes[i]})
  for(const L of [...all].sort((a,b)=>b.box[3]-a.box[3])){

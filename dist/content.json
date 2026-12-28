@@ -1412,6 +1412,1210 @@
         ]
       },
       "identity": "Warm care"
+    },
+    {
+      "id": "tappet",
+      "deploymentCost": 2,
+      "name": "Tappet",
+      "maxHealth": 4,
+      "role": "Momentum striker",
+      "signatureCardIds": [
+        "sig_tappet_piston"
+      ],
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Flywheel",
+        "text": "After a paid basic Move ends at least 2 hexes from its start, Tappet’s next basic attack this turn deals +1 damage to crew. Does not stack; expires at turn end.",
+        "short": "After a paid basic Move ends at least 2 hexes from its start, Tappet’s next basic attack this turn deals +1 damage to crew. Does not stack; expires at turn end.",
+        "points": [
+          "After a paid basic Move ends at least 2 hexes from its start, Tappet’s next basic attack this turn deals +1 damage to crew. Does not stack; expires at turn end."
+        ]
+      },
+      "identity": "Momentum striker",
+      "concept": "A valve-train courier who treats every corridor as a cylinder and itself as the piston.",
+      "combo": "Basic Move 2 hexes, cast Overcharge on Tappet, then attack for 3 damage.",
+      "counter": "Crowd its lanes with crew: Flywheel needs a clear route ending 2 hexes away and beside its victim.",
+      "ruling": "Distance is measured from start to final hex, not steps walked. Piston Rush is a card move, so it never arms Flywheel or spends the basic Move."
+    },
+    {
+      "id": "gantry",
+      "deploymentCost": 2,
+      "name": "Gantry",
+      "maxHealth": 6,
+      "role": "Formation crane",
+      "signatureCardIds": [
+        "sig_gantry_hoist"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Crane Cradle",
+        "text": "Once per your turn, when a card moves another friendly crew and it ends adjacent to Gantry, give that crew 1 shield.",
+        "short": "Once per your turn, when a card moves another friendly crew and it ends adjacent to Gantry, give that crew 1 shield.",
+        "points": [
+          "Once per your turn, when a card moves another friendly crew and it ends adjacent to Gantry, give that crew 1 shield."
+        ]
+      },
+      "identity": "Formation crane",
+      "concept": "A retired dockyard crane that still files crewmates by weight, height and temper.",
+      "combo": "Hoist Sentinel beside Volt and Gantry so Powered armor triggers at your next turn start.",
+      "counter": "Fill the hexes around Gantry; with no free landing spot Hoist cannot be cast.",
+      "ruling": "Hoist resolves its movement first, then Crane Cradle checks adjacency. Gantry moving itself, or an ally’s basic Move, never triggers the passive."
+    },
+    {
+      "id": "fresnel",
+      "deploymentCost": 2,
+      "name": "Fresnel",
+      "maxHealth": 4,
+      "role": "Lens gunner",
+      "signatureCardIds": [
+        "sig_fresnel_lens"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Long Focus",
+        "text": "Fresnel’s basic attacks against crew exactly 2 hexes away remove 1 shield before dealing damage.",
+        "short": "Fresnel’s basic attacks against crew exactly 2 hexes away remove 1 shield before dealing damage.",
+        "points": [
+          "Fresnel’s basic attacks against crew exactly 2 hexes away remove 1 shield before dealing damage."
+        ]
+      },
+      "identity": "Lens gunner",
+      "concept": "A lighthouse lamp that grew bored of warning ships and began correcting them.",
+      "combo": "Use Reel In to set an enemy on the line, then strike it behind its front guard with Burning Lens.",
+      "counter": "Send a durable unit along the same line behind your wounded one, or step off the six straight directions.",
+      "ruling": "Farthest means greatest hex distance before terrain. Generals and buildings are ignored, neither hit nor blocking. With no enemy crew in line the card cannot be cast."
+    },
+    {
+      "id": "solder",
+      "deploymentCost": 2,
+      "name": "Solder",
+      "maxHealth": 5,
+      "role": "Circuit linker",
+      "signatureCardIds": [
+        "sig_solder_jumper"
+      ],
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Firm Joint",
+        "text": "While adjacent to at least two friendly robots or finished robot buildings, prevent the first enemy push or pull on Solder each rival turn.",
+        "short": "While adjacent to at least two friendly robots or finished robot buildings, prevent the first enemy push or pull on Solder each rival turn.",
+        "points": [
+          "While adjacent to at least two friendly robots or finished robot buildings, prevent the first enemy push or pull on Solder each rival turn."
+        ]
+      },
+      "identity": "Circuit linker",
+      "concept": "A bench tech convinced every argument is just two parts that have not met properly.",
+      "combo": "With Solder beside Volt, cable a distant Arc Turret to power it, then pay its normal 1 energy to fire.",
+      "counter": "Knock Solder out or drag the power source away before the next turn starts; the cable breaks with Solder.",
+      "ruling": "The cable persists at any distance after cast. It grants no attack range, passive adjacency, Gate travel or repair access. At turn start, resolve powered effects before removing it."
+    },
+    {
+      "id": "ohm",
+      "deploymentCost": 3,
+      "name": "Ohm",
+      "maxHealth": 7,
+      "role": "Damage conductor",
+      "signatureCardIds": [
+        "sig_ohm_ground"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Load Path",
+        "text": "Once per rival turn, while Ohm is in a powered Circuit, when an adjacent friendly crew would lose health to an enemy hit, Ohm loses 1 health and prevents 1 of that loss.",
+        "short": "Once per rival turn, while Ohm is in a powered Circuit, when an adjacent friendly crew would lose health to an enemy hit, Ohm loses 1 health and prevents 1 of that loss.",
+        "points": [
+          "Once per rival turn, while Ohm is in a powered Circuit, when an adjacent friendly crew would lose health to an enemy hit, Ohm loses 1 health and prevents 1 of that loss."
+        ]
+      },
+      "identity": "Damage conductor",
+      "concept": "Measures trouble in units of itself and has never once complained about the reading.",
+      "combo": "Place Ohm between Volt and Rook. Load Path protects Rook, then Ground Out clears the attackers it drew.",
+      "counter": "Separate Ohm from Volt, the general and Generators; without power it protects nobody.",
+      "ruling": "Redirected loss ignores shields and armor and cannot trigger counterfire. Ohm must have more health than the amount redirected. Ground Out checks damage and pushes before retaliation."
+    },
+    {
+      "id": "caisson",
+      "deploymentCost": 3,
+      "name": "Caisson",
+      "maxHealth": 6,
+      "role": "Barrier engineer",
+      "signatureCardIds": [
+        "sig_caisson_plate"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Set Footing",
+        "text": "At your turn end, if Caisson did not change hexes during that turn, gain 1 shield.",
+        "short": "At your turn end, if Caisson did not change hexes during that turn, gain 1 shield.",
+        "points": [
+          "At your turn end, if Caisson did not change hexes during that turn, gain 1 shield."
+        ]
+      },
+      "identity": "Barrier engineer",
+      "concept": "Builds walls the way others make small talk, promptly and with no exit.",
+      "combo": "Hook uses Grapple to pull a diver in, then Drop Plate closes the hex it would retreat through.",
+      "counter": "Shoot over the plate, go around it, or break it with one 3-damage attack from Rook or Ram.",
+      "ruling": "Plates take basic attack and explicit area damage but have no shield or statuses. A placement may close a route; pathing simply treats the hex as occupied."
+    },
+    {
+      "id": "parallax",
+      "deploymentCost": 3,
+      "name": "Parallax",
+      "maxHealth": 4,
+      "role": "Crossfire spotter",
+      "signatureCardIds": [
+        "sig_parallax_cross"
+      ],
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Second Angle",
+        "text": "Once per your turn, Parallax’s basic attack may use line of sight from an adjacent friendly robot crew. Range is still measured from Parallax.",
+        "short": "Once per your turn, Parallax’s basic attack may use line of sight from an adjacent friendly robot crew. Range is still measured from Parallax.",
+        "points": [
+          "Once per your turn, Parallax’s basic attack may use line of sight from an adjacent friendly robot crew. Range is still measured from Parallax."
+        ]
+      },
+      "identity": "Crossfire spotter",
+      "concept": "Two eyes, two opinions, and an absolute certainty wherever they agree.",
+      "combo": "Zip runs to the far flank, giving Parallax the 3-hex spread for a 3-damage Cross Angle.",
+      "counter": "Isolate the target from one shooter: breaking either sightline stops the whole shot.",
+      "ruling": "Choose the ally on cast. It is a witness, not a source: it spends nothing, triggers no hit effects and is not exposed to counterfire. Damage is one hit from Parallax."
+    },
+    {
+      "id": "gyre",
+      "deploymentCost": 3,
+      "name": "Gyre",
+      "maxHealth": 6,
+      "role": "Formation turner",
+      "signatureCardIds": [
+        "sig_gyre_turntable"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Centrifuge",
+        "text": "Once on your turn, Mark one enemy that a card moves into or out of Gyre’s adjacent hexes. Pick one if several qualify.",
+        "short": "Once on your turn, Mark one enemy that a card moves into or out of Gyre’s adjacent hexes. Pick one if several qualify.",
+        "points": [
+          "Once on your turn, Mark one enemy that a card moves into or out of Gyre’s adjacent hexes. Pick one if several qualify."
+        ]
+      },
+      "identity": "Formation turner",
+      "concept": "Once ran a carousel, and regards every battle line as a ride that has not started.",
+      "combo": "Turn an enemy guard past Gyre so Centrifuge Marks it, then cast Overload for 3 damage.",
+      "counter": "Anchor a ring with a building or Rooted crew, or spread out so a turn helps nobody.",
+      "ruling": "Crew facing terrain, a staying unit or an illegal hex stay. Repeat this check until stable, then all others move together. Empty ring hexes are valid destinations. Moves are not pushes."
+    },
+    {
+      "id": "longcoil",
+      "deploymentCost": 3,
+      "name": "Longcoil",
+      "maxHealth": 5,
+      "role": "Lane gunner",
+      "signatureCardIds": [
+        "sig_longcoil_slow"
+      ],
+      "faction": "robots",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Recoil Rail",
+        "text": "Once per your turn, after a basic attack on an enemy exactly 2 hexes away, Longcoil may move 1 free hex directly away from it.",
+        "short": "Once per your turn, after a basic attack on an enemy exactly 2 hexes away, Longcoil may move 1 free hex directly away from it.",
+        "points": [
+          "Once per your turn, after a basic attack on an enemy exactly 2 hexes away, Longcoil may move 1 free hex directly away from it."
+        ]
+      },
+      "identity": "Lane gunner",
+      "concept": "Fires today at where you will regret standing tomorrow.",
+      "combo": "Lay Slow Round across a lane, then use Siege Formation to Root a crew standing on it.",
+      "counter": "The line is public: leave it, or screen a weak ally with a durable one nearer its origin.",
+      "ruling": "The round keeps its original hexes if Longcoil moves, and is cancelled if Longcoil is knocked out. Allies, generals and buildings neither block nor take damage. Turn-start healing resolves first."
+    },
+    {
+      "id": "crossbar",
+      "deploymentCost": 3,
+      "name": "Crossbar",
+      "maxHealth": 5,
+      "role": "Signal router",
+      "signatureCardIds": [
+        "sig_crossbar_forward"
+      ],
+      "faction": "robots",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Patch Bay",
+        "text": "Once per your turn, after a card gives shield to friendly crew in Crossbar’s powered Circuit, you may move 1 of that shield to another crew in the same Circuit with less than 3.",
+        "short": "Once per your turn, after a card gives shield to friendly crew in Crossbar’s powered Circuit, you may move 1 of that shield to another crew in the same Circuit with less than 3.",
+        "points": [
+          "Once per your turn, after a card gives shield to friendly crew in Crossbar’s powered Circuit, you may move 1 of that shield to another crew in the same Circuit with less than 3."
+        ]
+      },
+      "identity": "Signal router",
+      "concept": "Every message in the Circuit passes through its hands, and a few arrive improved.",
+      "combo": "Forward to Zip on the flank, then have Volt cast Pulse through Zip’s position from safety.",
+      "counter": "Break the Circuit to stop Patch Bay, and keep fragile crew away from every robot, not just the armed one.",
+      "ruling": "Only the printed target check uses the Exit; bounces and splash follow normally from the target. It cannot target generals or buildings. If the Exit is knocked out first, the call ends unused."
+    },
+    {
+      "id": "tick",
+      "deploymentCost": 2,
+      "name": "Tick",
+      "maxHealth": 4,
+      "role": "Pursuer",
+      "signatureCardIds": [
+        "sig_tick_vein"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Latched On",
+        "text": "After your first basic attack each turn damages an infected enemy crew's health, latch to it until your next turn starts. The first time it walks, Tick moves into the last hex it left, if free. The latch then ends. A Rooted or Frozen Tick stays put.",
+        "short": "After your first basic attack each turn damages an infected enemy crew's health, latch to it until your next turn starts. The first time it walks, Tick moves into the last hex it left, if free. The latch then ends. A Rooted or Frozen Tick stays put.",
+        "points": [
+          "After your first basic attack each turn damages an infected enemy crew's health, latch to it until your next turn starts. The first time it walks, Tick moves into the last hex it left, if free. The latch then ends. A Rooted or Frozen Tick stays put."
+        ]
+      },
+      "identity": "Pursuer",
+      "concept": "It picks one host, holds on and lets dinner do the walking.",
+      "combo": "Vesper casts Spore Needle, then Tick attacks the infected target and follows its retreat.",
+      "counter": "Walk the host toward your guards so Tick follows into a bad position, or cleanse it before Tick attacks.",
+      "ruling": "Latch checks after the entire walk. If the last vacated hex is occupied, Tick stays and the latch still ends. Pushes, pulls, swaps and blinks do not trigger it."
+    },
+    {
+      "id": "puffball",
+      "deploymentCost": 1,
+      "name": "Puffball",
+      "maxHealth": 3,
+      "role": "Living hazard",
+      "signatureCardIds": [
+        "sig_puffball_burst"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Rupture Sac",
+        "text": "When Puffball is knocked out, add 1 Spore to each enemy crew within 1 of its hex.",
+        "short": "When Puffball is knocked out, add 1 Spore to each enemy crew within 1 of its hex.",
+        "points": [
+          "When Puffball is knocked out, add 1 Spore to each enemy crew within 1 of its hex."
+        ]
+      },
+      "identity": "Living hazard",
+      "concept": "It is cheerful, fragile and deeply unpleasant to step on.",
+      "combo": "Burst beside two enemies, then Eclipse consumes the new Spores with Spore Nova.",
+      "counter": "Attack from 2 hexes away and keep crew spread out.",
+      "ruling": "Early Burst's health loss is not a hit and cannot trigger counterfire. It cannot knock Puffball out, so one cast never also triggers Rupture Sac."
+    },
+    {
+      "id": "barnacle",
+      "deploymentCost": 2,
+      "name": "Barnacle",
+      "maxHealth": 6,
+      "role": "Anchor healer",
+      "signatureCardIds": [
+        "sig_barnacle_cement"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Filter Feed",
+        "text": "At your turn end, if Barnacle has not changed hexes this turn, remove 1 Spore from an adjacent enemy crew to heal the most wounded other crew ally within 2 for 1. If nobody needs healing, remove nothing.",
+        "short": "At your turn end, if Barnacle has not changed hexes this turn, remove 1 Spore from an adjacent enemy crew to heal the most wounded other crew ally within 2 for 1. If nobody needs healing, remove nothing.",
+        "points": [
+          "At your turn end, if Barnacle has not changed hexes this turn, remove 1 Spore from an adjacent enemy crew to heal the most wounded other crew ally within 2 for 1. If nobody needs healing, remove nothing."
+        ]
+      },
+      "identity": "Anchor healer",
+      "concept": "It chose this rock, these friends and absolutely no further travel.",
+      "combo": "Hold Maw in range with Cement while Filter Feed heals it from an adjacent infected enemy.",
+      "counter": "Displace Barnacle before it casts Cement, or attack the pair while neither can retreat.",
+      "ruling": "Any hex change that turn stops Filter Feed, even if Barnacle returns to its starting hex. If either Cement partner is knocked out, the other remains fixed until expiry."
+    },
+    {
+      "id": "pitcher",
+      "deploymentCost": 2,
+      "name": "Pitcher",
+      "maxHealth": 5,
+      "role": "Bait setter",
+      "signatureCardIds": [
+        "sig_pitcher_nectar"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Slick Rim",
+        "text": "Once per rival turn, the first enemy crew to end a walk within 1 of Pitcher gains 1 Spore.",
+        "short": "Once per rival turn, the first enemy crew to end a walk within 1 of Pitcher gains 1 Spore.",
+        "points": [
+          "Once per rival turn, the first enemy crew to end a walk within 1 of Pitcher gains 1 Spore."
+        ]
+      },
+      "identity": "Bait setter",
+      "concept": "It has learned that enemies read warning signs more carefully than menus.",
+      "combo": "Place Nectar beside Thorn, then punish an enemy who stops there with Tendril Snare.",
+      "counter": "Eat Nectar when the heal matters more than the Spores, or walk past without stopping.",
+      "ruling": "An enemy ending on Nectar beside Pitcher heals first, then gains 2 Spores from Nectar and 1 from Slick Rim, up to the cap of 3."
+    },
+    {
+      "id": "cuckoo",
+      "deploymentCost": 2,
+      "name": "Cuckoo",
+      "maxHealth": 4,
+      "role": "Support thief",
+      "signatureCardIds": [
+        "sig_cuckoo_egg"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Nest Thief",
+        "text": "Once per turn, when Cuckoo’s basic attack removes enemy shield, Cuckoo gains 1 shield after the hit.",
+        "short": "Once per turn, when Cuckoo’s basic attack removes enemy shield, Cuckoo gains 1 shield after the hit.",
+        "points": [
+          "Once per turn, when Cuckoo’s basic attack removes enemy shield, Cuckoo gains 1 shield after the hit."
+        ]
+      },
+      "identity": "Support thief",
+      "concept": "It leaves an egg, takes the blankets and calls this an exchange.",
+      "combo": "Put an Egg on a wounded enemy, then have Leech attack so healing becomes an awkward answer.",
+      "counter": "Spend a small heal or shield to clear the Egg before using a large one.",
+      "ruling": "Count only the gain that would actually fit under health and shield caps. If one effect heals and shields, resolve healing first; only that part spends the Egg. If Cuckoo is off the board, the gain is still prevented but grants nothing."
+    },
+    {
+      "id": "vector",
+      "deploymentCost": 3,
+      "name": "Vector",
+      "maxHealth": 4,
+      "role": "Disease runner",
+      "signatureCardIds": [
+        "sig_vector_flyby"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 3,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Dirty Wings",
+        "text": "Once per turn, when your basic Move starts within 1 of an infected enemy crew and ends within 1 of a different enemy crew, add 1 Spore to the second.",
+        "short": "Once per turn, when your basic Move starts within 1 of an infected enemy crew and ends within 1 of a different enemy crew, add 1 Spore to the second.",
+        "points": [
+          "Once per turn, when your basic Move starts within 1 of an infected enemy crew and ends within 1 of a different enemy crew, add 1 Spore to the second."
+        ]
+      },
+      "identity": "Disease runner",
+      "concept": "It has visited every patient today and washed its feet after none of them.",
+      "combo": "Fly over two enemies, then Prism uses Splinter Ray on one while the other is infected.",
+      "counter": "Avoid straight lines, block landing hexes or Root Vector before it reaches your group.",
+      "ruling": "Resolve enemies in path order before landing, then landing hex effects. Knocking one out does not stop the flight. Flyby is not a basic Move, so it does not trigger Dirty Wings."
+    },
+    {
+      "id": "lichen",
+      "deploymentCost": 3,
+      "name": "Lichen",
+      "maxHealth": 5,
+      "role": "Symbiosis support",
+      "signatureCardIds": [
+        "sig_lichen_skin"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Symbiosis",
+        "text": "The first time on each of your turns Lichen or a Bloom crew ally within 3 of it damages an infected enemy's health, heal the most wounded allied Bloom crew within 3 of the attacker for 1. Can heal the attacker or Lichen, but not generals.",
+        "short": "The first time on each of your turns Lichen or a Bloom crew ally within 3 of it damages an infected enemy's health, heal the most wounded allied Bloom crew within 3 of the attacker for 1. Can heal the attacker or Lichen, but not generals.",
+        "points": [
+          "The first time on each of your turns Lichen or a Bloom crew ally within 3 of it damages an infected enemy's health, heal the most wounded allied Bloom crew within 3 of the attacker for 1. Can heal the attacker or Lichen, but not generals."
+        ]
+      },
+      "identity": "Symbiosis support",
+      "concept": "It is two organisms in one body, and both insist you should rest.",
+      "combo": "Give Stalker Shared Skin, then use its claws on an infected target to trigger Symbiosis.",
+      "counter": "Cleanse infected crew to stop the heal, or focus Lichen while it is sharing damage.",
+      "ruling": "Apply shield and armor before Shared Skin. The transferred health loss is not a hit and cannot be shared again. If Lichen has left the board, the link ends and the target takes the full damage."
+    },
+    {
+      "id": "cordyx",
+      "deploymentCost": 4,
+      "name": "Cordyx",
+      "maxHealth": 5,
+      "role": "Host controller",
+      "signatureCardIds": [
+        "sig_cordyx_walk"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Loose Strings",
+        "text": "At your turn start, choose one enemy crew within 3 that has 3 Spores. It deals 1 damage to one of its crew teammates within 1. Its Spores remain.",
+        "short": "At your turn start, choose one enemy crew within 3 that has 3 Spores. It deals 1 damage to one of its crew teammates within 1. Its Spores remain.",
+        "points": [
+          "At your turn start, choose one enemy crew within 3 that has 3 Spores. It deals 1 damage to one of its crew teammates within 1. Its Spores remain."
+        ]
+      },
+      "identity": "Host controller",
+      "concept": "It never raises its voice. The hosts already know which way to walk.",
+      "combo": "Use Seed the Host, then Puppet Walk that enemy into Brood's visible Brood Pool.",
+      "counter": "Cleanse a host at 2 Spores and keep infected crew away from teammates.",
+      "ruling": "Puppet Walk is forced movement and uses none of the host's Moves. Resolve each hex effect before the next step. If the host is knocked out or Rooted, stop; only a surviving host can deal the final damage. If there is no adjacent teammate, skip the damage. A forced hit cannot trigger another forced hit."
+    },
+    {
+      "id": "gulper",
+      "deploymentCost": 4,
+      "name": "Gulper",
+      "maxHealth": 7,
+      "role": "Predator and rescuer",
+      "signatureCardIds": [
+        "sig_gulper_swallow"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Cull the Herd",
+        "text": "Your first basic attack each turn deals +1 damage to an infected enemy crew with none of its teammates within 1. Enemy generals count as teammates.",
+        "short": "Your first basic attack each turn deals +1 damage to an infected enemy crew with none of its teammates within 1. Enemy generals count as teammates.",
+        "points": [
+          "Your first basic attack each turn deals +1 damage to an infected enemy crew with none of its teammates within 1. Enemy generals count as teammates."
+        ]
+      },
+      "identity": "Predator and rescuer",
+      "concept": "Its friends travel safely in the front stomach. Everyone else gets the other one.",
+      "combo": "Swallow a wounded Eclipse after Spore Nova, then release it beside new targets next turn.",
+      "counter": "Keep infected crew paired, or knock out Gulper to force its passenger out early.",
+      "ruling": "Timed statuses keep expiring inside. If no hex within 1 is free, use the nearest free hex; the owner chooses ties. If Gulper is knocked out, its vacated hex is always used. Swallowing does not spend a deployment."
+    },
+    {
+      "id": "nightcap",
+      "deploymentCost": 3,
+      "name": "Nightcap",
+      "maxHealth": 4,
+      "role": "Infiltrator",
+      "signatureCardIds": [
+        "sig_nightcap_chain"
+      ],
+      "faction": "aliens",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Unseen Growth",
+        "text": "If Nightcap dealt no damage during your turn, enemies must be within 2 hexes to target it directly until your next turn starts. Area effects still affect it.",
+        "short": "If Nightcap dealt no damage during your turn, enemies must be within 2 hexes to target it directly until your next turn starts. Area effects still affect it.",
+        "points": [
+          "If Nightcap dealt no damage during your turn, enemies must be within 2 hexes to target it directly until your next turn starts. Area effects still affect it."
+        ]
+      },
+      "identity": "Infiltrator",
+      "concept": "By the time anyone notices the mushroom, it has introduced everyone to each other.",
+      "combo": "Use Vesper's Spore Needle on one host and its basic attack on another, then chain them together.",
+      "counter": "Spread out and cleanse the second host before it can reach 3 Spores. Send a scout within 2 to expose Nightcap.",
+      "ruling": "Never move more Spores than the second host can hold; extras stay on the first. The new Spores are added even if the burst knocks its target out, and may reach 3 without bursting. Moving Spores alone does not end Unseen Growth; burst damage does."
+    },
+    {
+      "id": "cleaver",
+      "deploymentCost": 2,
+      "name": "Cleaver",
+      "maxHealth": 4,
+      "role": "Pursuit harrier",
+      "signatureCardIds": [
+        "sig_cleaver_yank"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Clinging Burr",
+        "text": "After Cleaver's basic Attack damages enemy crew, attach a burr until the end of your next turn. The next time that crew uses a basic Move, it takes 1 damage after moving and the burr falls off. Only one burr may be in play.",
+        "short": "After Cleaver's basic Attack damages enemy crew, attach a burr until the end of your next turn. The next time that crew uses a basic Move, it takes 1 damage after moving and the burr falls off. Only one burr may be in play.",
+        "points": [
+          "After Cleaver's basic Attack damages enemy crew, attach a burr until the end of your next turn. The next time that crew uses a basic Move, it takes 1 damage after moving and the burr falls off. Only one burr may be in play."
+        ]
+      },
+      "identity": "Pursuit harrier",
+      "concept": "A debt collector for the Drey who ties a burr to every coat that owes winter stores.",
+      "combo": "Burr a target, place Bramble Trap on the line between you, then Yank the Line drags them into it.",
+      "counter": "Stand still for a turn, or keep a body on the hex between your burred crew and Cleaver.",
+      "ruling": "If the first pulled hex is free but the second is blocked, the target moves 1 hex and the burr is still removed. Pulls are not basic Moves, so they never trigger burr damage."
+    },
+    {
+      "id": "teasel",
+      "deploymentCost": 2,
+      "name": "Teasel",
+      "maxHealth": 4,
+      "role": "Trail trapper",
+      "signatureCardIds": [
+        "sig_teasel_goad"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Backtrail Snare",
+        "text": "Once per turn, after a basic Move of 2 or more hexes, place a visible snare on the hex Teasel started from. The next enemy crew to enter loses 1 shield, or takes 1 damage if it had none. The snare then disappears. Only one may be in play; it expires at the end of your next turn.",
+        "short": "Once per turn, after a basic Move of 2 or more hexes, place a visible snare on the hex Teasel started from. The next enemy crew to enter loses 1 shield, or takes 1 damage if it had none. The snare then disappears. Only one may be in play; it expires at the end of your next turn.",
+        "points": [
+          "Once per turn, after a basic Move of 2 or more hexes, place a visible snare on the hex Teasel started from. The next enemy crew to enter loses 1 shield, or takes 1 damage if it had none. The snare then disappears. Only one may be in play; it expires at the end of your next turn."
+        ]
+      },
+      "identity": "Trail trapper",
+      "concept": "Teasel walks patrol backwards, because the interesting part is always whoever is following.",
+      "combo": "Move two hexes away from an enemy beside your starting hex. Goad it into the snare, then use Acorn Bomb on the cluster.",
+      "counter": "Go around the marked hex or absorb it with a shielded crew; Teasel is weak when cornered without 2 hexes to run.",
+      "ruling": "A push into a snare counts as entering. Resolve Goad's damage first; if that knocks the target out, there is no push and the snare stays."
+    },
+    {
+      "id": "filbert",
+      "deploymentCost": 1,
+      "name": "Filbert",
+      "maxHealth": 3,
+      "role": "Roadside con artist",
+      "signatureCardIds": [
+        "sig_filbert_bait"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Never There",
+        "text": "Once per opponent turn, after Filbert survives a hit from an enemy 2 or more hexes away, Filbert may step 1 hex into a free hex.",
+        "short": "Once per opponent turn, after Filbert survives a hit from an enemy 2 or more hexes away, Filbert may step 1 hex into a free hex.",
+        "points": [
+          "Once per opponent turn, after Filbert survives a hit from an enemy 2 or more hexes away, Filbert may step 1 hex into a free hex."
+        ]
+      },
+      "identity": "Roadside con artist",
+      "concept": "Filbert has sold the same acorn eleven times and still has it.",
+      "combo": "Drop Bait Acorn in the one open lane, then punish whoever takes it with Nut Barrage.",
+      "counter": "Fight Filbert up close, where Never There does nothing, and take the bait only with crew that already wants to hold there.",
+      "ruling": "The Root applies even if the crew was at full health. An enemy pushed onto the bait also triggers it. If Never There moves Filbert, the hit has already resolved in full."
+    },
+    {
+      "id": "juniper",
+      "deploymentCost": 2,
+      "name": "Juniper",
+      "maxHealth": 4,
+      "role": "Supply runner",
+      "signatureCardIds": [
+        "sig_juniper_drop"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Trail Rations",
+        "text": "Juniper deploys with 2 Rations and cannot gain more. Once per turn, after a basic Move ends beside a wounded allied crew, spend 1 Ration to heal that crew 1.",
+        "short": "Juniper deploys with 2 Rations and cannot gain more. Once per turn, after a basic Move ends beside a wounded allied crew, spend 1 Ration to heal that crew 1.",
+        "points": [
+          "Juniper deploys with 2 Rations and cannot gain more. Once per turn, after a basic Move ends beside a wounded allied crew, spend 1 Ration to heal that crew 1."
+        ]
+      },
+      "identity": "Supply runner",
+      "concept": "Juniper counts the rations twice and the patrol three times, and has only ever come home short on rations.",
+      "combo": "Drop the Pack ahead of Bramble. Willow’s Safe Trail readies Bramble’s spent Move so it can collect the pack.",
+      "counter": "Step on the pack to deny it, and trade evenly early; Juniper heals only twice per deployment.",
+      "ruling": "A pack on a trapped hex is collected first, so its shield applies before the trap's damage. Rations refill only when Juniper is deployed again after a knockout."
+    },
+    {
+      "id": "bracken",
+      "deploymentCost": 3,
+      "name": "Bracken",
+      "maxHealth": 5,
+      "role": "Patient ambusher",
+      "signatureCardIds": [
+        "sig_bracken_burst"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Lie in Wait",
+        "text": "At the end of your turn, if Bracken did not move, attack or use a card this turn, it becomes Hidden. Enemies cannot target Hidden Bracken from more than 1 hex away. Hidden ends when Bracken moves, attacks, uses a card or loses health, or at the end of your next turn.",
+        "short": "At the end of your turn, if Bracken did not move, attack or use a card this turn, it becomes Hidden. Enemies cannot target Hidden Bracken from more than 1 hex away. Hidden ends when Bracken moves, attacks, uses a card or loses health, or at the end of your next turn.",
+        "points": [
+          "At the end of your turn, if Bracken did not move, attack or use a card this turn, it becomes Hidden. Enemies cannot target Hidden Bracken from more than 1 hex away. Hidden ends when Bracken moves, attacks, uses a card or loses health, or at the end of your next turn."
+        ]
+      },
+      "identity": "Patient ambusher",
+      "concept": "Bracken once waited four days beneath a leaf for an apology, and got it.",
+      "combo": "Hold Bracken near a lane, use Maple's Switcheroo to swap a target into reach, then Burst from Cover for 3.",
+      "counter": "Walk crew beside Hidden Bracken to target it, or use area effects, which need no target.",
+      "ruling": "Area damage and traps still affect Hidden Bracken. If a trap on the approach knocks Bracken out, Burst from Cover ends without dealing damage."
+    },
+    {
+      "id": "sumac",
+      "deploymentCost": 3,
+      "name": "Sumac",
+      "maxHealth": 5,
+      "role": "Armor plunderer",
+      "signatureCardIds": [
+        "sig_sumac_spoils"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Strip the Plate",
+        "text": "Once per turn, when Sumac's basic Attack removes an enemy crew's last shield, gain 1 Spoil. Hold up to 2. Lose all Spoils when Sumac is knocked out.",
+        "short": "Once per turn, when Sumac's basic Attack removes an enemy crew's last shield, gain 1 Spoil. Hold up to 2. Lose all Spoils when Sumac is knocked out.",
+        "points": [
+          "Once per turn, when Sumac's basic Attack removes an enemy crew's last shield, gain 1 Spoil. Hold up to 2. Lose all Spoils when Sumac is knocked out."
+        ]
+      },
+      "identity": "Armor plunderer",
+      "concept": "Sumac wears seven buckles from seven rivals and will tell you which one squeaked.",
+      "combo": "Strip a last shield with Sumac's basic Attack, Fling the Spoils for 2, then finish the same target with Pincer Attack.",
+      "counter": "Leave crew unshielded against Sumac, or knock it out while it is saving Spoils for one big throw.",
+      "ruling": "Attacking a crew that has no shield gives no Spoil. If one hit removes the last shield and also knocks the target out, Sumac still gains the Spoil."
+    },
+    {
+      "id": "hickory",
+      "deploymentCost": 3,
+      "name": "Hickory",
+      "maxHealth": 6,
+      "role": "Trail warden",
+      "signatureCardIds": [
+        "sig_hickory_deadfall"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Hold the Trail",
+        "text": "Once per opponent turn, when an enemy crew starts a basic Move beside Hickory and ends it no longer adjacent, that crew takes 1 damage after moving.",
+        "short": "Once per opponent turn, when an enemy crew starts a basic Move beside Hickory and ends it no longer adjacent, that crew takes 1 damage after moving.",
+        "points": [
+          "Once per opponent turn, when an enemy crew starts a basic Move beside Hickory and ends it no longer adjacent, that crew takes 1 damage after moving."
+        ]
+      },
+      "identity": "Trail warden",
+      "concept": "Hickory has guarded the same bend for nineteen winters and considers it a personal friend.",
+      "combo": "Deadfall the exit beside Hickory, then have Scout's Trail Signs Mark whoever stops there.",
+      "counter": "Push Hickory aside or attack it from 2 hexes; the Deadfall also shelters your own crew if you claim it first.",
+      "ruling": "Deadfall never blocks a hex, only the rest of that basic Move. Pushes, swaps and blinks do not trigger Hold the Trail, even if they end adjacency."
+    },
+    {
+      "id": "yarrow",
+      "deploymentCost": 3,
+      "name": "Yarrow",
+      "maxHealth": 4,
+      "role": "Straw-double trickster",
+      "signatureCardIds": [
+        "sig_yarrow_wrong"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Straw Double",
+        "text": "Once per turn, after a basic Move, you may leave a visible Straw Double on the hex Yarrow started from. It does not block movement or sight. It is removed when any unit enters its hex or at the end of your next turn. Only one may be in play.",
+        "short": "Once per turn, after a basic Move, you may leave a visible Straw Double on the hex Yarrow started from. It does not block movement or sight. It is removed when any unit enters its hex or at the end of your next turn. Only one may be in play.",
+        "points": [
+          "Once per turn, after a basic Move, you may leave a visible Straw Double on the hex Yarrow started from. It does not block movement or sight. It is removed when any unit enters its hex or at the end of your next turn. Only one may be in play."
+        ]
+      },
+      "identity": "Straw-double trickster",
+      "concept": "Three patrols have captured Yarrow. All three are still guarding a hat on a stick.",
+      "combo": "Move Yarrow off a hex beside the enemy to leave a Straw Double, then Wrong Squirrel puts Oak there for a 3-damage basic Attack.",
+      "counter": "Step on the Straw Double to remove it, or bunch up near it so whoever arrives lands in trouble.",
+      "ruling": "The arriving crew enters the hex, so traps there trigger. It is not a basic Move and does not spend or ready one. If an enemy removed the Double earlier, the card still works as a swap."
+    },
+    {
+      "id": "tamarack",
+      "deploymentCost": 4,
+      "name": "Tamarack",
+      "maxHealth": 6,
+      "role": "Siege roller",
+      "signatureCardIds": [
+        "sig_tamarack_acorn"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Nowhere to Roll",
+        "text": "Once per turn, when an allied effect tries to push an enemy crew within 3 hexes of Tamarack and a unit, building or board edge blocks it, that crew takes 1 damage.",
+        "short": "Once per turn, when an allied effect tries to push an enemy crew within 3 hexes of Tamarack and a unit, building or board edge blocks it, that crew takes 1 damage.",
+        "points": [
+          "Once per turn, when an allied effect tries to push an enemy crew within 3 hexes of Tamarack and a unit, building or board edge blocks it, that crew takes 1 damage."
+        ]
+      },
+      "identity": "Siege roller",
+      "concept": "Tamarack does not knock. Tamarack brings a hill, an acorn the size of a cart, and patience.",
+      "combo": "Swap a target against a wall with Maple, then Pack Stampede pushes it into nothing and Nowhere to Roll adds 1 damage.",
+      "counter": "Stay off straight lines and away from walls, or let a sturdy crew stop the roll for everyone behind it.",
+      "ruling": "Damage resolves before the push. A knocked-out target is not pushed. A push blocked by the board edge triggers Nowhere to Roll, but only once per turn across all pushes."
+    },
+    {
+      "id": "outrider",
+      "deploymentCost": 4,
+      "name": "Outrider",
+      "maxHealth": 5,
+      "role": "Long-route raider",
+      "signatureCardIds": [
+        "sig_outrider_ride"
+      ],
+      "faction": "squirrels",
+      "moveSpeed": 3,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Blazed Route",
+        "text": "At your turn start, if Outrider has no route, its hex becomes the Trailhead. Hexes entered by its basic Moves extend the route, up to 4 hexes; later hexes are not recorded, and re-entering a route hex trims the route back to it. Once per turn, a basic Attack made 2 or more hexes from the Trailhead deals +1 damage. The route is visible and ends at the end of your next turn or when Outrider is knocked out.",
+        "short": "At your turn start, if Outrider has no route, its hex becomes the Trailhead. Hexes entered by its basic Moves extend the route, up to 4 hexes; later hexes are not recorded, and re-entering a route hex trims the route back to it. Once per turn, a basic Attack made 2 or more hexes from the Trailhead deals +1 damage. The route is visible and ends at the end of your next turn or when Outrider is knocked out.",
+        "points": [
+          "At your turn start, if Outrider has no route, its hex becomes the Trailhead. Hexes entered by its basic Moves extend the route, up to 4 hexes; later hexes are not recorded, and re-entering a route hex trims the route back to it. Once per turn, a basic Attack made 2 or more hexes from the Trailhead deals +1 damage. The route is visible and ends at the end of your next turn or when Outrider is knocked out."
+        ]
+      },
+      "identity": "Long-route raider",
+      "concept": "Every road the Bramblefolk use today is one Outrider was once chased down.",
+      "combo": "Move out, attack for 2, then Ride Home for 4 energy in all, leaving 2 for Pack Ambush from another crew.",
+      "counter": "The route is visible: stand on it, build on it or trap it, and save an area attack for the Trailhead.",
+      "ruling": "Ride Home enters each hex in order, so traps trigger; Root or a knockout ends it there. If Outrider is off its route, the card cannot be played. A newly deployed Outrider has no Trailhead until your next turn start. The route holds the Trailhead plus up to four steps. Never end on an occupied hex."
+    },
+    {
+      "id": "tusk",
+      "deploymentCost": 2,
+      "name": "Tusk",
+      "maxHealth": 6,
+      "role": "Shoving bruiser",
+      "signatureCardIds": [
+        "sig_tusk_shoulder"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Blubber",
+        "text": "While Tusk has 3 or more health, ignore the first Chill an enemy would add to Tusk each enemy turn.",
+        "short": "While Tusk has 3 or more health, ignore the first Chill an enemy would add to Tusk each enemy turn.",
+        "points": [
+          "While Tusk has 3 or more health, ignore the first Chill an enemy would add to Tusk each enemy turn."
+        ]
+      },
+      "identity": "Shoving bruiser",
+      "concept": "A walrus dockhand who settles every berth dispute by leaning on it.",
+      "combo": "Push an enemy out of its cluster, then Hail can catch the rest with Hailstorm while Icicle finishes the stray.",
+      "counter": "Keep two hexes away, or wear Tusk below 3 health before spending Chill.",
+      "ruling": "An effect adding 2 Chill loses only 1 to Blubber. The other Chill lands normally."
+    },
+    {
+      "id": "sprat",
+      "deploymentCost": 1,
+      "name": "Sprat",
+      "maxHealth": 3,
+      "role": "Position swapper",
+      "signatureCardIds": [
+        "sig_sprat_windward"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Huddle Up",
+        "text": "At your turn end, if Sprat has no shield and exactly one crew ally is adjacent, Sprat gains 1 shield.",
+        "short": "At your turn end, if Sprat has no shield and exactly one crew ally is adjacent, Sprat gains 1 shield.",
+        "points": [
+          "At your turn end, if Sprat has no shield and exactly one crew ally is adjacent, Sprat gains 1 shield."
+        ]
+      },
+      "identity": "Position swapper",
+      "concept": "The smallest penguin in the huddle, always volunteering for the windy side.",
+      "combo": "Swap Icicle forward beside a Chilled enemy, then use Icebreaker without spending Icicle’s basic Move.",
+      "counter": "Attack the lone ally beside Sprat, or crowd in with area damage.",
+      "ruling": "If Sprat is rooted or carrying a core, the swap is illegal and no Chill is removed."
+    },
+    {
+      "id": "skiff",
+      "deploymentCost": 2,
+      "name": "Skiff",
+      "maxHealth": 5,
+      "role": "Rescue pilot",
+      "signatureCardIds": [
+        "sig_skiff_towline"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Empty Berth",
+        "text": "Once per turn after Skiff’s basic Move, you may remove 1 Chill from an adjacent crew ally. This does not Thaw Frozen crew or make them Warm.",
+        "short": "Once per turn after Skiff’s basic Move, you may remove 1 Chill from an adjacent crew ally. This does not Thaw Frozen crew or make them Warm.",
+        "points": [
+          "Once per turn after Skiff’s basic Move, you may remove 1 Chill from an adjacent crew ally. This does not Thaw Frozen crew or make them Warm."
+        ]
+      },
+      "identity": "Rescue pilot",
+      "concept": "An otter ferryman who has never left a passenger on the ice, paid or not.",
+      "combo": "Tow a Frozen Glaze out of danger. The Thaw triggers Crystal Shell for 1 shield.",
+      "counter": "Fill the hexes around the stranded crew so no legal tow destination remains.",
+      "ruling": "The tow is forced movement, so a Frozen ally can be moved. A rooted ally or core carrier cannot be targeted."
+    },
+    {
+      "id": "auger",
+      "deploymentCost": 3,
+      "name": "Auger",
+      "maxHealth": 5,
+      "role": "Trap driller",
+      "signatureCardIds": [
+        "sig_auger_borehole"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Cold Bore",
+        "text": "When Auger basic Attacks a Chilled enemy, you may remove 1 Chill from it before damage. If you do, that attack bypasses 1 shield.",
+        "short": "When Auger basic Attacks a Chilled enemy, you may remove 1 Chill from it before damage. If you do, that attack bypasses 1 shield.",
+        "points": [
+          "When Auger basic Attacks a Chilled enemy, you may remove 1 Chill from it before damage. If you do, that attack bypasses 1 shield."
+        ]
+      },
+      "identity": "Trap driller",
+      "concept": "A mole who reads the ice by ear and drills where the footsteps will be.",
+      "combo": "Drill behind an enemy, then push it in with Hailstone for a third damage and 1 Chill.",
+      "counter": "Walk around the hole, or send a shielded crew member to close it.",
+      "ruling": "Pushed or pulled crew also trigger the hole and stop. Blinking into the hex triggers it, while blinking over it does not."
+    },
+    {
+      "id": "sextant",
+      "deploymentCost": 3,
+      "name": "Sextant",
+      "maxHealth": 5,
+      "role": "Weather spotter",
+      "signatureCardIds": [
+        "sig_sextant_plotfall"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "True Bearing",
+        "text": "Once per turn, when Sextant’s basic Attack damages enemy crew exactly 2 hexes away in a straight hex line, add 1 Chill.",
+        "short": "Once per turn, when Sextant’s basic Attack damages enemy crew exactly 2 hexes away in a straight hex line, add 1 Chill.",
+        "points": [
+          "Once per turn, when Sextant’s basic Attack damages enemy crew exactly 2 hexes away in a straight hex line, add 1 Chill."
+        ]
+      },
+      "identity": "Weather spotter",
+      "concept": "A snowy owl astronomer who announces exactly where the sky will fall, and when.",
+      "combo": "Give an enemy 2 Chill with Flash Freeze. Fire from exactly two hexes down the line to freeze it with True Bearing.",
+      "counter": "Leave the marked hex, or knock Sextant out before the warning resolves.",
+      "ruling": "The warning disappears if Sextant leaves play. It resolves even if Sextant is Frozen, and before other Rimebound turn-start effects."
+    },
+    {
+      "id": "tallow",
+      "deploymentCost": 2,
+      "name": "Tallow",
+      "maxHealth": 6,
+      "role": "Cold transfer",
+      "signatureCardIds": [
+        "sig_tallow_borrow"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Wax Seal",
+        "text": "The first time each enemy turn an enemy would add Chill to an adjacent crew ally, move 1 of that Chill to Tallow instead.",
+        "short": "The first time each enemy turn an enemy would add Chill to an adjacent crew ally, move 1 of that Chill to Tallow instead.",
+        "points": [
+          "The first time each enemy turn an enemy would add Chill to an adjacent crew ally, move 1 of that Chill to Tallow instead."
+        ]
+      },
+      "identity": "Cold transfer",
+      "concept": "A candlemaker hare who keeps a ledger of who owes whom the cold.",
+      "combo": "Let Wax Seal catch a Chill meant for Snowcap, then return it to an enemy already carrying 2 Chill.",
+      "counter": "Avoid feeding Tallow small amounts of Chill. Freeze Tallow outright or stay beyond 2 hexes.",
+      "ruling": "If the second target is Warm or already Frozen, it is illegal. Chill above the 3 needed to freeze is lost."
+    },
+    {
+      "id": "lancet",
+      "deploymentCost": 3,
+      "name": "Lancet",
+      "maxHealth": 5,
+      "role": "Straight-line charger",
+      "signatureCardIds": [
+        "sig_lancet_keelrush"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Clean Line",
+        "text": "If Lancet’s basic Move this turn was exactly 2 hexes in a straight line, its first basic Attack this turn may push surviving enemy crew 1 hex away.",
+        "short": "If Lancet’s basic Move this turn was exactly 2 hexes in a straight line, its first basic Attack this turn may push surviving enemy crew 1 hex away.",
+        "points": [
+          "If Lancet’s basic Move this turn was exactly 2 hexes in a straight line, its first basic Attack this turn may push surviving enemy crew 1 hex away."
+        ]
+      },
+      "identity": "Straight-line charger",
+      "concept": "A narwhal duelist who considers turning corners a form of cowardice.",
+      "combo": "Chill a target with Snowball, move Lancet into line, then use Keel Rush for the improved hit.",
+      "counter": "Stand off Lancet’s straight lanes, or block the lane with a healthy defender.",
+      "ruling": "The charge is legal with nobody ahead. Damage Thaws a Frozen crew only after the cold bonus is counted."
+    },
+    {
+      "id": "brume",
+      "deploymentCost": 2,
+      "name": "Brume",
+      "maxHealth": 5,
+      "role": "Sight control",
+      "signatureCardIds": [
+        "sig_brume_fogbound"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Thin Air",
+        "text": "Enemy crew more than 2 hexes away cannot target Brume with cards. Effects that do not target still apply.",
+        "short": "Enemy crew more than 2 hexes away cannot target Brume with cards. Effects that do not target still apply.",
+        "points": [
+          "Enemy crew more than 2 hexes away cannot target Brume with cards. Effects that do not target still apply."
+        ]
+      },
+      "identity": "Sight control",
+      "concept": "A shy marsh heron who exhales fog whenever anyone looks at them too long.",
+      "combo": "Attack with Whiteout first, then cover Whiteout in fog so its 4 health survives the reply.",
+      "counter": "Step adjacent before attacking, or catch the hidden crew in an untargeted area effect.",
+      "ruling": "Fog limits targeting only. Splash, spread, traps and area effects still hit, and allies may target the crew normally."
+    },
+    {
+      "id": "cairn",
+      "deploymentCost": 3,
+      "name": "Cairn",
+      "maxHealth": 7,
+      "role": "Ridge defender",
+      "signatureCardIds": [
+        "sig_cairn_waymark"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Windbreak",
+        "text": "While Cairn is adjacent to a friendly ice ridge, the first enemy hit on Cairn from 2 or more hexes each enemy turn deals 1 less damage, minimum 0.",
+        "short": "While Cairn is adjacent to a friendly ice ridge, the first enemy hit on Cairn from 2 or more hexes each enemy turn deals 1 less damage, minimum 0.",
+        "points": [
+          "While Cairn is adjacent to a friendly ice ridge, the first enemy hit on Cairn from 2 or more hexes each enemy turn deals 1 less damage, minimum 0."
+        ]
+      },
+      "identity": "Ridge defender",
+      "concept": "A stone-backed tortoise who marks every safe road by standing in it first.",
+      "combo": "Seal the lane behind Cairn, then keep Sleet two hexes back to fire over the ridge.",
+      "counter": "Go around the single blocked hex, or fight Cairn in melee where Windbreak does nothing.",
+      "ruling": "If the path is cut short, a ridge may still rise on any hex Cairn actually left. With no hex left, no ridge appears."
+    },
+    {
+      "id": "toll",
+      "deploymentCost": 3,
+      "name": "Toll",
+      "maxHealth": 6,
+      "role": "Choice enforcer",
+      "signatureCardIds": [
+        "sig_toll_terms"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Exact Change",
+        "text": "The first time each enemy turn an enemy crew within 3 hexes is Thawed by paying energy, Toll gains 1 shield.",
+        "short": "The first time each enemy turn an enemy crew within 3 hexes is Thawed by paying energy, Toll gains 1 shield.",
+        "points": [
+          "The first time each enemy turn an enemy crew within 3 hexes is Thawed by paying energy, Toll gains 1 shield."
+        ]
+      },
+      "identity": "Choice enforcer",
+      "concept": "A badger bridgekeeper with a brass bell, exact change and no sense of humor.",
+      "combo": "Put 2 Chill on a target with Flash Freeze first. Terms then makes a basic Move freeze it on arrival.",
+      "counter": "Use cards with the named crew, or pick the cheaper penalty and leave the other unused.",
+      "ruling": "Penalties come after the action resolves, so a Move that freezes the target still completes. A repeat casting replaces the old terms."
+    },
+    {
+      "id": "aurora",
+      "deploymentCost": 3,
+      "name": "Aurora",
+      "maxHealth": 5,
+      "role": "Route guide",
+      "signatureCardIds": [
+        "sig_aurora_waylight"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Guide Star",
+        "text": "Once per turn, when another crew ally ends its basic Move exactly 2 hexes from Aurora, that ally ignores the next 1 Chill before your next turn starts.",
+        "short": "Once per turn, when another crew ally ends its basic Move exactly 2 hexes from Aurora, that ally ignores the next 1 Chill before your next turn starts.",
+        "points": [
+          "Once per turn, when another crew ally ends its basic Move exactly 2 hexes from Aurora, that ally ignores the next 1 Chill before your next turn starts."
+        ]
+      },
+      "identity": "Route guide",
+      "concept": "An arctic fox who paints the sky so nobody has to walk home in the dark.",
+      "combo": "Place Waylight in front of Drift, then cross it with Ice Skate to shield Icicle on the way through.",
+      "counter": "Stand on the beacon hex, or keep the enemy crew too spread out to share it.",
+      "ruling": "Passing through counts, as do pushes, tows and blinks landing there. An enemy on the hex blocks use but does not remove the beacon."
+    },
+    {
+      "id": "hush",
+      "deploymentCost": 3,
+      "name": "Hush",
+      "maxHealth": 5,
+      "role": "Stasis keeper",
+      "signatureCardIds": [
+        "sig_hush_suspend"
+      ],
+      "faction": "frost",
+      "moveSpeed": 2,
+      "basicAttack": 1,
+      "jabRange": 2,
+      "passive": {
+        "type": "mantle",
+        "name": "Bated Breath",
+        "text": "If your turn ends with Hush’s basic Attack unused, Hush’s first basic Attack on your next turn deals 1 extra damage. This does not stack.",
+        "short": "If your turn ends with Hush’s basic Attack unused, Hush’s first basic Attack on your next turn deals 1 extra damage. This does not stack.",
+        "points": [
+          "If your turn ends with Hush’s basic Attack unused, Hush’s first basic Attack on your next turn deals 1 extra damage. This does not stack."
+        ]
+      },
+      "identity": "Stasis keeper",
+      "concept": "A lynx who learned to stop a snowflake midair and has been asked for favors ever since.",
+      "combo": "Suspend a wounded Permafrost in a contested lane. It holds the hex through the reply and returns ready to swing.",
+      "counter": "Use the free turn to take ground or attack everyone else while one defender is absent.",
+      "ruling": "Existing Chill, Spores and marks pause without fading or triggering. Suspension ends immediately if Hush is knocked out. If an occupied hex prevents return, the ally’s owner chooses the nearest free hex. Hush stays on the board with Shared Stillness."
+    },
+    {
+      "id": "breakwater",
+      "deploymentCost": 4,
+      "name": "Breakwater",
+      "maxHealth": 8,
+      "role": "Frontline breaker",
+      "signatureCardIds": [
+        "sig_breakwater_breakline"
+      ],
+      "faction": "frost",
+      "moveSpeed": 1,
+      "basicAttack": 2,
+      "jabRange": 1,
+      "passive": {
+        "type": "mantle",
+        "name": "Lee Side",
+        "text": "The first time each enemy turn that an enemy push, pull or swap would move Breakwater or an adjacent crew ally, prevent that movement.",
+        "short": "The first time each enemy turn that an enemy push, pull or swap would move Breakwater or an adjacent crew ally, prevent that movement.",
+        "points": [
+          "The first time each enemy turn that an enemy push, pull or swap would move Breakwater or an adjacent crew ally, prevent that movement."
+        ]
+      },
+      "identity": "Frontline breaker",
+      "concept": "An ancient ice bear who has outlasted three harbors and still answers to the tide.",
+      "combo": "Follow a clump of enemies pushed apart with Shatter on whichever Chilled crew landed nearest.",
+      "counter": "Attack from two hexes away and avoid lining crew up around Breakwater or a ridge.",
+      "ruling": "Pushes resolve one at a time, so an earlier push can open or block a later hex. Generals and buildings are never pushed or damaged."
     }
   ],
   "cards": [
@@ -5136,6 +6340,909 @@
       "points": [
         "Add 1 Chill. Give other enemy crew within 1 of the target 1 Chill."
       ]
+    },
+    {
+      "id": "sig_tappet_piston",
+      "name": "Piston Rush",
+      "kind": "signature",
+      "actor": "tappet",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Tappet up to 2 free hexes in that direction. If the next hex holds enemy crew, push it 1 hex the same way if clear. Deals no damage.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": false,
+        "targetRule": "One of six straight directions with a free first hex"
+      },
+      "shortText": "Move Tappet up to 2 free hexes in that direction. If the next hex holds enemy crew, push it 1 hex the same way if clear. Deals no damage.",
+      "points": [
+        "One of six straight directions with a free first hex",
+        "Move Tappet up to 2 free hexes in that direction. If the next hex holds enemy crew, push it 1 hex the same way if clear. Deals no damage."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_gantry_hoist",
+      "name": "Hoist",
+      "kind": "signature",
+      "actor": "gantry",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Move the target directly to the chosen hex, ignoring units and buildings between. Rooted, Frozen or core-carrying crew cannot be targeted.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Another friendly crew within 2 and a free hex adjacent to Gantry"
+      },
+      "shortText": "Move the target directly to the chosen hex, ignoring units and buildings between. Rooted, Frozen or core-carrying crew cannot be targeted.",
+      "points": [
+        "Another friendly crew within 2 and a free hex adjacent to Gantry",
+        "Move the target directly to the chosen hex, ignoring units and buildings between. Rooted, Frozen or core-carrying crew cannot be targeted."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_fresnel_lens",
+      "name": "Burning Lens",
+      "kind": "signature",
+      "actor": "fresnel",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Trace 4 hexes. Deal 2 damage to the farthest enemy crew in the line, ignoring all nearer units.",
+      "effect": {
+        "handler": "mantle",
+        "range": 4,
+        "requiresLOS": true,
+        "targetRule": "One of six straight directions; terrain ends the line"
+      },
+      "shortText": "Trace 4 hexes. Deal 2 damage to the farthest enemy crew in the line, ignoring all nearer units.",
+      "points": [
+        "One of six straight directions; terrain ends the line",
+        "Trace 4 hexes. Deal 2 damage to the farthest enemy crew in the line, ignoring all nearer units."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_solder_jumper",
+      "name": "Jumper Cable",
+      "kind": "signature",
+      "actor": "solder",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Until your next turn starts, Solder and the target count as adjacent only for forming a Circuit. Only one cable may exist; recasting replaces it. It ends if either leaves the board.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": false,
+        "targetRule": "Another friendly robot crew or finished robot building"
+      },
+      "shortText": "Until your next turn starts, Solder and the target count as adjacent only for forming a Circuit. Only one cable may exist; recasting replaces it. It ends if either leaves the board.",
+      "points": [
+        "Another friendly robot crew or finished robot building",
+        "Until your next turn starts, Solder and the target count as adjacent only for forming a Circuit. Only one cable may exist; recasting replaces it. It ends if either leaves the board."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_ohm_ground",
+      "name": "Ground Out",
+      "kind": "signature",
+      "actor": "ohm",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 1 damage to each adjacent enemy crew. If Ohm lost health since your previous turn ended, also push each survivor 1 hex away if clear.",
+      "effect": {
+        "handler": "mantle",
+        "range": 0,
+        "requiresLOS": false,
+        "targetRule": "Self"
+      },
+      "shortText": "Deal 1 damage to each adjacent enemy crew. If Ohm lost health since your previous turn ended, also push each survivor 1 hex away if clear.",
+      "points": [
+        "Self",
+        "Deal 1 damage to each adjacent enemy crew. If Ohm lost health since your previous turn ended, also push each survivor 1 hex away if clear."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_caisson_plate",
+      "name": "Drop Plate",
+      "kind": "signature",
+      "actor": "caisson",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Place a neutral plate with 3 health until your next turn starts. It blocks movement, not sight, and either side can attack it. Maximum one plate; recasting replaces it. It is not a building or Circuit member.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "A free hex outside both generals’ home zones"
+      },
+      "shortText": "Place a neutral plate with 3 health until your next turn starts. It blocks movement, not sight, and either side can attack it. Maximum one plate; recasting replaces it. It is not a building or Circuit member.",
+      "points": [
+        "A free hex outside both generals’ home zones",
+        "Place a neutral plate with 3 health until your next turn starts. It blocks movement, not sight, and either side can attack it. Maximum one plate; recasting replaces it. It is not a building or Circuit member."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_parallax_cross",
+      "name": "Cross Angle",
+      "kind": "signature",
+      "actor": "parallax",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 2 damage. If Parallax and that ally are at least 3 hexes apart, deal 3 instead.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew within 3 and visible to both Parallax and another friendly robot crew within 3 of it"
+      },
+      "shortText": "Deal 2 damage. If Parallax and that ally are at least 3 hexes apart, deal 3 instead.",
+      "points": [
+        "Enemy crew within 3 and visible to both Parallax and another friendly robot crew within 3 of it",
+        "Deal 2 damage. If Parallax and that ally are at least 3 hexes apart, deal 3 instead."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_gyre_turntable",
+      "name": "Turntable",
+      "kind": "signature",
+      "actor": "gyre",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Choose clockwise or counterclockwise. Crew on the six hexes around it each move one place that way simultaneously. Generals, buildings, Rooted crew and core carriers stay. The center does not move.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "A visible hex within 2; its center may be occupied"
+      },
+      "shortText": "Choose clockwise or counterclockwise. Crew on the six hexes around it each move one place that way simultaneously. Generals, buildings, Rooted crew and core carriers stay. The center does not move.",
+      "points": [
+        "A visible hex within 2; its center may be occupied",
+        "Choose clockwise or counterclockwise. Crew on the six hexes around it each move one place that way simultaneously. Generals, buildings, Rooted crew and core carriers stay. The center does not move."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_longcoil_slow",
+      "name": "Slow Round",
+      "kind": "signature",
+      "actor": "longcoil",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Show a fixed 4-hex line from Longcoil’s current hex to both players. At your next turn start, deal 3 damage to the first enemy crew on it, then remove the line. Maximum one line; recasting replaces it.",
+      "effect": {
+        "handler": "mantle",
+        "range": 4,
+        "requiresLOS": true,
+        "targetRule": "One of six straight directions; terrain ends the line"
+      },
+      "shortText": "Show a fixed 4-hex line from Longcoil’s current hex to both players. At your next turn start, deal 3 damage to the first enemy crew on it, then remove the line. Maximum one line; recasting replaces it.",
+      "points": [
+        "One of six straight directions; terrain ends the line",
+        "Show a fixed 4-hex line from Longcoil’s current hex to both players. At your next turn start, deal 3 damage to the first enemy crew on it, then remove the line. Maximum one line; recasting replaces it."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_crossbar_forward",
+      "name": "Call Forward",
+      "kind": "signature",
+      "actor": "crossbar",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "This turn, the next card another friendly robot crew casts to damage one enemy crew may measure range and line of sight from the Exit. The caster cannot be the Exit. Cost, damage and source stay with the caster; expires when used or at turn end.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": false,
+        "targetRule": "Another friendly robot crew, the Exit"
+      },
+      "shortText": "This turn, the next card another friendly robot crew casts to damage one enemy crew may measure range and line of sight from the Exit. The caster cannot be the Exit. Cost, damage and source stay with the caster; expires when used or at turn end.",
+      "points": [
+        "Another friendly robot crew, the Exit",
+        "This turn, the next card another friendly robot crew casts to damage one enemy crew may measure range and line of sight from the Exit. The caster cannot be the Exit. Cost, damage and source stay with the caster; expires when used or at turn end."
+      ],
+      "faction": "robots"
+    },
+    {
+      "id": "sig_tick_vein",
+      "name": "Tap Vein",
+      "kind": "signature",
+      "actor": "tick",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Remove 1 Spore. Deal 1 damage. Gain 1 shield.",
+      "effect": {
+        "handler": "mantle",
+        "range": 1,
+        "requiresLOS": true,
+        "targetRule": "Infected enemy crew"
+      },
+      "shortText": "Remove 1 Spore. Deal 1 damage. Gain 1 shield.",
+      "points": [
+        "Infected enemy crew",
+        "Remove 1 Spore. Deal 1 damage. Gain 1 shield."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_puffball_burst",
+      "name": "Early Burst",
+      "kind": "signature",
+      "actor": "puffball",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Lose 1 health, ignoring shield. Add 2 Spores to each enemy crew within 1, up to 3 crew.",
+      "effect": {
+        "handler": "mantle",
+        "range": 0,
+        "requiresLOS": false,
+        "targetRule": "Self; requires 2 or more health"
+      },
+      "shortText": "Lose 1 health, ignoring shield. Add 2 Spores to each enemy crew within 1, up to 3 crew.",
+      "points": [
+        "Self; requires 2 or more health",
+        "Lose 1 health, ignoring shield. Add 2 Spores to each enemy crew within 1, up to 3 crew."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_barnacle_cement",
+      "name": "Cement",
+      "kind": "signature",
+      "actor": "barnacle",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Target and Barnacle each gain 1 shield. Until your next turn starts, neither can walk, blink, or be pushed, pulled or swapped.",
+      "effect": {
+        "handler": "mantle",
+        "range": 1,
+        "requiresLOS": true,
+        "targetRule": "Other crew ally"
+      },
+      "shortText": "Target and Barnacle each gain 1 shield. Until your next turn starts, neither can walk, blink, or be pushed, pulled or swapped.",
+      "points": [
+        "Other crew ally",
+        "Target and Barnacle each gain 1 shield. Until your next turn starts, neither can walk, blink, or be pushed, pulled or swapped."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_pitcher_nectar",
+      "name": "Nectar Bait",
+      "kind": "signature",
+      "actor": "pitcher",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Place visible Nectar until your next turn ends; replace your old Nectar. The first crew from either side to end a walk there heals 1 and removes it. An enemy eater then gains 2 Spores.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Free hex"
+      },
+      "shortText": "Place visible Nectar until your next turn ends; replace your old Nectar. The first crew from either side to end a walk there heals 1 and removes it. An enemy eater then gains 2 Spores.",
+      "points": [
+        "Free hex",
+        "Place visible Nectar until your next turn ends; replace your old Nectar. The first crew from either side to end a walk there heals 1 and removes it. An enemy eater then gains 2 Spores."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_cuckoo_egg",
+      "name": "False Egg",
+      "kind": "signature",
+      "actor": "cuckoo",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Add 1 Spore and place an Egg until your next turn ends. When target next heals or gains shield, prevent up to 2 of that gain. Cuckoo gains shield equal to the amount prevented, then remove the Egg. Only one Egg can be active.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew"
+      },
+      "shortText": "Add 1 Spore and place an Egg until your next turn ends. When target next heals or gains shield, prevent up to 2 of that gain. Cuckoo gains shield equal to the amount prevented, then remove the Egg. Only one Egg can be active.",
+      "points": [
+        "Enemy crew",
+        "Add 1 Spore and place an Egg until your next turn ends. When target next heals or gains shield, prevent up to 2 of that gain. Cuckoo gains shield equal to the amount prevented, then remove the Egg. Only one Egg can be active."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_vector_flyby",
+      "name": "Flyby",
+      "kind": "signature",
+      "actor": "vector",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Fly there over units and obstacles. The first 2 enemy crew passed over each take 1 damage and gain 1 Spore. Cannot use while Rooted, Frozen or carrying a core.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": false,
+        "targetRule": "Free hex 2 or 3 away in a straight line"
+      },
+      "shortText": "Fly there over units and obstacles. The first 2 enemy crew passed over each take 1 damage and gain 1 Spore. Cannot use while Rooted, Frozen or carrying a core.",
+      "points": [
+        "Free hex 2 or 3 away in a straight line",
+        "Fly there over units and obstacles. The first 2 enemy crew passed over each take 1 damage and gain 1 Spore. Cannot use while Rooted, Frozen or carrying a core."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_lichen_skin",
+      "name": "Shared Skin",
+      "kind": "signature",
+      "actor": "lichen",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Target gains 2 shield. Until your next turn starts, the first hit that would cost it health costs it 1 less. Lichen loses 1 health instead, ignoring shield.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Other crew ally"
+      },
+      "shortText": "Target gains 2 shield. Until your next turn starts, the first hit that would cost it health costs it 1 less. Lichen loses 1 health instead, ignoring shield.",
+      "points": [
+        "Other crew ally",
+        "Target gains 2 shield. Until your next turn starts, the first hit that would cost it health costs it 1 less. Lichen loses 1 health instead, ignoring shield."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_cordyx_walk",
+      "name": "Puppet Walk",
+      "kind": "signature",
+      "actor": "cordyx",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Consume its Spores. Move it up to 1 free hex per Spore consumed, maximum 2, along your chosen path. Then it deals 1 damage to one of its crew teammates within 1.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew with 2 or more Spores; not Rooted, Frozen or carrying a core"
+      },
+      "shortText": "Consume its Spores. Move it up to 1 free hex per Spore consumed, maximum 2, along your chosen path. Then it deals 1 damage to one of its crew teammates within 1.",
+      "points": [
+        "Enemy crew with 2 or more Spores; not Rooted, Frozen or carrying a core",
+        "Consume its Spores. Move it up to 1 free hex per Spore consumed, maximum 2, along your chosen path. Then it deals 1 damage to one of its crew teammates within 1."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_gulper_swallow",
+      "name": "Safe Inside",
+      "kind": "signature",
+      "actor": "gulper",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Remove target from the board, keeping its health, shield and statuses. It cannot act or be affected. At your next turn start, release it on a free hex within 1 and heal it 2. If Gulper is knocked out first, release it there without healing.",
+      "effect": {
+        "handler": "mantle",
+        "range": 1,
+        "requiresLOS": true,
+        "targetRule": "Another allied crew without a core. Gulper must have no passenger."
+      },
+      "shortText": "Remove target from the board, keeping its health, shield and statuses. It cannot act or be affected. At your next turn start, release it on a free hex within 1 and heal it 2. If Gulper is knocked out first, release it there without healing.",
+      "points": [
+        "Another allied crew without a core. Gulper must have no passenger.",
+        "Remove target from the board, keeping its health, shield and statuses. It cannot act or be affected. At your next turn start, release it on a free hex within 1 and heal it 2. If Gulper is knocked out first, release it there without healing."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_nightcap_chain",
+      "name": "Midnight Chain",
+      "kind": "signature",
+      "actor": "nightcap",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Move 1 or 2 Spores from the first to the second. If the second now has 3, consume them, deal 3 damage to it, then add 1 Spore to each other enemy crew within 1 of it. This can burst only once per cast.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "An infected enemy crew and a second enemy crew with room for Spores within 2 of it. Both must be within 3 of Nightcap."
+      },
+      "shortText": "Move 1 or 2 Spores from the first to the second. If the second now has 3, consume them, deal 3 damage to it, then add 1 Spore to each other enemy crew within 1 of it. This can burst only once per cast.",
+      "points": [
+        "An infected enemy crew and a second enemy crew with room for Spores within 2 of it. Both must be within 3 of Nightcap.",
+        "Move 1 or 2 Spores from the first to the second. If the second now has 3, consume them, deal 3 damage to it, then add 1 Spore to each other enemy crew within 1 of it. This can burst only once per cast."
+      ],
+      "faction": "aliens"
+    },
+    {
+      "id": "sig_cleaver_yank",
+      "name": "Yank the Line",
+      "kind": "signature",
+      "actor": "cleaver",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Pull the target 1 hex straight toward Cleaver if aligned and the hex is free. If it carries Cleaver's burr, pull up to 2 hexes instead, then remove the burr.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew"
+      },
+      "shortText": "Pull the target 1 hex straight toward Cleaver if aligned and the hex is free. If it carries Cleaver's burr, pull up to 2 hexes instead, then remove the burr.",
+      "points": [
+        "Enemy crew",
+        "Pull the target 1 hex straight toward Cleaver if aligned and the hex is free. If it carries Cleaver's burr, pull up to 2 hexes instead, then remove the burr."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_teasel_goad",
+      "name": "Goad",
+      "kind": "signature",
+      "actor": "teasel",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 1 damage. Then push the target 1 hex into a free hex of your choice that is not closer to Teasel.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew"
+      },
+      "shortText": "Deal 1 damage. Then push the target 1 hex into a free hex of your choice that is not closer to Teasel.",
+      "points": [
+        "Enemy crew",
+        "Deal 1 damage. Then push the target 1 hex into a free hex of your choice that is not closer to Teasel."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_filbert_bait",
+      "name": "Bait Acorn",
+      "kind": "signature",
+      "actor": "filbert",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Place a visible Bait Acorn until the start of your next turn. The first enemy crew to enter that hex must stop, heals 1, and is Rooted through the end of its next turn. The Bait Acorn is then removed. Only one may be in play.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Free hex outside both home zones"
+      },
+      "shortText": "Place a visible Bait Acorn until the start of your next turn. The first enemy crew to enter that hex must stop, heals 1, and is Rooted through the end of its next turn. The Bait Acorn is then removed. Only one may be in play.",
+      "points": [
+        "Free hex outside both home zones",
+        "Place a visible Bait Acorn until the start of your next turn. The first enemy crew to enter that hex must stop, heals 1, and is Rooted through the end of its next turn. The Bait Acorn is then removed. Only one may be in play."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_juniper_drop",
+      "name": "Drop the Pack",
+      "kind": "signature",
+      "actor": "juniper",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Place Juniper's pack there until the end of your next turn. The first allied crew other than Juniper to enter gains 2 shield and removes it. The first enemy crew to enter removes it for no benefit. Juniper's next basic Move this turn gains +1 Move, maximum 3. Only one pack may be in play.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Free hex"
+      },
+      "shortText": "Place Juniper's pack there until the end of your next turn. The first allied crew other than Juniper to enter gains 2 shield and removes it. The first enemy crew to enter removes it for no benefit. Juniper's next basic Move this turn gains +1 Move, maximum 3. Only one pack may be in play.",
+      "points": [
+        "Free hex",
+        "Place Juniper's pack there until the end of your next turn. The first allied crew other than Juniper to enter gains 2 shield and removes it. The first enemy crew to enter removes it for no benefit. Juniper's next basic Move this turn gains +1 Move, maximum 3. Only one pack may be in play."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_bracken_burst",
+      "name": "Burst from Cover",
+      "kind": "signature",
+      "actor": "bracken",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Bracken up to 2 hexes to a free hex beside the target, then deal 2 damage. If Bracken was Hidden when this was played, deal 3 damage instead. Hidden then ends.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew with a free adjacent hex Bracken can reach"
+      },
+      "shortText": "Move Bracken up to 2 hexes to a free hex beside the target, then deal 2 damage. If Bracken was Hidden when this was played, deal 3 damage instead. Hidden then ends.",
+      "points": [
+        "Enemy crew with a free adjacent hex Bracken can reach",
+        "Move Bracken up to 2 hexes to a free hex beside the target, then deal 2 damage. If Bracken was Hidden when this was played, deal 3 damage instead. Hidden then ends."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_sumac_spoils",
+      "name": "Fling the Spoils",
+      "kind": "signature",
+      "actor": "sumac",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Deal 1 damage. You may spend up to 2 Spoils; each adds 1 damage, to a maximum of 3.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew"
+      },
+      "shortText": "Deal 1 damage. You may spend up to 2 Spoils; each adds 1 damage, to a maximum of 3.",
+      "points": [
+        "Enemy crew",
+        "Deal 1 damage. You may spend up to 2 Spoils; each adds 1 damage, to a maximum of 3."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_hickory_deadfall",
+      "name": "Deadfall",
+      "kind": "signature",
+      "actor": "hickory",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Place a visible Deadfall until the end of your next turn. Any crew entering it during a basic Move must stop there. Crew standing in it takes 1 less damage from the first hit each turn, minimum 1. Only one Deadfall may be in play.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Free hex outside both home zones"
+      },
+      "shortText": "Place a visible Deadfall until the end of your next turn. Any crew entering it during a basic Move must stop there. Crew standing in it takes 1 less damage from the first hit each turn, minimum 1. Only one Deadfall may be in play.",
+      "points": [
+        "Free hex outside both home zones",
+        "Place a visible Deadfall until the end of your next turn. Any crew entering it during a basic Move must stop there. Crew standing in it takes 1 less damage from the first hit each turn, minimum 1. Only one Deadfall may be in play."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_yarrow_wrong",
+      "name": "Wrong Squirrel",
+      "kind": "signature",
+      "actor": "yarrow",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "If the Straw Double is within 4 hexes of the target, move the target directly to its hex and remove it. Otherwise, swap Yarrow and the target.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": false,
+        "targetRule": "Another allied crew that is not Rooted or Frozen"
+      },
+      "shortText": "If the Straw Double is within 4 hexes of the target, move the target directly to its hex and remove it. Otherwise, swap Yarrow and the target.",
+      "points": [
+        "Another allied crew that is not Rooted or Frozen",
+        "If the Straw Double is within 4 hexes of the target, move the target directly to its hex and remove it. Otherwise, swap Yarrow and the target."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_tamarack_acorn",
+      "name": "Great Acorn",
+      "kind": "signature",
+      "actor": "tamarack",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Roll an acorn up to 3 hexes. It stops at the first unit or building. If that is an enemy crew or building, deal 3 damage. If it is an enemy crew, also push it 1 hex along the roll. Allies stop the roll unharmed. Generals stop the roll unharmed.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "One of the six straight directions"
+      },
+      "shortText": "Roll an acorn up to 3 hexes. It stops at the first unit or building. If that is an enemy crew or building, deal 3 damage. If it is an enemy crew, also push it 1 hex along the roll. Allies stop the roll unharmed. Generals stop the roll unharmed.",
+      "points": [
+        "One of the six straight directions",
+        "Roll an acorn up to 3 hexes. It stops at the first unit or building. If that is an enemy crew or building, deal 3 damage. If it is an enemy crew, also push it 1 hex along the roll. Allies stop the roll unharmed. Generals stop the roll unharmed."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_outrider_ride",
+      "name": "Ride Home",
+      "kind": "signature",
+      "actor": "outrider",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move Outrider back along its route in reverse, up to 4 hexes, passing through allies. Stop before the first hex blocked by an enemy or building, on the last free hex. If Outrider reaches the Trailhead, gain 1 shield. The route then ends.",
+      "effect": {
+        "handler": "mantle",
+        "range": 0,
+        "requiresLOS": false,
+        "targetRule": "Self; Outrider must have made a basic Attack this turn and be on its route"
+      },
+      "shortText": "Move Outrider back along its route in reverse, up to 4 hexes, passing through allies. Stop before the first hex blocked by an enemy or building, on the last free hex. If Outrider reaches the Trailhead, gain 1 shield. The route then ends.",
+      "points": [
+        "Self; Outrider must have made a basic Attack this turn and be on its route",
+        "Move Outrider back along its route in reverse, up to 4 hexes, passing through allies. Stop before the first hex blocked by an enemy or building, on the last free hex. If Outrider reaches the Trailhead, gain 1 shield. The route then ends."
+      ],
+      "faction": "squirrels"
+    },
+    {
+      "id": "sig_tusk_shoulder",
+      "name": "Cold Shoulder",
+      "kind": "signature",
+      "actor": "tusk",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Push the target 1 hex directly away. If the push does not move it, add 1 Chill instead.",
+      "effect": {
+        "handler": "mantle",
+        "range": 1,
+        "requiresLOS": true,
+        "targetRule": "Adjacent enemy crew"
+      },
+      "shortText": "Push the target 1 hex directly away. If the push does not move it, add 1 Chill instead.",
+      "points": [
+        "Adjacent enemy crew",
+        "Push the target 1 hex directly away. If the push does not move it, add 1 Chill instead."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_sprat_windward",
+      "name": "Windward Side",
+      "kind": "signature",
+      "actor": "sprat",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Swap places with the target, then remove 1 Chill from it. This does not make it Warm.",
+      "effect": {
+        "handler": "mantle",
+        "range": 1,
+        "requiresLOS": true,
+        "targetRule": "Adjacent crew ally that is not Frozen, rooted or carrying a core"
+      },
+      "shortText": "Swap places with the target, then remove 1 Chill from it. This does not make it Warm.",
+      "points": [
+        "Adjacent crew ally that is not Frozen, rooted or carrying a core",
+        "Swap places with the target, then remove 1 Chill from it. This does not make it Warm."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_skiff_towline",
+      "name": "Tow Line",
+      "kind": "signature",
+      "actor": "skiff",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move the target 1 hex to a free hex that is closer to Skiff or has fewer adjacent enemy crew. Then Thaw it.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Another crew ally, not rooted or carrying a core, with a legal free hex to enter"
+      },
+      "shortText": "Move the target 1 hex to a free hex that is closer to Skiff or has fewer adjacent enemy crew. Then Thaw it.",
+      "points": [
+        "Another crew ally, not rooted or carrying a core, with a legal free hex to enter",
+        "Move the target 1 hex to a free hex that is closer to Skiff or has fewer adjacent enemy crew. Then Thaw it."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_auger_borehole",
+      "name": "Borehole",
+      "kind": "signature",
+      "actor": "auger",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Drill a visible hole until your next turn starts. The first enemy crew to enter it takes 1 damage, gains 1 Chill and stops there. Then the hole closes. Maximum one hole.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Empty hex outside both home zones"
+      },
+      "shortText": "Drill a visible hole until your next turn starts. The first enemy crew to enter it takes 1 damage, gains 1 Chill and stops there. Then the hole closes. Maximum one hole.",
+      "points": [
+        "Empty hex outside both home zones",
+        "Drill a visible hole until your next turn starts. The first enemy crew to enter it takes 1 damage, gains 1 Chill and stops there. Then the hole closes. Maximum one hole."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_sextant_plotfall",
+      "name": "Plotted Fall",
+      "kind": "signature",
+      "actor": "sextant",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Place a visible warning. When your next turn starts, the enemy crew on that hex takes 2 damage and gains 1 Chill. Maximum one warning.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Hex outside both home zones, empty or occupied"
+      },
+      "shortText": "Place a visible warning. When your next turn starts, the enemy crew on that hex takes 2 damage and gains 1 Chill. Maximum one warning.",
+      "points": [
+        "Hex outside both home zones, empty or occupied",
+        "Place a visible warning. When your next turn starts, the enemy crew on that hex takes 2 damage and gains 1 Chill. Maximum one warning."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_tallow_borrow",
+      "name": "Borrowed Cold",
+      "kind": "signature",
+      "actor": "tallow",
+      "energy": 1,
+      "maxCopies": 1,
+      "text": "Move up to 2 Chill from the first target to the second. The first target does not become Warm. Frozen crew cannot be the first target.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Tallow or a Chilled crew ally, then enemy crew; each within 2 of Tallow"
+      },
+      "shortText": "Move up to 2 Chill from the first target to the second. The first target does not become Warm. Frozen crew cannot be the first target.",
+      "points": [
+        "Tallow or a Chilled crew ally, then enemy crew; each within 2 of Tallow",
+        "Move up to 2 Chill from the first target to the second. The first target does not become Warm. Frozen crew cannot be the first target."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_lancet_keelrush",
+      "name": "Keel Rush",
+      "kind": "signature",
+      "actor": "lancet",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move along the path. Hit the enemy crew in the next hex for 1 damage, or 2 if Chilled or Frozen.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Straight path of 1 or 2 free hexes"
+      },
+      "shortText": "Move along the path. Hit the enemy crew in the next hex for 1 damage, or 2 if Chilled or Frozen.",
+      "points": [
+        "Straight path of 1 or 2 free hexes",
+        "Move along the path. Hit the enemy crew in the next hex for 1 damage, or 2 if Chilled or Frozen."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_brume_fogbound",
+      "name": "Fogbound",
+      "kind": "signature",
+      "actor": "brume",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Until your next turn starts, enemies must be adjacent to target that crew. The fog ends early if that crew attacks or plays a damaging card.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Brume or a crew ally not carrying a core"
+      },
+      "shortText": "Until your next turn starts, enemies must be adjacent to target that crew. The fog ends early if that crew attacks or plays a damaging card.",
+      "points": [
+        "Brume or a crew ally not carrying a core",
+        "Until your next turn starts, enemies must be adjacent to target that crew. The fog ends early if that crew attacks or plays a damaging card."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_cairn_waymark",
+      "name": "Waymark",
+      "kind": "signature",
+      "actor": "cairn",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Move along the path and raise an ice ridge on one hex Cairn left, outside home zones. It blocks movement and deployment, not sight, and cannot be targeted. It lasts until your next turn starts. Maximum one Cairn ridge.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Path of 1 or 2 free hexes"
+      },
+      "shortText": "Move along the path and raise an ice ridge on one hex Cairn left, outside home zones. It blocks movement and deployment, not sight, and cannot be targeted. It lasts until your next turn starts. Maximum one Cairn ridge.",
+      "points": [
+        "Path of 1 or 2 free hexes",
+        "Move along the path and raise an ice ridge on one hex Cairn left, outside home zones. It blocks movement and deployment, not sight, and cannot be targeted. It lasts until your next turn starts. Maximum one Cairn ridge."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_toll_terms",
+      "name": "State Your Terms",
+      "kind": "signature",
+      "actor": "toll",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Until the end of its next turn, the first basic Move the target makes gives it 1 Chill, and the first basic Attack it makes deals 1 damage to it. Each happens at most once, after the action resolves.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Enemy crew that is not Frozen"
+      },
+      "shortText": "Until the end of its next turn, the first basic Move the target makes gives it 1 Chill, and the first basic Attack it makes deals 1 damage to it. Each happens at most once, after the action resolves.",
+      "points": [
+        "Enemy crew that is not Frozen",
+        "Until the end of its next turn, the first basic Move the target makes gives it 1 Chill, and the first basic Attack it makes deals 1 damage to it. Each happens at most once, after the action resolves."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_aurora_waylight",
+      "name": "Waylight",
+      "kind": "signature",
+      "actor": "aurora",
+      "energy": 2,
+      "maxCopies": 1,
+      "text": "Place a beacon until the end of your next turn. The first crew ally to enter it while moving chooses another crew ally within 2 hexes, who gains 2 shield. Then the beacon ends. Maximum one beacon.",
+      "effect": {
+        "handler": "mantle",
+        "range": 3,
+        "requiresLOS": true,
+        "targetRule": "Empty hex outside both home zones"
+      },
+      "shortText": "Place a beacon until the end of your next turn. The first crew ally to enter it while moving chooses another crew ally within 2 hexes, who gains 2 shield. Then the beacon ends. Maximum one beacon.",
+      "points": [
+        "Empty hex outside both home zones",
+        "Place a beacon until the end of your next turn. The first crew ally to enter it while moving chooses another crew ally within 2 hexes, who gains 2 shield. Then the beacon ends. Maximum one beacon."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_hush_suspend",
+      "name": "Held Moment",
+      "kind": "signature",
+      "actor": "hush",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "Suspend the target until your next turn starts. It cannot act, move, be targeted, damaged or displaced, and it still blocks its hex. The same crew cannot be suspended on your next turn.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Another crew ally with its basic Attack unused and no core"
+      },
+      "shortText": "Suspend the target until your next turn starts. It cannot act, move, be targeted, damaged or displaced, and it still blocks its hex. The same crew cannot be suspended on your next turn.",
+      "points": [
+        "Another crew ally with its basic Attack unused and no core",
+        "Suspend the target until your next turn starts. It cannot act, move, be targeted, damaged or displaced, and it still blocks its hex. The same crew cannot be suspended on your next turn."
+      ],
+      "faction": "frost"
+    },
+    {
+      "id": "sig_breakwater_breakline",
+      "name": "Break the Line",
+      "kind": "signature",
+      "actor": "breakwater",
+      "energy": 3,
+      "maxCopies": 1,
+      "text": "If you chose a ridge, remove it. Push up to 3 enemy crew adjacent to the chosen hex 1 hex directly away from it, in the order you choose. Each one that cannot be pushed takes 1 damage instead.",
+      "effect": {
+        "handler": "mantle",
+        "range": 2,
+        "requiresLOS": true,
+        "targetRule": "Breakwater’s own hex, or a friendly ice ridge within 2"
+      },
+      "shortText": "If you chose a ridge, remove it. Push up to 3 enemy crew adjacent to the chosen hex 1 hex directly away from it, in the order you choose. Each one that cannot be pushed takes 1 damage instead.",
+      "points": [
+        "Breakwater’s own hex, or a friendly ice ridge within 2",
+        "If you chose a ridge, remove it. Push up to 3 enemy crew adjacent to the chosen hex 1 hex directly away from it, in the order you choose. Each one that cannot be pushed takes 1 damage instead."
+      ],
+      "faction": "frost"
     }
   ],
   "board": {

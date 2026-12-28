@@ -224,3 +224,34 @@
   .ferry-card-collection:is(:focus-visible, :hover) > .ferry-card { transform: translateY(-3%) }
   .ferry-card-collection:active > .ferry-card { transform: translateY(-1%) }
 }
+
+/* Keep the top corners for life and rarity. The illustration stays beneath
+   the independent foil and captions in the hand, catalog and inspector. */
+.ferry-card > .fc-oil {
+  position:absolute;
+  inset:0 0 auto;
+  height:64.4%;
+  border-radius:5.4% 5.4% 0 0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.ferry-card.order > .fc-oil {height:60%;border-radius:7% 7% 0 0}
+.ferry-card > .fc-oil::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 -.85cqw 0 #f0d598b3, inset 0 -4cqw 5cqw -4cqw #07171be6;
+}
+.fc-oil > .ferry-card-subject {
+  width:100%;height:100%;
+  background-repeat:no-repeat;
+  background-size:627.272727% 731.818182%;
+}
+.ferry-ui #app #hand .command-card.owner-out .fc-oil {filter:saturate(.38) brightness(.83)}
+.fc-sheet-0 > .ferry-card-subject {background-image:url("./mantle-cards-0.webp")}
+.fc-sheet-1 > .ferry-card-subject {background-image:url("./mantle-cards-1.webp")}
+.fc-sheet-2 > .ferry-card-subject {background-image:url("./mantle-cards-2.webp")}
+.fc-sheet-3 > .ferry-card-subject {background-image:url("./mantle-cards-3.webp")}
+.fc-sheet-4 > .ferry-card-subject {background-image:url("./mantle-cards-4.webp")}
+.fc-sheet-5 > .ferry-card-subject {background-image:url("./mantle-cards-5.webp")}
+.fc-sheet-6 > .ferry-card-subject {background-image:url("./mantle-cards-6.webp")}

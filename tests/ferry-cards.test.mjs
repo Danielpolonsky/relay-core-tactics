@@ -97,7 +97,8 @@ test('all published orders have distinct illustrated scenes and real rarity', ()
     const html=orderCard(card,card.energy)
     assert.ok(html.includes('data-rarity="'+getRarityMeta('card',card.id).id+'"'),card.id)
     assert.ok(html.includes('data-cost="'+card.energy+'"'),card.id)
-    const art=html.slice(html.indexOf('class="ferry-card-subject"'), html.indexOf('class="ferry-card-trim"'))
+    const art=html.match(/fc-oil fc-sheet-\d+[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
+    assert.ok(art,card.id+' needs an action painting')
     assert.ok(!scenes.has(art),card.id+' repeats another illustration')
     scenes.add(art)
   }
@@ -108,11 +109,7 @@ test('all crew and generals have an individual portrait in the approved card fra
   for (const unit of [...catalog.characters,...catalog.generals]) {
     const html=crewCard(unit,unit.deploymentCost)
     assert.ok(html.includes('data-rarity="'+getRarityMeta('unit',unit.id).id+'"'),unit.id)
-    if (['patch','pip','vesper','rimeguard'].includes(unit.id)) {
-      assert.match(html,/ferry-card-atlas/)
-      continue
-    }
-    const portrait=html.match(/ferry-card-portrait">([\s\S]*?)<\/div>/)?.[1]
+    const portrait=html.match(/fc-oil fc-sheet-\d+[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
     assert.ok(portrait && !portraits.has(portrait),unit.id+' needs a distinct portrait')
     portraits.add(portrait)
   }

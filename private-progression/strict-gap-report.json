@@ -1,9 +1,9 @@
 {
   "rulesId": "cabinet-15-draft-1",
-  "required": 1224,
-  "ourVerified": 1222,
+  "required": 1740,
+  "ourVerified": 1738,
   "circuitVerified": 2,
-  "totalVerified": 1224,
+  "totalVerified": 1740,
   "missing": [],
   "byHook": {
     "patch": {
@@ -180,17 +180,22 @@
       "required": 24,
       "verified": 24,
       "missing": 0
+    },
+    "mantle": {
+      "required": 516,
+      "verified": 516,
+      "missing": 0
     }
   },
   "byKind": {
     "crew": {
-      "required": 342,
-      "verified": 342,
+      "required": 600,
+      "verified": 600,
       "missing": 0
     },
     "spell": {
-      "required": 858,
-      "verified": 858,
+      "required": 1116,
+      "verified": 1116,
       "missing": 0
     },
     "general": {
@@ -306,6 +311,7 @@
     "strict-rime-crew-lifecycle-receipts.json",
     "strict-rime-crew-los-receipts.json",
     "strict-rime-crew-receipts.json",
-    "strict-willow-trailhead-guard-receipts.json"
+    "strict-willow-trailhead-guard-receipts.json",
+    "../tests/strict-mantle-cases.mjs"
   ]
 }

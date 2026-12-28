@@ -17,7 +17,7 @@ export function starterTrialOptions(content,faction){
 // A selection only previews the starter. Campaign owns the explicit claim action.
 const names=['mechanarch','matriarch','kingbriar','wintermere']
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function royalStarter({candidate,factions,generals,styles,faction,crew,animate,hint}){
+function royalStarter({candidate,factions,generals,styles,faction,crew,orders,animate,hint}){
  const selection=factions.map((f,i)=>`<button type="button" class="codex-choice scene-${i} ${i===candidate?'chosen':''}"
   data-pick="${i}" aria-pressed="${candidate===i}" aria-label="${esc(f+', led by '+generals[i]+', '+styles[i])}">
   <span class="codex-hero">${crewPortrait(names[i]).replaceAll('href="ferry/','href="../ferry/')}</span>
@@ -26,13 +26,13 @@ function royalStarter({candidate,factions,generals,styles,faction,crew,animate,h
  </button>`).join('')
  const details=faction?`<details class="codex-preview">
   <summary>Preview ${esc(generals[candidate])}’s crew</summary>
-  <div class="codex-preview-panel">${esc(hint||faction.tagline)}<strong>Your crew: ${esc(crew.join(' · '))}</strong></div>
+  <div class="codex-preview-panel">${esc(hint||faction.tagline)}<strong>Crew · ${esc(crew.join(' · '))}</strong><strong>Orders · ${esc(orders.join(' · '))}</strong></div>
  </details>`:'<p class="codex-instruction">Choose a general to preview their crew.</p>'
  return `<div class="body codex-body">
   <section class="codex-stage ${animate?'opening':'open'}" aria-label="Choose a starter">
    <div class="codex-heading">
     <h2>Choose your faction</h2>
-    <p>Start with one deck. Defeat two rivals in each of the other factions to earn theirs.</p>
+    <p>Keep 6 crew, their personal actions and 2 faction orders. Choose 4 crew for battle.</p>
    </div>
    <div class="codex-book"><div class="codex-interactions">${selection}</div></div>
    <div class="codex-actions" aria-live="polite">

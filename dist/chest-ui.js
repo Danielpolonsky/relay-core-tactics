@@ -4,6 +4,7 @@
 import {robot,inkIcon} from './art.js';
 import {RARITY_META} from './rarity.js';
 import {themeChest} from './ferry/progression.js';
+import {REWARD_SOURCES} from './progression/economy.js';
 const rootURL=new URL('./',import.meta.url),artURL=new URL('./garden/chests/',import.meta.url);
 const F=Object.freeze({
  robots:{type:'circuit',label:'Circuit',icon:'charge',color:'#147d7d'},
@@ -18,7 +19,7 @@ const nat=n=>Number.isSafeInteger(n)&&n>=0;
 // word boundaries, including assistive text, and lay words out separately.
 const words=value=>'<span class="ch-wordline">'+String(value??'').trim().split(/\s+/).filter(Boolean).map(w=>'<span>'+html(w)+'</span>').join(' ')+'</span>';
 const dated=value=>nat(value)&&value<=8640000000000000?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(new Date(value)):null;
-const chestSource=c=>c?.sourceKind==='arena-milestone'?'Arena milestone':c?.sourceMatchId?'Battle reward':null;
+export const chestSource=c=>c?.sourceKind==='arena-milestone'?'Arena milestone':REWARD_SOURCES[c?.sourceKind]?REWARD_SOURCES[c.sourceKind]:c?.sourceMatchId?'Battle reward':null;
 const chestDate=c=>dated(c?.status==='opened'?c.openedAt:c?.earnedAt);
 // Raised gold symbols echo the existing faction crests (lightning, mushroom,
 // acorn, snowflake). Opaque seal hides the inaccurate conceptual art underneath.
@@ -63,9 +64,16 @@ export function receiptFor(chest,result){
 export function rewardDetails(c){
  const parts=[];
  if(c.recruited===true||c.newCard===true)parts.push('New card unlocked');
- if(nat(c.copiesAdded)&&c.copiesAdded!==c.count)parts.push(c.copiesAdded+(c.recruited===true||c.newCard===true?' extra upgrade ':' upgrade ')+(c.copiesAdded===1?'copy':'copies'));
+ const bar=c.discovery;if(bar&&c.recruited!==true&&nat(bar.after)&&nat(bar.required))parts.push(bar.after+' / '+bar.required+' to unlock');
+ if(Array.isArray(c.actions)&&c.actions.length)parts.push(c.actions.length===1?'Its action card joined too':'Its '+c.actions.length+' action cards joined too');
+ if(nat(c.copiesAdded)&&c.copiesAdded!==c.count&&(c.copiesAdded||!bar))parts.push(c.copiesAdded+(c.recruited===true||c.newCard===true?' extra upgrade ':' upgrade ')+(c.copiesAdded===1?'copy':'copies'));
  if(nat(c.wildcardsAdded)&&c.wildcardsAdded>0)parts.push('+'+c.wildcardsAdded+' faction wildcards');
  return parts.join(' · ');
+}
+// An undiscovered card shows how close it now is. A finished bar says so.
+export function discoveryBar(c){
+ const d=c?.discovery;if(!d||!nat(d.after)||!nat(d.required)||!d.required)return '';
+ return '<span class="ch-found" data-new="'+(c.recruited===true)+'">'+(c.recruited===true?'<b>Unlocked!</b>':'<i style="--found:'+Math.min(100,100*d.after/d.required)+'%"></i><b>'+d.after+' / '+d.required+'</b>')+'</span>';
 }
 export const rewardCopyText=c=>'+'+c.count+' '+(c.count===1?'copy':'copies');
 function installCSS(doc){
@@ -109,7 +117,7 @@ function general(api,id,generalHTML){
  const value=typeof generalHTML==='function'?generalHTML(id):'';
  return {name:g?.name||r?.name||'',content:typeof value==='string'&&value?value:robot(id,'S',156)};
 }
-export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,motion=true,sound=()=>{}}={}){
+export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,hub=null,onHub=()=>{},motion=true,sound=()=>{}}={}){
  if(!host||!api||typeof api.getChests!=='function'||typeof api.openChest!=='function')throw Error('Chest inventory adapter unavailable.');
  const doc=host.ownerDocument;installCSS(doc);const root=doc.createElement('section');
  root.className='relay-chest-ui';root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.dataset.motion=motion===false?'reduced':'full';host.classList.add('relay-chest-host');host.replaceChildren(root);
@@ -150,7 +158,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
    }
    if(history){const date=chestDate(c),source=chestSource(c);ready+='<span class="ch-already-opened" aria-label="Opened">Opened</span>'+(date||source?'<div class="ch-history-meta">'+(date?'<time datetime="'+new Date(c.openedAt).toISOString()+'">'+html(date)+'</time>':'')+(source?'<span>'+html(source)+'</span>':'')+'</div>':'');}
   }else{
-   ready+='<div class="ch-empty-message"><div class="ch-empty-emblem" aria-hidden="true">'+image('closed-circuit')+'</div><div><strong>'+html(history?'No rewards yet':'No chests to open')+'</strong><span>'+html(history?'Opened chests appear here.':'Win qualifying Campaign or ranked battles to earn chests.')+'</span></div></div>';
+   ready+='<div class="ch-empty-message"><div class="ch-empty-emblem" aria-hidden="true">'+image('closed-circuit')+'</div><div><strong>'+html(history?'No rewards yet':'No chests to open')+'</strong><span>'+html(history?'Opened chests appear here.':'Claim your daily gift in Rewards, or win a qualifying battle.')+'</span></div></div>';
   }
   if(history)ready+=action('ready','Ready chests','ch-history-link ch-visible-label');
   else if(!history&&opened().length)ready+=action('history','Recent rewards','ch-history-link ch-visible-label');
@@ -182,7 +190,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   const subset=cards.slice(pageIndex*3,pageIndex*3+3);
   return '<h1 class="ch-sr">'+html(titleFor(c))+'</h1>'+
   (!isExact?'<div class="ch-reveal-title"'+(titleFor(c).length>14?' data-long-title="true"':'')+' aria-label="'+html(titleFor(c))+'">'+words(titleFor(c))+'</div>'+officialSeal(fac,'ch-reveal-seal'):'')+
-  '<div class="ch-reveal-bank" data-count="'+subset.length+'" aria-label="Revealed card copies">'+(subset.length?subset.map((card,i)=>'<div class="ch-reveal-item" style="--card-order:'+i+'" aria-label="'+html(currentCard(api,card).name+', '+card.count+' '+(card.count===1?'copy':'copies'))+'"><div class="ch-reveal-face">'+actualFace(api,card,faceHTML,false)+'</div><span class="ch-reveal-count">×'+card.count+'</span></div>').join(''):'<span class="ch-reveal-none">No card copies in this receipt.</span>')+'</div>'+
+  '<div class="ch-reveal-bank" data-count="'+subset.length+'" aria-label="Revealed card copies">'+(subset.length?subset.map((card,i)=>'<div class="ch-reveal-item" style="--card-order:'+i+'" aria-label="'+html(currentCard(api,card).name+', '+card.count+' '+(card.count===1?'copy':'copies'))+'"><div class="ch-reveal-face">'+actualFace(api,card,faceHTML,false)+'</div><span class="ch-reveal-count">×'+card.count+'</span>'+discoveryBar(card)+'</div>').join(''):'<span class="ch-reveal-none">No card copies in this receipt.</span>')+'</div>'+
   (pages>1?action('card-prev','Previous reward cards','ch-card-prev ch-arrow ch-visible-label',pageIndex===0)+'<span class="ch-card-page">'+(pageIndex+1)+' / '+pages+'</span>'+action('card-next','Next reward cards','ch-card-next ch-arrow ch-visible-label',pageIndex===pages-1):'')+
   (!isExact?image('open-'+type,'ch-alternate-open',titleFor(c)+' opened'):'')+
   (shouldAnimate&&motion!==false?image('closed-'+(type==='circuit'?'circuit-hero':type),'ch-opening-flash'):'')+
@@ -194,10 +202,10 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
    const meta=currentCard(api,card),details=rewardDetails(card),tier=RARITY_META[meta.rarity]||RARITY_META.common;
    return '<div class="ch-reward-row"'+(card.recruited===true||card.newCard===true?' data-new-card':'')+' aria-label="'+html(meta.name+' '+rewardCopyText(card)+(details?', '+details:''))+'"><div class="ch-reward-thumb" style="--thumb-tier:'+html(tier.color)+'">'+actualFace(api,card,faceHTML,true)+'</div><div class="ch-reward-copy"><strong>'+html(meta.name)+'</strong><span class="ch-reward-pill">'+html(rewardCopyText(card))+'</span>'+(details?'<small>'+html(details)+'</small>':'')+'</div></div>';
   }).join('');
-  const actualXP=xp&&g.name&&nat(xp.xpGranted);
+  const actualXP=xp&&g.name&&nat(xp.xpGranted),earnedXP=!Object.hasOwn(REWARD_SOURCES,current?.sourceKind??'');
   const med=actualXP?(xp.generalId==='mechanarch'?image('medal-mechanarch','ch-xp-medal',g.name):'<div class="ch-xp-medal-other">'+image('medal-blank','')+'<div>'+g.content+'</div></div>'):'';
   return '<h1 class="ch-sr">Rewards</h1><section class="ch-reward-scroll" aria-label="Actual chest reward copies" tabindex="0">'+(rows||'<p class="ch-no-copies">No card copies awarded.</p>')+'</section>'+
-   '<section class="ch-xp-region" aria-label="General experience from the battle">'+med+(actualXP?'<div class="ch-xp-data"><strong>'+html(g.name)+'</strong><span class="ch-reward-pill ch-xp-pill" aria-label="+'+xp.xpGranted+' General XP">'+words('+'+xp.xpGranted+' General XP')+'</span></div>':'<p class="ch-no-xp">No General XP awarded for this receipt.</p>')+'</section>'+
+   (!earnedXP?'':'<section class="ch-xp-region" aria-label="General experience from the battle">'+med+(actualXP?'<div class="ch-xp-data"><strong>'+html(g.name)+'</strong><span class="ch-reward-pill ch-xp-pill" aria-label="+'+xp.xpGranted+' General XP">'+words('+'+xp.xpGranted+' General XP')+'</span>'+(battleContext?.gold>0?'<span class="ch-reward-pill ch-xp-pill ch-gold-pill">'+words('+'+html(battleContext.gold)+' Gold')+'</span>':'')+'</div>':'<p class="ch-no-xp">No General XP awarded for this receipt.</p>')+'</section>')+
    action('done','Done','ch-recap-done')+statusText();
  }
  function render(){
@@ -219,7 +227,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   root.innerHTML=markup;
   if(root.closest?.('.ferry-ui')){
    const chest=root.querySelector('.ch-ready-region')?pick().chest:current;
-   themeChest(root,{chest,faction:chestFaction(chest),title:titleFor(chest),xp:receipt?.generalXP});
+   themeChest(root,{chest,faction:chestFaction(chest),title:titleFor(chest),xp:receipt?.generalXP,source:chestSource(chest),hub:view==='gallery'&&hub?hub(prepared().length):''});
   }
   setScale();
   if(inside&&focus){const el=[...root.querySelectorAll('button[data-ch-action]')].find(e=>e.dataset.chAction===focus&&!e.disabled);(el||root).focus({preventScroll:true});}
@@ -277,6 +285,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   const a=b.dataset.chAction;
   if(a==='back'){onBack();return;}
   if(a.startsWith('nav-')){onNavigate(a.slice(4));return;}
+  if(a.startsWith('hub-')){if(a!=='hub-chests')onHub(a.slice(4));return;}
   if(a==='retry'){load();return;}
   if(busy)return;
   if(a==='later'){(typeof onLater==='function'?onLater:onDone)({chestId:current?.id||selected,deferred:true});return;}

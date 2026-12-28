@@ -27,7 +27,7 @@ const digest=x=>createHash('sha256').update(canonical(x)).digest('hex');
 const key=id=>'reward-matches/'+id;
 export const matchIdFor=authorizationId=>'reward:'+createHash('sha256').update('relay-server-ticket:'+authorizationId).digest('hex').slice(0,40);
 const PLAYER_ACTIONS=new Set(['basic','general','play','deploy','structure','travel','thaw']);
-const EXTRA_ACTIONS=new Set(['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
+const EXTRA_ACTIONS=new Set(['mantleOrder','passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
 const COMMAND_TYPES=new Set([...PLAYER_ACTIONS,...EXTRA_ACTIONS,'ultimateSignal','end','cycle','concede']);
 const HOSTILE=new Set(['damage','chill','freeze','spore','mark','root']);
 // Existing collection participation counts actual accepted core actions, not End
@@ -35,6 +35,17 @@ const HOSTILE=new Set(['damage','chill','freeze','spore','mark','root']);
 const isParticipation=(before,after,cmd,seat)=>PLAYER_ACTIONS.has(cmd.type)||EXTRA_ACTIONS.has(cmd.type)&&before.players[seat].energy>after.players[seat].energy;
 const isHostile=(after,seat)=>after.events.some(e=>HOSTILE.has(e.type)&&typeof e.unitId==='string'&&e.unitId.startsWith(opposite(seat)+':')&&
   (!e.sourceId||String(e.sourceId).startsWith(seat+':'))&&(e.type!=='damage'||e.amount>0));
+// Challenge credit comes from the accepted command log and locked card identities.
+function battleTotals(r,seat){
+ const cardUses={},actionTotals={orders:0,deploys:0,attacks:0};
+ for(const {seat:by,command:x} of r.log){
+  if(by!==seat)continue;
+  const id=x.type==='play'?r.initial.cardInstances[x.cardId]?.definitionId:x.type==='deploy'?r.initial.units[x.unitId]?.characterId:null;
+  if(id)cardUses[id]=(cardUses[id]||0)+1;
+  if(x.type==='play')actionTotals.orders++;else if(x.type==='deploy')actionTotals.deploys++;else if(x.type==='basic'&&x.action==='jab')actionTotals.attacks++;
+ }
+ return {cardUses,actionTotals};
+}
 function validRecord(r,engine){
  check(r&&r.version===1&&safeKey(r.id)&&MODES.has(r.kind)&&nat(r.revision)&&nat(r.createdAt)&&engine.compatibleContent(r.initial)&&r.initial.contentHash===r.contentHash&&r.state?.contentHash===r.contentHash&&r.state.mapId===r.initial.mapId&&Array.isArray(r.log)&&r.log.length<=MAX_COMMANDS&&r.log.length===r.revision&&/^[a-f0-9]{64}$/.test(r.authorizationHash||'')&&r.receipts&&r.participants&&Array.isArray(r.initial.history)&&r.initial.history.length===0&&r.initial.nextCommandSequence===0,'Invalid authoritative match record',409);
  check(accountKey(r.participants.S)&&(r.kind==='ranked'?accountKey(r.participants.N)&&r.participants.N!==r.participants.S:r.participants.N===null),'Match identity invalid',409);
@@ -203,7 +214,7 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
    startedAt:r.createdAt,endedAt:r.endedAt,completedPlayerTurns:s.completedPlayerTurns,winner:s.winner,resultReason:s.resultReason,
    participationActions:actions[seat],opponentParticipationActions:actions[opposite(seat)],contested:hostile[seat],opponentContested:hostile[opposite(seat)],
    playedCardIds:[...new Set([...r.initial.players[seat].characterIds,...Object.values(r.initial.cardInstances).filter(v=>v.owner===seat).map(v=>v.definitionId)])],
-   generalId:g.characterId,faction:r.initial.players[seat].faction,opponentFaction:r.initial.players[opposite(seat)].faction,proofHash};
+   ...battleTotals(r,seat),generalId:g.characterId,faction:r.initial.players[seat].faction,opponentFaction:r.initial.players[opposite(seat)].faction,proofHash};
  }
  // Server-side caller may feed the existing privacy-preserving room projection.
  // Never pass this internal full state directly to an authenticated client.

@@ -6,6 +6,6 @@ export const PRIVATE_CHEST_POLICY=Object.freeze({
  requireHostileContact:true,requireOpponentHostileContact:false,
  maxRewardedMatchesPerDay:12,maxRankedPairPerDay:2,maxSoloStagePerDay:3,maxChestsPerDay:5,maxUnopened:6,
  campaignFirstClearOnly:true,
- drops:{slots:3,distinct:true,includeNeutral:false,factionSource:'played-faction',weights:{common:6,uncommon:4,rare:2,epic:1,legendary:1},copies:{common:[3,3],uncommon:[2,2],rare:[1,1],epic:[1,1],legendary:[1,1]}},
+ drops:{slots:3,independent:true,includeNeutral:true,factionSource:'unlocked-factions',weights:{common:6,uncommon:4,rare:2,epic:1,legendary:1},copies:{common:[3,3],uncommon:[2,2],rare:[1,1],epic:[1,1],legendary:[1,1]}},
  research:{accrueWhenUnpinned:false,pinSwitchPolicy:'carry'}
 });

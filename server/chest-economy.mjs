@@ -3,14 +3,11 @@
 // real rarity curves, recruitment, paired ownership and surplus wildcard rules.
 import {randomInt,createHash} from 'node:crypto';
 import {TIERS,safeKey,has,obj,copy,requireRule as need} from '../dist/progression/catalog.js';
-import {validateCollection,applyCommand} from '../dist/progression/collection.js';
+import {validateCollection,applyCommand,depositCopies,payTraining} from '../dist/progression/collection.js';
+import {ECONOMY,rollCards,effectiveOdds} from '../dist/progression/economy.js';
+import {CHEST_TYPES,sourceKinds,newLedger,poolFor,validateRewards,creditBattle,grantRollChest} from './collection-rewards.mjs';
 import {LIVE_REWARD_POLICY,validateRankedProgress,readRankedProgress,rankedArenaForProfile,applyRankedResult,rewardCardAvailable,rankedMilestoneEntitlement,recordRankedEntry,pendingRankedUnlock,rankedAiIdentity} from './release-economy.mjs';
-export const CHEST_TYPES=Object.freeze({
- robots:Object.freeze({type:'circuit',name:'Circuit Chest',faction:'robots'}),
- aliens:Object.freeze({type:'bloom',name:'Bloom Chest',faction:'aliens'}),
- squirrels:Object.freeze({type:'bramblefolk',name:'Bramblefolk Chest',faction:'squirrels'}),
- frost:Object.freeze({type:'rimebound',name:'Rimebound Chest',faction:'frost'})
-});
+export {CHEST_TYPES};
 const MODES=new Set(['ranked','ranked-ai','solo','arena','campaign']);
 const FINISH_REASONS=new Set(['generalDefeated','crewExhausted','generalTurnCap']);
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -21,7 +18,6 @@ const own=(o,k)=>has(o,k)?o[k]:undefined;
 const fail=(msg,status=400)=>{throw Object.assign(Error(msg),{status});};
 const check=(v,msg,status=400)=>{if(!v)fail(msg,status);};
 const idFor=proof=>'chest:'+createHash('sha256').update(proof.account+':'+proof.matchId).digest('hex').slice(0,40);
-const ledger=()=>({version:1,chests:{},settled:{},rewardDays:{},chestDays:{},rankedPairs:{},rankedAiDays:{},rankedAiBots:{},soloStages:{},campaignClears:{},lastResearch:null});
 const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
 const bucket=(...xs)=>xs.join(':');
 function card(c,id){const r=own(c.byId,id);need(r?.collectible&&(r.kind==='crew'||r.kind==='spell'),'Reward is not a collectible crew/spell card: '+id);return r;}
@@ -36,8 +32,7 @@ export function validateRewardPolicy(p,c,{allowPrivateTest=false}={}){
  if(p.rankedOpponentContact!==undefined)need(typeof p.rankedOpponentContact==='boolean','Invalid ranked opponent contact rule');
  if(p.ranked!==undefined)need(p.ranked.enabled===true&&p.ranked.maxWinsPerOpponentDay===LIVE_REWARD_POLICY.ranked.maxWinsPerOpponentDay,'Unsupported ranked trophy policy');
  if(p.rewardModes.includes('ranked-ai'))need(p.ranked?.enabled===true&&Object.entries(LIVE_REWARD_POLICY.ranked.ai).every(([key,value])=>p.ranked?.ai?.[key]===value),'Invalid ranked AI earning policy');
- const d=p.drops;need(obj(d)&&pos(d.slots)&&d.slots<=10&&typeof d.distinct==='boolean'&&typeof d.includeNeutral==='boolean'&&d.factionSource==='played-faction','Explicit chest slot rule required');
- if(d.deckFocusedSlots!==undefined)need(nat(d.deckFocusedSlots)&&d.deckFocusedSlots<d.slots,'Invalid played-deck slot rule');
+ const d=p.drops;need(obj(d)&&pos(d.slots)&&d.slots<=10&&d.independent===true&&d.includeNeutral===true&&d.factionSource==='unlocked-factions','Explicit chest slot rule required');
  if(d.arenaTierUnlocks!==undefined)need(typeof d.arenaTierUnlocks==='boolean','Invalid arena card availability rule');
  need(TIERS.every(k=>nat(d.weights?.[k]))&&pos(TIERS.reduce((n,k)=>n+d.weights[k],0))&&TIERS.reduce((n,k)=>n+d.weights[k],0)<=1000000,'Invalid rarity weights');
  for(const k of TIERS){const a=d.copies?.[k];need(Array.isArray(a)&&a.length===2&&pos(a[0])&&pos(a[1])&&a[0]<=a[1]&&a[1]<=100,'Invalid copy range for '+k);}
@@ -48,7 +43,7 @@ export function validateRewardPolicy(p,c,{allowPrivateTest=false}={}){
  return copy(p);
 }
 export function validateChestLedger(profile,c){
- validateCollection(profile,c);
+ validateCollection(profile,c);validateRewards(profile.rewards,c);
  if(profile.ranked!==undefined)validateRankedProgress(profile.ranked);
  if(profile.chestLedger===undefined){
   need(!Object.values(profile.ranked?.claims||{}).some(r=>r.chestId),'Missing earned ranked chest ledger');
@@ -58,7 +53,10 @@ export function validateChestLedger(profile,c){
  need(obj(g)&&g.version===1&&['chests','settled','rewardDays','chestDays','rankedPairs','soloStages','campaignClears'].every(k=>obj(g[k])),'Unsupported chest ledger; saved data was not altered');
  for(const [id,x] of Object.entries(g.chests)){
   need(/^chest:[a-f0-9]{40}$/.test(id)&&x.id===id&&CHEST_TYPES[x.faction]?.type===x.type&&safeKey(x.sourceMatchId)&&nat(x.earnedAt)&&['unopened','opened'].includes(x.status)&&Array.isArray(x.sealedDrops)&&x.sealedDrops.length>0&&x.experience&&nat(x.experience.xpGranted),'Invalid earned chest');
-  const seen=new Set();for(const d of x.sealedDrops){const r=card(c,d.id);need(!seen.has(d.id)&&pos(d.count)&&(r.faction===x.faction||r.faction==='neutral'&&x.neutralAllowed),'Invalid sealed reward');seen.add(d.id);}
+  // Rolls are independent, so one card can appear more than once. Chests sealed
+  // under the earlier rules keep their original contents and opening terms.
+  need(x.rules===undefined||x.rules===2&&Array.isArray(x.odds),'Unsupported chest rules');
+  const seen=new Set();for(const d of x.sealedDrops){const r=card(c,d.id);need(pos(d.count)&&(x.rules===2||!seen.has(d.id)&&(r.faction===x.faction||r.faction==='neutral'&&x.neutralAllowed)),'Invalid sealed reward');seen.add(d.id);}
   if(x.status==='opened'){
    need(nat(x.openedAt)&&x.openedAt>=x.earnedAt&&x.reveal?.chestId===id&&x.reveal.openedAt===x.openedAt&&Array.isArray(x.reveal.cards)&&x.reveal.cards.length===x.sealedDrops.length&&x.reveal.generalXP?.alreadyAwarded===true&&x.reveal.generalXP.xpGranted===x.experience.xpGranted,'Invalid opened chest receipt');
    for(const [i,row]of x.reveal.cards.entries()){
@@ -69,6 +67,8 @@ export function validateChestLedger(profile,c){
   need(x.status==='opened'||!x.reveal,'An unopened chest may not contain a reveal receipt');
   if(x.sourceKind==='arena-milestone'){
    need(x.sourceMatchId==='rank-milestone:'+x.milestoneId&&profile.ranked?.claims?.[x.milestoneId]?.chestId===id,'Earned arena chest has no matching milestone receipt');
+  }else if(sourceKinds.has(x.sourceKind)){
+   need(x.sourceMatchId.startsWith('claim:'+x.sourceKind+':')&&x.experience.xpGranted===0,'Invalid claimed reward chest');
   }else need((x.sourceKind===undefined||x.sourceKind==='match')&&own(g.settled,x.sourceMatchId)?.chestId===id,'Earned chest has no matching settlement');
  }
  for(const r of Object.values(profile.ranked?.claims||{}))if(r.chestId)need(own(g.chests,r.chestId)?.milestoneId===r.id,'Ranked milestone chest missing');
@@ -83,31 +83,13 @@ export function validateChestLedger(profile,c){
  for(const [k,v]of Object.entries(g.campaignClears))need(safeKey(k)&&v===true,'Invalid campaign reward receipt');
  return profile;
 }
-function extend(profile){if(!profile.chestLedger)profile.chestLedger=ledger();return profile.chestLedger;}
-function randomPick(max,rng){const n=rng(max);need(nat(n)&&n<max,'Invalid private random draw');return n;}
-function chooseWeighted(tiers,weights,rng){let left=randomPick(tiers.reduce((n,r)=>n+weights[r],0),rng);for(const r of tiers){if(left<weights[r])return r;left-=weights[r];}throw Error('Unreachable rarity draw');}
-function planDrops(c,profile,p,faction,rng,{playedCardIds=null,allowNoPlayedDeck=false}={}){
- const unlocked=id=>!p.drops.arenaTierUnlocks||rewardCardAvailable(c,profile,id);
- const d=p.drops;
- // A signature without its recruited owner cannot be deposited under the current
- // collection rules. Rewards never grant access to another locked faction.
- let pool=c.playable.map(k=>c.byId[k]).filter(r=>r&&(r.kind==='crew'||r.kind==='spell')&&(r.faction===faction||d.includeNeutral&&r.faction==='neutral')&&(!r.ownerId||own(profile.items,r.ownerId))&&d.weights[r.rarity]>0&&unlocked(r.id)).sort((a,b)=>a.id.localeCompare(b.id,'en'));
- need(pool.length&&(!d.distinct||pool.length>=d.slots),'Not enough eligible cards for selected chest policy');
- const focus=d.deckFocusedSlots??0;
- if(focus&&!allowNoPlayedDeck)need(Array.isArray(playedCardIds)&&playedCardIds.length>0&&playedCardIds.length<=64&&playedCardIds.every(id=>safeKey(id)&&c.byId[id]?.collectible&&own(profile.items,id)),'Missing actual played deck for chest');
- const played=new Set(playedCardIds||[]),sum=new Map();
- for(let slot=0;slot<d.slots;slot++){
-  const eligible=slot<focus&&played.size?pool.filter(row=>played.has(row.id)):pool;
-  need(eligible.length>0,'No eligible played-deck card');
-  const tiers=TIERS.filter(t=>d.weights[t]>0&&eligible.some(r=>r.rarity===t));
-  const tier=chooseWeighted(tiers,d.weights,rng),candidates=eligible.filter(r=>r.rarity===tier),r=candidates[randomPick(candidates.length,rng)];
-  const [a,b]=d.copies[tier],count=a+randomPick(b-a+1,rng);
-  sum.set(r.id,add(sum.get(r.id)||0,count));
-  if(d.distinct)pool=pool.filter(k=>k.id!==r.id);
- }
- return [...sum.entries()].map(([id,count])=>({id,count}));
+function extend(profile){if(!profile.chestLedger)profile.chestLedger=newLedger();return profile.chestLedger;}
+// Every slot is its own roll: a rarity, then any eligible card of that rarity.
+function sealBattleRolls(c,profile,p,rng){
+ const pool=poolFor(c,profile,p.drops.arenaTierUnlocks),{slots,weights,copies}=p.drops;
+ return {rules:2,odds:effectiveOdds(pool,weights).map(({rarity,cards,percent})=>({rarity,cards,percent})),sealedDrops:rollCards(pool,slots,rng,{odds:weights,copies})};
 }
-// All deposits use exactly the preexisting claim operation. It consumes one
+// Chests sealed under the earlier rules use exactly the preexisting claim operation. It consumes one
 // copy to recruit new crew/cards, automatically unlocks associated signature
 // access, and converts only surplus above copy budget into faction wildcards.
 function depositViaClaim(c,s,id,count,grantId){
@@ -117,6 +99,13 @@ function depositViaClaim(c,s,id,count,grantId){
  const next=applyCommand(c,staged,{type:'claim',grantId,choiceId:id});
  const effect={id,name:row.name,kind:row.kind,rarity:row.rarity,faction:row.faction,count,recruited:!owned,copiesAdded:next.items[id].copies-before,wildcardsAdded:(next.wildcards[row.faction]||0)-wild};
  return {next,effect};
+}
+function depositRoll(c,s,id,count){
+ const row=card(c,id),before=s.items[id]?.copies||0,wild=s.wildcards[row.faction]||0;
+ const {unlocked,...bar}=depositCopies(c,s,id,count);
+ return {id,name:row.name,kind:row.kind,rarity:row.rarity,faction:row.faction,count,recruited:unlocked,
+  copiesAdded:(s.items[id]?.copies||0)-before,wildcardsAdded:(s.wildcards[row.faction]||0)-wild,
+  ...(bar.required?{discovery:bar,actions:unlocked?row.signatureIds.filter(k=>c.byId[k]?.collectible):[]}:{})};
 }
 function xpAward(c,s,proof,won,firstClear){
  const g=s.generals[proof.generalId],row=own(c.byId,proof.generalId);need(g&&row?.kind==='general'&&row.faction===proof.faction,'Played General unavailable');
@@ -128,23 +117,10 @@ function xpAward(c,s,proof,won,firstClear){
  return {generalId:proof.generalId,name:row.name,xpGranted:g.xp-before,xpBefore:before,xpAfter:g.xp,levelBefore,levelAfter:g.level,alreadyAwarded:true};
 }
 function researchAward(c,prior,proof,won,p){
- let s=prior;const g=s.chestLedger,tracked=s.tracked;
- // Existing stamps are the one targeted Research Points counter. Preserve all
- // old unclaimed reward choices and any carried points; no spendable new currency.
- const before=s.stamps,goal=c.rules.stampCost,eligibleTarget=tracked&&(!p.drops.arenaTierUnlocks||rewardCardAvailable(c,s,tracked)),
-  earned=eligibleTarget||p.research.accrueWhenUnpinned?(won?c.rules.stampWin:c.rules.stampLoss):0;
- s.stamps=add(s.stamps,earned);const rewards=[];
- if(eligibleTarget){
-  const r=card(c,tracked);need(r.kind==='crew','Only crew may be pinned for research');
-  // Normal curve awards at most one goal per battle, but preserve legacy saved
-  // excess without silently destroying points. Any additional ready goals are
-  // processed on later eligible settlements, avoiding unbounded transactions.
-  if(s.stamps>=goal){
-   s.stamps-=goal;s.earnedDrops=add(s.earnedDrops,1);
-   const count=c.rules.researchCopies[r.rarity],{next,effect}=depositViaClaim(c,s,tracked,count,'chest-research:'+idFor(proof).slice(6));
-   s=next;rewards.push(effect);
-  }
- }
+ const s=prior,tracked=s.tracked,before=s.stamps,goal=c.rules.stampCost;
+ // Training only ever adds copies to a card already in the collection.
+ const target=tracked&&own(s.items,tracked),earned=target||p.research.accrueWhenUnpinned?(won?c.rules.stampWin:c.rules.stampLoss):0;
+ const paid=payTraining(c,s,earned),rewards=paid?[paid]:[];
  const out={tracked,pointsBefore:before,pointsEarned:earned,pointsAfter:s.stamps,goal,rewards,alreadyAwarded:true};
  if(rewards.length)s.chestLedger.lastResearch={matchId:proof.matchId,...copy(out)};
  return {next:s,receipt:out};
@@ -215,28 +191,25 @@ export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
   // Only an explicit, unpaid clear can defer it. Existing saves with a prior
   // stage clear and no modern receipt must never be paid a second time.
   const firstClear=arenaWin&&(stageCleared||hasUnpaidClear(g,proof.stageId));
-  if(firstClear){
-   // Same first-clear partial recruitment choice as the existing Arena path,
-   // using the actual opposing faction. Historical pending grants are retained.
-   const choices=c.playable.filter(k=>c.byId[k].kind==='crew'&&c.byId[k].faction===proof.opponentFaction).sort((a,b)=>Number(!!s.items[a])-Number(!!s.items[b])||TIERS.indexOf(c.byId[a].rarity)-TIERS.indexOf(c.byId[b].rarity)||a.localeCompare(b,'en')).slice(0,3).map(id=>({id,count:1}));
-   if(choices.length){const grantId='clear:'+proof.stageId;need(safeKey(grantId)&&!own(s.pending,grantId),'Duplicate first-clear reward');s.pending[grantId]={grantId,choices};}
-  }
   const experience=xpAward(c,s,proof,e.won,firstClear);
   const r=researchAward(c,s,proof,e.won,p);s=r.next;g=s.chestLedger;
+  const credit=creditBattle(c,s,proof,e.won,rng);
+  // A first Arena clear adds one more roll. It is not subject to the chest cap.
+  // Choices saved by earlier versions stay claimable.
+  const clearKey=proof.stageId,bonusChestId=firstClear&&s.campaign?.owned?.length?grantRollChest(c,s,{source:'first-clear',key:clearKey,rolls:ECONOMY.firstClearRolls,at:proof.endedAt,rng}):null;
   let chest=null,chestReason=e.won?null:'no-chest-on-loss';
   if(e.won){
    if(p.maxChestsPerDay!==null&&(g.chestDays[day]||0)>=p.maxChestsPerDay)chestReason='daily-chest-cap';
-   else if(p.maxUnopened!==null&&Object.values(g.chests).filter(x=>x.status==='unopened').length>=p.maxUnopened)chestReason='unopened-cap';
+   else if(p.maxUnopened!==null&&Object.values(g.chests).filter(x=>x.status==='unopened'&&!sourceKinds.has(x.sourceKind)).length>=p.maxUnopened)chestReason='unopened-cap';
    else{
     const type=CHEST_TYPES[proof.faction],id=idFor(proof);need(!own(g.chests,id),'Duplicate chest identifier');
     // Roll once at grant; seal the real result. Delaying opening and retrying
     // the animation cannot reroll, and config changes do not reprice a chest.
-    const sealedDrops=planDrops(c,s,p,proof.faction,rng,{playedCardIds:proof.playedCardIds});
-    chest={id,...type,status:'unopened',earnedAt:proof.endedAt,sourceMatchId:proof.matchId,generalId:proof.generalId,experience:copy(experience),policyId:p.id,neutralAllowed:p.drops.includeNeutral,sealedDrops};
+    chest={id,...type,status:'unopened',earnedAt:proof.endedAt,sourceMatchId:proof.matchId,generalId:proof.generalId,experience:copy(experience),policyId:p.id,neutralAllowed:true,...sealBattleRolls(c,s,p,rng)};
     g.chests[id]=chest;g.chestDays[day]=add(g.chestDays[day]||0,1);
    }
   }
-  receipt=receiptFor(s,proof,p,e,{generalXP:experience,research:r.receipt,firstClear,chestId:chest?.id??null,chestReason});
+  receipt=receiptFor(s,proof,p,e,{generalXP:experience,research:r.receipt,firstClear,chestId:chest?.id??null,chestReason,...(bonusChestId?{bonusChestId}:{}),...(credit?{credit}:{})});
  }else receipt=receiptFor(s,proof,p,e,{generalXP:zeroXp(proof),research:zeroResearch(s,c),firstClear:false,chestId:null,chestReason:e.reason});
  if(stageCleared)receipt.stageCleared=true;
  // Rank credit follows canonical participation (not the daily chest/XP
@@ -255,8 +228,8 @@ export function settleVerifiedReward(c,prior,proof,p,{rng=randomInt}={}){
 }
 export function projectChest(x){
  if(!x)return null;
- const {id,type,faction,name,status,earnedAt,sourceMatchId,sourceKind,milestoneId,generalId,experience,openedAt,reveal}=x;
- return copy({id,type,faction,name,status,earnedAt,sourceMatchId,...(sourceKind?{sourceKind,milestoneId}:{}),generalId,experience,...(status==='opened'?{openedAt,reveal}:{})});
+ const {id,type,faction,name,status,earnedAt,sourceMatchId,sourceKind,milestoneId,generalId,experience,openedAt,reveal,odds,rules,sealedDrops}=x;
+ return copy({id,type,faction,name,status,earnedAt,sourceMatchId,...(sourceKind?{sourceKind,milestoneId}:{}),generalId,experience,...(rules===2?{odds,rolls:sealedDrops.length}:{}),...(status==='opened'?{openedAt,reveal}:{})});
 }
 export function projectChestInventory(profile,c){
  validateChestLedger(profile,c);const g=profile.chestLedger;
@@ -265,7 +238,14 @@ export function projectChestInventory(profile,c){
 }
 export function projectResearch(profile,c){
  const r=profile.tracked&&own(c.byId,profile.tracked);
- return {tracked:profile.tracked,points:profile.stamps,goal:c.rules.stampCost,targetCopies:r?.kind==='crew'?c.rules.researchCopies[r.rarity]:null,lastReward:copy(profile.chestLedger?.lastResearch??null)};
+ return {tracked:profile.tracked,points:profile.stamps,goal:c.rules.stampCost,targetCopies:r&&r.kind!=='general'?c.rules.researchCopies[r.rarity]:null,lastReward:copy(profile.chestLedger?.lastResearch??null)};
+}
+// Claimed rewards are deduplicated by their own track, so only recent opened
+// ones are kept for display. Unopened chests and battle receipts never expire.
+const CLAIMED_HISTORY=30;
+function pruneClaimed(chests){
+ const old=Object.values(chests).filter(x=>x.status==='opened'&&sourceKinds.has(x.sourceKind)&&x.sourceKind!=='first-clear').sort((a,b)=>b.openedAt-a.openedAt);
+ for(const x of old.slice(CLAIMED_HISTORY))delete chests[x.id];
 }
 export function openEarnedChest(c,prior,id,{now=Date.now()}={}){
  validateChestLedger(prior,c);check(safeKey(id),'Invalid chest id');
@@ -274,11 +254,13 @@ export function openEarnedChest(c,prior,id,{now=Date.now()}={}){
  need(nat(now)&&now>=existing.earnedAt,'Invalid server opening time');
  let s=copy(prior);const cards=[];
  for(const [index,d] of existing.sealedDrops.entries()){
+  if(existing.rules===2){cards.push(depositRoll(c,s,d.id,d.count));continue;}
   const {next,effect}=depositViaClaim(c,s,d.id,d.count,'chest-open:'+id.slice(6)+':'+index);
   s=next;cards.push(effect);
  }
  const x=s.chestLedger.chests[id];x.status='opened';x.openedAt=now;
  x.reveal={chestId:id,cards,generalXP:copy(x.experience),openedAt:now};
+ pruneClaimed(s.chestLedger.chests);
  s.revision=add(s.revision,1);validateChestLedger(s,c);
  return {profile:s,chest:projectChest(x),receipt:copy(x.reveal)};
 }
@@ -302,8 +284,7 @@ export function claimArenaMilestone(c,prior,milestoneId,{now=Date.now(),rng=rand
    id='chest:'+createHash('sha256').update('rank-milestone:'+m.id).digest('hex').slice(0,40);
   need(!own(g.chests,id),'Duplicate milestone chest');
   const experience={generalId:general.id,name:general.name,xpGranted:0,xpBefore:current.xp,xpAfter:current.xp,levelBefore:current.level,levelAfter:current.level,alreadyAwarded:true};
-  g.chests[id]={id,...CHEST_TYPES[faction],status:'unopened',earnedAt:now,sourceMatchId:'rank-milestone:'+m.id,sourceKind:'arena-milestone',milestoneId:m.id,generalId:general.id,experience,policyId:policy.id,neutralAllowed:policy.drops.includeNeutral,
-    sealedDrops:planDrops(c,s,policy,faction,rng,{allowNoPlayedDeck:true})};
+  g.chests[id]={id,...CHEST_TYPES[faction],status:'unopened',earnedAt:now,sourceMatchId:'rank-milestone:'+m.id,sourceKind:'arena-milestone',milestoneId:m.id,generalId:general.id,experience,policyId:policy.id,neutralAllowed:true,...sealBattleRolls(c,s,policy,rng)};
   receipt.chestId=id;
  }else{
   receipt.wildcardUnits=m.wildcardUnits;s.wildcards[faction]=add(s.wildcards[faction]||0,m.wildcardUnits);

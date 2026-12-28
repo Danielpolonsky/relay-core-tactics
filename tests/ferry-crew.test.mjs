@@ -13,8 +13,8 @@ const everyone=[...content.characters,...content.generals].map(c=>c.id)
 const book=fs.readFileSync(new URL('../dist/action-motion.js',import.meta.url),'utf8')
 const always=['near','far','strike','shot','lob','raise','sweep','slam','guard','whirl','pull','dash','finish','hit','die','spawn','fidget','ready','plunge','emerge']
 
-test('57 crew and four generals each have every performance, with finite motion',()=>{
- assert.equal(everyone.length,61)
+test('100 crew and four generals each have every performance, with finite motion',()=>{
+ assert.equal(everyone.length,104)
  const poses=new Map()
  for(const id of everyone){
   const lib=cast(id);assert.ok(lib,id+' has no performances')
@@ -49,7 +49,7 @@ test('both views of everyone can be built, and every order has a body for its ge
 })
 test('the crew ship with the installed game and keep the drawn figures as the way back',()=>{
  const cache=fs.readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8')
- for(const f of fs.readdirSync(new URL('../dist/ferry/crew/',import.meta.url)))assert.ok(cache.includes(`"ferry/crew/${f}"`),f+' is missing offline')
+ for(const f of fs.readdirSync(new URL('../dist/ferry/crew/',import.meta.url),{recursive:true}))if(f.endsWith(".js"))assert.ok(cache.includes(`"ferry/crew/${f}"`),f+' is missing offline')
  const live=fs.readFileSync(new URL('../dist/ferry/crew/live.js',import.meta.url),'utf8')
  assert.match(live,/prefers-reduced-motion/);assert.match(live,/webglcontextlost/)
 })
@@ -91,7 +91,7 @@ test('seen from the front, a Grove tail never stands up like a cone on a stop, a
  globalThis.document={body:{append(){}},createElementNS:()=>({setAttribute(){},style:{},isConnected:true,replaceChildren(){},get children(){return boxes},set innerHTML(h){boxes=Array.from({length:h.split('<g>').length-1},()=>({getBBox:()=>({x:0,y:0,width:100,height:100})}))}})}
  try{
   const {sheet}=await import('../dist/ferry/crew/cast.js'),{Puppet}=await import('../dist/ferry/crew/puppet.js')
-  const grove=[...roster.keys()].filter(id=>{const t=id!=='kingbriar'&&plan(id,true)?.layers.find(L=>L.name==='tail');return t&&!APPROVED[id]});assert.equal(grove.length,13)
+  const grove=[...roster.keys()].filter(id=>{const t=id!=='kingbriar'&&plan(id,true)?.layers.find(L=>L.name==='tail');return t&&!APPROVED[id]});assert.equal(grove.length,23)
   for(const id of grove){
    const rigs=sheet(id,1).views,lib=cast(id)
    const acts={slam:['slam'],pull:['pull'],near:['near'],raise:['raise'],stop:[[.5,.866,1]],across:[[1,0,1]],far:[[.5,.866,3]],back:[[1,0,1],[-1,0,1]]}

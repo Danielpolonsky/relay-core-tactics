@@ -85,6 +85,7 @@ svg{display:block}
 .celebrationhero{width:47%;height:clamp(112px,19dvh,218px);padding:.8em 0}
 .celebrationplate{position:absolute;bottom:-1.05em;left:10%;right:10%;background:var(--cloth);color:var(--chalk);padding:.48em;font:bold clamp(18px,5.3cqw,24px)/1 var(--book);
  text-align:center;border:2px solid #efc279;border-radius:2px 2px 35% 35%/2px 2px 10px 10px}
+.squad.expanded{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:7cqw}
 .squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5cqw;margin:1.25em 0 2em}
 .wonrival{display:flex;align-items:center;gap:6px;font-size:clamp(11px,3.3cqw,16px);padding:3px 0}
 .wonrival small{margin-left:auto;color:#883a2a}

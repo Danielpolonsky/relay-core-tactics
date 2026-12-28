@@ -1,7 +1,7 @@
 // Server reward service and HTTP adapter. The release-gated authoritative host
 // authenticates each account and replays canonical matches. No client-posted currency/result.
 import {randomInt} from 'node:crypto';
-import {applyCommand,migrateStarters,validateCollection} from '../dist/progression/collection.js';
+import {applyCommand,migrateStarters,migrateGold,normalizePin,validateCollection} from '../dist/progression/collection.js';
 import {copy,safeKey,requireRule as need} from '../dist/progression/catalog.js';
 import {accountKey} from './reward-match-journal.mjs';
 import {validateChestLedger,validateRewardPolicy,settleVerifiedReward,openEarnedChest,projectChestInventory,projectChest,projectResearch} from './chest-economy.mjs';
@@ -9,15 +9,6 @@ const key=owner=>'collections/'+owner;
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 const check=(condition,status,message)=>{if(!condition)fail(status,message);};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-function normalizeLegacyPin(profile,catalog){
- // Prior private collections could pin spells. Same migration as device
- // storage.js: retire only that pin, keep all earned points/pending choices.
- if(profile.tracked&&catalog.byId[profile.tracked]?.kind!=='crew'){
-  need(Number.isSafeInteger(profile.revision+1),'Collection revision overflow');
-  return {...copy(profile),tracked:null,revision:profile.revision+1};
- }
- return profile;
-}
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
 // Shared canonical collection record, whole reward/transformation in one CAS.
 // This is the same strongly consistent store interface as current rooms/accounts.
@@ -30,14 +21,14 @@ export function createAuthoritativeCollectionStore({store,catalog,maxRetries=12}
   if(!e?.data)return null;
   check(e.data.version===1&&e.data.owner===owner,409,'Collection record identity mismatch');
   validateChestLedger(e.data.profile,catalog);
-  const normalized=normalizeLegacyPin(e.data.profile,catalog),profile=migrateStarters(catalog,normalized);
-  return {profile,etag:e.etag,migrated:profile!==e.data.profile,starterUpdate:profile!==normalized};
+  const updated=migrateGold(catalog,migrateStarters(catalog,e.data.profile)),profile=normalizePin(updated);
+  return {profile,etag:e.etag,migrated:profile!==e.data.profile,starterUpdate:updated!==e.data.profile};
  };
  const collections={
   // Server-side migration/first enrollment only. Public chest HTTP adapter has
   // no operation capable of importing a profile or granting a starter.
   async provisionVerifiedCollection(owner,profile){
-   check(accountKey(owner),401,'Verified account required');validateCollection(profile,catalog);validateChestLedger(profile,catalog);profile=normalizeLegacyPin(profile,catalog);
+   check(accountKey(owner),401,'Verified account required');validateCollection(profile,catalog);validateChestLedger(profile,catalog);profile=migrateGold(catalog,normalizePin(profile));
    const e=await load(owner);if(e)return copy(e.profile);
    const result=await store.set(key(owner),JSON.stringify({version:1,owner,profile:copy(profile)}),{onlyIfNew:true});
    if(!result.modified){const other=await load(owner);check(other,409,'Collection creation changed; retry');return copy(other.profile);}
@@ -68,7 +59,7 @@ export function createAuthoritativeCollectionStore({store,catalog,maxRetries=12}
 }
 // Caller obtains a trustworthy canonical journal in server code. Unapproved
 // policy fails closed; the explicit allowPrivateTest flag is for isolated QA only.
-export function createChestService({catalog,collections,journal,policy,allowPrivateTest=false,now=()=>Date.now(),rng=randomInt,afterSettlement=x=>x,canTrack=()=>true}={}){
+export function createChestService({catalog,collections,journal,policy,allowPrivateTest=false,now=()=>Date.now(),rng=randomInt,afterSettlement=x=>x}={}){
  need(collections?.transact&&collections?.loadAccountCollection&&journal?.loadVerifiedMatch,'Missing reward authority');
  const approved=validateRewardPolicy(policy,catalog,{allowPrivateTest});
  async function load(owner){const p=await collections.loadAccountCollection(owner);check(p,409,'Authoritative collection unavailable');return p;}
@@ -99,8 +90,8 @@ export function createChestService({catalog,collections,journal,policy,allowPriv
   // cannot consume points, grant copies, advance a match, or reroll rewards.
   async setResearchTarget(owner,id){
    const x=await collections.transact(owner,p=>{
-    check(id===null||safeKey(id)&&catalog.byId[id]?.kind==='crew'&&catalog.byId[id].collectible,400,'Only crew may be pinned');
-    check(id===null||canTrack(p,id),409,'This crew is not available for research in your arena');
+    check(id===null||safeKey(id)&&catalog.byId[id]?.collectible&&catalog.byId[id].kind!=='general',400,'Choose a crew or action card to train');
+    check(id===null||own(p.items,id),409,'Unlock this card before researching it');
     if(p.tracked===id)return {profile:p};
     return {profile:applyCommand(catalog,p,{type:'track',id})};
    });

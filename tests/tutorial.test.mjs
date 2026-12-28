@@ -109,6 +109,11 @@ test('Optional lesson builds, powers, then combines basic movement with Dash',()
 
 test('New labels keep old saves and rooms compatible',()=>{
  assert.equal(E.CH.zip.name,'Kiro');
- assert.equal(E.CONTENT_HASH,'ca2f70af');
+ assert.equal(E.CONTENT_HASH,'5d87727e');
+ for(const {id:mapId} of E.C.maps){
+  const prior={mapId,contentHash:'ca2f70af'};
+  assert(E.compatibleContent(prior));
+  assert(!E.compatibleContent({...prior,units:{a:{characterId:'tappet'}}}));
+ }
  assert.equal(E.C.help.basics.basicActions.title,'Move + Attack');
 });
