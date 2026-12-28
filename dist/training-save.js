@@ -134,7 +134,13 @@ export function attach(client,inherit=false){
  boundOwner=client?.signedIn?client.name.toLowerCase():guest
  if(inherit&&boundOwner!==guest&&!ownerChanged()){
   const local=read(boundOwner,null)
-  if(local)write(merge(local,read(guest)))
+  // Keep the guest's lessons on this device, but only let one account import them.
+  // Reserve before writing so interrupted migrations cannot leak into another login.
+  const source=read(guest,null),claim=prefix+'guest:claimed'
+  if(local&&source&&Object.keys(source).length)try{
+   if(localStorage.getItem(claim)===null&&!ownerChanged())localStorage.setItem(claim,boundOwner)
+   if(localStorage.getItem(claim)===boundOwner)write(merge(local,source))
+  }catch{/* Storage unavailable. Leave both records intact. */}
  }
  return sync()
 }

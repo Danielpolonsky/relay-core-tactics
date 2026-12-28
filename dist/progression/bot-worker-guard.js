@@ -4,7 +4,7 @@
 export const EVOLVED_NORMAL_WATCHDOG_MS=2400;
 export const hasDecisionDeadline=state=>!!state?.collectionRules&&['standard','normal'].includes(state.difficulty||'standard')&&state.phase==='actions';
 export function guardedBotWorker(factory,{fallback,arm=setTimeout,disarm=clearTimeout,timeoutMs=EVOLVED_NORMAL_WATCHDOG_MS}={}){
- let worker=null,job=null,closed=false;const wrapper={onmessage:null,onerror:null,postMessage,terminate,warm(){if(!closed)init();}};
+ let worker=null,job=null,loose=null,closed=false;const wrapper={onmessage:null,onerror:null,postMessage,terminate,warm(){if(!closed)init();}};
  function stopClock(){if(job?.timer!=null)disarm(job.timer);}
  function kill(){const w=worker;worker=null;if(w){w.onmessage=null;w.onerror=null;w.terminate();}}
  function emit(x,extra){wrapper.onmessage?.({data:{ticket:x.ticket,...extra}});}
@@ -13,14 +13,14 @@ export function guardedBotWorker(factory,{fallback,arm=setTimeout,disarm=clearTi
  function init(){if(worker)return;const w=factory();worker=w;
   w.onmessage=event=>{if(w!==worker||closed)return;const d=event.data;if(d.provisional){if(job&&d.ticket===job.ticket&&d.action)job.partial=d.action;return;}
    if(job&&d.ticket===job.ticket){stopClock();const x=job;job=null;if(d.error){kill();emit(x,{action:best(x),boundedFallback:'error'});return;}}
-   wrapper.onmessage?.(event);};
+   if(loose!==null&&d.ticket===loose)loose=null;wrapper.onmessage?.(event);};
   w.onerror=e=>{if(w!==worker||closed)return;if(job){finishFallback('error');return;}wrapper.onerror?.(e);};
  }
- function postMessage(data){if(closed)throw Error('Bot worker closed');if(job){const prev=job;stopClock();job=null;kill();emit(prev,{error:'Superseded bot turn',action:{type:'end'}});}
-  const guarded=hasDecisionDeadline(data.state);if(guarded){const current={ticket:data.ticket,state:data.state,partial:null,timer:null};job=current;current.timer=arm(()=>{if(job===current)finishFallback('deadline');},timeoutMs);}
+ function postMessage(data){if(closed)throw Error('Bot worker closed');if(job){const prev=job;stopClock();job=null;kill();emit(prev,{error:'Superseded bot turn',action:{type:'end'}});}/* An untimed search still unanswered when the page asks again (pause/resume, new match) is replaced, not queued behind it. */else if(loose!==null){loose=null;kill();}
+  const guarded=hasDecisionDeadline(data.state);if(guarded){const current={ticket:data.ticket,state:data.state,partial:null,timer:null};job=current;current.timer=arm(()=>{if(job===current)finishFallback('deadline');},timeoutMs);}else loose=data.ticket;
   try{init();worker.postMessage(data);}catch(err){if(guarded&&job){finishFallback('error');return;}throw err;}
  }
- function terminate(){closed=true;stopClock();job=null;kill();}
+ function terminate(){closed=true;stopClock();job=null;loose=null;kill();}
  return wrapper;
 }
 // Emergency move only: at most a small fixed set of ordinary reducer probes, never

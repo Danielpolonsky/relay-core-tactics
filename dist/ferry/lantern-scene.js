@@ -105,7 +105,7 @@ const craft={
 
 export class LanternScene{
  constructor(view,bow,{seed=lanternVisit(),lively=true,front=null}={}){
-  Object.assign(this,{view,bow,front,seed,lively,c:view.getContext('2d'),d:bow.getContext('2d'),f:(front||view).getContext('2d'),spare:0,part:1,aged:0,t:0,scale:0,ready:false})
+  Object.assign(this,{view,bow,front,seed,lively,c:view.getContext('2d'),d:bow.getContext('2d'),f:(front||view).getContext('2d'),spare:0,part:1,aged:0,laid:0,t:0,scale:0,ready:false})
   this.cast(random(seed))
   // His own dice, so he never changes who else is out this visit.
   this.serpent=new Serpent(random(seed^0x5e47a11),{shore,onBridge})
@@ -156,11 +156,11 @@ export class LanternScene{
  seat(b,k=this.part){return this.place({...b,u:mix(b.was,b.u,k),off:mix(b.wasOff,b.off,k)})}
  sway(b){const {t}=this,{s}=this.seat(b);return {bob:(sin(t*1.35+b.o)*2.3+sin(t*.83+b.o*2)*1.2)*s,roll:sin(t*1.05+b.o+.7)*.026+sin(t*.61+b.o)*.01}}
  // Every hull he must respect, at the end of a step or between two.
- hulls(k=1){const o=[];for(const b of this.boats){const q=this.seat(b,k);if(q.y<530)continue;const h=hullOf(q,b);h.on=b.gone?1-smooth(0,1.4,this.t-(b.left??=this.t)):smooth(0,.035,b.u)*(1-smooth(.965,1,b.u));if(h.on>0)o.push(h)}return o}
+ hulls(k=1){const o=[];for(const b of this.boats){const q=this.seat(b,k);if(q.y<=526)continue;const h=hullOf(q,b);h.on=b.gone?1-smooth(0,1.4,this.t-(b.left??=this.t)):smooth(0,.035,b.u)*(1-smooth(.965,1,b.u))*smooth(526,540,q.y);if(h.on>0)o.push(h)}return o}
  fit(w,h,ratio){
   const u=w/W*ratio,top=min(0,h*ratio-H*u)*.42
   if(this.scale===u&&this.top===top&&this.tall===h)return false
-  Object.assign(this,{scale:u,top,tall:h})
+  Object.assign(this,{scale:u,top,tall:h,laid:0})
   this.view.width=round(w*ratio);this.view.height=round(min(h*ratio,VIEW*u+top))
   if(this.front){this.front.width=this.view.width;this.front.height=this.view.height}
   this.bow.width=this.view.width;this.bow.height=max(1,round(h*ratio-(956*u+top)))
@@ -223,14 +223,15 @@ export class LanternScene{
  // ---- One moment ---------------------------------------------------------------------
  step(dt,now=Date.now()){
   if(!this.ready||!this.scale)return
-  this.grade(now);this.advance(dt);this.backdrop();this.players()
+  this.laid=0;this.grade(now);this.advance(dt);this.backdrop();this.players()
  }
  // Paint for a display refresh. Everything that travels is drawn every time;
  // the sky, town and open water behind it keep their quieter pace.
  frame(dt,now=Date.now()){
   if(!this.ready||!this.scale)return
   this.advance(dt);this.aged+=dt
-  if(this.aged>=BACKDROP){this.aged=0;this.backdrop()}else this.grade(now,true)
+  if(this.aged>=BACKDROP){this.aged=0;this.backdrop()}
+  else{this.grade(now,true);for(const n=min(2,floor(2*(this.aged+dt)/BACKDROP+1e-6));this.laid<n;)this.lay()}
   this.players()
  }
  advance(dt){dt*=HARBOR_RATE;this.t+=dt;if(dt)this.live(dt)}
@@ -299,8 +300,14 @@ export class LanternScene{
  // Settle everything that belongs to this minute without playing up to it.
  settle(now=Date.now()){const dark=1-lanternTime(now).daylight;for(const o of this.windows){o.on=o.want=dark>o.dusk&&this.r()>o.bias?1:0;o.at=this.r.span(4,40)}}
  draw(){this.backdrop();this.players()}
- backdrop(){
-  const {c,view,scale:u,top,t,w,p}=this,X=view.width,dark=1-this.clock.daylight
+ // Sky and open water are laid ahead on a spare sheet in the refreshes between
+ // two repaints, so no single refresh carries the whole painting.
+ lay(){
+  const {view}=this,q=this.plate||=fresh(1,1);if(q.width!==view.width||q.height!==view.height){q.width=view.width;q.height=view.height;this.laid=0}
+  const x=this.ahead||=q.getContext('2d');this.laid++?this.waters(x):this.skies(x)
+ }
+ skies(c){
+  const {scale:u,top,t,w}=this
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
   c.setTransform(u,0,0,u,0,top)
   c.fillStyle=this.sky;c.fillRect(0,-top/u-1,W,520+top/u+1)
@@ -309,6 +316,10 @@ export class LanternScene{
   this.heavens(c)
   this.weather(c)
   c.globalAlpha=1
+ }
+ waters(c){
+  const {scale:u,top,t}=this,dark=1-this.clock.daylight
+  c.setTransform(u,0,0,u,0,top);c.globalAlpha=1;c.globalCompositeOperation='source-over'
   // Low mist over the far water, then the far bank with its own few lights.
   shape(c,rgb(this.bank),'M336 503V486L345 478 352 472H384L388 480H403L405 485 420 487 424 491 431 493 440 490 450 488 454 483 470 484 474 473H498L503 468 512 467 530 484V503Z')
   shape(c,rgb(this.bank.map((v,i)=>mix(v,this.air[i],.35)),.8),'M336 503V492L372 490 399 494 431 498 462 494 489 491 530 493V503Z')
@@ -317,6 +328,12 @@ export class LanternScene{
   for(const f of this.flocks){c.beginPath();for(const [dx,dy,o,s] of f.n){const x=f.x+dx,y=f.y+dy+2*sin(t*.7+o),a=sin(t*(5+s)+o)*3.2*s;c.moveTo(x-5.500*s,y-a);c.quadraticCurveTo(x-2*s,y-2.500*s,x,y);c.quadraticCurveTo(x+2*s,y-2.500*s,x+5.5*s,y-a)}c.stroke()}
   this.surface(c)
   this.glitter(c)
+ }
+ backdrop(){
+  const {c,scale:u,top}=this,dark=1-this.clock.daylight
+  if(this.laid){while(this.laid<2)this.lay();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='copy';c.drawImage(this.plate,0,0);c.globalCompositeOperation='source-over';this.laid=0}
+  else{this.skies(c);this.waters(c)}
+  c.setTransform(u,0,0,u,0,top);c.globalAlpha=1
   // A boat changes layer only here, so it is never in both or in neither.
   for(const b of this.boats){const q=this.seat(b);b.near=q.y>=518;if(!b.near)this.boat(c,b,q)}
   for(const m of this.walkers)this.stroll(c,m,dark)

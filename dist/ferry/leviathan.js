@@ -25,6 +25,17 @@ function gape(yaw,open){
  return [1,0,0,drop].map((v,i)=>side[i]*w+v*(1-w))
 }
 
+// How deep the painted surface lies in each view, as a level sheet through it:
+// middle, slope across, slope up. Measured on the shapes the atlas was made from.
+const SKULLS=[[.282,0,-.344],[.276,.019,-.378],[.268,.045,-.424],[.251,.025,-.503],[.212,-.083,-.473],[.17,-.173,-.425],[.148,-.18,-.347],[.131,-.162,-.303],[.125,-.153,-.328],[.125,-.107,-.328],[.124,-.09,-.376],[.125,-.054,-.359],[.13,-.026,-.431],[.14,-.013,-.454],[.153,-.031,-.517],[.17,-.038,-.58],[.185,-.061,-.59],[.194,-.043,-.58],[.196,.01,-.544],[.196,.081,-.54],[.197,.157,-.53],[.198,.24,-.534],[.203,.317,-.562],[.207,.401,-.55],[.214,.482,-.582],[.222,.574,-.637],[.234,.672,-.696],[.24,.737,-.784],[.254,.811,-.911],[.253,.794,-1.085],[.19,.497,-1.098],[.142,.245,-1.061],[.134,0,-1.068]]
+const JAWS=[[.08,0,.137],[.078,-.786,.338],[.072,-1.202,.326],[.052,-1.428,.091],[.07,-1.219,.22],[.067,-1.128,.127],[.054,-1.067,-.045],[.038,-.968,-.232],[.052,-.835,-.135],[.056,-.732,-.115],[.056,-.611,-.124],[.052,-.539,-.189],[.05,-.457,-.216],[.051,-.373,-.213],[.05,-.286,-.235],[.049,-.226,-.279],[.047,-.14,-.297],[.048,-.079,-.312],[.042,-.02,-.371],[.039,.026,-.444],[.036,.091,-.485],[.033,.14,-.542],[.028,.178,-.623],[.03,.254,-.619],[.023,.273,-.723],[.02,.325,-.791],[.014,.33,-.887],[.007,.303,-1.002],[.001,.25,-1.109],[-.003,.243,-1.177],[-.007,.207,-1.252],[-.011,.1,-1.319],[-.012,0,-1.337]]
+// With its depth known, a painted view can be turned the few degrees to any
+// angle beside it. A 2D matrix in cells: his features travel, they do not fade.
+export function turned([z0,zx,zy],from,to){
+ const c=cos(to-from),s=sin(to-from),m=z0+.03*zy,A=c-zx*s,B=st*(s-zx*(1-c)),C=zy*s,D=1+st*zy*(1-c)
+ return [A,B,C,D,.5-m*s/1.36-(A+C)/2,.5-st*m*(1-c)/1.36-(B+D)/2]
+}
+
 // ---- Perspective ------------------------------------------------------------------
 // One unit is a pixel on a boat at full size. D runs away from the bow.
 const HORIZON=488,RISE=270,DEPTH=600,MID=434
@@ -62,24 +73,36 @@ export const inView=(x,y)=>y>=556&&y<=742&&(y<584?x>120&&x<735:(x>66&&x<205)||(x
 // A capsize wants more room round it: whole boat on the painting, clear of his crown.
 const onStage=(x,y)=>y>=572&&y<=742&&((x>112&&x<300)||(x>568&&x<740))
 // rear, lunge, hold, toss, swallow
-const beats={boat:[1.5,1.98,3.2,3.8,5.6],bridge:[1.7,2.1,3.3,3.9,6]}
+const beats={boat:[1.5,1.98,5.1,5.7,7.2],bridge:[1.7,2.1,3.3,3.9,6]}
+// A boat is chewed: he grips it, opens slowly, snaps, waits, and goes again.
+// Each snap has a moment the timber gives. [time, value], eased in between.
+const CRACK=[3.36,4.56]
+const CHEW=[[1.98,.66],[2.14,.3],[2.4,.4],[2.84,.37],[3.14,.6],[3.24,.6],[3.35,.02],[3.66,.25],[4.02,.23],[4.32,.55],[4.44,.55],[4.55,-.02],[4.84,.17],[5.1,.17]]
+const NOD=[[1.98,.4],[2.12,.5],[2.7,-.16],[3.2,-.32],[3.37,.12],[3.64,-.24],[3.98,-.13],[4.4,-.32],[4.57,.1],[4.84,-.24],[5.1,-.2]]
+const keyed=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;return mix(K[i][1],K[i+1][1],ease(K[i][0],K[i+1][0],t))}
+// Where the hull splits, measured outward from the middle of the painting.
+const SEAM=[[[16,-60],[6,-40],[20,-26],[8,-12],[22,0],[10,14],[18,28],[12,44]],[[-48,-60],[-56,-38],[-42,-24],[-54,-8],[-40,4],[-52,18],[-44,30],[-50,44]]]
+const edge=u=>[[u,44],[u,-60]],back=q=>q.slice().reverse()
+// What falls first, what stays, what falls next, what he swallows.
+const PARTS=[[...SEAM[0],...edge(126)],[...SEAM[0],...edge(-126)],[...SEAM[0],...back(SEAM[1])],[...SEAM[1],...edge(-126)]]
+const HEART=[[66,2],[-55,2],[-16,2],[-86,2]]
 // He keeps to a reach where his neck can clear the parapet.
 const ARCH=562,LEAP=620
 // Everything the painting needs, blended between two steps.
-const PLAIN=['t','X','D','h','lift','jaw','pitch','run','bulge','shut','grab','ax','ay','as','share','hop','slope','front','free']
+const PLAIN=['t','X','D','h','lift','jaw','pitch','run','bulge','shut','grab','ax','ay','as','share','hop','slope','front','free','inset']
 
 export class Serpent{
  constructor(r,{shore,onBridge}){
   Object.assign(this,{r,shore,onBridge,t:0,run:r.span(0,900),hunt:null,prey:null,bulge:-1,meals:0,crossings:0,sinceBridge:0,sinceCross:0})
   this.next=r.span(3,8)
-  this.rings=[];this.wake=[];this.drops=[];this.ringAt=0;this.items=[];this.v={};this.turn=0;this.nod=0
+  this.rings=[];this.wake=[];this.drops=[];this.bits=[];this.ringAt=0;this.items=[];this.v={};this.turn=0;this.nod=0
   this.pose(r()<.5?1:-1)
   this.gait='cruise';this.until=r.span(4,8);this.wander()
  }
  // Laid out along a slow bend, already under way. Also the reduced-motion pose.
  pose(side,out=212,lean=.12){
   const at=world(MID+side*out,596);this.X=at.X;this.D=at.D;this.a=side>0?lean:PI-lean;this.ha=this.a
-  Object.assign(this,{speed:110,amp:56,float:-14,lift:74,jaw:0,pitch:0,leap:-1,shut:0,grab:0,ax:0,ay:0,as:.5,share:0,hop:0,slope:0,front:0,free:0})
+  Object.assign(this,{speed:110,amp:56,float:-14,lift:74,jaw:0,pitch:0,leap:-1,shut:0,grab:0,ax:0,ay:0,as:.5,share:0,hop:0,slope:0,front:0,free:0,inset:0})
   const high=q=>this.float+this.amp*sin((this.run-q)/WAVE*TAU);this.h=high(0);this.mark=floor(this.run/STEP)*STEP;const part=this.run-this.mark
   this.trail=Array.from({length:POINTS},(_,i)=>{const q=i*STEP+part;return {X:at.X-side*q*.94,D:at.D+170*sin(q/330),h:high(q)}})
   this.now=this.keep({});this.was={...this.now}
@@ -120,14 +143,14 @@ export class Serpent{
  }
  plan(scene){
   const bridge=this.sinceBridge>=2&&this.r()<.42,cross=!bridge&&this.sinceCross>=1&&this.r()<.6
-  if((bridge&&this.begin('bridge',scene))||(cross&&this.begin('cross',scene))||this.begin('boat',scene))this.next=this.r.span(32,56)
+  if((bridge&&this.begin('bridge',scene))||(cross&&this.begin('cross',scene))||this.begin('boat',scene))this.next=this.r.span(30,52)
   else this.next=2
  }
  release(){const m=this.hunt?.target;if(m&&this.hunt.kind==='bridge')m.wary=false;this.hunt=null;this.gait='cruise';this.until=this.r.span(5,9);this.wander()}
  // The boat must still be in clear water when the jaws arrive.
  bites(b,scene){const u=b.u+(beats.boat[1]+.1)/b.time,q=scene.place({...b,u});return u<.98&&inView(q.x,q.y)&&this.clear(scene,world(q.x,q.y),b)}
  // No other hull may drift through the place of a bite before it is over.
- clear(scene,at,b){return scene.boats.every(o=>{if(o===b||o.gone)return true;for(let t=0;t<=7;t+=1){const q=scene.place({...o,u:o.u+t/o.time});if(q.y<530)continue;const h=hullOf(q,o);if(clearance(h,at.X,at.D,0)<200||clearance(h,this.X,this.D,0)<220||clearance(h,this.X+(at.X<this.X?-250:250),this.D,0)<220)return false}return true})}
+ clear(scene,at,b){return scene.boats.every(o=>{if(o===b||o.gone)return true;for(let t=0;t<=8;t+=1){const q=scene.place({...o,u:o.u+t/o.time});if(q.y<530)continue;const h=hullOf(q,o);if(clearance(h,at.X,at.D,0)<200||clearance(h,this.X,this.D,0)<220||clearance(h,this.X+(at.X<this.X?-250:250),this.D,0)<220)return false}return true})}
  // Room to come up on the far side of a crossing.
  beyond(){const q=ground(this.X+cos(this.a)*400,this.D+sin(this.a)*400);return q.x>40&&q.x<812&&q.y>550&&q.y<780}
  // Where the bite lands, on the painting.
@@ -144,7 +167,7 @@ export class Serpent{
   Object.assign(this.was,this.now);this.t+=dt;this.hulls=scene.hulls()
   if(!this.hunt){if((this.next-=dt)<=0)this.plan(scene);if((this.until-=dt)<=0)this.change()}
   let [speed,amp,float,lift]=gaits[this.gait],goal=this.goal,jaw=0,pitch=0,look=this.a,quick=2.8,shut=0
-  this.grab=0;this.front=0
+  this.grab=0;this.front=0;this.inset=0
   const h=this.hunt
   if(!h&&this.gait==='look')look=this.side(cos(this.ha),.86)
   if(h){
@@ -185,18 +208,22 @@ export class Serpent{
     look=h.look
     const s=DEPTH/this.D,reach=tall?(ground(this.X,this.D).y-(h.rest??=this.onBridge(at.x)-34))/s:236
     lift=t<hold+.3?reach:mix(reach,64,ease(toss+.5,end-.3,t))
-    jaw=t<rear?.34*ease(rear*.25,rear,t):t<lunge?mix(.34,.66,ease(rear,rear+.26,t)):t<hold?mix(.66,.4,ease(lunge,lunge+.3,t)):mix(.4,.78,ease(hold,hold+.25,t))*(1-ease(toss-.16,toss+.02,t))
-    pitch=t<rear?-.24*ease(0,rear,t):t<lunge?mix(-.24,tall?-.05:.4,ease(rear,lunge,t)):t<hold?mix(tall?-.05:.4,-.2,ease(lunge,lunge+.7,t)):-.95*ease(hold,hold+.45,t)*(1-ease(toss+.25,toss+1.1,t))-.2*(1-ease(hold,hold+.45,t))
+    jaw=t<rear?.34*ease(rear*.25,rear,t):t<lunge?mix(.34,.66,ease(rear,rear+.26,t)):t<hold?mix(.66,.4,ease(lunge,lunge+.3,t)):mix(tall?.4:.17,.78,ease(hold,hold+.25,t))*(1-ease(toss-.16,toss+.02,t))
+    if(!tall&&t>=lunge&&t<hold){jaw=keyed(CHEW,t);lift-=22*bell(CRACK[0]-.1,CRACK[0]+.06,CRACK[0]+.1,CRACK[0]+.6,t)+22*bell(CRACK[1]-.1,CRACK[1]+.06,CRACK[1]+.1,CRACK[1]+.6,t)}
+    pitch=!tall&&t>=lunge&&t<hold?keyed(NOD,t):t<rear?-.24*ease(0,rear,t):t<lunge?mix(-.24,tall?-.05:.4,ease(rear,lunge,t)):t<hold?mix(tall?-.05:.4,-.2,ease(lunge,lunge+.7,t)):-.95*ease(hold,hold+.45,t)*(1-ease(toss+.25,toss+1.1,t))-.2*(1-ease(hold,hold+.45,t))
+    this.inset=tall?0:bell(lunge,lunge+.8,hold,toss+1.1,t)
     this.grab=t<rear?0:t<lunge?ease(rear,lunge,t):1-ease(lunge+.03,lunge+.85,t)
     if(t<lunge+dt)h.at=at;this.ax=h.at.x;this.ay=h.at.y;this.as=h.at.s;this.share=tall?0:.5
     if(this.was.grab===0){this.was.ax=this.ax;this.was.ay=this.ay;this.was.as=this.as;this.was.share=this.share}
     this.front=max(0,(h.at.ground||0)-ground(this.X,this.D).y)+3
     if(t>=lunge&&!h.base){h.base=true;this.take(scene,at)}
+    if(this.prey?.parts)this.chew(t-dt)
     if(this.prey&&t>=toss){this.prey=null;this.bulge=0;this.meals++}
     shut=bell(toss+.3,toss+.55,end-.6,end-.3,t)
     if(t>=end){if(tall)this.sinceBridge=0;else{this.sinceBridge++;this.sinceCross++}this.release()}
    }
   }
+  if(this.bits.length)this.settle()
   if(this.bulge>=0){this.bulge+=dt*(h?250:300);if(this.bulge>880)this.bulge=-1}
 
   // ---- Steering. A sideways weave makes the coils, and the quays turn him back.
@@ -275,8 +302,66 @@ export class Serpent{
  }
  take(scene,at){
   const {kind,target:b}=this.hunt
-  if(kind==='boat'){this.prey={kind,b,s:at.s,f:at.f,...scene.sway(b)};scene.takeBoat(b);this.splash(20,1,{x:at.x,y:at.ground,s:at.s})}
+  if(kind==='boat'){const side=this.head().facing*at.f;this.prey={kind,b,s:at.s,f:at.f,...scene.sway(b),side,w:at.ground,cut:[],drip:0,parts:this.split(b,side,scene)};scene.takeBoat(b);this.splash(20,1,{x:at.x,y:at.ground,s:at.s})}
   else{this.prey={kind,m:b,s:1,f:b.dir,bob:0,roll:0};scene.takeWalker(b)}
+ }
+
+ // The painted boat itself, torn along two ragged seams with raw timber showing.
+ split(b,side,scene){
+  const whole=b.tinted||b.tint;if(!whole)return [];const raw=[226,176,112].map((v,i)=>round(mix(v,scene.ink[i],.5*scene.w.night))).join()
+  return PARTS.map((q,n)=>{const im=document.createElement('canvas');im.width=500;im.height=200;const c=im.getContext('2d');c.scale(2,2);c.translate(125,58)
+   c.save();c.beginPath();q.forEach(([u,y],i)=>i?c.lineTo(u*side,y):c.moveTo(u*side,y));c.closePath();c.clip();c.drawImage(whole,-125,-58,250,100);c.restore()
+   c.globalCompositeOperation='source-atop';c.strokeStyle=`rgb(${raw})`;c.lineWidth=5;c.lineJoin='round';for(const seam of n===1?[SEAM[0]]:n===3?[SEAM[1]]:n?SEAM:[SEAM[0]]){c.beginPath();seam.forEach(([u,y],i)=>i?c.lineTo(u*side,y):c.moveTo(u*side,y));c.stroke()}
+   return im})
+ }
+ // Where the jaws have the boat at a moment: its middle, size and angle.
+ grip(G,t){
+  const o=this.prey,[,lunge,hold,toss]=beats.boat,into=ease(hold+.12,toss-.02,t),lifted=ease(lunge,lunge+.65,t),grind=ease(lunge,lunge+.3,t)*(1-into)
+  const out=mix(60,80,ease(4.05,4.42,t)),reach=(into*92-out*lifted*(1-into))*G.s,k=mix(mix(o.s,G.s*.8,lifted),G.s*.22,into)
+  // Dead weight: the free end sags between bites and is jolted by each one.
+  const sag=.1*lifted*ease(2.6,3.2,t)*(1-into),jolt=CRACK.reduce((v,at)=>v+(t>at-.05?.2*sin((t-at+.05)*17)*exp(-(t-at+.05)*5):0),0)
+  const lean=o.roll*(1-lifted)+sin(G.P.t*7)*.03*grind+o.side*(-.34*lifted+sag+jolt+into*.8),px=HEART[3][0]*o.side*into
+  return {x:G.mouth[0]-G.facing*cos(G.pitch)*reach,y:G.mouth[1]-sin(G.pitch)*reach+o.bob*(1-lifted),k,f:o.f,lean,px}
+ }
+ // The timber gives at the end of a snap. What breaks off starts from exactly
+ // where it was being held, so nothing is ever swapped or lost.
+ chew(t){
+  const o=this.prey,P=this.now,{r}=this,n=o.cut.length;if(t<beats.boat[1])return
+  if(P.t>o.drip&&t<4.4){const G=this.head(P),g=this.grip(G,t);o.drip=P.t+.05+.05*(t-1.9);this.drops.push({x:g.x+r.span(-70,70)*g.k,y:g.y+22*g.k,w:max(G.water,o.w)+r.span(0,12)*g.k,vx:r.span(-8,8),vy:0,g:620*g.k,r:r.span(1.6,3.6)*g.k,t:P.t})}
+  if(n>=CRACK.length||t<CRACK[n]||!o.parts.length)return
+  const G=this.head(P),g=this.grip(G,t),way=o.side*g.f;o.cut.push(P.t)
+  this.loose(g,o.parts[n*2],HEART[n*2],null,P.t,max(G.water+P.front,o.w)+(n?16:8)*g.k,way*(n?r.span(4,16):r.span(18,34)),n?15:-60,way*(n?-1.5:2.1),r.span(3.4,4.6)+n)
+  for(let i=0;i<5;i++){const u=SEAM[n][3][0]+r.span(-26,26);this.loose(g,o.parts[n*2],[u,r.span(4,20)],[r.span(12,24),r.span(5,9)],P.t,max(G.water+P.front,o.w)+r.span(-4,26)*g.k,way*r.span(-50,130),-r.span(120,260),r.span(-7,7),r.span(1.6,4))}
+ }
+ // Set one piece falling. Its whole flight is a function of time from here.
+ loose(g,im,[u,y],crop,t,w,vx,vy,spin,stay){
+  const {side}=this.prey,lx=u*side-g.px,X=(lx*cos(g.lean)-y*sin(g.lean))*g.k*g.f,Y=(lx*sin(g.lean)+y*cos(g.lean))*g.k,s=g.k,y0=g.y+Y,fall=900*s,v=vy*s
+  w=clamp(w,560,752);const land=max(.05,(-v+sqrt(max(0,v*v+2*fall*(w-y0))))/fall),a=g.lean+spin*g.f*land,flat=PI*round(a/PI)+(crop?.1:.2)*(this.r()<.5?-1:1)
+  this.bits.push({im,u:u*side,v:y,crop,f:g.f,k:g.k,x:g.x+X,y:y0,vx:vx*s,vy:v,g:fall,w,land,a:g.lean,spin:spin*g.f,flat,stay,deep:(crop?16:78)*s,t,wet:false,ring:0,down:false,o:this.r()*6})
+ }
+ // Where a loose piece is, q seconds after it broke away.
+ adrift(o,q){
+  if(q<=o.land)return {x:o.x+o.vx*q,y:o.y+o.vy*q+o.g*q*q/2,a:o.a+o.spin*q,sink:0}
+  // It plunges, is thrown back up, rocks itself level, then fills and goes down.
+  const e=q-o.land,hit=o.vy+o.g*o.land,x=o.x+o.vx*o.land,j=o.a+o.spin*o.land-o.flat,sink=ease(o.stay,o.stay+3,e),plunge=min(hit*.3,150*o.k)*sin(4.4*e)*exp(-1.7*e)/4.4
+  return {x:x+o.vx*.5*(1-exp(-1.4*e))+3*o.k*sin(e*.8),y:o.w-(o.crop?2:9)*o.k+plunge+2*o.k*sin(e*2+o.o)*(1-exp(-e))+o.deep*1.35*sink,a:o.flat+(j+(o.spin+2.6*j)*e)*exp(-2.6*e)+.05*sin(e*1.7+o.o)*(1-exp(-e))+.75*sink*(o.flat%PI<0?-1:1)*(o.crop?.3:1),sink}
+ }
+ // Splashes and rings belong to the steps. The pieces themselves do not.
+ settle(){
+  for(const o of this.bits){const q=this.t-o.t,e=q-o.land;if(e<0)continue
+   const {x}=this.adrift(o,q),big=!o.crop;if(!o.wet){o.wet=true;o.ring=this.t+.9;if(big)this.splash(13,.75,{x,y:o.w,s:o.k*1.2},44);else this.rings.push({x,y:o.w,s:o.k*.45,t:this.t,n:1.8,o:o.o})}
+   else if(big&&this.t>o.ring&&e<o.stay+2.6){o.ring=this.t+1.3;this.rings.push({x,y:o.w,s:o.k*.85,t:this.t,n:2.6,o:o.o+e})}
+   if(big&&!o.down&&e>o.stay+2){o.down=true;this.splash(4,.35,{x,y:o.w,s:o.k*.8},20)}}
+  this.bits=this.bits.filter(o=>this.t-o.t<o.land+o.stay+3.1)
+ }
+ // A loose piece, cut by the water once it has landed.
+ flotsam(c,o){
+  const q=this.t0-o.t,at=this.adrift(o,q),wet=ease(0,.12,q-o.land),{k}=o
+  c.save();if(q>o.land){c.beginPath();c.rect(at.x-200*k,o.w-400*k,400*k,400*k+3*k);c.clip()}
+  c.translate(at.x,at.y);c.scale(o.f*k,k);c.rotate(at.a)
+  if(o.crop){const [w,h]=o.crop;c.drawImage(o.im,clamp((o.u+125-w/2)*2,0,500-w*2),clamp((o.v+58-h/2)*2,0,200-h*2),w*2,h*2,-w/2,-h/2,w,h)}else c.drawImage(o.im,-125-o.u,-58-o.v,250,100)
+  c.restore()
+  if(wet>0){const wide=(o.crop?10:46)*k*(1-ease(.55,1,at.sink));c.globalAlpha=.6*wet*(1-ease(.7,1,at.sink));c.fillStyle=this.foam;c.beginPath();for(const n of o.crop?[0]:[-1,0,1])this.touch(c,at.x+n*wide*.7+2*k*sin(this.t0*2.3+n*2+o.o),o.w+(2+abs(n))*k,wide*.62,(o.crop?1.6:3)*k,n*.3*k);c.fill();c.globalAlpha=1}
  }
 
  // ---- Where the head and neck are -----------------------------------------------------
@@ -286,6 +371,12 @@ export class Serpent{
   hh=this.yieldTo(hulls,X+cos(ha)*70,D+sin(ha)*70,hh,52,P.free).h
   const pitch=(P.pitch+P.slope+sin(P.t*1.1)*.03)*cv,M=cast(yaw,.52,-.05-.22*P.jaw,0),N=cast(yaw,...NECK),mx=(M[0]-N[0])*SIZE,my=(M[1]-N[1])*SIZE,cp=cos(pitch),sp=sin(pitch)
   const ox=facing*(mx*cp-my*sp),oy=mx*sp+my*cp,f=ground(X,D);let k=f.s,x=f.x,y=f.y-hh*k
+  // Draw the jaws inboard as the boat lifts. The neck follows the same pose
+  // for collisions and paint. Once timber separates its flight stays ballistic.
+  if(P.inset>0){
+   const mouth=x+ox*k,room=52+154*k
+   x+=P.inset*(-smin(-smin(mouth,852-room,28),-room,28)-mouth)
+  }
   if(P.grab>0){const ks=mix(k,P.as,P.share);x=mix(x,P.ax-ox*ks,P.grab);y=mix(y,P.ay-oy*ks,P.grab);k=mix(k,ks,P.grab)}
   const H3={X:(x-MID)/f.s,D,h:(f.y-y)/f.s},b=this.yieldTo(hulls,P.X,P.D,P.h,41).h
   return {P,hulls,x,y,s:k,facing,yaw,cv,pitch,N,mouth:[x+ox*k,y+oy*k],g:ground(P.X,P.D),f,H3,base:b,up:max(0,H3.h-b),water:max(ground(P.X,P.D).y,f.y)}
@@ -309,14 +400,14 @@ export class Serpent{
   const x=this.art.getContext('2d');while(this.vat?.length){const [y,h]=this.vat.shift(),W=im.width;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,y,W,h);x.drawImage(im,0,y,W,h,0,y,W,h);x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(${this.ink.map(round).join()},${this.shade})`;x.fillRect(0,y,W,h);if(!all)break}
   if(!this.vat.length)this.vat=null;this.seen=null
  }
- // Two neighbouring views, lined up and blended, make any angle between them.
+ // Two neighbouring views, each turned to this very angle, then blended.
  face(yaw,open){
   const key=yaw.toFixed(4)+open.toFixed(4);if(key===this.seen)return;this.seen=key
-  const v=clamp(yaw/VIEW+16,0,32),i=min(31,floor(v)),k=v-i,s=this.skull.getContext('2d'),j=this.chin.getContext('2d'),C=cast(yaw,.35,.05,0),K=cast(yaw,...HINGE)
+  const v=clamp(yaw/VIEW+16,0,32),i=min(31,floor(v)),k=ease(.1,.9,v-i),s=this.skull.getContext('2d'),j=this.chin.getContext('2d')
   for(const c of [s,j]){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,CELL,CELL);c.globalCompositeOperation='lighter'}
-  for(const [n,a] of [[i,1-k],[i+1,k]]){if(a<.004)continue;const y=(n-16)*VIEW,q=cast(y,.35,.05,0),o=cast(y,...HINGE),m=gape(y,open),J=cast(y,.42,-.17,0),l=n%COLS,r=floor(n/COLS)
-   s.globalAlpha=a;s.drawImage(this.art,l*CELL,r*CELL,CELL,CELL,(C[0]-q[0])*CELL,(C[1]-q[1])*CELL,CELL,CELL)
-   j.globalAlpha=a;j.setTransform(m[0],m[1],m[2],m[3],(K[0]-m[0]*o[0]-m[2]*o[1])*CELL,(K[1]-m[1]*o[0]-m[3]*o[1])*CELL);j.drawImage(this.art,l*JAWW,JAWY+r*JAWH,JAWW,JAWH,round(J[0]*CELL)-JAWW/2,round(J[1]*CELL)-JAWH/2,JAWW,JAWH)}
+  for(const [n,a] of [[i,1-k],[i+1,k]]){if(a<.004)continue;const y=(n-16)*VIEW,F=turned(SKULLS[n],y,yaw),L=turned(JAWS[n],y,yaw),o=cast(y,...HINGE),m=gape(y,open),J=cast(y,.42,-.17,0),l=n%COLS,r=floor(n/COLS)
+   s.globalAlpha=a;s.setTransform(F[0],F[1],F[2],F[3],F[4]*CELL,F[5]*CELL);s.drawImage(this.art,l*CELL,r*CELL,CELL,CELL,0,0,CELL,CELL)
+   j.globalAlpha=a;j.setTransform(L[0],L[1],L[2],L[3],L[4]*CELL,L[5]*CELL);j.transform(m[0],m[1],m[2],m[3],(o[0]-m[0]*o[0]-m[2]*o[1])*CELL,(o[1]-m[1]*o[0]-m[3]*o[1])*CELL);j.drawImage(this.art,l*JAWW,JAWY+r*JAWH,JAWW,JAWH,round(J[0]*CELL)-JAWW/2,round(J[1]*CELL)-JAWH/2,JAWW,JAWH)}
  }
  // Everything that lies in the water itself, under every boat.
  under(c,scene,touch,k=1){
@@ -338,10 +429,10 @@ export class Serpent{
   for(const o of this.rings){const k=(t-o.t)/o.n;if(k<=0||k>=1||o.y<this.shore(o.x)+8)continue;c.globalAlpha=.62*(1-k)**1.4*ease(0,.08,k);c.lineWidth=(3.4*(1-k)+.7)*o.s;const w=(48+92*k)*o.s,h=(7+25*k)*o.s,e=PI*1.12;c.beginPath();c.ellipse(o.x,o.y+2*o.s,w,h,0,.25+o.o*.1,PI*.82);c.moveTo(o.x+w*cos(e),o.y+2*o.s+h*sin(e));c.ellipse(o.x,o.y+2*o.s,w,h,0,e,e+.9+.12*o.o);c.stroke()}
   c.globalAlpha=1
   // Paint order. The neck and head go with the water they rise from.
-  items.push({w:G.water+P.front,i:-1,head:G});items.sort((a,b)=>a.w-b.w||b.i-a.i);this.drawn=0;this.foam=rgb(foam,1);this.touch=touch
+  items.push({w:G.water+P.front,i:-1,head:G});for(const o of this.bits)if(t>o.t)items.push({w:max(o.w,t<o.t+o.land?G.water+P.front+1:0),i:-2,bit:o});items.sort((a,b)=>a.w-b.w||b.i-a.i);this.drawn=0;this.foam=rgb(foam,1);this.touch=touch
  }
  // Paint every part of him farther than this waterline that is still to come.
- to(c,w,scene){for(const {items}=this;this.drawn<items.length&&items[this.drawn].w<w;this.drawn++){const o=items[this.drawn];o.head?this.top(c,o.head,scene):this.ring(c,o)}}
+ to(c,w,scene){for(const {items}=this;this.drawn<items.length&&items[this.drawn].w<w;this.drawn++){const o=items[this.drawn];o.head?this.top(c,o.head,scene):o.bit?this.flotsam(c,o.bit):this.ring(c,o)}}
  dorsal(c,x,y,bx,by,ux,uy,h){ // base centre, half base, up vector, height
   const ax=x+ux*h-bx*1.5,ay=y+uy*h-by*1.5,p=(...q)=>{c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=4)c.quadraticCurveTo(q[i],q[i+1],q[i+2],q[i+3]);c.closePath();c.fill()}
   const lx=x+bx,ly=y+by,tx=x-bx,ty=y-by
@@ -391,13 +482,17 @@ export class Serpent{
   c.restore()
   const lip=low*ease(-60,-34,(G.y-G.water)/s)*ease(60,34,(G.y-G.water)/s);if(lip>.02){c.globalAlpha=.7*lip;c.fillStyle=this.foam;c.beginPath();for(let i=0;i<4;i++)this.touch(c,mix(g.x,G.x+cos(P.ha)*150*s,(i+.4)/4)+2*sin(t*2.2+i),G.water+s*(i%2),34*s,3*s+.3,sin(i*3));c.fill();c.globalAlpha=1}
  }
- // Held between the jaws, then tipped in. He keeps it all in one piece.
+ // Held between the jaws, then tipped in: a boat less whatever has broken off.
  carry(c,G,scene){
+  if(this.prey.kind==='boat'){
+   const o=this.prey,g=this.grip(G,(this.hunt?.t??beats.boat[3])-(this.now.t-G.P.t)),n=o.cut.filter(t=>G.P.t>t).length,im=n?o.parts[n*2-1]:o.b.tinted||o.b.tint
+   if(im){c.save();c.translate(g.x,g.y);c.scale(g.f*g.k,g.k);c.rotate(g.lean);c.translate(-g.px,0);c.drawImage(im,-125,-58,250,100);c.restore()}
+   return
+  }
   const o=this.prey,[,lunge,hold,toss]=beats[o.kind],t=(this.hunt?.t??toss)-(this.now.t-G.P.t),into=ease(hold+.12,toss-.02,t),lifted=ease(lunge,lunge+.65,t),[mx,my]=G.mouth,wag=ease(lunge,lunge+.3,t)*(1-into)
-  const depth=(into*92-(o.kind==='boat'?74*lifted*(1-into):16*(1-into)))*G.s,x=mx-G.facing*cos(G.pitch)*depth,y=my-sin(G.pitch)*depth+o.bob*(1-lifted)
+  const depth=(into*92-16*(1-into))*G.s,x=mx-G.facing*cos(G.pitch)*depth,y=my-sin(G.pitch)*depth+o.bob*(1-lifted)
   c.save();c.translate(x,y)
-  if(o.kind==='boat'){const k=mix(mix(o.s,G.s*.8,lifted),G.s*.16,into);c.scale(o.f*k,k);c.rotate(o.roll*(1-lifted)+sin(G.P.t*13)*.09*wag+o.f*G.facing*(-.42*lifted+into*.9));if(o.b.tinted)c.drawImage(o.b.tinted,-125,-58,250,100)}
-  else{const h=o.m.h*mix(mix(1,1.25,lifted),.4,into);c.rotate(sin(G.P.t*13)*.18*wag+G.facing*into*1.2);c.scale(o.f,1);c.strokeStyle=`rgb(${scene.ink.map(round).join()})`;c.lineWidth=h*.1;c.lineCap='round';c.beginPath();for(const k of [-1,1]){c.moveTo(k,h*.25);c.lineTo(k+sin(G.P.t*17+k*1.6)*h*.24*wag,h*.52)}c.stroke();c.drawImage(scene.people,o.m.who*96,4,96,78,-h/2,-h*.5,h,h*78/96)}
+  {const h=o.m.h*mix(mix(1,1.25,lifted),.4,into);c.rotate(sin(G.P.t*13)*.18*wag+G.facing*into*1.2);c.scale(o.f,1);c.strokeStyle=`rgb(${scene.ink.map(round).join()})`;c.lineWidth=h*.1;c.lineCap='round';c.beginPath();for(const k of [-1,1]){c.moveTo(k,h*.25);c.lineTo(k+sin(G.P.t*17+k*1.6)*h*.24*wag,h*.52)}c.stroke();c.drawImage(scene.people,o.m.who*96,4,96,78,-h/2,-h*.5,h,h*78/96)}
   c.restore()
  }
  over(c){

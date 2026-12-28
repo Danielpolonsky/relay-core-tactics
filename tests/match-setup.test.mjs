@@ -23,5 +23,5 @@ test('Practice keeps its title when returning from another screen',()=>{
 });
 test('setup.css is loaded and cached for offline play',()=>{
  assert.ok(read('index.html').includes('href="ferry/setup.css"'));
- assert.ok(read('sw.js').includes("'ferry/setup.css'"));
+ assert.match(read('sw.js'),/const FERRY_FILES=\[[^\]]*['"]ferry\/setup\.css['"]/);
 });

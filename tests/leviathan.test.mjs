@@ -92,3 +92,45 @@ test('interrupted anywhere, a new visit owes nothing to the last',async()=>{
  const s=await make(9);ask(s,'boat');until(s,()=>s.serpent.prey||!s.serpent.hunt)
  const next=await make(9);assert.equal(next.serpent.hunt,null);assert(next.boats.every(b=>!b.gone));assert(next.walkers.every(m=>!m.wary))
 })
+test('a bitten boat stays in his jaws, breaks twice where it was held, and every piece lands, floats and sinks',async()=>{
+ let seen=0
+ for(let seed=1;seed<=12&&seen<3;seed++){const s=await make(seed*31),p=s.serpent;if(!ask(s,'boat')||!until(s,()=>p.hunt?.stage!=='stalk'))continue;s.draw();if(!until(s,()=>p.prey||!p.hunt)||!p.prey)continue
+  seen++;p.hunt.target.tinted=null
+  const prey=p.prey,started=s.t;let grip=null,most=0,shown=0;const carry=p.carry.bind(p);p.carry=(...a)=>{shown++;carry(...a)}
+  for(let i=0;i<280;i++){if(p.prey!==prey)break;const cuts=prey.cut.length,G=p.head(),g=p.grip(G,p.hunt.t);if(grip)assert(Math.hypot(g.x-grip.x,g.y-grip.y)<34,'a jolt in the jaws')
+   grip=g;shown=0;s.draw(1);assert.equal(shown,1,'missing from the jaws');s.advance(1/45)
+   if(prey.cut.length>cuts){const o=p.bits.find(b=>!b.crop&&b.t===prey.cut.at(-1)),at=p.adrift(o,0);assert(Math.hypot(at.x-g.x,at.y-g.y)<=126*g.k+34,'broke off somewhere else');assert(o.t<=p.now.t&&p.now.t-o.t<.06);assert(Math.abs(at.a-g.lean)<.2)}
+   most=Math.max(most,p.bits.length)}
+  assert.equal(prey.cut.length,2);assert(most>=6);assert(s.t-started>2.5,'swallowed at once');assert.equal(p.prey,null)
+  for(const o of p.bits){let last=p.adrift(o,0);for(let q=.01;q<o.land+o.stay+3;q+=.01){const a=p.adrift(o,q);assert(Math.hypot(a.x-last.x,a.y-last.y)<9&&Math.abs(a.a-last.a)<.2,'a piece jumped');last=a}
+   assert(last.sink>.99);if(!o.crop)assert(last.y-o.w>60*o.k,'gone before it was under')}
+  assert(until(s,()=>!p.bits.length,16),'the water clears');s.draw()}
+ assert.equal(seen,3)
+})
+
+test('outer-lane bites lift the hull into view before both pieces fall freely',async()=>{
+ for(const seed of [4,40,42,45,48]){
+  const s=new LanternScene(canvas(),canvas(),{front:canvas(),seed:seed*7919})
+  await s.loading;s.fit(390,844,2);const time=500000*3600000;s.settle(time);s.step(0,time)
+  const p=s.serpent
+  for(let i=0;i<60*150&&!p.prey;i++){if(!p.hunt)p.begin('boat',s);s.advance(1/60)}
+  assert.equal(p.prey?.kind,'boat');s.draw()
+  const pieces=new Set();let prev=p.head().mouth
+  while(p.prey){
+   s.advance(1/60)
+   const now=p.head().mouth
+   assert(Math.hypot(now[0]-prev[0],now[1]-prev[1])<25,'jaw jumped')
+   prev=now
+   for(const o of p.bits)if(!o.crop)pieces.add(o)
+  }
+  assert.equal(pieces.size,2)
+  for(const o of pieces){
+   for(let t=0;t<o.land+o.stay+3;t+=1/60){
+    const at=p.adrift(o,t)
+    assert(at.x>30&&at.x<822,'timber left the picture')
+    if(t<o.land)assert.equal(at.x,o.x+o.vx*t,'edge bounce')
+   }
+   assert(p.adrift(o,o.land+o.stay+3).sink>.99)
+  }
+ }
+})

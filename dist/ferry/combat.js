@@ -578,7 +578,7 @@ function perform(effect,cast,K){
 }
 // How long until the painted effects on the board have landed and been seen, on
 // their own clock. A stall holds that clock back, so the rival asks before going on.
-export const unseen=()=>Math.max(0,...(run?.shows||[]).map(s=>s.clock.playState==='running'?s.until-(s.clock.currentTime||0):0))
+export const unseen=()=>Math.max(0,...(run?.shows||[]).map(s=>['running','paused'].includes(s.clock.playState)?s.until-(s.clock.currentTime||0):0))
 // Without motion, one drawing of the moment that explains the order. It holds
 // still, then goes. The board, badges and numbers are already the final ones.
 const unpin=()=>{plate?.();plate=null}

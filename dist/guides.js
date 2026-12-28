@@ -275,6 +275,7 @@ const samples={
  results:['Preview first clear','Example · Qualifying Campaign victory','A first clear can earn a chest and general XP. Review the match in the journal.']
 };
 function guide(id,automatic=false){
+ if(automatic&&id==='friends'&&first('#online-resume'))return;
  const base={id,title:titles[id],automatic,route:detect(),n:0};
  if(Object.hasOwn(factions,id)){
   const demo=demoMatch(id),d=E.CH[demo.leader.characterId];

@@ -193,3 +193,27 @@ for(const offlineWin of [false,true])test('Win and concurrent Restart both survi
  assert.equal(school.checkpoint(1),null)
  assert.equal(school.completed(1),true)
 })
+
+test('a second signup cannot import the first guest clear, and sign-out preserves guest training',async t=>{
+ const guest='relay.school.1:guest:',record=JSON.stringify({seen:['battle:4','screen:campaign']})
+ const storage=new Map([[guest,record]])
+ const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)
+ }})
+ t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage})
+ const school=await import('../dist/training-save.js?shared-phone')
+ const signup=async name=>{
+  storage.set('relay.account.v1',JSON.stringify({username:name}))
+  await school.attach({signedIn:true,name,request:async()=>({status:503})},true)
+ }
+ await signup('Alpha')
+ assert.equal(school.completed(4),true)
+ storage.delete('relay.account.v1')
+ await school.attach(null)
+ assert.equal(school.completed(4),true)
+ await signup('Bravo')
+ assert.equal(school.completed(4),false)
+ assert.deepEqual(school.seen(),[])
+ assert.equal(storage.get(guest),record)
+})
