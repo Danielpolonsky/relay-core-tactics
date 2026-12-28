@@ -235,8 +235,8 @@ function painting(id) {
   const index=paintings.get(id)
   if(index==null)return null
   const page=Math.floor(index/42)
-  const pos=(n,span)=>((n*184+4)*100/span).toFixed(5)+'%'
-  const xy=pos(index%6,928)+' '+pos(Math.floor(index/6)%7,1112)
+  const pos=(n,span)=>((n*296+4)*100/span).toFixed(5)+'%'
+  const xy=pos(index%6,1488)+' '+pos(Math.floor(index/6)%7,1784)
   return `<div class="fc-oil fc-sheet-${page}" aria-hidden="true"><div class="ferry-card-subject" style="background-position:${xy}"></div></div>`
 }
 

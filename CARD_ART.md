@@ -1,6 +1,6 @@
 # Card art
 
-The icon library covers 175 spells. The Circuit, Bloom and Bramblefolk each have 40, Rimebound has 45, and 10 are neutral. Building cards use the drawings in `art.js`. The full card frames use the separate painted sheets in `dist/ferry`. Add a drawing for each new spell before release. The coverage check lives in `tests/card-art.test.mjs`.
+The icon library covers 175 spells. The Circuit, Bloom and Bramblefolk each have 40, Rimebound has 45, and 10 are neutral. Building cards use the drawings in `art.js`. The full card frames use the separate painted sheets in `dist/ferry`. Those seven `mantle-cards` sheets hold all 290 faces as 288px tiles on a 296px pitch, 6 across and 7 down; `painting()` in `ferry/cards.js` and `background-size` in `ferry/cards.css` depend on that layout. Add a drawing for each new spell before release. The coverage check lives in `tests/card-art.test.mjs`.
 
 ## Where it lives
 
