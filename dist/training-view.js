@@ -39,8 +39,9 @@ function targets(spec,ui){
  if(spec.targetId&&expect!=='next')return [unit(spec.targetId)]
  if(expect==='end'&&f!=='end')return [unit(f),$('#end-turn')]
  if(f==='energy'){
+  // The lanterns and the small box say the same thing. Teach them together.
   const lights=Array.from(document.querySelectorAll('.f-lamp.burning,.f-lamp.marked'))
-  return lights.length?lights:[$('.f-energy-count')?.parentElement||$('#energy')]
+  return [...lights,$('.f-energy-count')?.parentElement||$('#energy')]
  }
  // The estimate is drawn on the board. Light it with the eye that shows it.
  if(ui.step==='threats')return [$('#board'),$('#threat-toggle')]
@@ -48,6 +49,25 @@ function targets(spec,ui){
  if(ui.step==='gestures')return [$('#board'),$(ui.hand==='crew'?'#return-status':'#hand')]
  if(selectors[f])return [$(selectors[f])]
  return [unit(f)||card(f)]
+}
+// A native button is a roomy tap area over a smaller painted sign. Light the
+// sign's own outline, so its neighbours and the rail stay grey.
+function painted(el){
+ if(!el)return null
+ let art=el.closest('.f-lamp')||(el.querySelector('.f-energy-count')&&el)
+ if(!art&&el.matches('.ferry-hit')){
+  const b=box(el)
+  art=[...document.querySelectorAll('.ferry-paint .cmd')].find(sign=>{
+   const r=box(sign),x=r.left+r.width/2,y=r.top+r.height/2
+   return r.width&&x>b.left&&x<b.right&&y>b.top&&y<b.bottom
+  })
+ }
+ if(!art)return null
+ const paths=[...art.querySelectorAll('path')].map(path=>{
+  const {a,b,c,d,e,f}=path.getScreenCTM(),line=path.getAttribute('stroke')
+  return {d:path.getAttribute('d'),m:[a,b,c,d,e,f],line:line&&line!=='none'?Number(path.getAttribute('stroke-width')):0,solid:path.getAttribute('fill')!=='none'}
+ })
+ return paths.length?{...plate(art),paths}:null
 }
 // The whole figure and everything that belongs to it. A unit's tap area is
 // only its hex: heads, crowns and health hang outside. A card's seal does too.
@@ -92,7 +112,7 @@ export class Lantern{
   this.root=document.createElement('aside')
   this.root.id='ferry-lesson'
   this.root.hidden=true
-  this.root.innerHTML='<section><div class="lesson-kicker"><span></span><b data-user-text></b></div><div role="status"></div><button type="button" id="lesson-next"></button><button type="button" id="lesson-pause" aria-label="Pause training"></button></section>'
+  this.root.innerHTML='<section><div class="lesson-kicker"><b data-user-text></b></div><div role="status"></div><button type="button" id="lesson-next"></button><button type="button" id="lesson-pause" aria-label="Pause training"></button></section>'
   document.body.append(this.root)
   this.panel=this.root.querySelector('section')
   this.button=$('#lesson-next')
@@ -118,8 +138,7 @@ export class Lantern{
   this.root.toggleAttribute("data-detail",!!spec.inspectId)
   this.root.dataset.expect=spec.expect
   this.root.dataset.step=ui.step
-  const [count,title]=this.panel.firstElementChild.children
-  count.textContent=ui.n+' / 4';title.textContent=hint?'Hint '+hint:spec.title||battles[ui.n-1]
+  this.panel.querySelector('.lesson-kicker b').textContent=hint?'Hint '+hint:spec.title||battles[ui.n-1]
   this.panel.children[1].textContent=ui.feedback||spec.hints?.[hint-1]||spec.text
   this.button.hidden=!next&&!spec.hints?.length
   this.button.toggleAttribute('data-begin',next&&ui.n===4)
@@ -187,13 +206,18 @@ export class Lantern{
  scene(){
   const {spec,ui}=this
   if(!spec||this.root.hidden)return null
-  const list=targets(spec,ui).filter(Boolean),scene={rects:[],hexes:[],figures:[],others:[]}
+  const list=targets(spec,ui).filter(Boolean),scene={rects:[],hexes:[],shapes:[],figures:[],others:[]}
   if(!list.length)return null
   if(spec.inspectId){
    const rows=list.map(el=>el.closest('.fd-sign dl>div')).filter(Boolean)
    mark(rows)
    // The scrolled part of a page never shows through its rail.
-   scene.rects=list.flatMap(el=>facts([edges(el)])).map(r=>({x:r.left,y:r.top,w:r.width,h:r.height,r:3}))
+   // A lit row stays clear of the lines around it. training.css insets the
+   // row's colour to match. Inset before facts() clips a half-scrolled row.
+   scene.rects=list.flatMap(el=>{
+    const inset=rows.includes(el)?3:0,r=edges(el)
+    return facts([{left:r.left+inset,right:r.right-inset,top:r.top+inset,bottom:r.bottom-inset}])
+   }).map(r=>({x:r.left,y:r.top,w:r.width,h:r.height,r:3}))
    for(const el of list)if(el.matches('.ferry-face'))scene.rects.push(...Focus.seals(el,$('.fc-detail-body')))
    return scene
   }
@@ -209,10 +233,16 @@ export class Lantern{
    if(token){const id=token.id.replace(/^(unit|building)-/,'');stand(ui.units[id]||{id})}
    else if(el.closest('[data-hex]'))scene.hexes.push(plate(el.closest('[data-hex]')))
    else if(el.id==='board'){const w=waters(),b=box(el),x=Math.max(0,b.left),right=Math.min(innerWidth,b.right);scene.rects.push({x,y:w.top,w:right-x,h:w.height+10,r:0})}
+   else if(painted(el))scene.shapes.push(painted(el))
    else{
     const b=box(el);scene.rects.push({x:b.left-4,y:b.top-4,w:b.width+8,h:b.height+8})
     scene.rects.push(...Focus.seals(el))
    }
+  }
+  // While an order is aimed, the button that started it stays lit too.
+  if(spec.expect==='basic'&&spec.action&&ui.mode===spec.action){
+   const sign=painted($(selectors[spec.action==='step'?'move':'attack']))
+   if(sign)scene.shapes.push(sign)
   }
   // Choosing where to go keeps whoever is going in colour too.
   if(!scene.figures.length&&scene.hexes.length&&ui.units[ui.actor]?.position)stand(ui.units[ui.actor])

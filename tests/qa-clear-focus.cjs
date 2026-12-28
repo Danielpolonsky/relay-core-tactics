@@ -40,6 +40,10 @@ async function check(browser,width,height,motion){
   for(const s of keys)await wait(s)
   await p.evaluate(()=>document.fonts.ready)
   await p.waitForTimeout(420)
+  if(await p.locator('#ferry-guide').count()){
+   const title=await p.locator('#ferry-guide .fg-head').innerText()
+   assert.doesNotMatch(title,/\d+\s*\/\s*\d+/)
+  }
   const boxes=await p.evaluate(keys=>keys.map(s=>{
    const el=Array.from(document.querySelectorAll(s)).find(e=>e.getClientRects().length)
    return el.getBoundingClientRect().toJSON()
@@ -69,7 +73,7 @@ async function check(browser,width,height,motion){
   const strip='.dc-deck-strip',tabs='.dc-tabs'
   // On this step the coloured prompt itself covers most of the inactive tabs.
   // Check a visible catalogue card beneath it, then the strip on step two.
-  await sample('deck',[strip],['.dc-card:nth-of-type(5)'])
+  await sample('deck',[strip],['.dc-card:nth-of-type(2)'])
   await next()
   await sample('tabs',[tabs],[strip])
   await dismiss()

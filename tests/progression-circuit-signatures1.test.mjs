@@ -88,3 +88,29 @@ function outcome(id,k,b,r,c,A){
  }
 }
 for(const id of Object.keys(kinds))for(const k of ['1a','1b','2a','2b','3a','3b'])test(id+' '+k+' actual paid signature, branch outcome and rejection',()=>{const{s,c,card,A}=fx(id,k),r=go(s,c);assert.equal(r.players.S.energy,s.players.S.energy-E.CA[id].energy);assert.equal(r.players.S.discardPile.filter(x=>x===card).length,1);assert.ok(E.legalActions(s,{cardId:card,actorId:A}).some(x=>x.circuitVariant?.k===k));assert.throws(()=>E.apply(fx(id,k,false).s,c));assert.throws(()=>E.apply(r,c));outcome(id,k,s,r,c,A);});
+
+test('Remote primer distinguishes trigger and ignore on every legal destination without exposing the policy in public markers',async()=>{
+ const ui=await import('../dist/progression/battle-ui.js');
+ const {s,c,card,A}=fx('sig_scatterburst','3a');
+ const pairs=new Map();
+ for(const order of ui.battleOrders(E,s,{cardId:card,actorId:A})){
+  if(order.circuitVariant?.k!=='3a')continue;
+  const key=E.key(order.hex),ignore=order.circuitVariant.ignoreAlly;
+  const policy=ui.orderTargets(s,order,C).rows.find(r=>r.label==='Primer')?.text;
+  assert.equal(policy,ignore?'Ignore first allied entry':'Trigger on allied entry');
+  if(!pairs.has(key))pairs.set(key,new Map());
+  pairs.get(key).set(ignore,order);
+ }
+ assert.equal(pairs.size,25);
+ for(const pair of pairs.values())assert.equal(pair.size,2);
+ const markers=[];
+ for(const [ignore,order] of pairs.get(E.key(c.hex))){
+  const before=go(s,order);
+  const after=go(before,{type:'basic',action:'step',actorId:'S:patch',path:[c.hex]});
+  assert.equal(after.units['S:patch'].health,ignore?5:3);
+  assert.equal(!!after.circuitParcels?.[0]?.ignored,ignore);
+  assert.equal(after.circuitParcels?.length||0,ignore?1:0);
+  markers.push([ui.battleMarkers(before,'N',C,{allowOwn:true}),ui.battleMarkers(before,'S',C,{allowOwn:true,replay:true})]);
+ }
+ assert.deepEqual(markers[0],markers[1]);
+});

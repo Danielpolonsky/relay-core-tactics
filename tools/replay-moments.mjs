@@ -3,6 +3,7 @@
 // node tools/replay-moments.mjs <study.jsonl> <zero-based row>
 // Append <first order, 1-based> <last order> <private .webm> to film.
 // Or <first> <last> <new private directory> --frames for 25 fps JPEGs.
+// --portrait-frames uses the same 360×640 layout at 3× density and 30 fps.
 // Supply the resulting match.jsonl as row 0 to repeat the same commands after
 // a bot change. Both paths must pass the current engine and outcome checks.
 import {captureFrames,installReplayClock} from './replay-frames.mjs'
@@ -12,8 +13,9 @@ import * as E from '../dist/engine.js'
 import {edgeBotOrder} from '../server/edge-bot.mjs'
 import {assaultFixture} from './assault-fixture.mjs'
 const [file,index,first,last,path,flag]=process.argv.slice(2)
-const stepped=flag==='--frames'
-assert(!flag||stepped&&path,'Expected a new output directory and --frames')
+const portrait=flag==='--portrait-frames',stepped=portrait||flag==='--frames'
+const fps=portrait?30:25,scale=portrait?3:1
+assert(!flag||stepped&&path,'Expected a new output directory and --frames or --portrait-frames')
 assert(file&&Number.isSafeInteger(+index)&&+index>=0,'Specify a private matched-study file and row number')
 const row=JSON.parse(readFileSync(file,'utf8').split('\n')[+index])
 const {seed,mapId,seats,firstTeam,rankedOpening}=row
@@ -48,7 +50,7 @@ if(path){
  assert(Number.isInteger(+first)&&Number.isInteger(+last)&&+first>=1&&+last>=+first&&+last<=commands.length)
  const {launch}=await import('../tests/ferry-crew-game.mjs')
  const size={width:360,height:640}
- const g=await launch({...size,scale:1,speed:1})
+ const g=await launch({...size,scale,speed:1})
  const {page}=g
  const check=async i=>{
   const actual=await page.evaluate(()=>({index:QA.index,units:QA.state.units,players:QA.state.players,winner:QA.state.winner,phase:QA.state.phase}))
@@ -59,7 +61,7 @@ if(path){
   ![...QACREW.actors.values()].some(a=>a.hidden||a.wait||a.slide||a.puppet?.move||a.puppet?.clip&&!['fidget','ready'].includes(a.puppet.playing))&&!QACREW.leaving.length,null,{timeout:30000})
  let recording=false
  try{
-  if(stepped)await page.addInitScript(installReplayClock)
+  if(stepped)await page.addInitScript(installReplayClock,fps)
   await g.open({initial,state,commands})
   await page.evaluate(i=>QA.back(i),+first-1)
   await page.waitForSelector('#crew-stage canvas')
@@ -75,7 +77,7 @@ if(path){
    for(let i=0;i<12;i++)await new Promise(requestAnimationFrame)
   })
   if(stepped){
-   await captureFrames({page,check,first:+first,last:+last,path,row,commands})
+   await captureFrames({page,check,first:+first,last:+last,path,row,commands,fps,scale})
   }else{
    await page.screencast.start({path,size})
    recording=true

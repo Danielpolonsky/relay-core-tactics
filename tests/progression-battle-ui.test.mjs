@@ -52,3 +52,51 @@ test('genuine paid owned movement reservation is a legal exact UI command and ro
  const branch=Object.keys(ownedBindings).find(id=>ownedBindings[id].hook.endsWith('.catch')),card=branch.split('.')[0],owner=card.split('_')[1],{s,ci}=reserveBase(card,branch,ownedBindings[branch].hook,[owner,...['dart','scrapper','waykeeper','pip'].filter(x=>x!==owner)].slice(0,4)),a=s.units['S:'+owner];a.shield=0;
  const path=E.legalActions(s,{mode:'step',actorId:a.id}).find(c=>c.path.length===1&&c.path[0].q===-1&&c.path[0].r===0);A.ok(path);const earned=E.apply(s,path);A.ok(earned.units[a.id].bown?.runner);const cast=B.battleOrders(E,earned,{cardId:ci,actorId:a.id}).find(c=>c.bown?.k==='catch');A.ok(cast);const next=E.apply(earned,cast),c=B.battleOrders(E,next,{mode:'ownedBrambleMove'}).find(x=>x.k==='allocatedStep');A.ok(c);A.ok(B.alternativeFocus(next,c).length);A.ok(B.availableEvolutionOrders(E,next).some(x=>JSON.stringify(x)===JSON.stringify(c)));await routeCommand(next,c);
 });
+
+const owner={view:'S',allowOwn:true};
+const privateContexts=[{}, {view:'N',allowOwn:true}, {...owner,replay:true}, {view:'S',allowOwn:false}];
+test('Long Lead previews the actual wrench holder only for the acting player',()=>{
+ const {s,ci}=reserveBase('sig_patch_up','patch.3.a','patch.longLead',['patch','zip','coil','ram']);
+ const patch=s.units['S:patch'],holder=s.units['S:zip'],target=s.units['S:coil'];
+ patch.training={level:15,stats:{},hooks:{'patch.longLead':{}},evolutions:['patch.3.a']};
+ patch.menderSocket={patient:holder.id,turn:s.globalTurn,depth:0};
+ target.health--;
+ const options=B.battleOrders(E,s,{cardId:ci,actorId:patch.id}).filter(c=>c.targetId===target.id);
+ const direct=options.find(c=>!c.medicalOriginId),via=options.find(c=>c.medicalOriginId===holder.id);
+ A.ok(direct&&via);
+ const before=JSON.stringify(s);
+ const marker=(state,opts)=>B.battleMarkers(state,opts.view,C,opts).find(m=>m.title==='Mender wrench');
+ for(const [command,patient,word] of [[direct,holder,'stays'],[via,target,'moves']]){
+  const n=E.apply(s,command),name=C.characters.find(x=>x.id===patient.characterId).name;
+  A.equal(n.units[patch.id].menderSocket.patient,patient.id);
+  const text=B.publicOutcome(E,s,command,C,owner).rows.filter(x=>x.includes('wrench'));
+  A.equal(text.length,1);
+  A.ok(text[0].includes(word)&&text[0].includes(name));
+  A.ok(marker(n,owner).detail.includes(name));
+  for(const ctx of privateContexts){
+   A.equal(marker(n,ctx),undefined);
+   A.ok(!JSON.stringify(B.publicOutcome(E,s,command,C,ctx)).includes('wrench'));
+  }
+ }
+ A.equal(JSON.stringify(s),before);
+});
+test('Standby names the reserved basic action on orders and in the owner ledger',()=>{
+ const {s,ci}=reserveBase('fac_reboot','fac_reboot.3.a','circuitSupport.fac_reboot.bank',['patch','spark','zip','volt']);
+ s.units['S:spark'].spores=1;
+ const choices=B.battleOrders(E,s,{cardId:ci,actorId:'S:zip'}).filter(c=>c.targetId==='S:spark'&&c.circuitSupport?.kind==='bank');
+ A.equal(choices.length,2);
+ for(const c of choices){
+  const label=c.circuitSupport.action==='step'?'Move':'Attack',next=E.apply(s,c);
+  A.equal(next.units[c.targetId].resetBank.action,c.circuitSupport.action);
+  A.ok(B.orderTargets(s,c,C).rows.some(r=>r.label==='Reserve'&&r.text===label));
+  const marker=ctx=>B.battleMarkers(next,ctx.view,C,ctx).find(m=>m.title==='Banked reset');
+  A.ok(marker(owner).detail.includes(label));
+  A.ok(B.publicOutcome(E,s,c,C,owner).rows.some(x=>x.includes(label)));
+  for(const ctx of privateContexts){
+   A.equal(marker(ctx),undefined);
+   A.ok(!JSON.stringify(B.publicOutcome(E,s,c,C,ctx)).includes('Banked reset'));
+  }
+ }
+ const malformed=structuredClone(choices[0]);malformed.circuitSupport.action='private-key';
+ A.ok(!JSON.stringify(B.orderTargets(s,malformed,C)).includes('private-key'));
+});

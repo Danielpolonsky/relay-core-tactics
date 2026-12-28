@@ -30,6 +30,7 @@ async function main(){
   const failures=[]
   for(const route of ['arenas','chests']){
    await page.goto(origin)
+   await tap('#home-more')
    await tap('#home-'+route)
    if(route==='arenas')await tap('#arena-ladder')
    const buttons=page.locator('#modal-root nav.fp-dock [data-home-tab]')

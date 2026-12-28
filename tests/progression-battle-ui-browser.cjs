@@ -9,7 +9,16 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox'],headless:true});
   const url='http://127.0.0.1:'+server.address().port+'/',errors=[];
-  async function boot(s,w,h){const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700,serviceWorkers:'block'});await ctx.addInitScript(data=>{if(!localStorage.getItem('relay.match.v7'))localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state:data,initial:data,log:[]}));localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:false}));},s);const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack));await page.goto(url,{waitUntil:'domcontentloaded'});await page.locator('#relay-boot').waitFor({state:'detached',timeout:25000});if(await page.locator('#resume').isVisible()){await page.locator('#resume').click();}else{await page.locator('#battle').click();await page.locator('#resume-match').click();}await page.locator('#end-turn').waitFor({state:'visible'});return{ctx,page};}
+  async function boot(s,w,h){const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700,serviceWorkers:'block'});await ctx.addInitScript(data=>{if(!localStorage.getItem('relay.match.v7'))localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state:data,initial:data,log:[]}));localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99,confirmActions:false}));},s);const page=await ctx.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.stack));await page.goto(url,{waitUntil:'domcontentloaded'});await page.locator('#relay-boot').waitFor({state:'detached',timeout:25000});
+   await page.addLocatorHandler(page.locator('#ferry-guide:not([hidden]) [data-fg-close]').first(),el=>el.click());
+   if(await page.locator('#resume').count()){
+    if(!await page.locator('#resume').isVisible())await page.locator('.art-settings summary').click();
+    await page.locator('#resume').click();
+   }else{
+    await page.locator('#battle').click();
+    if(await page.locator('#resume-match').isVisible())await page.locator('#resume-match').click();
+   }
+   await page.locator('#end-turn').waitFor({state:'visible'});return{ctx,page};}
   const read=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7:guest')||localStorage.getItem('relay.match.v7')).state);
   for(const [w,h]of [[390,844],[1365,950]]){
    const {state:s,cardId,actorId}=fixture.drawFixture('scout'),cmd=B.battleOrders(E,s,{cardId,actorId}).find(c=>c.bown?.k==='drawPick'&&c.bown.i===1&&c.bown.t==='N:zip'),expected=E.apply(s,cmd);
@@ -30,6 +39,39 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
     await page.locator('#be-execute').click();await page.waitForFunction(len=>JSON.parse(localStorage.getItem('relay.match.v7:guest')||localStorage.getItem('relay.match.v7')).state.history.length===len,s.history.length+1);
     A.deepEqual(await read(page),expected);A.equal(await page.locator('.battle-evo-sheet').count(),0);report.push({viewport:w+'x'+h,contextual:'scout exact by-index second draw',savedReplay:true,privateNoRawId:true});
    }catch(e){console.error('contextual failed',w,await page.locator('#modal-root').innerText().catch(()=>''),await page.locator('#instruction').innerText().catch(()=>''),errors);throw e;}finally{await ctx.close();}
+  }
+  for(const [opener,w,h] of [['#end-turn',375,667],['#battle-evo-open',390,844]]){
+   const s=fixture.brambleEndFixture(),{ctx,page}=await boot(s,w,h);
+   try{
+    const choose=async()=>{
+     await page.locator(opener).click();
+     await page.locator('[data-be-option]').filter({hasText:'Rooted guard'}).first().click();
+    };
+    const field=name=>page.locator('select[id^=be-crew-]').filter({has:page.locator('option',{hasText:name})});
+    const pair=async()=>{
+     await field('Refuge').selectOption({label:'Refuge'});
+     await page.locator('#be-execute').filter({hasText:'2 orders'}).waitFor();
+    };
+    await choose();await pair();
+    await field('Rooted guard').selectOption('');
+    A.equal(await page.locator('.battle-evo-detail h3').innerText(),'Refuge');
+    await field('Refuge').selectOption('');
+    await page.locator('[data-be-option]').first().waitFor();
+    await page.locator('.battle-evo-sheet [data-close]').click();
+    A.deepEqual(await read(page),s);
+    await choose();await pair();
+    const button=page.locator('#be-execute'),box=await button.boundingBox();
+    A.ok(box&&box.y>=0&&box.y+box.height<=h&&box.x>=0&&box.x+box.width<=w,'combined confirmation fits');
+    A.ok(await page.locator('.battle-evo-sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    if(process.env.BATTLE_UI_SHOTS)await page.screenshot({path:path.join(process.env.BATTLE_UI_SHOTS,'guard-refuge-'+w+'.png')});
+    await button.click();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('relay.match.v7:guest')||localStorage.getItem('relay.match.v7')).state.history.length===1);
+    const options=B.endOrders(E,s),pick=id=>options.find(c=>c.brambleOrders?.[0].actorId==='S:'+id).brambleOrders[0];
+    A.deepEqual(await read(page),E.apply(s,{type:'end',brambleOrders:[pick('oak'),pick('willow')]}));
+    report.push({opener,w,h,combined:'Rooted guard + Refuge',cancel:true});
+   }catch(e){
+    console.error(opener,await page.locator('#modal-root').innerText().catch(()=>''),errors);throw e;
+   }finally{await ctx.close();}
   }
   {const s=fixture.endFixture(),c=B.endOrders(E,s).find(c=>c.bankMender);A.ok(c);const expected=E.apply(s,c),{ctx,page}=await boot(s,390,844);await page.locator('#end-turn').click();await page.locator('.battle-evo-sheet').waitFor({state:'visible'});A.deepEqual(await read(page),s);
    await page.locator('[data-be-option]').filter({hasText:/Night Shift|Bank Mender/}).first().click();await page.locator('#be-execute').click();await page.waitForFunction(len=>JSON.parse(localStorage.getItem('relay.match.v7:guest')||localStorage.getItem('relay.match.v7')).state.history.length===len,s.history.length+1);A.deepEqual(await read(page),expected);report.push({endOrder:'Night Shift actual end receipt',savedReplay:true});await ctx.close();}

@@ -5,6 +5,7 @@
 // light(owner, measure) paints what measure() returns:
 //  rects   [{x,y,w,h,r}]      controls, cards and stat rows
 //  hexes   [{x,y,w,h,tint}]   board tiles; tint marks the one a unit stands on
+//  shapes  [{x,y,w,h,paths}]  painted signs and lamps, cut to their drawn outline
 //  figures [{token,big}]      units and buildings, cut to their painted outline
 //  others  [{token,big}]      neighbours who lean over a lit tile, kept grey
 // It paints when the lesson, page or window changes. Only while a living crew
@@ -56,6 +57,16 @@ function hexPath(c,{x,y,w,h}){
 }
 const round=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 const pill=(c,r,o=0)=>round(c,r.left-o,r.top-o,r.width+2*o,r.height+2*o,Math.min(r.width,r.height)/2+o)
+// Optional. A guide page lights only plain boxes.
+const shapes=scene=>scene.shapes||[]
+function outline(c,{paths}){
+ c.save();c.strokeStyle='#000';c.lineCap='round'
+ for(const {d,m,line,solid} of paths){
+  const path=new Path2D(d)
+  c.save();c.transform(...m);if(solid)c.fill(path);if(line){c.lineWidth=line;c.stroke(path)}c.restore()
+ }
+ c.restore()
+}
 // One figure from the crew's own canvas, clipped to the room it stands in.
 function pose(c,f,wide=1.35){
  const skin=live(f);if(!skin)return
@@ -77,6 +88,7 @@ function veil(scene,posed){
  }
  for(const f of scene.figures)for(const r of stamps(f)){pill(c,r);c.fill()}
  for(const r of scene.rects){round(c,r.x,r.y,r.w,r.h,Math.min(r.r??10,r.w/2,r.h/2));c.fill()}
+ for(const s of shapes(scene))outline(c,s)
  for(const [el,tone] of [[grey,GREY],[dim,DIM]]){
   const x=size(el);x.setTransform(1,0,0,1,0,0)
   x.globalCompositeOperation='copy';x.fillStyle=tone;x.fillRect(0,0,el.width,el.height)
@@ -109,7 +121,7 @@ export function seals(el,view){
  return [...face.querySelectorAll('.ferry-card-cost')].map(d=>d.getBoundingClientRect())
   .filter(r=>r.width&&(!b||r.top>b.top&&r.bottom<b.bottom)).map(r=>({x:r.left-4,y:r.top-4,w:r.width+8,h:r.height+8,r:99}))
 }
-const shape=s=>JSON.stringify([innerWidth,innerHeight,s.rects,s.hexes,s.figures.map(f=>[f.token.id,!!live(f),foot(f),stamps(f).map(r=>[r.left,r.top,r.width])]),s.others.map(f=>[f.token.id,!!live(f),foot(f)])],(k,v)=>typeof v==='number'?Math.round(v*2)/2:v)
+const shape=s=>JSON.stringify([innerWidth,innerHeight,s.rects,s.hexes,shapes(s),s.figures.map(f=>[f.token.id,!!live(f),foot(f),stamps(f).map(r=>[r.left,r.top,r.width])]),s.others.map(f=>[f.token.id,!!live(f),foot(f)])],(k,v)=>typeof v==='number'?Math.round(v*2)/2:v)
 function look(){
  clearTimeout(timer);cancelAnimationFrame(frame)
  if(!now)return
@@ -120,7 +132,7 @@ function look(){
  if(moved)rest=performance.now()+1000
  if(moved){
   veil(scene,false);drawn(scene);size(crew).clearRect(0,0,innerWidth,innerHeight)
-  grey.dataset.lit=[...scene.rects,...scene.hexes].map(r=>[r.x,r.y,r.w,r.h].map(Math.round)).join(';')
+  grey.dataset.lit=[...scene.rects,...scene.hexes,...shapes(scene)].map(r=>[r.x,r.y,r.w,r.h].map(Math.round)).join(';')
  }
  if(!scene.figures.some(live)&&!scene.others.some(f=>scene.hexes.length&&live(f))){if(performance.now()<rest)timer=setTimeout(look,120);return}
  // The crew's canvas is only readable in the frame that painted it. A resize

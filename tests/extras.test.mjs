@@ -226,3 +226,27 @@ test('The daily battle is the same for everyone on a given day and its streak co
  r=X.settleRecord(r,{id:'d5',outcome:'loss',daily:'2026-11-19'}).record;assert.equal(r.daily.last,'2026-11-18','Losses leave the daily streak alone');
  assert.deepEqual(X.normalizeRecord({version:1,daily:{last:'yesterday',streak:-1,best:2,wins:2}}).daily,{last:null,streak:0,best:2,wins:2});
 });
+
+test('Daily losses can be retried for a win without duplicating receipts, wins per day or streaks',()=>{
+ const date='2026-12-27',initial={daily:date,rngByTeam:{S:41,N:22},mapId:'atrium',objective:'assault',difficulty:'standard'};
+ const state={daily:date,globalTurn:5,players:{S:{faction:'robots'}},objective:'assault'};
+ let raw=null;
+ const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+ const finish=(id,winner)=>{
+  const start=structuredClone(initial);
+  if(id)start.dailyAttemptId=id;
+  return X.saveSoloRecord(storage,{...state,winner},X.soloRecordId(state,start));
+ };
+ assert.equal(X.soloRecordId(state,initial),'41-22-atrium-assault-standard-2026-12-27');
+ assert.ok(finish(null,'N').changed,'prior save with the original deterministic ID');
+ assert.equal(finish(null,'N').changed,false);
+ assert.ok(finish('retry-one','S').dailyWin);
+ assert.equal(finish('retry-one','S').changed,false,'recovering the same board is idempotent');
+ const again=finish('retry-two','S');
+ assert.equal(again.dailyWin,false);
+ assert.deepEqual(again.record.daily,{last:date,streak:1,best:1,wins:1});
+ assert.equal(again.record.games,3);
+ assert.equal(again.record.losses,1);
+ assert.equal(again.record.wins,2);
+ assert.equal(finish(null,'N').changed,false,'legacy retry stays settled');
+});

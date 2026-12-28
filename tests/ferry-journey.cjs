@@ -13,6 +13,13 @@ const mime = {'.html':'text/html','.js':'text/javascript','.json':'application/j
 const username='ferry_journey',password='offline-fixture-password'
 // --brief-win compresses only the fixture clock so a contested Campaign win
 // clears its stage but misses the minimum elapsed time for an earned chest.
+const unlock=process.argv.includes('--unlock')
+async function campaignShot(p,name){
+  const dir=process.env.RELAY_CAMPAIGN_OUT
+  if(!dir)return
+  fs.mkdirSync(dir,{recursive:true})
+  await p.screenshot({path:path.join(dir,name+'.png')})
+}
 const briefWin=process.argv.includes('--brief-win')
 
 async function localServices(){
@@ -28,7 +35,7 @@ async function localServices(){
   const db={withSession(){return this},prepare(sql){
     return {bind(...args){return {async first(){return sqlite.prepare(sql).get(...args)||null}}}}
   }}
-  let time=Date.now(),n=0
+  let time=Date.now(),n=0,seed=1357
   const now=()=>time
   const store=id=>cloudflareStore(db,id)
   const accounts=createAccountsHandler(store('accounts'),{now})
@@ -36,7 +43,7 @@ async function localServices(){
   const catalog=releaseProgressionCatalog()
   const authority=createProgressionAuthority({store:store('progression'),accountsHandler:accounts,catalog,
     policy:LIVE_REWARD_POLICY,now,rng:()=>0,
-    journalOptions:{seedFor:()=>1357,firstFor:()=>'N'},
+    journalOptions:{seedFor:()=>seed,firstFor:()=>seed%2?'N':'S'},
     matchmakerOptions:{idFor:()=>('journey-'+String(++n).padStart(10,'0')),coin:()=>0}})
   const rooms=createRoomsHandler(store('rooms'),{now,collectionService:authority.collectionRoomService})
   const handlers={'/api/auth/google/status':google,'/.netlify/functions/relay-accounts':accounts,'/api/accounts':accounts,
@@ -71,7 +78,7 @@ async function localServices(){
     }
     return route.fulfill({contentType:mime[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)})
   }
-  return {routeRequest,errors,catalog,journal:authority.journal,close:()=>sqlite.close()}
+  return {routeRequest,errors,catalog,journal:authority.journal,nextSeed:()=>seed++,close:()=>sqlite.close()}
 }
 
 async function api(p,endpoint='/api/progression',body){
@@ -118,12 +125,27 @@ async function play(p,services,game){
   console.log('Campaign',stages[game])
   const target='[data-rival="'+stages[game]+'"]'
   if(!await button(p,target).isVisible())await click(p,'[data-trail-faction="squirrels"]')
+  if(unlock)await campaignShot(p,'campaign-'+game)
   await click(p,target)
   await p.waitForURL(u=>u.searchParams.get('campaign')==='battle',{waitUntil:'domcontentloaded'})
   await visible(p,'#tokens .ff-token')
+  if(unlock){
+    const before=(await api(p,'/api/ranked?snapshot=1')).room
+    await p.reload({waitUntil:'domcontentloaded'})
+    await visible(p,'#tokens .ff-token')
+    const resumed=(await api(p,'/api/ranked?snapshot=1')).room
+    assert.equal(resumed.id,before.id)
+    assert.equal(resumed.stageId,stages[game])
+    assert.ok(resumed.revision>=before.revision)
+    console.log('Campaign battle resumed',resumed.stageId)
+  }
   await click(p,'#menu')
   await click(p,'#online-home')
   await visible(p,'#battle')
+  return finishStage(p,services,game,player,0)
+}
+
+async function finishStage(p,services,game,player,attempt){
   // The same strategy used by ferry-progress-account.test.mjs adapts to
   // current balance. The player bot searches only the acting seat's visible
   // cards. Its commands travel through the authenticated browser endpoint.
@@ -135,13 +157,39 @@ async function play(p,services,game){
       const command=player({...state,difficulty:'standard',botOpponentId:null})
       step++
       packet=await api(p,'/api/ranked',{op:'command',matchId:live.id,revision:live.revision,
-        requestId:'ferry-move-'+game+'-'+String(step).padStart(6,'0'),command})
+        requestId:'ferry-move-'+game+'-'+attempt+'-'+String(step).padStart(6,'0'),command})
     }else packet=await api(p,'/api/ranked',{op:'advance',matchId:live.id,revision:live.revision})
   }
   assert.equal(packet.room.phase,'ended')
-  assert.equal(packet.room.state.winner,'S')
   for(let n=0;n<100&&packet.rewardPending;n++)packet=await api(p,'/api/ranked?snapshot=1')
   assert.equal(packet.rewardPending,false)
+  if(unlock&&packet.room.state.winner!=='S'&&attempt<2){
+    const current=await api(p),track=current.campaign.tracks.find(t=>t.faction==='squirrels')
+    assert.deepEqual(current.profile.campaign.clears,stages.slice(0,game))
+    assert.equal(track.owned,false)
+    assert.equal(track.mastery.status,'locked')
+    assert.equal(packet.reward.receipt.chestId,null)
+    console.log('Loss retained prior clears, no chest, faction and mastery still locked')
+    await p.goto(origin+'/',{waitUntil:'domcontentloaded'})
+    await visible(p,'#battle')
+    if(!await button(p,'#resume-online').isVisible())await click(p,'.art-settings summary')
+    await click(p,'#resume-online')
+    await visible(p,'#online-retry')
+    await campaignShot(p,'lost-'+game)
+    services.nextSeed()
+    await click(p,'#online-retry')
+    await p.locator('#online-retry').waitFor({state:'detached'})
+    await visible(p,'#tokens .ff-token')
+    const retry=(await api(p,'/api/ranked?snapshot=1')).room
+    assert.notEqual(retry.id,packet.room.id)
+    assert.equal(retry.stageId,stages[game])
+    await click(p,'#menu')
+    await click(p,'#online-home')
+    await visible(p,'#battle')
+    const {createBot}=await import('../dist/bot.js')
+    return finishStage(p,services,game,createBot(),attempt+1)
+  }
+  assert.equal(packet.room.state.winner,'S')
   assert.ok(packet.reward.receipt.campaign.firstClear)
   if(briefWin){
     assert.equal(packet.reward.receipt.reason,'insufficient-participation')
@@ -156,6 +204,7 @@ async function play(p,services,game){
   await click(p,'#resume-online')
   if(packet.reward.receipt.chestId){
     await visible(p,'[data-chest-view="victory"]')
+    if(unlock)await campaignShot(p,'victory-'+game)
     await click(p,'[data-ch-action="open"]')
     await visible(p,'[data-chest-view="reveal"] .ferry-card')
     await click(p,'[data-ch-action="continue"]')
@@ -200,6 +249,7 @@ async function main(){
     console.log('Skip persisted. Creating isolated account')
     await account(p,true)
     await visible(p,'[data-pick="0"]')
+    if(unlock)await campaignShot(p,'starter')
     assert.ok((await api(p)).campaign.needsStarter)
     await click(p,'[data-pick="0"]')
     await click(p,'[data-confirm]')
@@ -272,14 +322,31 @@ async function main(){
       return
     }
     let ready
-    for(let i=0;i<stages.length&&!ready;i++){
+    for(let i=0;i<stages.length&&(unlock||!ready);i++){
       if(i)await p.goto(origin+'/campaign/',{waitUntil:'domcontentloaded'})
       await visible(p,'[data-rival]')
       await play(p,services,i)
-      const {profile}=await api(p)
+      const {profile,campaign,decks}=await api(p)
+      if(unlock){
+        const t=campaign.tracks.find(track=>track.faction==='squirrels')
+        const complete=i===stages.length-1
+        assert.equal(t.owned,complete)
+        assert.equal(t.mastery.status,complete?'ready':'locked')
+        assert.equal(decks.find(d=>d.id===t.deckId)?.owned===true,complete)
+        assert.deepEqual(profile.campaign.clears,stages.slice(0,i+1))
+      }
       ready=Object.keys(profile.items).find(id=>services.catalog.byId[id]?.kind==='spell'&&
         viewItem(services.catalog,profile,id).status==='ready')
       console.log('Reward copies',Object.entries(profile.items).filter(([,v])=>v.copies).map(([k,v])=>[k,v.copies]))
+    }
+    if(unlock){
+      await visible(p,'.reward-actions [data-go="mastery:squirrels"]')
+      await campaignShot(p,'unlocked')
+      await click(p,'[data-go="mastery:squirrels"]')
+      const {mastery}= (await api(p)).campaign.tracks.find(t=>t.faction==='squirrels')
+      await visible(p,'[data-rival="'+mastery.id+'"]')
+      await campaignShot(p,'mastery')
+      console.log('Both rivals cleared, new deck and mastery challenge available')
     }
     assert.ok(ready,'No spell earned enough copies after the recorded campaign victories')
     const earned=(await api(p)).profile.items[ready]
@@ -307,6 +374,13 @@ async function main(){
     await visible(p,'#battle')
     const restored=await api(p)
     assert.equal(restored.owner,username)
+    if(unlock){
+      const track=restored.campaign.tracks.find(t=>t.faction==='squirrels')
+      assert.ok(track.owned)
+      assert.equal(track.mastery.status,'ready')
+      assert.deepEqual(restored.profile.campaign.clears,stages)
+      assert.ok(restored.decks.some(d=>d.id===track.deckId&&d.owned))
+    }
     assert.equal(restored.campaign.needsStarter,false)
     assert.ok(restored.campaign.tracks.find(t=>t.faction==='squirrels').cleared>=1)
     assert.equal(restored.profile.items[ready].level,upgraded.level)

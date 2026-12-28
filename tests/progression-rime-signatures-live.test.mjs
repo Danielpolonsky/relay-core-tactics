@@ -86,3 +86,20 @@ for(const r of records.filter(r=>r.localOnlyReserved.length))test('owned downstr
  let stale=n;for(let j=0;j<6&&stale.rimeSigTickets?.some(x=>x.id===r.id);j++)stale=paid(stale,{type:'end'});A.ok(!stale.rimeSigTickets?.some(x=>x.id===r.id),'reservation not cleared');
  const route=releaseRoute(n,r.id);A.ok(route,'no positive legal route for '+x.kind);let a=n;for(const cmd of route)a=paid(a,cmd);A.ok(a.events.some(e=>e.type==='rimeSignatureReleased'&&e.choice===r.id));A.ok(!a.rimeSigTickets?.some(x=>x.id===r.id),'charge survives release');
 });
+
+test('Narrow Storm distinguishes a directionless Chill ring from the six damage rays',async()=>{
+ const ui=await import('../dist/progression/battle-ui.js');
+ const {s,c}=fixture(records.find(r=>r.id==='sig_hail_storm.2.a'));
+ const orders=ui.battleOrders(E,s,{cardId:c.cardId,actorId:c.actorId}).filter(o=>o.rimeSignature?.id==='sig_hail_storm.2.a');
+ A.equal(orders.length,7);
+ const labels=new Set();
+ for(const order of orders){
+  const rows=ui.orderTargets(s,order,D).rows;
+  const ring=order.rimeSignature.shape==='ring';
+  A.equal(rows.find(x=>x.label==='Shape')?.text,ring?'Chill ring':'Damage ray');
+  A.equal(rows.some(x=>x.label==='Direction'),!ring);
+  labels.add(JSON.stringify(rows));
+  paid(s,order);
+ }
+ A.equal(labels.size,7);
+});

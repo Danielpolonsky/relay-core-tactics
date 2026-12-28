@@ -424,6 +424,55 @@ async function deckScope(p){
   console.log('PASS rejected account save recovered on login, guest edits remain private')
 }
 
+async function setupAfterEditor(p) {
+  p.setDefaultTimeout(15000)
+  const tap=s=>p.locator(s).first().tap()
+  const choose=(group,value)=>tap('[data-choice-group="'+group+'"][data-val="'+value+'"]')
+  const options=()=>p.evaluate(()=>Object.fromEntries(['collection-mode','mode-select','first-select','map-select','rival-select','difficulty-select'].map(id=>[id,document.getElementById(id).value])))
+  await p.addLocatorHandler(p.locator('#ferry-guide:not([hidden]) [data-fg-close]').first(),b=>b.evaluate(e=>e.click()))
+  await p.goto(new URL('/',accountURL).href)
+  if(!await p.isVisible('#quick-play'))await tap('#home-more')
+  await tap('#quick-play')
+  assert.equal((await options())['collection-mode'],'owned')
+  for(const [rule,opponent] of [['practice','solo'],['practice','local'],['local','local']]){
+    await choose('collection-mode',rule)
+    await choose('first-select','N')
+    if(rule==='practice')await choose('mode-select',opponent)
+    const before=await options()
+    await tap('#setup-ai-opponents')
+    await tap('#ai-rival-back')
+    assert.deepEqual(await options(),before,'opponent picker preserves all setup options')
+    assert.equal(before['collection-mode'],rule)
+    assert.equal(before['mode-select'],opponent)
+    for(const action of ['back-setup','save-crew']){
+      await tap('#edit-crew')
+      const name=rule+' '+opponent+' test'
+      if(action==='save-crew')await p.fill('#deck-name',name)
+      await tap('#'+action)
+      await p.waitForSelector('#start-match')
+      const after=await options()
+      console.log(rule,action,'returned to',after['collection-mode'],after['mode-select'])
+      assert.deepEqual(after,before)
+      if(action==='save-crew')assert.ok((await p.innerText('#squad-select option:checked')).includes(name))
+      assert.equal(await p.locator('[data-choice-group=collection-mode][aria-checked=true]').getAttribute('data-val'),rule)
+      assert.match(await p.innerText('#collection-mode-note'),/no rewards/i)
+    }
+  }
+  await tap('#start-match')
+  await p.locator('#battle-entry').waitFor({state:'detached'})
+  const game=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('relay.match.v7')).map(k=>JSON.parse(localStorage.getItem(k))?.state).find(s=>s?.mode==='local'))
+  assert.equal(game?.firstTeam,'N')
+  assert.equal(game?.activeTeam,'N')
+  assert.ok(!game.cabinetRun)
+  await tap('#end-turn')
+  if(await p.isVisible('#confirm'))await tap('#confirm')
+  await p.waitForSelector('.handover #ready')
+  assert.match(await p.innerText('.handover h2'),/South/)
+  await tap('#ready')
+  await p.waitForSelector('.handover',{state:'detached'})
+  console.log('PASS local match starts North and hands over to South after a saved edit')
+}
+
 async function main() {
   const services = await localServices()
   const browser = await playwright.chromium.launch(browserLaunchOptions())
@@ -435,6 +484,11 @@ async function main() {
       return
     }
     await enter(a, true)
+    if(process.argv.includes('--setup')){
+      await setupAfterEditor(a)
+      assert.deepEqual(services.errors,[])
+      return
+    }
     if(process.argv.includes('--capacity')){
       await deckCapacity(a,services)
       assert.deepEqual(services.errors,[])

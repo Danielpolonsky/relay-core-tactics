@@ -73,13 +73,13 @@ const playCard=(s,def,title,text,fields={})=>act(title,text,card(s,def),'play',{
 
 const first={
  objective:()=>note('First Strike','The red general has 3 health. Reduce it to zero to win.',foe),
- protect:()=>note('Hold your ground','Your teal side starts below. Protect your general. If he falls, you lose.',M),
+ protect:()=>note('Meet your general','This is Mechanarch, your general. Keep him safe. If his health reaches zero, you lose.',M),
  kiro:()=>hold('Meet Kiro','Hold Kiro on the board to inspect his abilities and stats.',K),
  health:()=>detail('Health and Move','Kiro has 4 health. Move 3 means he can walk up to three hexes.',K,'health'),
  range:()=>detail('Attack and Range','Attack 1 deals one damage. Range 1 reaches only adjacent hexes.',K,'stats'),
  passive:()=>detail('Quick Cover','A passive works automatically. Watch Kiro’s shield after his basic Move.',K,'passive'),
- energy:()=>note('Shared energy','These two lights power your whole team. Move and Attack each cost 1 energy.','energy'),
- approach:s=>act('Close the distance','Select Kiro, then choose a lit hex beside the enemy general. Tap Move to aim again.','move','basic',{action:'step',actorId:K,hexes:approach(s,foe)}),
+ energy:()=>note('Shared energy','Each lit lantern is 1 energy your team can spend. The box shows 2 of 2 left. Move and Attack cost 1 each.','energy'),
+ approach:s=>act('Close the distance','Tap Kiro, then a lit hex beside the enemy general. Tap Move to re-aim.','move','basic',{action:'step',actorId:K,hexes:approach(s,foe)}),
  covered:()=>note('One energy left','Quick Cover gave Kiro 1 shield. Hits spend shield before taking health.',K),
  strike:()=>act('Strike','Tap Attack, then tap the enemy general. Kiro can hit an adjacent hex.','attack','basic',{action:'jab',actorId:K,targetId:foe}),
  spent:()=>act('Two health left','Each unit normally gets one Move and one Attack, in either order. Both are spent. End your turn.','end','end'),

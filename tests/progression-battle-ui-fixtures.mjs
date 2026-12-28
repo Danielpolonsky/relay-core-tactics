@@ -26,3 +26,12 @@ export function endFixture(){
  const south=D(['patch','ram','zip','coil']),north=D(['oracle','vesper','leech','mycel']),progression=composeMatch(catalog,{kind:'friend-equalized',equalLevel:15,south,north,branchSelections:{S:{patch:{'patch.3':'patch.3.b'}}}});
  const s=E.createMatch({south,north,objective:'assault',deploymentMode:'paid',mode:'local',progression});const u=s.units['S:patch'];u.position=P(0,0);u.health=E.unitMaxHealth(u);u.deployments=1;s.players.S.energy=4;E.invariants(s);return s;
 }
+export function brambleEndFixture(){
+ const south=D(['oak','willow','hazel','pip']),north=D(['oracle','vesper','leech','mycel']);
+ const progression=composeMatch(catalog,{kind:'friend-equalized',equalLevel:5,south,north,branchSelections:{S:{oak:{'oak.1':'oak.1.b'},willow:{'willow.1':'willow.1.b'}}}});
+ const s=E.createMatch({south,north,objective:'assault',mode:'local',deploymentMode:'paid',progression});
+ for(const [id,q] of [['oak',0],['willow',-1]]){
+  const u=s.units['S:'+id];u.position=P(q,3);u.deployments=1;u.health=E.unitMaxHealth(u);
+ }
+ E.invariants(s);return s;
+}

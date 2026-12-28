@@ -1,43 +1,132 @@
-// Deck workshop: Clash Royale-style deck on top, collection grid below, clear personal vs shared spells.
-const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs');
-const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/';
-const C=JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json')));
-(async()=>{
- const browser=await playwright.chromium.launch(browserLaunchOptions()),errors=[];
- try{for(const [width,height] of [[390,844],[1280,800]]){
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:width<700,isMobile:width<700,serviceWorkers:'block'});
-  await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99})));
-  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack));await page.goto(url);await page.locator('.modal.home').waitFor();
-  await page.locator('[data-home-tab="decks"]').click();await page.locator('#new-deck').click();await page.locator('.wb-view').waitFor();
-  // Start fresh with the Bloom: four empty crew slots, the general fixed, fourteen empty deck slots
-  await page.locator('[data-faction="aliens"]').click();
-  assert.equal(await page.locator('.wb-crew-slot.empty').count(),4);assert.match(await page.locator('.general-preview').innerText(),/Matriarch/);
-  assert.equal(await page.locator('.wb-slot.empty').count(),14);assert.equal(await page.locator('#save-crew').isEnabled(),false);
-  // Picking crew drops their personal spells into the deck as gold, unremovable cards
-  const crew=['grafter','stalker','carapace','oracle'];for(const id of crew)await page.locator(`[data-robot="${id}"]`).click();
-  const personal=crew.flatMap(id=>C.characters.find(c=>c.id===id).signatureCardIds);
-  assert.equal(await page.locator('.wb-slot.personal').count(),personal.length);assert.equal(await page.locator('.wb-slot.personal[data-slot]').count(),0,'personal spells are not removable slots');
-  assert.match(await page.locator('.wb-crew-row').innerText(),/Grafter[\s\S]*Stalker[\s\S]*Carapace[\s\S]*Oracle/);
-  // The sheet says plainly whose spell it is
-  await page.locator('.wb-slot.personal').first().click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/PERSONAL SPELL · GRAFTER ONLY/);assert.equal(await page.locator('[data-sheet-plus]').count(),0);await page.locator('.wb-sheet-close').click();
-  // Shared cards: read one, add it from the sheet (copies shown as pips), then fill with +
-  const shared=C.cards.filter(c=>c.kind==='common'&&c.faction==='aliens').sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
-  await page.locator(`[data-card-info="${shared[0].id}"]`).click();assert.match(await page.locator('.wb-sheet-card .kind').innerText(),/ALIENS (SPELL|BUILDING)/);assert.match(await page.locator('.wb-sheet-card').innerText(),/any crew/);
-  await page.locator('[data-sheet-plus]').click();await page.locator('.wb-sheet-card').waitFor();assert.equal(await page.locator('.wb-sheet-card .pips i.on').count(),1,'sheet stays open with the new count');await page.locator('[data-sheet-plus]').click();
-  assert.ok(await page.locator('[data-sheet-plus]').isDisabled(),'two copies is the cap');await page.locator('.wb-sheet-close').click();
-  let i=1;while(await page.locator('.wb-slot.empty').count()){const id=shared[i%shared.length].id;if(await page.locator(`[data-plus="${id}"]:not([aria-disabled])`).count())await page.locator(`[data-plus="${id}"]`).click();i++;if(i>40)break;}
-  assert.equal(await page.locator('.wb-slot:not(.empty)').count(),14);assert.match(await page.locator('.builder-footer').innerText(),/4 units · 14 cards/);
-  assert.match(await page.locator('.wb-avg').innerText(),/avg \d\.\d/);
-  // Tapping a shared deck slot removes it; tapping a crew slot removes that unit and its personal spells
-  await page.locator('.wb-slot.shared').first().click();await page.locator('[data-sheet-minus]').click();await page.locator('.wb-sheet-close').click();assert.equal(await page.locator('.wb-slot.empty').count(),1);
-  await page.locator('[data-crew-slot="oracle"]').click();assert.equal(await page.locator('.wb-crew-slot.empty').count(),1);assert.equal(await page.locator('#save-crew').isEnabled(),false);
-  await page.locator('[data-robot="oracle"]').click();
-  while(await page.locator('.wb-slot.empty').count()){const ok=page.locator('.wb-lib [data-plus]:not([disabled]):not([aria-disabled])').first();if(!await ok.count())break;await ok.click();}
-  await page.locator('#deck-name').fill('Workshop QA');await page.screenshot({path:path.join(artifacts,'workshop-'+width+'.png')});
-  await page.locator('#save-crew').click();await page.locator('.home-decks').waitFor();assert.match(await page.locator('.deck-card.in-use').innerText(),/Workshop QA/);
-  await ctx.close();
- }
- assert.deepEqual(errors,[]);console.log('Deck workshop: deck grid, crew slots, personal vs shared spells, sheets, copies cap, removal and save passed.');
- }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exit(1);});
+// Exercise the real guest deck workshop, including saved vs unsaved drafts.
+const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs')
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs')
+const {pathToFileURL}=require('node:url')
+const url=process.argv[2]?pathToFileURL(path.resolve(process.argv[2])).href:process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
+const out=process.env.RELAY_WORKSHOP_OUT||artifacts
+const C=JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json')))
+const crew=['grafter','stalker','carapace','oracle']
+const personal=crew.flatMap(id=>C.characters.find(c=>c.id===id).signatureCardIds)
+const sizes=[[390,844],[320,568],[375,667],[360,800],[430,932],[768,1024],[1280,800]]
+async function check(browser,[width,height]){
+ const touch=width<1000,errors=[]
+ const ctx=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,offline:url.startsWith('file:'),serviceWorkers:'block',reducedMotion:'reduce'})
+ try{
+  const p=await ctx.newPage(),el=s=>p.locator(s).first(),tap=s=>touch?el(s).tap():el(s).click()
+  const shot=name=>p.screenshot({path:path.join(out,'workshop-'+width+'-'+name+'.png')})
+  p.on('pageerror',e=>errors.push(e.message))
+  if(url.startsWith('file:'))p.on('request',r=>{if(r.url()!==url&&!/^(blob|data):/.test(r.url()))errors.push('external request')})
+  p.setDefaultTimeout(9000)
+  await p.addLocatorHandler(el('#ferry-guide:not([hidden]) [data-fg-close]'),b=>b.evaluate(e=>e.click()))
+  const decks=async()=>{await tap('[data-home-tab=decks]');await tap('#relay-dc-mytab')}
+  const records=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('relay.decks.v3')||'[]'))
+  const slots=()=>p.locator('.wb-slot.empty').count()
+  const selected=()=>p.locator('.wb-tabs [aria-selected=true]').getAttribute('data-tab')
+  const disabled=()=>el('#save-crew').isDisabled()
+  const fill=async()=>{
+   for(let left=await slots();left>0;left--){
+    await tap('.wb-lib [data-plus]:not([aria-disabled])')
+    assert.equal(await slots(),left-1,'each tap fills exactly one slot')
+   }
+  }
+  await p.goto(url)
+  await tap('#first-tutorial-skip')
+  await decks()
+  const initial=await records()
+  await tap('#new-deck-top')
+  await tap('.wb-factions [data-faction=aliens]')
+  assert.equal(await p.locator('.wb-crew-slot.empty').count(),4)
+  assert.match(await el('[data-general-info]').getAttribute('aria-label'),/Matriarch/)
+  assert.equal(await slots(),14)
+  assert.ok(await disabled())
+  await tap('[data-general-info]')
+  assert.match(await el('#wb-sheet').innerText(),/Matriarch/i)
+  await p.keyboard.press('Escape')
+  assert.ok(await el('[data-general-info]').evaluate(e=>e===document.activeElement))
+  await el('#deck-name').fill('Workshop QA')
+  await tap('[data-peek=grafter]')
+  await tap('#pick-detail')
+  for(const id of crew.slice(1))await tap('[data-robot='+id+']')
+  await tap('.wb-factions [data-faction=robots]')
+  assert.equal(await slots(),14)
+  await tap('.wb-factions [data-faction=aliens]')
+  assert.equal(await el('#deck-name').inputValue(),'Workshop QA')
+  assert.deepEqual(await p.locator('[data-crew-slot]').evaluateAll(a=>a.map(e=>e.dataset.crewSlot)),crew)
+  assert.equal(await p.locator('.wb-slot.personal').count(),personal.length)
+  assert.equal(await p.locator('.wb-slot.personal[data-slot]').count(),0)
+  await tap('[data-crew-slot=oracle]')
+  await tap('.wb-tabs [data-tab=neutral]')
+  await tap('#undo-bar-btn')
+  assert.equal(await selected(),'neutral','undo crew removal should preserve active tab')
+  assert.equal(await p.locator('[data-crew-slot=oracle]').count(),1)
+  await tap('#wb-collapse')
+  await tap('.wb-slot.personal')
+  assert.match(await el('#wb-sheet').innerText(),/Grafter only/i)
+  assert.equal(await p.locator('[data-sheet-plus]').count(),0)
+  await tap('.wb-sheet-close')
+  await tap('.wb-lib [data-card-info]')
+  assert.match(await el('#wb-sheet').innerText(),/any crew/i)
+  for(const n of [1,2]){
+   await tap('[data-sheet-plus]')
+   assert.equal(await p.locator('.wb-sheet .pips i.on').count(),n)
+  }
+  assert.ok(await el('[data-sheet-plus]').isDisabled())
+  await tap('.wb-sheet-close')
+  await tap('.wb-lib [data-minus]:enabled')
+  await tap('.wb-tabs [data-tab=faction]')
+  await tap('#undo-bar-btn')
+  assert.equal(await selected(),'faction','undo library removal should preserve active tab')
+  assert.equal(await slots(),14-personal.length-2)
+  await fill()
+  assert.equal(await p.locator('.wb-slot:not(.empty)').count(),14)
+  assert.equal(await disabled(),false)
+  assert.match(await el('.builder-footer').innerText(),/Ready for battle/i)
+  assert.match(await el('.wb-head').innerText(),/Avg. card\s+\d\.\d/i)
+  await tap('.wb-slot.shared')
+  await tap('[data-sheet-minus]')
+  assert.ok(await disabled())
+  await tap('.wb-sheet-close')
+  await tap('.wb-tabs [data-tab=neutral]')
+  await el('#deck-name').fill('Harbor QA')
+  await tap('#undo-bar-btn')
+  assert.equal(await selected(),'neutral','undo sheet removal should preserve active tab')
+  assert.equal(await el('#deck-name').inputValue(),'Harbor QA')
+  await tap('[data-crew-slot=stalker]')
+  assert.ok(await disabled())
+  await tap('[data-robot=vesper]')
+  assert.ok(await disabled())
+  assert.match(await el('.builder-footer').innerText(),/Remove 1 shared card/i)
+  await tap('#wb-collapse[aria-expanded=true]')
+  await tap('[data-jump-shared]')
+  await tap('.wb-lib [data-minus]:enabled')
+  assert.equal(await disabled(),false)
+  assert.deepEqual(await records(),initial)
+  const footer=await el('.builder-footer').boundingBox()
+  assert.ok(footer.y>=0&&footer.y+footer.height<=height+1)
+  await el('.wb-view').evaluate(e=>e.scrollTop=0)
+  await shot('complete')
+  const cards=await p.locator('[data-slot-card]').evaluateAll(a=>a.map(e=>e.dataset.slotCard))
+  await tap('#save-crew')
+  await el('.dc-active-name span').waitFor()
+  const saved=await records(),deck=saved.find(d=>d.name==='Harbor QA')
+  assert.deepEqual(deck.characters,['grafter','carapace','oracle','vesper'])
+  assert.deepEqual(deck.commonCards,cards)
+  await tap('.dc-edit:visible')
+  await el('#deck-name').fill('Discard this')
+  await tap('[data-crew-slot=oracle]')
+  await tap('#back-setup')
+  await el('.dc-active-name span').waitFor()
+  assert.deepEqual(await records(),saved)
+  await p.reload()
+  await decks()
+  assert.equal(await el('.dc-active-name span').textContent(),'Harbor QA')
+  assert.deepEqual(await records(),saved)
+  assert.deepEqual(errors,[])
+  console.log(width+'x'+height+' passed crew, sheets, copy limit, Undo, overflow, save, discard and reload')
+ }finally{await ctx.close()}
+}
+;(async()=>{
+ fs.mkdirSync(out,{recursive:true})
+ const b=await playwright.chromium.launch(browserLaunchOptions())
+ try{for(const size of sizes)await check(b,size)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

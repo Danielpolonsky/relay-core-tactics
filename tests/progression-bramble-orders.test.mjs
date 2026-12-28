@@ -24,3 +24,27 @@ for(const id of Object.keys(B))test(id+' genuine action + replay + branch negati
  if(k==='handoff'){const transfer={type:'packTransfer',actorId:O,targetId:U};assert(E.legalActions(r,{mode:'packTransfer'}).some(x=>x.actorId===O&&x.targetId===U));const x=go(r,transfer);assert.equal(x.units[O].packReserve,undefined);assert.equal(x.units[U].basicMoveTurn,null);assert.throws(()=>go(x,transfer));}
  if(k==='protect'){assert.equal(partner.shield,1);assert.equal(caster.basicMoveTurn,s.globalTurn);assert.equal(caster.basicJabTurn,null);}
 });
+
+for(const branch of ['2.a','2.b','3.a'])test('Second Wind '+branch+' distinguishes reserved Move from Attack',async()=>{
+ const ui=await import('../dist/progression/battle-ui.js');
+ const {s,cardId}=fx('fac_rally.'+branch);
+ const orders=ui.battleOrders(E,s,{cardId,actorId:O}).filter(c=>c.targetId===V&&c.packOrder);
+ assert.equal(orders.length,2);
+ for(const c of orders){
+  const slot=c.packOrder.slot,label=slot==='step'?'Move':'Attack';
+  assert.ok(ui.orderTargets(s,c,C).rows.some(r=>r.label==='Reserve'&&r.text===label));
+  const next=go(s,c);
+  assert.equal(next.units[V].packReserve.slot,slot);
+  const ledger=(team,opts)=>ui.battleMarkers(next,team,C,opts).find(m=>m.title==='Reserved basic action');
+  assert.ok(ledger('S',{allowOwn:true}).detail.includes(label));
+  assert.equal(ledger('S',{allowOwn:false}),undefined);
+  assert.equal(ledger('N',{allowOwn:true}),undefined);
+  assert.equal(ledger('S',{allowOwn:true,replay:true}),undefined);
+  if(branch==='3.a'){
+   const transfer=ui.battleOrders(E,next,{mode:'packTransfer'}).find(t=>t.actorId===V);
+   assert.ok(transfer);
+   assert.ok(ui.orderTargets(next,transfer,C).rows.some(r=>r.label==='Pass'&&r.text===label));
+   assert.equal(go(next,transfer).units[V].packReserve,undefined);
+  }
+ }
+});

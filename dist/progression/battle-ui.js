@@ -1,5 +1,6 @@
 // Battle-side client adapter. No invented command payloads: the caller passes
 // exact engine-produced orders, the view only describes/selects them.
+import {dirs,reservedApproach} from '../engine.js';
 export const BASE_ORDER_KEYS=new Set(['type','action','mode','actorId','unitId','cardId','targetId','targetIds','recipientId','hex','hexes','path','buildingId','exitId']);
 export const STANDING_TYPES=Object.freeze(['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
 const validSeat=t=>t==='S'||t==='N';
@@ -9,10 +10,36 @@ export const hexText=p=>isHex(p)?'Lily '+p.q+', '+p.r:'';
 const entity=(s,id)=>s.units?.[id]||s.buildings?.[id];
 const defFor=(s,c)=>s.cardInstances?.[c.cardId]?.definitionId;
 export function isVariant(c){return !!c&&(STANDING_TYPES.includes(c.type)||Object.keys(c).some(k=>!BASE_ORDER_KEYS.has(k)));}
+// A plain Move can set up Drift's lane even without a variant payload.
+export function needsOrderChoice(s,actions){
+ if(actions.some(isVariant))return true;
+ if(actions.length<2)return false;
+ const first=reservedApproach(s,actions[0]);
+ return actions.some(c=>{
+  const via=reservedApproach(s,c);
+  return via?.q!==first?.q||via?.r!==first?.r;
+ });
+}
 export const uniqueOrders=orders=>[...new Map(orders.map(o=>[JSON.stringify(o),o])).values()];
 const tryLegal=(E,s,o)=>{try{return E.legalActions(s,{...o,includeCrewEvolutions:true});}catch{return [];}};
 export function battleOrders(E,s,request={}){return s.collectionRules?uniqueOrders(tryLegal(E,s,request)):E.legalActions(s,request);}
 export const endOrders=(E,s)=>uniqueOrders([{type:'end'},...battleOrders(E,s,{mode:'end'}).filter(c=>c.type==='end'&&isVariant(c))]);
+// Build only the selected combination. The engine supplies every individual
+// choice and remains the authority on whether the combined command is legal.
+export function bramblePlan(orders,indices){
+ const single=c=>c?.type==='end'&&c.brambleOrders?.length===1&&Object.keys(c).length===2?c.brambleOrders[0]:null;
+ if(!indices.length||!single(orders[indices[0]]))return null;
+ const groups=new Map();
+ orders.forEach((c,i)=>{
+  const step=single(c);if(!step)return;
+  if(!groups.has(step.actorId))groups.set(step.actorId,[]);
+  groups.get(step.actorId).push(i);
+ });
+ if(groups.size<2)return null;
+ const choices=indices.map(i=>single(orders[i]));
+ if(choices.some(v=>!v)||new Set(choices.map(v=>v.actorId)).size!==indices.length||indices.length>4)throw Error('Choose one order per crew member.');
+ return {groups:[...groups.values()],command:indices.length===1?orders[indices[0]]:{type:'end',brambleOrders:choices}};
+}
 // Standalone/deliberate order drawer. Ordinary board controls need only their
 // contextual subsets. The drawer enumerates exactly legal evolution and
 // standing orders (including choices with an independent supporting target).
@@ -50,13 +77,46 @@ export function choiceRows(s,c,copy={}){
  if(c.type==='ownedBrambleMove'&&actor)for(const r of choices)if(r.itemId?.startsWith('sig_')&&r.hook?.startsWith('brambleOwned.')&&r.hook.endsWith('.'+c.k))ids.add(r.id);
  return [...ids].map(id=>copy[id]).filter(Boolean);
 }
+// End choices render before the optional catalog request resolves. Keep the
+// small set of standing response names here, checked against the catalog.
+const endNames={
+ "patch.3.b":"Night Shift", "hazel.1.a":"Forager's care", "hazel.1.b":"First aid",
+ "hazel.2.a":"Field Care", "hazel.2.b":"Harvest keeper", "hazel.3.b":"Forager's basket",
+ "willow.1.b":"Refuge", "willow.2.a":"Field Care", "willow.2.b":"Orchard Beacon",
+ "willow.3.b":"Trailkeeper", "bramble.1.a":"Bark guard", "bramble.1.b":"Briar cover",
+ "bramble.2.a":"Stand Guard", "bramble.3.b":"Thicket line", "oak.1.a":"Oak ward",
+ "oak.1.b":"Rooted guard", "oak.2.a":"Field Tactics", "oak.2.b":"Fallen bough",
+ "oak.3.b":"Canopy rotation", "rimeguard.1.a":"Interpose", "rimeguard.1.b":"Brace",
+ "rimeguard.2.a":"Stand Guard", "rimeguard.2.b":"Snowbound", "rimeguard.3.a":"Shield rotation",
+ "rimeguard.3.b":"Long winter", "permafrost.1.a":"Planted feet", "permafrost.1.b":"Icicle guard",
+ "permafrost.2.a":"Stand Guard", "permafrost.3.a":"Footing strike", "glaze.1.a":"Ice mirror",
+ "glaze.2.a":"Shield Transfer", "glaze.2.b":"Clear pane", "whiteout.2.a":"Marked Route",
+ "whiteout.2.b":"Hidden warmth", "loom.2.b":"Loose stitch", "spark.2.b":"Cold solder",
+ "spark.3.b":"Capacitor duel", "fuse.2.a":"Marked Route", "fuse.3.b":"Controlled burn",
+ "glint.2.a":"Clear Sight", "glint.2.b":"Edge light", "hook.1.b":"Anchor guard",
+ "hook.2.a":"Change Position", "hook.3.b":"Life line", "volt.1.a":"Charge bank",
+ "volt.2.a":"Shield Transfer", "volt.2.b":"Spark reserve", "volt.3.b":"Power exchange",
+ "bastion.1.a":"Anchor plate", "bastion.1.b":"Stand fast", "bastion.2.a":"Shield Transfer",
+ "bastion.2.b":"Fortress duty", "bastion.3.b":"Last brace", "sentinel.1.a":"Power watch",
+ "sentinel.1.b":"Power sink", "sentinel.2.a":"Stand Guard", "sentinel.2.b":"Power surge",
+ "sentinel.3.a":"Circuit patrol", "sentinel.3.b":"Sanctuary"
+};
+function endTitle(c,copy){
+ if(!isVariant(c))return 'End turn normally';
+ const ids=(c.brambleOrders||[]).map(o=>o.choice.id);
+ if(c.rimeOrder)ids.push(c.rimeOrder.choice.id);
+ if(c.circuitOrder)ids.push(c.circuitOrder.id);
+ if(c.bankMender)ids.push('patch.3.b');
+ const fallback='End with crew order';
+ return ids.map(id=>Object.hasOwn(endNames,id)?copy[id]?.name||endNames[id]:fallback).join(' + ')||fallback;
+}
 export function orderTitle(s,c,C,copy={}){
+ if(c.type==='end')return endTitle(c,copy);
  const rows=choiceRows(s,c,copy);if(c.rimeField?.id==='sig_drift_froststep.2.a'&&isHex(c.rimeField.origin)){const partner=entity(s,c.rimeField.unit),name=C.characters.find(x=>x.id===partner?.characterId)?.name||'Ally';return (rows[0]?.name||'Mirror Blink')+' · '+name+' via '+hexText(c.rimeField.origin);}
  if(rows.length)return rows.map(r=>r.name).join(' + ');
  if(STANDING_TYPES.includes(c.type))return standingTitle[c.type];
  for(const k of Object.keys(c))if(tagTitle[k]&&k!=='end')return tagTitle[k];
  if(c.dash)return 'Dash technique';
- if(c.type==='end')return 'End turn normally';
  if(c.type==='play')return 'Printed '+(C.cards.find(d=>d.id===defFor(s,c))?.name||'card');
  if(c.type==='general')return 'General command';
  return ({deploy:'Deploy',thaw:'Thaw',travel:'Travel',structure:capWords(c.action),basic:{step:'Move',jab:'Attack',handoff:'Pass core'}[c.action]})[c.type]||'Order';
@@ -88,10 +148,21 @@ export function ownDrawFaces(s,c,view,{online=false,preview=null,replay=false,le
 }
 const roleKeys={actorId:'Acts',unitId:'Crew',targetId:'Target',targetIds:'Targets',recipientId:'Recipient',buildingId:'Building',exitId:'Exit',via:'Via',helperId:'Helper',secondId:'Second target',who:'Crew',t:'Target',u:'Crew',v:'Other target',peer:'Teammate',vId:'Other target',target:'Target',otherId:'Other crew',menderPatientId:'Patient',medicalOriginId:'Cast from',p:'Destination',hex:'Destination',hexes:'Sites',skip:'Spare tile',origin:'Origin',from:'From',to:'To',path:'Route',l:'Route',royalRoadPath:'Royal route',evacHex:'Evacuation lily',amount:'Amount',n:'Amount',phase:'Timing',status:'Status to clear',mode:'Method',dir:'Direction'};
 const rawNever=new Set(['id','cardId','choiceId','type','k','kind','index','i','bottom','top','ownerId','sourceId','source','turn','life','receipt','definitionId','bankMender','circuitSight','bloomWatch','bloomSight','railBreach','rubbleAdvance']);
+const bankLabel=action=>action==='step'?'Move':action==='jab'?'Attack':null;
+// The engine tests previous position + direction against the trap hex.
+function trapOrigin(tile,dir){
+ if(!isHex(tile)||!dirs.some(d=>d.q===dir?.q&&d.r===dir?.r))return null;
+ return hexText({q:tile.q-dir.q,r:tile.r-dir.r});
+}
+const alliedEntry=how=>how==='disarm'?'Disarms trap':how==='keep'?'Leaves trap armed':null;
 export function orderTargets(s,c,C){
  const rows=[],hexes=[],actors=[],names=Object.fromEntries([...C.characters,...C.generals,...C.buildings].map(x=>[x.id,x.name]));const seen=new Set();
  function add(key,text){const token=key+'|'+text;if(text&&!seen.has(token)){seen.add(token);rows.push({label:key,text});}}
  function visit(v,key='',outer=false){
+  if(key==='rimeSignature'&&v?.id==='sig_hail_storm.2.a'&&['ray','ring'].includes(v.shape)){
+   add('Shape',v.shape==='ring'?'Chill ring':'Damage ray');
+   if(v.shape==='ring')return; // dir=0 is required by the engine but the ring has no direction.
+  }
   if(v==null||rawNever.has(key)||key==='action'||key==='mode'&&outer)return;
   if(isHex(v)){hexes.push({key:roleKeys[key]||'Lily',pos:{q:v.q,r:v.r}});add(roleKeys[key]||'Lily',hexText(v));return;}
   if(typeof v==='string'){
@@ -104,6 +175,37 @@ export function orderTargets(s,c,C){
   if(Array.isArray(v)){if(v.length&&v.every(isHex)){hexes.push(...v.map(pos=>({key:roleKeys[key]||'Route',pos:{q:pos.q,r:pos.r}})));add(roleKeys[key]||'Route',v.map(hexText).join(' → '));return;}v.forEach(f=>visit(f,key));return;}
   if(typeof v==='object')for(const [k,x]of Object.entries(v))visit(x,k);
  }
+ const approach=reservedApproach(s,c);
+ if(approach){
+  const actor=s.units[c.actorId];
+  const label=actor.characterId==='dart'?'Retreat to':actor.training.hooks['rimeCrew.drift.1.a']?'Lane starts at':'Ice Skate setup';
+  add(label,hexText(approach));
+ }
+ const spell=c.brambleSpell,pack=c.packOrder,card=defFor(s,c);
+ // Several crews share a response name. Show the owner for Circuit as
+ // Bramble and Rime already do through actorId, without echoing raw IDs.
+ if(c.type==='end'&&c.circuitOrder)visit(c.circuitOrder.ownerId,'actorId');
+ const bloom=c.bloomSpell;
+ if(['sig_wisp_veil.1.b','sig_nexus_awakening.1.b'].includes(bloom?.id)&&['mark','root','spores','cold'].includes(bloom.st))add('Clear',capWords(bloom.st));
+ if(bloom?.id==='sig_brood_chorus.3.a'&&['hit','spore'].includes(bloom.hold))add('On entry',bloom.hold==='hit'?'Damage':'Spores');
+ if(card==='sig_burrow_trap'&&spell?.k==='oneWay'&&Number.isInteger(spell.direction)){
+  add('Entry from',trapOrigin(c.hex,dirs[spell.direction]));
+ }
+ if((card==='sig_burrow_trap'&&spell?.k==='letPass')||(card==='sig_scout_ambush'&&spell?.k==='friendSafe')){
+  add('Allied entry',alliedEntry(spell.how));
+ }
+ if(card==='fac_rally'&&pack){
+  const slot=bankLabel(pack.slot);
+  if(['wait','bank','handoff'].includes(pack.k))add('Reserve',slot);
+  if(pack.k==='divide')add('Refresh on target',slot);
+  if(pack.k==='redirect')add('Refresh on teammate',slot);
+  if(pack.k==='protect')add('Give up',slot);
+ }
+ if(c.type==='packTransfer'&&s.units?.[c.actorId]?.team===s.activeTeam)add('Pass',bankLabel(s.units[c.actorId].packReserve?.slot));
+ if(c.circuitVariant?.k==='3a'&&defFor(s,c)==='sig_scatterburst'&&typeof c.circuitVariant.ignoreAlly==='boolean'){
+  add('Primer',c.circuitVariant.ignoreAlly?'Ignore first allied entry':'Trigger on allied entry');
+ }
+ if(c.circuitSupport?.kind==='bank')add('Reserve',bankLabel(c.circuitSupport.action));
  for(const [k,v]of Object.entries(c))visit(v,k,true);
  return {rows,hexes,actors:[...new Set(actors)]};
 }
@@ -118,7 +220,23 @@ export function alternativeFocus(s,c){
 }
 // Public-only board position/effect evidence. Do not infer hidden outcomes from
 // draw events or distinguish private future deck positions.
-export function publicOutcome(E,s,c,C){
+// A socket belongs to Patch, but its patient is the current spell origin.
+// Use the simulated socket even when a remote-only cast chose its origin implicitly.
+function wrenchHolder(s,actor){
+ const holder=s.units?.[actor?.menderSocket?.patient];
+ return holder?.position&&holder.team===actor.team?holder:null;
+}
+export function wrenchPreview(s,next,c,C,{view,allowOwn=false,replay=false}={}){
+ if(!allowOwn||replay||view!==s.activeTeam||!validSeat(view)||!s.collectionRules||defFor(s,c)!=='sig_patch_up')return null;
+ const actor=s.units[c.actorId];
+ if(actor?.team!==view||!actor.menderSocket)return null;
+ const old=wrenchHolder(s,actor),now=wrenchHolder(next,next.units[c.actorId]);
+ if(!old)return null;
+ const name=u=>C.characters.find(d=>d.id===u.characterId)?.name||'ally';
+ if(!now)return 'Mender wrench used by '+name(old);
+ return old.id===now.id?'Mender wrench stays with '+name(now):'Mender wrench moves from '+name(old)+' to '+name(now);
+}
+export function publicOutcome(E,s,c,C,scope={}){
  let next;try{next=E.apply(s,c,{record:false});}catch{return null;}
  const names=Object.fromEntries([...C.characters,...C.generals,...C.buildings].map(x=>[x.id,x.name])),rows=[],used=s.activeTeam,fmt=(u,k)=> (u.team===used?'Your ':'Rival ')+(names[u.characterId]||'crew')+': '+k;
  for(const u of [...Object.values(s.units||{}),...Object.values(s.buildings||{})]){
@@ -142,8 +260,12 @@ export function publicOutcome(E,s,c,C){
  if(next.extraction&&!s.extraction)rows.push('Extraction begins');
  if(s.extraction&&!next.extraction)rows.push('Extraction ends');
  if(next.phase==='ended')rows.push(next.winner===used?'Wins the match':next.winner===null?'Draws the match':'Loses the match');
- const markersBefore=battleMarkers(s,used,C,{allowOwn:true}),markersAfter=battleMarkers(next,used,C,{allowOwn:true}),markerKey=m=>[m.scope,m.team,m.title,m.position?.q,m.position?.r,m.detail].join('|'),beforeSet=new Set(markersBefore.map(markerKey)),afterSet=new Set(markersAfter.map(markerKey));
- for(const m of markersAfter)if(!beforeSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' pending'+(m.position?' at '+hexText(m.position):''));
+ const wrench=wrenchPreview(s,next,c,C,scope);
+ if(wrench)rows.push(wrench);
+ const allowOwn=scope.view===used&&scope.allowOwn&&!scope.replay;
+ const markers=board=>battleMarkers(board,used,C,{allowOwn}).filter(m=>!wrench||m.title!=='Mender wrench');
+ const markersBefore=markers(s),markersAfter=markers(next),markerKey=m=>[m.scope,m.team,m.title,m.position?.q,m.position?.r,m.detail].join('|'),beforeSet=new Set(markersBefore.map(markerKey)),afterSet=new Set(markersAfter.map(markerKey));
+ for(const m of markersAfter)if(!beforeSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' pending'+(['Banked reset','Reserved basic action','Night Shift'].includes(m.title)?' · '+m.detail:'')+(m.position?' at '+hexText(m.position):''));
  for(const m of markersBefore)if(!afterSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' consumed or cleared');
  let cost=s.players[used].energy-next.players[used].energy;const turnEnds=next.activeTeam!==used||next.phase==='ended';
  return {rows,cost:cost>=0?cost:null,turnEnds};
@@ -196,6 +318,16 @@ export function battleMarkers(s,view,C,{allowOwn=false,replay=false,copy={}}={})
   if(f.expiry==='turn'||f.end===true)details.push('Expires at turn end');
   if(f.expiry==='next')details.push('Expires at next own turn');
   if(Number.isInteger(f.expires)&&['rimeFields','rimeSigTickets','bloomEscrows','empFields','brambleMarks','stickyPosts'].includes(key))details.push('Owner-turn limit '+f.expires);
+  // Public markers retain the visible tile. Only the owner can read the selected policy.
+  if(key==='bcFields'&&tile&&allowOwn&&!replay&&team===view){
+   const from=f.kind==='mineWay'&&trapOrigin(tile,f.direction);
+   const policy=f.kind==='minePass'?alliedEntry('keep'):f.kind==='friendShot'?alliedEntry('disarm'):null;
+   if(from||policy){
+    details.push(from?'Entry from '+from:'Allied entry: '+policy);
+    push(title,team,tile,details.filter(Boolean).join(' · '),'own',faction);
+    continue;
+   }
+  }
   push(title,team,tile||host?.position,details.filter(Boolean).join(' · ')||'Pending until spent or expired',scope,faction);
  }
  for(const u of units)if(u.position){
@@ -203,12 +335,22 @@ export function battleMarkers(s,view,C,{allowOwn=false,replay=false,copy={}}={})
   const shown=u.bown?.shownTop;
   if(shown){const face=shown.definitionIdAtReveal||s.cardInstances?.[shown.id]?.definitionId,card=C.cards.find(v=>v.id===face);if(card)push('Revealed card',u.team,u.position,names[u.characterId]+' revealed '+card.name+' earlier','public','Bramble');}
   if(!allowOwn||replay||u.team!==view)continue;
+  if(u.characterId==='patch'&&u.nightShift){
+   const status=u.nightShift.used?'Spent this turn':'Ready until your next turn · Heal the first adjacent friendly crew to survive enemy health damage';
+   push('Night Shift',u.team,u.position,'Patch · '+status,'own','Circuit');
+  }
   for(const [field,keys]of Object.entries(ownGroups))for(const [k,label]of Object.entries(keys)){
    const v=u[field]?.[k];if(!v||typeof v!=='object'||Number.isInteger(v.until)&&v.until<s.globalTurn||v.life!==undefined&&v.life!==u.deployments)continue;
    const at=v.hex||v.p||v.anchor,detail=[names[u.characterId],isHex(at)?hexText(at):null,Number.isInteger(v.n)&&v.n>0?'Stored '+v.n:null].filter(Boolean).join(' · ');
    push(copy[v.p?.id]?.name||copy[v.id]?.name||label,u.team,isHex(at)?at:u.position,detail,'own',names[u.characterId]);
   }
-  for(const [field,label]of Object.entries(scalarOwn)){const v=u[field];if(!v)continue;const other=typeof v==='string'?entity(s,v):null,desc=copy[v.id]?.name||label;push(desc,u.team,u.position,names[u.characterId]+(other?' · '+names[other.characterId]:''),'own',names[u.characterId]);}
+  for(const [field,label]of Object.entries(scalarOwn)){
+   const v=u[field];if(!v)continue;
+   const other=field==='menderSocket'?wrenchHolder(s,u):typeof v==='string'?entity(s,v):null;
+   const action=field==='resetBank'?bankLabel(v.action):field==='packReserve'?bankLabel(v.slot):null;
+   const detail=[names[u.characterId],other&&names[other.characterId],action].filter(Boolean).join(' · ');
+   push(copy[v.id]?.name||label,u.team,u.position,detail,'own',names[u.characterId]);
+  }
  }
  return out;
 }

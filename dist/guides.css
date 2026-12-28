@@ -17,9 +17,6 @@
  --rod-note:linear-gradient(#ca8349,#ca8349) 22px 0/2px 13px no-repeat,linear-gradient(#ca8349,#ca8349) 28px 0/2px 13px no-repeat,
   linear-gradient(#ca8349,#ca8349) calc(100% - 22px) 0/2px 13px no-repeat,linear-gradient(#ca8349,#ca8349) calc(100% - 28px) 0/2px 13px no-repeat,
   linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 4px/100% 5px no-repeat;
- --rod-tag:linear-gradient(#ca8349,#ca8349) 9px 0/2px 11px no-repeat,linear-gradient(#ca8349,#ca8349) 14px 0/2px 11px no-repeat,
-  linear-gradient(#ca8349,#ca8349) calc(100% - 9px) 0/2px 11px no-repeat,linear-gradient(#ca8349,#ca8349) calc(100% - 14px) 0/2px 11px no-repeat,
-  linear-gradient(#ffcb77 0 1.7px,#754433 0) 0 3px/100% 5px no-repeat;
  --disc:radial-gradient(circle,#2d2331 14.8px,#ffcb77 15.2px 16.5px,#0000 17px);
 }
 .reduced-motion{--press:none}
@@ -56,7 +53,6 @@
   min-width:74px!important;min-height:46px!important;padding:8px 14px 7px!important;color:#2d2331!important;font:bold 17px/1 Georgia,serif!important;
  }
  :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back]))::before{content:""!important;position:absolute!important;inset:4px 1px 0!important;z-index:-1!important;background:var(--cloth-note) center/100% 100% no-repeat!important}
- :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back]))::after{content:""!important;position:absolute!important;inset:0 -1px auto!important;height:11px!important;background:var(--rod-tag)!important}
  :is(#ferry-lesson #lesson-next,#ferry-guide .fg-actions button:not([data-back])):active{translate:var(--press)!important;filter:brightness(1.12)!important}
  /* Brass-ringed discs: pause, close and back. */
  :is(#ferry-lesson #lesson-pause,#ferry-guide [data-fg-close],#ferry-guide [data-back],#kw-pop #kw-close){width:44px!important;height:44px!important;font-size:0!important}

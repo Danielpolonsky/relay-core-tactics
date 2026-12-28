@@ -22,7 +22,7 @@ async function deploy(p){
    p.on('pageerror',e=>errors.push(e.message));
    await p.goto(url,{waitUntil:'domcontentloaded'});
    if(fresh)await tap(p,'#first-tutorial-skip');
-   await tap(p,'#home-arenas');await tap(p,'#arena-practice');
+   await tap(p,'#home-more');await tap(p,'#home-arenas');await tap(p,'#arena-practice');
    if(fresh){await tap(p,'[data-arena-stage]');await tap(p,'#arena-battle');}
    else await tap(p,'#arena-resume');
    if(fresh)await p.waitForSelector('.deploy-card.ready');

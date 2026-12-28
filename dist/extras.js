@@ -120,6 +120,10 @@ export function claimOrder(key,write,confirmed){
 }
 
 export function soloRecordId(state,initial){
+ // Each new daily attempt reuses the day's seed. Recoveries reuse the saved
+ // attempt ID instead. Older boards must still resolve to their original key.
+ const attempt=initial.dailyAttemptId;
+ if(!state.arenaRun&&isDayKey(state.daily)&&state.daily===initial.daily&&typeof attempt==='string'&&attempt.length>0&&attempt.length<=64)return 'daily-'+state.daily+'-'+attempt;
  return state.arenaRun?.runId||[initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.difficulty,state.daily||''].join('-');
 }
 

@@ -13,6 +13,10 @@
  #ferry-lesson section:has(#lesson-next[hidden]) [role=status]{grid-column:1/3!important;padding-right:6px!important}
  #ferry-lesson #lesson-pause{grid-area:1/2!important;justify-self:end!important}
  #ferry-lesson #lesson-next{grid-area:2/2!important;align-self:end!important;margin:4px 3px 0 0!important}
+ /* The lit stat row stays clear of the sign's edge and dividers. */
+ .ferry-ui #modal-root#modal-root#modal-root .fd-sign dl>div.teach-on{
+  background:linear-gradient(#54405c,#54405c) center/calc(100% - 6px) calc(100% - 6px) no-repeat border-box!important;border-color:#0000!important;
+ }
  /* Red cloth is kept for starting a battle. */
  #ferry-lesson #lesson-next[data-begin]{color:var(--chalk)!important;min-width:92px!important}
  #ferry-lesson #lesson-next[data-begin]::before{

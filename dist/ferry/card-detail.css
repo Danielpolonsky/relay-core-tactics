@@ -340,12 +340,6 @@
     position:relative!important;min-width:0!important;padding:5px 0 3px!important;background:#2d2331f2!important;
     border-radius:0 0 3px 3px!important;box-shadow:0 3px 0 #1c1a28!important;
   }
-  .ferry-ui #modal-root .fd-sign::before {
-    content:""!important;position:absolute!important;inset:-7px -5px auto!important;height:13px!important;pointer-events:none!important;
-    background:linear-gradient(#ca8349,#ca8349) 13% 0/2px 13px,linear-gradient(#ca8349,#ca8349) 17% 0/2px 13px,
-      linear-gradient(#ca8349,#ca8349) 83% 0/2px 13px,linear-gradient(#ca8349,#ca8349) 87% 0/2px 13px,
-      linear-gradient(var(--brass) 0 1.7px,var(--rod) 0) 0 5px/100% 5px!important;background-repeat:no-repeat!important;
-  }
   .ferry-ui #modal-root .fd-sign dl {
     display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;
   }

@@ -37,6 +37,10 @@ async function run(browser){
  });
  const shot=name=>p.screenshot({path:path.join(artifacts,'guides-auto-'+name+'.png')});
  const tap=s=>p.locator(s).first().tap(),note=p.locator('#ferry-guide');
+ const fromMore=async selector=>{
+  if(!await p.isVisible(selector))await tap('#home-more');
+  await tap(selector);
+ };
  const go=async path=>{await p.goto(base+path,{waitUntil:'domcontentloaded'})};
  const expect=async(id,mode='dismiss')=>{
   await p.locator('#ferry-guide[data-guide="'+id+'"]').waitFor({timeout:15000});await shot(id);
@@ -53,12 +57,12 @@ async function run(browser){
   const response=await accountsHandler(new Request(origin+'/api/accounts',{method:'POST',headers,body:JSON.stringify({op:'training'})}));
   assert.ok((await response.json()).training.seen.includes('screen:campaign'));
   await go('');await expect('home');
-  await tap('#home-ranked');await expect('ranked');
+  await tap('#battle');await tap('#battle-ranked');await expect('ranked');
   assert.equal(await p.locator('#ranked-cancel').count(),0);
-  await tap('#ranked-back');await tap('#play-friend');await expect('friends');
-  await tap('[data-close]');await tap('#home-chests');await expect('chests');
-  await tap('[data-ch-action=back]');await tap('#home-arenas');await expect('arenas');await tap('[data-close]');
-  await tap('#quick-play');await expect('custom');
+  await tap('#ranked-back');await fromMore('#play-friend');await expect('friends');
+  await tap('[data-close]');await fromMore('#home-chests');await expect('chests');
+  await tap('[data-ch-action=back]');await fromMore('#home-arenas');await expect('arenas');await tap('[data-close]');
+  await fromMore('#quick-play');await expect('custom');
   await tap('[data-choice-group="objective-select"][data-val="heist"]');await expect('heist1');
   await tap('#start-match');await p.locator('.setup-shell').waitFor({state:'detached'});
   await p.waitForTimeout(1300);await tap('#menu');await tap('#concede');await tap('#confirm-concede');await expect('results');
@@ -68,10 +72,10 @@ async function run(browser){
   await tap('[data-unit-info=patch]');await tap('[data-cp-tab=research]');await expect('research');
   await go('');await tap('.art-settings summary');await tap('#customize');await expect('builder');
   await go('?tab=account');await expect('account');
-  await go('');await tap('.art-settings summary');await tap('#learn');await tap('#toggle-guides');
+  await go('');await fromMore('#home-help');await tap('#toggle-guides');
   await go('?tab=factions');await tap('[data-open-faction=aliens]');await p.waitForTimeout(900);
   assert.equal(await note.count(),0);
-  await go('');await tap('.art-settings summary');await tap('#learn');await tap('#reset-guides');
+  await go('');await fromMore('#home-help');await tap('#reset-guides');
   await go('?tab=factions');await tap('[data-open-faction=aliens]');await expect('aliens');
   assert.deepEqual(errors,[]);
   console.log('Tips toggle and reset passed');

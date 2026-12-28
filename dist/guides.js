@@ -150,9 +150,8 @@ function paint(){
  const hasTry=action==='evolution'||action==='crew'||action==='general'||action==='inspect'||action==='quiz'||action==='preview';
  const card=action==='card'&&el;
  const label=card?'Open card':last?(a.button||'Done'):'Next';
- host.innerHTML='<div class="fg-head"><strong></strong><small></small><button type="button" data-fg-close aria-label="Dismiss tip">×</button></div><p></p><div class="fg-show"></div><div class="fg-actions"></div>';
+ host.innerHTML='<div class="fg-head"><strong></strong><button type="button" data-fg-close aria-label="Dismiss tip">×</button></div><p></p><div class="fg-show"></div><div class="fg-actions"></div>';
  host.querySelector('strong').textContent=a.title;
- host.querySelector('small').textContent=a.rows.length>1?(a.n+1)+' / '+a.rows.length:'';
  host.querySelector('p').textContent=message;
  host.querySelector('[data-fg-close]').onclick=()=>finish(true);
  const footer=host.querySelector('.fg-actions'),demo=host.querySelector('.fg-show');
