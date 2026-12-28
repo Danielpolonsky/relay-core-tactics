@@ -33,7 +33,7 @@ export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe)){
  if(!Number.isInteger(n)||n<1||n>4)throw Error('Choose a training battle from 1 to 4.');
  const north=E.C.assaultPresets.find(d=>d.id===['','assault_bloom_evolution','assault_robots_easy','assault_rime_control','assault_frost_easy'][n]);
  const south={...starterDeck,commonCards:starterDeck.commonCards.map((id,i)=>i===1?'fac_reboot':id)};
- const s=E.createMatch({south,north,seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'});
+ const s=E.createMatch({ultimates:false,south,north,seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'});
  if(n<4)E.general(s,'N').health=3*n;
  if(n===1){
   place(s,K,0,-1);

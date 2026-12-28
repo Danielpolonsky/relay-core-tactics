@@ -8,6 +8,7 @@ const encoder=new TextEncoder();
 export const recordBytes=value=>encoder.encode(value).byteLength;
 const MAX_BYTES=2048,MAX_DEPTH=6,MAX_NODES=128,MAX_ARRAY=16,MAX_STRING=120;
 const rules={
+  "ultimateSignal|":"targetId type",
   "basic|":"action actorId bloomSight bloomWatch brambleLookout bramblePass brambleSight circuit circuitSight crewEvolution menderPatientId path railBreach rime rimeCross rimeLane rimeLookout rimeSight royalRoadPath rubbleAdvance sightOrder targetId type",
   "basic|bloomSight":"id source",
   "basic|brambleLookout":"q r",

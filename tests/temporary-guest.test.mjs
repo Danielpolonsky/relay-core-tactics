@@ -11,7 +11,7 @@ function unpack(html){
  const end=html.indexOf(')</script>',start);
  assert.ok(start>0&&end>start);
  const [media,styles,modules,entry,bot]=JSON.parse('['+html.slice(start+3,end)+']');
- const decode=text=>text.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':styles.jsTokens[parseInt(i,36)]);
+ const decode=text=>text.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':styles.jsTokens['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)]);
  return {media,styles,modules:modules.map(decode),entry,bot};
 }
 
@@ -48,8 +48,8 @@ test('temporary review packages isolate saves without changing the normal guest 
 });
 
 test('offline dictionaries preserve literal escapes, overlapping markup and adjacent codes',()=>{
- const tokens=['<','<path','const ','return ','  ',...Array.from({length:31},(_,i)=>'keyword'+i+':')];
- const input=['<path d="~0~z~~">','const  return   <path<','keyword30:~a~keyword12:','~~<script>~'];
+ const tokens=['<','<path','const ','return ','  ',...Array.from({length:57},(_,i)=>'keyword'+i+':')];
+ const input=['<path d="~0~z~~">','const  return   <path<','keyword30:~a~keyword12:~A~Zkeyword56:','~~<script>~'];
  const encoded=packStrings(input,tokens);
- assert.deepEqual(encoded.map(s=>s.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':tokens[parseInt(i,36)])),input);
+ assert.deepEqual(encoded.map(s=>s.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':tokens['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)])),input);
 });

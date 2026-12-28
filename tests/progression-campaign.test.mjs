@@ -39,7 +39,7 @@ test('concurrent tabs: one starter, one match, only current seat can move; closi
  await reopened.abandonCampaign(run.runId);assert.equal(reopened.resumeCampaign(),null);assert.equal(reopened.snapshot().stamps,0);assert.deepEqual(reopened.snapshot().campaign.clears,[]);assert.deepEqual(owned(outsider),[]);
  const retry=await reopened.startCampaign(id);const loss=await reopened.campaignTurn(retry.runId,{type:'concede'});assert.equal(loss.result.won,false);assert.equal(reopened.snapshot().generals.mechanarch.xp,0);assert.deepEqual(owned(reopened),['robots']);
 });
-const fixtures=JSON.parse(readFileSync(new URL('./progression-campaign-wins.json',import.meta.url)));
+const fixtures=JSON.parse(readFileSync(new URL('./ultimate-campaign-wins.json',import.meta.url)));
 const originalBloom=content.assaultPresets.find(d=>d.id==='assault_aliens_easy');
 async function victory(a,proof,expectFirst=true){const run=await a.startCampaign(proof.opponentId,proof.starter==='aliens'?{south:originalBloom}:{});let result,idx=0,state=run.initial;
  for(let n=0;n<600&&state.phase!=='ended';n++){const cmd=state.activeTeam==='S'?proof.commands[idx++]:undefined;result=await a.campaignTurn(run.runId,cmd);state=result.state;}
@@ -60,3 +60,19 @@ for(const proofs of fixtures)test('both real authored wins qualify against '+pro
  for(const id of crew(TRACKS.find(f=>f.faction===rival)))assert.ok(a.snapshot().items[id]);for(const id of baseline)assert.equal(a.snapshot().items[id].copies,after.items[id].copies);
  const untouched=await app(db,'unrelated');assert.deepEqual(owned(untouched),[]);
 });
+
+// Original recorded inputs remain valid when a pre-update game resumes.
+import {createBot} from '../dist/bot.js';
+test('a saved campaign keeps its original rule set and orders after the upgrade',async()=>{
+ const [proof]=JSON.parse(readFileSync(new URL('./progression-campaign-wins.json',import.meta.url)))[0]
+ const a=await app(localMemory(),'campaign-replay');await a.chooseCampaignStarter(proof.starter)
+ const {initial}=await a.startCampaign(proof.opponentId)
+ delete initial.ultimates
+ let s=initial,i=0
+ const bot=createBot()
+ for(let j=0;s.phase!=='ended'&&j<500;j++){
+  s=E.apply(s,s.activeTeam==='N'?bot(s):proof.commands[i++])
+  assert.equal(s.ultimates,undefined)
+ }
+ assert.equal(s.winner,'S');assert.equal(i,proof.commands.length)
+})

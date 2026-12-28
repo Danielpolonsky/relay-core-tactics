@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {account,memory,origin,createAccountsHandler} from './chest-ui-qa-harness.mjs';
 import {createProgressionAuthority} from '../server/progression-authority.mjs';
 import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
+import {edgeBotOrder} from '../server/edge-bot.mjs';
 import {createBot} from '../dist/bot.js';
 import {viewItem} from '../dist/progression/collection.js';
 
@@ -41,7 +42,7 @@ test('fresh account earns, spends and retains a crew evolution, general XP and a
  let now=Date.parse('2026-12-23T16:00:00Z'),serial=0;
  const accountsHandler=createAccountsHandler(memory(),{now:()=>now});
  const token=await account(accountsHandler,'ferryqa');
- let draw=1357;
+ const draw=1357;
  const open=()=>createProgressionAuthority({store,catalog,accountsHandler,now:()=>now,rng:()=>0,
   journalOptions:{seedFor:()=>draw,firstFor:()=> 'N'}});
  let game=open();
@@ -65,15 +66,13 @@ test('fresh account earns, spends and retains a crew evolution, general XP and a
  const stages=['squirrels-stash-keepers','squirrels-burrow-watch'];
  const start=stageId=>({op:'start',mode:'campaign',stageId,deckId:'assault_robots_easy'});
  await call('ranked',start(stages[1]),409);
- // On draw 1357 the player beats Stash Keepers and loses to Burrow
- // Watch. Replay that defeat and retry using the next draw. Neither
- // match changes the rival's difficulty or which side starts.
+ // On the same draw the bounded player loses to Burrow Watch. Replay
+ // that defeat and retry with the browser planner. The rival, difficulty,
+ // first seat and board stay identical across attempts.
  for(const [index,stage] of [stages[0],stages[1],stages[1]].entries()){
   const before=await read();
-  const retry=index===2;
-  if(retry)draw++;
   let match=await ranked(start(stage));
-  const matchId=match.room.id,player=createBot();
+  const matchId=match.room.id,player=index===1?edgeBotOrder:createBot();
   for(let n=0;n<600&&match.room.phase==='playing';n++){
    const revision=match.room.revision;
    if(match.room.state.activeTeam==='N')match=await ranked({op:'advance',matchId,revision});
@@ -109,7 +108,7 @@ test('fresh account earns, spends and retains a crew evolution, general XP and a
   const reveal=await call('chests',{op:'open',chestId:id});
   assert.equal(reveal.receipt.cards.length,3);
   const settled=await read();
-  assert.equal(settled.campaign.tracks.find(t=>t.faction==='squirrels').owned,retry);
+  assert.equal(settled.campaign.tracks.find(t=>t.faction==='squirrels').owned,index===2);
   game=open();
   assert.deepEqual((await call('chests',{op:'open',chestId:id})).receipt,reveal.receipt);
   assert.deepEqual((await ranked({op:'recover',matchId})).receipt,match.reward.receipt);

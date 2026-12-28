@@ -19,7 +19,7 @@ import {createRoomsHandler} from '../server/rooms.mjs';
 import {LIVE_REWARD_POLICY,newRankedProgress} from '../server/release-economy.mjs';
 import {rankedBotSelection,rankedAITraining} from '../server/ranked-ai.mjs';
 import {BOT_PROFILES,opponentDeck} from '../dist/bot-opponents.js';
-import winPaths from './progression-campaign-wins.json' with {type:'json'};
+import winPaths from './ultimate-campaign-wins.json' with {type:'json'};
 
 E.configure(content);
 const c=stagingProgressionCatalog(),origin='https://relay.test',policy={...LIVE_REWARD_POLICY,status:'private-test'};
@@ -412,3 +412,38 @@ for(const [mode,stageId] of [['campaign','squirrels-stash-keepers'],['arena','fe
   }
  });
 }
+
+import {edgeBotOrder} from '../server/edge-bot.mjs'
+test('ranked ultimate announcement survives a lost response and a database restart without a second spend',async t=>{
+ const f=fixture(t),a=await owned(f,'alice'),b=await owned(f,'bobby','squirrels')
+ await f.ranked(a,{op:'queue'});const joined=await f.ranked(b,{op:'queue'})
+ let r=await f.ranked(a)
+ const id=r.room.id,players={[r.room.you]:a,[joined.room.you]:b}
+ for(let i=0;i<240&&r.room.phase==='playing';i++){
+  const {state}=await f.h.journal.serverSnapshot(id),seat=state.activeTeam,token=players[seat]
+  const target=E.ultimateTargets(state)[0]
+  f.tick(1800)
+  if(target){
+   const cmd={type:'ultimateSignal',targetId:target.id}
+   const wrong=await battleMove(f,players[E.other(seat)],r,cmd,90000+i)
+   assert.equal(wrong.statusCode,403)
+   const forged=await battleMove(f,token,r,{...cmd,charge:6},91000+i)
+   assert.equal(forged.statusCode,400)
+   const sent=await battleMove(f,token,r,cmd,92000+i)
+   assert.equal(sent.statusCode,200,JSON.stringify(sent.error))
+   f.restart()
+   const retry=await battleMove(f,token,r,cmd,92000+i)
+   assert.equal(retry.statusCode,200)
+   assert.equal(retry.room.revision,sent.room.revision)
+   const peer=await f.ranked(players[E.other(seat)])
+   noSecrets(peer)
+   assert.equal(peer.room.state.ultimates[seat].pending.id,target.id)
+   assert.ok(peer.room.state.players[seat].hand.every(id=>id.includes(':hidden-hand:')))
+   assert.equal((await battleMove(f,token,retry,cmd,93000+i)).statusCode,400)
+   return
+  }
+  r=await battleMove(f,token,r,edgeBotOrder(state),90000+i)
+  assert.equal(r.statusCode,200,JSON.stringify(r.error))
+ }
+ assert.fail('No charged general in the ranked fixture')
+})

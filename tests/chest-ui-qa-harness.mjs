@@ -16,7 +16,7 @@ import {PRIVATE_CHEST_POLICY as policy} from './chest-private-policy.mjs';
 const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url))),design=JSON.parse(readFileSync(new URL('../dist/campaign/catalog.private.json',import.meta.url)));
 E.configure(content);
 const catalog=compileStagingCatalog({content,rows:design.rows,rules:design.rules,acceptedChoices:design.acceptedChoices,rarities:Object.fromEntries(design.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
-const win=JSON.parse(readFileSync(new URL('./progression-campaign-wins.json',import.meta.url)))[0][0];
+const win=JSON.parse(readFileSync(new URL('./ultimate-campaign-wins.json',import.meta.url)))[0][0];
 const starter=f=>E.completeDeck(content.assaultPresets.find(d=>d.id==='assault_'+f+'_easy'));
 const encounter=TRACKS.flatMap(t=>t.opponents).find(o=>o.id===win.opponentId);
 const opponent=E.completeDeck(content.assaultPresets.find(d=>d.id===encounter.deckId));

@@ -31,8 +31,9 @@ const sharedArt=new Set([
 const included=name=>name.startsWith('ferry/')||sharedArt.has(name)||!/^\.(webp|png)$/.test(path.extname(name));
 
 export function packStrings(strings,tokens){
- if(tokens.length>36)throw Error('Packing token needs more than one base-36 digit');
- const codes=new Map(tokens.map((t,i)=>[t,'~'+i.toString(36)]));
+ const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ if(tokens.length>alphabet.length)throw Error('Packing token needs more than one digit');
+ const codes=new Map(tokens.map((t,i)=>[t,'~'+alphabet[i]]));
  codes.set('~','~~');
  const pattern=[...codes.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
  const match=new RegExp(pattern,'g');
@@ -43,7 +44,7 @@ export function packStrings(strings,tokens){
 // remain valid for the entire session, including lazy imports and new workers.
 function unpack(resources,styles,modules,entry,workerIndex){
  const files=Object.create(null),urls=[];
- const decode=(text,dict)=>text.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':dict[parseInt(i,36)]);
+ const decode=(text,dict)=>text.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':dict['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)]);
  modules=modules.map(code=>decode(code,styles.jsTokens));
  for(const [name,[type,encoded]] of Object.entries(resources)){
   const bytes=type==='application/json'?JSON.stringify(encoded):
@@ -204,7 +205,10 @@ export function buildStandalone(destination,{temporary=false}={}){
  ];
  // Keep the artwork at full resolution. A separate dictionary for JS
  // compresses repeated source and markup without rewriting syntax.
- const jsTokens=['<','const ','return ','function ',' class="','position','stroke',' fill="','<path d="','</span>','<span','</div>','<div','this.','enumerationWork(','Math.','export ','data-','team','width','length','filter(','shield','false','true','null','Object.','</button>','" aria-label="','faction','name','state','<button ','relay-module:','require','  '];
+ const jsTokens=['<','const ','return ','function ',' class="','position','stroke',' fill="','<path d="','</span>','<span','</div>','<div','this.','enumerationWork(','Math.','export ','data-','team','width','length','filter(','shield','false','true','null','Object.','</button>','" aria-label="','faction','name','state','<button ','relay-module:','require',
+  'translate','transform','s.collectionRules','s.globalTurn','.includes','targetId','actorId','characterId','character','document.createElement',
+  'assets','adjacent','ruleScroll','rarityFont','paper.webp','document.body.classList.contains','s.cardInstances','break','rarity','hidden',
+  '.onclick','titleFont','ruleLines','priceIcon','factsFont','background','ultimate'];
  const sheets=packStrings(styles,tokens),sources=packStrings(modules,jsTokens);
  const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets,jsTokens},sources,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');

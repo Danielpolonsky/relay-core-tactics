@@ -6,9 +6,9 @@ const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const root=path.resolve(__dirname,'../dist')
 const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:64<<20})
 // Recent release fixtures include a real guest guide checkpoint.
-const gatehouse=process.argv.includes('--gatehouse'),battle=gatehouse||process.argv.includes('--battle'),pause=process.argv.includes('--pause'),pages=process.argv.includes('--pages')
+const tide=process.argv.includes('--tide'),gatehouse=tide||process.argv.includes('--gatehouse'),battle=gatehouse||process.argv.includes('--battle'),pause=process.argv.includes('--pause'),pages=process.argv.includes('--pages')
 const playtest=battle||pause||pages||process.argv.includes('--playtest')
-const base=gatehouse?'d7eb921d03208258f270ccad809e1e26e2b4d188':battle?'d9c81c97838ca5a1e245e0faef2086ce2ce8da75':pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
+const base=tide?'37026edaba983569339f7e9017037e229ea8052a':gatehouse?'d7eb921d03208258f270ccad809e1e26e2b4d188':battle?'d9c81c97838ca5a1e245e0faef2086ce2ce8da75':pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -26,7 +26,7 @@ async function run(){
   const name=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'')
   const target=path.resolve(root,name)
   if(phase==='offline')return res.writeHead(503).end()
-  if(phase==='broken'&&name===(gatehouse?'ferry/leviathan.js':'app.js')){failedRequests++;return res.writeHead(503).end()}
+  if(phase==='broken'&&name===(tide?'ultimate-fx.js':gatehouse?'ferry/leviathan.js':'app.js')){failedRequests++;return res.writeHead(503).end()}
   if(name.startsWith('api/')||name.startsWith('.netlify/'))return res.writeHead(503,{'Content-Type':'application/json'}).end('{}')
   if(req.method!=='GET'||!target.startsWith(root+path.sep))return res.writeHead(404).end()
   if(phase==='old'&&added.has(name))return res.writeHead(404).end()

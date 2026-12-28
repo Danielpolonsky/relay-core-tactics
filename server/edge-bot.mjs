@@ -2,6 +2,7 @@
 // Fixed candidate/probe budgets apply to *both* level-one and evolved states.
 // The policy considers only the acting hand and public board and never returns
 // anything except an order verified by the same reducer used for human orders.
+import {installBot} from '../dist/ultimate-bot.js';
 import * as E from '../dist/engine.js';
 import {botProfile} from '../dist/bot-opponents.js';
 export const EDGE_BOT_PROBES=Object.freeze({'very-easy':2,easy:3,standard:4,hard:5,nightmare:6});
@@ -114,9 +115,10 @@ function boardGain(s,n,team,goal){
  value+=(Object.keys(n.buildings||{}).length-Object.keys(s.buildings||{}).length)*2;
  return value;
 }
+const {finish}=installBot(E,{});
 export function edgeBotOrder(s,{diagnostics}={}){
  const team=s.activeTeam,p=s.players[team],profile=botProfile(s.botOpponentId),w=profile?.weights||{},limit=EDGE_BOT_PROBES[s.difficulty]??EDGE_BOT_PROBES.standard;
- const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return a;};
+ const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return s.ultimates?finish(s,a):a;};
  if(s.phase!=='actions')return result({type:'end'},0,0);
  if(p.energy===0){if(!p.cyclesUsed&&p.hand.length){const choice=p.hand.slice().sort((a,b)=>(E.CA[s.cardInstances[b].definitionId]?.energy||0)-(E.CA[s.cardInstances[a].definitionId]?.energy||0)||a.localeCompare(b))[0];return result({type:'cycle',cardId:choice},0,0);}return result({type:'end'},0,0);}
  // A journal read loses the engine's immutable training references. Restore

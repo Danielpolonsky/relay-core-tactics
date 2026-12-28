@@ -25,7 +25,7 @@ function assaultValue(s,team){let score=0;for(const t of [team,other(team)]){con
  const threats=foes.map(u=>{const d=dist(u.position,g.position);return d<=2&&los(s,u.position,g.position)?jabPower(u)+2:d<=speed(u)+1?1:0;}).sort((a,b)=>b-a);const pressure=(threats[0]||0)+(threats[1]||0)*.6;score-=sign*(pressure*8+Math.max(0,pressure-g.health-g.shield)*35);if(pressure>0)for(const u of crew)if(dist(u.position,g.position)<=2)score+=sign*4;
  }return score+tacticsValue(s,team)-tacticsValue(s,other(team))+reserveValue(s,team)-reserveValue(s,other(team));}
 function infrastructureValue(s,t){let score=0;for(const b of visibleStructures(s,t)){const active=buildingActive(s,b),on=powered(s,b),enemies=visibleAlive(s,other(t)).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=3&&los(s,b.position,u.position));score+=b.health*.5+(active?2:0);if(['turret','cannon'].includes(b.kind))score+=(on?6:0)+enemies.length*(on?12:2);if(b.kind==='generator')score+=(circuit(s,b).some(u=>!u.isBuilding&&!u.isGeneral)?4:0)+circuit(s,b).filter(u=>['turret','cannon'].includes(u.kind)).length*8;if(b.kind==='pylon')score+=on?5:1;if(['gate','tunnel'].includes(b.kind)){const exits=visibleStructures(s,t).filter(v=>v.id!==b.id&&v.kind===b.kind);score+=exits.length?Math.min(12,dist(exits[0].position,b.position)*2):1;}if(b.kind==='organ')score+=enemies.length*4;if(b.kind==='root')score+=visibleAlive(s,t).filter(u=>dist(u.position,b.position)<=2&&u.health<CH[u.characterId].maxHealth).length*3;if(b.kind==='cache')score+=visibleAlive(s,t).some(u=>dist(u.position,b.position)===1)?6:1;}return score;}
-export function evaluate(s,team,style=null){
+function coreEvaluate(s,team,style=null){
  if(s.phase==='ended')return s.winner===team?1e6:s.winner===other(team)?-1e6:0;
  const previous=evaluationContext;evaluationContext={s,units:alive(s),buildings:structures(s)};
  try{return evaluatePosition(s,team)+(style?opponentStyleValue(s,team,style):0);}finally{evaluationContext=previous;}
@@ -567,7 +567,7 @@ function exactEvolvedChoosePlan(state,{difficulty=state.difficulty||'standard'}=
  return best.commands.length?best.commands:[best.first];
 }
 
-export function chooseAction(state,options){return (state.collectionRules?choosePlan(state,options):legacyChoosePlan(state,options))[0];}
+function coreChooseAction(state,options){return (state.collectionRules?choosePlan(state,options):legacyChoosePlan(state,options))[0];}
 
 // The worker follows the plan it just evaluated instead of repeating an entire
 // search after each animation. A draw, changed board, undo, new difficulty or
@@ -735,4 +735,11 @@ function legacyCreateBot(){
  };
 }
 
-export function createBot(options={}){const legacy=legacyCreateBot(),evolved=evolvedCreateBot(options);return state=>state.collectionRules?evolved(state):legacy(state);}
+function coreCreateBot(options={}){const legacy=legacyCreateBot(),evolved=evolvedCreateBot(options);return state=>state.collectionRules?evolved(state):legacy(state);}
+
+import * as Rules from './engine.js';
+import {installBot} from './ultimate-bot.js';
+const UltimateBot=installBot(Rules,{chooseAction:coreChooseAction,createBot:coreCreateBot,evaluate:coreEvaluate});
+export function evaluate(state,team,style){return UltimateBot.evaluate(state,team,style);}
+export function chooseAction(state,options){return UltimateBot.chooseAction(state,options);}
+export function createBot(options){return UltimateBot.createBot(options);}

@@ -28,7 +28,7 @@ const key=id=>'reward-matches/'+id;
 export const matchIdFor=authorizationId=>'reward:'+createHash('sha256').update('relay-server-ticket:'+authorizationId).digest('hex').slice(0,40);
 const PLAYER_ACTIONS=new Set(['basic','general','play','deploy','structure','travel','thaw']);
 const EXTRA_ACTIONS=new Set(['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
-const COMMAND_TYPES=new Set([...PLAYER_ACTIONS,...EXTRA_ACTIONS,'end','cycle','concede']);
+const COMMAND_TYPES=new Set([...PLAYER_ACTIONS,...EXTRA_ACTIONS,'ultimateSignal','end','cycle','concede']);
 const HOSTILE=new Set(['damage','chill','freeze','spore','mark','root']);
 // Existing collection participation counts actual accepted core actions, not End
 // Turn or hand cycling. Extended branch commands count only with real net energy spend.

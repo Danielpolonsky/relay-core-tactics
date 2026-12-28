@@ -16,7 +16,7 @@ test('the offline Playbill keeps its full art, lesson data and game catalogs wit
  assert.ok(start>0&&end>start);
  const [media,styles]=JSON.parse('['+html.slice(start+3,end)+']');
  const original=name=>readFileSync(new URL('../dist/'+name,import.meta.url));
- const css=styles.sheets.map(sheet=>sheet.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':styles.tokens[parseInt(i,36)])).join('\n');
+ const css=styles.sheets.map(sheet=>sheet.replace(/~([~0-9a-zA-Z])/g,(_,i)=>i==='~'?'~':styles.tokens['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(i)])).join('\n');
  assert.ok(css.includes('!important'));
  assert.ok(css.includes('.ferry-ui'));
  assert.ok(css.includes('align-items:center'));

@@ -14,7 +14,7 @@ const start=source.indexOf('function replayStep('),end=source.indexOf('\nfunctio
 assert(start>0&&end>start)
 const handler=new Function('E','X','Combat','Spells','replay','settings','animateCommand',`
  let state=replay.initial, animK
- const Field={clearRoute(){}},followWalk=()=>null,Action={reset(){}},Pond={clear(){}},Crew={clear(){}},render=()=>{}
+ const Ult={played(){}},Field={clearRoute(){}},followWalk=()=>null,Action={reset(){}},Pond={clear(){}},Crew={clear(){}},render=()=>{}
  const $=id=>document.getElementById(id.slice(1))
  const xy=p=>({x:100+p.q*40,y:100+p.r*40})
  ${source.slice(start,end)}

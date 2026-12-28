@@ -10,7 +10,7 @@ export function createBoardTest(){
  const preset=faction=>C.assaultPresets.find(d=>d.faction===faction);
  const neutral=preset('robots').commonCards.filter(id=>!E.CA[id].faction);
  const deck=faction=>E.completeDeck({...preset(faction),commonCards:neutral});
- const s=E.createMatch({objective:'assault',deploymentMode:'paid',mode:'solo',
+ const s=E.createMatch({ultimates:false,objective:'assault',deploymentMode:'paid',mode:'solo',
   mapId:'atrium',south:deck('robots'),north:deck('aliens'),firstTeam:'S',
   seed:57,difficulty:'easy'});
  s.boardTest=true;

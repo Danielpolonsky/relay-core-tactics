@@ -98,7 +98,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
     room.state=E.createMatch({progression,deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'});room.contentHash=room.state.contentHash;room.phase='playing';E.invariants(room.state);
    }else if(op==='command'){
     requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');
-    let command=validateBattleCommand(body.command);requireThat(command&&['basic','play','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type)||command&&room.state.collectionRules&&['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove'].includes(command.type),400,'Unknown game action.');
+    let command=validateBattleCommand(body.command);requireThat(command&&['basic','play','ultimateSignal','general','structure','travel','thaw','cycle','end','concede','deploy'].includes(command.type)||command&&room.state.collectionRules&&['passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove'].includes(command.type),400,'Unknown game action.');
     requireThat(command.type==='concede'||room.state.activeTeam===seat,403,'It is your friend’s turn.');
     if(command.type==='concede'){requireThat(!command.team||command.team===seat,403,'May only concede your own seat.');command={...command,team:seat};}
     requireThat(room.state.history.length<1024||command.type==='concede',409,'Match history limit reached. Start a new room.');
