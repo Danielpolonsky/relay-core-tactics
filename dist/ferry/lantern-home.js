@@ -13,14 +13,13 @@ export const lanternTitle=`<svg class="lr-title" viewBox="0 0 520 138" aria-hidd
 export const lanternBackdrop=()=>'<div class="lr-stage" aria-hidden="true"><relay-lantern-run></relay-lantern-run><i class="lr-grain"></i></div>'
 
 if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
- const FRAME=1/31
  customElements.define('relay-lantern-run',class extends HTMLElement{
   connectedCallback(){
    if(!this.view){
-    this.view=document.createElement('canvas');this.bow=document.createElement('canvas')
-    this.view.className='lr-view';this.bow.className='lr-bow';this.actor=document.createElement('div')
+    this.view=document.createElement('canvas');this.front=document.createElement('canvas');this.bow=document.createElement('canvas')
+    this.view.className='lr-view';this.front.className='lr-view lr-front';this.bow.className='lr-bow';this.actor=document.createElement('div')
     this.actor.className='lr-actor'
-    this.append(this.view,this.bow,this.actor)
+    this.append(this.view,this.front,this.bow,this.actor)
     this.calm=matchMedia('(prefers-reduced-motion: reduce)')
    }
    this.plane=this.closest('[data-cohesive-home]')||this.closest('.lr-stage')?.parentElement||this
@@ -29,7 +28,7 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
    const interactive=!!this.closest('[data-lantern-home]')
    if(interactive){
     this.closest('.lr-stage')?.removeAttribute('aria-hidden')
-    for(const el of [this.view,this.bow])el.setAttribute('aria-hidden','true')
+    for(const el of [this.view,this.front,this.bow])el.setAttribute('aria-hidden','true')
    }
    if(interactive){
     const keys=e=>{if(e.key==='Tab')this.actor.dataset.keys=''}
@@ -56,12 +55,12 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
    // Hand the memory back. A cached home tab paints again when it returns.
    this.releaseKeys?.();this.releaseKeys=null
    this.king.destroy();this.king=null
-   this.scene=null;for(const c of [this.view,this.bow])c.width=c.height=0
+   this.scene=null;for(const c of [this.view,this.front,this.bow])c.width=c.height=0
    delete this.dataset.ready
   }
   // Every arrival has its own passers-by. The hour carries on regardless.
   arrive(){
-   const scene=this.scene=new LanternScene(this.view,this.bow,{seed:lanternVisit(),lively:!this.still()})
+   const scene=this.scene=new LanternScene(this.view,this.bow,{front:this.front,seed:lanternVisit(),lively:!this.still()})
    this.dusk();this.fit()
    scene.loading.then(()=>{if(this.scene!==scene)return;scene.settle();this.fit(true);this.dataset.ready='';this.sync()}).catch(e=>console.warn('Lantern scene',e))
   }
@@ -74,7 +73,7 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
    s.drop=lift*852/w;s.noPair=h/w<1.95
    if((s.fit(w,h,Math.min(devicePixelRatio||1,2,1040/w))||force)&&s.ready)s.step(0)
   }
-  stop(){cancelAnimationFrame(this.frame);clearInterval(this.minute);this.frame=0;this.before=null;this.actorTime=null}
+  stop(){cancelAnimationFrame(this.frame);clearInterval(this.minute);this.frame=0;this.before=null}
   returning=()=>{
    if(document.hidden){this.left=performance.now();this.stop();return}
    if(this.left&&performance.now()-this.left>15000)this.arrive();else this.sync()
@@ -93,12 +92,10 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
   }
   tick=now=>{
    this.frame=requestAnimationFrame(this.tick)
-   // Draw the host at the display cadence, independently of the quieter canal.
-   if(this.actorTime!=null)this.elapsed+=Math.min(.1,(now-this.actorTime)/1000)
-   this.actorTime=now;this.king.draw(this.elapsed)
-   if(this.before==null)this.before=now-FRAME*1000
-   const dt=(now-this.before)/1000;if(dt<FRAME*.92)return
-   this.before=now;this.scene.step(Math.min(.1,dt))
+   // The host, the boats and the serpent all move at the display's own cadence.
+   // A long gap is played as a short one, so nothing leaps to catch up.
+   const dt=this.before==null?0:Math.min(.1,Math.max(0,(now-this.before)/1000))
+   this.before=now;this.elapsed+=dt;this.king.draw(this.elapsed);this.scene.frame(dt)
   }
  })
 }

@@ -16,7 +16,7 @@ const canvas=()=>{
  el.getContext=()=>c;return el
 }
 globalThis.document={createElement:canvas};globalThis.Path2D=class{}
-globalThis.Image=class{decode(){const s=this.src;[this.width,this.height]=/banks/.test(s)?[420,440]:/streaks/.test(s)?[852,470]:/town/.test(s)?[852,320]:/deck/.test(s)?[852,890]:/crew/.test(s)?[1152,96]:/lamp/.test(s)?[54,156]:[852,590];return Promise.resolve()}}
+globalThis.Image=class{decode(){const s=this.src;[this.width,this.height]=/banks/.test(s)?[420,440]:/streaks/.test(s)?[852,470]:/town/.test(s)?[852,320]:/deck/.test(s)?[852,890]:/crew/.test(s)?[1152,96]:/lamp/.test(s)?[54,156]:/serpent/.test(s)?[2464,1088]:[852,590];return Promise.resolve()}}
 const {LanternScene}=await import('../dist/ferry/lantern-scene.js')
 const hour=3600000,noon=500000*hour+hour/2
 const make=async(seed,{now=noon,w=390,h=844,ratio=2,lively=true}={})=>{const s=new LanternScene(canvas(),canvas(),{seed,lively});await s.loading;s.fit(w,h,ratio);s.settle(now);s.frame=dt=>{s.view.log.length=0;s.step(dt,now);return s.view.log.slice()};s.run=sec=>{let l;for(let i=0;i<Math.round(sec*30);i++)l=s.frame(1/30);return l};s.skip=sec=>{for(let i=0;i<Math.round(sec*10);i++){s.t+=.1;s.live(.1)}};return s}
