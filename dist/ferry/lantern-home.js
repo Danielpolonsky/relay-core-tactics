@@ -31,6 +31,17 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
     this.closest('.lr-stage')?.removeAttribute('aria-hidden')
     for(const el of [this.view,this.bow])el.setAttribute('aria-hidden','true')
    }
+   if(interactive){
+    const keys=e=>{if(e.key==='Tab')this.actor.dataset.keys=''}
+    const clear=()=>{delete this.actor.dataset.keys}
+    document.addEventListener('keydown',keys,true)
+    document.addEventListener('pointerdown',clear,true)
+    this.releaseKeys=()=>{
+     document.removeEventListener('keydown',keys,true)
+     document.removeEventListener('pointerdown',clear,true)
+     clear()
+    }
+   }
    this.king=mount(this.actor,0,{interactive,calm:()=>this.still()})
    this.eye=new IntersectionObserver(e=>{this.seen=e.at(-1).isIntersecting;this.sync()});this.eye.observe(this)
    this.size=new ResizeObserver(()=>this.fit());this.size.observe(this)
@@ -43,6 +54,7 @@ if(globalThis.customElements&&!customElements.get('relay-lantern-run')){
    this.stop();this.eye.disconnect();this.size.disconnect();this.watch.disconnect()
    document.removeEventListener('visibilitychange',this.returning);this.calm.removeEventListener('change',this.sync)
    // Hand the memory back. A cached home tab paints again when it returns.
+   this.releaseKeys?.();this.releaseKeys=null
    this.king.destroy();this.king=null
    this.scene=null;for(const c of [this.view,this.bow])c.width=c.height=0
    delete this.dataset.ready

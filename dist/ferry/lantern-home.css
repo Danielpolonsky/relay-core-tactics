@@ -18,8 +18,12 @@
   pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;
   width:var(--w)!important;height:var(--h)!important;left:var(--x)!important;top:var(--y)!important;
   transform:translate(-50%,-50%)!important;border-radius:45%!important;-webkit-tap-highlight-color:transparent!important}
- [data-lantern-home] .lr-actor button.lr-reaction:is(:focus-visible,:active){outline:2px solid #ffdf94!important;outline-offset:1px!important;box-shadow:0 0 12px #ffc75777!important}
+ [data-lantern-home] .lr-actor button.lr-reaction:is(:focus-visible,:active){outline:none!important;box-shadow:none!important}
  [data-lantern-home] .lr-actor button.lr-reaction::before,[data-lantern-home] .lr-actor button.lr-reaction::after{content:none!important}
+ /* Give keyboard users the action name without painting a ring on the character. */
+ [data-lantern-home] .lr-actor[data-keys] button.lr-reaction:focus-visible::after{
+  content:attr(aria-label)!important;display:block!important;position:absolute!important;top:-26px!important;left:50%!important;transform:translateX(-50%)!important;
+  width:max-content!important;padding:4px 8px!important;border-radius:4px!important;color:white!important;background:#132f3c!important;font:600 13px/1.2 system-ui!important}
  [data-lantern-home]:has(.lr-more:not([hidden]),details[open]) .lr-reaction{visibility:hidden!important}
  .lr-grain{position:absolute!important;inset:0!important;background:url(lantern-grain.webp) 0 0/128px!important;opacity:.36!important}
 
@@ -37,7 +41,7 @@
  [data-lantern-home]>.home-art-plane>:is(canvas,.arena-dry-hero,.home-menu-underlay,.pond-leaves){display:none!important}
  [data-lantern-home] h1.sr-only{position:absolute!important;width:1px!important;height:1px!important;inset:0 auto auto 0!important;overflow:hidden!important;clip-path:inset(50%)!important;background:none!important}
  [data-lantern-home] .lr-title{position:absolute!important;left:calc(var(--u) * 172)!important;width:calc(var(--u) * 520)!important;height:auto!important;
-  top:max(calc(var(--safe-u) + 10px),calc(var(--lift) + var(--u) * 140 + var(--lr-drop)))!important;fill:var(--cream)!important;overflow:visible!important;pointer-events:none!important;
+  top:max(calc(var(--safe-u) + 10px),calc(var(--lift) * .52 + var(--u) * 152 + var(--lr-drop) * .5))!important;fill:var(--cream)!important;overflow:visible!important;pointer-events:none!important;
   filter:drop-shadow(0 1px 0 #17324855) drop-shadow(0 0 7px #1c35528c)!important}
  [data-lantern-home] :is(#home-account-entry,.art-settings summary){all:unset!important;box-sizing:border-box!important;position:absolute!important;z-index:3!important;cursor:pointer!important;pointer-events:auto!important;
   top:max(8px,calc(var(--safe-u) + 2px))!important;height:46px!important;display:flex!important;align-items:center!important;color:var(--cream)!important;-webkit-tap-highlight-color:transparent!important}

@@ -73,7 +73,7 @@ function lastLook(){
 watch()
 
 // ---- One cancellable run at a time -----------------------------------------
-let run=null,crew=null
+let run=null,crew=null,plate=null,pens=null
 // The living crew (ferry/crew/live.js) perform for themselves when they are on.
 // Anyone they cannot play keeps the drawn figure and the poses in this file.
 const live=id=>!!crew?.has(id)
@@ -106,11 +106,12 @@ function unhush(keepNumbers=false){
 export const tells=events=>told.has(events)
 export function reset(keepNumbers=false){
  const r=run;run=null;epoch++;unhush(keepNumbers)
+ if(!keepNumbers)unpin()
  if(r){
   for(const cue of r.cues)cue.cancel()
   for(const a of r.anims)a.cancel()
   for(const n of r.nodes)n.remove()
-  for(const fn of r.undo)fn()
+  for(const fn of r.undo)fn(keepNumbers)
  }
  crew?.calm(!keepNumbers)
  if(!keepNumbers)document.querySelectorAll('#effects .cx-num').forEach(n=>n.remove())
@@ -492,7 +493,7 @@ function fragments(root,p,start,span){
 }
 // A fallen figure stays standing until the blow that felled it.
 // The living crew fall in their own way; then only the old marks are kept here.
-function fall(body,marks,from,to,contacts,K,cold){
+function fall(body,marks,from,to,contacts,K,cold,walk){
  const g=make('g',{class:'cx-gone','aria-hidden':'true'}),place=make('g'),last=contacts.at(-1)
  if(body){
   const copy=body.cloneNode(true)
@@ -504,7 +505,8 @@ function fall(body,marks,from,to,contacts,K,cold){
  if(marks){label=copyMarks(marks);label.classList.remove('cx-held');move.append(label);at(last,()=>{const n=label.querySelector('.ff-hp .ff-number:not(.ff-shield)');if(n)n.textContent='0'})}
  g.append(move);move.style.transform=`translate(${to.x}px,${to.y}px)`
  plane('cx-ink').append(g);run.nodes.add(g)
- if(Math.hypot(to.x-from.x,to.y-from.y)>2)animate(move,[{transform:`translate(${from.x}px,${from.y}px)`},{transform:`translate(${to.x}px,${to.y}px)`}],{delay:Math.max(0,last-150*K),duration:Math.min(last,150*K),easing:SETTLE,fill:'backwards'})
+ if(walk)animate(move,walk.frames,{delay:walk.delay,duration:walk.duration,fill:'backwards'})
+ else if(Math.hypot(to.x-from.x,to.y-from.y)>2)animate(move,[{transform:`translate(${from.x}px,${from.y}px)`},{transform:`translate(${to.x}px,${to.y}px)`}],{delay:Math.max(0,last-150*K),duration:Math.min(last,150*K),easing:SETTLE,fill:'backwards'})
  const start=last+95,length=TIME.ko*Math.max(.8,K)
  if(!body){
   if(label)animate(label,[{opacity:1},{opacity:0}],{delay:start+120,duration:200,fill:'both'})
@@ -547,6 +549,45 @@ function rise(root,holder,p,delay,again){
   {transform:'translateY(1px) scaleY(.98)',filter:'none',offset:.8},
   {transform:'none',filter:'none'}],delay,TIME.deploy,'backwards')
  animate(holder,[{opacity:0},{opacity:1}],{delay:delay+TIME.deploy-60,duration:100,fill:'backwards'})
+}
+
+// ---- Card effects --------------------------------------------------------------
+// Some cards bring a painted effect (ferry/spells). It is a pure function of
+// time, read here from the same animation clock as the blow, number and badge.
+// `cast` is its zero in the order; a set trap also shows itself before that.
+const fieldArt=key=>document.querySelector(`#fields [data-trap="${key}"]`)
+function perform(effect,cast,K){
+ const r=run,clock=animate(plane('cx-water'),[{visibility:'visible'},{visibility:'visible'}],{duration:cast+effect.length*K+20})
+ let ended=0,stop=()=>{}
+ const now=()=>((clock.currentTime||0)-cast)/K,hide=()=>effect.field&&fieldArt(effect.field)?.setAttribute('visibility','hidden')
+ // Cut short by the next order, it lets go quickly instead of vanishing.
+ const close=soft=>{if(ended)return;ended=soft?performance.now():1;fieldArt(effect.field)?.removeAttribute('visibility');if(!soft)stop()}
+ const last={t:-1e9},step=()=>{
+  if(ended){const left=1-(performance.now()-ended)/150;if(left<=0){stop();return 0}return left}
+  hide();last.t=now();if(clock.playState==='finished'||last.t>=effect.length){close(false);return 0}return 1
+ }
+ if(crew){
+  const W=new pens.Brush(),A=new pens.Brush(),drop=crew.paint((water,air)=>{const fade=step();if(!fade)return;W.begin(water,fade);A.begin(air,fade);effect.paint(last.t,W,A);W.end();A.end()});stop=drop
+ }else{
+  const water=make('g'),air=make('g'),W=new pens.Paths(water),A=new pens.Paths(air);plane('cx-water').append(water);plane('cx-ink').append(air)
+  stop=()=>{water.remove();air.remove()}
+  const tick=()=>{const fade=step();if(!fade)return;if(fade<1)for(const g of [water,air])g.style.opacity=fade;W.begin();A.begin();effect.paint(last.t,W,A);W.end();A.end();requestAnimationFrame(tick)}
+  requestAnimationFrame(tick)
+ }
+ hide();r.undo.push(close);(r.shows??=[]).push({clock,until:cast+(Math.max(0,effect.first||0,...Object.values(effect.contacts))+260)*K});return cast+effect.length*K
+}
+// How long until the painted effects on the board have landed and been seen, on
+// their own clock. A stall holds that clock back, so the rival asks before going on.
+export const unseen=()=>Math.max(0,...(run?.shows||[]).map(s=>s.clock.playState==='running'?s.until-(s.clock.currentTime||0):0))
+// Without motion, one drawing of the moment that explains the order. It holds
+// still, then goes. The board, badges and numbers are already the final ones.
+const unpin=()=>{plate?.();plate=null}
+export function picture(spells){
+ reset(true);unpin();const b=board(),list=[spells?.main,...spells?.traps||[]].filter(e=>e&&!e.field)
+ if(!b||!list.length)return
+ pens=spells.pens
+ const nodes=list.flatMap(e=>{const water=make('g'),air=make('g'),W=new pens.Paths(water),A=new pens.Paths(air);plane('cx-water').append(water);plane('cx-ink').append(air);e.paint(e.still,W,A);return [water,air]})
+ const timer=setTimeout(unpin,1100);plate=()=>{clearTimeout(timer);for(const n of nodes)n.remove()}
 }
 
 // ---- Generals ------------------------------------------------------------------
@@ -603,13 +644,13 @@ export function crossings(frames,pts){
 
 // ---- The whole order -------------------------------------------------------------
 // Returns when the last blow lands, so the caller can pace what follows.
-export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{},crew:players=null,route=null}){
+export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,card=false,E,xy,faction,sound=()=>{},hurt=()=>{},crew:players=null,route=null,spells=null}){
  watch()
- const past=lastLook();reset(true)
+ const past=lastLook();reset(true);unpin()
  run={cues:new Set(),anims:new Set(),nodes:new Set(),undo:[],waiting:[]};gate(run)
  // An interrupted walk keeps only the hexes already crossed.
  if(route)run.undo.push(()=>route.halt())
- crew=players?.on()?players:null;crew?.begin(at)
+ crew=players?.on()?players:null;crew?.begin(at);pens=spells?.pens
  const ev=next.events||[],was=id=>E.entity(prev,id),now=id=>E.entity(next,id)
  const dom=id=>(was(id)||now(id))?.isBuilding?'building-'+id:'unit-'+id
  const root=id=>document.getElementById(dom(id)),style=plan?.move.style,type=command.type,main=plan?.uid||command.actorId
@@ -647,7 +688,9 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  if(entries.size){at(40,()=>sound('deploy'));t=Math.max(t,landed)}
 
  // 1. Who moved, and whether the walk comes before or after the blow.
- const walks=[],shoves=[]
+ const walks=[],shoves=[],arrivals=new Map(),spell=spells?.main,traps=spells?.traps||[],trapped=new Set(traps.map(v=>v.hit).filter(Boolean))
+ // When someone's feet reach each hex on their way: a trap waits for exactly that.
+ const reach=(id,p,when)=>arrivals.set(id,[...(arrivals.get(id)||[]),{...p,when}])
  for(const u of E.units(next)){
   const a=prev.units[u.id];if(!a?.position||!u.position||E.eq(a.position,u.position)||!root(u.id))continue
   let path=[a.position];const own=type==='remote'||command.actorId===u.id
@@ -655,6 +698,10 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   else if(command.actorId===u.id&&command.path?.length&&type!=='travel')path=[a.position,...command.path]
   if(!E.eq(path.at(-1),u.position))path.push(u.position)
   ;(own?walks:shoves).push({id:u.id,pts:path.map(xy)})
+ }
+ const onFoot=(id,w,pts,start)=>{
+  const at=w.frames.map(f=>f.transform.match(/-?[\d.]+/g).map(Number))
+  for(const p of pts.slice(1)){let best=0;at.forEach((q,i)=>{if(Math.hypot(q[0]-p.x,q[1]-p.y)<Math.hypot(at[best][0]-p.x,at[best][1]-p.y))best=i});reach(id,p,start+w.lead+w.frames[best].offset*w.time)}
  }
  const go=(m,start,forced)=>{
   const el=root(m.id),holder=holderOf(dom(m.id))
@@ -666,14 +713,14 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    }
    if(type==='travel'||TOGETHER.has(style)&&m.pts.length===2){
     const w=crew.dive(m.id,m.pts[0],last,start,K),half=w.down/w.total
-    carry([spot(m.pts[0],0),spot(m.pts[0],half-.001),spot(last,half),spot(last,1)],start,w.total);return start+w.total
+    carry([spot(m.pts[0],0),spot(m.pts[0],half-.001),spot(last,half),spot(last,1)],start,w.total);reach(m.id,last,start+w.total);return start+w.total
    }
    if(forced){
     const n=m.pts.length-1,duration=150*K*n+60*K
-    crew.shove(m.id,m.pts,start,duration);carry(m.pts.map((p,i)=>({...spot(p,i/n),easing:SETTLE})),start,duration);return start+duration
+    crew.shove(m.id,m.pts,start,duration);carry(m.pts.map((p,i)=>({...spot(p,i/n),easing:SETTLE})),start,duration);m.pts.forEach((p,i)=>i&&reach(m.id,p,start+duration*i/n));return start+duration
    }
    const w=crew.walk(m.id,m.pts,start,K,{rush:type==='play'&&m.id===main&&style!=='back',back:style==='back'})
-   carry(w.frames,start+w.lead,w.time)
+   carry(w.frames,start+w.lead,w.time);onFoot(m.id,w,m.pts,start)
    if(route?.id===m.id)crossings(w.frames,m.pts).forEach((o,i)=>at(start+w.lead+o*w.time,()=>route.reach(i+1)))
    for(let i=1;i<m.pts.length;i++)at(start+w.lead+w.each*(i-.12),()=>sound('step'))
    return w.end
@@ -684,9 +731,9 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    for(const node of [el,holder])animate(node,frames,{delay:start,duration,fill:'backwards'})
    gesture(el,'dive',start,duration,Math.sign(b.x-a.x)||1)
    act(el,[{transform:'none',filter:'none',easing:EXIT},{transform:'translateY(16px) scale(.84,.12)',filter:INKED,offset:.499},{transform:'translateY(16px) scale(.84,.12)',filter:INKED,offset:.501,easing:SETTLE},{transform:'none',filter:'none'}],start,duration)
-   ripple(a,start+60);ripple(b,start+duration*.5);return start+duration
+   ripple(a,start+60);ripple(b,start+duration*.5);reach(m.id,b,start+duration);return start+duration
   }
-  const w=travel(el,holder,m.pts,start,K,forced)
+  const w=travel(el,holder,m.pts,start,K,forced);m.pts.forEach((p,i)=>i&&reach(m.id,p,start+w.lean+w.each*i))
   if(!forced)for(let i=1;i<m.pts.length;i++)at(start+w.lean+w.each*(i-.12),()=>sound('step'))
   if(route?.id===m.id&&!forced)for(let i=1;i<m.pts.length;i++)at(start+w.lean+w.each*(i-.5),()=>route.reach(i))
   return w.end
@@ -696,10 +743,18 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const follows=id=>{const hit=ev.findIndex(e=>e.type==='damage'&&e.sourceId===id),step=ev.findIndex(e=>e.type==='move'&&e.unitId===id);return hit>=0&&step>hit}
  const after=walks.filter(m=>retreat||follows(m.id)),late=new Set(after.map(m=>m.id)),ahead=walks.filter(m=>!late.has(m.id))
  if(ahead.length){const start=t;for(const m of ahead)t=Math.max(t,go(m,start,false))}
+ // Felled by a trap on the way: they still walk into it on their own feet.
+ const doomed=new Map()
+ for(const v of traps)if(v.unitId===command.actorId&&was(v.unitId)?.position&&!now(v.unitId)?.position&&command.path?.length&&type!=='travel'){
+  const pts=[was(v.unitId).position,...command.path].map(xy),stop=pts.findIndex((p,i)=>i&&Math.hypot(p.x-v.at.x,p.y-v.at.y)<2);if(stop<1)continue
+  pts.length=stop+1;const each=TIME.step*K,w=live(v.unitId)?crew.walk(v.unitId,pts,t,K):{lead:0,time:each*stop,end:t+each*stop,frames:pts.map((p,i)=>({offset:i/stop,transform:`translate(${p.x}px,${p.y}px)`}))}
+  onFoot(v.unitId,w,pts,t);doomed.set(v.unitId,{frames:w.frames,delay:t+w.lead,duration:w.time});t=Math.max(t,w.end)
+ }
  const walked=t
 
  // 2. Blows, in the order the engine resolved them.
- const blows=ev.filter(e=>e.type==='damage'&&e.unitId!==e.sourceId),beats=[]
+ const cast=id=>!!spell&&spell.contacts[id]!=null,spelled=e=>cast(e.unitId)&&e.sourceId===main
+ const blows=ev.filter(e=>e.type==='damage'&&e.unitId!==e.sourceId&&!trapped.has(e)&&!spelled(e)),beats=[]
  for(const e of blows){const b=beats.at(-1);if(b?.source===e.sourceId)b.hits.push(e);else beats.push({source:e.sourceId,hits:[e]})}
  const contact=new Map(),all=new Map()
  const seat=(id,e)=>e?.position||was(id)?.position||now(id)?.position
@@ -709,7 +764,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const shove=start=>{shoved=true;let end=start;for(const m of shoves)end=Math.max(end,go(m,start,!TOGETHER.has(style)));return end}
  // Seen from this seat. A building carries no such class, so ask its side's crew.
  const rivalry=id=>{const team=(was(id)||now(id))?.team;return E.units(next).some(u=>u.team===team&&root(u.id)?.classList.contains('rival'))}
- const land=(hits,start,d,ranged,kind,by,spread=0)=>{
+ const land=(hits,start,d,ranged,kind,by,spread=0,painted=false)=>{
   first??=start
   // One swing through several crew reaches them in turn, so each loss is read.
   const seen=new Set(),turns=[...new Set(hits.map(e=>e.unitId))],due=id=>start+Math.min(3,turns.indexOf(id))*spread
@@ -722,23 +777,43 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    if(crew){
     const loss=hits.filter(h=>h.unitId===e.unitId),here=live(e.unitId),gone=!now(e.unitId)?.shield
     const held=!!now(e.unitId)?.position&&loss.every(h=>(h.absorbed||0)>=h.amount)&&!(e.absorbed&&gone)
-    crew.hit(here?e.unitId:'',v,when,away,{held,by:by?.characterId,striker:by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
+    crew.hit(here?e.unitId:'',v,when,away,{held,painted,by:by?.characterId,striker:!painted&&by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
     if(held||e.absorbed&&!gone)crew.mark('shield',v,when)
     if(!here&&root(e.unitId)&&now(e.unitId)?.position)held?brace(root(e.unitId),Math.max(0,when-120),1):wound(root(e.unitId),away,when)
     continue
    }
    if(!e.amount){plates(v,when-180);if(root(e.unitId)&&now(e.unitId)?.position)brace(root(e.unitId),Math.max(0,when-120),1);continue}
    if(e.absorbed)plates(v,when,true)
-   ranged?splash(v,when,SHOT_INK[kind]||BRICK):cut(v,away,when)
-   ripple(v,when+40,1.1)
+   if(!painted){ranged?splash(v,when,SHOT_INK[kind]||BRICK):cut(v,away,when);ripple(v,when+40,1.1)}
    if(root(e.unitId)&&now(e.unitId)?.position)wound(root(e.unitId),away,when)
   }
   const totals=[...seen].map(id=>({type:'damage',unitId:id,position:hits.find(e=>e.unitId===id).position,...hits.filter(e=>e.unitId===id).reduce((n,e)=>({amount:n.amount+e.amount,absorbed:n.absorbed+(e.absorbed||0)}),{amount:0,absorbed:0})}))
   const place=e=>{const p=seat(e.unitId,e);return p&&xy(p)}
   if(spread)for(const e of totals)tally([e],place,due(e.unitId));else tally(totals,place,start)
-  at(start,()=>sound(ranged?'shoot':'jab'))
+  if(ranged&&!painted)at(Math.max(0,start-190*K),()=>sound('shot'))
+  const loss=Math.max(0,...totals.map(e=>e.amount-e.absorbed))
+  at(start,()=>sound(!loss?'block':loss>=3?'heavy':'hit'))
   hurt(hits,start)
   return Math.max(start,...[...seen].map(due))
+ }
+ let tail=0
+ if(spell){
+  // The caster's own gesture lets the effect go. It decides when each unit is
+  // reached, and the blow, number, badge and flinch all wait for that moment.
+  const el=root(main),from=standing(main),goal=spell.goal
+  if(intent&&goal){thread(foot(from),foot(goal),t,TIME.intent*K,BRICK,{where:'cx-water',lift:0,linger:240*K,width:3});MARKS.mark(goal,t+90*K);t+=TIME.intent*K}
+  let free=t+TIME.wind*K
+  if(performs)free=crew.act(main,t,{from,to:goal?[goal]:[],K,...motive,prop:false})
+  else raise(el,t,Math.max(240,spell.first)*K,K)
+  const zero=Math.max(t,free-spell.release*K),groups=new Map();tail=perform(spell,zero,K)
+  for(const id in spell.contacts)contact.set(id,zero+spell.contacts[id]*K)
+  first=zero+spell.first*K;t=first
+  for(const e of ev)if(e.type==='damage'&&spelled(e)){const w=contact.get(e.unitId);groups.set(w,[...(groups.get(w)||[]),e])}
+  for(const [w,hits] of [...groups].sort((a,b)=>a[0]-b[0])){
+   for(const id of new Set(hits.map(e=>e.unitId))){const p=xy(seat(id,hits.find(e=>e.unitId===id)));land(hits.filter(e=>e.unitId===id),w,toward(from,p),true,faction(was(main).characterId),was(main),0,true)}
+   t=Math.max(t,w)
+  }
+  if(beats.length)t+=190*K
  }
  const strideK=beats.length>3?.55:1
  beats.forEach((beat,i)=>{
@@ -815,12 +890,19 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  }
  if(shoves.length&&!shoved)shove(first)
  if(after.length){const start=Math.max(first,t)+(retreat?60:230)*K;for(const m of after)go(m,start,false)}
+ // A set trap closes on the foot that comes down in it, whoever sent it there.
+ for(const v of traps){
+  const step=arrivals.get(v.unitId)?.find(p=>Math.hypot(p.x-v.at.x,p.y-v.at.y)<3),when=step?.when??(entries.has(v.unitId)?landed:Math.max(first,t))
+  tail=Math.max(tail,perform(v,when-v.lead*K,K))
+  if(v.hit)land([v.hit],when,{x:0,y:-1},true,'squirrels',null,0,true)
+ }
 
  // 4. Everything the order left behind arrives with its blow, never before it.
  const when=id=>contact.get(id)??first
  const sounds=new Set()
  for(const e of ev){
   const p=now(e.unitId)?.position||e.position,time=when(e.unitId)
+  if(cast(e.unitId)&&spell.tells.has(e.type)){if(SOUNDS[e.type]&&!sounds.has(e.type)){sounds.add(e.type);at(time,()=>sound(SOUNDS[e.type]))}continue}
   const drawn=(type,n)=>crew?.mark(type,xy(p),time,n)||MARKS[type]?.(xy(p),time,n)
   if(MARKS[e.type]&&p)drawn(e.type,e.amount)
   if(e.type==='shatter'&&p)drawn('thaw')
@@ -852,8 +934,8 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
   const spot=xy(p),times=all.get(e.unitId)||[when(e.unitId)]
   if(!o.isBuilding&&live(e.unitId)){
    const last=times.at(-1),start=o.position?xy(o.position):spot
-   if(Math.hypot(spot.x-start.x,spot.y-start.y)>2)crew.shove(e.unitId,[start,spot],Math.max(0,last-150*K),Math.max(60,Math.min(last,150*K)))
-   fall(null,past.marks.get(id),start,spot,times,K);crew.fall(e.unitId,last,K);continue
+   if(!doomed.has(e.unitId)&&Math.hypot(spot.x-start.x,spot.y-start.y)>2)crew.shove(e.unitId,[start,spot],Math.max(0,last-150*K),Math.max(60,Math.min(last,150*K)))
+   fall(null,past.marks.get(id),start,spot,times,K,false,doomed.get(e.unitId));crew.fall(e.unitId,last,K);continue
   }
   let body=past.bodies.get(id)
   // A lethal entry has no DOM figure either before or after this order.
@@ -864,7 +946,7 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    drawActor(body,{u:o,front,left:[],right:[]})
   }
   if(!body)continue
-  const figure=fall(body,past.marks.get(id),o.position?xy(o.position):spot,spot,times,K,!o.isBuilding&&E.frozen(prev,o))
+  const figure=fall(body,past.marks.get(id),o.position?xy(o.position):spot,spot,times,K,!o.isBuilding&&E.frozen(prev,o),doomed.get(e.unitId))
   if(entries.has(e.unitId))rise(figure,null,spot,0,now(e.unitId)?.deployments>1)
   for(const time of times)wound(figure,{x:0,y:-1},time)
  }
@@ -873,6 +955,6 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  // or a spell in the background, let the order finish before tidying up.
  const r=run;let patience=6
  const tidy=()=>{if(run!==r)return;r.cues.size&&patience--?setTimeout(tidy,500):(route?.reach(Infinity),reset(true))}
- setTimeout(tidy,Math.max(end,t)+1600)
+ setTimeout(tidy,Math.max(Math.max(end,t)+1600,tail+60))
  return Math.round(end)
 }

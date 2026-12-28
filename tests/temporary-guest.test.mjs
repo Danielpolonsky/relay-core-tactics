@@ -4,14 +4,15 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {runInNewContext} from 'node:vm';
-import {buildStandalone} from '../build-standalone.mjs';
+import {buildStandalone,packStrings} from '../build-standalone.mjs';
 
 function unpack(html){
  const start=html.indexOf('})({',html.indexOf('<script>(function unpack('));
  const end=html.indexOf(')</script>',start);
  assert.ok(start>0&&end>start);
  const [media,styles,modules,entry,bot]=JSON.parse('['+html.slice(start+3,end)+']');
- return {media,styles,modules,entry,bot};
+ const decode=text=>text.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':styles.jsTokens[parseInt(i,36)]);
+ return {media,styles,modules:modules.map(decode),entry,bot};
 }
 
 test('temporary review packages isolate saves without changing the normal guest file',t=>{
@@ -44,4 +45,11 @@ test('temporary review packages isolate saves without changing the normal guest 
  local.removeItem('deck');
  assert.equal(local.getItem('deck'),null);
  assert.ok(build()===normal,'temporary settings must not leak across builds');
+});
+
+test('offline dictionaries preserve literal escapes, overlapping markup and adjacent codes',()=>{
+ const tokens=['<','<path','const ','return ','  ',...Array.from({length:31},(_,i)=>'keyword'+i+':')];
+ const input=['<path d="~0~z~~">','const  return   <path<','keyword30:~a~keyword12:','~~<script>~'];
+ const encoded=packStrings(input,tokens);
+ assert.deepEqual(encoded.map(s=>s.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':tokens[parseInt(i,36)])),input);
 });

@@ -109,7 +109,7 @@ function general(api,id,generalHTML){
  const value=typeof generalHTML==='function'?generalHTML(id):'';
  return {name:g?.name||r?.name||'',content:typeof value==='string'&&value?value:robot(id,'S',156)};
 }
-export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,motion=true}={}){
+export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,motion=true,sound=()=>{}}={}){
  if(!host||!api||typeof api.getChests!=='function'||typeof api.openChest!=='function')throw Error('Chest inventory adapter unavailable.');
  const doc=host.ownerDocument;installCSS(doc);const root=doc.createElement('section');
  root.className='relay-chest-ui';root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.dataset.motion=motion===false?'reduced':'full';host.classList.add('relay-chest-host');host.replaceChildren(root);
@@ -223,7 +223,15 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   }
   setScale();
   if(inside&&focus){const el=[...root.querySelectorAll('button[data-ch-action]')].find(e=>e.dataset.chAction===focus&&!e.disabled);(el||root).focus({preventScroll:true});}
-  if(view==='reveal'&&shouldAnimate){const flash=root.querySelector('.ch-opening-flash');flash?.addEventListener('animationend',()=>flash.remove(),{once:true});shouldAnimate=false;}
+  if(view==='reveal'&&shouldAnimate){
+   sound('chest');
+   const proof=receipt;
+   (receipt.cards||[]).slice(0,3).forEach((card,i)=>{
+    const rarity=currentCard(api,card).rarity;
+    setTimeout(()=>{if(!disposed&&view==='reveal'&&receipt===proof&&pageIndex===0)
+     sound(['legendary','epic'].includes(rarity)?'epic':rarity==='rare'?'rare':'common');},420+i*280);
+   });
+   const flash=root.querySelector('.ch-opening-flash');flash?.addEventListener('animationend',()=>flash.remove(),{once:true});shouldAnimate=false;}
  }
  async function load(preferred=validView){
   busy=true;error='';render();
@@ -240,7 +248,7 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
   if(busy||disposed)return;
   const c=view==='victory'?current:pick(false).chest;
   if(!c||c.status!=='unopened')return;
-  busy=true;error='';render();
+  busy=true;error='';render();sound('latch');
   let openedChest=null,reward=null;
   try{
    const result=await api.openChest(c.id);

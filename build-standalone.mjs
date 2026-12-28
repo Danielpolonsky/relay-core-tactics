@@ -30,10 +30,21 @@ const sharedArt=new Set([
 ].map(file=>file+'.webp'));
 const included=name=>name.startsWith('ferry/')||sharedArt.has(name)||!/^\.(webp|png)$/.test(path.extname(name));
 
+export function packStrings(strings,tokens){
+ if(tokens.length>36)throw Error('Packing token needs more than one base-36 digit');
+ const codes=new Map(tokens.map((t,i)=>[t,'~'+i.toString(36)]));
+ codes.set('~','~~');
+ const pattern=[...codes.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+ const match=new RegExp(pattern,'g');
+ return strings.map(text=>text.replace(match,t=>codes.get(t)));
+}
+
 // Serialized into the file, no server or import-map support needed. Blob URLs
 // remain valid for the entire session, including lazy imports and new workers.
 function unpack(resources,styles,modules,entry,workerIndex){
  const files=Object.create(null),urls=[];
+ const decode=(text,dict)=>text.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':dict[parseInt(i,36)]);
+ modules=modules.map(code=>decode(code,styles.jsTokens));
  for(const [name,[type,encoded]] of Object.entries(resources)){
   const bytes=type==='application/json'?JSON.stringify(encoded):
    Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -47,7 +58,7 @@ function unpack(resources,styles,modules,entry,workerIndex){
  }
  for(const sheet of styles.sheets){
   const style=document.createElement('style');
-  style.textContent=resolve(sheet.replace(/~([~0-9a-z])/g,(_,i)=>i==='~'?'~':styles.tokens[parseInt(i,36)]));
+  style.textContent=resolve(decode(sheet,styles.tokens));
   document.head.append(style);
  }
  // Chromium rejects module workers at blob: URLs on opaque file: origins.
@@ -191,13 +202,11 @@ export function buildStandalone(destination,{temporary=false}={}){
   'position:absolute','position:relative','color:var(','width:100%','text-align:center','min-width:0','min-height:0','padding:0','margin:0',
   'display:flex','display:grid','display:none','display:block','border:0','box-shadow:none','text-shadow:none','no-repeat','place-items:center','.gallery'
  ];
- if(tokens.length>36)throw Error('CSS token needs more than one base-36 digit');
- const codes=new Map(tokens.map((t,i)=>[t,'~'+i.toString(36)]));
- codes.set('~','~~');
- const pattern=[...codes.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
- const match=new RegExp(pattern,'g');
- const sheets=styles.map(css=>css.replace(match,t=>codes.get(t)));
- const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets},modules,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
+ // Keep the artwork at full resolution. A separate dictionary for JS
+ // compresses repeated source and markup without rewriting syntax.
+ const jsTokens=['<','const ','return ','function ',' class="','position','stroke',' fill="','<path d="','</span>','<span','</div>','<div','this.','enumerationWork(','Math.','export ','data-','team','width','length','filter(','shield','false','true','null','Object.','</button>','" aria-label="','faction','name','state','<button ','relay-module:','require','  '];
+ const sheets=packStrings(styles,tokens),sources=packStrings(modules,jsTokens);
+ const script='<script>('+unpack.toString()+')('+[resources,{tokens,sheets,jsTokens},sources,app,Number(worker.split(":")[1])].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');
  for(const f of fs.readdirSync(local('fonts')).filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';
  fs.mkdirSync(path.dirname(destination),{recursive:true});

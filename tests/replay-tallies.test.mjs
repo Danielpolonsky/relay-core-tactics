@@ -5,13 +5,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as E from '../dist/engine.js'
 import * as X from '../dist/extras.js'
+import * as Spells from '../dist/ferry/spells/index.js'
 import * as Combat from '../dist/ferry/combat.js'
 import {build} from './ferry-crew-scenes.mjs'
 
 const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8')
 const start=source.indexOf('function replayStep('),end=source.indexOf('\nfunction leaveReplay(',start)
 assert(start>0&&end>start)
-const handler=new Function('E','X','Combat','replay','settings','animateCommand',`
+const handler=new Function('E','X','Combat','Spells','replay','settings','animateCommand',`
  let state=replay.initial, animK
  const Field={clearRoute(){}},followWalk=()=>null,Action={reset(){}},Pond={clear(){}},Crew={clear(){}},render=()=>{}
  const $=id=>document.getElementById(id.slice(1))
@@ -31,7 +32,7 @@ function setup(t,scene,{motion=false,system=false}={}){
  const previous=Object.getOwnPropertyDescriptor(globalThis,'document')
  Object.defineProperty(globalThis,'document',{value:doc,configurable:true})
  t.after(()=>{if(previous)Object.defineProperty(globalThis,'document',previous);else delete globalThis.document})
- const step=handler(E,X,Combat,{initial:m.initial,commands:m.commands,index:0},{motion},a=>shown.push(a))
+ const step=handler(E,X,Combat,Spells,{initial:m.initial,commands:m.commands,index:0},{motion},a=>shown.push(a))
  return {m,step,shown,texts}
 }
 

@@ -2,6 +2,7 @@
 // front in the painting's own units (852 wide). The hour comes from the wall
 // clock, so the sky is where it should be after any absence. A visit seed only
 // decides who is about.
+import {drawLeviathan} from './leviathan.js'
 import {lanternTime,lanternVisit} from './lantern-time.js'
 const W=852,H=1846,VIEW=1086,{sin,cos,PI,min,max,abs,floor,hypot,round}=Math,TAU=PI*2
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)}
@@ -119,7 +120,7 @@ export class LanternScene{
   this.who=Array.from({length:crewSize},(_,i)=>i).sort(()=>r()-.5)
   for(let i=r.whole(1,3);i--;)this.walk(r.span(.12,.88))
   this.launch(r.span(.12,.3));if(r()<.6)this.launch(r.span(.55,.75))
-  this.pair=[{x:405,y:314,s:1,o:r.span(0,20)},{x:485,y:334,s:.59,o:r.span(0,20)}]
+  this.pair=[{x:405,y:328,s:1,o:r.span(0,20)},{x:485,y:348,s:.59,o:r.span(0,20)}]
   this.away={at:r.span(22,50),n:0}
  }
  cloud(o){const {r}=this,q=decks[o.deck];return Object.assign(o,{y:r.span(...q.y),s:r.span(...q.s),v:r.span(...q.v),a:r.span(...q.a),k:r.whole(0,3),flip:r()<.5,turn:r.span(...q.turn),o:r.span(0,60)})}
@@ -248,7 +249,10 @@ export class LanternScene{
   for(const o of this.windows)if(o.on>.02){c.globalAlpha=o.on;const q=o.q;poly(c,'#f0992f',...q);poly(c,'#ffc460',mix(q[0],q[2],.28),q[1]+1.5,mix(q[0],q[2],.72),q[3]+1.5,mix(q[6],q[4],.72),q[5]-4,mix(q[6],q[4],.28),q[7]-4)}
   c.globalAlpha=1
   this.water(c,dark)
-  near.sort((a,b)=>a[1].y-b[1].y);for(const [b,q] of near)this.boat(c,b,q,dark)
+  near.sort((a,b)=>a[1].y-b[1].y)
+  for(const [b,q] of near)if(q.y<573)this.boat(c,b,q,dark)
+  drawLeviathan(c,this)
+  for(const [b,q] of near)if(q.y>=573)this.boat(c,b,q,dark)
   for(const o of this.lamps)this.hang(c,o,dark)
   for(const f of this.fish)this.leap(c,f)
   this.swallows(c)

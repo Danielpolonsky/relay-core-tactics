@@ -61,3 +61,9 @@
  39%,100%{opacity:0;transform:translate(48px,18px)}
 }
 @keyframes reed-bank{0%,100%{transform:skewX(-2deg)}41%{transform:skewX(7deg)}59%{transform:skewX(3deg)}70%{transform:skewX(4.7deg)}}
+/* The living river (river.js) stands in for the painted ground of Last Ferry.
+   The birds stay, and the painting returns whenever the river is not drawn. */
+#river{position:absolute;z-index:0;display:none;pointer-events:none;background:#18383d}
+body.river-on #river{display:block}
+body.river-on #board[data-field="0"] .ff-land>g>:not(.lively),
+body.river-on #board[data-field="0"] .lively>:not(.skimming){visibility:hidden}

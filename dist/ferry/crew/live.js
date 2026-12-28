@@ -29,7 +29,7 @@ const PROPS={orb:'spark',bolt:'bolt',bomb:'bomb',shield:'disc',arrow:'arrow',nut
 
 let stage=null,wardrobe=null,box=null,under=null,skin=null,over=null,top=null,A=null,C=null
 let broken=false,raf=0,then=0,clock=0,view=null,ticks=0,cost=0,lean=false,cue=null,holding=()=>false,match='',length=0,latest=null,asleep=false
-const actors=new Map(),leaving=[],ghosts=[],shards=[],later=[],fx=new Fx()
+const actors=new Map(),leaving=[],ghosts=[],shards=[],later=[],fx=new Fx(),guests=new Set()
 
 const still=()=>document.body.classList.contains('reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches
 export const on=()=>!broken&&document.body.classList.contains('ferry-ui')&&!still()
@@ -65,7 +65,7 @@ function dress(){
 // Hand the board back to the drawn figures.
 function retire(){
  for(const a of [...actors.values(),...leaving]){a.el?.classList.remove('crew-live','crew-soon');if(stage&&a.puppet)stage.drop(a.puppet)}
- actors.clear();leaving.length=ghosts.length=shards.length=later.length=0;fx.clear();match=''
+ actors.clear();leaving.length=ghosts.length=shards.length=later.length=0;fx.clear();guests.clear();match=''
  const board=$('board'),readings=$('ff-readings'),effects=$('effects')
  if(board&&readings&&readings.parentNode===top)$('tokens').after(readings)
  if(board&&effects&&effects.parentNode===top){const p=$('plaques');p?.parentNode===board?p.before(effects):board.append(effects)}
@@ -287,7 +287,7 @@ export const order={
  // An order that helps instead of hurting: the same body, the same clock.
  act(uid,t,{from,to=[],K=1,gesture='',prop=''}){
   const a=actor(uid),p=a.puppet,rate=speed(K),kind=gesture?kindOf(gesture):'raise',c=a.lib.clips[kind]||a.lib.clips.raise,lead=(to.length?70:20)*K,beat=c.beat/rate*1000
-  const thrown=to.length&&!['slam','whirl','guard','sweep'].includes(kind)?shotOf(a,kind,prop):null,d=to[0]?hypot(to[0].x-from.x,to[0].y-from.y):0,flight=thrown?airtime(thrown,d)*K:0
+  const thrown=prop!==false&&to.length&&!['slam','whirl','guard','sweep'].includes(kind)?shotOf(a,kind,prop):null,d=to[0]?hypot(to[0].x-from.x,to[0].y-from.y):0,flight=thrown?airtime(thrown,d)*K:0
   cue(t,()=>{if(to[0])p.toward(to[0].x-from.x,to[0].y-from.y)})
   cue(t+lead,()=>{p.span=60;p.play(kind,{aim:p.aim,rate,events:common(a)}).then(()=>settle(a))})
   if(thrown)cue(t+lead+beat,()=>{for(const q of to.slice(0,5))launch(a,thrown,q,flight,{kind:true})})
@@ -299,7 +299,7 @@ export const order={
  },
  cheer(uid,t){const a=actor(uid);cue(t,()=>{const p=a.puppet;if(!p.clip&&!p.move&&!a.cold)p.play('ready',{events:common(a)})})},
  // Contact, on someone or something.
- hit(uid,at,when,dir,{by='',power=1,striker='',broken=false,held=false}={}){
+ hit(uid,at,when,dir,{by='',power=1,striker='',broken=false,held=false,painted=false}={}){
   const a=uid&&actor(uid),T=TONE[guildOf(by)]||TONE.forge
   // Nothing got through: they are already behind their guard when it lands.
   if(held&&a?.puppet&&!a.cold){
@@ -308,9 +308,12 @@ export const order={
   }
   cue(when,()=>{
    const p=a?.puppet,s=striker&&actor(striker),q=p&&!a.hidden?chest(p):[at.x,at.y+FOOT-26],stop=power>1?.115:.075
-   fx.impact(q[0]-dir.x*(held?17:9),q[1]-dir.y*(held?12:5),dir.x,dir.y,held?{power:.72,colors:['#cdf1f6',CREAM],core:'#cdf1f6'}:{power,colors:T.colors,shape:T.shape,core:T.core})
-   if(guildOf(by)==='snow')fx.frost(at.x-dir.x*14,at.y+FOOT,6)
-   fx.ripple(at.x,at.y+FOOT,1.1)
+   // `painted`: the order's own effect draws the contact. The body still takes it.
+   if(!painted){
+    fx.impact(q[0]-dir.x*(held?17:9),q[1]-dir.y*(held?12:5),dir.x,dir.y,held?{power:.72,colors:['#cdf1f6',CREAM],core:'#cdf1f6'}:{power,colors:T.colors,shape:T.shape,core:T.core})
+    if(guildOf(by)==='snow')fx.frost(at.x-dir.x*14,at.y+FOOT,6)
+    fx.ripple(at.x,at.y+FOOT,1.1)
+   }
    if(broken)fx.breakShield(at.x,at.y+FOOT,dir.x)
    if(s?.puppet&&s.strike?.near)s.puppet.stop=max(s.puppet.stop,stop)
    if(!p)return
@@ -326,6 +329,9 @@ export const order={
   if(actors.get(uid)===a){actors.delete(uid);leaving.push(a)}
   cue(when+8,()=>{a.fell=true;a.hidden=0;p.move=null;p.play('die',{events:common(a),hold:true,rate:1.12/max(.55,K)})})
  },
+ // Something else paints on the crew's two sheets each frame, under them and
+ // over them, in board units. Answers with the way to stop.
+ paint(draw){guests.add(draw);wake();return ()=>guests.delete(draw)},
  // The marks an order leaves, cut from the same paper. False: use the drawn one.
  mark(type,at,when,n=1){
   const x=at.x,y=at.y+FOOT,draw={
@@ -411,6 +417,7 @@ function paint(list){
  for(const a of list){for(const q of shards)if(q.p===a.puppet)splinter(q);stage.blit(a.puppet,quad(a.puppet),a.puppet.look)}
  for(const a of list)if(a.trail.length>2){fx.ribbon(a.trail,C,TONE[a.guild].trail);C.globalAlpha=1}
  fx.draw(C,'over')
+ for(const draw of guests)draw(A,C)
 }
 const SHADE=[.1,.14,.15]
 let blot=null
@@ -426,7 +433,7 @@ function splinter(s){
  for(const f of s.tris){const t=max(0,s.t-f.wait),fade=smooth((s.life-s.t)/.35),r=f.vr*t,c=cos(r)*fade,q=sin(r)*fade,mx=f.m[0]+f.vx*t*(1-.25*t),my=min(16+f.m[0]%9,f.m[1]+f.vy*t+780*t*t);for(const [x,y] of f.P){const dx=x-f.m[0],dy=y-f.m[1],[X,Y]=p.place(mx+dx*c-dy*q,my+dx*q+dy*c);out.push(X,Y,(x-BOX.x)/BOX.w,(y-BOX.y)/BOX.h,40)}}
  stage.blit(s.tag,out,s.look)
 }
-const acting=()=>leaving.length||shards.length||fx.list.length||[...actors.values()].some(a=>a.wait||a.slide||a.puppet&&(a.puppet.move||a.puppet.clip&&a.puppet.playing!=='fidget'))
+const acting=()=>guests.size||leaving.length||shards.length||fx.list.length||[...actors.values()].some(a=>a.wait||a.slide||a.puppet&&(a.puppet.move||a.puppet.clip&&a.puppet.playing!=='fidget'))
 const covered=()=>{const b=$('board');return document.hidden||!b?.getClientRects().length||!!document.querySelector('#modal-root .modal')&&!acting()}
 function nap(){clearTimeout(nap.t);nap.t=setTimeout(()=>covered()?nap():asleep?sync(...latest):wake(),160)}
 function wake(){if(!raf&&box?.isConnected&&!broken)raf=requestAnimationFrame(frame)}
