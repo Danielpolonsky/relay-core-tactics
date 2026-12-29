@@ -127,6 +127,12 @@ export class Fx{
   for(const s of [-1,1])this.add('over',.62,(c,u)=>{const k=ease(min(1,u*2.7));c.translate(x+s*mix(30,0,k),y-26);c.scale(s*1.15,1.15);c.globalAlpha=smooth(u*7)*smooth((1-u)*3.4);c.rotate(mix(.5,0,k));c.fillStyle=SHIELD;c.fill(HALF);c.strokeStyle='#cdf1f6';c.lineWidth=1.8;c.stroke(HALF)},{delay})
   this.add('over',.3,(c,u)=>{c.translate(x,y-26);c.globalAlpha=1-u;c.strokeStyle='#eaffff';c.lineWidth=4*(1-u);c.beginPath();c.arc(0,0,mix(14,36,ease(u)),0,TAU);c.stroke()},{delay:delay+.22})
  }
+ // A blow stopped by a shield: the same two halves, already shut. They give
+ // along its line and send sparks back. Only a gained shield closes from open.
+ guard(x,y,dx,dy){
+  for(const s of [-1,1])this.add('over',.4,(c,u,t)=>{const give=6*sin(PI*clamp(t/.18));c.translate(x+dx*give,y-26+dy*give*.6);c.scale(s*1.15,1.15);c.globalAlpha=smooth((1-u)*3);c.fillStyle=SHIELD;c.fill(HALF);c.strokeStyle='#cdf1f6';c.lineWidth=1.8;c.stroke(HALF)})
+  this.burst(x-dx*10,y-dy*8,26,6,{dir:atan2(dy,dx)+PI,spread:1.15,speed:125,up:70,colors:['#cdf1f6',CREAM],shape:'shard',life:.42,size:.6,drag:3})
+ }
  breakShield(x,y,dx){for(const s of [-1,1])this.add('over',.42,(c,u)=>{c.translate(x+s*24*ease(u)+dx*20*u,y-26+34*u*u);c.rotate(s*u*1.5);c.scale(s*1.15,1.15);c.globalAlpha=1-u*u;c.fillStyle=SHIELD;c.fill(HALF);c.strokeStyle='#cdf1f6';c.lineWidth=1.8;c.stroke(HALF)});this.burst(x,y,26,7,{colors:['#cdf1f6',SHIELD],shape:'shard',speed:130,life:.55,size:.8})}
  // Ice grows out of the water in a ring, holds, then drops away.
  crystals(x,y,radius,n=11,hold=.75){

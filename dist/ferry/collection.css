@@ -769,6 +769,35 @@
   .ferry-ui #modal-root .cp-content .cp-results {align-items:stretch!important}
   .ferry-ui #modal-root .cp-content .cp-results b {display:block!important}
   .ferry-ui #modal-root .cp-content .cp-results b,.ferry-ui #modal-root .cp-content .cp-notice {color:#1a544e!important}
+  /* Upgrade costs, linked action and first evolution. The action stays above the
+     dock while the sheet scrolls. */
+  .ferry-ui #modal-root .cp-content .cp-panel:has(.cp-panel-scroll) .cp-panel-footer {
+    position:sticky!important;bottom:0!important;z-index:2!important;
+    margin:0 -10px!important;padding:8px 10px 6px!important;
+    background:#fbe8c0!important;border-top:1px solid #d4a568!important;
+  }
+  .ferry-ui #modal-root .cp-content :is(.cp-costs,.cp-unlock) {
+    display:grid!important;gap:3px!important;padding:6px 8px!important;scroll-margin:8px 0 84px!important;
+    background:#fff8df!important;border:1px solid #d4a568!important;
+  }
+  .ferry-ui #modal-root .cp-content .cp-costs-both {font:600 14px/1.25 "Harbor text",system-ui,sans-serif!important;color:#203338!important}
+  .ferry-ui #modal-root .cp-content .cp-cost {
+    display:grid!important;grid-template-columns:22px 1fr auto minmax(76px,auto)!important;gap:8px!important;align-items:center!important;
+    font:600 14px/1.25 "Harbor text",system-ui,sans-serif!important;color:#203338!important;
+  }
+  .ferry-ui #modal-root .cp-content .cp-cost > em {font-style:normal!important;font-weight:700!important;text-align:right!important;color:#12605b!important}
+  .ferry-ui #modal-root .cp-content .cp-cost[data-short=true] > em {color:#862e1d!important}
+  .ferry-ui #modal-root .cp-content button.cp-linked {
+    display:grid!important;grid-template-columns:minmax(0,1fr) 12px!important;gap:1px 8px!important;align-items:center!important;
+    width:100%!important;min-height:48px!important;padding:7px 9px!important;text-align:left!important;
+    background:#ffdeaa!important;color:#242332!important;
+  }
+  .ferry-ui #modal-root .cp-content .cp-linked > b {font:bold 15px/1.2 "Bill serif",Georgia,serif!important;color:#833b29!important}
+  .ferry-ui #modal-root .cp-content .cp-linked > small {grid-column:1!important;font:500 13px/1.3 "Harbor text",system-ui,sans-serif!important;color:#203338!important}
+  .ferry-ui #modal-root .cp-content .cp-linked::after {
+    content:"›"!important;grid-area:1/2/3/3!important;font:700 20px/1 "Harbor text",system-ui,sans-serif!important;color:#a4442e!important;
+  }
+  .ferry-ui #modal-root .cp-content .cp-linked.cp-evo-ready {background:#fff8df!important;border:2px solid #216463!important}
   .ferry-ui #modal-root .spell-progression-page :is(.ref-ink-glyph,.ref-ink-line,.ref-ink-fallback,.ref-ink-gap) {all:revert!important;font:inherit!important;color:inherit!important}
   .ferry-ui #modal-root .spell-progression-page .sp-arrow path {fill:#1d5959;stroke:#174443}
   .ferry-ui #modal-root .spell-progression-page .fc-glyph {height:24px!important;width:24px!important;flex:none!important}

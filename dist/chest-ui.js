@@ -117,7 +117,7 @@ function general(api,id,generalHTML){
  const value=typeof generalHTML==='function'?generalHTML(id):'';
  return {name:g?.name||r?.name||'',content:typeof value==='string'&&value?value:robot(id,'S',156)};
 }
-export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,hub=null,onHub=()=>{},motion=true,sound=()=>{}}={}){
+export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack=()=>{},onLater,onDone=()=>{},onNavigate=()=>{},onChanged=()=>{},faceHTML,generalHTML,battleContext=null,openNow=false,hub=null,onHub=()=>{},motion=true,sound=()=>{}}={}){
  if(!host||!api||typeof api.getChests!=='function'||typeof api.openChest!=='function')throw Error('Chest inventory adapter unavailable.');
  const doc=host.ownerDocument;installCSS(doc);const root=doc.createElement('section');
  root.className='relay-chest-ui';root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.dataset.motion=motion===false?'reduced':'full';host.classList.add('relay-chest-host');host.replaceChildren(root);
@@ -251,6 +251,8 @@ export function mountChestUI(host,api,{initialView='gallery',chestId=null,onBack
    else{view='gallery';history=false;if(preferred!=='gallery'&&!found)error='No earned chest is available for that battle.';}
   }catch(e){if(!disposed){error=e?.message||'Chest inventory unavailable. Please retry.';view='loading';}}
   finally{busy=false;if(!disposed)render();}
+  // The result already offered this chest. Do not ask a second time.
+  if(openNow&&!disposed&&view==='victory'){openNow=false;void openSelected();}
  }
  async function openSelected(){
   if(busy||disposed)return;

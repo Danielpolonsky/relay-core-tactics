@@ -159,7 +159,7 @@ function paint(){
  const el=a.anchor=first(selector);
  if(el&&a.type!=='tip'){
   const r=el.getBoundingClientRect();
-  if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.account-page-scroll')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
+  if(el.closest('.dc-scroll,.wb-view,.dc-legacy,.setup-view,.account-page-scroll,.crew-progression-host')||r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:'instant'});
   el.classList.add('ferry-bell');
  }
  // The page goes grey around the one thing being explained, exactly as in a
@@ -299,7 +299,9 @@ function guide(id,automatic=false){
   const groups=notes(E.C,id);
   const sel=groups.length?'.gallery[data-gallery="'+id+'"] .gallery-sign':'.realm-header[data-realm="'+id+'"]';
   const tips=groups.length?[...groups.map(g=>g.name+' · '+g.tip),slots,
-   ...notes(E.C,'neutral').map(g=>'Neutral '+g.name+' · '+g.tip)]:factions[id].slice(1);
+   ...notes(E.C,'neutral').map(g=>'Neutral '+g.name+' · '+g.tip)]:factions[id].slice(1).map(t=>t.replace(
+    'Start beside a Trail Cache for a longer Move, up to three hexes.',
+    'Bramblefolk crew starting beside a ready Trail Cache may move one extra hex. Select Move to see your range.'));
   show({...base,demo,type:'faction',rows:[
    [sel,'Hold a unit during battle to inspect it. Try a preview of '+d.name+' here.','inspect'],
    [sel,'Test the command on '+(demo.target.team==='S'?'your ally':'the enemy')+'. No resources are spent.','general'],

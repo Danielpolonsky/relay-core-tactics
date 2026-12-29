@@ -38,6 +38,9 @@ function coffer(faction,opened){
  <path fill="#ffda82" d="${symbol}"/></g></g></g>`
 }
 
+// The closed chest alone, for a result that has just earned it.
+export const chestPicture=faction=>`<svg viewBox="136 46 148 97" data-faction="${Object.hasOwn(seals,faction)?faction:'robots'}" class="fp-chest-art" aria-hidden="true">${coffer(faction,false)}</svg>`
+
 const mushroom=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
  <path d="M-6-44Q0-17-16 0L-10 4L1-2L8 0L18 2Q4-12 7-45Z" fill="#efb47f"/>
  <path d="M0-44Q2-17 9-3L19 2Q6-16 7-45Z" fill="#c47b61"/>

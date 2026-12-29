@@ -11,7 +11,9 @@ test('Every occurrence of rules vocabulary links, including former glossary gaps
  assert.equal(keys.filter(k=>k==='shield').length,2);assert.equal(parts.map(p=>p.text).join(''),text);
 });
 test('Building, passive, general-command and evolved-form names use the current content',()=>{
- for(const b of content.buildings){const [part]=words.parts(b.name);assert.equal(part.key,'building_'+b.id);assert.ok(words.glossary[part.key][1].includes(b.text));}
+ for(const b of content.buildings){const [part]=words.parts(b.name);assert.equal(part.key,'building_'+b.id);const definition=words.glossary[part.key][1];
+  if(b.id==='acorn_cache'){assert.match(definition,/Bramblefolk crew starting a basic Move beside it may move one extra hex/);assert.doesNotMatch(definition,/maximum 3/);}
+  else assert.ok(definition.includes(b.text));}
  for(const c of content.characters){if(c.evolution)assert.equal(words.parts(c.evolution.name)[0].key,'form_'+c.id);if(c.passive?.type!=='family'&&c.passive){const key=words.parts(c.passive.name)[0].key;assert.ok(key.startsWith('passive_'+c.passive.type));assert.equal(words.glossary[key][0],c.passive.name);assert.equal(words.glossary[key][1],c.passive.text);}}
  for(const g of content.generals)assert.equal(words.parts(g.ability.name)[0].key,'command_'+g.id);
  assert.equal(words.parts('Power Generator')[0].key,'building_charge_generator');assert.equal(words.parts('Powered armor')[0].key,'passive_poweredArmor');

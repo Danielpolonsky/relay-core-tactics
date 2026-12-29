@@ -17,10 +17,10 @@ const load=file=>import(pathToFileURL(path.join(root,file)));
   await act({type:'starter',faction:'robots'});await read();
   // Fixture balances only. Everything after this goes through the real screens.
   const {createAuthoritativeCollectionStore}=await load('server/chest-service.mjs'),{releaseProgressionCatalog}=await load('server/progression-catalog.mjs'),{localStore}=await load('server/local-store.mjs'),{depositCopies}=await load('dist/progression/collection.js');
-  const catalog=releaseProgressionCatalog(),store=createAuthoritativeCollectionStore({store:localStore(path.join(data,'progression')),catalog});
+  const catalog=releaseProgressionCatalog(),action=catalog.byId.patch.signatureIds[0],store=createAuthoritativeCollectionStore({store:localStore(path.join(data,'progression')),catalog});
   const seed=fn=>store.transact('phonecheck',p=>{const q=structuredClone(p);fn(q);q.revision++;return {profile:q};});
-  await seed(q=>{q.items.patch.copies=9;q.items.sig_patch_up.copies=9;q.verifiedWins=6;q.gold=45;q.rewards.daily.forEach(d=>d.progress=d.goal);q.rewards.weekly.points=9;q.rewards.seasonal.points=11;q.rewards.reputation.robots={points:7,claimed:[]};q.wildcards.robots=20;
-   const locked=Object.values(catalog.byId).find(r=>r.collectible&&r.kind==='spell'&&!r.ownerId&&r.faction==='robots'&&!q.items[r.id]);depositCopies(catalog,q,locked.id,2);});
+  await seed(q=>{q.items.patch.copies=9;q.items[action].copies=9;q.verifiedWins=6;q.gold=45;q.rewards.daily.forEach(d=>d.progress=d.goal);q.rewards.weekly.points=9;q.rewards.seasonal.points=11;q.rewards.reputation.robots={points:7,claimed:[]};q.wildcards.robots=20;
+   const locked=Object.values(catalog.byId).find(r=>r.collectible&&!r.legacy&&r.kind==='spell'&&!r.ownerId&&r.faction==='robots'&&!q.items[r.id]);depositCopies(catalog,q,locked.id,2);});
   browser=await playwright.chromium.launch(browserLaunchOptions());
   const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:'block'}),errors=[];
   await ctx.addInitScript(s=>{localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,motion:false}));if(!localStorage.getItem('relay.account.v1'))localStorage.setItem('relay.account.v1',JSON.stringify(s));},{token,username:'phonecheck',displayName:'phonecheck',revision:signed.profile?.revision??signed.revision??0,decks:[],activeDeck:{},deckBase:[],activeBase:{}});
@@ -75,18 +75,18 @@ const load=file=>import(pathToFileURL(path.join(root,file)));
   let now=await saved();assert.equal(now.gold,before.gold-10);assert.equal(now.items.patch.level,2);await shot('crew-upgraded');
   await store.transact('phonecheck',q=>({profile:{...q,gold:3,revision:q.revision+1}}));
   await p.goto(base+'/?tab=factions');await synced();await tap('[data-open-faction="robots"]');await tap('.gallery-pick[data-unit-info="patch"]');
-  await p.locator('.cp-purse',{hasText:'Need 17 more Gold'}).waitFor();assert.ok(await p.locator('[data-cp-action=upgrade]').isDisabled());await shot('crew-short');
+  await p.locator('.cp-cost[data-short=true]',{hasText:'17 short'}).waitFor();assert.ok(await p.locator('[data-cp-action=upgrade]').isDisabled());await shot('crew-short');
   await tap('[data-cp-tab=research]');await p.locator('[data-cp-action=track]').waitFor();await shot('crew-research');
   // A crew member still to find shows its bar and cannot be researched.
-  const hidden=Object.values(catalog.byId).find(r=>r.collectible&&r.kind==='crew'&&r.faction==='robots'&&!now.items[r.id]).id;
+  const hidden=Object.values(catalog.byId).find(r=>r.collectible&&!r.legacy&&r.kind==='crew'&&(r.access??r.faction)==='robots'&&!now.items[r.id]).id;
   await p.goto(base+'/?tab=factions');await synced();await tap('[data-open-faction="robots"]');await tap('.gallery-pick[data-unit-info="'+hidden+'"]');await p.locator('.cp-content').waitFor();await shot('crew-locked');
   await tap('[data-cp-tab=research]');await p.locator('[data-research-state=locked]').first().waitFor();assert.equal(await p.locator('[data-cp-action=track]').count(),0);await shot('crew-locked-research');
   // Action cards: Gold on the upgrade, research pin, and a locked card's bar.
   await store.transact('phonecheck',q=>({profile:{...q,gold:60,revision:q.revision+1}}));
   await p.goto(base+'/?tab=decks');await synced();await p.locator('[data-catalog-tab="catalog"]').waitFor({timeout:20000});await tap('[data-catalog-tab="catalog"]');await p.locator('.dc-scroll [data-def-info]').first().waitFor();await shot('catalog');
-  await tap('.dc-scroll [data-def-info="sig_patch_up"]');await p.locator('.sp-gold-row').waitFor();await shot('action-upgrade');
-  await tap('[data-sp-upgrade]');await p.locator('.sp-message',{hasText:'Upgraded'}).waitFor();now=await saved();assert.equal(now.gold,50);assert.equal(now.items.sig_patch_up.level,2);
-  await tap('[data-sp-track]');await p.locator('[data-sp-track][aria-pressed=true]').waitFor();assert.equal((await saved()).tracked,'sig_patch_up');await shot('action-pinned');
+  await tap('.dc-scroll [data-def-info="'+action+'"]');await p.locator('.sp-gold-row').waitFor();await shot('action-upgrade');
+  await tap('[data-sp-upgrade]');await p.locator('.sp-message',{hasText:'Upgraded'}).waitFor();now=await saved();assert.equal(now.gold,50);assert.equal(now.items[action].level,2);
+  await tap('[data-sp-track]');await p.locator('[data-sp-track][aria-pressed=true]').waitFor();assert.equal((await saved()).tracked,action);await shot('action-pinned');
   const partial=Object.keys(now.discovery)[0];await tap('[data-sp-back]');await tap('.dc-scroll [data-def-info="'+partial+'"]');await p.locator('.sp-found').waitFor();await shot('action-locked');
   console.log('PASS crew and action upgrades, Gold, research and discovery at '+width+'x'+height);}
   assert.deepEqual(errors,[]);await ctx.close();

@@ -5,6 +5,7 @@ import {ferrySheet,insignia,levelFrameHint,inspectionHarbor,evolutionPrint} from
 import {RARITY_META} from '../rarity.js';
 import {evolutionArtHTML,evolutionArtKinds} from './evolution-art.js';
 import {renderResearchPanel,dismissResearchReceipt} from './research-view.js';
+import {upgradeGold} from './economy.js';
 const AS='progression/crew-art/',TABS=['upgrade','evolution','research'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const cap=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
@@ -68,7 +69,7 @@ function generalTraining(c,row,v,api){
  return `<section class="cp-general-training"><h3>General training</h3><p>Earn General XP in qualifying battles. Levels increase automatically.</p>${levelFrameHint(v.level)}<div class="cp-general-level">${img('star')}<b>${levels}</b><span>${v.xp} total XP</span></div>${v.growth.map(g=>`<div class="cp-general-stat">${img(growthIcon(g))}<span>${esc(g.label)}</span><b>${g.current}</b>${g.next!=null&&g.next!==g.current?img('exact-arrow')+'<b>'+g.next+'</b>':''}</div>`).join('')}${m?`<p class="cp-note">${v.level>=m.level?'Evolution available':'Next evolution at Lv '+m.level} · Choose in Evolution.</p>`:'<p class="cp-note">All evolution milestones selected.</p>'}</section>`;
 }
 function header(c,v,api,busy){
- const owned=v.status!=='locked',found=!owned&&v.discoveryRequired?v.discoveryCopies+' / '+v.discoveryRequired+' found':'',copies=v.copiesRequired==null?(owned?'Max level':found||'Not owned'):'Copies: '+v.copiesOwned+'/'+v.copiesRequired;
+ const owned=v.status!=='locked',found=!owned&&v.discoveryRequired?'Unlock: '+v.discoveryCopies+' / '+v.discoveryRequired+' copies':'',copies=v.copiesRequired==null?(owned?'Max level':found||'Not owned'):'Copies: '+v.copiesOwned+'/'+v.copiesRequired;
  return `<section class="cp-summary" aria-label="${esc(c.name)} crew details">
  <div class="cp-statline">${stats(c,v)}</div>
  <div class="cp-levelrow"><span class="cp-levelchip">${img('star')}<b class="cp-ink-line" aria-label="${owned?'Level '+v.level:'Locked'}">${owned?levelInk(v.level):'Locked'}</b></span><div class="cp-balance">${img('copies')}<div><b class="cp-ink-line" aria-label="${esc(copies)}">${v.copiesRequired==null?esc(copies):ink('copies-word','Copies:',11.5)+gap(3)+numerals(v.copiesOwned,12,'copy')+numerals('/',12)+numerals(v.copiesRequired,12,'copy')}</b>${bar(v.status==='max'?1:found?v.discoveryCopies:v.copiesOwned,v.status==='max'?1:found?v.discoveryRequired:v.copiesRequired||1)}</div></div></div>
@@ -95,22 +96,59 @@ export function upgradeState(v){
  const ready=cost!==null&&cost!==undefined&&v.level>0&&!v.requirements?.length&&(missing===0||wild===missing)&&!goldShort;
  return {cost,missing,wild,gold,goldShort,ready};
 }
+const plural=(n,one,many)=>n+' '+(n===1?one:many);
+export function upgradeLabel(v){
+ const u=upgradeState(v),copies=u.missing>0&&!u.wild;
+ if(u.cost==null)return 'Unavailable';
+ if(v.requirements?.length)return 'Linked level needed';
+ if(copies&&u.goldShort)return 'Need copies and Gold';
+ if(copies)return 'Need '+plural(u.missing,'more copy','more copies');
+ if(u.goldShort)return 'Need '+u.goldShort+' more Gold';
+ return 'Upgrade'+(u.wild?' · '+plural(u.wild,'wildcard','wildcards'):'')+' · '+u.gold+' Gold';
+}
+// What it takes to reach the first evolution choice. Null once it is reached.
+export function evolutionPath(v,api){
+ const m=v.milestones?.[0],costs=api.catalog.rules?.costs?.[v.rarity];
+ if(!m||!costs||v.copiesRequired==null||v.level<1||v.level>=m.level)return null;
+ let copies=0,gold=0;for(let L=v.level;L<m.level;L++){copies+=costs[L-1];gold+=upgradeGold(L);}
+ return {level:m.level,steps:m.level-v.level,copies,gold};
+}
+const wildcardFactions={robots:'Circuit',aliens:'Bloom',squirrels:'Bramblefolk',frost:'Rimebound'};
+function costRows(v){
+ const u=upgradeState(v),own=Math.min(v.copiesOwned,u.cost);
+ const wild=u.wild?`<p class="cp-note">Use ${u.wild} ${esc(wildcardFactions[v.wildcardFaction]||'faction')} wildcard ${u.wild===1?'copy':'copies'} with ${own} owned ${own===1?'copy':'copies'}.</p>`:'';
+ const line=(icon,label,value,short,state)=>`<div class="cp-cost" data-short="${short}">${img(icon)}<span>${label}</span><b>${value}</b><em>${state}</em></div>`;
+ return `<div class="cp-costs" role="group" aria-label="Cost of level ${v.level+1}">${
+  line('copies','Copies',v.copiesOwned+' / '+u.cost,u.missing>0&&!u.wild,u.wild?'+'+u.wild+' from wildcards':u.missing?u.missing+' short':'Ready')}${
+  line('gold','Gold',(v.goldOwned??0)+' / '+u.gold,u.goldShort>0,u.goldShort?u.goldShort+' short':'Ready')}${wild}</div>`;
+}
+const linkRow=(attrs,title,detail,busy,cls='')=>`<button type="button" class="cp-linked${cls}" ${attrs}${disabled(busy)}><b>${title}</b><small>${detail}</small></button>`;
+function linkedActions(c,api,busy,locked){
+ return (c.signatureCardIds||[]).map(id=>{
+  const d=api.content.cards?.find(x=>x.id===id);if(!d)return '';
+  const level=locked?0:api.view(id)?.level||0;
+  return linkRow(`data-cp-card="${esc(id)}"`,`${esc(d.name)}${level?' · Lv '+level:''}`,locked?'Action card. Unlocks with '+esc(c.name)+', then levels on its own.':'Action card. Levels on its own, not with '+esc(c.name)+'.',busy);
+ }).join('');
+}
+function evolutionLine(v,api,busy){
+ const path=evolutionPath(v,api);
+ return path?linkRow('data-cp-open="evolution"',`First evolution at Lv ${path.level}`,`${plural(path.steps,'upgrade','upgrades')} away: ${plural(path.copies,'copy','copies')} and ${path.gold} Gold in total. The choice itself is free.`,busy):'';
+}
 function upgradePanel(c,row,v,api,busy){
- const u=upgradeState(v),owned=v.level>0,atMax=v.status==='max',title=atMax?'Max Level':owned?'Level '+v.level:'Not unlocked';
+ const u=upgradeState(v),owned=v.level>0,atMax=v.status==='max',title=atMax?'Max Level':owned?'Level '+v.level:'Unlock '+c.name;
  const changes=(v.growth||[]).filter(g=>g.next!=null&&g.current!==g.next);
- const lv=owned&&!atMax?`<div class="cp-level-preview"><b class="cp-ink-line" aria-label="Lv ${v.level}">${levelInk(v.level,true)}</b>${img('exact-arrow')}<b class="cp-ink-line" aria-label="Lv ${v.level+1}">${levelInk(v.level+1,true)}</b></div>`:`<div class="cp-level-preview"><b>${esc(title)}</b></div>`;
+ const lv=owned&&!atMax?`<div class="cp-level-preview"><b class="cp-ink-line" aria-label="Lv ${v.level}">${levelInk(v.level,true)}</b>${img('exact-arrow')}<b class="cp-ink-line" aria-label="Lv ${v.level+1}">${levelInk(v.level+1,true)}</b>${v.copiesRequired!=null?'<span class="cp-costs-both">costs both</span>':''}</div>`:`<div class="cp-level-preview"><b>${esc(title)}</b></div>`;
  const values=owned?(atMax?(v.growth||[]).map(g=>`<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b></div>`).join(''):changes.map(g=>{
   return `<div class="cp-growrow">${img(growthIcon(g))}<span${String(growthLabel(g)).length>14?' data-long-label':''}>${growthLabel(g)==='Shield'?ink('shield-word','Shield',14):esc(growthLabel(g))}</span><b class="cp-ink-line">${numerals(g.current,16)}</b>${img('exact-arrow')}<b class="cp-ink-line">${numerals(g.next,16)}</b></div>`;
- }).join('')):`<p class="cp-note">Find ${v.discoveryRequired} ${esc(c.name)} copies in chests to unlock this crew${v.signatureIds?.length?' and '+(v.signatureIds.length===1?'its action card':'its '+v.signatureIds.length+' action cards'):''}. You have ${v.discoveryCopies}.</p>`;
+ }).join('')):`<div class="cp-unlock"><p class="cp-note"><b>First, unlock.</b> Find ${v.discoveryRequired} ${esc(c.name)} copies in chests. You have ${v.discoveryCopies}. No Gold needed.</p><p class="cp-note"><b>Then, level up.</b> Each level costs more copies plus Gold.</p></div>`;
  const campaign=api.campaign()?.tracks?.find(t=>t.faction===c.faction);
  const gate=v.requirements?.length?`<p class="cp-note">${v.requirements.map(g=>esc(api.catalog.byId[g.id]?.name||g.id)+' Lv '+g.level).join(' · ')} needed.</p>`:'';
- const missing=owned&&!atMax&&u.missing?(u.wild?`<p class="cp-note">Use ${u.wild} ${esc(({robots:'Circuit',aliens:'Bloom',squirrels:'Bramblefolk',frost:'Rimebound'})[v.wildcardFaction]||'faction')} wildcard ${u.wild===1?'copy':'copies'} with ${Math.min(v.copiesOwned,u.cost)} owned copies.</p>`:`<p class="cp-note">Need ${u.missing} more ${u.missing===1?'copy':'copies'}.</p>`):'';
- const purse=owned&&!atMax?`<p class="cp-note cp-purse">${img('gold')}<span>${u.goldShort?'Need '+u.goldShort+' more Gold. ':''}You have ${v.goldOwned??0} Gold.</span></p>`:'';
+ const costs=v.copiesRequired!=null?costRows(v):'';
  const available=owned&&v.milestones.some(m=>!m.selectedId&&m.ready);
- const cue=available?'<p class="cp-note" data-user-text><b>Evolution available now.</b></p>':'';
+ const cue=available?linkRow('data-cp-open="evolution"','Evolution available now.','Choose one free. It uses no copies or Gold.',busy,' cp-evo-ready'):'';
  const ownMsg=owned&&campaign&&!campaign.owned?`<p class="cp-note">Faction starter deck is still locked in Campaign.</p>`:'';
- return `<div class="cp-upgrade">${lv}${levelFrameHint(v.level)}<div class="cp-growlist">${cue}${values||(atMax?'':'<p class="cp-note" data-user-text>No stat change. '+esc(nextCrewBenefit(row,v))+'</p>')}</div>${gate||missing||ownMsg}${purse}
- <div class="cp-action-line">${owned?button(atMax?'Max Level':'Upgrade'+(u.wild?' · '+u.wild+(u.wild===1?' wildcard':' wildcards'):'')+' · '+u.gold+' Gold','upgrade',busy||!u.ready):button('Find copies','campaign',busy)}</div></div>`;
+ return `<div class="cp-upgrade">${lv}<div class="cp-growlist">${cue}${costs}${values||(atMax?'':'<p class="cp-note" data-user-text>No stat change. '+esc(nextCrewBenefit(row,v))+'</p>')}${linkedActions(c,api,busy,!owned)}${evolutionLine(v,api,busy)}${levelFrameHint(v.level)}</div>${gate||ownMsg}
+ <div class="cp-action-line">${owned?button(atMax?'Max Level':upgradeLabel(v),'upgrade',busy||!u.ready):button('Find copies','campaign',busy)}</div></div>`;
 }
 const artSig=new Set('build_acorn_cache build_arc_turret build_charge_generator build_mycel_root build_phase_gate build_relay_pylon build_spore_organ build_tunnel_entrance cmd_bolt cmd_cleanse cmd_dash cmd_guard cmd_jam cmd_mark cmd_repair cmd_shove cmd_strike cmd_swap fac_barrage fac_bloom fac_cache fac_discharge fac_exchange fac_forage fac_grid fac_miasma fac_overcharge fac_picnic fac_pincer fac_rail fac_rally fac_reboot fac_rime_flashfreeze fac_rime_frostbite fac_rime_icebolt fac_rime_shatter fac_rime_shelter fac_rime_slide fac_rime_snowdrift fac_rime_whiteout fac_rupture fac_seed fac_tendrils fac_vent sig_architect_siege sig_backstep sig_bastion_battery sig_bastion_siege sig_brace sig_bramble_stampede sig_bramble_wall sig_brood_chorus sig_brood_pool sig_burrow_trap sig_burrow_tunnel sig_consume_signal sig_drift_froststep sig_drift_skate sig_eclipse_dark sig_eclipse_nova sig_flint_bomb sig_flint_slingshot sig_flurry_pounce sig_flurry_snowball sig_glaze_compress sig_glaze_polish sig_grafter_husk sig_grapple sig_hail_hailstone sig_hail_storm sig_hazel_feast sig_hazel_harvest sig_hoarfang_fang sig_hoarfang_howl sig_icicle_cut sig_icicle_pierce sig_intercept sig_kingnut_crown sig_kingnut_decree sig_leech_drain sig_leech_harvest sig_link_line sig_lunge sig_maple_pantry sig_maple_trade sig_maw_bite sig_maw_tug sig_meltwick_glow sig_meltwick_trail sig_molt_adapt sig_molt_shed sig_mycel_grow sig_mycel_web sig_nexus_awakening sig_nexus_fold sig_nib_cache sig_nib_volley sig_oak_ram sig_oak_shelter sig_oracle_doom sig_oracle_vision sig_patch_up sig_permafrost_avalanche sig_permafrost_fist sig_pip_pocket sig_pip_scamper sig_primer sig_prism_ray sig_prism_shell sig_pulse sig_reel_in sig_relay_gate sig_relay_orders sig_repulsor sig_ricochet sig_rimeguard_shell sig_rimeguard_shelter sig_scatterburst sig_scout_ambush sig_scout_signal sig_siphon sig_sleet_feather sig_sleet_read sig_slipstream sig_snatch sig_snowcap_blanket sig_snowcap_cocoa sig_tag sig_thorn_barb sig_thorn_snare sig_tuck_ransom sig_tuck_rob sig_vesper_bloom sig_vesper_seed sig_volt_arc sig_volt_capacitor sig_waykeeper_decoy sig_whiteout_deepfreeze sig_whiteout_veil sig_willow_rally sig_willow_trail sig_wisp_rift sig_wisp_veil tricks war'.split(' '));
 const paintedSig=new Set('sig_brace sig_burrow_tunnel sig_drift_skate sig_eclipse_nova sig_flurry_pounce sig_grapple sig_maple_trade sig_oracle_vision sig_patch_up sig_rimeguard_shell sig_slipstream sig_snowcap_cocoa sig_thorn_snare sig_tuck_rob sig_willow_trail sig_wisp_rift'.split(' '));
@@ -145,6 +183,7 @@ function evoPanel(c,v,selectedMilestone,selected,busy,expanded=false,flow=false)
     <button type="button" class="cp-branch-text" data-cp-detail="${esc(ch.id)}" aria-label="Read full ${esc(ch.name)} description" title="${esc(ch.summary)}">${esc(brief(ch))}<span class="cp-detail-label">Read full rule</span></button>
     ${ch.active?'<small class="cp-evo-state">Equipped</small>':ch.disabled?'<small class="cp-evo-state">Unavailable</small>':''}
   </article>`).join('')}</div>
+  ${v.level<=0||v.level<m.level?`<p class="cp-note cp-evo-cost" data-user-text>${v.level>0?'Upgrade '+esc(c.name)+' to Lv '+m.level+' first. ':'Unlock '+esc(c.name)+' first. '}Choosing costs no copies or Gold.</p>`:choose?`<p class="cp-note cp-evo-cost" data-user-text>${m.selectedId?'Switching is free.':'Free to choose. You can switch later.'}</p>`:''}
   <div class="cp-evoactions">${button(choose?(m.selectedId?'Switch':'Choose'):msg,'evolve',busy||!choose)}</div>
  </section>`;
 }
@@ -190,7 +229,7 @@ export function renderCrewProgression(api,{crewId,tab='upgrade',selectedMileston
  const c=[...(api.content.characters||[]),...(api.content.generals||[])].find(c=>c.id===crewId),r=api.catalog.byId[crewId];
  if(!c||!['crew','general'].includes(r?.kind))throw Error('Progression crew or General only');
  const general=r.kind==='general',v=api.view(crewId),p=api.snapshot();if(!TABS.includes(tab)||general&&tab==='research')tab='upgrade';
- const flow=general||expanded||passiveOpen||c.active===true||c.id!=='wisp'||typeof matchMedia==='function'&&matchMedia('(max-height:650px)').matches;
+ const flow=ferrySheet()||general||expanded||passiveOpen||c.active===true||c.id!=='wisp'||typeof matchMedia==='function'&&matchMedia('(max-height:650px)').matches;
  return `<div class="cp-content" data-crew-view="${esc(c.id)}" data-tab="${tab}" data-layout="${flow?'flow':'exact'}" data-kind="${general?'general':'crew'}">
   ${general?generalHeader(c,v,api,busy):header(c,v,api,busy)}${tabs(tab,busy,general)}
   <div class="cp-panel" id="crew-panel-${tab}" role="tabpanel" aria-label="${cap(tab)}">
@@ -251,7 +290,11 @@ export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='o
  };
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
  // Keep app's gallery navigation keyboard from treating this as a unit arrow.
- if(b.dataset.cpTab){tab=b.dataset.cpTab;notice='';expanded=false;passiveOpen=false;render('[data-cp-tab="'+tab+'"]');return;}
+ if(b.dataset.cpOpen==='evolution'){
+  const ms=get().milestones,target=ms.find(x=>!x.selectedId&&x.ready)||ms[0];
+  milestone=target?.id;selected=target?.choices.find(x=>x.ready)?.id||null;
+ }
+ if(b.dataset.cpTab||b.dataset.cpOpen){tab=b.dataset.cpTab||b.dataset.cpOpen;notice='';expanded=false;passiveOpen=false;render('[data-cp-tab="'+tab+'"]');return;}
  if(b.dataset.cpMilestone){const chosen=get().milestones.find(x=>x.id===b.dataset.cpMilestone);if(!chosen)return;milestone=chosen.id;selected=chosen.selectedId||chosen.choices.find(x=>x.ready)?.id||null;expanded=false;notice='';render('[data-cp-milestone="'+milestone+'"]');return;}
  if(b.dataset.cpChoice){selected=b.dataset.cpChoice;expanded=false;notice='';render('[data-cp-choice="'+selected+'"]');return;}
  if(b.dataset.cpDetail){selected=b.dataset.cpDetail;expanded=true;render('[data-cp-action="close-details"]');return;}

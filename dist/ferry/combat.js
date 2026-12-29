@@ -769,6 +769,12 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  const shove=start=>{shoved=true;let end=start;for(const m of shoves)end=Math.max(end,go(m,start,!TOGETHER.has(style)));return end}
  // Seen from this seat. A building carries no such class, so ask its side's crew.
  const rivalry=id=>{const team=(was(id)||now(id))?.team;return E.units(next).some(u=>u.team===team&&root(u.id)?.classList.contains('rival'))}
+ const felled=id=>ev.some(o=>['ko','buildingDestroyed'].includes(o.type)&&o.unitId===id)
+ const ending=(id,loss)=>{
+  if(!felled(id)||!loss.includes(ev.filter(o=>o.type==='damage'&&o.unitId===id).at(-1)))return ''
+  if(prev.phase==='ended'||next.phase!=='ended'||was(id)?.isBuilding)return 'ko'
+  return was(id)?.isGeneral||!E.units(prev).some(u=>u.isGeneral&&felled(u.id))?'final':'ko'
+ }
  const land=(hits,start,d,ranged,kind,by,spread=0,painted=false)=>{
   first??=start
   // One swing through several crew reaches them in turn, so each loss is read.
@@ -782,8 +788,10 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
    if(crew){
     const loss=hits.filter(h=>h.unitId===e.unitId),here=live(e.unitId),gone=!now(e.unitId)?.shield
     const held=!!now(e.unitId)?.position&&loss.every(h=>(h.absorbed||0)>=h.amount)&&!(e.absorbed&&gone)
-    crew.hit(here?e.unitId:'',v,when,away,{held,painted,by:by?.characterId,striker:!painted&&by&&live(by.id)?by.id:'',power:loss.reduce((n,h)=>n+h.amount,0)>1?1.35:1,broken:e.absorbed&&gone})
-    if(held||e.absorbed&&!gone)crew.mark('shield',v,when)
+    // What reached the heart sizes the blow. The one that fells is told apart,
+    // and so is the one that settles the match.
+    const cost=loss.reduce((n,h)=>n+h.amount-Math.min(h.amount,h.absorbed||0),0),fells=cost?ending(e.unitId,loss):''
+    crew.hit(here?e.unitId:'',v,when,away,{held,painted,by:by?.characterId,striker:!painted&&by&&live(by.id)?by.id:'',power:[1,1,1.2][cost]||1.4,broken:e.absorbed&&gone,caught:loss.some(h=>h.absorbed),spent:e.absorbed&&gone&&!cost,fells})
     if(!here&&root(e.unitId)&&now(e.unitId)?.position)held?brace(root(e.unitId),Math.max(0,when-120),1):wound(root(e.unitId),away,when)
     continue
    }

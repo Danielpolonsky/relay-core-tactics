@@ -230,7 +230,7 @@ function prepareLog(dialog){
    // Outcomes, medal names and crew names are summary text. Turning words in
    // them into rules buttons fragments both lines and focus order.
    for(const summary of dialog.querySelectorAll('.eyebrow,h2,p,.rs-table,.rs-mvp,.rs-record,.rs-earned'))summary.dataset.userText=''
-   dialog.querySelector('#rematch,#online-retry,#retry-training')?.insertAdjacentHTML('afterbegin',emblem('battle'))
+   dialog.querySelector('#rematch,#online-retry,#campaign-retry,#retry-training')?.insertAdjacentHTML('afterbegin',emblem('battle'))
    return
  }
  const plain=dialog.classList.contains('standard-sheet')&&!dialog.querySelector('.fp-mural,.painted-popup,.fc-detail,.crew-hero,.setup-shell,.rk-head,.rp-menu,.rv-mast,.battle-info,.fp-panel')&&!dialog.matches('.battle-evo-sheet,.reward-page:not(.result-sheet),.reserve-journal,.rope-pause,.battle-info,.fp-sheet')

@@ -1,3 +1,4 @@
+import {copyRoom} from './collection.js';
 // Presentation only: reads actual Research Points and verified receipts, never grants.
 import {robot,inkIcon} from '../art.js';
 import {ferrySheet,insignia} from '../ferry/insignia.js';
@@ -86,14 +87,16 @@ export function renderResearchPanel(c,v,p,api,busy=false){
   '<div class="cp-research-top"><div class="cp-research-portrait">'+portrait(c)+'</div><div class="cp-research-meter">'+
   '<b>Research locked</b><p class="cp-note" data-research-state="locked">Enter '+esc(gate.name)+' ('+int(gate.threshold)+' trophies) to research '+esc(c.name)+'.</p></div></div>'+
   '<p class="cp-note">'+(other?esc(otherName)+' stays pinned. You have '+point(s.points)+'.':'Pin an available crew member before battle to earn points.')+'</p></section>';
+ const kept=Math.min(reward,copyRoom(api.catalog,p,c.id)),units=(reward-kept)*v.wildcardUnitsPerCopy;
+ const payout=[kept&&kept+' '+esc(c.name)+' '+(kept===1?'copy':'copies'),units&&units+' wildcard units'].filter(Boolean).join(' + ');
  const note=gate?'Enter '+gate.name+' ('+gate.threshold+' trophies) to research '+c.name+'.':
    other?'Switching keeps your '+point(s.points)+'.':pinned?'Campaign awards points on the first qualifying win against each rival.':
-   'Pin a card you own before battle to earn points. Only the first qualifying win against each Campaign rival counts.';
+   'Pinning is free and leaves your deck alone. It picks which card earns copies from battles. Only the first qualifying win against each Campaign rival counts.';
  return '<section class="cp-research rp-research" aria-label="Research Points">'+
  '<div class="cp-research-top"><div class="cp-research-portrait">'+portrait(c)+'</div><div class="cp-research-meter"><b>'+esc(other?'Pinned: '+otherName:c.name+' crew only')+'</b>'+
  '<div class="cp-research-progress">'+img('exact-research-stamp')+'<div><b class="rp-point-label">'+esc(other?'Switch target to research':visiblePoints+'/'+s.goal+' Research Points')+'</b>'+bar(visiblePoints,s.goal)+'</div></div>'+
  pointsIcons(visiblePoints,s.goal,'cp-stamps')+'</div></div>'+
- '<div class="cp-reward">'+img('exact-gift')+'<b>Reward: '+reward+' '+esc(c.name)+' '+(reward===1?'copy':'copies')+'</b></div>'+
+ '<div class="cp-reward">'+img('exact-gift')+'<b>Reward: '+payout+'</b></div>'+
  '<div class="cp-results"><div>'+img('win')+'<span>Qualifying win<b>+'+point(int(rules.stampWin))+'</b></span></div><div>'+img('loss')+'<span>Qualifying loss or draw<b>+'+point(int(rules.stampLoss))+'</b></span></div></div>'+
  '<p class="cp-note" data-research-state="'+(gate?'locked':pinned?'active':other?'switch':'available')+'">'+esc(note)+'</p>'+
  '<div class="cp-action-line">'+(offer?button('Claim '+offer.count+' prior copies','claim',busy,'data-grant="'+esc(grant[0])+'"'):button(pinned?'Unpin '+c.name:other?'Switch to '+c.name:'Pin '+c.name,'track',busy))+'</div></section>';

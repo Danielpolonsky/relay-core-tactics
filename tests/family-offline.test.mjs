@@ -76,10 +76,23 @@ test('family upgrades respect the exact predecessor, repair cache misses and swi
  assert.equal(h.stats.skip,1);assert.ok(h.stats.max>0&&h.stats.max<=4);
  assert.equal(h.stores.get(h.prior),old);assert.equal(h.stats.claim,0);
  assert.ok(h.fetched.includes('ferry/land0.png'));
+ // The predecessor already has the family art and rules. Check both cache
+ // hits and repairs, independently of the release pins in menu-assets.
+ for(const file of new Set([...targets,...h.updated,'engine.js'])){
+  assert.ok(h.assets.has(file),file);
+  const refresh=h.updated.has(file)||!old.has(file);
+  assert.equal(h.fetched.includes(file),refresh,file);
+  assert.equal(h.copied.includes(file),!refresh,file);
+  assert.equal(await h.load(file+'?revision=1'),(refresh?'fresh:':'prior:')+file);
+ }
+ const missing=harness({online:false});
+ const partial=new Map(old);
+ for(const file of targets)partial.delete(file);
+ missing.stores.set(missing.prior,partial);
+ await missing.dispatch('install');
  for(const file of targets){
-  assert.ok(h.assets.has(file)&&h.fetched.includes(file),file);
-  assert.ok(!h.copied.includes(file),file);
-  assert.equal(await h.load(file+'?revision=1'),'fresh:'+file);
+  assert.ok(missing.fetched.includes(file)&&!missing.copied.includes(file),file);
+  assert.equal(await missing.load(file+'?revision=1'),'fresh:'+file);
  }
  for(const file of h.assets){
   if(h.updated.has(file)||!old.has(file))assert.ok(!h.copied.includes(file),file);

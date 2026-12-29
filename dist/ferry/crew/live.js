@@ -72,18 +72,23 @@ function retire(){
  $('cx-ink')?.remove();box?.remove()
  if(A)A.clearRect(0,0,under.width,under.height)
 }
+// The victory camera (app.js) moves the board and this glass by one transform, so
+// they stay together whether or not a frame is drawn. Lay out as if it were not
+// there, and give the sheets the pixels its closer view needs.
+const lens=()=>box?.style.transform||''
 function fit(){
- const board=$('board'),r=board.getBoundingClientRect(),vb=board.viewBox.baseVal
+ const board=$('board'),aim=lens(),zoom=aim?new DOMMatrixReadOnly(aim).a:1,vb=board.viewBox.baseVal;let r=board.getBoundingClientRect()
+ if(aim){const m=new DOMMatrixReadOnly(getComputedStyle(board).transform),width=r.width/m.a,height=r.height/m.a;r={width,height,left:r.left+(r.width-width)/2-m.e,top:r.top+(r.height-height)/2-m.f}}
  if(!r.width||!r.height||!vb?.width)return null
  const w=box.offsetParent||board.parentElement,o=w.getBoundingClientRect(),left=r.left-o.left+w.scrollLeft-w.clientLeft,up=r.top-o.top+w.scrollTop-w.clientTop
- const key=[left,up,r.width,r.height,vb.x,vb.y,vb.width,vb.height,devicePixelRatio].map(v=>Math.round(v*10)).join()
- if(view?.key===key)return view
+ const key=[left,up,r.width,r.height,vb.x,vb.y,vb.width,vb.height,devicePixelRatio,zoom].map(v=>Math.round(v*10)).join()
+ if(view?.key===key){view.aim=aim;return view}
  Object.assign(box.style,{left:left+'px',top:up+'px',width:r.width+'px',height:r.height+'px'})
- const d=min(2,devicePixelRatio||1,Math.sqrt(PIXELS/(r.width*r.height))),W=Math.round(r.width*d),H=Math.round(r.height*d)
+ const d=min(2*zoom,(devicePixelRatio||1)*zoom,Math.sqrt(PIXELS/(r.width*r.height))),W=Math.round(r.width*d),H=Math.round(r.height*d)
  for(const c of [under,skin,over])if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const s=min(r.width/vb.width,r.height/vb.height),cw=r.width/s,ch=r.height/s
  top.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.width} ${vb.height}`)
- view={key,s:s*W/r.width,x:vb.x-(cw-vb.width)/2,y:vb.y-(ch-vb.height)/2,w:cw,h:ch,W,H}
+ view={key,aim,s:s*W/r.width,x:vb.x-(cw-vb.width)/2,y:vb.y-(ch-vb.height)/2,w:cw,h:ch,W,H}
  return view
 }
 
@@ -197,6 +202,10 @@ const settle=a=>{const p=a.puppet;if(p&&a.state==='up')p.face(p.home,p.turn?.fli
 const speed=K=>1.15/max(.34,K)
 const actor=uid=>actors.get(uid)||leaving.find(a=>a.uid===uid)
 
+// How fast someone falls after being held `hold` seconds at the blow. Holding
+// longer than the shortest hit is won back here, so they are gone on time.
+export const fallRate=(length,rate,hold=0)=>length/(length/rate-max(0,hold-.075))
+
 // The part combat.js talks to. Times are milliseconds from the start of the
 // order; `cue` is combat's own clock, so blow, number and body stay together.
 export const order={
@@ -299,26 +308,33 @@ export const order={
  },
  cheer(uid,t){const a=actor(uid);cue(t,()=>{const p=a.puppet;if(!p.clip&&!p.move&&!a.cold)p.play('ready',{events:common(a)})})},
  // Contact, on someone or something.
- hit(uid,at,when,dir,{by='',power=1,striker='',broken=false,held=false,painted=false}={}){
+ hit(uid,at,when,dir,{by='',power=1,striker='',broken=false,held=false,painted=false,caught=false,fells='',spent=false}={}){
   const a=uid&&actor(uid),T=TONE[guildOf(by)]||TONE.forge
   // Nothing got through: they are already behind their guard when it lands.
-  if(held&&a?.puppet&&!a.cold){
+  // Stopped by the last of a shield, they brace all the same: it cost no health.
+  const braced=held||spent
+  if(braced&&a?.puppet&&!a.cold){
    const c=a.lib.clips.guard,rate=1.5
    if(c)cue(max(0,when-c.beat/rate*1000),()=>{const p=a.puppet;if(p.clip&&!['fidget','ready'].includes(p.playing)||p.move||a.wait||a.slide||a.fell)return;p.toward(-dir.x*50,-dir.y*50);p.play('guard',{aim:p.aim,events:common(a),rate}).then(()=>settle(a))})
   }
   cue(when,()=>{
-   const p=a?.puppet,s=striker&&actor(striker),q=p&&!a.hidden?chest(p):[at.x,at.y+FOOT-26],stop=power>1?.115:.075
+   const p=a?.puppet,s=striker&&actor(striker),q=p&&!a.hidden?chest(p):[at.x,at.y+FOOT-26],stop=fells?fells==='final'?.21:.165:braced?.06:power>1.3?.115:power>1?.1:.075
    // `painted`: the order's own effect draws the contact. The body still takes it.
+   // A shield that holds stays shut, a spent one parts, a wound is a star, and
+   // the blow that fells is the largest star over a figure gone to ink.
+   if(broken)fx.breakShield(at.x,at.y+FOOT,dir.x);else if(caught||held)fx.guard(at.x-dir.x*12,at.y+FOOT-dir.y*5,dir.x,dir.y)
    if(!painted){
-    fx.impact(q[0]-dir.x*(held?17:9),q[1]-dir.y*(held?12:5),dir.x,dir.y,held?{power:.72,colors:['#cdf1f6',CREAM],core:'#cdf1f6'}:{power,colors:T.colors,shape:T.shape,core:T.core})
+    if(!braced)fx.impact(q[0]-dir.x*9,q[1]-dir.y*5,dir.x,dir.y,{power:fells==='final'?2:fells?1.7:power,colors:T.colors,shape:T.shape,core:T.core})
     if(guildOf(by)==='snow')fx.frost(at.x-dir.x*14,at.y+FOOT,6)
-    fx.ripple(at.x,at.y+FOOT,1.1)
+    fx.ripple(at.x,at.y+FOOT,fells?1.7:braced?.7:1.1)
+    if(fells==='final')fx.ripple(at.x,at.y+FOOT,2.4,.12,.8)
    }
-   if(broken)fx.breakShield(at.x,at.y+FOOT,dir.x)
-   if(s?.puppet&&s.strike?.near)s.puppet.stop=max(s.puppet.stop,stop)
+   // Whoever struck waits no longer than a heavy hit always held them: their next
+   // step is already timed.
+   if(s?.puppet&&s.strike?.near)s.puppet.stop=max(s.puppet.stop,min(.115,stop))
    if(!p)return
-   p.look.flash=held?.45:1;p.look.flashTone=held?[.8,.94,.97]:[1,.96,.86];p.span=130;p.stop=max(p.stop,stop)
-   if(held&&p.clip&&p.playing==='guard')return
+   p.look.flash=braced?.45:1;p.look.flashTone=fells?SHADE:braced?[.8,.94,.97]:[1,.96,.86];p.look.kept=!!fells;p.span=130;p.stop=max(p.stop,stop);a.held=stop
+   if(braced&&p.clip&&p.playing==='guard')return
    if(abs(dir.x)+abs(dir.y)>.01){p.aim=[abs(dir.x),dir.y];p.face(p.home,dir.x>.05?-1:dir.x<-.05?1:undefined,.1)}
    if(!a.fell)p.play('hit',{events:common(a)}).then(()=>settle(a))
   })
@@ -327,7 +343,7 @@ export const order={
  fall(uid,when,K=1){
   const a=actor(uid),p=a.puppet;a.state='falling';a.wait=0;a.gone=0
   if(actors.get(uid)===a){actors.delete(uid);leaving.push(a)}
-  cue(when+8,()=>{a.fell=true;a.hidden=0;p.move=null;p.play('die',{events:common(a),hold:true,rate:1.12/max(.55,K)})})
+  cue(when+8,()=>{a.fell=true;a.hidden=0;p.move=null;p.play('die',{events:common(a),hold:true,rate:fallRate(a.lib.clips.die.length,1.12/max(.55,K),a.held)})})
  },
  // Something else paints on the crew's two sheets each frame, under them and
  // over them, in board units. Answers with the way to stop.
@@ -383,7 +399,7 @@ function advance(a,dt,p=a.puppet){
  // Frozen solid: nothing in them moves until something breaks the ice.
  const held=a.cold&&!p.clip&&!p.move&&!a.slide&&L.ice>.6
  if(!held)p.update(dt)
- L.flash=max(0,L.flash-dt*(p.stop>0?2:9));const c=p.clip,t=p.at
+ L.flash=max(0,L.flash-dt*(p.stop>0?L.kept?0:2:9));const c=p.clip,t=p.at
  L.dissolve=c?.melt?smooth((t-c.melt[0])/(c.melt[1]-c.melt[0])):c?.form?1-smooth((t-c.form[0])/(c.form[1]-c.form[0])):0;L.dir=c?.melt?.3:0;L.band=.11
  L.water=c?.water&&t<c.water?1:0
  if(L.alpha)L.ice=c?.ice?smooth((t-c.ice[0])/(c.ice[1]-c.ice[0])):mix(L.ice,a.cold?.78:min(3,a.chill)*.13,1-exp(-dt*(a.cold?14:5)))
@@ -434,7 +450,7 @@ function splinter(s){
  stage.blit(s.tag,out,s.look)
 }
 const acting=()=>guests.size||leaving.length||shards.length||fx.list.length||[...actors.values()].some(a=>a.wait||a.slide||a.puppet&&(a.puppet.move||a.puppet.clip&&a.puppet.playing!=='fidget'))
-const covered=()=>{const b=$('board');return document.hidden||!b?.getClientRects().length||!!document.querySelector('#modal-root .modal')&&!acting()}
+const covered=()=>{const b=$('board');return document.hidden||!b?.getClientRects().length||!!document.querySelector('#modal-root .modal')&&!acting()&&(view?.aim||'')===lens()}
 function nap(){clearTimeout(nap.t);nap.t=setTimeout(()=>covered()?nap():asleep?sync(...latest):wake(),160)}
 function wake(){if(!raf&&box?.isConnected&&!broken)raf=requestAnimationFrame(frame)}
 function frame(now){
@@ -442,7 +458,7 @@ function frame(now){
  if(covered()){then=0;nap();return}
  const board=$('board')
  const begun=performance.now();let left=then?min(.4,(now-then)/1000):.016;then=now
- if(!view||++ticks%20===0)fit();if(!view){raf=requestAnimationFrame(frame);return}
+ if(!view||view.aim!==lens()||++ticks%20===0)fit();if(!view){raf=requestAnimationFrame(frame);return}
  fx.wet=['0','4'].includes(board.dataset.field);if(board.dataset.field==='1')fx.dust=['#ffffff','#dceef2'];else fx.dust=['#f3e3c4','#d9c19a']
  // Newcomers: dressed at last, or tired of waiting for their entrance.
  for(const [uid,a] of actors){

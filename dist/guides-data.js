@@ -26,7 +26,7 @@ export const screens={
  ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"],.dl-order','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
  ],
  cards:[
- ['.cp-statline,.sp-upgrade-footer,.painted-popup','Each upgrade costs copies and Gold. Copies depend on rarity. Gold rises with level, up to level 15.'],
+ ['.cp-costs,.cp-unlock,.cp-general-xp,.sp-upgrade-footer,.painted-popup','Copies unlock a card. After that, each level costs copies and Gold together, up to level 15.'],
  ['.cp-growrow,.sp-upgrade','Compare current and upcoming values. Some levels leave combat stats unchanged.'],
  ['.cp-levelrow,.sp-action-footer','Surplus beyond level 15 becomes wildcards. Spend matching wildcards to cover missing copies.'],
  ['.cp-levelrow,.sp-action-footer','Wildcard units per copy · Common 2, uncommon 3, rare 4, epic 6, legendary 12.'],

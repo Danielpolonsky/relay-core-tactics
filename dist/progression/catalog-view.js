@@ -1,3 +1,4 @@
+import {copyRoom} from './collection.js';
 import {referenceLevel,referenceStat,referenceHeal,referenceCopies} from './reference-ink.js';
 import {evolutionArtHTML,evolutionArtKinds} from './evolution-art.js';
 import {ferrySheet,insignia,levelFrameHint,inspectionHarbor,evolutionPrint} from '../ferry/insignia.js';
@@ -61,7 +62,7 @@ function upgradePane(v,def,api,useWild,busy){
  let state;
  if(locked)state='<div class="sp-locked-note">This card is not collected.<p>Find its copies in chests, or unlock its faction in Campaign.</p><button data-sp-go-campaign class="sp-jade">Campaign</button></div>';
  else if(v.status==='reference')state='<p class="sp-empty-stat">This card is a reference and does not have its own collection level.</p>';
- else if(max)state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b><span>Mastered</span></div>'+rows+'<p class="sp-empty-stat">Maximum level reached.</p>';
+ else if(max)state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b><span>Mastered</span></div>'+rows+'<p class="sp-empty-stat">Maximum level reached.</p>'+researchRow(v,api,busy);
  else state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b>'+arrow+'<b>'+referenceLevel(v.level+1)+'</b></div>'+
    frameNote+(rows||plateau)+
 
@@ -72,9 +73,11 @@ function upgradePane(v,def,api,useWild,busy){
 // Any owned action card can be the one research target. The server applies the
 // same rule and pays the same Research Points as it does for crew.
 function researchRow(v,api,busy){
- if(!(v.level>0)||v.status==='max'||!api.catalog.rules.researchCopies||typeof api.track!=='function')return '';
- const goal=api.catalog.rules.stampCost,n=api.catalog.rules.researchCopies[v.rarity],points=api.snapshot().stamps||0;
- return '<div class="sp-research"><div><b>'+(v.tracked?'Researching this card':'Research')+'</b><small>'+(v.tracked?points+' / '+goal+' points. ':'')+'Every '+goal+' points pays '+n+' '+(n===1?'copy':'copies')+'.</small></div><button type="button" data-sp-track class="sp-rule-close" aria-pressed="'+v.tracked+'"'+(busy?' disabled':'')+'>'+(v.tracked?'Unpin':'Pin')+'</button></div>';
+ if(!(v.level>0)||(v.status==='max'&&!v.tracked)||!api.catalog.rules.researchCopies||typeof api.track!=='function')return '';
+ const goal=api.catalog.rules.stampCost,n=api.catalog.rules.researchCopies[v.rarity],p=api.snapshot(),points=p.stamps||0;
+ const kept=Math.min(n,copyRoom(api.catalog,p,v.itemId)),units=(n-kept)*v.wildcardUnitsPerCopy;
+ const payout=[kept&&kept+' '+(kept===1?'copy':'copies'),units&&units+' wildcard units'].filter(Boolean).join(' + ');
+ return '<div class="sp-research"><div><b>'+(v.tracked?'Researching this card':'Research')+'</b><small>'+(v.tracked?points+' / '+goal+' points. ':'')+'Every '+goal+' points pays '+payout+'.</small></div><button type="button" data-sp-track class="sp-rule-close" aria-pressed="'+v.tracked+'"'+(busy?' disabled':'')+'>'+(v.tracked?'Unpin':'Pin')+'</button></div>';
 }
 function copyMeter(v){const cost=v.copiesRequired;return v.level>0&&cost!=null?'<div class="sp-copy-row"><img src="'+esc(asset('exact-sp-copies.webp'))+'" alt=""><div><b>'+referenceCopies(v.copiesOwned,cost)+'</b><div class="sp-meter" role="progressbar" aria-label="Copies toward upgrade" aria-valuemin="0" aria-valuemax="'+cost+'" aria-valuenow="'+Math.min(cost,v.copiesOwned)+'"><i style="width:'+Math.max(0,Math.min(100,100*v.copiesOwned/cost))+'%"></i></div></div></div>':'';}
 function upgradeAction(v,api,useWild,busy,message){

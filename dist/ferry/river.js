@@ -174,6 +174,7 @@ const wanted=()=>globalThis.RELAY_RIVER!==false&&$('board')?.dataset.field==='0'
 const calmed=()=>document.body.classList.contains('reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches
 let cv=null,gl=null,U={},H={},wet=null,dry=null,pond=null,basin=null,bay=[0,0],ready=false,starting=null,broken='',lost=0,box=null,fitAt=-1e9
 let clock=REST,then=0,raf=0,frames=0,gap=33,tier=0,judged=0,poke=0
+let seat='' // where the board stood, and what it framed, at the last fit
 let rips=[],lanes=[],land=null,swell=null,gustAt=-9,flare=0,busyUntil=0
 const crew=new Map(),stir=[0,0],ferry={y:0,vy:0,a:0,va:0,lamp:0,vl:0}
 let latest=null,era=0,orderedUntil=0
@@ -274,11 +275,13 @@ function show(){
   on?board.style.setProperty('background','none','important'):board.style.removeProperty('background')}
  if(on){fit();if(box)track(true);wake()}
 }
+const stand=(r,v)=>[r.left,r.top,r.width,r.height,v.x,v.y,v.width,v.height].join()
 // ---- Where the painting sits. The camera and the hexes own this. -------------
 function fit(){
  fitAt=performance.now()
  const board=$('board'),wrap=board.closest('.board-wrap'),m=board.getScreenCTM(),vb=board.viewBox.baseVal,r=board.getBoundingClientRect(),w=wrap.getBoundingClientRect()
  if(!m||!vb.width||!r.width)return
+ seat=stand(r,vb)
  // Every canvas pixel lands on whole screen pixels, or the browser softens it again.
  const dpr=devicePixelRatio||1,snap=n=>Math.round(n*dpr)/dpr
  const x=snap(r.left),y=snap(r.top),wide=Math.max(1,Math.round(r.width*dpr)),tall=Math.max(1,Math.round(r.height*1.07*dpr)),w1=wide/dpr,h1=tall/dpr
@@ -414,10 +417,13 @@ function tick(now){
  raf=0;if(!shown||!ready)return
  if(!wanted()){show();return}
  if(calmed()){fit();track(true);draw();return}
+ if(covered()){raf=requestAnimationFrame(tick);then=0
+  // The result camera moves the board behind its sheet. The painting follows, then rests.
+  if(!document.hidden){const board=$('board'),r=board.getBoundingClientRect();if(r.width&&stand(r,board.viewBox.baseVal)!==seat){fit();draw()}}
+  return}
  // The last resort for a struggling phone: rest between events, not during them.
  if(tier>2&&!stirred()){then=0;draw();return}
  raf=requestAnimationFrame(tick)
- if(covered()){then=0;return}
  if(then&&now-then<(tier?47:30))return
  const took=then?now-then:33;then=now;const dt=Math.min(.05,took/1000);clock+=dt
  if(now-fitAt>600)fit();if(!box)return

@@ -2,9 +2,10 @@ import * as Ice from './family/ice.js';
 import {createUltimateUI} from './ultimate-ui.js';
 import {createAudio} from './ferry/audio.js';
 import {collectionFace,collectionPortrait,setCollectionLevels,collectionHeader,statGlyph} from './ferry/collection.js';
-import {inspectionHarbor} from './ferry/insignia.js';
+import {inspectionHarbor,insignia} from './ferry/insignia.js';
 import {mark as harborMark,wireMore} from './ferry/harbor.js';
 import {resultScene} from './ferry/results.js';
+import {chestPicture} from './ferry/progression.js';
 import {wireLanternHome} from './ferry/lantern-home.js';
 import * as Field from './ferry/field.js';
 import {savedPennants,deckCaseSlot} from './ferry/deck-house.js';
@@ -63,7 +64,7 @@ import * as Training from './training.js';
 import * as School from './training-save.js';
 import {notes,slots} from './guides-data.js';
 import * as Guides from './guides.js';
-import {createKeywords,installKeywordHelp} from './keywords.js';
+import {createKeywords,displayBuilding,installKeywordHelp} from './keywords.js';
 import {Lantern,battles} from './training-view.js';
 import {createArena} from './arena-ui.js';
 import {friendChoices,refreshMessage} from './family/online-rules.js';
@@ -246,7 +247,7 @@ function scopeCollectionLocal(verified){
   if(custom&&!savedDecks.some(x=>x.id===custom.id)&&collectionUI.scope!=='guest')custom=null;
  }catch(e){collectionError='Stored collection data could not be read safely.';}
 }
-let campaignCabinet=null,campaignRun=null,campaignPending=false,campaignOutcome=null;
+let campaignCabinet=null,campaignRun=null,campaignPending=false,campaignOutcome=null,campaignBefore=null;
 // A starter trial exists only for this page visit. It has no collection,
 // server room, match settlement, autosave slot or practice record.
 let starterTrial=null;
@@ -715,7 +716,7 @@ async function closeCanonicalView({navigate=true,leave=state.phase==='ended',pre
  // Only server-confirmed terminal assignments may be released. A paused battle remains resumable.
  if(leave&&canonicalReleaseBusy)return false;
  if(leave&&canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending){void canonicalResult();return false;}
- if(leave){canonicalReleaseBusy=true;const controls=[...document.querySelectorAll('#online-home,#online-retry,#online-campaign,#online-view-final,[data-ch-action=done],[data-ch-action=later]')].filter(b=>!b.disabled);for(const b of controls)b.disabled=true;try{await room.leave();clearSettledConnectionWarning();}catch(e){for(const b of controls)if(b.isConnected)b.disabled=false;if(/settlement is pending/i.test(e.message)&&canonicalView?.room?.phase==='ended'){canonicalView={...canonicalView,rewardPending:true};presentedReceipt=null;void canonicalResult();void room.resume().catch(()=>updateSettlementStatus());}else toast('Battle saved. Reconnect and retry returning to the menu.');return false;}finally{canonicalReleaseBusy=false;}}
+ if(leave){canonicalReleaseBusy=true;const controls=[...document.querySelectorAll('#online-home,#online-chest,#online-retry,#online-campaign,#online-view-final,[data-ch-action=done],[data-ch-action=later]')].filter(b=>!b.disabled);for(const b of controls)b.disabled=true;try{await room.leave();clearSettledConnectionWarning();}catch(e){for(const b of controls)if(b.isConnected)b.disabled=false;if(/settlement is pending/i.test(e.message)&&canonicalView?.room?.phase==='ended'){canonicalView={...canonicalView,rewardPending:true};presentedReceipt=null;void canonicalResult();void room.resume().catch(()=>updateSettlementStatus());}else toast('Battle saved. Reconnect and retry returning to the menu.');return false;}finally{canonicalReleaseBusy=false;}}
  room.stop();canonicalEntryMode=null;canonicalActive=false;canonicalView=null;onlineEnabled=false;onlineView=null;presentedReceipt=null;cancelEntry();try{await refreshCollection();}catch{}
  if(savedGame)({state,initial,log}=structuredClone(savedGame));else{state=E.createMatch({objective:'assault'});initial=structuredClone(state);log=[];}
  clearSelection();if(!preserveScreen){drawTiles();render();}if(navigate){welcome('battle');history.replaceState(null,'',location.pathname);}return true;
@@ -726,7 +727,10 @@ async function canonicalResult(){
  archiveMatch(room.state,null,room);
  if(canonicalView.rewardPending===true){showPendingSettlement(room,won);return;}
  clearSettledConnectionWarning();
- if(receipt&&id&&won){clearSettledConnectionWarning();presentedReceipt=receipt;showChests('victory',id,{receipt,battleContext:{rivalGeneralId:E.general(state,E.other(room.you))?.characterId||null,ownGeneralId:E.general(state,room.you)?.characterId||null,gold:receipt.credit?.gold||0},onFinish:()=>finishCanonicalResult(room,receipt)});return;}
+ const chest=receipt&&id&&won?canonicalView.reward.chest||{}:null;
+ const openEarned=()=>showChests('victory',id,{receipt,openNow:chest.status!=='opened',
+  battleContext:{rivalGeneralId:E.general(state,E.other(room.you))?.characterId||null,ownGeneralId:E.general(state,room.you)?.characterId||null,gold:receipt.credit?.gold||0},
+  onFinish:()=>finishCanonicalResult(room,receipt)});
  const suggestion=earlyDeckSuggestion(room);
  const retry=room.kind==='campaign'&&!won&&(room.stageId||receipt?.stageId);
  const timedOut=state.winner&&room.timedOutSeat;
@@ -734,10 +738,11 @@ async function canonicalResult(){
  const record=receipt?'Match record saved to your account.':'Final match position saved.';
  const outcome=outcomeFor(room.you),leave=room.kind==='campaign'?'Back to Campaign':'Back to menu';
  modal(`${resultPicture(room.you)}<div class="eyebrow">${esc(label)}</div><h2 class="reward-title">${outcomeTitle(outcome)}</h2>
-  <p class="result-reason">${esc(reason||outcomeReason(room.you))}</p><div class="rs-side">${healthHTML(room.you)}${receiptHTML(receipt)}
+  <p class="result-reason">${esc(reason||outcomeReason(room.you))}</p><div class="rs-side">${healthHTML(room.you)}${receiptHTML(receipt)}${chest?earnedChestHTML(chest):''}
   <p class="result-note" data-user-text>${esc(suggestion?.text||record)}</p>
-  <div class="modal-actions">${retry?'<button class="primary" id="online-retry">Try again</button>':''}<button class="${retry?'secondary':'primary'}" id="online-home">${leave}</button><button class="secondary" id="online-view-final">View final board</button>${suggestion?'<button class="secondary" id="online-campaign">Explore Campaign</button>':''}</div></div>`,resultSheet(outcome));
+  <div class="modal-actions">${chest?'<button class="primary" id="online-chest">'+(chest.status==='opened'?'View rewards':'Open chest')+'</button>':''}${retry?'<button class="primary" id="online-retry">Try again</button>':''}<button class="${retry||chest?'secondary':'primary'}" id="online-home">${chest&&chest.status!=='opened'?'Later':leave}</button><button class="secondary" id="online-view-final">View final board</button>${suggestion?'<button class="secondary" id="online-campaign">Explore Campaign</button>':''}</div></div>`,resultSheet(outcome));
  $('#online-view-final').onclick=closeModal;$('#online-home').onclick=()=>finishCanonicalResult(room,receipt);
+ if(chest)$('#online-chest').onclick=openEarned;
  if(retry)$('#online-retry').onclick=async()=>{
   if(canonicalBusy||canonicalReleaseBusy||canonicalView?.room?.id!==room.id)return;
   // Leave only the settled assignment. If release fails the old controls stay usable.
@@ -778,12 +783,12 @@ function showRewards(view='rewards'){
   onChests:id=>showChests('gallery',id,{onFinish:()=>showRewards(view)}),onChanged:()=>refreshCollection()});
 }
 const openHub=view=>view==='chests'?showChests():showRewards(view);
-function showChests(initialView='gallery',chestId=null,{receipt=null,battleContext=null,onFinish=null}={}){
+function showChests(initialView='gallery',chestId=null,{receipt=null,battleContext=null,openNow=false,onFinish=null}={}){
  if(!collectionUI?.authoritative){if(!account.signedIn)openPlayEntry();else toast(collectionError||'Connect to your account to view chests.');return;}
  const finish=onFinish??(()=>welcome('battle'));
  modal('<div class="relay-chest-page-host"></div>','welcome home progression-chest-page');
  const navigate=tab=>tab==='campaign'?campaignLink():tab==='ranked'?openRanked():welcome(tab);
- const mounted=mountChestUI($('.relay-chest-page-host'),collectionUI,{sound,faceHTML:id=>collectionFace(CA[id]||CH[id]),initialView,chestId,battleContext,hub:onFinish?null:chests=>rewardsView.hubStrip('chests',{...rewardsView.hubCounts(collectionUI),chests},'data-ch-action'),onHub:openHub,onBack:finish,onLater:finish,onDone:finish,onNavigate:tab=>{if(canonicalActive){void closeCanonicalView({navigate:false,leave:true}).then(ok=>{if(ok)navigate(tab);});}else navigate(tab);},onChanged:()=>refreshCollection(),motion:settings.motion});
+ const mounted=mountChestUI($('.relay-chest-page-host'),collectionUI,{sound,faceHTML:id=>collectionFace(CA[id]||CH[id]),initialView,chestId,battleContext,openNow,hub:onFinish?null:chests=>rewardsView.hubStrip('chests',{...rewardsView.hubCounts(collectionUI),chests},'data-ch-action'),onHub:openHub,onBack:finish,onLater:finish,onDone:finish,onNavigate:tab=>{if(canonicalActive){void closeCanonicalView({navigate:false,leave:true}).then(ok=>{if(ok)navigate(tab);});}else navigate(tab);},onChanged:()=>refreshCollection(),motion:settings.motion});
  screenRelease=typeof mounted==='function'?mounted:()=>mounted.destroy?.();
 }
 function openArenas(){
@@ -2313,8 +2318,8 @@ function effects(events,delay=0){if(Combat.enabled()){if(!Combat.tells(events)){
 async function commitCampaign(command,fromBot){
  if(campaignPending||(!fromBot&&!humanTurn())||(fromBot&&state.activeTeam!=='N'))return;
  campaignPending=true;busy=true;
- try{const out=await campaignCabinet.campaignTurn(campaignRun,fromBot?undefined:command,{expectedSequence:state.nextCommandSequence});
-   campaignOutcome=out.result;busy=false;commit(out.state.history.at(-1),fromBot,out.state);
+ try{const before=campaignCabinet.snapshot(),out=await campaignCabinet.campaignTurn(campaignRun,fromBot?undefined:command,{expectedSequence:state.nextCommandSequence});
+   campaignOutcome=out.result;if(out.result)campaignBefore=before;busy=false;commit(out.state.history.at(-1),fromBot,out.state);
  }catch(err){busy=false;toast(err.message);await campaignCabinet.refresh();const r=campaignCabinet.resumeCampaign();
    if(!r||r.runId!==campaignRun){location.replace('./campaign/');return;}if(r.state.nextCommandSequence!==state.nextCommandSequence){state=r.state;clearSelection();drawTiles();}render();}
  finally{campaignPending=false;}
@@ -2895,7 +2900,7 @@ function defSheet(id,back){const c=CA[id];if(!c)return;
  const collection=back==='decks'?document.querySelector('#modal-root > .overlay:has(.deck-catalog-home)'):null;
  const shelf=collection?.querySelector('.dc-scroll'), shelfY=shelf?.scrollTop||0;
  modal(paintedPopup({id:c.id,title:c.name,frame:inspectorFace(c,'S',c.energy),rarity:rarityLabel('card',c.id),rarityBadge:rarityBadge('card',c.id),rule,cost:c.energy,printedCost:c.energy,owner:owner?owner.name+' only':'Any crew',target,closeMode:'deck',
- extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p><p>${ciNums(linkify(b.text))}</p>`:owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
+ extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p><p>${ciNums(linkify(displayBuilding(b).text))}</p>`:owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
  if(collection){collection.classList.add('catalog-behind-inspector');collection.inert=true;collection.setAttribute('aria-hidden','true');$('#modal-root').append(collection);if(shelf)shelf.scrollTop=shelfY;}else $('#modal-root > .overlay')?.classList.add('inspection-harbor');
  wireClose();$('#def-back').onclick=()=>{if(collection?.isConnected){
   // The underlying collection was deliberately retained behind this inspector.
@@ -3850,10 +3855,38 @@ function healthHTML(seat){
 // Only totals named by the settled receipt are shown. Nothing is estimated.
 function receiptHTML(receipt){
  const rank=receipt?.ranked,xp=receipt?.generalXP?.xpGranted,earned=[];
- if(Number.isInteger(rank?.trophiesAfter)&&Number.isInteger(rank.change))earned.push(`<span><b>${rank.change>0?'+':rank.change<0?'−':''}${Math.abs(rank.change)}</b> trophies <small>${rank.trophiesAfter} total</small></span>`);
- if(xp>0)earned.push(`<span><b>+${xp}</b> general XP</span>`);
- if(receipt?.credit?.gold>0)earned.push(`<span><b>+${receipt.credit.gold}</b> Gold</span>`);
- return earned.length?`<div class="rs-earned">${earned.join('')}</div>`:'';
+ if(Number.isInteger(rank?.trophiesAfter)&&Number.isInteger(rank.change))earned.push(earnedHTML(harborMark('ranked'),(rank.change>0?'+':rank.change<0?'−':'')+Math.abs(rank.change),'Trophies',rank.trophiesAfter+' total',rank.change<0?'down':''));
+ if(Number.isSafeInteger(xp)&&xp>0)earned.push(earnedHTML(CH[receipt.generalXP.generalId]?Field.crewPortrait(receipt.generalXP.generalId):insignia('star'),'+'+xp,'General XP',CH[receipt.generalXP.generalId]?.name));
+ if(Number.isSafeInteger(receipt?.credit?.gold)&&receipt.credit.gold>0)earned.push(earnedHTML(insignia('gold'),'+'+receipt.credit.gold,'Gold'));
+ return earned.length?`<div class="rs-earned" role="group" aria-label="Earned">${earned.join('')}</div>`:'';
+}
+const earnedHTML=(art,amount,label,detail='',cls='')=>`<span class="${cls}" data-user-text><i aria-hidden="true">${art}</i><b>${amount}</b> <em>${label}</em>${detail?` <small>${esc(detail)}</small>`:''}</span>`;
+// The same chest the next page opens. Its contents stay sealed until then.
+const earnedChestHTML=chest=>`<div class="rs-chest" data-user-text>${chestPicture(chest.faction)}<span><small>Chest ${chest.status==='opened'?'opened':'earned'}</small><b>${esc(chest.name||'Battle chest')}</b></span></div>`;
+// Guest Campaign: the match is already saved on this device. Show what that
+// save actually changed, then hand over to the same map or unlock page.
+function campaignResult(){
+ const last=campaignOutcome,won=!!last?.won,after=campaignCabinet.snapshot(),general=E.general(state,'S')?.characterId;
+ // Only a first clear pays, and settling it moves the save by exactly two
+ // revisions. Anything else means another tab wrote too, so claim no totals.
+ const before=campaignBefore,exact=last?.firstClear&&before&&after.revision-before.revision===2&&Object.hasOwn(after.receipts,last.runId);
+ const gained=k=>exact?Math.max(0,(k(after)||0)-(k(before)||0)):0;
+ const receipt={generalXP:{generalId:general,xpGranted:gained(s=>s.generals[general]?.xp)},credit:{gold:gained(s=>s.gold)}};
+ const unlocked=last?.unlockedFaction,track=campaignCabinet.campaign().tracks.find(t=>t.opponents.some(o=>o.id===last?.opponentId));
+ const next=won&&!unlocked&&track?.opponents.find(o=>o.status==='ready');
+ const note=!won?'Your Campaign progress is saved on this device.':unlocked?'Deck unlocked. Saved on this device.':
+  last.firstClear?'Rival cleared.'+(next?' Next: '+next.name+'.':' Saved on this device.'):'You already earned this rival’s rewards.';
+ const outcome=outcomeFor('S'),go=()=>location.replace('./campaign/#'+(unlocked?'unlock:'+unlocked:'campaign'));
+ if(state.winner!==null)audio.result(won);
+ modal(resultPicture('S')+'<div class="eyebrow">Campaign <span class="result-rounds">'+plural(Math.ceil(state.globalTurn/2),'round')+'</span></div><h2 class="reward-title">'+outcomeTitle(outcome)+'</h2><p class="result-reason">'+esc(outcomeReason('S'))+'</p><div class="rs-side">'+storyHTML(null)+receiptHTML(receipt)+'<p class="result-note" data-user-text>'+esc(note)+'</p><div class="modal-actions">'+(won?'':'<button class="primary" id="campaign-retry">Try again</button>')+'<button class="'+(won?'primary':'secondary')+'" id="campaign-continue">'+(unlocked?'View faction unlock':won?'Continue Campaign':'Back to Campaign')+'</button></div></div>',resultSheet(outcome));
+ const back=$('#campaign-continue'),retry=!won&&$('#campaign-retry');
+ const lock=value=>{back.disabled=value;if(retry)retry.disabled=value;};
+ back.onclick=()=>{lock(true);go();};
+ if(retry)retry.onclick=async()=>{
+  lock(true);
+  try{await campaignCabinet.startCampaign(last.opponentId);location.href='./?campaign=battle';}
+  catch(err){lock(false);toast(err.message);}
+ };
 }
 async function settleCollectionResult(){
  if(!collectionUI||collectionUI.authoritative||!initial?.cabinetRun||!state?.cabinetRun||initial.cabinetOwner!==collectionUI.scope)return;
@@ -3864,7 +3897,7 @@ async function settleCollectionResult(){
  if(Object.keys(after.pending).length){const button=document.createElement('button');button.className='primary';button.textContent='Claim earned copies';button.onclick=()=>campaignLink('rewards');host.append(button);}
  }catch(err){if(host.isConnected)host.textContent='Collection reward not saved: '+err.message+' Reopen the result to retry.';}
 }
-function result(){if(replay)return;if(state.practiceSession)return practiceMenu();if(tutorial)return finishTutorial();if(starterTrial)return starterTrialMenu();if(campaignRun){location.replace('./campaign/#'+(campaignOutcome?.unlockedFaction?'unlock:'+campaignOutcome.unlockedFaction:'campaign'));return;}if(state.boardTest)return testMenu(true);if(onlineEnabled){onlineResult();return;}
+function result(){if(replay)return;if(state.practiceSession)return practiceMenu();if(tutorial)return finishTutorial();if(starterTrial)return starterTrialMenu();if(campaignRun){if(campaignOutcome)campaignResult();else location.replace('./campaign/#campaign');return;}if(state.boardTest)return testMenu(true);if(onlineEnabled){onlineResult();return;}
  // A stale tab or rejected final checkpoint still has a playable predecessor.
  // Never settle a result against that board. An explicit unsaved view also
  // opts out of pagehide writes, so opening a replay cannot resurrect it.
@@ -4123,7 +4156,7 @@ function drawInspectCard(id){
  const notes=(gone?ciNote('bad',robot(d.actor,team,40),`<b>${who} is permanently out.</b> This card can only be cycled.`):out?ciNote('warn card-owner-price',robot(d.actor,team,40),paid?`<b>${who} is ${owner.deployments?'knocked out':'in reserve'}.</b> Deploy ${who}: <b>${E.deployCost(state,owner)} energy</b>, then cast this card.`:`<b>${who} is out.</b> ${esc(returnLabel(owner))}. Cast this once ${who} is back.`):'')
   +(energy<cost?ciNote('warn',inkIcon('energy',24),`<b>Not enough energy.</b> You have ${energy}; this card costs ${cost}.`):'');
  modal(paintedPopup({guided:!!tutorial,id:d.id,title:d.name,frame:inspectorFace(d,team,cost),rarity:rarityLabel('card',d.id),rarityBadge:rarityBadge('card',d.id),rule:ciNums(linkify(shownText(d))),cost,printedCost:d.energy,owner:owner?CH[d.actor].name+' only':'Any crew',target:reach?.long??'',notes,
- extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${building.maxHealth} HP</p><p>${ciNums(linkify(building.text))}</p>`:''}),'painted-inspector');wireClose();
+ extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${building.maxHealth} HP</p><p>${ciNums(linkify(displayBuilding(building).text))}</p>`:''}),'painted-inspector');wireClose();
 }
 // Numbers in a rule stand out; tags and entities from the keyword pass are left alone.
 const ciNums=html=>html.replace(/(<[^>]+>|&[#\w]+;)|([+−]?\d+)/g,(m,keep,n)=>keep||`<b class="ci-n">${n}</b>`);
@@ -4722,8 +4755,8 @@ function focusFallenGeneral(){
  clearVictoryCamera();
  const p=fallenGeneralHex(),board=$('#board'),at=p&&`#tiles [data-hex="${E.key(p)}"]`;
  if(!board||!at||!$(at))return false;
- // #board-top is the matching overlay sheet when the ferry board uses one.
- const layers=[board,document.getElementById('board-top')].filter(Boolean).map(el=>({el,old:['transform','transition'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)])}));
+ // The crew's glass rides whole: figures, marks and numbers move with the board.
+ const layers=[board,document.getElementById('crew-stage')].filter(Boolean).map(el=>({el,old:['transform','transition'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)])}));
  const island=$('#island'),scene=island&&[island.getAttribute('transform'),island.style.transition];
  const refit=()=>aimVictoryCamera(false);
  victoryCamera={board,at,p,layers,island,scene,refit,base:getComputedStyle(board).transform||'none',crown:victoryCrown(p)};
@@ -4969,14 +5002,14 @@ upgradeMenuDetail(homeTab);
 if(collectionUI&&syncState==='saving')syncAccount();
 function inspectBuilding(id){return lessonView(drawInspectBuilding,id)}
 function drawInspectBuilding(id){
- const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],card=C.cards.find(c=>c.effect?.buildingId===d.id);
+ const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),card=C.cards.find(c=>c.effect?.buildingId===d.id);
  const frame=card?inspectorFace(card,b.team,card.energy):'<div class="field-portrait">'+buildingArt(d.id,b.team,130)+'</div>';
  modal(paintedPopup({id:d.id,title:d.name,frame,rarity:card?rarityLabel('card',card.id):rarityLabel('unit',d.id),
  rarityBadge:card?rarityBadge('card',card.id):rarityBadge('unit',d.id),rule:linkify(d.text),priceLabel:b.health+' / '+d.maxHealth+' HP',factsLabel:'Structure facts',
  owner:b.team===viewTeam()?'Your structure':'Rival structure',extra:'<p>'+(!E.buildingActive(state,b)?'Under construction · activates next own turn':d.faction==='robots'?(E.powered(state,b)?'Active · powered':'Active · disconnected'):'Active')+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Structure rules</button>'}),'painted-inspector field-inspector');wireClose();$('[data-field-codex]').onclick=()=>inspectStructureJournal(id);
 }
 function inspectStructureJournal(id){return lessonView(drawInspectStructureJournal,id)}
-function drawInspectStructureJournal(id){const b=state.buildings?.[id];if(!b)return;const d=CH[b.characterId],active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+buildingArt(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div class="book-stat health"><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div class="book-stat '+(d.faction==='robots'?'energy':'shield')+'"><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();$('[data-close]').onclick=()=>inspectBuilding(id);}
+function drawInspectStructureJournal(id){const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+buildingArt(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div class="book-stat health"><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div class="book-stat '+(d.faction==='robots'?'energy':'shield')+'"><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();$('[data-close]').onclick=()=>inspectBuilding(id);}
 function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){if(humanTurn()&&hasSelection()){dismissOrder();return}inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}
 function renderBuildings(){let layer=$('#building-tokens');if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='building-tokens';$('#tokens').before(layer);}const list=E.structures(state),ids=new Set(list.map(b=>'building-'+b.id));for(const el of [...layer.children])if(!ids.has(el.id))el.remove();
  for(const b of list){const d=CH[b.characterId],p=xy(b.position),active=E.buildingActive(state,b),on=active&&d.faction==='robots'&&E.powered(state,b),target=available.some(a=>actionFocus(a).some(v=>E.eq(v,b.position))),T=TEAM[b.team],w=d.name.length*6.4+18;let g=document.getElementById('building-'+b.id),fresh=false;if(!g){fresh=true;g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='building-'+b.id;g.dataset.buildingId=b.id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.onclick=e=>{e.stopPropagation();pickBuilding(b.id);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickBuilding(b.id);}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspectBuilding(b.id);}};g.setAttribute('aria-keyshortcuts','I');g.setAttribute('aria-description','Press I for full details');layer.append(g);}
@@ -4988,7 +5021,7 @@ function renderBuildings(){let layer=$('#building-tokens');if(!layer){layer=docu
  lines.innerHTML=links.map(([u,v])=>{const p=xy(u.position),q=xy(v.position),on=E.powered(state,u),pts=`x1="${p.x}" y1="${p.y+6}" x2="${q.x}" y2="${q.y+6}"`;return `<line ${pts} stroke="#102225" stroke-width="13" stroke-linecap="round" opacity=".9"/><line ${pts} stroke="${on?'#ffd23f':'#8fa3a0'}" stroke-width="7" stroke-linecap="round"/>${on?`<line class="circuit-flow" ${pts} stroke="#fff6c2" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 9"/>`:''}`;}).join('')+links.flatMap(l=>l).filter((n,i,a)=>a.indexOf(n)===i).map(n=>{const p=xy(n.position),on=E.powered(state,n);return `<circle cx="${p.x}" cy="${p.y+6}" r="9" fill="${on?'#ffd23f':'#8fa3a0'}" stroke="#102225" stroke-width="3"/>`;}).join('');}
 function badgeIcon(x,y,id,count){return `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="10.5" fill="#fbf4e4" stroke="#102225" stroke-width="2"/><g transform="translate(-8.4 -8.4) scale(.7)">${inkIcons[id]}</g>${count!=null?`<g transform="translate(8 7)"><circle r="6.5" fill="#102225"/><text y="3.4" text-anchor="middle" font-size="9" fill="#fff" class="disp">${count}</text></g>`:''}</g>`;}
 function wireSelectedText(){const text=$('#selected-details .selected-card-text');if(!text)return;requestAnimationFrame(()=>{if(!text.classList.contains('open'))text.classList.toggle('fits',text.scrollHeight<=text.clientHeight+1);});text.onclick=e=>{if(e.target.closest('[data-kw]'))return;textOpen=!textOpen;text.classList.toggle('open',textOpen);};}
-function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(!b){clearSelection();return;}const d=CH[b.characterId],active=E.buildingActive(state,b),isGun=['turret','cannon'].includes(b.kind),isGate=['tunnel','gate'].includes(b.kind),human=humanTurn(),ops=[...(isGun?[['fire','Fire · 1⚡'+(sharedRes(state.players[b.team]?.faction)?' + 1 '+sharedRes(state.players[b.team].faction):'')]]:[]),...(isGate?[['travel','Travel · 1⚡ + Move']]:[]),...(d.faction==='robots'?[['repair','Repair · 1⚡']]:[]),['dismantle','Dismantle · 1⚡']];$('#selected-details').innerHTML='<div class="sel-card '+d.faction+'"><div class="sel-head"><span class="sel-actor bld '+(b.team===viewTeam()?'':'enemy')+'">'+buildingArt(b.characterId,b.team,40)+'</span><div class="sel-title"><span class="sel-name">'+d.name+'</span><small class="sel-meta">'+b.health+' / '+d.maxHealth+' HP · <span class="building-state">'+(!active?'Under construction · activates next turn':d.faction==='robots'?(E.powered(state,b)?'Powered Circuit':'Disconnected: link to general, Volt or Generator'):'Active')+'</span></small></div></div><p class="selected-card-text '+(textOpen?'open':'')+'">'+linkify(d.text)+'</p></div><div class="building-actions">'+ops.map(([key,label])=>'<button data-building-mode="'+key+'" class="mode-btn '+(mode===key?'active':'')+'" '+(!human?'disabled':'')+'>'+label+'</button>').join('')+'</div>';wireSelectedText();
+function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(!b){clearSelection();return;}const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),isGun=['turret','cannon'].includes(b.kind),isGate=['tunnel','gate'].includes(b.kind),human=humanTurn(),ops=[...(isGun?[['fire','Fire · 1⚡'+(sharedRes(state.players[b.team]?.faction)?' + 1 '+sharedRes(state.players[b.team].faction):'')]]:[]),...(isGate?[['travel','Travel · 1⚡ + Move']]:[]),...(d.faction==='robots'?[['repair','Repair · 1⚡']]:[]),['dismantle','Dismantle · 1⚡']];$('#selected-details').innerHTML='<div class="sel-card '+d.faction+'"><div class="sel-head"><span class="sel-actor bld '+(b.team===viewTeam()?'':'enemy')+'">'+buildingArt(b.characterId,b.team,40)+'</span><div class="sel-title"><span class="sel-name">'+d.name+'</span><small class="sel-meta">'+b.health+' / '+d.maxHealth+' HP · <span class="building-state">'+(!active?'Under construction · activates next turn':d.faction==='robots'?(E.powered(state,b)?'Powered Circuit':'Disconnected: link to general, Volt or Generator'):'Active')+'</span></small></div></div><p class="selected-card-text '+(textOpen?'open':'')+'">'+linkify(d.text)+'</p></div><div class="building-actions">'+ops.map(([key,label])=>'<button data-building-mode="'+key+'" class="mode-btn '+(mode===key?'active':'')+'" '+(!human?'disabled':'')+'>'+label+'</button>').join('')+'</div>';wireSelectedText();
  $$('[data-building-mode]').forEach(el=>el.onclick=()=>{mode=el.dataset.buildingMode;actorId=['fire','dismantle'].includes(mode)?b.id:null;selectedAction=null;focused=null;recompute();if(mode==='dismantle')selectedAction=available[0]||null;finishSelection(mode==='dismantle');});
  if(['repair','travel'].includes(mode)){const crew=E.alive(state,b.team).filter(u=>!u.isGeneral&&E.dist(u.position,b.position)===1);$('#selected-details').insertAdjacentHTML('beforeend','<div class="actor-choices" data-label="'+(crew.length?'WHO USES IT?':'NO CREW BESIDE THIS BUILDING')+'">'+crew.map(u=>'<button data-actor="'+u.id+'" class="mode-btn '+(actorId===u.id?'active':'')+'">'+robot(u.characterId,b.team,22).replace('<svg ','<svg class="mini" ')+CH[u.characterId].name+'</button>').join('')+'</div>');$$('[data-actor]').forEach(el=>el.onclick=()=>chooseActor(el.dataset.actor));}
  let instruction=selectedAction?'Tap a highlighted target to act.':mode==='dismantle'?'Tap Dismantle to remove this building.':!active&&mode!=='repair'?'Still under construction.':mode==='fire'?b.fireUsedTurn===state.globalTurn?'This building already fired this turn.':!E.powered(state,b)?'Reconnect this building to power.':sharedRes(state.players[b.team].faction)&&state.players[b.team].resource<1?'Firing needs 1 shared '+sharedRes(state.players[b.team].faction)+'.':available.length?'Choose a highlighted enemy.':'No crew or buildings in range.':mode==='travel'?'Choose a crew member beside this entrance.':'Choose an adjacent robot to repair.';

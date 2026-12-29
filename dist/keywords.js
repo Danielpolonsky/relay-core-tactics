@@ -83,6 +83,14 @@ const BASE_ALIASES={
 };
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const escapeRE=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Printed rules are part of the save fingerprint. Only project the UI copy.
+export function displayBuilding(building){
+ if(building?.id!=='acorn_cache')return building;
+ const label=text=>text.replace('Crew starting a basic Move beside it get +1 Move (maximum 3).',
+  'Bramblefolk crew starting a basic Move beside it may move one extra hex. Select Move to see the current range.');
+ return {...building,text:label(building.text),points:building.points?.map(label)};
+}
+
 export function createKeywords(content,base=BASE_GLOSSARY){
  const glossary={...base,...EXTRA},aliases=Object.entries(BASE_ALIASES).flatMap(([key,words])=>words.map(word=>({key,word})));
  glossary.link=['Link family',"Per Link unit, first actual spell/command shield gain each turn shares 1 shield with an adjacent eligible Link ally. Shared/passive building shields cannot start shares.",{"short":"First spell/command shield gain shares 1 with adjacent Link.","points":["Per Link unit, first actual spell/command shield gain each turn shares 1 shield with an adjacent eligible Link ally.","Shared/passive building shields cannot start shares."]}];
@@ -101,7 +109,7 @@ export function createKeywords(content,base=BASE_GLOSSARY){
  rule('cleanse','Cleanse','Remove Mark, Spores, Root, Chill and Frozen. Removing cold grants Warm. Health and shields stay.');
  rule('surround','Supported target','A unit with Team strike gains +1 basic attack damage when another ally is adjacent to its target. Other units gain no automatic flank bonus.');
  const add=(key,title,description)=>{glossary[key]=[title,description];aliases.push({key,word:title});};
- for(const building of content.buildings||[])add('building_'+building.id,building.name,building.maxHealth+' health. '+building.text+' Build within 2 of crew; active next own turn start.');
+ for(const building of content.buildings||[])add('building_'+building.id,building.name,building.maxHealth+' health. '+displayBuilding(building).text+' Build within 2 of crew; active next own turn start.');
  for(const [id,words] of Object.entries({relay_pylon:['Pylon','Pylons'],charge_generator:['Generator','Generators'],arc_turret:['Turret','Turrets'],siege_cannon:['Cannon','Cannons'],acorn_cache:['Cache','Caches'],living_husk:['Husk','Husks'],decoy_drey:['Drey','Dreys','Decoy','Decoys']}))if(glossary['building_'+id])for(const word of words)aliases.push({key:'building_'+id,word});
  const passiveNames=new Map();
  for(const c of content.characters||[]){
