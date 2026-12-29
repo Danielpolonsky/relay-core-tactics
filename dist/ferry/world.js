@@ -2,7 +2,7 @@ import {themeProgress} from './progression.js'
 import {mark, crossing, emblem, dockFace, moreButton, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
 import {billKing} from './bill-king.js'
-const RELEASE_VERSION='0.15.1'
+const RELEASE_VERSION='0.15.2'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
   aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],
@@ -210,6 +210,16 @@ function harborSettings(panel){
    el.insertAdjacentHTML('beforeend',mark())
  }
  const privacy=panel.querySelector('.home-privacy-link')
+ if(!window.RELAY_STANDALONE&&/^https?:$/.test(location.protocol)){
+  const check=document.createElement('a')
+  check.className='relay-check-update'
+  check.href='./about/update/'
+  check.textContent='Check for updates'
+  check.onclick=event=>{
+   if(!navigator.onLine){event.preventDefault();check.textContent='Offline · tap to retry'}
+  }
+  panel.append(check)
+ }
  if(privacy)panel.append(privacy)
 }
 export function themeDialog(dialog,active){

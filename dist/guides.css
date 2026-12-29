@@ -419,12 +419,13 @@
  .guidebook #home-difficulty .log-caption{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:space-between!important;gap:2px 8px!important}
  .guidebook #home-difficulty b{color:var(--gb-link)!important;font:700 15px/1.2 var(--read)!important}
  .guidebook #secondary-settings-trigger{order:10!important;border-bottom:0!important}
- .guidebook .home-privacy-link,.guidebook .account-privacy a{
+ .guidebook .relay-check-update,.guidebook .home-privacy-link,.guidebook .account-privacy a{
   all:unset!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;cursor:pointer!important;
   color:var(--gb-link)!important;-webkit-text-fill-color:currentColor!important;font:600 14px/1.2 var(--read)!important;text-decoration:underline!important;text-underline-offset:3px!important
  }
+ .guidebook .relay-check-update{order:19!important}
  .guidebook .home-privacy-link{order:20!important}
- .guidebook :is(.home-privacy-link,.account-privacy a):focus-visible{outline:3px solid #b35a22!important;outline-offset:-2px!important}
+ .guidebook :is(.home-privacy-link,.account-privacy a,.relay-check-update):focus-visible{outline:3px solid #b35a22!important;outline-offset:-2px!important}
 
  /* Sign in, create, recover */
  .home-top:has(+.guidebook) b{font-family:"Bill serif",Georgia,serif!important}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b36">
+<meta name="robots" content="noindex">
+<title>Update Relay</title>
+<link rel="icon" href="../../icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at top,#275a60,#102b36 72%);color:#fff1ce;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,26rem);padding:2rem 1.4rem}
+img{display:block;margin:0 auto 20px;border-radius:21%}
+h1{margin:0;font:bold 2rem/1.2 Georgia,serif}
+p{margin:1rem auto 1.5rem;color:#e1ecdf}
+a,button{display:block;padding:13px 20px;min-height:48px;color:#ffe0a0;font:600 16px system-ui,sans-serif}
+.primary{color:#152d39;background:#ffd17b;border:2px solid #fce4b6;box-shadow:0 4px #a55d34;border-radius:12px;width:100%;text-decoration:none;margin-bottom:12px;cursor:pointer}
+[hidden]{display:none}
+</style>
+<script defer src="./update.js"></script>
+</head>
+<body>
+<main>
+<img src="../../icon.svg" width="84" height="84" alt="Relay">
+<h1>Relay update</h1>
+<p id="status" role="status">Checking for the latest version…</p>
+<button class="primary" id="retry" hidden>Try again</button>
+<a id="play" href="../../">Back to Relay</a>
+</main>
+</body>
+</html>

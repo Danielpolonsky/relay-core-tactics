@@ -60,8 +60,8 @@ for(const [version,orders,count] of [['legacy',content.cards.filter(c=>c.kind===
  assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261229-teach-e889a7b4d8aa39cf';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.1-ab47885b3174df98'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.1-ab47885b3174df98';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.2-0448a3db2882ce47'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -76,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='fe8eb5ea7d5fb304a3dfda5d087ae33cce36f423';
+ const cwd=fileURLToPath(at('')),base='496c044c559e4fac4971d5f0a746686852921dc7';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
