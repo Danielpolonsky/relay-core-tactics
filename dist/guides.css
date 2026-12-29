@@ -376,6 +376,19 @@
  }
  .guidebook.log-settings>*{flex:none!important}
  .guidebook .log-cap{display:block!important;order:-2!important;position:sticky!important;z-index:4!important;top:0!important;padding-top:4px!important}
+ .guidebook .log-cap h2{background:none!important;padding-bottom:3px!important}
+ .guidebook .log-cap .relay-version{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+  margin:0 auto!important;max-width:min(74%,260px)!important;
+  font:700 14px/18px var(--read)!important;letter-spacing:.045em!important;
+  color:#80351f!important;font-variant-numeric:tabular-nums!important
+ }
+ .guidebook .log-cap .relay-version::before,.guidebook .log-cap .relay-version::after{
+  content:""!important;flex:1!important;height:7px!important;
+  background:linear-gradient(var(--gb-ink),var(--gb-ink)) left center/calc(100% - 9px) 1px no-repeat,linear-gradient(#ab4229,#ab4229) right center/7px 7px no-repeat!important;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,calc(100% - 7px) 50%,calc(100% - 3.5px) 0,100% 50%,calc(100% - 3.5px) 100%,calc(100% - 7px) 50%,calc(100% - 7px) 100%,0 100%)!important
+ }
+ .guidebook .log-cap .relay-version::after{transform:scaleX(-1)!important}
  .guidebook .log-cap.scrolled{background:linear-gradient(#e6d0a2 88%,#e6d0a200)!important}
  .guidebook .log-cap .sr-only{all:revert!important}
  .guidebook .log-dismiss{

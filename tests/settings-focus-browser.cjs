@@ -18,11 +18,18 @@ async function check(browser,width,height){
   const press=async selector=>touch?page.tap(selector):page.click(selector)
   const active=async selector=>assert(await page.locator(selector).evaluate(e=>document.activeElement===e),'expected focus on '+selector)
   const gear='.art-settings summary',close='.log-dismiss',last='.home-privacy-link'
+  async function checkVersion(){
+   const tag=page.locator('.log-settings .relay-version')
+   assert.equal(await tag.innerText(),'v'+require('../package.json').version)
+   const box=await tag.boundingBox()
+   assert(box&&box.y>=0&&box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width,'version must be visible on open')
+  }
   await page.goto('http://127.0.0.1:4173/')
   if(width>height&&height<520){
    await press('#rotate-continue')
    await press(gear)
    await page.evaluate(()=>document.fonts.ready)
+   await checkVersion()
    const metrics=await page.locator('.log-settings').evaluate(panel=>{
     const title=new Range()
     title.selectNodeContents(panel.querySelector('.log-cap h2'))
@@ -42,10 +49,11 @@ async function check(browser,width,height){
   }
   await page.focus('#home-more')
   await key('Enter')
-  await active('#home-ranked')
+  await active('#campaign-trail')
   await key('Escape')
   await active('#home-more')
   await press(gear)
+  await checkVersion()
   await page.focus(last)
   await key('Tab')
   await active(close)

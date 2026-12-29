@@ -2,6 +2,7 @@ import {themeProgress} from './progression.js'
 import {mark, crossing, emblem, dockFace, moreButton, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
 import {billKing} from './bill-king.js'
+const RELEASE_VERSION='0.15.1'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
   aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],
@@ -182,6 +183,10 @@ function harborSettings(panel){
  head.innerHTML=headland+'<button type="button" class="log-dismiss" aria-label="Close settings">×</button>'
  title.replaceWith(head)
  head.prepend(title)
+ const release=document.createElement('small')
+ release.className='relay-version'
+ release.textContent='v'+RELEASE_VERSION
+ head.append(release)
  // Only a scrolled list needs paper behind the title.
  panel.addEventListener('scroll',()=>head.classList.toggle('scrolled',panel.scrollTop>2),{passive:true})
  head.querySelector('button').onclick=()=>{
