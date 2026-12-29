@@ -85,6 +85,11 @@ function align(){
  const mid=r?r.left+r.width/2:innerWidth/2;
  let y=r&&r.bottom+box.height+20<bottom?r.bottom+20:r&&r.top>top+box.height+18?r.top-box.height-18:
   active.type==='tip'?top:r&&r.height>innerHeight*.4?bottom-box.height:Math.max(top,(top+bottom-box.height)/2);
+ // The first Decks tip names My decks, so it sits below those tabs.
+ if(active.id==='decks'&&r&&active.n===0){
+  const tabs=first('.dc-tabs')?.getBoundingClientRect();
+  if(tabs&&tabs.bottom+box.height+20<bottom)y=tabs.bottom+20;
+ }
  if(active.id==='home'&&first('[data-cohesive-home]')){
   const menu=first('#change-deck')?.getBoundingClientRect();
   const stop=menu?.top||innerHeight*.54;

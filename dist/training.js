@@ -28,7 +28,7 @@ const place=(s,id,q,r,health=E.unitMaxHealth(s.units[id]))=>{
  Object.assign(s.units[id],{position:hex(q,r),health,deployments:1});
 };
 
-export const trainingNames=['First Strike','Reinforcements','Full Arsenal','Proving Ground'];
+export const trainingNames=['First Battle','Reinforcements','Full Arsenal','Proving Ground'];
 export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe)){
  if(!Number.isInteger(n)||n<1||n>4)throw Error('Choose a training battle from 1 to 4.');
  const north=E.C.assaultPresets.find(d=>d.id===['','assault_bloom_evolution','assault_robots_easy','assault_rime_control','assault_frost_easy'][n]);
@@ -72,7 +72,7 @@ const closeToRam=p=>E.dist(p,hex(-2,1))===1&&E.dist(p,hex(-2,3))===1;
 const playCard=(s,def,title,text,fields={})=>act(title,text,card(s,def),'play',{id:card(s,def),...fields});
 
 const first={
- objective:()=>note('First Strike','The red general has 3 health. Reduce it to zero to win.',foe),
+ objective:()=>note('First Battle','The red general has 3 health. Reduce it to zero to win.',foe),
  protect:()=>note('Meet your general','This is Mechanarch, your general. Keep him safe. If his health reaches zero, you lose.',M),
  kiro:()=>hold('Meet Kiro','Hold Kiro on the board to inspect his abilities and stats.',K),
  health:()=>detail('Health and Move','Kiro has 4 health. Move 3 means he can walk up to three hexes.',K,'health'),
@@ -208,6 +208,8 @@ function matches(spec,event){
 // is still checked against the objective before any changes can be committed.
 export function allowed(s,step,command){
  const spec=current(s,step);
+ // "Without moving": never offer an order that would be refused for moving.
+ if(step==='finish'&&command.path)return false;
  return !spec||spec.independent||matches(spec,command);
 }
 

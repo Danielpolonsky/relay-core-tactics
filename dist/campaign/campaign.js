@@ -23,22 +23,23 @@ const account=new Account();
 let cabinet,content,catalog,room;
 const root=document.querySelector('#app');
 try{
- if(!account.signedIn){
-  let fresh=false;
-  try{const visit=localStorage.getItem('relay.first-visit-tutorial.v1')
-   fresh=visit==='pending'||visit==='tutorial'||!visit&&!localStorage.getItem('relay.settings.v1');}catch{}
-  if(fresh)location.replace('../?entry=campaign'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':''));
-  root.innerHTML=`<div class="body campaign-signin">
-   <section class="paper">
-    <div class="celebrate scene-0">
-     <div class="celebrationhero">${robot('mechanarch')}</div>
-     <h1 class="celebrationplate">Campaign</h1>
-    </div>
-    <p>Choose your starter, earn faction decks, and keep your progress on any device with a Relay account.</p>
-    <a href="../?tab=account" class="woodbtn jade">Sign in or create an account</a>
-    <a href="../" class="woodbtn">Back to Battle</a>
-   </section>
-  </div>`;
+ if(account.signedIn && localStorage.getItem('relay.first-route.v1:'+account.name.toLowerCase())==='on'
+    && !JSON.parse(localStorage.getItem('relay.school.1:'+account.name.toLowerCase())||'{}').seen?.includes('battle:4')){
+  location.replace('../?entry=campaign')
+ }else if(!account.signedIn){
+  const visit=localStorage.getItem('relay.first-visit-tutorial.v1');
+  if(!visit||visit==='pending'||visit==='tutorial'){
+   location.replace('../?entry=campaign');
+  }else{
+   const {openCampaignSession}=await import('./session.js');
+   const local=await openCampaignSession();
+   if(local.accountScope!=='guest')throw Error('Account changed. Reload Campaign.');
+   ({content,catalog}=local);
+   const c=local.cabinet;
+   cabinet={...c,track:id=>c.dispatch({type:'track',id}),
+    claim:(grantId,choiceId)=>c.dispatch({type:'claim',grantId,choiceId}),
+    researchSnapshot:()=>{const s=c.snapshot();return {tracked:s.tracked,points:s.stamps,goal:catalog.rules.stampCost}}};
+  }
  }else{
   cabinet=await openAccountCollectionUI({account});
   ({content,catalog}=cabinet);
@@ -330,6 +331,7 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
  else if(a.confirm){if(view!=='starter'||candidate===null||!fids[candidate])throw Error('Choose your starter faction first.');await cabinet.chooseCampaignStarter(fids[candidate]);candidate=null;if(new URLSearchParams(location.search).get('play')==='ranked')location.href='../?play=ranked';else await goTo('campaign');}
  else if(a.rival){
   if(cabinet.campaign().active){message='Resume or abandon your current battle first.';paint();}
+  else if(!room){await cabinet.startCampaign(a.rival);location.href='../?campaign=battle';}
   else{
    el.setAttribute('aria-busy','true');message='Opening your Campaign battle…';
    const brief=root.querySelector('.nextbrief');if(brief)brief.textContent=message;
@@ -347,7 +349,7 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
   }
  }
  else if(a.resume)location.href='../?campaign=battle';
- else if(a.abandon){if(globalThis.confirm('Abandon this Campaign battle? You will keep previous wins.')){const status=await room.resume();if(status.status==='matched'&&status.room.kind==='campaign'){if(status.room.phase!=='ended')await room.command({type:'concede'});await room.leave();}room.stop();await cabinet.refresh();message='Battle abandoned.';paint();}}
+ else if(a.abandon){if(globalThis.confirm('Abandon this Campaign battle? You will keep previous wins.')){if(!room){await cabinet.abandonCampaign(cabinet.campaign().active.runId);paint();return}const status=await room.resume();if(status.status==='matched'&&status.room.kind==='campaign'){if(status.room.phase!=='ended')await room.command({type:'concede'});await room.leave();}room.stop();await cabinet.refresh();message='Battle abandoned.';paint();}}
  else if(a.previewFaction){const track=cabinet.campaign().tracks.find(t=>t.faction===a.previewFaction);if(!track)throw Error('That faction is not on your map.');await goTo('unlock:'+track.faction);}
  else if(a.reward){chosenReward=a.reward;paint();}
  else if(a.researchPin&&view==='rewards'){

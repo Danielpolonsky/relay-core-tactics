@@ -134,8 +134,11 @@ export function installKeywordHelp(keywords,{root=document.body,popover=document
   const seenIn=new Map();const seenFor=block=>{if(!seenIn.has(block))seenIn.set(block,new Set([...block.querySelectorAll('[data-kw]')].map(e=>e.dataset.kw)));return seenIn.get(block);};
   for(const node of nodes){const seen=seenFor(blockOf(node.parentElement)),pieces=keywords.parts(node.textContent).map(p=>p.key&&seen.has(p.key)?{text:p.text}:(p.key&&seen.add(p.key),p));if(!pieces.some(p=>p.key))continue;const flow=document.createElement('span');flow.className='kw-flow';for(const piece of pieces){if(!piece.key)flow.append(document.createTextNode(piece.text));else{const span=document.createElement('span');span.className='kw';span.dataset.kw=piece.key;span.setAttribute('role','button');span.tabIndex=0;span.setAttribute('aria-haspopup','dialog');span.setAttribute('aria-label','Explain '+piece.text);span.textContent=piece.text;flow.append(span);}}node.replaceWith(flow);}
  }
- function schedule(){if(!pending){pending=true;queueMicrotask(()=>{pending=false;enhance();});}}
+ // Links in the clipped (1px, screen-reader only) instruction line must not take keyboard focus.
+ function syncHiddenTabs(){const line=root.querySelector?.('#instruction');if(!line)return;const index=line.offsetWidth===1?-1:0;for(const word of line.querySelectorAll('[data-kw]'))if(word.tabIndex!==index)word.tabIndex=index;}
+ function schedule(){if(!pending){pending=true;queueMicrotask(()=>{pending=false;enhance();syncHiddenTabs();});}}
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,characterData:true});
+ const shown=new MutationObserver(syncHiddenTabs);for(const el of [document.documentElement,document.body,root.querySelector?.('#instruction')])if(el)shown.observe(el,{attributes:true,attributeFilter:['class']});
  function hide(restore=false){popover.hidden=true;currentKey=null;if(restore&&returnAnchor?.isConnected)returnAnchor.focus({preventScroll:true});}
  function show(anchor){
   const key=anchor.dataset.kw,entry=keywords.glossary[key];if(!entry)return;

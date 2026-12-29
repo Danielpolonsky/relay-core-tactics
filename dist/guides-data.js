@@ -20,7 +20,7 @@ export const screens={
  ['[data-go="mastery"]','Mastery is an optional third challenge for factions you own.']
  ],
  decks:[
- ['.dc-deck-strip','Your active deck goes into battle. To switch, open My decks and use the arrows.'],
+ ['.dc-deck-strip','Your active deck goes into battle. Open My decks and select a deck to switch.'],
  ['.dc-tabs','Crew fight on the board. Actions are the cards they play. Personal cards follow their owners.'],
  ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Find enough copies in chests to unlock this card. A crew member brings its personal actions along.'],
  ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"],.dl-order','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']

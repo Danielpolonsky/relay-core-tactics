@@ -231,7 +231,7 @@ const paintings = new Map((
   "fac_rime_snowdrift fac_rime_shelter fac_rime_slide fac_rime_whiteout mechanarch matriarch " +
   "kingbriar wintermere"
 ).split(' ').map((id,index)=>[id,index]))
-function painting(id) {
+export function painting(id) {
   const index=paintings.get(id)
   if(index==null)return null
   const page=Math.floor(index/42)

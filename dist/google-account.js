@@ -45,7 +45,11 @@ export async function finishGoogleAccount(root=document.querySelector('[data-goo
    const data=await send('/complete',username===undefined?{}:{username});
    if(typeof data.token!=='string'||!data.profile?.username||data.profile.googleOnly!==true)throw Error('Could not finish account sign-in. Start again.');
    const account=new Account();account.adopt(data.token,data.profile);
-   if(username!==undefined)attachTraining(account,true);
+   if(username!==undefined){
+    attachTraining(account,true);
+    // New accounts keep the guest's first-route locks, as password sign-up does.
+    try{if(localStorage.getItem('relay.first-route.v1:guest:')==='on')localStorage.setItem('relay.first-route.v1:'+account.name.toLowerCase(),'on');}catch{/* Sign-in still completes without storage. */}
+   }
    location.replace(destination(allowedEntry(data.entry||entry)));
   }catch(e){
    if(e.status===401){form.hidden=true;intro.textContent='This sign-in has expired. Start again.';again.hidden=false;}

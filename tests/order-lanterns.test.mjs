@@ -24,9 +24,11 @@ test('every lantern number appears in its rule and leaves room for range',()=>{
   }
 })
 
-test('the roof shows a fielded crew cost without adding a tutorial target',()=>{
+test('the faction frame shows a fielded crew cost without adding a tutorial target',()=>{
   const html=collectionDetail({id:'zip',title:'Kiro',detailStats:[['HP','2 / 4'],['Shield','0 / 3'],['Move',3],['Attack',1],['Range',1]]})
-  assert.match(html,/class="gd-seal"><dt>Deploy<\/dt><dd>2</)
+  assert.match(html,/class="hf-cost" aria-label="2 energy">2</)
+  assert.doesNotMatch(html,/data-part="cost"/)
+  assert.match(collectionDetail({id:'zip',title:'Kiro',detailStats:[['Health',4]]}),/data-part="cost"/)
   assert.match(html,/data-part="shield"[^>]*data-out/)
   assert.doesNotMatch(html,/data-part="health"[^>]*data-out/)
 })

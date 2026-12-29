@@ -46,7 +46,7 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
     const mystery=state==='locked', ferry=ferryCollection();
     const painted=ferry?null:mystery?mysteryCardURL(d.id):paintedCard(d);
     const aperture=ferry||painted?'':paint.has(d.id)?'<img loading="lazy" decoding="async" alt="" width="240" height="240" src="'+escape(asset(d.id+'.webp'))+'">':cardArt(d,'S',80);
-    const aria=escape([mystery?'Locked card':d.name,d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],duplicate&&!mystery?kind:null,progress?.label,collectionStateLabel(state)].filter(Boolean).join(', '));
+    const aria=escape([mystery?'Locked card':d.name,d.energy==null?'Energy unavailable':d.energy+' energy',label+' rarity',factions.find(([id])=>id===faction)[1],duplicate&&!mystery?kind:null,progress?.label,collectionStateLabel(state)].filter(Boolean).join(', '));
     const base=painted&&firstPaint(painted);
     // Keep the SVG's real portrait aspect and the level plate separate.
     const full=painted;
@@ -136,6 +136,29 @@ export function bindDecksCatalog(host,{initialTab,onHome=()=>{},onCrew=()=>{}}={
     host.querySelector('.dc-empty').hidden=count>0;
     region.scrollTop=rememberedY=0;
   });
+  // Faction chips drive the existing select, so filtering keeps one code path.
+  if(host.classList.contains('deck-house')){
+    const tint={all:'#f0cb82',neutral:'#e6d3b0',robots:'#8fd9ae',aliens:'#efb3d0',squirrels:'#ffcf97',frost:'#b5d2ff'};
+    const bar=document.createElement('div');
+    bar.className='c1-filters';
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','Card factions');
+    bar.innerHTML=factions.map(([id,name])=>'<button type="button" data-c1-filter="'+id+'" aria-label="'+name+'" style="--k:'+tint[id]+'"><span><svg viewBox="0 0 24 24" aria-hidden="true">'+(crest[id]||'<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>')+'</svg></span></button>').join('');
+    const chips=[...bar.children],mark=()=>chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c1Filter===select.value)));
+    bar.addEventListener('click',e=>{
+      const id=e.target.closest('[data-c1-filter]')?.dataset.c1Filter;
+      if(!id)return;
+      // Tapping the active faction again returns to every card.
+      select.value=id===select.value?'all':id;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    select.addEventListener('change',mark);
+    select.tabIndex=-1;
+    select.closest('.dc-select').setAttribute('aria-hidden','true');
+    host.querySelector('.dc-tabs').after(bar);
+    host.dataset.c1='';
+    mark();
+  }
   region.addEventListener('scroll',()=>{if(!cat.hidden)rememberedY=region.scrollTop},{passive:true});
   region.addEventListener('click',e=>{
     const button=e.target.closest('[data-def-info]');

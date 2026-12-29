@@ -226,6 +226,8 @@ function draw({state,cells,map,xy,viewTeam,homeOf,assault}){
  board.querySelector('#island').innerHTML=landscape(i,x,y)
  observeFrame(board)
  arrange()
+ // The reeds sway on both the bank and the stalk. Leave headroom for their combined lean.
+ const propY=i===0?-36:-42
  const blocked=new Set(map.blocked.map(hexKey))
  const layer=board.querySelector('#tiles')
  layer.innerHTML=cells.map(p=>{
@@ -234,7 +236,7 @@ function draw({state,cells,map,xy,viewTeam,homeOf,assault}){
   const padArt=!assault&&pad?`<path d="M-14 -6L0 3 14 -6M-14 5L0 14 14 5" transform="scale(1 ${pad===viewTeam?1:-1})" stroke="${pad===viewTeam?'#145564':'#9d3726'}" stroke-width="4" fill="none"/>`:''
   return `<g class="hex-wrap ${rock?'blocked':pad?'base-'+pad:''}" data-wrap="${k}" transform="translate(${pos.x} ${pos.y})">
   <g><path class="ff-cell" d="${hex(44)}" stroke="${colors[i]}" stroke-opacity=".245" stroke-width=".85" fill="#fffbdc" fill-opacity="${.035+((p.q*3+p.r+30)%5)*.025}"/></g>
-  ${padArt}${rock?`<svg x="-34" y="-42" width="68" height="68" viewBox="0 0 64 48" class="living-prop" fill="currentColor" color="${i===1?'#51606c':'#173841'}">${props[i]}</svg>`:''}
+  ${padArt}${rock?`<svg x="-34" y="${propY}" width="68" height="68" viewBox="0 0 64 48" class="living-prop" fill="currentColor" color="${i===1?'#51606c':'#173841'}">${props[i]}</svg>`:''}
   <path class="hex" data-hex="${k}" d="${hex(44)}" fill="transparent" role="button" tabindex="${rock?-1:0}" data-home="${assault&&pad?pad:''}" aria-label="${label} ${p.q}, ${p.r}"/></g>`
  }).join('')
  tiles.clear();aimed=[];trek=null
@@ -1087,6 +1089,7 @@ export function outcome({E,state,orders,target,skip}){
  return row.ko||row.freeze||row.thaw||row.moved||Object.keys(from).some(k=>from[k]!==to[k])?row:null
 }
 // Drawn around 0,0. `rise` is how far the small extra marks stand above the plate.
+// `words` says what is drawn, in the same order, and nothing that is not.
 export function forecastInk(row,rival,badge){
  const {from:a,to:b}=row,hurt=b.hp<a.hp||b.shield<a.shield
  const fill=row.ko?'#7d1f18':hurt?'#a8351f':'#1d6162'
@@ -1101,26 +1104,28 @@ export function forecastInk(row,rival,badge){
  const signed=n=>(n>0?'+':'−')+Math.abs(n)
  if(row.ko){
   const end=row.building?0:'KO'
-  return {w:76,rise:0,fill,art:plate(76)+say(-21,6.4,a.hp,18,'#f3d9bd')+group('translate(-4 0)',arrow)+say(17,6.4,end,18,'#ffcf79')}
+  return {w:76,rise:0,fill,words:`health ${a.hp} to ${row.building?0:'knocked out'}`,art:plate(76)+say(-21,6.4,a.hp,18,'#f3d9bd')+group('translate(-4 0)',arrow)+say(17,6.4,end,18,'#ffcf79')}
  }
  const extra=[]
- if(row.freeze)extra.push((x,y)=>group(`translate(${x} ${y}) scale(.76)`,snowflake))
- else if(b.chill!==a.chill)extra.push((x,y)=>badge(x,y,'chill',signed(b.chill-a.chill)))
- if(b.spores!==a.spores)extra.push((x,y)=>badge(x,y,'spore',signed(b.spores-a.spores)))
- if(b.power!==a.power)extra.push((x,y)=>badge(x,y,'power',signed(b.power-a.power)))
- if(row.thaw)extra.push((x,y)=>badge(x,y,'warm'))
- let w=68,art
+ const mark=(words,ink)=>extra.push(Object.assign(ink,{words}))
+ if(row.freeze)mark('freezes',(x,y)=>group(`translate(${x} ${y}) scale(.76)`,snowflake))
+ else if(b.chill!==a.chill)mark('chill '+signed(b.chill-a.chill),(x,y)=>badge(x,y,'chill',signed(b.chill-a.chill)))
+ if(b.spores!==a.spores)mark('spores '+signed(b.spores-a.spores),(x,y)=>badge(x,y,'spore',signed(b.spores-a.spores)))
+ if(b.power!==a.power)mark('power '+signed(b.power-a.power),(x,y)=>badge(x,y,'power',signed(b.power-a.power)))
+ if(row.thaw)mark('thaws',(x,y)=>badge(x,y,'warm'))
+ let w=68,art,words=[]
  if(b.hp!==a.hp){
   const wide=a.hp>9||b.hp>9
   w=wide?78:68
   art=plate(w)+say(wide?-21:-17,6,a.hp,17,'#f3d9bd')+arrow+say(wide?20:17,7.4,b.hp,22)
-  if(b.shield!==a.shield)extra.unshift((x,y)=>crest(b.shield,x,y,.92))
- }else if(b.shield!==a.shield)art=plate(w)+crest(a.shield,-17,-1,.84)+arrow+crest(b.shield,18,-1,1)
- else if(extra.length){w=46;art=plate(w)+extra.shift()(0,0)}
+  words=[`health ${a.hp} to ${b.hp}`]
+  if(b.shield!==a.shield)extra.unshift(Object.assign((x,y)=>crest(b.shield,x,y,.92),{words:'shield becomes '+b.shield}))
+ }else if(b.shield!==a.shield){art=plate(w)+crest(a.shield,-17,-1,.84)+arrow+crest(b.shield,18,-1,1);words=[`shield ${a.shield} to ${b.shield}`]}
+ else if(extra.length){w=46;const first=extra.shift();art=plate(w)+first(0,0);words=[first.words]}
  // It only changes place.
- else{w=50;art=plate(w)+'<path d="M-14 0H8M2-6L10 0 2 6" fill="none" stroke="#ffe6b4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'}
+ else{w=50;art=plate(w)+'<path d="M-14 0H8M2-6L10 0 2 6" fill="none" stroke="#ffe6b4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>';words=['changes position']}
  const marks=extra.slice(0,2)
- return {w,rise:marks.length?18:0,fill,art:art+marks.map((ink,i)=>ink(w/2-12-i*26,-21)).join('')}
+ return {w,rise:marks.length?18:0,fill,words:[...words,...marks.map(ink=>ink.words)].join(', '),art:art+marks.map((ink,i)=>ink(w/2-12-i*26,-21)).join('')}
 }
 const covers=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]))
 const faceOf=(f,sy)=>f.building?null:[f.x-20*f.big,f.y-60*sy*f.big,f.x+20*f.big,f.y-24*sy*f.big]
@@ -1159,11 +1164,16 @@ export function forecast(next=null){
  if(!next&&!reading)return
  reading=next;paintForecast()
 }
+// The plate is a picture. This line says the same thing, and empties with it.
+function sayForecast(text){
+ const line=document.getElementById('ff-forecast-text')
+ if(line&&line.textContent!==text)line.textContent=text
+}
 function paintForecast(){
  const layer=document.getElementById('ff-readings'),board=getBoard()
  let g=document.getElementById('ff-forecast')
  const all=reading&&layer?.figures||[],target=all.find(f=>f.id===reading?.id)
- if(!target){g?.remove();return}
+ if(!target){g?.remove();sayForecast('');return}
  const v=board.viewBox.baseVal,sy=layer.scale,size=layer.hpScale,bounds=[v.x+4,v.y+4,v.x+v.width-4,v.y+v.height-4]
  // Enlarged, only part of the board is on screen. Keep the plate in that part.
  const view=document.body.classList.contains('board-focus')&&board.closest('.board-wrap')?.getBoundingClientRect(),m=board.getScreenCTM()
@@ -1177,17 +1187,18 @@ function paintForecast(){
  // An open guide tip lies over the lower board.
  const tip=document.getElementById('ferry-guide')?.getBoundingClientRect()
  if(tip?.width&&m?.a&&m.d)avoid.push([(tip.left-m.e)/m.a,(tip.top-m.f)/m.d,(tip.right-m.e)/m.a,(tip.bottom-m.f)/m.d])
- const {w,rise,fill,art}=forecastInk(reading.row,reading.rival,reading.badge)
+ const {w,rise,fill,art,words}=forecastInk(reading.row,reading.rival,reading.badge)
  const spot=placeForecast({target,actor:all.find(f=>f.id===reading.actor),figures:all,marks:layer.placed,w,rise,size,sy,bounds,avoid})
- if(!spot){g?.remove();return}
+ if(!spot){g?.remove();sayForecast('');return}
  // A small notch points back at the one it describes.
  const angle=Math.atan2(target.y-26*sy-spot.y,target.x-spot.x),below=Math.sin(angle)>=0,s=below?1:-1
  const nx=Math.max(12-w/2,Math.min(w/2-(rise&&!below?36:12),Math.cos(angle)*w/2))
- if(!g){g=svgGroup();g.id='ff-forecast'}
+ if(!g){g=svgGroup();g.id='ff-forecast';g.setAttribute('aria-hidden','true')}
  g.dataset.target=reading.id
  g.setAttribute('transform',`translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)}) scale(${spot.size} ${spot.size*sy})`)
  g.innerHTML=`<path d="M${nx-7} ${13*s}L${nx} ${21*s}L${nx+7} ${13*s}Z" fill="${fill}" stroke="#ffcf79" stroke-width="1.6" stroke-linejoin="round"/>${art}`
  if(layer.lastElementChild!==g)layer.append(g)
+ sayForecast(`Forecast, ${reading.who}: ${words}.`)
 }
 // The cut pieces of one drawing, for the jointed crew in crew/cast.js.
 export const palette={ink,paper,sand,rust,mint,brass,cream,moss,ocean,frost,wine,night,blue,plum}

@@ -482,3 +482,6 @@
 }
 body.ferry-ui:not(.board-focus) #app #general-command,body.ferry-ui #app [data-basic=handoff]{--fb:39.8cqw;--fl:27%;--fw:43%;--fh:11cqw}
 @media (orientation:portrait){body.ferry-ui:not(.board-focus) #app .board-wrap{bottom:52cqw!important}}
+/* Undo keeps its painted size; an unpainted 44px hit area hangs below it, clear of the scoreboard above.
+   index.html orders layer ferryLayout before lagoon, so this outranks the .chip-btn:after{display:none!important} there. */
+@layer ferryLayout{.ferry-ui #app #undo:not([hidden])::after{content:""!important;display:block!important;position:absolute!important;inset:-1px auto auto 50%!important;width:max(100% + 2px,44px)!important;height:44px!important;transform:translateX(-50%)!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}}

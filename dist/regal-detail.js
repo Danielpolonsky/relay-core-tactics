@@ -14,9 +14,9 @@ export function warmRegalDetail(id){if(ferryCollection())return;const art=regalD
 function slotStyle(name,box){const [l,t,r,b]=box.map(Number);if(![l,t,r,b].every(Number.isFinite)||l<0||t<0||r>100||b>100||r<=l||b<=t)throw Error('Invalid scenic slot '+name);return `--${name}-left:${l}%;--${name}-top:${t}%;--${name}-width:${(r-l).toFixed(4)}%;--${name}-height:${(b-t).toFixed(4)}%;`;}
 const priceSymbol=hp=>hp?'<img class="regal-heart" src="regal-detail-assets/heart.webp" alt="" aria-hidden="true">':'<i class="gold-bolt" aria-hidden="true"></i>';
 const raritySymbol=badge=>`<span class="regal-rarity-symbol" aria-hidden="true">${badge||''}</span>`;
-export function renderRegalDetail({id,title,rarity,rarityBadge,rule='',cost,printedCost,owner,target,notes='',extra='',actions='',priceLabel=null,factsLabel='Card facts',closeMode='battle',detailStats=[]}){
+export function renderRegalDetail({guided=false,id,title,rarity,rarityBadge,rule='',cost,printedCost,owner,target,notes='',extra='',actions='',priceLabel=null,factsLabel='Card facts',closeMode='battle',detailStats=[]}){
  if(ferryCollection()){
-   const detail=collectionDetail({id,title,rarity,rule,cost,printedCost,owner,target,notes,extra,actions,priceLabel,closeMode,detailStats})
+   const detail=collectionDetail({guided,id,title,rarity,rule,cost,printedCost,owner,target,notes,extra,actions,priceLabel,closeMode,detailStats})
    if(detail)return detail
  }
  const art=regalDetailAsset(id);if(!art||art.rarity!==rarity)return null;

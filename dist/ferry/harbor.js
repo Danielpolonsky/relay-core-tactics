@@ -116,6 +116,7 @@ export function wireMore(root,choose){
   places.hidden=false
   panel.append(places)
   document.body.append(panel)
+  document.dispatchEvent(new CustomEvent('relay:places',{detail:panel}))
   const box=button.parentElement.getBoundingClientRect()
   panel.style.setProperty('--rail',Math.max(0,innerHeight-box.top)+'px')
   panel.style.setProperty('--center',box.x+box.width/2+'px')
