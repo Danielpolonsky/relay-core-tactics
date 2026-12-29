@@ -316,3 +316,12 @@ html body.victory-camera #modal-root .ws-reason [data-kw]{color:#ffe2a0!importan
  .ferry-ui #modal-root .wb-shell input#deck-name::placeholder{color:#c1d9d6!important;opacity:1!important}
  .ferry-ui #modal-root .wb-shell input#deck-name:focus{outline:2px solid #ffce74!important;outline-offset:1px!important}
 }
+/* Keep Replay and Home side by side beneath the next lesson. */
+html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay) .ws-play{grid-column:1/-1!important}
+html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay) .ws-home{min-width:0!important;padding:0 6px!important}
+@media (orientation:landscape) and (max-height:540px){
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay){grid-template-columns:1fr minmax(0,240px) 1fr!important}
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay) .ws-play{grid-column:2!important}
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions .ws-home.ws-replay{grid-column:1!important;justify-self:end!important}
+}

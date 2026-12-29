@@ -3,6 +3,7 @@ import {openAccountCollectionUI} from '../progression/account-ui-session.js';
 import {firstChallengeFaction,factionKit} from '../progression/campaign.js';
 import {RankedRoom} from '../ranked-online.js';
 import {Account} from '../account.js';
+import {graduated} from '../training-save.js';
 import {crewPortrait,fieldVignette} from '../ferry/field.js';
 import {crewCard,orderCard} from '../ferry/cards.js';
 import {getRarityMeta} from '../rarity.js';
@@ -24,11 +25,11 @@ let cabinet,content,catalog,room;
 const root=document.querySelector('#app');
 try{
  if(account.signedIn && localStorage.getItem('relay.first-route.v1:'+account.name.toLowerCase())==='on'
-    && !JSON.parse(localStorage.getItem('relay.school.1:'+account.name.toLowerCase())||'{}').seen?.includes('battle:4')){
+    && !graduated()){
   location.replace('../?entry=campaign')
  }else if(!account.signedIn){
   const visit=localStorage.getItem('relay.first-visit-tutorial.v1');
-  if(!visit||visit==='pending'||visit==='tutorial'){
+  if((!visit||visit==='pending'||visit==='tutorial')&&!graduated()){
    location.replace('../?entry=campaign');
   }else{
    const {openCampaignSession}=await import('./session.js');
@@ -172,9 +173,9 @@ function briefing(v,track,o){
  const goal=v.active?'Current battle: '+(active?.name||'Campaign')+'.':
   locked?(o.mastery?'Earn this faction’s deck to open its Mastery challenge.':'Defeat '+track.opponents[n-1].name.replace(/^The/,'the')+' first.'):
   o.status==='owned'?'You already own this deck.':
-  o.mastery?(won?'Mastered':'Optional')+' · Rewards on first qualifying win':
-  won?'Cleared · Rewards on first qualifying win':
-  n===track.opponents.length-1?'Win to earn this faction’s deck.':'Defeat both rivals to earn this deck.';
+  won?(o.researchPaid===true||!account.signedIn?'Research already earned.':'First qualifying win earns Research.'):
+  o.mastery?'Optional · First qualifying win earns Research.':
+  n===track.opponents.length-1?'Win for the deck and qualify for Research.':'Win for Research. Beat both rivals for the deck.';
  const action=v.active?currentBattle(v):locked&&ready?bt('Go to '+short(ready.name),'data-stop="'+ready.id+'"',false,'action'):
   o.status==='ready'||won?bt(won?'Replay battle':o.mastery?'Start challenge':'Start battle','data-rival="'+o.id+'"',true,'action'):'';
  return `<article class="rival-brief ${o.status}" aria-labelledby="rival-name">

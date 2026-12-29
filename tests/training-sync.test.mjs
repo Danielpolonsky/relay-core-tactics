@@ -35,6 +35,76 @@ test('Seeing the same guides in a different order does not churn the training ve
  assert.equal(school.enabled(),false);
 });
 
+test('Only the readiness marker or a win from battle two onward grants graduation',async t=>{
+ const {school}=await session(t,{seen:['battle:1','skip:2','skip:invitation']},{});
+ assert.equal(school.graduated(),false);
+ for(const key of ['battle:2','battle:3','battle:4','training:ready']){
+  localStorage.setItem('relay.school.1:sailor',JSON.stringify({seen:[key]}));
+  assert.equal(school.graduated(),true,key);
+ }
+});
+
+test('Graduation and the playable v2 checkpoint retry in one write without awarding a win',async t=>{
+ const before={v:2,n:2,seed:12,events:[{type:'deploy'},{type:'end'}]};
+ const after={...before,events:[...before.events,{type:'play'}]};
+ const remote={seen:['battle:1','screen:campaign'],runs:{2:{at:20,data:before}}};
+ const {school,written}=await session(t,{},remote);
+ const write=localStorage.setItem,attempts=[];
+ localStorage.setItem=(key,value)=>{
+  attempts.push(JSON.parse(value));
+  if(attempts.length===1)throw new Error('full');
+  write(key,value);
+ };
+ const save=()=>school.saveRun(2,after,school.baseOf(before),false,true);
+ assert.equal(save(),false);
+ assert.deepEqual(school.checkpoint(2),before);
+ assert.equal(school.graduated(),false);
+ assert.equal(save(),true);
+ assert.equal(save(),true);
+ assert.equal(attempts.length,2);
+ for(const attempt of attempts){
+  assert.deepEqual(attempt.runs[2].data,after);
+  assert.deepEqual(attempt.seen,['battle:1','screen:campaign','training:ready']);
+ }
+ school.setTips(true,true);
+ assert.equal(school.graduated(),true);
+ assert.equal(school.completed(2),false);
+ await school.sync();
+ await school.sync();
+ assert.equal(written.length,1);
+ assert.deepEqual(written[0].training.seen,['battle:1','training:ready']);
+ assert.deepEqual(written[0].training.runs[2].data,after);
+});
+
+test('Stale saves cannot graduate, but an identical checkpoint can acquire graduation without changing its timestamp',async t=>{
+ const data={v:2,n:2,seed:12,events:[{type:'deploy'}]};
+ const run={at:20,data};
+ const {school}=await session(t,{runs:{2:run}},{});
+ const stale={...data,v:1};
+ assert.equal(school.saveRun(2,stale,school.baseOf(stale),false,true),null);
+ assert.equal(school.saveRun(2,null,school.baseOf(stale),false,true),null);
+ assert.equal(school.graduated(),false);
+ assert.equal(school.saveRun(2,data,school.baseOf(data),false,true),true);
+ assert.equal(school.graduated(),true);
+ assert.deepEqual(JSON.parse(localStorage.getItem('relay.school.1:sailor')).runs[2],run);
+});
+
+test('Tip resets on either device retain graduation and never extend a v2 run from a v1 prefix',async t=>{
+ const v2={v:2,n:2,seed:12,events:[]};
+ const v1={...v2,v:1,events:[{type:'next'}]};
+ const legacy={at:10,data:{...v1,n:1}};
+ const older={seen:['training:ready','screen:campaign'],runs:{1:legacy,2:{at:10,data:v1}}};
+ const reset={seen:['battle:1'],resetAt:30,runs:{2:{at:20,data:v2}}};
+ for(const [local,remote] of [[older,reset],[reset,older]]){
+  const {school,written}=await session(t,local,remote);
+  assert.equal(school.graduated(),true);
+  assert.deepEqual(new Set(school.seen()),new Set(['battle:1','training:ready']));
+  assert.deepEqual(school.checkpoint(1),legacy.data);
+  assert.deepEqual(school.checkpoint(2),v2);
+  assert.deepEqual(written[0].training.runs,{1:legacy,2:reset.runs[2]});
+ }
+});
+
 test('New training progress uploads once and retains remote runs and preferences',async t=>{
  const run={at:20,data:{n:1,v:1,seed:12,events:[]}};
  const remote={seen:['battle:2'],runs:{1:run},enabled:false,resetAt:0,preferenceAt:10};
@@ -194,8 +264,8 @@ for(const offlineWin of [false,true])test('Win and concurrent Restart both survi
  assert.equal(school.completed(1),true)
 })
 
-test('a second signup cannot import the first guest clear, and sign-out preserves guest training',async t=>{
- const guest='relay.school.1:guest:',record=JSON.stringify({seen:['battle:4','screen:campaign']})
+test('a second signup cannot import guest wins or graduation, and sign-out preserves guest training',async t=>{
+ const guest='relay.school.1:guest:',record=JSON.stringify({seen:['battle:4','training:ready','screen:campaign']})
  const storage=new Map([[guest,record]])
  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
@@ -209,11 +279,13 @@ test('a second signup cannot import the first guest clear, and sign-out preserve
  }
  await signup('Alpha')
  assert.equal(school.completed(4),true)
+ assert.ok(school.seen().includes('training:ready'))
  storage.delete('relay.account.v1')
  await school.attach(null)
  assert.equal(school.completed(4),true)
  await signup('Bravo')
  assert.equal(school.completed(4),false)
+ assert.equal(school.graduated(),false)
  assert.deepEqual(school.seen(),[])
  assert.equal(storage.get(guest),record)
 })

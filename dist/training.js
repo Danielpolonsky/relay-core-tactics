@@ -28,13 +28,24 @@ const place=(s,id,q,r,health=E.unitMaxHealth(s.units[id]))=>{
  Object.assign(s.units[id],{position:hex(q,r),health,deployments:1});
 };
 
-export const trainingNames=['First Battle','Reinforcements','Full Arsenal','Proving Ground'];
-export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe)){
- if(E.C.familyVersion===1)return E.withLegacy(()=>createTraining(n,seed));
+export const trainingNames=['First Battle','Reinforcements','Battle Tactics','Proving Ground'];
+export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe),version=2){
  if(!Number.isInteger(n)||n<1||n>4)throw Error('Choose a training battle from 1 to 4.');
+ const step=scriptFor(version).starts[n-1];
  const north=lessonOpponent(n);
+ const options={seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'};
+ // The staged replies and all v1 saves use the original cards. Proving
+ // Ground starts directly in a normal shuffled Assault with the same crew.
+ if(version===2&&n===4&&E.C.familyVersion===1){
+  const s=E.createMatch({...options,familyVersion:1,ultimates:true,south:E.completeDeck(starterDeck),north});
+  E.invariants(s);
+  return {s,step,seed};
+ }
+ return E.withLegacy(()=>stagedBattle(n,north,options,step));
+}
+function stagedBattle(n,north,options,step){
  const south={...starterDeck,commonCards:starterDeck.commonCards.map((id,i)=>i===1?'fac_reboot':id)};
- const s=E.createMatch({familyVersion:0,ultimates:false,south,north,seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'});
+ const s=E.createMatch({...options,familyVersion:0,ultimates:false,south,north});
  if(n<4)E.general(s,'N').health=3*n;
  if(n===1){
   place(s,K,0,-1);
@@ -56,10 +67,10 @@ export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe)){
   fixedHand(s,'N',['fac_rime_frostbite','fac_rime_flashfreeze',strike,'cmd_guard','cmd_dash']);
  }
  E.invariants(s);
- return {s,step:['','objective','reserve','scout','prove'][n],seed};
+ return {s,step,seed:options.seed};
 }
 
-// An inspection checkpoint is reached only from an actual held card or unit.
+// An inspection checkpoint is reached only from an actual card or unit inspection.
 // The view can reconstruct that same inspection after a save and resume.
 const note=(title,text,focus,more={})=>({title,text,focus,expect:'next',...more});
 const hold=(title,text,id)=>note(title,text,id,{expect:'inspect',id});
@@ -78,7 +89,7 @@ const first={
  kiro:()=>hold('Meet Kiro','Hold Kiro on the board to inspect his abilities and stats.',K),
  health:()=>detail('Health and Move','Kiro has 4 health. Move 3 means he can walk up to three hexes.',K,'health'),
  range:()=>detail('Attack and Range','Attack 1 deals one damage. Range 1 reaches only adjacent hexes.',K,'stats'),
- passive:()=>detail('Quick Cover','A passive works automatically. Watch Kiro’s shield after his basic Move.',K,'passive'),
+ passive:()=>detail('Quick Cover','In this practice deck, Kiro gains 1 shield after a basic Move.',K,'passive'),
  energy:()=>note('Shared energy','Each lit lantern is 1 energy your team can spend. The box shows 2 of 2 left. Move and Attack cost 1 each.','energy'),
  approach:s=>act('Close the distance','Tap Kiro, then a white hex beside the enemy general. Tap Kiro again to cancel.','move','basic',{action:'step',actorId:K,hexes:approach(s,foe)}),
  covered:()=>note('One energy left','Quick Cover gave Kiro 1 shield. Hits spend shield before taking health.',K),
@@ -98,7 +109,7 @@ const second={
  reserve:()=>hold('Reinforcements','Your crew waits in reserve. Hold Kiro’s card to see what you’re bringing into battle.',K),
  crewCost:()=>detail('Read a crew card','Check the name and portrait. Kiro costs 2 energy to deploy.',K,'cost'),
  crewStats:()=>detail('Know the recruit','Health, Move, Attack and Range describe his basics. Quick Cover is his automatic passive.',K,'recruit'),
- crewLives:()=>detail('Two lives','Kiro is Common. Each crew member can deploy twice per battle. Check lives here.',K,'lives'),
+ crewLives:()=>detail('Two lives','Each crew member can deploy twice per battle. Check Kiro’s remaining lives here.',K,'lives'),
  deploy:s=>act('Deploy Kiro','Tap Kiro’s card, then choose a free home hex. New crew can act immediately with enough energy.',K,'deploy',{id:K,hexes:E.deploymentHexes(s,s.units[K])}),
  pass:()=>challenge('Your turn','Both generals are Mechanarch. Yours is teal. Pass play to the red rival with 6 health.','end',[
   'No energy remains to Move or Attack.',
@@ -112,9 +123,9 @@ const second={
  cast:s=>playCard(s,guard,'Give Kiro cover','Use Formation with Kiro. He’s the caster and receives the shield himself.',{actorId:K}),
  forward:s=>act('Basics still available','Cards normally leave Move and Attack ready. Move Kiro beside the wounded enemy Ram.','move','basic',{action:'step',actorId:K,hexes:approach(s,rival)}),
  engage:()=>act('Press the attack','Tap Kiro, then tap Ram on the red hex. Action cards can have different damage, movement and range.','attack','basic',{action:'jab',actorId:K,targetId:rival}),
- personal:s=>hold('Personal cards','Some crew automatically add a personal card to your deck. Hold Capacitor to discover its owner.',card(s,capacitor)),
+ personal:s=>hold('Personal cards','Personal cards belong to one crew member. Hold Capacitor to see who can use it.',card(s,capacitor)),
  owner:s=>detail('Volt only','Only Volt can cast Capacitor. He must be deployed and able to act. Right now he’s in reserve.',card(s,capacitor),'owner'),
- timing:s=>detail('Draws and deployment','Personal cards can arrive before their owners. Deploying never guarantees a draw. Ram and Sentinel bring no personal cards.',card(s,capacitor),'timing'),
+ timing:s=>detail('Draws and deployment','You can draw a personal card before its owner arrives. Deploying its owner won’t draw the card for you.',card(s,capacitor),'timing'),
  replenish:()=>act('Refill your hand','Formation went to discard. End Turn draws back to five. Watch how Ram responds.','end','end'),
  back:()=>act('Bring in Volt','Kiro survived. Switch to Crew to deploy Volt. His deployment and card cost energy separately.','crew','crew'),
  volt:s=>act('Stay within range','Deploy Volt within three clear hexes of Kiro so Capacitor can reach him.',V,'deploy',{id:V,hexes:E.deploymentHexes(s,s.units[V]).filter(p=>inReach(s,p))}),
@@ -122,7 +133,7 @@ const second={
  charge:s=>playCard(s,capacitor,'Caster and target','Use Capacitor to give Kiro 2 shield. Volt casts it for 1 energy. Kiro receives it.',{actorId:V,targetId:K}),
  counter:()=>act('Watch the counterattack','Extra draws can grow your hand. An empty deck reshuffles discards when needed. End your turn.','end','end'),
  knocked:()=>note('Kiro fell','Kiro has one life left. You can pay 2 energy to redeploy him starting this turn.',K),
- lives:()=>note('One more chance','A second knockout removes Kiro permanently. His personal card can’t be used while he’s absent.',K),
+ lives:()=>note('One more chance','A second knockout removes Kiro for this battle. You can’t use his personal card while he’s off the board.',K),
  trade:()=>act('Free Cycle','Open Actions. Once each turn, trade one card for free, even at zero energy.','actions','actions'),
  cycle:s=>challenge('Choose a trade','Trade the personal card whose owner is currently knocked out.','cycle',[
   'Hold cards to compare their owners with your crew.',
@@ -134,7 +145,7 @@ const second={
 
 
 const third={
- scout:()=>challenge('Full Arsenal','Ram is already fighting. Hold any reserve to inspect a potential reinforcement.','inspect',[
+ scout:()=>challenge('Battle Tactics','Ram is already fighting. Hold any reserve to inspect a potential reinforcement.','inspect',[
   'Your team starts with 2 energy.',
   'Open Crew to find reinforcements.',
   'Press and hold Kiro, Sentinel or Volt in reserve.'
@@ -152,25 +163,25 @@ const third={
  enemy:()=>hold('Know your opponent','Sleet hit Ram. Hold Sleet to read the enemy’s stats and passive.',sleet),
  frost:()=>detail('Frost Touch','Sleet’s first damaging basic attack adds Chill. Three Chill freeze a unit.',sleet,'passive'),
  reach:()=>act('Read their reach','Tap the eye to estimate enemy movement and basic attacks.','eye','eye'),
- threats:()=>note('An estimate','Obstacles, abilities and cards can change the actual threat. Tap the eye again to hide the overlay.','eye'),
+ threats:()=>note('An estimate','Cards, abilities and obstacles can change enemy reach. Tap Next to hide the overlay.','eye'),
  command:()=>act('War Protocol','Each general has a unique command. Spend 2 energy to empower any friendly crew within four hexes.','general','general',{actorId:M}),
  power:s=>{
   const target=E.alive(s,'S').find(u=>u.power);
-  return note('Once per turn','War Protocol grants 1 shield and Power. The next hit this turn deals 1 extra damage.',target?.id||M);
+  return note('Once per turn','War Protocol grants 1 shield and Power. The next primary hit against an enemy this turn deals 1 extra damage.',target?.id||M);
  },
  home:()=>note('Guard the home zone','Generals can Move and Attack but stay in their home rows. They can’t use crew cards.',M),
  restrictions:()=>note('Protect your general','Enemy effects must come from within two hexes. Lost general health won’t heal.',M),
- optional:s=>challenge('Your reply',s.players.S.energy?'Attack Sleet if you wish, then finish your turn.':'Now finish your turn.','end',[
+ optional:s=>s.players.S.energy?challenge('Your reply','Attack Sleet if you wish, then finish your turn.','end',[
   'Power expires at turn end.',
   'Ram can reach Sleet with a basic Attack.',
   'Tap Ram, then tap Sleet, or just tap End Turn.'
- ],{focus:'end'}),
+ ],{focus:'end'}):act('Finish your turn','Tap End Turn.','end','end'),
  ice:()=>hold('Ram is Frozen','Hold Ram to inspect his status. Tap highlighted keywords for definitions.',R),
  cold:()=>detail('Trapped in ice','Frozen blocks most actions. Health damage breaks the ice. Shield damage alone leaves it intact.',R,'status'),
  thaw:()=>act('Break the ice','Spend 1 energy to Thaw Ram. Warm prevents immediate refreezing.','thaw','thaw',{targetId:R}),
  construction:()=>act('Build a connection','Open Actions. Buildings start as cards. The Circuit can have four structures in play.','actions','actions'),
  build:s=>playCard(s,pylon,'Relay Pylon','Spend 2 energy. Have Ram build on the free hex connecting him to Mechanarch.',{actorId:R,hexes:E.cells(s).filter(closeToRam)}),
- activate:s=>act('Under construction','The Pylon has 4 health. Rivals can destroy it. End your turn to finish construction.',E.structures(s,'S')[0].id,'end'),
+ activate:s=>act('Under construction','Tap End Turn. If the Pylon survives, it activates at the start of your next turn.',E.structures(s,'S')[0].id,'end'),
  links:s=>note('Power restored','The link to Mechanarch powered the Pylon. At turn start it shields a connected crew member.',E.structures(s,'S')[0].id),
  structures:s=>note('Building orders','Hold to inspect. Select to dismantle or repair with nearby crew. Powered guns fire and gates enable travel.',E.structures(s,'S')[0].id),
  obstacle:()=>note('Blocked shot','This obstacle blocks walking and ordinary attack sight. Units and buildings usually block walking but allow shots through.','obstacle',{hexes:[hex(-2,0)]}),
@@ -181,22 +192,140 @@ const third={
  ],{actorId:R,action:'step'}),
  options:()=>note('Combine orders','Try Overload on Snowcap, Dash after moving or Field Repair on Ram. Shove pushes adjacent enemies.','hand'),
  ready:s=>note('A second attack','Recalibrate removes harmful effects and readies a spent Attack. The next Attack still costs 1 energy.',card(s,'fac_reboot')||'hand'),
- gestures:()=>note('Quick controls','Hold a red enemy to preview damage. Tap an unmarked hex to cancel, or tap another ally to switch.','board'),
- utilities:()=>note('Take command','Use the menu to pause, resume or find Help. Review turns through the recap and match journal.','menu'),
+ gestures:()=>note('Quick controls','Tap an empty unmarked hex to cancel. During a basic action, tap another ally to switch.','board'),
+ utilities:()=>note('Take command','Open the menu to pause or read Battle rules. Use the recap and journal to review earlier turns.','menu'),
  release:()=>note('The field is yours','Undo is available for some local orders. Defeat Wintermere on your own.','board')
 };
 
-const lessons=[first,second,third,{prove:()=>note('Proving Ground',"Your first real battle. Everything you've learned is available. Defeat the enemy general on your own.",'board')}];
-const specs=Object.assign({},...lessons);
-const nextStep=new Map(lessons.flatMap(lesson=>Object.keys(lesson).map((key,i,keys)=>[key,keys[i+1]??null])));
-export function current(s,step){
- if(E.C.familyVersion===1)return E.withLegacy(()=>current(s,step));
+// Keep checkpoint order stable for replay. In v2 the explanation travels
+// with the order, so changing hand views never consumes another checkpoint.
+const opening={
+ approach:s=>act('Defeat the enemy general','Tap Kiro, then a white hex beside the enemy general.','move','basic',{
+  action:'step',actorId:K,hexes:approach(s,foe),
+  tip:'The general has 3 health. Hold any unit to inspect it.'
+ }),
+ strike:s=>act(`${s.players.S.energy} energy left`,'Tap Kiro again, then the enemy general to attack.','attack','basic',{
+  action:'jab',actorId:K,targetId:foe,
+  tip:'Quick Cover gave Kiro 1 shield. Most hits take shield before health.'
+ }),
+ spent:s=>act(`Enemy general · ${E.general(s,'N').health} health`,'Kiro used his Move and Attack. Tap End Turn.','end','end',{
+  tip:'Each unit normally gets one Move and one Attack in either order.'
+ }),
+ finish:s=>challenge('Win this turn','Defeat the enemy general without moving anyone.','any',[
+  'Check each unit’s Range. Who can reach the general without moving?',
+  `Sentinel has Range ${E.jabRange(s.units[S])} and Attack ${E.jabPower(s.units[S])}. Compare that with the general’s health.`,
+  'Tap Sentinel, then the enemy general.'
+ ],{tip:'Unused energy expires. Your maximum rises by 1 on your turns, up to 6.'})
+};
+
+const reinforcements={
+ deploy:s=>act('Bring in Kiro','Tap Kiro’s card, then an empty home hex.',K,'deploy',{
+  id:K,hexes:E.deploymentHexes(s,s.units[K]),
+  tip:`Deploy for ${E.deployCost(s,s.units[K])} energy. Crew can act immediately with energy left.`
+ }),
+ pass:()=>challenge('No energy left','Give your opponent a turn.','end',[
+  'You’ve spent all your energy.',
+  'Find the button that passes play to your opponent.',
+  'Tap End Turn.'
+ ],{focus:'end',tip:'Protect your general. If its health reaches 0, you lose.'}),
+ cast:s=>playCard(s,guard,'Shield Kiro',`Open Actions. Tap ${E.CA[guard].name}, then Kiro.`,{
+  actorId:K,tip:'Gain 1 shield, or 2 beside an ally.'
+ }),
+ forward:s=>act(`Kiro gained ${s.units[K].shield} shield`,'Move Kiro beside the wounded enemy Ram.','move','basic',{
+  action:'step',actorId:K,hexes:approach(s,rival),tip:'Move and Attack are still ready.'
+ }),
+ engage:()=>act('Attack Ram','Tap Kiro, then the enemy Ram to attack.','attack','basic',{
+  action:'jab',actorId:K,targetId:rival,tip:'A basic Attack costs 1 energy.'
+ }),
+ replenish:()=>act('Refill your hand','Tap End Turn to draw back to five. Watch Ram’s response.','end','end',{
+  tip:`${E.CA[guard].name} went to your discard pile.`
+ }),
+ volt:s=>act('Bring in Volt',`Open Crew. Deploy Volt within ${E.CA[capacitor].effect.range} hexes of Kiro with a clear line of sight.`,V,'deploy',{
+  id:V,hexes:E.deploymentHexes(s,s.units[V]).filter(p=>inReach(s,p)),
+  tip:`Deploy for ${E.deployCost(s,s.units[V])} energy. ${E.CA[capacitor].name} costs ${E.CA[capacitor].energy} more.`
+ }),
+ charge:s=>playCard(s,capacitor,'Shield Kiro',`Open Actions. Tap ${E.CA[capacitor].name}, then Kiro.`,{
+  actorId:V,targetId:K,tip:`Only Volt can play ${E.CA[capacitor].name}. He’s selected automatically.`
+ }),
+ counter:s=>act(`Kiro gained ${s.units[K].shield} shield`,'Tap End Turn and watch Ram attack again.','end','end',{
+  tip:`Kiro has a second life. After a knockout, redeploy him for ${E.deployCost(s,s.units[K])} energy.`
+ }),
+ cycle:s=>challenge('Which card can’t you use?','Use Free Cycle to trade your fallen crew member’s personal card.','cycle',[
+  'Hold an action card to check who can use it.',
+  'Kiro is off the board. Find his personal card.',
+  `With no card selected, tap Free Cycle, then ${E.CA[slip].name}.`
+ ],{focus:'hand',id:card(s,slip),tip:'The card goes to the bottom of your deck. Draw a replacement immediately.'})
+};
+
+const tactics={
+ recruit:()=>challenge('Choose a teammate','Deploy a crew member you can afford on an empty home hex.','deploy',[
+  'You have 2 energy to spend.',
+  'Look for a deployment cost of 2.',
+  'Tap a reserve crew card, then an empty home hex.'
+ ],{focus:'hand',tip:'Ram is already on the board.'}),
+ opening:()=>challenge('Finish your turn','You’ve spent your energy. Give your opponent a turn.','end',[
+  'Your energy refills next turn.',
+  'Find the control that passes play to your opponent.',
+  'Tap End Turn.'
+ ],{focus:'end',tip:'Your hand refills to five cards at the end of your turn.'}),
+ enemy:()=>act('Sleet hit Ram','Inspect Sleet to check the enemy’s passive ability.',sleet,'inspect',{
+  id:sleet,tip:'Hold Sleet or tap Inspect. At 3 Chill, crew freeze.'
+ }),
+ reach:()=>act('Enemy reach','Tap the eye to estimate enemy movement and basic attacks.','eye','eye',{
+  tip:'Cards, abilities and obstacles can change it.'
+ }),
+ command:()=>{
+  const ability=E.CH.mechanarch.ability;
+  return act(ability.name,`Tap ${ability.name}, then a crew member within ${ability.range} hexes of Mechanarch.`,'general','general',{
+   actorId:M,tip:`Spend ${ability.energy} energy to give them 1 shield and Power.`
+  });
+ },
+ optional:s=>s.units[R].basicJabTurn===s.globalTurn
+  ?act('Finish your turn','Ram has attacked. Tap End Turn.','end','end')
+  :challenge('Your move','Attack Sleet with Ram or end your turn now.','end',[
+   'Power expires when your turn ends.',
+   'Ram can reach Sleet without moving.',
+   'Tap Ram, then Sleet to attack. You can also tap End Turn.'
+  ],{focus:'end',tip:'Power adds 1 damage to the next primary hit against an enemy this turn.'}),
+ thaw:()=>act('Ram is Frozen','Tap Thaw, then Ram. It costs 1 energy.','thaw','thaw',{
+  targetId:R,tip:'Thaw lets Ram act now. Waiting until turn end is free.'
+ }),
+ build:s=>playCard(s,pylon,`Build a ${E.CA[pylon].name}`,`Open Actions. Tap ${E.CA[pylon].name}, Ram, then the empty hex between Ram and Mechanarch.`,{
+  actorId:R,hexes:E.cells(s).filter(closeToRam),tip:'Warm blocks Chill through the end of your next turn.'
+ }),
+ activate:s=>act('Under construction','Tap End Turn. If the Pylon survives, it activates at the start of your next turn.',E.structures(s,'S')[0].id,'end',{
+  tip:'Mechanarch powers the Pylon from the next hex.'
+ }),
+ angle:()=>challenge('Find a clear shot',`An obstacle blocks ${E.CA[bolt].name}. Move Ram until he can see Snowcap.`,'basic',[
+  'Range counts the distance between hexes. Obstacles can still block a shot.',
+  'Look beside the obstacle for a clear line to Snowcap.',
+  'Tap Ram, then a white hex on either side of the obstacle.'
+ ],{actorId:R,action:'step',tip:'The powered Pylon shields the connected crew member with the least shield.'})
+};
+
+function script(...lessons){
+ const starts=lessons.map(lesson=>Object.keys(lesson)[0]??null);
+ const specs=Object.assign({},...lessons);
+ const next=new Map(lessons.flatMap(lesson=>Object.keys(lesson).map((key,i,keys)=>[key,keys[i+1]??null])));
+ return {starts,specs,next};
+}
+const legacy=script(first,second,third,{prove:()=>note('Proving Ground','Defeat Wintermere and protect Mechanarch. Both generals start with 12 health.','board')});
+const short=script(opening,reinforcements,tactics,{});
+function scriptFor(version){
+ if(version===1)return legacy;
+ if(version===2)return short;
+ throw Error('Unknown training version.');
+}
+export function current(s,step,version=2){
  if(step==null)return null;
- if(!nextStep.has(step))throw Error('Unknown training checkpoint.');
+ if(E.C.familyVersion===1)return E.withLegacy(()=>current(s,step,version));
+ const {specs,next}=scriptFor(version);
+ if(!next.has(step))throw Error('Unknown training checkpoint.');
  return {hints:[],...specs[step](s)};
 }
 
 const uiEvents=new Set(['inspect','actions','crew','eye','next']);
+const optionalAttack=(event,version)=>event.type==='basic'&&event.action==='jab'&&event.targetId===sleet&&(version===1||event.actorId===R);
 function matches(spec,event){
  if(spec.expect!==event.type&&spec.expect!=='any')return false;
  if(spec.id&&spec.id!==(event.id??event.cardId??event.unitId))return false;
@@ -208,10 +337,11 @@ function matches(spec,event){
 }
 // For rendering: leave independent puzzles fully visible. The submitted command
 // is still checked against the objective before any changes can be committed.
-export function allowed(s,step,command){
- const spec=current(s,step);
+export function allowed(s,step,command,version=2){
+ const spec=current(s,step,version);
  // "Without moving": never offer an order that would be refused for moving.
- if(step==='finish'&&command.path)return false;
+ if(step==='finish'&&(command.path||command.type==='concede'))return false;
+ if(version===2&&step==='optional')return matches(spec,command)||(!!spec.independent&&optionalAttack(command,version));
  return !spec||spec.independent||matches(spec,command);
 }
 
@@ -238,17 +368,17 @@ function enemyTurn(s,step){
 }
 function validateFinish(s,next){
  for(const u of E.alive(s,'S')){
-  if(!E.eq(u.position,next.units[u.id].position))throw Error('Try again without moving any of your units.');
+  if(!E.eq(u.position,next.units[u.id].position))throw Error('Leave your units where they are. Try an attack instead.');
  }
  if(next.winner==='S')return;
  // A nonlethal first hit or another legal setup is fine if it still leaves
  // the ranged finish available this turn. Never consume the last way to win.
  if(next.activeTeam!=='S'||next.players.S.energy<1||next.units[S].basicJabTurn===s.globalTurn||
-    E.apply(next,attack(S,foe)).winner!=='S')throw Error('Save enough energy to finish the general this turn. Try another order.');
+    E.apply(next,attack(S,foe)).winner!=='S')throw Error('Keep enough energy to defeat the general this turn. Try another action.');
 }
-export function advance(s,step,event){
- if(E.C.familyVersion===1)return E.withLegacy(()=>advance(s,step,event));
- const spec=current(s,step);
+export function advance(s,step,event,version=2){
+ if(E.C.familyVersion===1)return E.withLegacy(()=>advance(s,step,event,version));
+ const spec=current(s,step,version);
  if(!spec)throw Error('Independent battle. Use normal combat orders.');
  const ui=uiEvents.has(event.type);
  if(ui&&spec.expect!==event.type){
@@ -257,23 +387,24 @@ export function advance(s,step,event){
  }
  if(step==='scout'&&event.type==='inspect'){
   if(!E.canDeploy(s,s.units[event.id]))throw Error('Hold one of your reserve crew cards.');
- }else if(step==='optional'&&event.type==='basic'&&event.action==='jab'&&event.targetId===sleet){
+ }else if(step==='optional'&&optionalAttack(event,version)){
   const result=E.apply(s,event);
   E.invariants(result);
   return {s:result,step};
  }else if(!matches(spec,event)){
-  if(step==='cycle'&&event.type==='cycle')throw Error('That card does not belong to the knocked-out crew member. Hold a card to check.');
+  if(step==='cycle'&&event.type==='cycle')throw Error('That isn’t Kiro’s personal card. Hold a card to check its owner.');
   if(ui&&event.type==='inspect')return {s,step};
   throw Error(spec.text);
  }
+ if(step==='finish'&&event.type==='concede')throw Error(spec.text);
  let next=ui?s:E.apply(s,event);
  if(step==='finish'){
-  if(event.type==='end')throw Error('You can win this turn. Defeat the general before passing play.')
+  if(event.type==='end')throw Error('You can win this turn. Defeat the enemy general before tapping End Turn.')
   validateFinish(s,next);
   if(next.winner!=='S')return {s:next,step};
  }
- if(step==='angle'&&!lineOfSight(next)(next.units[R].position))throw Error('The obstacle still blocks Ram’s shot. Try moving to one side.');
+ if(step==='angle'&&!lineOfSight(next)(next.units[R].position))throw Error('Ram still can’t see Snowcap. Try a hex beside the obstacle.');
  if(event.type==='end')next=enemyTurn(next,step);
  E.invariants(next);
- return {s:next,step:nextStep.get(step)};
+ return {s:next,step:scriptFor(version).next.get(step)};
 }

@@ -1,3 +1,4 @@
+import current from '../dist/content.json' with {type:'json'};
 import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,4 +36,27 @@ test('Bastion Root and freezing vocabulary explain the action restrictions and c
  assert.equal(keys.filter(k=>k==='root').length,2);
  assert.match(words.glossary.root[1],/Attack and nonmoving cards still work/);assert.match(words.glossary.root[1],/through next own turn/);
  assert.match(words.glossary.frozen[1],/Shield-only damage cannot thaw/);assert.match(words.glossary.thaw[1],/no card\/actor needed/);
+});
+
+test('Building orders and shared resources match both practice and current rules',()=>{
+ for(const data of [content,current]){
+  const {glossary:g}=createKeywords(data);
+  for(const key of ['fire','resource','bramble','ordinary'])assert.doesNotMatch(JSON.stringify(g[key]),/Charge|Forage|cap 6|gather shared Acorns/);
+  assert.match(g.fire[1],/1 energy.*clear sight within 3.*cannot target generals/);
+  assert.match(g.repair[1],/up to 2 health once per building.*adjacent/);
+  assert.match(g.dismantle[1],/No nearby crew.*last attached structure/);
+  assert.match(g.cycle[1],/bottom.*Cancel.*immediately/);
+  assert.match(g.general[1],/cannot be healed or displaced.*64 combined turns.*Equal health draws/);
+ }
+ const active=createKeywords(current);
+ assert.equal(active.parts('Acorns')[0].key,'acorns');
+ assert.match(active.glossary.acorns[1],/up to 3/);
+ assert.match(active.glossary.deck[1],/Four distinct crew.*ten shared/);
+ assert.match(active.glossary.ultimate[1],/one ultimate per match.*full turn/);
+ for(const [id,pattern] of [['zip',/first basic Move.*at least two hexes/],['sleet',/health damage to surviving enemy crew/]]){
+  const {passive}=current.characters.find(c=>c.id===id);
+  assert.match(active.glossary[active.parts(passive.name)[0].key][1],pattern);
+ }
+ assert.equal(words.glossary.ultimate,undefined);
+ assert.equal(words.glossary.acorns,undefined);
 });

@@ -161,6 +161,8 @@ test('Real canonical campaign first and second rival unlock faction in same sett
   matches.push(id);
   const previous=await f.profile(a);assert.equal(previous.campaign.tracks.find(t=>t.faction==='squirrels').cleared,matches.length);
   assert.equal(previous.campaign.tracks.find(t=>t.faction==='squirrels').owned,matches.length===2);
+  const rival=previous.campaign.tracks.flatMap(track=>track.opponents).find(r=>r.id===win.opponentId);
+  assert.equal(rival.researchPaid,r.reward.receipt.eligible);
   const receipt=await f.ranked(a,{op:'recover',matchId:id});assert.deepEqual(receipt.receipt,r.reward.receipt);
   assert.deepEqual((await f.profile(a)).profile,previous.profile);
   if(r.reward.chest){

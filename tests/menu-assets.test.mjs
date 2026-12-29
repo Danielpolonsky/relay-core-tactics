@@ -60,8 +60,8 @@ for(const [version,orders,count] of [['legacy',content.cards.filter(c=>c.kind===
  assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261229-family-2521011d599224c9';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261229-polish-15267f3f1e8b7bfb'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261229-polish-15267f3f1e8b7bfb';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261229-teach-e889a7b4d8aa39cf'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -76,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='8fe95856bc26e8a9875f708795c1b79d8fa95c6d';
+ const cwd=fileURLToPath(at('')),base='304a33db0c959473d0d0b3278c649131b4260227';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -86,7 +86,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=["app.js","chest-ui.js","ferry/collection.css","ferry/combat.js","ferry/crew/fx.js","ferry/crew/live.js","ferry/progression.js","ferry/results.css","ferry/river.js","ferry/world.js","guides-data.js","guides.css","guides.js","keywords.js","progression/catalog-view.js","progression/crew-view.js","progression/research-view.js"];
+ const refreshed=["app.js","campaign/campaign.js","ferry/lantern-home.css","guides-data.js","guides.js","keywords.js","pause-rope.js","training-save.js","training-view.js","training.js"];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}

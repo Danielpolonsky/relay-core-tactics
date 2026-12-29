@@ -48,7 +48,7 @@ function signalBoard({kind,status,resumeId,resumeLabel,menuId,menuLabel,canConce
  const lesson=kind==='Lesson',lab=kind==='Test battle',restart=lesson||lab
  const title=roomClosed?'Room closed':lesson?'Lesson paused':'Battle paused'
  const lower=restart||canConcede?`<div class="signal-fold signal-bottom">
- <button type="button" class="rp-sign rp-concede" id="${restart?(lesson?'restart-tutorial':'reset-test'):esc(concedeId)}">${icon(restart?'restart':'flag')}${restart?(lesson?'Restart lesson':'Restart test'):'Concede match'}</button></div>`:''
+ <button type="button" class="rp-sign rp-concede" id="${restart?(lesson?'restart-tutorial':'reset-test'):esc(concedeId)}">${icon(restart?'restart':'flag')}${restart?(lesson?'Restart this battle':'Restart test'):'Concede match'}</button></div>`:''
  return `<div class="rp-swing port-pause signal-board">
  <div class="signal-hoist">
  <div class="signal-title">

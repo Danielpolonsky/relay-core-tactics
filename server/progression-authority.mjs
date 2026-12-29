@@ -92,7 +92,13 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   // A routine deck or research refresh need not resend every opened reward.
   // Older clients and explicit chest reads keep the complete projection.
   const inventory=researchOnly?{revision:p.revision,chests:[],partial:true,research:projectResearch(p,catalog)}:projectChestInventory(p,catalog);
-  return {owner,profile:pub,inventory,campaign:campaignView(d,pub),
+  // A capped first clear may still have Research available. Expose only
+  // whether each rival has paid, never the private reward ledger.
+  const campaign=campaignView(d,pub);
+  for(const track of campaign.tracks)for(const rival of [...track.opponents,track.mastery].filter(Boolean)){
+   rival.researchPaid=p.chestLedger?.campaignClears?.[rival.id]===true;
+  }
+  return {owner,profile:pub,inventory,campaign,
    arena:projectArenaView(p,catalog),rewards:projectRewards(catalog,p,now()),achievements:viewAchievements(catalog,p),decks:deckList(d,p,account),
    ranked:entry&&entry.status!=='changing-arena'?(entry.status==='queued'?queuedView(entry):activeView(entry)):{status:'idle'}};
  }

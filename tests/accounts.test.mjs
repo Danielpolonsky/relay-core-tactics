@@ -190,6 +190,29 @@ test('stale saves require explicit boolean confirmation to replace newer decks',
  assert.equal((await call({...stale,force:true},token)).status,200);
 });
 
+test('accounts keep graduation and both checkpoint versions across legacy tip resets',async()=>{
+ const {call}=setup()
+ const {data:{token}}=await call({op:'signup',username:'Short_Training',password:'only for QA',decks:[],activeDeck:{}})
+ const op='training'
+ const old={at:10,data:{v:1,n:1,seed:12,events:[{type:'next'}]}}
+ const current={at:20,round:1,data:{v:2,n:2,seed:12,events:[{type:'deploy'}]}}
+ const firstAttempt={at:30,data:{v:2,n:3,seed:13,events:[]}}
+ const runs={1:old,2:current,3:firstAttempt}
+ const training={runs,seen:['training:ready','screen:campaign'],resetAt:0,preferenceAt:0,enabled:true}
+ for(const v of [0,3,'2']){
+  const invalid={...training,runs:{2:{...current,data:{...current.data,v}}}}
+  assert.equal((await call({op,version:0,training:invalid},token)).status,400)
+ }
+ assert.equal((await call({op,version:0,training},token)).status,200)
+ assert.deepEqual((await call({op},token)).data,{training,version:1})
+ // A different script cannot inherit an attempt even with matching opening orders.
+ // The older client also omitted a v2 checkpoint with no round counter.
+ const stale={at:40,data:{...current.data,v:1,events:[...current.data.events,{type:'next'}]}}
+ const reset={...training,runs:{1:old,2:stale},seen:[],resetAt:40,preferenceAt:40}
+ assert.equal((await call({op,version:1,training:reset},token)).status,200)
+ assert.deepEqual((await call({op},token)).data,{training:{...reset,runs,seen:['training:ready']},version:2})
+})
+
 test('legacy training clients can extend a restarted lesson without resurrecting a cleared attempt',async()=>{
  const {call}=setup()
  const a=await call({op:'signup',username:'Mixed_Training',password:'only for QA',decks:[],activeDeck:{}})

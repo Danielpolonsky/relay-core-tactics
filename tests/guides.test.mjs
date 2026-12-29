@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/engine.js';
 import * as G from '../dist/guides.js';
-import {screens,factions,tips} from '../dist/guides-data.js';
+import {screens,factions,tips,kiroChoices} from '../dist/guides-data.js';
 import source from '../dist/content.json' with {type:'json'};
 import scenes from '../dist/lessons.json' with {type:'json'};
 import catalog from '../dist/campaign/catalog.private.json' with {type:'json'};
 import {lessonCommand,lessonComplete,makeLesson} from '../dist/lessons.js';
+import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
 import {LIVE_REWARD_POLICY,RANKED_ARENAS} from '../server/release-economy.mjs';
 
 E.configureClient(source);
@@ -68,4 +69,34 @@ test('Current rules agree with the explanations shown to new players',()=>{
 test('Every settings replay maps to a real lesson with no purchase or mutation targets',()=>{
  assert.deepEqual(Object.keys(G.titles).sort(),[...Object.keys(screens),...Object.keys(factions),'heist1','heist2'].sort());
  for(const [selector,,action] of Object.values(screens).flat())if(action==='card')assert.match(selector,/dc-card/);
+});
+
+test('Kiro preview matches the live collection and first basic Move condition',()=>{
+ const kiro=releaseProgressionCatalog().byId.zip;
+ const tier=kiro.milestones[0];
+ assert.equal(tier.level,3);
+ assert.deepEqual(kiroChoices.map(([name])=>name),tier.choices.filter(c=>!c.disabled).map(c=>c.name));
+ assert.match(kiroChoices[0][1],/adjacent crew ally/);
+ assert.match(kiroChoices[1][1],/Remove Kiro’s Mark/);
+ assert.match(screens.evolution.find(r=>r[2]==='evolution')[1],/first basic Move.*at least two hexes/);
+ assert.deepEqual(kiro.grows.find(g=>g.path==='maxHealth').values.slice(0,7),[4,4,4,4,4,4,5]);
+});
+
+test('Assault, practice and progression guidance distinguish their requirements',()=>{
+ const guide=id=>screens[id].map(r=>r[1]).join(' ');
+ assert.match(guide('decks'),/four crew.*ten shared/);
+ assert.match(guide('builder'),/two neutral.*highlighted slot/);
+ assert.match(guide('custom'),/Heist.*three crew from one faction.*no rewards.*Daily puzzle and Custom rival/);
+ assert.match(guide('arenas'),/one solo win.*level 2/);
+ for(const id of ['campaign','research','results'])assert.match(guide(id),/first qualifying win against each/);
+ assert.match(guide('home'),/one ultimate.*full turn/);
+});
+
+test('Existing card hints explain the actual order and retain their original seen keys',()=>{
+ for(const [id,key,pattern] of [['cmd_guard','shield',/2 beside an ally/],['cmd_shove','push',/adjacent enemy crew.*free space/],['fac_reboot','ready',/2 energy.*1 energy.*one bonus Attack/]]){
+  const card=E.CA[id];
+  assert.ok(G.cardTipKeys(card,true).includes(key));
+  assert.match(G.cardTipText(card,key),pattern);
+ }
+ assert.equal(G.cardTipText(E.CA.fac_reboot,'cleanse'),tips.cleanse);
 });

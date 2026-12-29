@@ -33,6 +33,13 @@ export function checkpoint(n){
  return Object.values(runs).filter(r=>r?.data).sort((x,y)=>y.at-x.at)[0]?.data
 }
 export const completed=n=>seen().includes('battle:'+n)
+const ready='training:ready'
+const keepOnReset=key=>key===ready||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(key)
+// Existing players who already won Reinforcements or later can play on.
+export function graduated(){
+ const keys=seen()
+ return keys.includes(ready)||[2,3,4].some(n=>keys.includes('battle:'+n))
+}
 function queueSync(){
  if(boundOwner!==guest){clearTimeout(timer);timer=setTimeout(sync,650)}
 }
@@ -51,27 +58,31 @@ function change(update){
 export function mark(key){if(!seen().includes(key))change(d=>d.seen=[...d.seen||[],key])}
 export function setTips(value,reset=false){
  change(d=>{d.enabled=value;d.preferenceAt=Date.now()
-  if(reset){d.resetAt=d.preferenceAt;d.seen=(d.seen||[]).filter(k=>k.startsWith('battle:')||/^skip:(invitation|[1-4])$/.test(k))}
+  if(reset){d.resetAt=d.preferenceAt;d.seen=(d.seen||[]).filter(keepOnReset)}
  })
 }
-// Seed and orders identify progress. The hand and threat views do not.
-export const progress=run=>JSON.stringify([run.seed,run.events])
+// Orders only identify progress within the same script and seed.
+export const progress=run=>JSON.stringify([run.v,run.seed,run.events])
 // A new attempt uses the checkpoint present when Restart was chosen. Keep
 // that same expectation across a failed write and its later retry.
 export const baseOf=run=>run?progress(run):null
 const roundOf=run=>Number.isSafeInteger(run?.round)&&run.round>0?run.round:0
 // true = durable, false = storage unavailable, null = superseded.
 // undefined means a stale view-only change was safely ignored.
-export function saveRun(n,data,base,won=false){
+export function saveRun(n,data,base,won=false,graduate=false){
  if(ownerChanged())return false
  const record=read(boundOwner,null)
  if(!record)return false
  const stored=record.runs?.[n],current=baseOf(stored?.data),next=baseOf(data)
- if(!data&&stored?.data===null&&(!won||record.seen?.includes('battle:'+n)))return true
+ const addReady=graduate&&!record.seen?.includes(ready)
+ // Stage graduation in the same write as the order, independently of a win.
+ if(addReady)(record.seen??=[]).push(ready)
+ if(!data&&stored?.data===null&&(!won||record.seen?.includes('battle:'+n))&&!addReady)return true
  if(data&&current===next){
   // Another tab can have played this very order first. Acknowledge it
   // without advancing its timestamp, even if this tab had an older base.
   if(JSON.stringify(stored.data)===JSON.stringify(data)){
+   if(addReady)return commit(record)
    if(retrySync)queueSync()
    return true
   }
@@ -79,14 +90,14 @@ export function saveRun(n,data,base,won=false){
   record.runs[n]={...stored,data,viewAt}
  }else{
   if(base!==undefined&&current!==base){
-   if(data&&base===next)return
+   if(data&&base===next&&!addReady)return
    return null
   }
   // A clear ends this attempt even if an offline device plays on with
   // a later clock. Deliberate replays inherit the observed clear.
   // Undo deliberately shortens a saved history. It must survive merging
   // with the longer, now obsolete version on the server, just like Restart.
-  const restart=stored?.data&&data&&(data.events.length===0||
+  const restart=stored?.data&&data&&(data.v!==stored.data.v||data.events.length===0||
    data.seed===stored.data.seed&&data.events.length<stored.data.events.length)
   const round=roundOf(stored)+(!data||restart?1:0)
   const at=Math.max(Date.now(),(stored?.at||0)+1)
@@ -104,7 +115,7 @@ function mergeRun(left,right,signedSync){
  // even if the device finishing the previous attempt has a faster clock.
  if(signedSync&&roundOf(left)>0&&!!left.data!==!!right.data)return left.data?left:right
  const [best,other]=(left?.at||0)>(right?.at||0)?[left,right]:[right,left]
- if(Array.isArray(best?.data?.events)&&Array.isArray(other?.data?.events)&&best.data.seed===other.data.seed){
+ if(Array.isArray(best?.data?.events)&&Array.isArray(other?.data?.events)&&best.data.v===other.data.v&&best.data.seed===other.data.seed){
   // A lagging offline tab can play a shorter prefix at a later time.
   // A deliberate restart above begins a new round even with the same seed.
   const length=best.data.events.length
@@ -116,7 +127,7 @@ function mergeRun(left,right,signedSync){
 }
 function merge(a,b,signedSync=false){
  const resetAt=Math.max(a.resetAt||0,b.resetAt||0)
- const keys=d=>(d.seen||[]).filter(k=>(d.resetAt||0)>=resetAt||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(k))
+ const keys=d=>(d.seen||[]).filter(k=>(d.resetAt||0)>=resetAt||keepOnReset(k))
  // Preserve the remote order when both devices have seen the same tips.
  const seen=[...new Set([...keys(b),...keys(a)])],runs={}
  for(const n of [1,2,3,4]){

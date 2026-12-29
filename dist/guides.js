@@ -1,5 +1,6 @@
-import {notes,slots} from './guides-data.js';
+import {kiroChoices,notes,slots} from './guides-data.js';
 import * as E from './engine.js';
+import {passiveText} from './keywords.js';
 import {crewPortrait} from './ferry/field.js';
 import * as Focus from './focus.js';
 import {titles,screens,factions,heist,tips,operationTips,handlerTips} from './guides-data.js';
@@ -198,13 +199,15 @@ function paint(){
    const id=action==='crew'?(swapped?'ram':'volt'):'zip';
    const personal=E.CH[id].signatureCardIds;
    demo.innerHTML='<figure>'+crewPortrait(id,true)+'</figure><div class="fg-sample"></div>';
-   demo.querySelector('div').textContent=action==='crew'&&E.C.familyVersion===1?E.CH[id].name+' adds '+E.CA[personal[0]].name+' · 1 personal slot':action==='crew'?(personal.length?'Volt adds Capacitor · 1 personal slot':'Ram brings no personal card · 1 more shared slot'):
-    swapped?'Slip guard → an adjacent crew ally can take the shield instead.':'Kiro → 1 shield after Move';
+   demo.querySelector('div').textContent=action==='crew'
+    ?word(E.CH[id].name)+(personal.length?' adds '+personal.map(key=>E.CA[key].name).join(' and '):' · no personal card in this practice deck')
+    :kiroChoices[Number(swapped)].join(' · ');
    align();
   };
+  const swapLabel=()=>action==='crew'?(swapped?'Swap in Volt':'Swap in Ram'):'Try '+kiroChoices[Number(!swapped)][0];
   sample();
-  button(action==='crew'?'Swap in Ram':'Try Slip guard',e=>{
-   swapped=!swapped;sample();e.currentTarget.textContent=action==='crew'?(swapped?'Swap in Volt':'Swap in Ram'):(swapped?'Base Move':'Try Slip guard');
+  button(swapLabel(),e=>{
+   swapped=!swapped;sample();e.currentTarget.textContent=swapLabel();
    if(!footer.querySelector('[data-tried]'))button('Next',next).dataset.tried='yes';
    align();
   });
@@ -285,7 +288,7 @@ export function commandDemo({s,leader,target}){
 }
 const samples={
  campaign:['Try a second win','Preview · 1 of 2 trail rivals defeated','2 of 2 · Deck unlocked. Mastery is optional.'],
- cards:['Preview level 2','Preview · Kiro at level 1 · 2 copies','Level 2 · 4 HP. His next shield increase is at level 6.'],
+ cards:['Preview level 2','Preview · Kiro at level 1 · 2 copies','Level 2 · 4 health. Kiro reaches 5 health at level 7.'],
  ranked:['Preview a loss','Preview · 505 trophies · Floor 500','500 trophies · The arena floor stops the loss at 5.'],
  research:['Preview a win','Preview · Kiro pinned · 1 of 3 points','3 of 3 · Kiro copies awarded automatically.'],
  chests:['Preview copies','Preview · Kiro owned · 1 copy','6 new copies + 1 saved = 7 copies. Ready to upgrade.'],
@@ -372,6 +375,13 @@ export function cardTipKeys(c,assault){
  }
  return [...new Set(keys.filter(k=>tips[k]))];
 }
+// Reuse the existing once-per-rule tip and dismissal for a concrete card example.
+export function cardTipText(card,key){
+ if(card.id==='cmd_guard'&&key==='shield')return tips.formation;
+ if(card.id==='cmd_shove'&&key==='push')return tips.shove;
+ if(card.id==='fac_reboot'&&key==='ready')return tips.recalibrate;
+ return tips[key];
+}
 function tip(key,selector,heading='Field note',message=tips[key]){
  if(!message||!key||seen('tip:'+key)||active||first('#modal-root .modal')||!allowed())return false;
  if(!first(selector)||first('#coach:not([hidden])'))return false;
@@ -396,7 +406,7 @@ function matchNotes(s,team){
  const order=first('#hand [data-card][aria-pressed="true"]');
  if(order&&p.hand.includes(order.dataset.card)){
   const c=E.CA[s.cardInstances[order.dataset.card]?.definitionId];
-  if(c)for(const key of cardTipKeys(c,assault))if(tip(key,'#hand [data-card][aria-pressed="true"]',c.name))return;
+  if(c)for(const key of cardTipKeys(c,assault))if(tip(key,'#hand [data-card][aria-pressed="true"]',c.name,cardTipText(c,key)))return;
  }
  for(const id of p.hand){
   const card=E.CA[s.cardInstances[id]?.definitionId];
@@ -415,7 +425,7 @@ function matchNotes(s,team){
  const u=s.units[selected?.id?.slice(5)];
  if(u){
   const c=E.CH[u.characterId];
-  if(c?.passive&&tip('passive-'+c.passive.type,byId(u.id),c.passive.name,c.passive.text))return;
+  if(c?.passive&&tip('passive-'+c.passive.type,byId(u.id),c.passive.name,passiveText(c)))return;
  }
  if(first('.battle-evo-sheet')||first('#battle-orders'))tip('evolution','#battle-orders');
 }

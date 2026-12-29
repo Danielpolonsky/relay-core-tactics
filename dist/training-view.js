@@ -1,8 +1,8 @@
 // The light is purely visual. Native buttons, board hit areas, drag and hold all
 // stay in control of the actual battle. Never synthesize a tap on a target.
-import {key} from './engine.js'
+import {key,CA,CH} from './engine.js'
 import * as Focus from './focus.js'
-export const battles=['First Battle','Reinforcements','Full Arsenal','Proving Ground']
+export const battles=['First Battle','Reinforcements','Battle Tactics','Proving Ground']
 const $=s=>document.querySelector(s)
 const unit=id=>$('[id="unit-'+id+'"] .unit-hit')||$('[id="building-'+id+'"] .building-hit')||$('[data-deploy-pick="'+id+'"]')
 const card=id=>$('#hand [data-card="'+id+'"]')
@@ -17,13 +17,48 @@ const parts={
  cost:['.fc-detail-portrait .ferry-face',...row('cost')],shared:row('cost','owner'),owner:row('owner'),
  effect:['.fc-detail .fc-rule',...row('target')],timing:[...row('owner'),'.fc-detail .fd-more']
 }
+export function instruction(spec,ui){
+ const {step,actor,mode,hand,hint}=ui
+ if(ui.feedback)return ui.feedback
+ const text=spec.hints?.[hint-1]||spec.text
+ if(spec.expect==='cycle'){
+  if(hand==='crew')return 'Open Actions to find the card to trade.'
+  if(ui.cycling)return (hint===spec.hints.length?'Tap Slipstream to trade it.':hint?text:'Choose the knocked-out crew member’s personal card to trade.')+' Tap Cancel to keep your hand.'
+  if(ui.card){
+   const name=CA[ui.cards[ui.card].definitionId].name
+   if(hint===spec.hints.length)return ui.card===spec.id?'Tap Cycle to trade Slipstream now.':'Select Slipstream instead, then tap Cycle.'
+   return (hint?text:'Find the knocked-out crew member’s personal card.')+' Cycle trades '+name+' immediately.'
+  }
+ }
+ if(hint){
+  if(step==='finish'&&hint===spec.hints.length&&mode==='step'&&actor==='S:sentinel')return 'Tap the enemy general to attack with Sentinel.'
+  return text
+ }
+ if(step==='approach'&&mode==='step'&&actor===spec.actorId)return 'Move Kiro to an empty hex beside the enemy general for 1 energy. Tap Kiro to cancel.'
+ if(step==='strike'&&mode==='step'&&actor===spec.actorId)return 'Tap the enemy general to attack with Kiro for 1 energy.'
+ if(step==='deploy'&&mode==='deploy'&&actor===spec.id)return 'Choose an empty home hex to deploy Kiro for 2 energy.'
+ if(step==='volt'&&hand==='crew')return text.replace(/^Open Crew\. /,'')
+ if(spec.expect==='play'&&hand!=='crew'){
+  if(ui.card===spec.id){
+   if(step==='cast')return 'Tap Kiro to shield him with Formation.'
+   if(step==='charge')return 'Tap Kiro to receive Volt’s shield.'
+   if(step==='build')return actor===spec.actorId?'Tap the empty hex between Ram and Mechanarch.':'Choose Ram to build the Pylon.'
+  }
+  return text.replace(/^Open Actions\. /,'')
+ }
+ return text
+}
 function targets(spec,ui){
  const {expect,id,actorId:a,focus:f,action}=spec
  if(spec.inspectId){const found=(parts[spec.part]||[]).map($).filter(Boolean);return found.length?found:[$('.fc-detail-body')]}
- if(spec.independent&&ui.hint<3)return []
+ if(spec.independent&&(!ui.hint||ui.hint<spec.hints.length))return []
  if((expect==='play'||expect==='cycle'||expect==='inspect'&&ui.cards[id])&&ui.hand==='crew')return [$('#hand-view-toggle')]
  if((expect==='deploy'||expect==='inspect'&&id&&ui.units[id]&&!ui.units[id].position)&&ui.hand!=='crew')return [$('#hand-view-toggle')]
- if(expect==='deploy')return ui.mode==='deploy'&&ui.actor===id?(spec.hexes||[]).map(tile):[unit(id)]
+ if(expect==='deploy'){
+  if(!id)return ui.mode==='deploy'?[...document.querySelectorAll('[data-hex].available')]:[...document.querySelectorAll('[data-deploy-pick].ready')]
+  return ui.mode==='deploy'&&ui.actor===id?(spec.hexes||[]).map(tile):[unit(id)]
+ }
+ if(ui.step==='finish')return [unit(ui.mode==='step'&&ui.actor==='S:sentinel'?'N:matriarch':'S:sentinel')]
  if(expect==='basic'){
   if(a&&(a!==ui.actor||ui.mode!=='step'))return [unit(a)]
  }
@@ -33,7 +68,7 @@ function targets(spec,ui){
   if(ui.card!==id)return [card(id)]
   if(!ui.actor)return [unit(a)]
  }
- if(expect==='cycle')return ui.cycling?[card(id)]:[ui.card?$('#cycle-selected'):$('#cycle-side')]
+ if(expect==='cycle')return ui.cycling||ui.card&&ui.card!==id?[card(id)]:[ui.card?$('#cycle-selected'):$('#cycle-side')]
  if((spec.hexes?.length&&expect!=='next')||f==='obstacle')return spec.hexes.map(tile)
  if(spec.targetId&&expect!=='next')return [unit(spec.targetId)]
  if(expect==='end'&&f!=='end')return [unit(f),$('#end-turn')]
@@ -111,11 +146,21 @@ export class Lantern{
   this.root=document.createElement('aside')
   this.root.id='ferry-lesson'
   this.root.hidden=true
-  this.root.innerHTML='<section><div class="lesson-kicker"><b data-user-text></b></div><div role="status"></div><button type="button" id="lesson-next"></button><button type="button" id="lesson-pause" aria-label="Pause training"></button></section>'
+  this.root.innerHTML='<section><div class="lesson-kicker"><b data-user-text></b></div><div role="status" aria-atomic="true" id="lesson-task"></div><button type="button" id="lesson-next" aria-describedby="lesson-task"></button><button type="button" id="lesson-pause" aria-label="Pause training"></button></section>'
   document.body.append(this.root)
   this.panel=this.root.querySelector('section')
   this.button=$('#lesson-next')
-  this.button.onclick=()=>this.spec?.expect==='next'?next():hint()
+  this.button.onclick=()=>{
+   if(this.spec?.expect==='next')next()
+   else if(this.inspectTarget){
+    const id=this.inspectTarget
+    // Give the dialog a durable return target even if Inspect disappears.
+    const source=card(id)||unit(id)?.closest('[role="button"],button')
+    source?.focus({preventScroll:true})
+    this.inspect(id)
+   }
+   else hint()
+  }
   $('#lesson-pause').onclick=pause
   this.reflow=()=>{cancelAnimationFrame(this.frame);this.frame=requestAnimationFrame(()=>this.layout())}
   window.addEventListener('resize',this.reflow)
@@ -131,17 +176,34 @@ export class Lantern{
  }
  hide(){this.root.hidden=true;Focus.dark('lesson');mark([]);document.documentElement.style.removeProperty('--lesson-room');clearTimeout(this.timer);this.spec=null;this.current=null}
  show(spec,ui){
+  const changed=this.ui?.step!==ui.step||this.root.hidden
+  const host=spec.inspectId&&$('#modal-root .painted-inspector[role="dialog"]')||document.body
+  // Closing the sheet replaces its DOM. Reattach the same controls and handlers.
+  if(this.root.parentElement!==host)host.append(this.root)
   this.spec=spec;this.ui=ui
   this.root.hidden=false
   const next=spec.expect==='next',hint=ui.hint
   this.root.toggleAttribute("data-detail",!!spec.inspectId)
   this.root.dataset.expect=spec.expect
   this.root.dataset.step=ui.step
-  this.panel.querySelector('.lesson-kicker b').textContent=hint?'Hint '+hint:spec.title||battles[ui.n-1]
-  this.panel.children[1].textContent=ui.feedback||spec.hints?.[hint-1]||spec.text
-  this.button.hidden=!next&&!spec.hints?.length
+  const inspect=spec.expect==='inspect'?spec.id:
+   !next&&!spec.hints?.length&&(
+    spec.expect==='play'&&ui.hand!=='crew'&&spec.id||
+    spec.expect==='deploy'&&ui.hand==='crew'&&spec.id||
+    spec.expect==='basic'&&spec.actorId)
+  this.inspectTarget=inspect
+  this.panel.querySelector('.lesson-kicker b').textContent=hint?'Hint '+hint+' of '+spec.hints.length:spec.title||battles[ui.n-1]
+  const task=this.panel.children[1],cue=instruction(spec,ui)
+  const copy=spec.tip&&!hint&&!ui.feedback&&!ui.cycling&&!ui.card&&ui.mode!=='deploy'&&ui.mode!=='step'?cue+' '+spec.tip:cue
+  if(task.textContent!==copy)task.textContent=copy
+  this.button.hidden=!next&&!inspect&&!spec.hints?.length
   this.button.toggleAttribute('data-begin',next&&ui.n===4)
-  this.button.textContent=next?(ui.n===4?'Begin':'Next'):hint>=spec.hints?.length?'Back':'Hint'
+  this.button.textContent=inspect?'Inspect':next?(ui.n===4?'Begin':'Next'):hint>=spec.hints?.length?'Show goal':'Hint'
+  if(inspect){
+   const name=ui.cards[inspect]?CA[ui.cards[inspect].definitionId].name:CH[ui.units[inspect]?.characterId]?.name
+   this.button.setAttribute('aria-label',name?'Inspect '+name:'Inspect')
+  }else this.button.removeAttribute('aria-label')
+  if(changed&&spec.inspectId)this.button.focus({preventScroll:true})
   const group=targets(spec,ui).filter(Boolean)
   this.current={target:group[0]}
   this.room()
@@ -217,6 +279,8 @@ export class Lantern{
     const inset=rows.includes(el)?3:0,r=edges(el)
     return facts([{left:r.left+inset,right:r.right-inset,top:r.top+inset,bottom:r.bottom-inset}])
    }).map(r=>({x:r.left,y:r.top,w:r.width,h:r.height,r:3}))
+   // Inside the modal stacking context the lesson also sits under the veil.
+   scene.rects.push(plate(this.panel))
    for(const el of list)if(el.matches('.ferry-face'))scene.rects.push(...Focus.seals(el,$('.fc-detail-body')))
    return scene
   }

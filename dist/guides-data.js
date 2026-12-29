@@ -8,7 +8,7 @@ export const titles = {
 };
 export const screens={
  home:[
- ['#battle','Battle launches a match. Campaign lets you earn new factions.'],
+ ['#battle','Training uses practice decks. In regular Assault, damage enemy health to charge one ultimate. Your opponent gets a full turn to respond.'],
  ['#home-more','Open More for Campaign. Challenge rivals there to unlock more crews.'],
  ['[data-home-tab="decks"]','Build a deck in Decks. Meet each general and their crew in Factions.'],
  ['.art-settings summary','Open Settings for Help & Tutorials. Replay any lesson there.']
@@ -16,12 +16,12 @@ export const screens={
  campaign:[
  ['[data-pick],.council-preview','Try a faction first. Keep 6 crew, their personal actions and 2 faction orders. The starter deck fields 4 crew.'],
  ['[data-trail-faction]','Beat both rivals to earn that faction’s 6 crew and orders. Find more cards in chests.'],
- ['[data-rival]','First clears can earn rewards. Resume an unfinished battle before starting another.'],
+ ['[data-rival]','Only your first qualifying win against each Campaign rival earns Research. Resume unfinished battles before starting another.'],
  ['[data-go="mastery"]','Mastery is an optional third challenge for factions you own.']
  ],
  decks:[
  ['.dc-deck-strip','Your active deck goes into battle. Open My decks and select a deck to switch.'],
- ['.dc-tabs','Crew fight on the board. Actions are the cards they play. Personal cards follow their owners.'],
+ ['.dc-tabs','In Assault, each of your four crew adds a personal card automatically. Choose ten shared orders to complete the deck.'],
  ['.dc-card[data-collection-state="locked"],.dc-card[data-collection-state="faction-locked"]','Find enough copies in chests to unlock this card. A crew member brings its personal actions along.'],
  ['.dc-card[data-collection-state="owned"],.dc-card[data-collection-state="practice"],.dl-order','The seal shows rarity. Collected cards show levels and upgrade markers. Practice uses fixed stats.','card']
  ],
@@ -34,19 +34,19 @@ export const screens={
  ],
  evolution:[
  ['.cp-evo-prompt,[data-sp-milestone]','Milestones vary by card. Check linked requirements, then choose one option per milestone.'],
- ['.cp-evolution,[data-sp-choice]','Try a level 3 Kiro preview. His normal Move gives him 1 shield.','evolution'],
+ ['.cp-evolution,[data-sp-choice]','Compare Kiro’s level 3 choices. His first basic Move each turn earns 1 shield if he moves at least two hexes.','evolution'],
  ['.cp-evoactions,[data-sp-evolve]','Choose equips the evolution. Switch where available. Arena level caps can disable higher milestones.'],
  ['.cp-tabs,[data-sp-tab]','Some upgrades are passive. Others add optional orders, reactions or delayed effects. Inspect their timing.']
  ],
  research:[
  ['[data-cp-tab="research"],[data-research-pin]','Pin one crew or action card you own. Generals earn their own XP instead.'],
  ['#crew-panel-research,[data-research-pin]','Qualifying wins give 2 points, losses give 1. Every 3 points automatically pays copies of your pinned card.'],
- ['#crew-panel-research,[data-reward]','Switch cards at any time. Your points carry over. Research cannot unlock a new card.']
+ ['#crew-panel-research,[data-reward]','Switch pins without losing points. In Campaign, only the first qualifying win against each rival earns points.']
  ],
  builder:[
- ['.wb-factions','Choose one faction. Bring four different crew for General Assault or three for Core Heist.'],
- ['.wb-crew-grid','Try changing a sample crew. Your real deck stays untouched.','crew'],
- ['.wb-collapse','Personal cards fill slots automatically. Fill the remaining slots with shared cards for 14 actions total.'],
+ ['.wb-factions','Assault needs four different crew from one faction, including up to two neutral replacements. Heist needs three from the same faction.'],
+ ['.wb-crew-grid','With a full team, tap a new recruit, then the highlighted slot to replace. Try a sample swap here.','crew'],
+ ['.wb-collapse','Personal cards fill slots automatically. In Assault that means four signatures and ten shared orders.'],
  ['.wb-tabs','Mix neutral and faction cards, including buildings. Bring at most two copies of each shared card.'],
  ['#save-crew','Save when the deck is complete. Select it under My Decks.']
  ],
@@ -59,7 +59,7 @@ export const screens={
  ['.relay-chest-ui,.fp-rewards','Daily limits include 20 battle chests and 40 rewarded matches. Repeat opponents or stages have separate limits.']
  ],
  arenas:[
- ['#arena-practice','Beat three rivals to earn a badge.'],
+ ['#arena-practice','Guests unlock Arenas with one solo win. Signed in, reach level 2 with any general. Beat three arena rivals for a badge.'],
  ['#arena-ladder','Win trophies to climb the ranked arenas.']
  ],
  ranked:[
@@ -77,12 +77,12 @@ export const screens={
  ['#online-create','Pick decks and ready up. Hands stay private. Rejoin from this browser. Friend matches give no rewards.']
  ],
  custom:[
- ['[data-seg="objective-select"]','Attack generals or race for cores. Choose your board and starting side in match options.'],
- ['[data-seg="mode-select"]','Play a bot or pass the device between turns. Adjust difficulty or choose a rival.'],
- ['[data-seg="collection-mode"]','Practice uses fixed stats. Collection battles use your account and apply progression rules.']
+ ['[data-seg="objective-select"]','Only General Assault supports Collection progress. Core Heist is practice with three crew from one faction and no rewards.'],
+ ['[data-seg="mode-select"]','Play a bot or pass the device between turns. Choose your board and starting side in match options.'],
+ ['[data-seg="collection-mode"]','Practice uses fixed stats. Daily puzzle and Custom rival are practice tools with no rewards.']
  ],
  results:[
- ['#collection-result:not(:empty),.rs-record','Qualifying results grant general XP, Gold and Research Points for your pinned card. Eligible wins can also award chests.'],
+ ['#collection-result:not(:empty),.rs-record','Eligible matches earn general XP and Gold. Wins can earn chests. Campaign Research counts only on your first qualifying win against each rival.'],
  ['#rematch,#online-home','Rematch when available. Review the match journal or watch a supported replay without earning duplicate rewards.']
  ],
  account:[
@@ -116,7 +116,7 @@ export function notes(content,faction){
 
 export const factions={
  robots:[
- 'Patch gained shield and Power. His next hit this turn deals 1 extra damage.',
+ 'Patch gained shield and Power. His next primary hit against an enemy this turn deals 1 extra damage.',
  'Coil shares shield with an adjacent ally. Spark counterattacks nearby attackers. Mark targets for combos like Pulse.',
  'Link adjacent robots and structures to Mechanarch, Volt or a Generator. A powered Pylon grants shield at turn start.',
  'Turrets and Cannons need power to fire. Power both Gates for travel. Repair damaged links before the line breaks.'
@@ -165,28 +165,36 @@ export const heist={
 };
 
 
+export const kiroChoices=[
+ ['Slip guard','Give the movement shield to an adjacent crew ally instead.'],
+ ['Courier guard','Remove Kiro’s Mark instead of gaining the shield.']
+];
+
 export const tips={
+ formation:'Gain 1 shield, or 2 beside an ally. Crew can hold up to 3 shield.',
+ shove:'Push adjacent enemy crew one hex into a free space. Generals and buildings cannot be pushed.',
+ recalibrate:'Spend 2 energy to Cleanse and ready a spent Attack. Keep 1 energy for the Attack. Each unit gets at most one bonus Attack per turn.',
  mantle:'This action belongs to one crew member. Select the card to see its targets and any choices you can make.',
  mark:'Marked targets take extra damage from some cards. Pulse can bounce between them.',
  root:'Rooted crew can still attack. They cannot move until the effect ends or is cleansed.',
  spore:'Infection stacks up to 3 Spores. Some cards hit harder or consume the Spores.',
  consume:'Consuming removes Spores to fuel a printed effect. Check the card before spending them.',
- chill:'At 3 Chill, crew freeze. Thaw early for 1 energy or cleanse the cold.',
- freeze:'Frozen crew lose most actions. Health damage breaks the ice. Shield-only damage does not.',
- thaw:'Thaw clears cold and gives Warm. Warm blocks fresh Chill while active.',
- warm:'Warm crew resist new Chill. Hold the unit to check its current effects.',
+ chill:'At 3 Chill, crew freeze. Otherwise they lose 1 Chill at the end of their turn.',
+ freeze:'Wait through the affected turn for free, or pay 1 energy to Thaw now. Cleanse and health damage also break the ice.',
+ thaw:'Thaw clears Chill or Frozen for 1 energy. Warm blocks Chill through the end of your next turn.',
+ warm:'Warm blocks Chill through the end of this crew member’s next turn.',
  shatter:'Shatter removes cold for extra damage. Frozen targets take a bigger hit.',
- power:'Power boosts the next hit this turn. An unused bonus expires.',
- cleanse:'Cleanse removes harmful effects. Inspect the unit to check what remains.',
+ power:'Power boosts the next primary hit against an enemy this turn. Secondary damage leaves it ready.',
+ cleanse:'Cleanse removes Mark, Spores, Root, Chill and Frozen. Clearing cold grants Warm.',
  ready:'A spent basic order is ready again. Using it still costs energy.',
  field:'A trap waits on the board. Inspect its source to see who triggers it and when it expires.',
  decoyTriggered:'Decoy Drey hits approaching enemy crew once, then disappears.',
- build:'New buildings need construction time. Attack them to cut a link or block an effect.',
+ build:'A building activates at the start of your next turn if it survives. Its card stays attached until removal.',
  buildingReady:'Select a completed building to check its actions. Hold to inspect health and automatic effects.',
  travel:'Paired travel spends a Move and 1 energy. Both Gates need power. Core carriers cannot travel.',
  disconnected:'Reconnect a turret or cannon to Mechanarch, Volt or a Generator to fire.',
- fire:'Powered weapons normally fire once per turn for 1 energy at crew or structures.',
- repairBuilding:'Repair restores building health. Dismantling instead frees space for another building.',
+ fire:'Tap a powered gun to fire once per turn for 1 energy. Choose visible enemy crew or buildings within three hexes.',
+ repairBuilding:'An adjacent eligible crew member can repair up to 2 health once per building per turn. Dismantle needs no crew. Either costs 1 energy.',
  buildingDestroyed:'Destroying a connecting structure can leave several buildings without power.',
  shield:'Shield absorbs ordinary damage before health. Crew normally hold 3 shield, generals 2.',
  pierce:'Piercing bypasses shield. It can damage health even while shield remains.',
@@ -195,8 +203,8 @@ export const tips={
  counterfire:'A surviving defender with Counterfire can hit back within 2. Retaliation cannot trigger another counterattack.',
  evolutionTrigger:'An evolution just triggered. Inspect the source for reaction conditions and delayed effects.',
  evolution:'Evolved actions can change targets or timing. Open Orders to compare legal options.',
- ko:'Pay to redeploy on your next turn. A second knockout removes that crew for good.',
- eliminated:'That crew is out permanently. Personal cards without an owner can still be cycled.',
+ ko:'Pay to redeploy on your next turn. A second knockout removes that crew for this battle.',
+ eliminated:'That crew is out for this battle. Personal cards without an owner can still be cycled.',
  missing:'The owner is in reserve. Deploy them before playing their personal card, or cycle it.',
  permanent:'This card’s owner is eliminated. Trade the card with Free Cycle.',
  pickup:'The core stops after pickup. On later turns, moves and passes share two steps.',
@@ -204,7 +212,7 @@ export const tips={
  armed:'Stay on your pad and keep enemies away until your next turn to score.',
  disarmed:'Extraction stopped. Reach your pad and finish a turn uncontested to arm it again.',
  bank:'Bank two cores to win. The next core returns to the center at turn end.',
- cap:'At 64 completed turns, higher general health wins. Equal health means a draw.',
+ cap:'After 64 combined turns or when both teams run out of crew, higher general health wins. Equal health draws.',
  heistCap:'After 48 completed turns, higher core score wins. A tie is a draw.',
  splash:'Area effects can reach several pieces. Check whether the card also hits allies.',
  scatterburst:'Friendly fire! Scatterburst hits allies too. Check both the center and adjacent hexes.',
@@ -222,7 +230,7 @@ export const tips={
  multiple:'This card can affect multiple targets. Check its target limit and range.',
  backstep:'Backstep hits first. An optional retreat lets you finish on a different hex.',
  lunge:'Choose where to land, then hit an enemy beside your destination.',
- draw:'Extra draws can take you above five cards. End Turn normally refills to five.',
+ draw:'Extra draws can take you above five cards. End Turn refills to five. An empty deck reshuffles discards when needed.',
  timer:'Some effects expire at a turn boundary. Hold the affected piece for current details.',
  command:'A commander uses its own ability. Hold a general to compare its range and effect.'
 };
