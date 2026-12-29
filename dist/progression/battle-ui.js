@@ -1,3 +1,5 @@
+import * as HUD from '../family/hud.js';
+import * as Engine from '../engine.js';
 import {orderLabel} from '../mantle/rules.js';
 // Battle-side client adapter. No invented command payloads: the caller passes
 // exact engine-produced orders, the view only describes/selects them.
@@ -13,7 +15,7 @@ const defFor=(s,c)=>s.cardInstances?.[c.cardId]?.definitionId;
 export function isVariant(c){return !!c&&(STANDING_TYPES.includes(c.type)||Object.keys(c).some(k=>!BASE_ORDER_KEYS.has(k)));}
 // A plain Move can set up Drift's lane even without a variant payload.
 export function needsOrderChoice(s,actions){
- if(actions.some(isVariant))return true;
+ if(actions.some(isVariant)||s.familyVersion===1&&actions.some(c=>HUD.shelf(s,c)))return true;
  if(actions.length<2)return false;
  const first=reservedApproach(s,actions[0]);
  return actions.some(c=>{
@@ -113,6 +115,7 @@ function endTitle(c,copy){
  return ids.map(id=>Object.hasOwn(endNames,id)?copy[id]?.name||endNames[id]:fallback).join(' + ')||fallback;
 }
 export function orderTitle(s,c,C,copy={}){
+ const familyTitle=HUD.title(s,c,C);if(familyTitle)return familyTitle;
  if(c.mantle||c.type==='mantleOrder'){
   const title=orderLabel(c)?.replace(/[a-z_]+\.[123]\.[ab]/g,id=>copy[id]?.name||'Evolution');
   if(title)return title;
@@ -213,11 +216,13 @@ export function orderTargets(s,c,C){
  }
  if(c.circuitSupport?.kind==='bank')add('Reserve',bankLabel(c.circuitSupport.action));
  for(const [k,v]of Object.entries(c))visit(v,k,true);
+ if(s.familyVersion===1)HUD.explain(Engine,s,c,rows,hexes);
  return {rows,hexes,actors:[...new Set(actors)]};
 }
 // Supplement only the primary focus for commands whose target is encoded in an
 // alternate payload. Other legal secondary choices stay selectable in the sheet.
 export function alternativeFocus(s,c){
+ const sites=HUD.sites(Engine,s,c);if(sites)return sites;
  if(c.type==='ownedBrambleMove'&&isHex(c.p))return[c.p];
  if(c.generalEvolution?.hex&&!c.targetId)return[c.generalEvolution.hex];
  const v=c.bown||c.brambleSpell||c.packOrder;
@@ -271,8 +276,9 @@ export function publicOutcome(E,s,c,C,scope={}){
  const allowOwn=scope.view===used&&scope.allowOwn&&!scope.replay;
  const markers=board=>battleMarkers(board,used,C,{allowOwn}).filter(m=>!wrench||m.title!=='Mender wrench');
  const markersBefore=markers(s),markersAfter=markers(next),markerKey=m=>[m.scope,m.team,m.title,m.position?.q,m.position?.r,m.detail].join('|'),beforeSet=new Set(markersBefore.map(markerKey)),afterSet=new Set(markersAfter.map(markerKey));
- for(const m of markersAfter)if(!beforeSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' pending'+(['Banked reset','Reserved basic action','Night Shift'].includes(m.title)?' · '+m.detail:'')+(m.position?' at '+hexText(m.position):''));
- for(const m of markersBefore)if(!afterSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' consumed or cleared');
+ for(const m of markersAfter)if(s.familyVersion===1&&m.kind&& !beforeSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' · '+m.detail);
+ for(const m of markersAfter)if(!m.kind&&!beforeSet.has(markerKey(m)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' pending'+(['Banked reset','Reserved basic action','Night Shift'].includes(m.title)?' · '+m.detail:'')+(m.position?' at '+hexText(m.position):''));
+ for(const m of markersBefore)if(!afterSet.has(markerKey(m))&&(!m.kind||!markersAfter.some(n=>n.kind===m.kind&&n.team===m.team&&n.position?.q===m.position?.q&&n.position?.r===m.position?.r)))rows.push((m.team===used?'Your ':'Rival ')+m.title+' consumed or cleared');
  let cost=s.players[used].energy-next.players[used].energy;const turnEnds=next.activeTeam!==used||next.phase==='ended';
  return {rows,cost:cost>=0?cost:null,turnEnds};
 }
@@ -314,10 +320,12 @@ export function battleMarkers(s,view,C,{allowOwn=false,replay=false,copy={}}={})
  const units=[...Object.values(s.units||{}),...Object.values(s.buildings||{})],names=Object.fromEntries([...C.characters,...C.generals,...C.buildings].map(d=>[d.id,d.name])),out=[];
  const push=(title,team,position,detail,scope='public',faction='Field')=>{if(!validSeat(team))return;out.push({title,team,position:isHex(position)?{q:position.q,r:position.r}:null,detail,scope,faction});};
  if(s.mantle){
+  out.push(...HUD.markers(s,C));
   for(const f of s.mantle.fields){
+   if(s.familyVersion===1&&HUD.fieldKind(f))continue;
    const owner=names[s.units[f.owner]?.characterId];
    const places=f.tiles.length?f.tiles:[...(f.ends||[]),f.who].map(id=>s.units[id]?.position).filter(Boolean);
-   for(const p of places)push(f.kind,f.team,p,[owner,hexText(p),f.hp&&f.hp+' health',f.end?'Through turn '+f.expires:'Until turn '+f.expires].filter(Boolean).join(' · '));
+   for(const p of places)push(f.kind,f.team,p,[owner,hexText(p),f.hp&&f.hp+' health',s.familyVersion===1&&f.expires==null?'Until triggered':f.end?'Through turn '+f.expires:'Until turn '+f.expires].filter(Boolean).join(' · '));
   }
   for(const u of units)if(u.position&&u.m){
    const m=u.m;
@@ -415,4 +423,4 @@ const boardCSS=`
 @media(max-width:360px){#modal-root .modal.battle-evo-sheet{padding:10px!important}.battle-evo-row{font-size:13px}.battle-evo-map{height:84px}}
 `;
 export const markerIcon='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 26 9 26 21 15 27 4 21 4 9Z" fill="#ffd989" stroke="#805124" stroke-width="2.5"/><path d="M15 7 20 15 15 23 10 15Z" fill="#219c88" stroke="#795322" stroke-width="1.5"/><path d="M15 8v14" stroke="#fff1a6" stroke-width="1.2"/></svg>';
-export function installBattleUIStyle(doc){if(doc.getElementById('battle-evo-css'))return;const style=doc.createElement('style');style.id='battle-evo-css';style.textContent=boardCSS;doc.head.append(style);}
+export function installBattleUIStyle(doc){if(doc.getElementById('battle-evo-css'))return;const style=doc.createElement('style');style.id='battle-evo-css';style.textContent=boardCSS+HUD.style;doc.head.append(style);}

@@ -1,4 +1,4 @@
-import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import C from '../dist/content.json' with{type:'json'};
+import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import C from './legacy-content.mjs';
 import{compileStagingCatalog}from '../dist/progression/release.js';import{composeMatch}from '../dist/progression/match.js';import{privateDrawPreview}from '../server/private-draw-preview.mjs';import{playerView}from '../server/rooms.mjs';
 E.configure(C);const d=JSON.parse(fs.readFileSync(process.env.RELAY_STAGE||new URL('../dist/campaign/catalog.private.json',import.meta.url))),cat=compileStagingCatalog({...d,content:C,rarities:Object.fromEntries(d.rows.map(r=>[r.id,r.rarity]))});
 const P=(q,r)=>({q,r}),D=(characters)=>E.completeDeck({characters}),S=id=>'S:'+id,N=id=>'N:'+id,clone=structuredClone,peek=(s,t)=>privateDrawPreview(s,t,E.legalActions),which={scout:'sig_scout_signal.1.a',spell:'sig_oracle_vision.1.a',crew:'oracle.1.a'};

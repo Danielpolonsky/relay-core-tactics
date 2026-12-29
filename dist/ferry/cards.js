@@ -231,6 +231,74 @@ const paintings = new Map((
   "fac_rime_snowdrift fac_rime_shelter fac_rime_slide fac_rime_whiteout mechanarch matriarch " +
   "kingbriar wintermere"
 ).split(' ').map((id,index)=>[id,index]))
+// Keep the original 290 slots stable for saved battles. The family catalog
+// uses the same painting for retained orders and a new sheet for new moves.
+const additionalOrders = [
+  'family_ram', 'family_sentinel', 'family_architect', 'family_loom', 'family_glint', 'family_relay',
+  'family_spark', 'family_crossbar', 'family_zip', 'family_scrapper', 'family_dart', 'family_teasel',
+  'family_waykeeper', 'family_scout', 'family_tuck', 'family_bracken', 'family_hickory', 'family_nib',
+  'family_carapace', 'family_thorn', 'family_prism', 'family_cuckoo', 'family_eclipse', 'family_nexus',
+  'family_molt', 'family_grafter', 'family_mycel', 'family_tusk', 'family_tallow', 'family_brume',
+  'family_whiteout', 'family_willow', 'family_burrow', 'family_kingnut', 'family_sumac'
+]
+additionalOrders.forEach((id,i)=>paintings.set(id,7*42+i))
+for(const [id,source] of Object.entries({
+  family_parallax: 'sig_parallax_cross',
+  family_patch: 'sig_patch_up',
+  family_volt: 'sig_volt_capacitor',
+  family_coil: 'sig_brace',
+  family_bastion: 'sig_bastion_battery',
+  family_solder: 'sig_solder_jumper',
+  family_hook: 'sig_grapple',
+  family_gantry: 'sig_gantry_hoist',
+  family_rook: 'sig_lunge',
+  family_gyre: 'sig_gyre_turntable',
+  family_ohm: 'sig_ohm_ground',
+  family_brood: 'sig_brood_pool',
+  family_oracle: 'sig_oracle_vision',
+  family_vesper: 'sig_vesper_seed',
+  family_puffball: 'sig_puffball_burst',
+  family_tick: 'sig_tick_vein',
+  family_cordyx: 'sig_cordyx_walk',
+  family_nightcap: 'sig_nightcap_chain',
+  family_gulper: 'sig_gulper_swallow',
+  family_barnacle: 'sig_barnacle_cement',
+  family_leech: 'sig_leech_drain',
+  family_lichen: 'sig_lichen_skin',
+  family_filbert: 'sig_filbert_bait',
+  family_bramble: 'sig_bramble_wall',
+  family_cleaver: 'sig_cleaver_yank',
+  family_pip: 'sig_pip_scamper',
+  family_maple: 'sig_maple_trade',
+  family_hazel: 'sig_hazel_harvest',
+  family_juniper: 'sig_juniper_drop',
+  family_oak: 'sig_oak_shelter',
+  family_flurry: 'sig_flurry_pounce',
+  family_icicle: 'sig_icicle_pierce',
+  family_sleet: 'sig_sleet_feather',
+  family_hail: 'sig_hail_storm',
+  family_hoarfang: 'sig_hoarfang_fang',
+  family_glaze: 'sig_glaze_polish',
+  family_cairn: 'sig_cairn_waymark',
+  family_breakwater: 'sig_breakwater_breakline',
+  family_rimeguard: 'sig_rimeguard_shell',
+  family_permafrost: 'sig_permafrost_fist',
+  family_auger: 'sig_auger_borehole',
+  family_sextant: 'sig_sextant_plotfall',
+  family_aurora: 'sig_aurora_waylight',
+  family_toll: 'sig_toll_terms',
+  family_hush: 'sig_hush_suspend',
+  family_fresnel: 'sig_fresnel_lens',
+  family_flint: 'sig_flint_slingshot',
+  family_maw: 'sig_maw_bite',
+  family_lancet: 'sig_lancet_keelrush',
+  family_longcoil: 'sig_longcoil_slow',
+  family_snowcap: 'sig_snowcap_cocoa',
+  family_wisp: 'sig_wisp_rift',
+  family_drift: 'sig_drift_skate',
+  family_outrider: 'sig_outrider_ride',
+  family_skiff: 'sig_skiff_towline'
+}))paintings.set(id,paintings.get(source))
 export function painting(id) {
   const index=paintings.get(id)
   if(index==null)return null

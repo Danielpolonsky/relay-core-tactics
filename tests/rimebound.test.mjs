@@ -1,10 +1,11 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
 import {chooseAction,evaluate} from '../dist/bot.js';
 
-const C=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(C);
+const C=structuredClone(legacyFixture);E.configure(C);
 const p=(q,r)=>({q,r});
 const frost=C.characters.filter(u=>u.faction==='frost');
 const common=['cmd_dash','cmd_dash','cmd_guard','cmd_guard','cmd_strike','cmd_strike','cmd_cleanse','cmd_swap'];

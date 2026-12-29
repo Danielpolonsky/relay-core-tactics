@@ -28,7 +28,7 @@ test('critical paint pack contains exact first card views and uses the same illu
 });
 test('all 143 Distant Worlds card faces embed unchanged original WebP; no title, frame, cost or rarity is redrawn',()=>{
  const manifest=JSON.parse(readFileSync(at('foliage-atmosphere/manifest.json')));
- assert.equal(cards.length,143);assert.equal(Object.keys(manifest).length,143);const seenScenes=new Set(),repairIDs=[];const owner=Object.fromEntries(content.characters.map(c=>[c.id,c.faction]));
+ assert.equal(cards.length,143);assert.equal(Object.keys(manifest).length,143);const seenScenes=new Set(),repairIDs=[];const owner=Object.fromEntries(content.legacy.characters.map(c=>[c.id,c.faction]));
  for(const c of legacyCards){
   const src=readFileSync(at('foliage/'+c.id+'.webp')),s=readFileSync(at('foliage-atmosphere/'+c.id+'.svg'),'utf8');
   assert.deepEqual(Buffer.from(s.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/)[1],'base64'),src,c.id);
@@ -40,27 +40,28 @@ test('all 143 Distant Worlds card faces embed unchanged original WebP; no title,
  assert.equal(seenScenes.size,27,'approved coherent faction set, deliberate reuse rather than unrelated scenery');const exactRepairs={"sig_siphon":2862,"sig_intercept":659,"sig_reel_in":668,"sig_pulse":390,"sig_primer":1725,"sig_volt_arc":7379,"sig_bastion_siege":540,"sig_pip_pocket":147,"sig_bramble_stampede":112,"sig_tuck_ransom":276,"sig_willow_rally":450,"sig_scout_ambush":818,"sig_burrow_trap":64,"sig_oak_ram":495,"sig_nib_volley":315,"sig_kingnut_crown":2318,"fac_discharge":7801,"fac_grid":777,"fac_vent":1355,"fac_picnic":1972,"fac_pincer":3917,"build_acorn_cache":211};assert.deepEqual(repairIDs.sort(),Object.keys(exactRepairs).sort());for(const [id,pixels] of Object.entries(exactRepairs))assert.equal(manifest[id].distantWorlds.legacyWhiteCutoutRepair.pixels,pixels,id);assert.equal(Object.values(exactRepairs).reduce((a,b)=>a+b,0),35251);
  const exactExamples={"cmd_dash":"298cf9bc6a4654069c5900ea994017c6ea5533edd6648ac19af36e76f7a09900","sig_patch_up":"758e82f4797ed12d5009219c1949c4236dbf0950dacce8731d5aa3ba926bc3dd","sig_willow_trail":"46c67a173d3389a37ee99f3c1db1783974151b4158bb676eaefcaf4cd26399e5","sig_rimeguard_shell":"99373ce3dd168efc6752f9d153aa01da7cec118a166e96b504a4068b8c10c5a0","sig_wisp_rift":"383ed95ce16df7bdad3c402c9d7047c2967265d9fa8bc6f83b026e69f4f67f86"};for(const [id,hash] of Object.entries(exactExamples)){assert(manifest[id].distantWorlds.approvedExample,id);assert.equal(createHash('sha256').update(readFileSync(at('foliage-atmosphere/'+id+'.svg'))).digest('hex'),hash,id);}
 });
-test('all 290 face positions are distinct across the seven published sheets',()=>{
+for(const [version,orders,count] of [['legacy',content.cards.filter(c=>c.kind==='common'||c.legacy),186],['active',content.cards.filter(c=>!c.legacy),182]])test(version+' face positions are distinct across eight sheets',()=>{
+ assert.equal(orders.length,count);
  const css=readFileSync(at('ferry/cards.css'),'utf8'),positions=new Set();
- for(let page=0;page<7;page++){
+ for(let page=0;page<8;page++){
   const file='mantle-cards-'+page+'.webp',bytes=readFileSync(at('ferry/'+file));
   assert.equal(bytes.toString('ascii',0,4),'RIFF',file);
   assert.equal(bytes.toString('ascii',8,12),'WEBP',file);
   assert(css.includes('.fc-sheet-'+page+' > .ferry-card-subject {background-image:url("./'+file+'")'),file);
  }
- for(const c of [...content.characters,...content.generals,...content.cards]){
+ for(const c of [...content.characters,...content.generals,...orders]){
   const html=c.energy==null?crewCard(c,c.deploymentCost):orderCard(c,c.energy);
-  const art=html.match(/fc-oil fc-sheet-([0-6])[^>]*><div class="ferry-card-subject" style="background-position:([^"]+)"/);
+  const art=html.match(/fc-oil fc-sheet-([0-7])\b[^>]*><div class="ferry-card-subject" style="background-position:([^"]+)"/);
   assert(art,c.id);
   const pos=art[1]+' '+art[2];
   assert(!positions.has(pos),c.id);
   positions.add(pos);
  }
- assert.equal(positions.size,290);
+ assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261228-card-art-1';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261229-home-first-1'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-20261229-home-first-1';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-20261229-family-2521011d599224c9'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -75,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='8a93a199c88e4802e72baea94104a4e25135591f';
+ const cwd=fileURLToPath(at('')),base='b1ee765c13f5968682006efc08942134ecdc5500';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -85,7 +86,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=['./', 'app.js', 'campaign/campaign.js', 'deck-catalog.js', 'ferry/card-detail.css', 'ferry/cards.js', 'ferry/collection.js', 'ferry/deck-house.css', 'ferry/deck-house.js', 'ferry/field.js', 'ferry/harbor.js', 'ferry/hud.css', 'ferry/lantern-home.css', 'ferry/results.js', 'google-account.js', 'guides-data.js', 'guides.js', 'index.html', 'keywords.js', 'regal-detail.js', 'training-view.js', 'training.js'];
+ const refreshed=["./","app.js","arena-ui.js","arena.js","bot-opponents.js","bot-worker.js","bot.js","content.json","deck-catalog.js","engine.js","extras.js","family/bloom.js","family/bot-evaluation.js","family/bramblefolk.js","family/catalog.js","family/circuit.js","family/hud.js","family/ice.js","family/kits.js","family/legacy.js","family/neutral.js","family/online-rules.js","family/rimebound.js","family/runtime.js","ferry/card-detail.css","ferry/cards.css","ferry/cards.js","ferry/collection.js","ferry/crew/cast.js","ferry/crew/families.js","ferry/crew/puppet.js","ferry/deck-house.css","ferry/deck-house.js","ferry/family-picker.css","ferry/family-picker.js","ferry/field.js","ferry/mantle-cards-0.webp","ferry/mantle-cards-1.webp","ferry/mantle-cards-2.webp","ferry/mantle-cards-3.webp","ferry/mantle-cards-4.webp","ferry/mantle-cards-5.webp","ferry/mantle-cards-6.webp","ferry/mantle-cards-7.webp","ferry/spells/index.js","guides-data.js","guides.js","index.html","lessons.js","mantle/rules.js","match-history.js","online.js","portable-replay.js","progression/achievements.js","progression/battle-ui.js","progression/bloom-crew.js","progression/bot-worker-guard.js","progression/campaign.js","progression/catalog-view.js","progression/client.js","progression/collection.js","progression/crew-view.js","progression/economy.js","progression/family-branches.js","progression/family-digest.js","progression/family-economy.js","progression/family-proof-pin.js","progression/family-proof.js","progression/family-save.js","progression/match.js","progression/numbers.js","progression/ownership.js","progression/release.js","progression/signature-growth.js","ranked-online.js","rarity.js","training.js","tutorial.js"];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}

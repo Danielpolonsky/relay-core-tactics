@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import * as E from '../dist/engine.js';import {OP_SPEC} from '../dist/progression/operation-bindings.js';
-const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const P=(q,r)=>({q,r}),clone=structuredClone;
 function fixture(specId,enabled){
  const id=specId.split('.')[0],o=OP_SPEC[specId],cd=E.CA[id],owner=content.characters.find(x=>x.signatureCardIds.includes(id))?.id,faction=owner?E.CH[owner].faction:cd.faction||'robots',fchars=content.characters.filter(x=>x.faction===faction).map(x=>x.id),actor=owner||fchars[0],ids=[actor,...fchars.filter(x=>x!==actor)].slice(0,4);

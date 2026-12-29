@@ -112,6 +112,8 @@ export class Puppet{
  // Paper turn: the figure narrows to its edge, swaps view, and opens again.
  face(view,flip,time=.17){
   if(this.turn){view??=this.turn.view;flip??=this.turn.flip}else{view??=this.base;flip??=this.flip}
+  // A route asks for the same direction each frame. Keep the in-flight turn.
+  if(this.turn&&this.turn.view===view&&this.turn.flip===flip)return
   if(view===this.base&&flip===this.flip&&!this.turn)return
   this.turn={view,flip,t:0,time,swapped:false}
  }
@@ -149,8 +151,9 @@ export class Puppet{
   }else this.gait*=exp(-dt*16)
   const rest=this.clip?this.clip.idle:1
   this.idleW+=(rest-this.idleW)*(1-exp(-dt*9))
-  this.lib.idle(add,t,this.idleW*(1-.75*this.gait),this)
-  if(this.gait>.004){const c=this.course||[1,0];this.lib.gait(add,this.phase,this.gait,[c[0]*this.flip,c[1]],this)}
+  const travel=this.rig.travel||this.lib
+  travel.idle(add,t,this.idleW*(1-.75*this.gait),this)
+  if(this.gait>.004){const c=this.course||[1,0];travel.gait(add,this.phase,this.gait,[c[0]*this.flip,c[1]],this)}
   // A clip may carry other values for the front, where a prop is painted over the face.
   if(this.clip){const front=this.view==='front'&&this.clip.front;for(const [k,f] of this.clip.tracks)add(k,(front&&front[k]||f)(this.at)-neutral(k))}
   if(!this.clip&&!m&&this.idling!==false){this.fidget-=dt;if(this.fidget<0){this.fidget=7+Math.random()*11;if(this.lib.clips.fidget)this.play('fidget')}}
@@ -187,7 +190,8 @@ export class Puppet{
  }
  get(k){return this.pose[k]??neutral(k)}
  solve(dt){
-  const g=k=>this.pose[k]??neutral(k)
+  const pose=this.rig.travel?this.rig.travel.pose({...this.pose}):this.pose
+  const g=k=>pose[k]??neutral(k)
   // A spin shows whichever painted side faces us.
   const spin=g('spin'),half=Math.round(spin*2),odd=abs(half)%2===1
   const show=odd?(this.base==='front'?'back':'front'):this.base;if(show!==this.view)this.swap(show)

@@ -108,13 +108,29 @@ export function reviewReadiness({content,rows}){
   out.push({id:d.id,kind,name:d.name,state:issues.length?'planned':row.collectible===false?'reference':'implemented',issues});}
  return out;
 }
-export function compileRelease(input){const audit=reviewReadiness(input),blocked=audit.filter(r=>r.state==='planned');if(blocked.length)throw Error('Progression release blocked: '+blocked.length+' unfinished entries; first '+blocked[0].id+': '+blocked[0].issues[0]);const c=compileCatalog({...input,allowedHooks:new Set(ENGINE_HOOKS),full:true});
+import {legacyContent} from '../family/catalog.js';
+import {familyCatalog} from './family-economy.js';
+import {validateFamilyProof} from './family-proof.js';
+import {familyProofPin} from './family-proof-pin.js';
+export function compileRelease(input){
+ if(input.content?.familyVersion===1){
+  const content=input.content,base=compileRelease({...input,content:legacyContent(content)});
+  const family=familyCatalog({base,content});
+  validateFamilyProof(family,base,input.familyEvidence,familyProofPin,COLLECTION_RULES_PROTOCOL,new Set(ENGINE_HOOKS));
+  family.releaseChecked=true;
+  return family;
+ }
+ const audit=reviewReadiness(input),blocked=audit.filter(r=>r.state==='planned');if(blocked.length)throw Error('Progression release blocked: '+blocked.length+' unfinished entries; first '+blocked[0].id+': '+blocked[0].issues[0]);const c=compileCatalog({...input,allowedHooks:new Set(ENGINE_HOOKS),full:true});
  const unproven=[];for(const row of input.rows)for(const m of row.milestones||[])for(const e of m.choices)if(!hasCombatReceipt(input.evidence,row,m,e,c.rules.id,COLLECTION_RULES_PROTOCOL))unproven.push(e.id);
  if(unproven.length)throw Error('Missing independently exercised combat cases: '+unproven.length+'; first '+unproven[0]);c.releaseChecked=true;return c;}
 
 // Private game staging: keep the complete authored roadmap visible and retain saved research;
 // unavailable effects can never be selected or dispatched. Release still uses stricter receipts for ALL choices.
 export function compileStagingCatalog({content,rows,rules,rarities,acceptedChoices}){
+ if(content?.familyVersion===1){
+  const base=compileStagingCatalog({content:legacyContent(content),rows,rules,rarities,acceptedChoices});
+  return familyCatalog({base,content});
+ }
  if(!Array.isArray(acceptedChoices))throw Error('Staging requires an explicit exercised-choice list');const allow=new Set(acceptedChoices);
  const missing=[],accepted=[];const viewRows=rows.map(row=>({...row,milestones:row.milestones.map(m=>({...m,choices:m.choices.map(e=>{
   if(allow.has(e.id)&&ENGINE_HOOKS.includes(e.hook)){const src=(row.kind==='general'?content.generals:row.kind==='crew'?content.characters:content.cards).find(d=>d.id===row.id);

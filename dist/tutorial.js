@@ -3,6 +3,19 @@ import * as E from './engine.js';
 // Only lesson checkpoints depend on the script. Match and account saves are separate.
 export const TUTORIAL_VERSION=5;
 export const starterDeck={id:'tutorial_circuit',name:'Circuit · First Steps',faction:'robots',objective:'assault',characters:['zip','volt','ram','sentinel'],commonCards:['cmd_guard','cmd_guard','cmd_strike','cmd_strike','cmd_dash','cmd_dash','build_relay_pylon','cmd_bolt','cmd_cleanse','cmd_repair','cmd_shove','cmd_swap']};
+// A checkpoint stores the seed and orders, including card instance IDs.
+// Keep the original opponent decks in order even when Campaign presets change.
+const opponents=[
+ {characters:['grafter','stalker','carapace','oracle'],
+  commonCards:['build_spore_organ','build_mycel_root','fac_seed','fac_seed','fac_rupture','fac_rupture','cmd_dash','cmd_dash','cmd_cleanse','fac_exchange','cmd_guard','cmd_guard']},
+ {characters:['patch','zip','ram','sentinel'],
+  commonCards:['cmd_dash','cmd_dash','cmd_guard','cmd_guard','cmd_strike','cmd_strike','cmd_shove','cmd_shove','cmd_repair','cmd_repair','cmd_swap','cmd_swap']},
+ {characters:['flurry','sleet','rimeguard','snowcap'],
+  commonCards:['fac_rime_frostbite','fac_rime_flashfreeze','fac_rime_whiteout','fac_rime_shelter','cmd_dash','cmd_cleanse','cmd_dash','cmd_guard','cmd_guard','cmd_strike']},
+ {characters:['flurry','rimeguard','snowcap','icicle'],
+  commonCards:['cmd_dash','cmd_dash','cmd_guard','cmd_guard','cmd_strike','cmd_strike','cmd_shove','cmd_shove','cmd_repair','cmd_repair']}
+];
+export const lessonOpponent=n=>structuredClone(opponents[n-1]);
 const p=(q,r)=>({q,r});
 const basic=(action,actorId,extra)=>({type:'basic',action,actorId,...extra});
 
@@ -43,8 +56,9 @@ function orderedHand(s,definitions){
 }
 
 export function makeTrack(track='core'){
- const north=E.C.assaultPresets.find(d=>d.id==='assault_bloom_evolution');
- const s=E.createMatch({objective:'assault',mode:'lesson',deploymentMode:'paid',south:starterDeck,north,seed:20261028});
+ if(E.C.familyVersion===1)return E.withLegacy(()=>makeTrack(track));
+ const north=lessonOpponent(1);
+ const s=E.createMatch({familyVersion:0,objective:'assault',mode:'lesson',deploymentMode:'paid',south:starterDeck,north,seed:20261028});
  const place=(id,q,r,health=E.CH[s.units[id].characterId].maxHealth)=>
   Object.assign(s.units[id],{position:p(q,r),health,deployments:1});
  if(track==='core'){

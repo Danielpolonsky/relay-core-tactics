@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import * as BE from '../dist/progression/battle-ui.js';
 import * as E from '../dist/engine.js';
 E.configure(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url),'utf8')));
 const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
@@ -15,7 +16,7 @@ const ui=functions.map(name=>{
  return source.slice(start,end);
 }).join('\n');
 function controls(state,options={}){
- return new Function('E','state','options',`
+ return new Function('E','BE','state','options',`
  const matchMedia=()=>({matches:false});
  ${defaults}
  settings={...settings,...options.settings};
@@ -30,7 +31,7 @@ function controls(state,options={}){
  `+ui+`
  return {tap:pickHex,finish:finishSelection,preview:a=>{selectedAction=a;},setConfirm:v=>{settings.confirmActions=v;},
  snapshot:()=>({mode,actorId,state,commits,renders,toasts,selectedAction,firstBuildHex,available})};
- `)(E,state,options);
+ `)(E,BE,state,options);
 }
 function movement(options={}){
  const s=E.createMatch({objective:'assault',mode:'local'});

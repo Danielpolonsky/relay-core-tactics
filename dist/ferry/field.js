@@ -1,3 +1,4 @@
+import {familyFigure} from './crew/families.js'
 import {still as mantleArt,newcomers} from './crew/mantle/index.js'
 import {livingBoard} from './living-board.js'
 // Relay's battle renderer. Keep gameplay in axial coordinates. The projection below
@@ -75,10 +76,23 @@ function observeFrame(board){
  if(scaleObserver)return
  scaleObserver=new ResizeObserver(([{contentRect:{width:w}}])=>{
   if(!w)return
-  const size=Math.max(1,Math.min(1.43,20*width/(28*w)))
+  const size=stampScale(board,w)
   if(size!==board.healthScale){board.healthScale=size;settleStamps()}
  })
  scaleObserver.observe(board)
+}
+// An outer ice hex can be four columns from the center. Keep the
+// board centered through preview, cast, movement, replay and rotation.
+const shelfWidth = 9*stepX+10
+const frameWidth = board=>board.iceShelf || board.icePreview ? shelfWidth : width
+const stampScale = (board,w)=>Math.max(1,Math.min(1.43,20*frameWidth(board)/(28*w)))
+export function previewShelf(active){
+ if(!enabled())return
+ const board=getBoard()
+ if(!!board.icePreview===active)return
+ board.icePreview=active
+ arrange()
+ settleStamps()
 }
 function arrange(){
  if(!enabled())return false
@@ -87,16 +101,18 @@ function arrange(){
  // One 60° projection at every size. Only the sky and water scale with
  // aspect ratio. The hit paths, order effects and crew share a single scale.
  const ratio=Number(board.dataset.proportion)||1/1.53
- const h=width/ratio,top=Number(board.dataset.fieldCenter)-h*94/153
- const left=Number(board.dataset.fieldBox.split(' ')[0])
- const box=[left,top,width,h].join(' ')
+ const span=frameWidth(board)
+ const h=span/ratio,top=Number(board.dataset.fieldCenter)-h*94/153
+ const left=Number(board.dataset.fieldBox.split(' ')[0])-(span-width)*.5
+ const box=[left,top,span,h].join(' ')
  if(board.getAttribute('viewBox')!==box){
+  if(board.clientWidth)board.healthScale=stampScale(board,board.clientWidth)
   board.setAttribute('viewBox',box)
   board.setAttribute('preserveAspectRatio','xMidYMid meet')
   board.style.setProperty('--ff-scale-y','1')
  }
  const scene=board.querySelector('.ff-land')
- const backdrop=`translate(${left} ${top}) scale(${width/100} ${h/153})`
+ const backdrop=`translate(${left} ${top}) scale(${span/100} ${h/153})`
  if(scene&&scene.getAttribute('transform')!==backdrop)scene.setAttribute('transform',backdrop)
  board.classList.remove('side-plates')
  // The center hex is 94/153 of the way down the projected field. Recenter
@@ -217,6 +233,8 @@ function draw({state,cells,map,xy,viewTeam,homeOf,assault}){
  // Both practice and custom games draw the actual selected map. Collection
  // tier is independent of this match's terrain and obstacle pattern.
  const i=state.boardTest?0:(scenes[state.mapId]??0)
+ board.icePreview=false
+ board.iceShelf=state.familyVersion===1 && !!state.family?.ice?.shelves?.length
  board.dataset.fieldCenter=String(y)
  board.dataset.fieldBox=[x-width*.5,y-height*.94,width,height*1.53].join(' ')
  board.dataset.field=String(i)
@@ -357,11 +375,16 @@ function figure(id,front,moving=false,red=front){
  // A pattern contains the whole texture without enlarging the unit's SVG
  // bounds. Browser focus, press-and-hold and drag all use these bounds.
  const texture=`<rect width="100" height="100" fill="url(#ff-art-${slot})"/>`
- const art=mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
+ const art=familyFigure(id,front,red)||mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
  return `<svg class="board-skin" x="${-size*.5}" y="${-size*.78}" width="${size}" height="${size}" viewBox="0 0 100 100" overflow="visible" data-facing="${front?'front':'back'}" data-slot="${slot??id}">${art}</svg>`
 }
 let portraitSerial=0
 function crewPortrait(id,moving=false){
+ const artFamily=familyFigure(id,true,false)
+ if(artFamily){
+  const inside=moving?`<g class="ff-idle" ${rhythm(id,id)}>${artFamily}</g>`:artFamily
+  return '<svg class="ff-portrait" viewBox="0 0 100 100" aria-hidden="true">'+inside+'</svg>'
+ }
  const slot=frontSlots[id]
  if(moving){
   const prefix='ff-portrait-'+(++portraitSerial)
@@ -1182,7 +1205,7 @@ function paintForecast(){
   bounds[2]=Math.min(bounds[2],(view.right-m.e)/m.a-4);bounds[3]=Math.min(bounds[3],(view.bottom-m.f)/m.d-4)
  }
  // A dragged card floats above the finger, 64 by 94 CSS pixels.
- const px=reading.dragged?width/(board.getBoundingClientRect().width||width):0
+ const px=reading.dragged?frameWidth(board)/(board.getBoundingClientRect().width||width):0
  const avoid=px?[[target.x-50*px,target.y-122*px,target.x+50*px,target.y]]:[]
  // An open guide tip lies over the lower board.
  const tip=document.getElementById('ferry-guide')?.getBoundingClientRect()

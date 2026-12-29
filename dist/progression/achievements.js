@@ -2,23 +2,32 @@
 // already stores, so an existing player's earlier milestones count at once and
 // no counter can drift. The saved profile keeps only the IDs already claimed.
 // PRIVATE DEFAULTS. An ID names its goal. Never reuse an ID for a different goal.
+import {evolutionCount} from './family-save.js';
 import {has,obj,safeKey,requireRule as need} from './catalog.js';
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const items=(c,s,kind)=>Object.entries(s.items).filter(([id])=>has(c.byId,id)&&(!kind||c.byId[id].kind===kind));
 const levels=s=>[...Object.values(s.items)].map(i=>i.level);
+// A family signature replaces one release signature of the same crew. The pair
+// is one order, whichever of the two cards a save holds or has trained.
+const replaced=(c,s,id)=>{const old=has(c.byId,id)&&c.byId[id].replaces;return old&&has(s.items,old)?s.items[old]:null;};
+const orders=(c,s)=>items(c,s,'spell').filter(([id])=>!replaced(c,s,id)).length;
+const upgrades=(c,s)=>Object.entries(s.items).reduce((n,[id,i])=>n+Math.max(0,i.level-(replaced(c,s,id)?.level??1)),0);
+// 'all' means every card that can still be found. Reserves count toward the
+// numbered goals, and never stand in for a missing active card.
+const found=(c,s,kind)=>c.playable.filter(id=>c.byId[id].kind===kind&&has(s.items,id)).length;
 const collectible=(c,kind)=>c.playable.filter(id=>c.byId[id]?.collectible&&c.byId[id].kind===kind).length;
 // [goal, gold, training points]. A goal of 'all' follows the live catalog.
-const family=(id,name,icon,text,read,tiers,total)=>Object.freeze({id,name,icon,text,read,total,tiers:Object.freeze(tiers.map(([goal,gold,points=0])=>Object.freeze({goal,gold,points})))});
+const family=(id,name,icon,text,read,tiers,total,complete=read)=>Object.freeze({id,name,icon,text,read,total,complete,tiers:Object.freeze(tiers.map(([goal,gold,points=0])=>Object.freeze({goal,gold,points})))});
 export const ACHIEVEMENTS=Object.freeze([
  family('wins','Battle tested','battle',n=>n===1?'Win a battle':'Win '+n+' battles',(c,s)=>s.verifiedWins,
   [[1,60],[5,100],[15,150],[40,250],[100,400,3],[250,700],[500,1200]]),
  family('crew','Full harbor','crew',(n,all)=>all?'Unlock every crew member':'Unlock '+n+' crew',(c,s)=>items(c,s,'crew').length,
-  [[8,60],[12,100],[20,150],[30,250],[45,400,3],[70,700],['all',1500]],c=>collectible(c,'crew')),
- family('actions','Deep pockets','cards',(n,all)=>all?'Unlock every action card':'Unlock '+n+' action cards',(c,s)=>items(c,s,'spell').length,
-  [[20,60],[30,100],[50,150],[75,250],[100,400],['all',1500]],c=>collectible(c,'spell')),
- family('levels','Hard at work','training',n=>n===1?'Upgrade a card':'Upgrade cards '+n+' times',(c,s)=>levels(s).reduce((n,l)=>n+l-1,0),
+  [[8,60],[12,100],[20,150],[30,250],[45,400,3],[70,700],['all',1500]],c=>collectible(c,'crew'),(c,s)=>found(c,s,'crew')),
+ family('actions','Deep pockets','cards',(n,all)=>all?'Unlock every action card':'Unlock '+n+' action cards',(c,s)=>orders(c,s),
+  [[20,60],[30,100],[50,150],[75,250],[100,400],['all',1500]],c=>collectible(c,'spell'),(c,s)=>found(c,s,'spell')),
+ family('levels','Hard at work','training',n=>n===1?'Upgrade a card':'Upgrade cards '+n+' times',(c,s)=>upgrades(c,s),
   [[1,60],[5,80],[15,150],[40,250],[100,400,3],[250,700],[600,1200]]),
- family('evolved','New shapes','evolution',n=>n===1?'Choose an evolution':'Choose '+n+' evolutions',(c,s)=>[...Object.values(s.items),...Object.values(s.generals)].reduce((n,i)=>n+i.unlockedEvolutions.length,0),
+ family('evolved','New shapes','evolution',n=>n===1?'Choose an evolution':'Choose '+n+' evolutions',evolutionCount,
   [[1,100],[5,150],[15,250],[40,500],[100,1000]]),
  family('master','Old hands','level',n=>'Reach level '+n+' on any card',(c,s)=>Math.max(0,...levels(s)),
   [[3,60],[5,100],[8,200],[12,400],[15,800]]),
@@ -47,8 +56,8 @@ export function viewAchievements(c,s){
   const progress=f.read(c,s),total=f.total?.(c)??Infinity;need(nat(progress),'Invalid achievement progress: '+f.id);
   // A roster smaller than an authored goal uses only the final 'all' tier.
   const tiers=f.tiers.filter(t=>t.goal==='all'||t.goal<total).map(t=>{
-   const all=t.goal==='all',goal=all?total:t.goal,id=keyOf(f,t);
-   return {id,goal,progress:Math.min(progress,goal),text:f.text(goal,all),gold:t.gold,points:t.points,status:claimed.has(id)?'claimed':progress>=goal?'ready':'locked'};
+   const all=t.goal==='all',goal=all?total:t.goal,id=keyOf(f,t),reached=all?f.complete(c,s):progress;
+   return {id,goal,progress:Math.min(reached,goal),text:f.text(goal,all),gold:t.gold,points:t.points,status:claimed.has(id)?'claimed':reached>=goal?'ready':'locked'};
   });
   return {id:f.id,name:f.name,icon:f.icon,progress,tiers};
  });

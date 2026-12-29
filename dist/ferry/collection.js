@@ -300,13 +300,22 @@ function panel(p) {
  const [land,ink,shade,mid,edge,light]=lands[key],metal=fill('metal'),silk=fill('silk')
  const type=def.passive?.type
  const shared=!order&&type&&type!=='mantle'&&Object.values(CH).some(x=>x.id!==id&&x.passive?.type===type)
- const description=type==='infectious' && rule===esc(def.passive.text) && /1 Spore/.test(rule)
+ // Read the configured view so legacy inspections retain their original rules.
+ const member=order ? (def.kind==='signature' && !def.legacy && CH[def.actor]) : def
+ const crew=member?.active && member.family ? member : null
+ const membership=crew && [crew.neutral?'Neutral':land,crew.family].join(' · ')
+ const signature=crew && CA[crew.signatureCardIds[0]]
+ const passive=!order && crew?.passive?.trigger ? crew.passive : null
+ const signatureOnly=crew && !order && !passive
+ const signatureName=signature && signature.name+' · '+signature.energy+' energy'
+ const description=passive ? esc(passive.effect) : signatureOnly ? esc(signatureName)+'<br>'+esc(signature.text) :
+   type==='infectious' && rule===esc(def.passive.text) && /1 Spore/.test(rule)
    ?'If the target survives '+esc(title)+'’s first basic attack of the turn, it gains 1 Spore.':rule.replace(/within 1 (?=\d)/g,'within 1 hex ').replace(/within 2 (?=\d)/g,'within 2 hexes ')
- const summary=order?'Order effect':ability||'Ability'
+ const summary=passive?.trigger || (signatureOnly?'Signature':order && crew?'Signature order':order?'Order effect':ability||'Ability')
  const long=description.replace(/<[^>]*>/g,'').length>68
  const statY=shared?483:long?423:443,typeY=statY-39,fy=statY+(shared?28:22)
  const y0=shared?83:72,size=346,artEnd=Math.min(y0+size,typeY-12)
- const meta=[rarity,order?owner:land].filter(Boolean).join(' · ').toUpperCase()
+ const meta=(crew ? [order?crew.name:rarity,membership] : [rarity,order?owner:land]).filter(Boolean).join(' · ').toUpperCase()
  const pretty=grad('metal',[['#ad6a34'],['#ffe7a0'],['#ffefc4'],['#daa561'],['#98582c'],['#f5cc85'],['#fff0ba'],['#b17436']],'100%','45%')+grad('silk',[[light],[edge],[mid],[shade],[edge]],'65%','100%')+grad('ink',[[shade],[ink],[shade]])+grad('curtain',[[ink,0],[ink,.56],[ink,1]])+grad('sky',[[shade],[shade,.65],[shade,0]])+grad('top',[[mid],[shade],[ink]])+grad('floor',[[ink],[ink],[shade]])+grad('accent',[[light,0],[light,1],[light,0]],'100%','0%')
 
  let s='<svg class="hf-frame" viewBox="0 0 360 628" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><defs>'+pretty+'<clipPath id="cut">'+path(outer,'white')+'</clipPath></defs>'
@@ -338,18 +347,20 @@ s+=circ(180,602,23.3,'#061d2180')+circ(180,599,23.5,'#132d33',metal,1.25)+circ(1
    return '<div data-part="'+esc(name.toLowerCase())+'"'+(parseInt(value)===0?' data-out':'')+'><dt title="'+esc(name)+'">'+(kind?'<svg viewBox="0 0 32 32" aria-hidden="true">'+icon(kind,16,16,31)+'</svg><span class="hf-sr">'+esc(name)+'</span>':'<span>'+esc(name)+'</span>')+'</dt><dd'+(small?' class="hf-small"':'')+'>'+esc(value)+'</dd></div>'
  }).join('')
  const help=passiveHelp[type]
+ const related=passive ? '<p><strong>Signature · '+esc(signatureName)+'</strong><br>'+esc(signature.text)+'</p>' : ''
+ const heading=crew ? [order?rarity:title,membership,order?(owner||crew.name):passive?'Passive':''].filter(Boolean).join(' · ') : title+' · '+(order?'Order':'Passive')
  const titlePx=Math.min(36,Math.floor(375/Math.max(title.length,1)))
  const statLine=stats?'<dl class="hf-stats" style="top:'+(statY-23)/6.28+'%">'+stats+'</dl>':''
  const copyTop=stats?fy:typeY+9
  const footer=actions?'<div class="hf-actions">'+actions+'</div>':''
  return '<article class="fc-detail herald-card" data-card-inspected="'+esc(id)+'" data-fd-land="'+key+'" data-kind="'+(order?'order':'crew')+'" aria-label="'+esc(title)+' details" style="--hf-ink:'+ink+';--hf-shade:'+shade+';--hf-edge:'+light+';--hf-title:'+titlePx+'">'+
  '<div class="hf-face">'+s+'<h2 data-user-text>'+esc(title)+'</h2>'+
- '<div class="hf-caption"'+(order&&owner?' data-part="owner"':'')+' style="top:'+(typeY-14)/6.28+'%">'+esc(meta)+'</div>'+statLine+
+ '<div class="hf-caption'+(crew?' hf-member':'')+'"'+(order&&owner?' data-part="owner"':'')+' style="top:'+(typeY-14)/6.28+'%">'+esc(meta)+'</div>'+statLine+
  '<div class="hf-info" style="top:'+copyTop/6.28+'%"><button type="button" class="hf-explain" aria-expanded="false" style="--hf-word:'+Math.min(shared?29:24,Math.floor(404/summary.length))+'">'+esc(summary)+'</button>'+
  (shared?'':'<div class="hf-short" tabindex="0">'+description+'</div>')+'</div>'+
  '<div class="hf-cost"'+(onBoard?'':' data-part="cost"')+' aria-label="'+esc(seal)+' energy">'+esc(seal)+'</div>'+
- '<aside hidden class="hf-help" role="region" aria-label="'+esc(summary)+' details"><button class="hf-dismiss" type="button" aria-label="Close explanation">×</button><div class="hf-body" tabindex="0"><small>'+esc(title)+' · '+(order?'Order':'Passive')+'</small><h3>'+esc(summary)+'</h3><div class="fc-rule">'+description+'</div>'+
- (help?'<p>'+esc(help)+'</p>':'')+(facts?'<dl>'+facts+'</dl>':'')+status+notes+'</div></aside>'+
+ '<aside hidden class="hf-help" role="region" aria-label="'+esc(summary)+' details"><button class="hf-dismiss" type="button" aria-label="Close explanation">×</button><div class="hf-body" tabindex="0"><small>'+esc(heading)+'</small><h3>'+esc(summary)+'</h3><div class="fc-rule">'+description+'</div>'+
+ related+(help?'<p>'+esc(help)+'</p>':'')+(facts?'<dl>'+facts+'</dl>':'')+status+notes+'</div></aside>'+
  '<button type="button" class="tide-close hf-exit'+(closeMode==='builder'?' wb-sheet-close':'')+'" data-close '+(closeMode==='deck'?'id="def-back"':'')+' aria-label="'+closeLabel+'">×</button></div>'+footer+'</article>'
 }
 function toggle(card,open){

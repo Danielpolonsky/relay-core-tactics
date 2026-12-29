@@ -16,10 +16,14 @@ const owned=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const put=(o,k,v)=>Object.defineProperty(o,k,{value:v,writable:true,enumerable:true,configurable:true});
 const day=ms=>new Date(ms).toISOString().slice(0,10);
 export function createRankedMatchmaker({store,collections,rankedArenaForProfile,rankMatchArena,policy,
- now=()=>Date.now(),idFor=()=>randomUUID(),coin=randomInt,maxEntries=DEFAULT_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET,selectFallback=null}={}){
+ now=()=>Date.now(),idFor=()=>randomUUID(),coin=randomInt,maxEntries=DEFAULT_LIMIT,rowByteBudget=RECORD_BYTE_BUDGET,selectFallback=null,rulesStamp=undefined}={}){
  check(store&&collections&&rankedArenaForProfile&&rankMatchArena&&policy,500,'Ranked service not configured');
  check(Number.isSafeInteger(rowByteBudget)&&rowByteBudget>=1024&&rowByteBudget<=RECORD_BYTE_BUDGET&&Number.isSafeInteger(maxEntries)&&maxEntries>0&&maxEntries<=DEFAULT_LIMIT,500,'Invalid matchmaking capacity');
  let journal;
+ // Only ranked searches carry a stamp. Never reinterpret a waiting deck
+ // under another catalog, or release an existing game's seat on upgrade.
+ const stale=x=>x?.status==='queued'&&x.rulesStamp!==rulesStamp;
+ const stamp=rulesStamp?{rulesStamp}:{};
  const empty=()=>({version:1,entries:{},tickets:{}});
  async function load(){
   const old=await store.getWithMetadata(KEY,{type:'json'});
@@ -28,7 +32,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
  }
  function cleanup(q,at){
   for(const [owner,x] of Object.entries(q.entries)){
-   if(['queued','changing-arena'].includes(x.status)&&x.expiresAt<=at||(x.status==='abandoned'||x.status==='ended'&&x.settled===true)&&x.updatedAt+RESULT_RETENTION<=at)delete q.entries[owner];
+   if(stale(x)||['queued','changing-arena'].includes(x.status)&&x.expiresAt<=at||(x.status==='abandoned'||x.status==='ended'&&x.settled===true)&&x.updatedAt+RESULT_RETENTION<=at)delete q.entries[owner];
   }
   const referenced=new Set(Object.values(q.entries).filter(x=>x.ticketId).map(x=>x.ticketId));
   for(const k of Object.keys(q.tickets))if(!referenced.has(k))delete q.tickets[k];
@@ -47,7 +51,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   }
   fail(503,'Matchmaking is busy; retry shortly.');
  }
- const getEntry=async owner=>{const x=owned((await load()).q.entries,owner);return x&&['queued','changing-arena'].includes(x.status)&&x.expiresAt<=now()?null:x;};
+ const getEntry=async owner=>{const x=owned((await load()).q.entries,owner);return stale(x)||x&&['queued','changing-arena'].includes(x.status)&&x.expiresAt<=now()?null:x;};
  async function ticketById(id){
   if(!safeKey(id))return null;
   const {q}=await load(),t=owned(q.tickets,id);if(!t)return null;
@@ -108,7 +112,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    // Independent, server-only draws. The board stays in the same immutable
    // reservation as the seat assignment across retries and reconnects.
    const flipped=coin(2)===1,s=flipped?other:owner,n=flipped?owner:other,players={S:q.entries[s],N:q.entries[n]};
-   reserve(q,at,[s,n],{kind:'ranked',arenaId:capArena.id,accounts:{S:s,N:n},
+   reserve(q,at,[s,n],{kind:'ranked',...stamp,arenaId:capArena.id,accounts:{S:s,N:n},
     decks:{S:players.S.deck,N:players.N.deck},names:{S:players.S.name,N:players.N.name},mapId:rankedBattleMap(coin)});
    return copy(q.entries[owner]);
   }
@@ -118,7 +122,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   if(selectFallback&&at-me.queuedAt>=RANKED_AI_FALLBACK_MS){
    const ai=await selectFallback({owner,profile:p,arena:myArena,now:at});
    check(ai&&safeKey(ai.botOpponentId)&&ai.deck,503,'Ranked AI opponent unavailable; retry');
-   return reserve(q,at,[owner],{kind:'ranked-ai',arenaId:myArena.id,botOpponentId:ai.botOpponentId,
+   return reserve(q,at,[owner],{kind:'ranked-ai',...stamp,arenaId:myArena.id,botOpponentId:ai.botOpponentId,
     accounts:{S:owner,N:null},decks:{S:me.deck,N:ai.deck},names:{S:me.name,N:ai.name},mapId:ai.mapId,difficulty:ai.difficulty});
   }
   if(pool.length>OPPONENT_READS)me.scanNext=pool[(start+OPPONENT_READS)%pool.length][0];
@@ -131,7 +135,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    const old=owned(q.entries,owner);
    if(old&&old.status!=='queued'){check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return copy(old);}
    check(old||Object.keys(q.entries).length<maxEntries,503,'Matchmaking is full. Retry shortly.');
-   put(q.entries,owner,{status:'queued',deck:copy(deck),name,arenaId,scanNext:old?.scanNext,
+   put(q.entries,owner,{status:'queued',...stamp,deck:copy(deck),name,arenaId,scanNext:old?.scanNext,
     queuedAt:old?.queuedAt??at,expiresAt:at+QUEUE_LEASE,updatedAt:at});
    return seek(q,owner,at);
   });

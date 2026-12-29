@@ -1,10 +1,11 @@
+import legacyFixture from './legacy-content.mjs';
 import {readFileSync} from 'node:fs';
 import * as engine from '../dist/engine.js';
 import {compileCatalog} from '../dist/progression/catalog.js';
 import {createCabinet} from '../dist/progression/client.js';
 import {STAGING_RULES} from '../dist/progression/tuning.js';
 import {getRarity} from '../dist/rarity.js';
-export const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));engine.configure(content);
+export const content=structuredClone(legacyFixture);engine.configure(content);
 const rows=[['crew',content.characters],['general',content.generals],['spell',content.cards]].flatMap(([kind,defs])=>defs.map(d=>{
  const ownerId=kind==='spell'&&d.kind==='signature'?d.actor:null;
  return {id:d.id,kind,ownerId,faction:d.faction||engine.CH[ownerId]?.faction||'neutral',rarity:getRarity(kind==='spell'?'card':'unit',d.id)};}));

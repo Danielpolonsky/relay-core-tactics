@@ -1,5 +1,5 @@
 import * as E from './engine.js';
-import {starterDeck} from './tutorial.js';
+import {starterDeck,lessonOpponent} from './tutorial.js';
 
 // Only opening positions and card order are staged. Every later combat change,
 // including the opponent's responses, must be accepted by the live rules.
@@ -30,10 +30,11 @@ const place=(s,id,q,r,health=E.unitMaxHealth(s.units[id]))=>{
 
 export const trainingNames=['First Battle','Reinforcements','Full Arsenal','Proving Ground'];
 export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe)){
+ if(E.C.familyVersion===1)return E.withLegacy(()=>createTraining(n,seed));
  if(!Number.isInteger(n)||n<1||n>4)throw Error('Choose a training battle from 1 to 4.');
- const north=E.C.assaultPresets.find(d=>d.id===['','assault_bloom_evolution','assault_robots_easy','assault_rime_control','assault_frost_easy'][n]);
+ const north=lessonOpponent(n);
  const south={...starterDeck,commonCards:starterDeck.commonCards.map((id,i)=>i===1?'fac_reboot':id)};
- const s=E.createMatch({ultimates:false,south,north,seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'});
+ const s=E.createMatch({familyVersion:0,ultimates:false,south,north,seed,mode:'solo',difficulty:'easy',objective:'assault',deploymentMode:'paid',firstTeam:'S'});
  if(n<4)E.general(s,'N').health=3*n;
  if(n===1){
   place(s,K,0,-1);
@@ -189,6 +190,7 @@ const lessons=[first,second,third,{prove:()=>note('Proving Ground',"Your first r
 const specs=Object.assign({},...lessons);
 const nextStep=new Map(lessons.flatMap(lesson=>Object.keys(lesson).map((key,i,keys)=>[key,keys[i+1]??null])));
 export function current(s,step){
+ if(E.C.familyVersion===1)return E.withLegacy(()=>current(s,step));
  if(step==null)return null;
  if(!nextStep.has(step))throw Error('Unknown training checkpoint.');
  return {hints:[],...specs[step](s)};
@@ -245,6 +247,7 @@ function validateFinish(s,next){
     E.apply(next,attack(S,foe)).winner!=='S')throw Error('Save enough energy to finish the general this turn. Try another order.');
 }
 export function advance(s,step,event){
+ if(E.C.familyVersion===1)return E.withLegacy(()=>advance(s,step,event));
  const spec=current(s,step);
  if(!spec)throw Error('Independent battle. Use normal combat orders.');
  const ui=uiEvents.has(event.type);

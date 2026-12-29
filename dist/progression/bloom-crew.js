@@ -215,7 +215,7 @@ const habitat=(s,u)=>Object.values(s.buildings||{}).filter(b=>living(b)&&b.team=
 const prune=(s,u)=>{if(u.bloomOrder&&s.globalTurn>=u.bloomOrder.turn+2)delete u.bloomOrder;};
 export function afterOwnStart(s,team,c){for(const u of Object.values(s.units).filter(u=>u.team===team)){
  if(u.bloomArmorAid){const v=s.units[u.bloomArmorAid];if(body(u)&&allied(u,v)&&near(u,v)&&bloomHas(u,'carapace.3.a')){c.shield(v,1);c.log('bloomEvolution',{choiceId:'carapace.3.a',sourceId:u.id,targetId:v.id});}delete u.bloomArmorAid;}
- delete u.bloomLeechBank;delete u.bloomCounterWard;delete u.bloomMawBank;prune(s,u);
+ delete u.bloomLeechBank;delete u.bloomCounterWard;delete u.bloomMawBank;if(s.familyVersion!==1||u.characterId!=='mycel'||!u.position)prune(s,u);
  }}
 export function afterOwnEnd(s,team){for(const u of Object.values(s.units).filter(v=>v.team===team)){if(u.bloomOrder&&s.globalTurn>u.bloomOrder.turn)delete u.bloomOrder;}}
 export function loseBody(u){for(const k of ['bloomOrder','bloomLeechBank','bloomCounterWard','bloomMawBank','bloomArmorAid','bloomSkipMend'])delete u[k];}

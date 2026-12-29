@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import * as E from '../dist/engine.js';import {PASSIVE_SPEC} from '../dist/progression/passive-bindings.js';
-const c=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(c);const P=(q,r)=>({q,r});
+const c=structuredClone(legacyFixture);E.configure(c);const P=(q,r)=>({q,r});
 function setup(id){
  const o=PASSIVE_SPEC[id],who=id.split('.')[0],f=E.CH[who].faction,list=c.characters.filter(x=>x.faction===f&&x.id!==who).map(x=>x.id),nm=who==='snowcap'?'sig_snowcap_cocoa':who==='meltwick'?'sig_meltwick_trail':'cmd_guard',d=E.completeDeck({characters:[who,...list.slice(0,3)],commonCards:['cmd_guard',...(E.CA[nm].kind==='common'&&nm!=='cmd_guard'?[nm]:[])]});
  const p={version:1,rulesId:'passive-qa',kind:'solo',cap:15,teams:{S:{[who]:{level:15,evolutions:[id],stats:o.sourcePassive==='icebreaker'?{'passive.bonusDamage':2}:{},hooks:{'crew.passiveTrade':[{id,...o}]}}},N:{}}};

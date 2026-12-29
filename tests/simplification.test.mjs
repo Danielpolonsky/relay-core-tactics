@@ -1,8 +1,9 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
-const C=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(C);
+const C=structuredClone(legacyFixture);E.configure(C);
 const p=(q,r)=>({q,r});
 function fixture(south=['hook','coil','zip'],north=['fuse','patch','rook']){
  const deck=characters=>E.completeDeck({characters,commonCards:[]});

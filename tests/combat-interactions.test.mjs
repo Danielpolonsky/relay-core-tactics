@@ -1,9 +1,10 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as E from '../dist/engine.js';
 
-const content = JSON.parse(readFileSync(new URL('../dist/content.json', import.meta.url)));
+const content = structuredClone(legacyFixture);
 E.configure(content);
 const preset = id => content.assaultPresets.find(d => d.id === 'assault_' + id);
 const match = (south, north, options = {}) => E.createMatch({

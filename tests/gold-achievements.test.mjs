@@ -43,7 +43,7 @@ test('An old save gets Gold once: the new-player balance or every upgrade its co
  let p=migrateGold(c,big);assert.equal(p.revision,8);assert.ok(p.gold>100);assert.equal(migrateGold(c,p),p);
  for(const id of Object.keys(p.items))while(viewItem(c,p,id).status==='ready')p=up(p,id);
  assert.equal(p.gold,0,'the grant pays exactly for the upgrades that were already ready');
- for(const id of Object.keys(p.items)){const v=viewItem(c,p,id);assert.ok(v.level===15||v.copiesOwned<v.copiesRequired);}
+ for(const id of Object.keys(p.items)){const v=viewItem(c,p,id);if(c.byId[id].legacy){assert.equal(v.status,'gated');assert.equal(v.copiesRequired,null);}else assert.ok(v.level===15||v.copiesOwned<v.copiesRequired);}
  const spent=copyOf(p);assert.equal(migrateGold(c,spent).gold,0,'an empty balance is not an old save');
 });
 test('Server load migrates an old account once even when reads race',async()=>{

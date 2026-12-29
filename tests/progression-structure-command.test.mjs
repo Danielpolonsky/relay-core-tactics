@@ -1,8 +1,9 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as E from '../dist/engine.js';import * as X from '../dist/progression/structures.js';
 import {compileCatalog,TIERS,MILESTONES} from '../dist/progression/catalog.js';import {composeMatch} from '../dist/progression/match.js';
 import {CARD_RARITY} from '../dist/rarity.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const here=(q,r)=>({q,r}),buildCards=content.cards.filter(c=>c.effect.handler==='build'),choices=Object.values(X.structureDeltas);
 const rules={...MILESTONES,id:'structureProof',costs:Object.fromEntries(TIERS.map(t=>[t,Array(14).fill(1)])),winsPerDrop:3,copiesPerDrop:2};
 const roster={robots:['architect','volt','ram','coil'],aliens:['grafter','vesper','brood','oracle'],squirrels:['waykeeper','flint','tuck','scout']};

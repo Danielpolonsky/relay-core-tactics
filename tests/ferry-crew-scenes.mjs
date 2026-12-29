@@ -1,7 +1,8 @@
+import legacyFixture from './legacy-content.mjs';
 // Staged board positions with one order each, for the crew's browser test and the motion lab.
 import {readFileSync} from 'node:fs'
 import * as E from '../dist/engine.js'
-const c=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(c)
+const c=structuredClone(legacyFixture);E.configure(c)
 const side=id=>c.characters.find(x=>x.id===id).faction
 // who: [crew, q, r, extra]. The first of ours acts unless `actor` says otherwise.
 export const S={

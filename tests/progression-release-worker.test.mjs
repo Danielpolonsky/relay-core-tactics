@@ -1,3 +1,4 @@
+import {rulesHeaders} from '../dist/family/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -11,7 +12,7 @@ test('Actual Worker route flag preserves baseline accounts and unlocks strict pr
  try{
   const db={withSession(mode){assert.equal(mode,'first-primary');return this;},prepare(sql){return{bind(...args){return{async first(){return sqlite.prepare(sql).get(...args)||null;}};}};}};
   const env={RELAY_DB:db,RELAY_PROGRESSION_ENABLED:'0',ASSETS:{fetch:async()=>new Response('baseline')}};
-  async function request(path,token,body,headers={}){const r=await worker.fetch(new Request('https://relay.test'+path,{method:body===undefined?'GET':'POST',headers:{...headers,origin:'https://relay.test','cf-connecting-ip':'192.0.2.20',...(token?{authorization:'Bearer '+token}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);return {status:r.status,...await r.json()};}
+  async function request(path,token,body,headers={}){const r=await worker.fetch(new Request('https://relay.test'+path,{method:body===undefined?'GET':'POST',headers:{...rulesHeaders(),...headers,origin:'https://relay.test','cf-connecting-ip':'192.0.2.20',...(token?{authorization:'Bearer '+token}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);return {status:r.status,...await r.json()};}
   assert.equal(await (await worker.fetch(new Request('https://relay.test/'),env)).text(),'baseline');
   assert.equal((await request('/api/progression')).status,503);
   const a=await request('/api/accounts',null,{op:'signup',username:'workerqaone',password:'synthetic-test-only'});

@@ -1,6 +1,6 @@
 // Independent parity and canonical gate checks. Pass a fresh stage and the original c2b1599 engine directory:
 // RELAY_STAGE=/path/staging.json RELAY_LEGACY_ENGINE=/path/engine.js node --test tests/progression-legacy-and-gates-audit.test.mjs
-import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import{pathToFileURL}from 'node:url';import * as E from '../dist/engine.js';import C from '../dist/content.json' with {type:'json'};
+import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import{pathToFileURL}from 'node:url';import * as E from '../dist/engine.js';import C from './legacy-content.mjs';
 import{compileStagingCatalog}from '../dist/progression/release.js';import {composeMatch,previewEffectiveBranches}from '../dist/progression/match.js';import{CHOICE_BINDINGS}from '../dist/progression/implemented.js';
 const OE=await import(process.env.RELAY_LEGACY_ENGINE?pathToFileURL(process.env.RELAY_LEGACY_ENGINE):new URL('../private-progression/audit/legacy-engine.js',import.meta.url));E.configure(C);OE.configure(C);
 const raw=JSON.parse(fs.readFileSync(process.env.RELAY_STAGE||new URL('../dist/campaign/catalog.private.json',import.meta.url))),cat=compileStagingCatalog({...raw,content:C,rarities:Object.fromEntries(raw.rows.map(r=>[r.id,r.rarity]))});

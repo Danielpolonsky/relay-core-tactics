@@ -1,3 +1,5 @@
+import {rulesHeaders,checkSnapshot,refreshMessage} from './family/online-rules.js';
+import * as E from './engine.js';
 import {claimOrder} from './extras.js';
 export const ROOM_API='/.netlify/functions/relay-rooms';
 const STORAGE='relay.online.v1';
@@ -27,10 +29,28 @@ export class FriendRoom{
   }catch{/* Retry only storage cleanup on the next poll, never the resolved move. */}
  }
  async request(body=null){
+  const serial=this.serial;
+  try{
+   const room=await this.fetchRoom(body);
+   if(serial!==this.serial)throw Error('Room session changed.');
+   if(E.C){
+    checkSnapshot(room,this.room);
+    if(this.session.roomId&&this.session.roomId!==room.id||!this.session.joining&&this.session.team!==room.you)
+     throw Object.assign(Error(refreshMessage),{status:412});
+   }
+   return room;
+  }catch(error){
+   if(serial===this.serial&&error.status===412){
+    this.running=false;clearTimeout(this.timer);this.stale=true;this.connection('stale');
+   }
+   throw error;
+  }
+ }
+ async fetchRoom(body=null){
   if(location.protocol==='file:')throw new Error('Friend matches: open hosted game. Offline: solo/pass-and-play.');
   const session=this.session,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
-   const response=await fetch(ROOM_API+(body?'':'?room='+this.session.roomId),{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+this.session.token,...(body&&['create','join','deck','start'].includes(body.op)&&this.accountSession()?{'X-Relay-Account-Session':this.accountSession()}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify({...body,roomId:this.session.roomId}):undefined,signal:controller.signal});
+   const response=await fetch(ROOM_API+(body?'':'?room='+this.session.roomId),{method:body?'POST':'GET',cache:'no-store',headers:{...rulesHeaders(),Authorization:'Bearer '+this.session.token,...(body&&['create','join','deck','start'].includes(body.op)&&this.accountSession()?{'X-Relay-Account-Session':this.accountSession()}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify({...body,roomId:this.session.roomId}):undefined,signal:controller.signal});
    let data;try{data=await response.json();}catch{throw new Error('Rooms need the hosted game’s server. Open the website.');}
    if(!response.ok)throw Object.assign(new Error(data.error||'Room sync failed.'),{status:response.status,requiredCollectionFormat:data.requiredCollectionFormat});if(session!==this.session)throw new Error('Room session changed.');return data;
   }finally{clearTimeout(timeout);}
@@ -47,7 +67,7 @@ export class FriendRoom{
    else if(!this.owns(saved)||saved.roomId!==room.id)throw new Error('The saved room changed. Reconnect to continue.');
    Object.assign(session,next);delete session.creating;delete session.joining;
   }
-  this.room=room;this.connection('connected');this.changed(room);
+  this.stale=false;this.room=room;this.connection('connected');this.changed(room);
  }
  // Preserve a working seat until the new room confirms entry. Retain
  // the new token too, so a lost join reply can be retried with the same seat.
@@ -58,6 +78,22 @@ export class FriendRoom{
  }
  async create(options){
   return this.enter({token:roomToken(),roomId:null,team:'S',creating:options,pending:null},this.read());
+ }
+ // Invite the other seat to a fresh room. The terminal board, receipts
+ // and tokens remain isolated, even after a lost create acknowledgement.
+ async rematch(){
+  const room=this.room,old=this.read();
+  if(!room||room.phase!=='ended'||room.you!=='S'||!this.owns(old)||old.pending)throw Error('Reconnect to the finished room first.');
+  const prior=old.attempt?.creating&&old.attempt.rematchOf===room.id?old.attempt:null;
+  const {deck,name}=room.players.S;
+  E.validateDeck(deck,{size:room.objective==='assault'?4:3});
+  const creating={deck,name,objective:room.objective,mapId:room.mapId,contentHash:E.CONTENT_HASH,collectionFormat:room.progression?.kind??'baseline'};
+  const next=prior||{token:roomToken(),roomId:null,team:'S',creating,pending:null,rematchOf:room.id};
+  try{return await this.enter(next,old);}
+  catch(error){
+   if(this.session===next&&!this.room){this.session=old;this.room=room;}
+   throw error;
+  }
  }
  async join(roomId,name,collectionFormat='baseline'){
   const old=this.read();
@@ -73,7 +109,7 @@ export class FriendRoom{
   try{room=await this.request(session.creating?{op:'create',...session.creating}:session.joining?{op:'join',...session.joining}:null);}
   catch(error){
    if(serial!==this.serial||session!==this.session)return;
-   if(error.status&&error.status<500&&(session.joining||session.creating)){
+   if(error.status&&error.status<500&&error.status!==412&&(session.joining||session.creating)){
     const saved=this.saved();
     if(this.owns(saved?.attempt)){
      delete saved.attempt;
@@ -94,6 +130,7 @@ export class FriendRoom{
   this.accept(room);return room;
  }
  async command(command){
+  if(this.stale)throw Error(refreshMessage);
   const serial=this.serial,session=this.session;
   const pending={op:'command',requestId:crypto.randomUUID(),revision:this.room.revision,command:structuredClone(command)};
   const claim=claimOrder(STORAGE,()=>{
@@ -133,6 +170,7 @@ export class FriendRoom{
    try{response=await this.request(pending);}
    catch(error){
     if(!current())return;
+    if(error.status===412)throw error;
     if(error.status&&error.status<500){
      this.settle(pending);
      const room=await this.request();
@@ -149,7 +187,7 @@ export class FriendRoom{
    if(!current())return;
    this.settle(pending);this.accept(response);
   }finally{
-   if(current()){this.sending=false;this.connection(disconnected||session.pending?'reconnecting':'connected');}
+   if(current()){this.sending=false;if(!this.stale)this.connection(disconnected||session.pending?'reconnecting':'connected');}
   }
  }
  queue(){clearTimeout(this.timer);if(!this.running)return;this.timer=setTimeout(()=>this.poll(),document.hidden?8000:1500);}
@@ -167,6 +205,7 @@ export class FriendRoom{
    }
   }catch(error){
    if(serial!==this.serial)return;
+   if(error.status===412)return;
    const terminal=[401,403,404,410].includes(error.status);
    this.connection(terminal?'expired':'reconnecting');
    if(terminal)this.stop();

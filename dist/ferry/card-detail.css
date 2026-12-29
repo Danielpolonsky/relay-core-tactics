@@ -590,3 +590,11 @@ body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .painted
 .ferry-ui #modal-root .herald-card .hf-stats:has(>div:nth-child(4)) dt:not(:has(svg)){font-size:calc(10 * var(--z))}
 
 }
+
+@layer ferryLayout {
+ .ferry-ui #modal-root .herald-card .hf-caption.hf-member {
+   letter-spacing:.035em;
+   white-space:nowrap;
+   font-size:calc(11 * var(--z));
+ }
+}

@@ -90,6 +90,30 @@ export const screens={
  ['[data-account-mode="recover"],.account-progression','Keep your recovery key private. Use it to reset a username account’s password.']
  ]
 };
+// Shared by the roster and the replayable Field Guide. Names come from the
+// client catalog so display aliases stay consistent with the crew shelves.
+export const slots='General Assault · Pick four different crew from your general’s faction. Up to two neutrals can replace faction crew. Each crew brings one signature. Add ten shared orders.';
+export const plays={
+ mirrors:'Print a copy with Spark. Crossbar can spend it to give a neighboring ally 2 shield instead of 1.',
+ engineers:'Use Solder to link Volt to a Circuit ally two hexes away. Volt can now give that ally 2 shield instead of 1.',
+ magnets:'Pull an enemy into line with Hook. Leave one empty hex between Ram and the enemy so Ram can charge and hit for 2.',
+ sporecasters:'Oracle gives an enemy a Spore and draws an order. Tick can spend that Spore to gain 1 shield while hitting the target.',
+ puppeteers:'Use Nightcap to draw two enemies together. Once they’re neighbors, Cordyx can force one to strike the other.',
+ hosts:'Shelter a wounded neighbor with Gulper. Wait for release to heal 2, or have Lichen release the passenger early with 1 shield.',
+ trappers:'Set a snare with Teasel. Line up Cleaver across the snare and pull an enemy onto it to stop the pull there.',
+ burrowers:'Open a tunnel with Burrow. Put an exit within two hexes of a rival so Scout can shoot from there without traveling.',
+ quartermasters:'Oak stores an Acorn while gaining shield. Spend it with Hazel to heal a crew ally for 3 instead of 2.',
+ winterborn:'Give an enemy 2 Chill with Sleet. Land Flurry beside it for the third Chill to freeze it before the cold fades.',
+ ridgewrights:'Raise a ridge with Cairn just behind an enemy. Push it into the ridge with Permafrost to deal 1 damage.',
+ forecasters:'Mark a hex with Sextant. Toll can shift the forecast one hex. An enemy on the final mark takes 2 damage at the start of your next turn.',
+ strikers:'Wound an enemy crew member with Flint. Maw can then hit that wounded target for 2 damage.',
+ guardians:'Have Tusk spend 1 health to heal another ally. Keep Willow beside Tusk to heal that loss afterward.',
+ runners:'Give Skiff an extra hex of movement with Dart. Move Skiff beside a stranded ally, then use Skiff’s order to pull them out.'
+};
+export function notes(content,faction){
+ return content.familyVersion===1?content.families.filter(f=>f.faction===faction).map(f=>({...f,tip:plays[f.id]})):[];
+}
+
 export const factions={
  robots:[
  'Patch gained shield and Power. His next hit this turn deals 1 extra damage.',

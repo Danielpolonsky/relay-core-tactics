@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as E from '../dist/engine.js';
-import C from '../dist/content.json' with {type:'json'};
+import C from './legacy-content.mjs';
 import D from '../dist/campaign/catalog.private.json' with {type:'json'};
 import {compileStagingCatalog} from '../dist/progression/release.js';
 import {composeMatch} from '../dist/progression/match.js';

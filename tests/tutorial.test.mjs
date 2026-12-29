@@ -6,7 +6,11 @@ import * as T from '../dist/tutorial.js';
 E.configureClient(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url))));
 
 test('Every teaching position uses paid Assault and a valid 14-card team',()=>{
- E.validateDeck(T.starterDeck,{size:4});
+ const validate=()=>E.validateDeck(T.starterDeck,{size:4});
+ if(E.C.familyVersion===1){
+  assert.throws(validate,/ten shared cards/);
+  E.withLegacy(validate);
+ }else validate();
  for(const track of ['core','finish','buildings']){
   const s=T.makeTrack(track);
   E.invariants(s);
@@ -109,11 +113,39 @@ test('Optional lesson builds, powers, then combines basic movement with Dash',()
 
 test('New labels keep old saves and rooms compatible',()=>{
  assert.equal(E.CH.zip.name,'Kiro');
- assert.equal(E.CONTENT_HASH,'5d87727e');
+ assert.equal(E.C.familyVersion===1?E.withLegacy(()=>E.CONTENT_HASH):E.CONTENT_HASH,'5d87727e');
  for(const {id:mapId} of E.C.maps){
   const prior={mapId,contentHash:'ca2f70af'};
   assert(E.compatibleContent(prior));
   assert(!E.compatibleContent({...prior,units:{a:{characterId:'tappet'}}}));
  }
  assert.equal(E.C.help.basics.basicActions.title,'Move + Attack');
+});
+
+test('Training keeps the lesson deck and returns to family Assault even after a rejected order',()=>{
+ if(E.C.familyVersion!==1)return;
+ const {C,CH,CA,CONTENT_HASH}=E;
+ const s=T.makeTrack();
+ assert.equal(s.familyVersion,undefined);
+ assert.equal(s.contentHash,'5d87727e');
+ assert.ok(E.compatibleContent(s));
+ assert.equal(s.units['N:stalker'].health,1);
+ assert.throws(()=>E.apply(s,{type:'deploy',unitId:'N:stalker',hex:{q:0,r:0}}));
+ E.withLegacy(()=>{
+  assert.equal(E.CH.zip.name,'Kiro');
+  assert.equal(E.CH.zip.passive.type,'runnerShield');
+  assert.deepEqual(E.CH.zip.signatureCardIds,['sig_slipstream']);
+ });
+ assert.equal(E.C,C);
+ assert.equal(E.CH,CH);
+ assert.equal(E.CA,CA);
+ assert.equal(E.CONTENT_HASH,CONTENT_HASH);
+ const family=E.createMatch({objective:'assault'});
+ assert.equal(family.familyVersion,1);
+ assert.equal(family.contentHash,CONTENT_HASH);
+ for(const team of ['S','N']){
+  const ids=Object.values(family.cardInstances).filter(x=>x.owner===team).map(x=>x.definitionId);
+  assert.equal(ids.length,14);
+  assert.deepEqual(ids.filter(id=>id.startsWith('family_')).sort(),family.players[team].characterIds.map(id=>'family_'+id).sort());
+ }
 });

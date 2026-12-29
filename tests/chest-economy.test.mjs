@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto';
 import * as E from '../dist/engine.js';
 import {compileStagingCatalog} from '../dist/progression/release.js';
 import {getRarity} from '../dist/rarity.js';
-import {newCollection,grantMissing,applyCommand,viewItem} from '../dist/progression/collection.js';
-import {initializeCampaign,TRACKS} from '../dist/progression/campaign.js';
+import {grantMissing,applyCommand,viewItem} from '../dist/progression/collection.js';
+import {prepareAccountCollection,chooseStarter} from '../server/collection-lifecycle.mjs';
 import {CHEST_TYPES,validateRewardPolicy,settleVerifiedReward,openEarnedChest,projectChestInventory,validateChestLedger} from '../server/chest-economy.mjs';
 import {PRIVATE_CHEST_POLICY as DRAFT} from './chest-private-policy.mjs';
 const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));
@@ -14,8 +14,8 @@ const data=JSON.parse(readFileSync(new URL('../dist/campaign/catalog.private.jso
 E.configure(content);
 const catalog=compileStagingCatalog({content,rows:data.rows,rules:data.rules,acceptedChoices:data.acceptedChoices,rarities:Object.fromEntries(data.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
 const testPolicy=(over={})=>validateRewardPolicy({...structuredClone(DRAFT),...over},catalog,{allowPrivateTest:true});
-const deck=f=>E.completeDeck(content.assaultPresets.find(x=>x.id==='assault_'+f+'_easy'));
-const profile=f=>initializeCampaign({c:catalog,engine:E,content},newCollection(catalog,{starters:[...deck(f).characters,...deck(f).commonCards]}));
+const dependencies={c:catalog,engine:E,content};
+const profile=f=>chooseStarter(dependencies,prepareAccountCollection(dependencies),f);
 let seq=0;
 const day=Date.parse('2026-12-23T12:00:00Z');
 function proof(faction='robots',over={}){
@@ -41,7 +41,7 @@ for(const faction of Object.keys(CHEST_TYPES))test('Actual '+faction+' pool, one
  assert.equal(chest.status,'unopened');assert.equal(chest.reveal,undefined);assert.equal(chest.sealedDrops,undefined);
  const sealed=x.profile.chestLedger.chests[chest.id].sealedDrops;
  assert.equal(sealed.length,3);assert.equal(chest.odds.reduce((n,t)=>n+t.percent,0).toFixed(0),'100');
- for(const d of sealed){const row=catalog.byId[d.id];assert.ok([faction,'neutral'].includes(row.faction));assert.ok(row.collectible&&row.kind!=='general'&&row.kind!=='building');assert.ok(!row.ownerId||x.profile.items[row.ownerId]);}
+ for(const d of sealed){const row=catalog.byId[d.id];assert.ok([faction,'neutral'].includes(row.access??row.faction));assert.ok(row.collectible&&row.kind!=='general'&&row.kind!=='building');assert.ok(!row.ownerId||x.profile.items[row.ownerId]);}
  const same=tx(x.profile,q);assert.equal(same.profile,x.profile);assert.deepEqual(same.receipt,x.receipt);
  const next=openEarnedChest(catalog,x.profile,chest.id,{now:day+2000});assert.equal(next.chest.status,'opened');assert.equal(next.receipt.cards.length,sealed.length);
  for(const [i,d] of next.receipt.cards.entries()){const r=catalog.byId[d.id];assert.equal(d.name,r.name);assert.equal(d.rarity,r.rarity);assert.equal(d.count,sealed[i].count);assert.ok(next.profile.items[d.id]||next.profile.discovery[d.id]);}
@@ -73,13 +73,13 @@ test('A chest sealed under the earlier rules keeps its one-copy unlock, linked a
 test('Training Points carry between owned cards, pay exact copies, and never touch an undiscovered card',()=>{
  let p=profile('robots');p.stamps=catalog.rules.stampCost-catalog.rules.stampWin;
  p=applyCommand(catalog,p,{type:'track',id:'patch'});const prior=p.stamps;
- p=applyCommand(catalog,p,{type:'track',id:'sig_patch_up'});assert.equal(p.stamps,prior);
+ p=applyCommand(catalog,p,{type:'track',id:'family_patch'});assert.equal(p.stamps,prior);
  assert.throws(()=>applyCommand(catalog,p,{type:'track',id:'wisp'}),/Unlock this card/);
  p.pending['historic-research']={grantId:'historic-research',choices:[{id:'ram',count:2}]};
  const q=proof();const x=tx(p,q),r=x.receipt.research;
- assert.equal(r.tracked,'sig_patch_up');assert.equal(r.pointsBefore,prior);assert.equal(r.pointsEarned,catalog.rules.stampWin);assert.equal(r.pointsAfter,0);
- assert.equal(r.rewards.length,1);assert.equal(r.rewards[0].id,'sig_patch_up');assert.equal(r.rewards[0].count,catalog.rules.researchCopies[catalog.byId.sig_patch_up.rarity]);
- assert.equal(x.profile.items.sig_patch_up.copies,r.rewards[0].count);assert.equal(r.rewards[0].recruited,false);assert.ok(!x.profile.campaign.owned.includes('aliens'));assert.ok(x.profile.pending['historic-research']);
+ assert.equal(r.tracked,'family_patch');assert.equal(r.pointsBefore,prior);assert.equal(r.pointsEarned,catalog.rules.stampWin);assert.equal(r.pointsAfter,0);
+ assert.equal(r.rewards.length,1);assert.equal(r.rewards[0].id,'family_patch');assert.equal(r.rewards[0].count,catalog.rules.researchCopies[catalog.byId.family_patch.rarity]);
+ assert.equal(x.profile.items.family_patch.copies,r.rewards[0].count);assert.equal(r.rewards[0].recruited,false);assert.ok(!x.profile.campaign.owned.includes('aliens'));assert.ok(x.profile.pending['historic-research']);
  assert.equal(x.profile.earnedDrops,p.earnedDrops+1);assert.deepEqual(tx(x.profile,q).profile,x.profile);
  const open=openEarnedChest(catalog,x.profile,x.receipt.chestId,{now:day+1});
  assert.equal(open.profile.stamps,x.profile.stamps);assert.equal(open.profile.earnedDrops,x.profile.earnedDrops);assert.deepEqual(open.profile.generals,x.profile.generals);

@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import * as E from '../dist/engine.js';import {CONDITIONAL_TAGS} from '../dist/progression/numbers.js';
-const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const P=(q,r)=>({q,r}),org=P(0,0),north=P(0,-1),se=P(0,1),left=P(-1,0);
 const form=(id,gate,enabled,trigger)=>{
  const cd=E.CA[id],isG=id==='matriarch',owner=content.characters.find(x=>(x.signatureCardIds||[]).includes(id))?.id;

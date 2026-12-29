@@ -1,4 +1,6 @@
-export {canCross} from './movement.js'
+import {canCross as legacyCross} from './movement.js'
+import * as Family from '../family/runtime.js'
+export const canCross=(s,...args)=>s.familyVersion!==1&&legacyCross(s,...args)
 // A command carries only the indices of choices in the legal tree. Rebuild
 // that tree from the authoritative state on every apply, including replays.
 // Enumeration stops at a decision and explores each continuation separately.
@@ -28,11 +30,12 @@ export const need=(yes,msg='Unavailable crew order')=>{if(!yes)throw Error(msg)}
 export const stat=u=>u.m??={}
 export const atTurn=(u,key,s)=>u?.m?.[key]===s.globalTurn
 export const fields=(s,p)=>s.mantle?.fields.filter(f=>f.tiles.some(x=>x.q===p.q&&x.r===p.r))||[]
-export const blocks=(s,p,u)=>fields(s,p).some(f=>f.solid&&!(f.pass&&u?.team===f.team)||f.enemyWall&&u&&u.team!==f.team)
+export const blocks=(s,p,u)=>Family.blocks(s,p,u)||fields(s,p).some(f=>f.solid&&!(f.pass&&u?.team===f.team)||f.enemyWall&&u&&u.team!==f.team)
 export const onMap=(s,p)=>fields(s,p).find(f=>f.hp)
 export const linked=(s,a,b)=>s.mantle?.fields.some(f=>f.kind==='Cable'&&f.ends.includes(a.id)&&f.ends.includes(b.id))
-export const extraRange=(s,u)=>u.characterId==='cairn'&&has(u,'3b')&&u.position&&s.mantle?.fields.some(f=>f.kind==='Ridge'&&f.team===u.team&&f.tiles.some(p=>Math.max(Math.abs(p.r-u.position.r),Math.abs(p.q-u.position.q),Math.abs(p.q+p.r-u.position.q-u.position.r))===1))?1:0
+export const extraRange=(s,u)=>s.familyVersion===1?Family.extraRange(s,u):u.characterId==='cairn'&&has(u,'3b')&&u.position&&s.mantle?.fields.some(f=>f.kind==='Ridge'&&f.team===u.team&&f.tiles.some(p=>Math.max(Math.abs(p.r-u.position.r),Math.abs(p.q-u.position.q),Math.abs(p.q+p.r-u.position.q-u.position.r))===1))?1:0
 export function travel(s,u,base){
+ if(s.familyVersion===1)return Family.travel(s,u,base)
  if(!s.mantle)return base
  const m=u.m||{}
  return Math.min(m.slow===s.globalTurn?1:3,Math.max(1,base+Number(m.speed===s.globalTurn)-Number(!!m.burr?.slow)))
@@ -48,13 +51,13 @@ export const current=s=>contexts.get(s)
 export function begin(s,c,E){
  need(c.mantle===undefined||s.mantle&&Array.isArray(c.mantle)&&c.mantle.length>0&&c.mantle.length<=16&&c.mantle.every(Number.isSafeInteger))
  if(!s.mantle)return
- const r=new Rules(s,c,E)
+ const r=s.familyVersion===1?new FamilyRules(s,c,E):new Rules(s,c,E)
  contexts.set(s,r)
  return r
 }
 class Rules{
  constructor(s,c,E){
-  this.s=s;this.c=c;this.E=E;this.input=c.mantle||[];this.i=0;this.notes=[];this.team=s.activeTeam
+  this.need=need;this.s=s;this.c=c;this.E=E;this.input=c.mantle||[];this.i=0;this.notes=[];this.team=s.activeTeam
   this.a=s.units[c.actorId];this.card=c.type==='play'&&s.cardInstances[c.cardId]
   this.sig=this.card&&E.card(this.card)?.effect.handler==='mantle'
   this.moves=new Map();this.grants=[];this.stopped=new Set()
@@ -196,13 +199,27 @@ class Rules{
    return out
   }
   this.strike=(t,n)=>this.hit(a,t,n,{...ctx,primary:true})
-  ;({robots:castCircuit,aliens:castBloom,squirrels:castGrove,frost:castRime}[def.faction])(this)
+  if(s.familyVersion===1)Family.cast(this)
+  else ({robots:castCircuit,aliens:castBloom,squirrels:castGrove,frost:castRime}[def.faction])(this)
   need(this.player.energy>=this.cost&&this.cost>=1,'Not enough energy')
   return this.cost
  }
 }
 Object.assign(Rules.prototype,reactions,movement,turns)
+class FamilyRules extends Rules {
+ attackField(a,p){
+  const f=onMap(this.s,p)
+  need(f&&(!['Copy','Node'].includes(f.kind)||f.team!==a.team))
+  if(!f.ice)return super.attackField(a,p)
+  need(this.D(a,p)<=this.E.jabRange(a)&&this.E.los(this.s,a.position,p))
+  stat(a).jab=this.turn()
+  this.dispatch('ice',{kind:'strike',actor:a,position:p,amount:this.E.jabPower(a)})
+ }
+}
+Object.assign(FamilyRules.prototype,Family.familyRules)
+export const familyPower=Family.powers
 export function plateLink(s,a,b,dist){
+ if(s.familyVersion===1&&Family.conducts(s,a,b))return true
  return s.mantle?.fields.some(f=>f.circuit&&f.team===a.team&&dist(a.position,f.tiles[0])===1&&dist(b.position,f.tiles[0])===1)
 }
 export function* actions(s,id,planning=false){
@@ -210,6 +227,7 @@ export function* actions(s,id,planning=false){
   if(!isCrew(a)||a.team!==s.activeTeam||id&&id!==a.id||a.m?.command===s.globalTurn)continue
   const base={type:'mantleOrder',actorId:a.id}
   if(planning&&a.m)for(const plan of ['first','decline',...Object.values(s.units).filter(isCrew).map(t=>t.id)])yield {...base,kind:'Plan',plan}
+  if(s.familyVersion===1){yield* Family.actions(s,a);continue}
   if(a.m?.cement?.release)yield {...base,kind:'Cement'}
   if(a.characterId==='cleaver'&&has(a,'3b'))yield {...base,kind:'Burr'}
   for(const f of s.mantle.fields)if(f.owner===a.id&&(f.pull||f.take||f.shift))yield {...base,kind:f.kind}

@@ -1,11 +1,23 @@
 // The rules/policy id and resolved deck-only numbers travel with the match initial state.
 // No references to the cabinet, DOM, storage, time, random number source or a global leveled roster.
+import {legacyProfile,trainingCatalog} from './family-save.js';
 import {copy,requireRule as need,writePath} from './catalog.js';
 export function composeMatch(c,{kind='baseline',arenaId=null,south,north,profiles={},arenaCaps={},equalLevel=1,allOwned=false,branchSelections={}}={}){
  if(kind==='baseline')return null;
  need(['solo','arena','ranked','friend-equalized','friend-collection'].includes(kind),'Unknown progression match');
  if(kind==='ranked')need(Object.hasOwn(arenaCaps,arenaId)&&Number.isInteger(arenaCaps[arenaId])&&arenaCaps[arenaId]>=1&&arenaCaps[arenaId]<=c.rules.maxLevel,'Missing arena level cap');
  if(kind==='friend-equalized')need(Number.isInteger(equalLevel)&&equalLevel>=1&&equalLevel<=c.rules.maxLevel,'Invalid equalized level');
+ // The room adapter supplies a legacy source for pre-rollout lobbies.
+ // Heist is always a three-crew game. Use original rows as well as links.
+ if(trainingCatalog(c)){
+  const heist=south.characters.length===3&&north.characters.length===3;
+  const legacy=heist||south.characters.length===4&&north.characters.length===4&&[...south.characters,...north.characters].every(id=>
+   c.source.get(id)?.d.signatureCardIds?.[0]===c.legacyCatalog.source.get(id)?.d.signatureCardIds?.[0]);
+  if(legacy){
+   c=c.legacyCatalog;
+   profiles=Object.fromEntries(Object.entries(profiles).map(([team,p])=>[team,legacyProfile(c,p,{heist})]));
+  }
+ }
  const cap=kind==='ranked'?arenaCaps[arenaId]:c.rules.maxLevel;
  const out={version:1,rulesId:c.rules.id,kind,cap,teams:{S:{},N:{}}};
  for(const [t,d] of [['S',south],['N',north]]){

@@ -1,10 +1,11 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
 import {makeLesson,lessonCommand,lessonComplete} from '../dist/lessons.js';
 import {chooseAction} from '../dist/bot.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const lessons=JSON.parse(fs.readFileSync(new URL('./tutorial-scenarios.json',import.meta.url))).scenes;
 const p=(q,r)=>({q,r});
 function fixture(chars=['patch','coil','zip'],north=['spark','fuse','hook']){const deck=characters=>({characters,commonCards:content.presets[0].commonCards});const s=E.createMatch({south:deck(chars),north:deck(north),seed:431});s.globalTurn=3;s.players.S.turnsStarted=2;s.players.N.turnsStarted=1;s.players.S.energy=3;s.core={mode:'ground',position:p(3,0)};s.events=[];return s;}

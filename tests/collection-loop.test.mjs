@@ -27,7 +27,7 @@ test('Each starter kit grants six level 1 crew, their linked actions, two factio
   for(const id of crew)for(const k of c.byId[id].signatureIds)assert.ok(p.items[k],k);
   const orders=Object.keys(p.items).filter(id=>c.byId[id].kind==='spell'&&!c.byId[id].ownerId);
   assert.deepEqual(orders.filter(id=>c.byId[id].faction===f).sort(),[...kit.orders].sort());
-  assert.ok(orders.every(id=>[f,'neutral'].includes(c.byId[id].faction)));
+  assert.ok(orders.every(id=>[f,'neutral'].includes(c.byId[id].access??c.byId[id].faction)));
   assert.ok(Object.values(p.items).every(x=>x.level===1&&x.copies===0));
  }
 });
@@ -62,8 +62,8 @@ test('Rolls match the odds, are uniform inside a rarity, stay in bundle range an
 });
 test('The pool is unlocked factions plus neutral cards, includes owned cards, and holds linked actions until their owner joins',()=>{
  const p=structuredClone(fresh()),pool=()=>rollPool(c,p).map(r=>r.id);
- assert.ok(pool().every(id=>['robots','neutral'].includes(c.byId[id].faction)));
- assert.ok(pool().includes('patch')&&pool().includes('sig_patch_up')&&pool().includes('architect'));
+ assert.ok(pool().every(id=>['robots','neutral'].includes(c.byId[id].access??c.byId[id].faction)));
+ assert.ok(pool().includes('patch')&&pool().includes('family_patch')&&pool().includes('architect'));
  const linked=c.byId.architect.signatureIds;assert.ok(linked.length&&linked.every(id=>!pool().includes(id)));
  grantMissing(c,p,['architect']);assert.ok(linked.every(id=>pool().includes(id)));
  grantFaction(d,p,'frost');assert.ok(pool().includes('icicle'));assert.deepEqual(rollPool(c,prepareAccountCollection(d)),[]);
@@ -86,7 +86,7 @@ test('Thresholds are 12, 8, 5, 4 and 3; reaching one unlocks at once, adds linke
  assert.deepEqual(depositCopies(c,p,'architect',3),{unlocked:true,before:4,after:7,required:5});
  assert.equal(p.items.architect.copies,2);assert.equal(p.items.architect.level,1);assert.equal(p.discovery.architect,undefined);
  for(const id of c.byId.architect.signatureIds)assert.deepEqual(p.items[id],{level:1,copies:0,unlockedEvolutions:[]});
- assert.throws(()=>depositCopies(c,p,'sig_wisp_rift',4),/crew member first/);
+ assert.throws(()=>depositCopies(c,p,'family_wisp',4),/crew member first/);
  // No rarity can unlock from a single roll.
  for(const [t,[,most]] of Object.entries(ECONOMY.copies))assert.ok(most<ECONOMY.unlock[t],t);
 });
@@ -101,13 +101,13 @@ test('Two hits on one card in a single chest can discover it; both receipts show
 test('Wildcards, training and surplus never unlock a card',()=>{
  const p=structuredClone(fresh());p.wildcards.robots=9999;p.stamps=2;p.discovery={architect:4};
  for(const a of [{type:'upgrade',id:'architect',wildcards:1},{type:'track',id:'architect'},{type:'exchange',faction:'robots',points:1}])assert.throws(()=>applyCommand(c,p,a));
- let q=applyCommand(c,p,{type:'track',id:'sig_patch_up'});q=applyCommand(c,q,{type:'exchange',faction:'robots',points:4});
+ let q=applyCommand(c,p,{type:'track',id:'family_patch'});q=applyCommand(c,q,{type:'exchange',faction:'robots',points:4});
  assert.equal(q.wildcards.robots,9999-4*ECONOMY.exchange.unitsPerPoint);assert.equal(q.stamps,0);
- assert.equal(q.items.sig_patch_up.copies,2*c.rules.researchCopies[c.byId.sig_patch_up.rarity]);
+ assert.equal(q.items.family_patch.copies,2*c.rules.researchCopies[c.byId.family_patch.rarity]);
  assert.deepEqual(q.discovery,{architect:4});assert.ok(!q.items.architect);
  for(const points of [0,-1,1.5,100,'2'])assert.throws(()=>applyCommand(c,q,{type:'exchange',faction:'robots',points}));
  assert.throws(()=>applyCommand(c,q,{type:'exchange',faction:'aliens',points:1}),/wildcards/);
- q.items.sig_patch_up.level=c.rules.maxLevel;q.items.sig_patch_up.copies=0;
+ q.items.family_patch.level=c.rules.maxLevel;q.items.family_patch.copies=0;
  assert.throws(()=>applyCommand(c,q,{type:'exchange',faction:'robots',points:1}),/every copy/);
  // A round trip through finished cards always loses value.
  const {wildcardUnit,researchCopies,stampCost}=c.rules;
@@ -211,8 +211,8 @@ test('HTTP: claim, open, discover, upgrade and train through the real account se
  assert.equal((await h.send('alice',{type:'upgrade',id:'architect'})).status,200);assert.equal((await h.send('alice',{type:'upgrade',id:'architect'})).status,200);
  v=await h.view('alice');assert.equal(v.profile.items.architect.level,3);const choice=viewItem(c,v.profile,'architect').milestones[0].choices.find(x=>x.ready);
  assert.equal((await h.send('alice',{type:'evolve',id:'architect',evolutionId:choice.id})).status,200);
- assert.equal((await h.send('alice',{type:'track',id:'sig_patch_up'})).status,200);assert.equal((await h.send('alice',{type:'exchange',faction:'robots',points:3})).status,200);
- v=await h.view('alice');assert.equal(v.profile.items.sig_patch_up.copies,c.rules.researchCopies[c.byId.sig_patch_up.rarity]);assert.equal(v.profile.wildcards.robots,80-24);
+ assert.equal((await h.send('alice',{type:'track',id:'family_patch'})).status,200);assert.equal((await h.send('alice',{type:'exchange',faction:'robots',points:3})).status,200);
+ v=await h.view('alice');assert.equal(v.profile.items.family_patch.copies,c.rules.researchCopies[c.byId.family_patch.rarity]);assert.equal(v.profile.wildcards.robots,80-24);
 });
 test('HTTP: replayed, concurrent, stale, cross-account and forged reward requests change nothing',async()=>{
  const h=await host();for(const who of ['alice','bobby'])await h.send(who,{type:'starter',faction:'robots'});

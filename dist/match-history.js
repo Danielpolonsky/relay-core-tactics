@@ -12,13 +12,25 @@ const seats=['S','N'];
 const prefix='relay.match-history.v1:';
 const encoder=new TextEncoder();
 const bytes=text=>encoder.encode(text).length;
-const validCrew=(crew,faction,size)=>Array.isArray(crew)&&crew.length===size&&new Set(crew).size===size&&
- crew.every(id=>typeof id==='string'&&E.C.characters.some(u=>u.id===id&&u.faction===faction));
+// A summary can outlive its recording. Unmarked rows always describe the
+// original factions, even for crew that have since become neutral or retired.
+function validCrew({crew,faction,objective,familyVersion}){
+ if(!Array.isArray(crew)||crew.length!==(objective==='assault'?4:3)||
+    new Set(crew).size!==crew.length||!crew.every(id=>typeof id==='string'))return false;
+ if(familyVersion===undefined){
+  const original=()=>crew.every(id=>E.C.characters.some(u=>u.id===id&&u.faction===faction));
+  return E.C.familyVersion===1?E.withLegacy(original):original();
+ }
+ if(familyVersion!==1||E.C.familyVersion!==1||objective!=='assault')return false;
+ const units=crew.map(id=>E.C.characters.find(u=>u.id===id));
+ return E.C.factions.some(f=>f.id===faction)&&units.every(u=>u?.active&&!u.legacy&&
+  (u.faction===faction||u.faction==='neutral'))&&units.filter(u=>u.faction==='neutral').length<=2;
+}
 function valid(r){
  return !!r&&typeof r.id==='string'&&/^[a-f0-9]{1,64}$/.test(r.id)&&Number.isSafeInteger(r.at)&&r.at>=0&&r.at<=8640000000000000&&
   typeof r.mode==='string'&&Object.hasOwn(labels,r.mode)&&['win','loss','draw'].includes(r.result)&&
   ['heist','assault'].includes(r.objective)&&Number.isInteger(r.rounds)&&r.rounds>0&&r.rounds<=32&&
-  E.C.factions.some(f=>f.id===r.rival)&&validCrew(r.crew,r.faction,r.objective==='assault'?4:3)&&
+  E.C.factions.some(f=>f.id===r.rival)&&validCrew(r)&&
   (r.replay===null||['solo','bot','daily','arena','local'].includes(r.mode)&&typeof r.replay==='string'&&r.replay.length<=REPLAY_BYTES);
 }
 async function digest(value){
@@ -74,7 +86,9 @@ export async function rememberMatch(scope,state,initial,room=null,storage=localS
   mode=['ranked','ranked-ai','campaign'].includes(room.kind)?room.kind:room.kind==='solo'?'collection':'friend';
   identity=await digest('room:'+room.id+':'+seat);
  }else{
-  if(!['local','solo'].includes(state.mode)||initial?.mode!==state.mode||[initial,state].some(s=>s.cabinetOwner!=null&&s.cabinetOwner!==scope))return false;
+  if(!['local','solo'].includes(state.mode)||initial?.mode!==state.mode||initial.familyVersion!==state.familyVersion||
+     initial.contentHash!==state.contentHash||initial.mapId!==state.mapId||initial.objective!==state.objective||
+     [initial,state].some(s=>!E.compatibleContent(s)||s.cabinetOwner!=null&&s.cabinetOwner!==scope))return false;
   mode=state.mode==='local'?'local':state.arenaRun?'arena':state.daily?'daily':state.botOpponentId?'bot':'solo';
   // HTTP LAN practice may not have Web Crypto. Its only identifiers are
   // numeric opening RNG values, plus a local UUID for repeat daily attempts.
@@ -87,7 +101,7 @@ export async function rememberMatch(scope,state,initial,room=null,storage=localS
   }
  }
  const p=state.players[seat];
- const entry={id:identity,at:Date.now(),mode,objective:state.objective,rounds:Math.ceil(state.globalTurn/2),
+ const entry={...(state.familyVersion===undefined?{}:{familyVersion:state.familyVersion}),id:identity,at:Date.now(),mode,objective:state.objective,rounds:Math.ceil(state.globalTurn/2),
   result:state.winner===null?'draw':state.winner===seat?'win':'loss',faction:p.faction,rival:state.players[E.other(seat)].faction,
   crew:[...p.characterIds],replay:null};
  if(!valid(entry))return false;

@@ -17,7 +17,7 @@ import {app,localMemory} from './progression-campaign-harness.mjs';
 
 const frostId='assault_frost_hail',classicId='assault_frost_easy';
 const setup=()=>{
- const c=releaseProgressionCatalog(),{content}=c;
+ const c=releaseProgressionCatalog().legacyCatalog,{content}=c;
  engine.configure(content);
  return {c,content,engine};
 };
@@ -72,7 +72,7 @@ test('Multiple starter updates use one revision and restore only missing cards',
  assert.equal(migrateStarters(d.c,after),after);
 });
 test('The original Snowcap preset remains playable and the Hail preset matches the tested practice crew',()=>{
- const c=releaseProgressionCatalog(),{content}=c,d={c,content,engine};
+ const c=releaseProgressionCatalog().legacyCatalog,{content}=c,d={c,content,engine};
  engine.configure(content);
  const authored=content.assaultPresets.find(p=>p.id==='assault_frost_easy');
  const original=['flurry','rimeguard','snowcap','icicle'];

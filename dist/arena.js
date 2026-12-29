@@ -7,44 +7,44 @@ export const MATCH_KEY='relay.arena.match.v1';
 export const ARENAS=Object.freeze([
  {id:'moonlit-garden',name:'Moonlit Garden',subtitle:'3 rivals. Claim the garden.',badge:'Garden Champion',opponents:Object.freeze([
   {id:'fence-runners',name:'The Fence Runners',title:'Pip’s patrol',portrait:'pip',faction:'squirrels',difficulty:'very-easy',difficultyName:'Very Easy',deckId:'assault_bramble_pack',mapId:'atrium',
-   strategy:'Squirrels use movement and coordinated attacks.',lesson:'Watch your flanks',tip:'Keep allies close. Watch for allies supporting an attack.',winTip:'Separate their attackers to limit support.',
+   strategy:'Pip gains a shield after a long move. Hazel heals nearby allies.',lesson:'Split the patrol',tip:'Push wounded crew away from Hazel before their turn starts.',winTip:'Watch where Pip lands after a dash.',
    commonCards:['cmd_dash','cmd_dash','cmd_guard','fac_forage','fac_pincer','fac_picnic']},
   {id:'bloomkeeper',name:'The Bloomkeeper',title:'The colony stirs',portrait:'mycel',faction:'aliens',difficulty:'easy',difficultyName:'Easy',deckId:'assault_bloom_colony',mapId:'atrium',
-   strategy:'The Bloom spreads Spores, then consumes them.',lesson:'Break the colony',tip:'Focus attacks to knock out threats. Cleanse Spores before rival consumes them.',winTip:'Remove infected threats to starve the colony.'},
+   strategy:'Vesper leaves Spores on survivors. Mycel heals nearby allies.',lesson:'Break the colony',tip:'Keep wounded crew away from Vesper. Use Cleanse to clear Spores.',winTip:'Keeping Mycel away from injured allies limits healing.'},
   {id:'wintermere',name:'Wintermere',title:'The garden’s last frost',portrait:'wintermere',faction:'frost',difficulty:'standard',difficultyName:'Normal',deckId:'assault_rime_control',mapId:'atrium',
-   strategy:'The Rimebound stack Chill; Frozen crew cannot act.',lesson:'Keep your crew moving',tip:'3 Chill: Freeze. Thaw: 1 energy. Health damage/Cleanse also free crew.',winTip:'Timely Thaw keeps attacks moving.'}
+   strategy:'Sleet adds Chill. Flurry can leap into a group and Chill every neighbor.',lesson:'Keep moving',tip:'Leave a gap between crew so Flurry cannot Chill both at once.',winTip:'Spacing keeps one leap from slowing the whole line.'}
  ])},
  {id:'tool-shed',name:'The Tool Shed',subtitle:'3 rivals behind the shed door.',badge:'Shed Champion',opponents:Object.freeze([
   {id:'night-shift',name:'The Night Shift',title:'Architect’s work crew',portrait:'architect',faction:'robots',difficulty:'standard',difficultyName:'Normal',deckId:'assault_circuit_foundry',mapId:'depot',
-   strategy:'Robots raise generators and turrets, then fight beside them.',lesson:'Tear down the works',tip:'Buildings have health. A turret only fires while its Circuit is powered.',winTip:'Knocking out the generator silences its turrets.'},
+   strategy:'Volt powers nearby allies. Ram can push a defender out of place.',lesson:'Break the connection',tip:'Separate Volt from the other robots. A connected ally gets more shield from Volt.',winTip:'A gap in the line can break a power link.'},
   {id:'burrow-gang',name:'The Burrow Gang',title:'Waykeeper’s shortcut',portrait:'waykeeper',faction:'squirrels',difficulty:'standard',difficultyName:'Normal',deckId:'assault_bramble_paths',mapId:'crosscut',
-   strategy:'Squirrels pop out of paired tunnels beside your crew.',lesson:'Mind the tunnels',tip:'A tunnel needs both entrances. Destroy one, or keep crew beside your general.',winTip:'Guarding your general blunts a tunnel ambush.'},
+   strategy:'Waykeeper opens tunnels. Scrapper hits harder with a flanking ally.',lesson:'Mind the tunnels',tip:'Check both exits before moving. Keep a defender beside your general.',winTip:'A guarded exit leaves less room for an ambush.'},
   {id:'rift-garden',name:'The Rift Garden',title:'Eclipse spreads the bloom',portrait:'eclipse',faction:'aliens',difficulty:'hard',difficultyName:'Hard',deckId:'assault_bloom_rift',mapId:'depot',
-   strategy:'One infected crew member spreads Spores to its neighbours.',lesson:'Spread out',tip:'Contagion jumps between adjacent crew. Leave gaps and Cleanse early.',winTip:'Spacing your crew starves Contagion.'}
+   strategy:'Eclipse can make one of your crew strike a neighbor on arrival.',lesson:'Spread out',tip:'Keep wounded crew away from allies near the enemy deployment line.',winTip:'An isolated target has no neighbor to strike.'}
  ])},
  {id:'old-oak',name:'The Old Oak',subtitle:'The toughest crews in the yard.',badge:'Backyard Legend',opponents:Object.freeze([
   {id:'stash-guard',name:'The Stash Guard',title:'Kingnut’s wall',portrait:'kingnut',faction:'squirrels',difficulty:'hard',difficultyName:'Hard',deckId:'assault_bramble_stash',mapId:'crosscut',
-   strategy:'Oak soaks hits while the pack strikes together.',lesson:'Pick them apart',tip:'Team strike needs an ally beside the target. Fight their crew one at a time.',winTip:'Isolated squirrels lose their extra damage.'},
+   strategy:'Oak stores Acorns. Kingnut spends them to give allies extra attacks.',lesson:'Break the guard',tip:'Keep attackers away from Kingnut. Watch for a second hit when the rival has Acorns.',winTip:'When Oak stays still, check the Acorn supply.'},
   {id:'shatter-hunt',name:'The Shatter Hunt',title:'Hoarfang closes in',portrait:'hoarfang',faction:'frost',difficulty:'hard',difficultyName:'Hard',deckId:'assault_rime_shatter',mapId:'depot',
-   strategy:'They Chill your crew, then hit Chilled crew harder.',lesson:'Stay warm',tip:'Thaw costs 1 energy and makes crew Warm, which blocks new Chill for a turn.',winTip:'Warm crew cannot be Chilled again right away.'},
+   strategy:'Hoarfang hits Frozen targets harder. Icicle punishes even one Chill.',lesson:'Stay warm',tip:'Clear Chill before Icicle attacks. Move away from the hex Whiteout marked.',winTip:'A timely Thaw denies Hoarfang extra damage.'},
   {id:'grand-circuit',name:'The Grand Circuit',title:'Mechanarch’s finest',portrait:'bastion',faction:'robots',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_circuit_engine',mapId:'atrium',
-   strategy:'Shields, armor and a powered network protect the general.',lesson:'Crack the circuit',tip:'Shields soak damage first. Hit the same target until it drops.',winTip:'Focused attacks beat shared shields.'}
+   strategy:'Volt powers the line. A powered Bastion gains a shield each turn.',lesson:'Crack the circuit',tip:'Break the connection to Volt or finish Bastion before its next turn.',winTip:'Focused attacks can beat a renewing shield.'}
  ])},
  {id:'beacon-sound',name:'Beacon Sound',subtitle:'Hold the narrow road to the lighthouse.',badge:'Keeper of the Light',opponents:Object.freeze([
   {id:'shore-raiders',name:'The Shore Raiders',title:'Scout’s landing party',portrait:'scout',faction:'squirrels',difficulty:'hard',difficultyName:'Hard',deckId:'assault_bramble_ambush',mapId:'causeway',
-   strategy:'Scout strikes harder when a second attacker reaches the same target.',lesson:'Anchor a flank',tip:'Keep a rock beside your forward unit. Every occupied lane leaves less room to surround you.',winTip:'Use the rocks to turn an open fight into a duel.'},
+   strategy:'Scout gains range after using a tunnel or moving three hexes.',lesson:'Watch the exits',tip:'Check the far end of each tunnel. Scout can fire from a friendly exit.',winTip:'Even an empty tunnel can give Scout a shot.'},
   {id:'signal-watch',name:'The Signal Watch',title:'Glint on the watchtower',portrait:'glint',faction:'robots',difficulty:'hard',difficultyName:'Hard',deckId:'assault_signal_chain',mapId:'causeway',
-   strategy:'Glint and Spark return fire when they survive a hit at close range.',lesson:'Avoid a return volley',tip:'Counterfire reaches two hexes. Attack from farther away or save a finishing blow for the last hit.',winTip:'A decisive hit leaves no chance to fire back.'},
+   strategy:'Spark leaves a copy when defeated. Glint can swap places with a copy.',lesson:'Watch the copies',tip:'Check where Glint could land before you finish Spark.',winTip:'Leave a guard between the copies and your general.'},
   {id:'black-tide',name:'The Black Tide',title:'Maw beneath the jetty',portrait:'maw',faction:'aliens',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_bloom_rupture',mapId:'causeway',
-   strategy:'Maw heals from basic attacks while Host Rupture consumes Spores for damage.',lesson:'Deny the feast',tip:'Shield the target nearest Maw. Damage that stops at a shield cannot heal the attacker.',winTip:'Denying a heal can matter as much as landing a hit.'}
+   strategy:'Maw hits crew harder when they have 2 health or less.',lesson:'Deny the finish',tip:'Heal a wounded ally above 2 health or move it out of reach of Maw.',winTip:'A timely heal can deny Maw extra damage.'}
  ])},
  {id:'winter-pass',name:'Winter Pass',subtitle:'Reach the bell beyond the snowbound pass.',badge:'Warden of the Pass',opponents:Object.freeze([
-  {id:'breach-line',name:'The Breach Line',title:'Fuse at the gate',portrait:'fuse',faction:'robots',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_breach_crew',mapId:'narrows',
-   strategy:'Shove can open a path between your crew and the general.',lesson:'Close the gap',tip:'Shove needs a free landing hex. Stand in front of a rock or a second defender to hold your ground.',winTip:'A second line makes the front harder to dislodge.'},
+  {id:'breach-line',name:'The Breach Line',title:'Volt at the gate',portrait:'volt',faction:'robots',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_breach_crew',mapId:'narrows',
+   strategy:'Hook pulls defenders out of line. Rook can advance after a knockout.',lesson:'Hold the gate',tip:'Keep a second defender behind the first so a pull does not expose your general.',winTip:'A second line keeps the gate covered.'},
   {id:'snow-patrol',name:'The Snow Patrol',title:'Rimeguard’s last patrol',portrait:'rimeguard',faction:'frost',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_frost_easy',mapId:'narrows',
-   strategy:'A shielded patrol closes ranks to line up a stronger Crossfire.',lesson:'Read the formation',tip:'Formation grants an extra shield beside an ally. Separate the pair with Shove or strike before they gather.',winTip:'Breaking the formation limits their protection.'},
+   strategy:'Flurry spreads Chill. Icicle deals extra damage to Chilled crew.',lesson:'Break the setup',tip:'Keep crew apart so Flurry has to pick a target. Clear Chill before Icicle strikes.',winTip:'Keeping your distance limits the reach of a leap.'},
   {id:'bellroot',name:'The Bellroot',title:'Grafter under the snow',portrait:'grafter',faction:'aliens',difficulty:'nightmare',difficultyName:'Nightmare',deckId:'assault_bloom_evolution',mapId:'narrows',
-   strategy:'Living buildings shelter Grafter. Stalker plants Spores for Host Rupture.',lesson:'Uproot the colony',tip:'Grafter gains a shield each turn beside an active living building. Destroy the shelter or force Grafter away.',winTip:'The pass is clear. The bell rings again.'}
+   strategy:'Grafter shelters an ally on arrival. Brood plants pods that spread Spores.',lesson:'Watch the pods',tip:'Avoid visible pods. Watch the free hexes beside Grafter for a returning passenger.',winTip:'The pass is clear. The bell rings again.'}
  ])}
 ]);
 export const ARENA=ARENAS[0];
@@ -83,4 +83,7 @@ export function summary(progress){
  const p=normalizeProgress(progress),index=Math.max(0,ARENAS.findIndex(a=>a.opponents.some(o=>!p.completed.includes(o.id)))),done=p.completed.length===ALL_OPPONENTS.length,arena=done?ARENAS[ARENAS.length-1]:ARENAS[index],cleared=arena.opponents.filter(o=>p.completed.includes(o.id)).length;
  return {arenaId:ARENA_ID,name:arena.name,cleared,total:arena.opponents.length,complete:done,nextOpponent:ALL_OPPONENTS[p.completed.length]?.id||null,arenaIndex:ARENAS.indexOf(arena),arenaCount:ARENAS.length,totalCleared:p.completed.length,totalRivals:ALL_OPPONENTS.length,badges:ARENAS.filter(a=>a.opponents.every(o=>p.completed.includes(o.id))).map(a=>a.badge)};
 }
-export function opponentDeck(content,id){const o=opponent(id),d=content.assaultPresets.find(d=>d.id===o?.deckId);if(!d)throw Error('Arena opponent deck is unavailable.');return {...structuredClone(d),...(o.commonCards?{commonCards:[...o.commonCards]}:{})};}
+export function opponentDeck(content,id){const o=opponent(id),d=content.assaultPresets.find(d=>d.id===o?.deckId);if(!d)throw Error('Arena opponent deck is unavailable.');const deck={...structuredClone(d),...(o.commonCards?{commonCards:[...o.commonCards]}:{})};
+ if(content.familyVersion===1&&id==='fence-runners'&&deck.commonCards.length===6)
+  deck.commonCards.push('cmd_guard','cmd_strike','cmd_strike','cmd_shove');
+ return deck;}

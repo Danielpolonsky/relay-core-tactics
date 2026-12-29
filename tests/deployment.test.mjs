@@ -1,9 +1,10 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
 import {chooseAction,DIFFICULTIES} from '../dist/bot.js';
-const C=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(C);
+const C=structuredClone(legacyFixture);E.configure(C);
 const end=s=>E.apply(s,{type:'end'}),create=options=>E.createMatch({objective:'assault',deploymentMode:'paid',mode:'local',...options});
 const crew=(s,t)=>E.units(s).filter(u=>u.team===t&&!u.isGeneral);
 const cheap=(s,t)=>crew(s,t).sort((a,b)=>E.deployCost(s,a)-E.deployCost(s,b))[0];

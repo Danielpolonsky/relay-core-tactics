@@ -28,6 +28,12 @@ export const RARITY_META = Object.freeze({
 
 export const CARD_RARITY = fromTiers({
   common: [
+    // Family orders keep the rarity of the order they replace.
+    'family_spark', 'family_patch', 'family_volt', 'family_bastion', 'family_gantry',
+    'family_ram', 'family_vesper', 'family_puffball', 'family_tick', 'family_barnacle',
+    'family_bramble', 'family_pip', 'family_hazel', 'family_nib', 'family_glaze',
+    'family_fresnel', 'family_flint', 'family_scrapper', 'family_tusk', 'family_sentinel',
+    'family_dart',
     'sig_sprat_windward',
     'sig_tusk_shoulder',
     'sig_pitcher_nectar',
@@ -47,6 +53,14 @@ export const CARD_RARITY = fromTiers({
     'sig_scout_ambush', 'sig_sleet_read', 'sig_tag', 'sig_vesper_seed', 'sig_volt_capacitor',
   ],
   uncommon: [
+    // Family orders keep the rarity of the order they replace.
+    'family_relay', 'family_coil', 'family_solder', 'family_hook', 'family_rook', 'family_ohm',
+    'family_brood', 'family_oracle', 'family_cuckoo', 'family_nexus', 'family_grafter',
+    'family_teasel', 'family_filbert', 'family_cleaver', 'family_burrow', 'family_maple',
+    'family_scout', 'family_tuck', 'family_juniper', 'family_flurry', 'family_sleet',
+    'family_auger', 'family_tallow', 'family_sextant', 'family_brume', 'family_lancet',
+    'family_willow', 'family_carapace', 'family_snowcap', 'family_thorn', 'family_drift',
+    'family_skiff',
     'sig_brume_fogbound',
     'sig_lancet_keelrush',
     'sig_tallow_borrow',
@@ -75,6 +89,12 @@ export const CARD_RARITY = fromTiers({
     'sig_willow_trail', 'sig_wisp_veil',
   ],
   rare: [
+    // Family orders keep the rarity of the order they replace.
+    'family_loom', 'family_glint', 'family_parallax', 'family_prism', 'family_molt',
+    'family_mycel', 'family_leech', 'family_lichen', 'family_hickory', 'family_bracken',
+    'family_waykeeper', 'family_kingnut', 'family_sumac', 'family_oak', 'family_icicle',
+    'family_hoarfang', 'family_cairn', 'family_rimeguard', 'family_permafrost',
+    'family_whiteout', 'family_toll', 'family_maw', 'family_zip', 'family_wisp',
     'sig_toll_terms',
     'sig_cairn_waymark',
     'sig_hickory_deadfall',
@@ -93,6 +113,9 @@ export const CARD_RARITY = fromTiers({
     'sig_waykeeper_decoy', 'sig_whiteout_deepfreeze', 'sig_whiteout_veil', 'sig_wisp_rift',
   ],
   epic: [
+    // Family orders keep the rarity of the order they replace.
+    'family_architect', 'family_gyre', 'family_cordyx', 'family_gulper', 'family_hail',
+    'family_aurora', 'family_hush', 'family_longcoil',
     'sig_hush_suspend',
     'sig_aurora_waylight',
     'sig_tamarack_acorn',
@@ -107,6 +130,9 @@ export const CARD_RARITY = fromTiers({
     'sig_willow_rally',
   ],
   legendary: [
+    // Family orders keep the rarity of the order they replace.
+    'family_crossbar', 'family_eclipse', 'family_nightcap', 'family_breakwater',
+    'family_outrider',
     'sig_breakwater_breakline',
     'sig_outrider_ride',
     'sig_nightcap_chain',

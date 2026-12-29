@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import {cast,kindOf,missile,roster} from '../dist/ferry/crew/roster.js'
-import {plan} from '../dist/ferry/crew/cast.js'
+import {plan,dressed} from '../dist/ferry/crew/cast.js'
 import {views} from '../dist/ferry/crew/painted.js'
 const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)))
 const APPROVED={patch:'3c751b60830189b8',vesper:'13d60fe0afe8f314',pip:'bdb4d1dd3c0b2665',rimeguard:'a65bb76ccc146b39',flint:'e071413eef2b9182'}
@@ -91,7 +91,10 @@ test('seen from the front, a Grove tail never stands up like a cone on a stop, a
  globalThis.document={body:{append(){}},createElementNS:()=>({setAttribute(){},style:{},isConnected:true,replaceChildren(){},get children(){return boxes},set innerHTML(h){boxes=Array.from({length:h.split('<g>').length-1},()=>({getBBox:()=>({x:0,y:0,width:100,height:100})}))}})}
  try{
   const {sheet}=await import('../dist/ferry/crew/cast.js'),{Puppet}=await import('../dist/ferry/crew/puppet.js')
-  const grove=[...roster.keys()].filter(id=>{const t=id!=='kingbriar'&&plan(id,true)?.layers.find(L=>L.name==='tail');return t&&!APPROVED[id]});assert.equal(grove.length,23)
+  // Only the squirrels still carry the high brush. Exercise every actual tail chain,
+  // including the new cat and manta tails and the old reserve crews.
+  const grove=everyone.filter(id=>id!=='kingbriar'&&dressed(id,true).layers.some(L=>L.chains?.some(c=>c.name==='tail')))
+  for(const id of ['hazel','kingnut','juniper','sumac','oak','nib'])assert.ok(grove.includes(id),id+' needs a working brush')
   for(const id of grove){
    const rigs=sheet(id,1).views,lib=cast(id)
    const acts={slam:['slam'],pull:['pull'],near:['near'],raise:['raise'],stop:[[.5,.866,1]],across:[[1,0,1]],far:[[.5,.866,3]],back:[[1,0,1],[-1,0,1]]}

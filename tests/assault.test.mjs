@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import {chooseAction} from '../dist/bot.js';
-const C=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(C);const p=(q,r)=>({q,r});
+const C=structuredClone(legacyFixture);E.configure(C);const p=(q,r)=>({q,r});
 function fixture(south=C.assaultPresets[4],north=C.assaultPresets[5]){const s=E.createMatch({objective:'assault',south,north,mode:'local'});s.globalTurn=3;s.players.S.turnsStarted=2;s.players.N.turnsStarted=1;s.players.S.energy=4;s.events=[];return s;}
 function deck(f,characters){return {characters,commonCards:C.presets.find(d=>d.faction===f).commonCards};}
 function put(s,id,q,r,extra={}){Object.assign(s.units[id],{position:p(q,r)},extra);}

@@ -1,3 +1,4 @@
+import {legacyContent} from '../dist/family/catalog.js';
 // Assemble staging only from explicitly exercised branches. A binding entry alone does NOT grant acceptance.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import {STAGING_RULES as rules} from '../dist/progression/tuning.js';
 import {getRarity} from '../dist/rarity.js';
 const dir=new URL('../private-progression/',import.meta.url),read=n=>JSON.parse(fs.readFileSync(new URL(n,dir)));
 export function stage(){
- const content=read('../dist/content.json'), design=read('design-v3.2.json'),gates=read('paired-gates.json'),baseline=read('verified-baseline-630.json'),tranches=read('verified-tranches.json');
+ const content=legacyContent(read('../dist/content.json')), design=read('design-v3.2.json'),gates=read('paired-gates.json'),baseline=read('verified-baseline-630.json'),tranches=read('verified-tranches.json');
  const acceptedChoices=[...baseline,...Object.values(tranches).flatMap(t=>t.ids)],ids=new Set(acceptedChoices);
  if(ids.size!==acceptedChoices.length)throw Error('Duplicate acceptance receipt across private tranches.');
  for(const group of Object.values(tranches))if(!group.tests?.length||!group.tests.every(file=>fs.existsSync(new URL('../'+file,dir))))throw Error('Missing command-level regression tests');

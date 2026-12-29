@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import {fieldBindings} from '../dist/progression/rime-fields.js';import {compileStagingCatalog} from '../dist/progression/release.js';import {composeMatch} from '../dist/progression/match.js';import {CHOICE_BINDINGS} from '../dist/progression/implemented.js';
-const D=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(D);
+const D=structuredClone(legacyFixture);E.configure(D);
 const stag=JSON.parse(fs.readFileSync(new URL('./fixtures/rime-fields-staging.json',import.meta.url)));
 const ids=Object.keys(fieldBindings);
 const C=compileStagingCatalog({content:D,...stag,acceptedChoices:ids});

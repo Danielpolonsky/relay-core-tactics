@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import * as E from '../dist/engine.js';import C from '../dist/content.json' with {type:'json'};import {empBindings as B} from '../dist/progression/emp-orders.js';
+import test from 'node:test';import assert from 'node:assert/strict';import * as E from '../dist/engine.js';import C from './legacy-content.mjs';import {empBindings as B} from '../dist/progression/emp-orders.js';
 E.configure(C);const deck=E.completeDeck({characters:['patch','ram','zip','coil'],commonCards:['cmd_jam']}),P=(q,r)=>({q,r}),A='S:patch',H='S:ram',V='N:patch',W='N:zip',center=P(0,-1);
 function start(ids){const s=E.createMatch({south:deck,north:deck,objective:'assault',mapId:'atrium',progression:{version:1,rulesId:'qa',kind:'solo',cap:15,teams:{S:{cmd_jam:{level:15,stats:{},hooks:Object.fromEntries(ids.map(id=>[B[id].hook,{}])),evolutions:ids}},N:{}}}});
  for(const [id,p] of [[A,P(0,0)],[H,P(1,0)],[V,P(1,-1)],[W,P(0,-2)]])s.units[id].position=p;

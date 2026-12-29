@@ -1,8 +1,10 @@
 // Device-local deck access. A saved deck is a recipe, not a proof of owning the cards.
 // The server response caller owns authentication; this module never reads localStorage, accepts
 // a browser-posted balance as online authority, makes purchases, or changes a collection.
+import {migrateDeck} from '../family/legacy.js';
 import {copy,has,obj,requireRule as need,safeKey} from './catalog.js';
 import {TRACKS} from './campaign.js';
+import {accessFaction,canTrain,isLegacy} from './family-economy.js';
 
 const accountScope=owner=>typeof owner==='string'&&/^acct:[a-z0-9_-]{3,20}$/.test(owner);
 const snapshotSource='verified-account-before-local-import';
@@ -22,7 +24,10 @@ function exactDecks(engine,decks){
  const out=[],seen=new Set();
  for(const d of decks){
   // Do not complete a partial old recipe: the missing cards are not established legacy ownership.
-  if(!safeKey(d?.id)||seen.has(d.id)||!legalDeck(engine,d))continue;
+  if(!safeKey(d?.id)||seen.has(d.id))continue;
+  // Seal the verified recipe itself. Neither completing nor substituting a
+  // deck can establish historical ownership of an additional card.
+  if(!legalDeck(engine,d)&&!(engine.C?.familyVersion===1&&engine.withLegacy(()=>legalDeck(engine,d))))continue;
   seen.add(d.id);out.push({id:d.id,name:typeof d.name==='string'?d.name.slice(0,32):'Saved deck',
    characters:[...d.characters],commonCards:[...d.commonCards]});
  }
@@ -71,21 +76,26 @@ export function createOwnershipPolicy({catalog,engine,profile,owner='guest',lega
  const canUseFaction=f=>factions.has(f);
  const owns=id=>{const r=has(catalog.byId,id)&&catalog.byId[id];return !!r?.collectible&&
    (r.kind==='general'?canUseFaction(r.faction)&&!!profile?.generals&&has(profile.generals,id):!!profile?.items&&has(profile.items,id));};
- const canBuild=id=>{const row=has(catalog.byId,id)&&catalog.byId[id];
-  if(!owns(id)||!(row.kind==='crew'||row.kind==='spell'&&catalog.source.get(id)?.d.kind==='common'))return false;
-  return row.faction==='neutral'?factions.size>0:canUseFaction(row.faction);
+ // A newly earned crew can use its original order in Heist. Keep that exception
+ // local to the legacy deck check. It never creates a collectible or a reward.
+ const hasPersonal=(id,heist)=>owns(id)||!!(heist&&isLegacy(catalog.byId[id])&&catalog.byId[id].ownerId&&owns(catalog.byId[id].ownerId));
+ const buildable=(id,heist)=>{const row=has(catalog.byId,id)&&catalog.byId[id];
+  if(!owns(id)||!(row.kind==='crew'||row.kind==='spell'&&catalog.source.get(id)?.d.kind==='common')||isLegacy(row)&&!heist)return false;
+  const faction=heist?row.faction:accessFaction(row);
+  return faction==='neutral'?factions.size>0:canUseFaction(faction);
  };
+ const canBuild=id=>buildable(id,false);
  // Crew-only research may recruit a not-yet-owned crew member. Its faction remains locked for
  // deck building until the Campaign unlock. Claimed spell copies are ordinary earned rewards.
- const canResearch=id=>!!(has(catalog.byId,id)&&catalog.byId[id].collectible&&catalog.byId[id].kind==='crew');
+ const canResearch=id=>!!(has(catalog.byId,id)&&catalog.byId[id].collectible&&catalog.byId[id].kind==='crew'&&!isLegacy(catalog.byId[id])&&(!owns(id)||canTrain(catalog.byId[id])));
  function explain(deck,{practice=false,objective=null}={}){
-  const size=sizeFor(objective);
+  const size=objective===null&&catalog.familyVersion===1&&deck?.characters?.length===3?3:sizeFor(objective);
   if(objective!==null&&!size||!legalDeck(engine,deck,size))return {allowed:false,reason:'invalid-deck',missing:[]};
   if(practice)return {allowed:true,reason:'practice',missing:[]};
   if(!profile?.campaign||!profile?.items)return {allowed:false,reason:'collection-unavailable',missing:[]};
   const f=engine.factionOf(deck),grandfather=legacy.has(exactKey(deck));
   const ids=[...new Set([...deck.characters,...engine.personalCards(deck),...deck.commonCards])];
-  const missing=ids.filter(id=>!owns(id));
+  const missing=ids.filter(id=>!hasPersonal(id,size===3));
   if(deck.characters.length===4){const g=catalog.content.generals.find(g=>g.faction===f);
    if(!g||!catalog.byId[g.id]?.collectible||!profile.generals||!has(profile.generals,g.id))missing.push(g?.id||'general');}
   if(missing.length)return {allowed:false,reason:'unowned-cards',missing};
@@ -107,6 +117,7 @@ export function createOwnershipPolicy({catalog,engine,profile,owner='guest',lega
    ...preferred.flatMap(f=>presets.filter(p=>p.faction===f&&p.id===(objective==='assault'?TRACKS.find(t=>t.faction===f)?.deckId:f+'_easy'))),
    ...presets.filter(d=>canUseFaction(d.faction)),
    ...record.decks.filter(d=>d.characters.length===size)
+    .map(d=>engine.C?.familyVersion===1?migrateDeck(engine,d,{owns}):d).filter(Boolean)
   ];
   for(const d of candidates){const x=legalDeck(engine,d,size)?d:completed(d);if(x&&canPlay(x,{objective}))return copy(x);}
   // Derive a legal roster for the alternate mode from cards already earned. A fresh Frost
@@ -115,10 +126,21 @@ export function createOwnershipPolicy({catalog,engine,profile,owner='guest',lega
   for(const f of [...new Set(preferred)]){
    if(!canUseFaction(f))continue;
    const starter=catalog.content.assaultPresets.find(d=>d.id===TRACKS.find(t=>t.faction===f)?.deckId);
-   const ids=[...new Set([...(starter?.characters||[]),...catalog.content.characters.filter(u=>u.faction===f).map(u=>u.id)])]
-    .filter(id=>canBuild(id)&&engine.personalCards({characters:[id]}).every(owns));
+   // Heist keeps the release roster. Assault may add up to two neutral crew;
+   // the engine's deck validation enforces that limit.
+   const heist=objective==='heist',crewOf=x=>catalog.content.characters.filter(u=>(heist?catalog.byId[u.id]?.faction:u.faction)===x).map(u=>u.id);
+   const personal=id=>engine.personalCards({characters:[id]});
+   const ids=[...new Set([...(starter?.characters||[]),...crewOf(f),...(catalog.familyVersion&&!heist?crewOf('neutral'):[])])]
+    .filter(id=>{
+     if(!buildable(id,heist))return false;
+     const faction=heist?catalog.byId[id].faction:accessFaction(catalog.byId[id]);
+     if(faction!==f&&faction!=='neutral')return false;
+     const cards=heist&&catalog.familyVersion?engine.withLegacy(()=>personal(id)):personal(id);
+     return cards.every(k=>hasPersonal(k,heist));
+    });
    const shared=[...new Set([...(starter?.commonCards||[]),...catalog.content.cards.filter(d=>d.kind==='common'&&(!d.faction||d.faction===f)).map(d=>d.id)])]
     .filter(id=>canBuild(id));
+   if(!heist&&catalog.familyVersion&&(shared.length<5||ids.filter(id=>accessFaction(catalog.byId[id])===f).length<2))continue;
    function choose(at,crew){
     if(crew.length===size){
      const slots=engine.commonSlots({characters:crew});

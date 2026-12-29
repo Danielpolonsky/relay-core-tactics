@@ -1,3 +1,4 @@
+import {rulesHeaders} from '../dist/family/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -38,7 +39,7 @@ function fixture(t,{fallbackIndex=0,clockSeed=null,historicalPlanner=false}={}){
    return row;
   }};}};}};
   const accounts=createAccountsHandler(cloudflareStore(db,'accounts'),{now:()=>at,signupLimit:100});
-  const h=createProgressionAuthority({store:cloudflareStore(db,'progression'),accountsHandler:accounts,catalog:c,policy,allowPrivateTest:true,now:()=>at,
+  const h=createProgressionAuthority({store:cloudflareStore(db,'progression'),accountsHandler:accounts,catalog:historicalPlanner?c.legacyCatalog:c,policy,allowPrivateTest:true,now:()=>at,
    rng:max=>0,journalOptions:{seedFor:s=>s.kind==='ranked-ai'&&clockSeed!==null?clockSeed:s.stageId?seed(s.stageId):seed('squirrels-stash-keepers'),firstFor:()=> 'S',...(historicalPlanner?{bot:createBot()}:{})},
    matchmakerOptions:{idFor:()=>('fixture-'+String(++uid).padStart(10,'0')),coin:()=>0,selectFallback:args=>rankedBotSelection({...args,random:max=>Math.min(fallbackIndex,max-1)})}});
   const rooms=createRoomsHandler(cloudflareStore(db,'rooms'),{now:()=>at,collectionService:h.collectionRoomService});
@@ -47,7 +48,7 @@ function fixture(t,{fallbackIndex=0,clockSeed=null,historicalPlanner=false}={}){
  let app=open();
  t.after(()=>{sqlite.close();rmSync(dir,{recursive:true,force:true});});
  async function request(path,token,body,extra={}){
-  const opts={method:body===undefined?'GET':'POST',headers:{origin,authorization:token?'Bearer '+token:'',...extra},...(body!==undefined?{body:JSON.stringify(body)}:{})};
+  const opts={method:body===undefined?'GET':'POST',headers:{...rulesHeaders(),origin,authorization:token?'Bearer '+token:'',...extra},...(body!==undefined?{body:JSON.stringify(body)}:{})};
   const req=new Request(origin+path,opts),handler=path.startsWith('/api/accounts')?app.accounts:path.startsWith('/api/rooms')?app.rooms:app.h.handler;
   const r=await handler(req);return {statusCode:r.status,...await r.json()};
  }
@@ -140,6 +141,8 @@ test('Real canonical campaign first and second rival unlock faction in same sett
  // Historical golden human command corpus predates the edge policy; retain
  // its original opponent only for exact replay. Current policy has independent
  // complete HTTP campaign and ranked tests in edge-bot-authority.test.mjs.
+ E.configure(c.legacyCatalog.content);
+ t.after(()=>E.configure(content));
  const f=fixture(t,{historicalPlanner:true}),a=await owned(f,'alice');
  const matches=[];
  for(const win of winPaths[0]){

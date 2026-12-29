@@ -1,3 +1,4 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import A from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,7 +7,7 @@ import {compileStagingCatalog} from '../dist/progression/release.js';
 import {composeMatch} from '../dist/progression/match.js';
 import {indexCatalog,orderTargets,orderTitle,battleOrders,publicOutcome} from '../dist/progression/battle-ui.js';
 const id='sig_drift_froststep.2.a',actor='S:rimeguard',partner='S:drift';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url))),design=JSON.parse(fs.readFileSync(new URL('../private-progression/strict-stage.json',import.meta.url)));
+const content=structuredClone(legacyFixture),design=JSON.parse(fs.readFileSync(new URL('../private-progression/strict-stage.json',import.meta.url)));
 const copy=structuredClone,fixture=()=>{const f=fx(id);f.s=copy(f.s);return f};
 function paid(s,c){const before=JSON.stringify(s),n=E.apply(s,c);A.equal(JSON.stringify(s),before);A.deepEqual(n,E.apply(JSON.parse(before),copy(c)));E.invariants(n);return n}
 const rejected=(edit)=>{const {s,c}=fixture();edit(s,c);const before=JSON.stringify(s);A.throws(()=>E.apply(s,c));A.equal(JSON.stringify(s),before);};

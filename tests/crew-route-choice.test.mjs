@@ -6,7 +6,7 @@ import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
 import {composeMatch} from '../dist/progression/match.js';
 import {newCollection,applyCommand,viewItem} from '../dist/progression/collection.js';
 
-const catalog=releaseProgressionCatalog();
+const catalog=releaseProgressionCatalog().legacyCatalog;
 E.configure(catalog.content);
 const hex=(q,r)=>({q,r}), end={type:'end'};
 const deploy=(unitId,q,r)=>({type:'deploy',unitId,hex:hex(q,r)});

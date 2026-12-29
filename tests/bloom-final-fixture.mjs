@@ -1,4 +1,4 @@
-import * as E from '../dist/engine.js';import C from '../dist/content.json' with {type:'json'};import lay from './bloom-final-layout.json' with {type:'json'};import {bloomSpellBindings as binds} from '../dist/progression/bloom-spells-final.js';
+import * as E from '../dist/engine.js';import C from './legacy-content.mjs';import lay from './bloom-final-layout.json' with {type:'json'};import {bloomSpellBindings as binds} from '../dist/progression/bloom-spells-final.js';
 E.configure(C);export {E,lay,binds};export const P=(q,r)=>({q,r}),eq=(a,b)=>!!a&&!!b&&a.q===b.q&&a.r===b.r;
 export function fixture(id,{variant=0,on=true,layout=0}={}){
  const ci=id.split('.')[0],d=C.cards.find(c=>c.id===ci),owner=d.kind==='signature'?d.actor:'vesper',sc=[...new Set([owner,'vesper','thorn','prism','wisp','leech'])].slice(0,4),south=E.completeDeck({characters:sc,commonCards:[...(d.kind==='common'?[ci]:[]),'build_spore_organ','cmd_shove']}),nc=['patch','zip','hook','ram'],north=E.completeDeck({characters:nc});

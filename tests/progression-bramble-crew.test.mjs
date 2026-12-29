@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import {match as burrowRealTrip,end as tripEnd} from './burrow-real-trip-fixture.mjs';import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';
-const data=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(data);
+const data=structuredClone(legacyFixture);E.configure(data);
 const at=(q,r)=>({q,r}),S='S:',N='N:',normal=['pip','hazel','bramble','scout','oak'];
 function fixture(id,additional=[],stats={},lineup=normal,enemy=null){
  const owner=id.split('.')[0],ds=E.completeDeck({characters:[owner,...lineup.filter(k=>k!==owner)].slice(0,4),commonCards:[]}),dn=E.completeDeck({characters:enemy||['coil','ram','patch','volt'],commonCards:[]});

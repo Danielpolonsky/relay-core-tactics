@@ -1,10 +1,11 @@
 import * as E from '../dist/engine.js'
-import content from '../dist/content.json' with {type:'json'}
+import content from './legacy-content.mjs'
 import {stagingProgressionCatalog} from '../server/progression-catalog.mjs'
 import {composeMatch} from '../dist/progression/match.js'
 E.configure(content)
 export {E,content}
-export const catalog=stagingProgressionCatalog()
+const staged=stagingProgressionCatalog()
+export const catalog=staged.legacyCatalog??staged
 export const newcomers=content.characters.filter(c=>c.passive.type==='mantle')
 export function deck(ids){
  const faction=E.CH[ids[0]].faction

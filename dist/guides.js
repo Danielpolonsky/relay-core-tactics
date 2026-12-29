@@ -1,3 +1,4 @@
+import {notes,slots} from './guides-data.js';
 import * as E from './engine.js';
 import {crewPortrait} from './ferry/field.js';
 import * as Focus from './focus.js';
@@ -197,7 +198,7 @@ function paint(){
    const id=action==='crew'?(swapped?'ram':'volt'):'zip';
    const personal=E.CH[id].signatureCardIds;
    demo.innerHTML='<figure>'+crewPortrait(id,true)+'</figure><div class="fg-sample"></div>';
-   demo.querySelector('div').textContent=action==='crew'?(personal.length?'Volt adds Capacitor · 1 personal slot':'Ram brings no personal card · 1 more shared slot'):
+   demo.querySelector('div').textContent=action==='crew'&&E.C.familyVersion===1?E.CH[id].name+' adds '+E.CA[personal[0]].name+' · 1 personal slot':action==='crew'?(personal.length?'Volt adds Capacitor · 1 personal slot':'Ram brings no personal card · 1 more shared slot'):
     swapped?'Slip guard → an adjacent crew ally can take the shield instead.':'Kiro → 1 shield after Move';
    align();
   };
@@ -237,7 +238,7 @@ function paint(){
   });
  }
  if(action==='quiz'){
-  const [correct,wrong,why]=questions[a.id];
+  const [correct,wrong,why]=quiz(a.id);
   const respond=right=>{
    host.querySelector('p').textContent=right?'That works. '+why:'Try again. '+why;
    if(right){footer.replaceChildren();button('Done',next);}
@@ -246,6 +247,15 @@ function paint(){
   for(const choice of (a.id==='aliens'||a.id==='squirrels'?[wrong,correct]:[correct,wrong]))button(choice,()=>respond(choice===correct));
  }
  align();
+}
+function quiz(id){
+ return E.C.familyVersion===1?familyQuestions[id]:questions[id];
+}
+const familyQuestions={
+ robots:['A copy','A barrier','Spark prints a copy. Crossbar spends it for the stronger shield.','What can Spark give Crossbar to turn 1 shield into 2?'],
+ aliens:['A Spore','A shield','Oracle adds a Spore. Tick removes it and gains 1 shield.','What should Oracle put on Tick’s target?'],
+ squirrels:['An Acorn','A tunnel','Oak stores an Acorn. Hazel spends it to heal 1 more.','What can Oak supply to strengthen Hazel’s heal?'],
+ frost:['Beside it','Two hexes away','Flurry adds 1 Chill to neighboring enemies. At 3 Chill, crew freeze.','Sleet gave an enemy 2 Chill. Where should Flurry land to freeze it?']
 }
 const questions={
  robots:['Reconnect','Reload','A weapon needs a powered path.','Your turret went dark after a link broke. What restores it?'],
@@ -256,7 +266,9 @@ const questions={
 // These are private, disposable matches. The guide never borrows an active
 // battle, collection item, opponent hand, or deck draft.
 export function demoMatch(id){
- const deck=f=>E.C.assaultPresets.find(d=>d.id==='assault_'+f+'_easy');
+ const crews={robots:['patch','volt','ram','zip'],aliens:['oracle','tick','gulper','lichen'],
+  squirrels:['pip','burrow','scout','oak'],frost:['sleet','flurry','icicle','cairn']};
+ const deck=f=>E.C.familyVersion===1?{faction:f,characters:crews[f]}:E.C.assaultPresets.find(d=>d.id==='assault_'+f+'_easy');
  const s=E.createMatch({objective:'assault',mode:'lesson',deploymentMode:'paid',south:deck(id),north:deck('robots'),seed:41});
  const leader=E.general(s,'S');
  const target=s.units[id==='robots'?'S:patch':id==='squirrels'?'S:pip':'N:zip'];
@@ -284,11 +296,14 @@ function guide(id,automatic=false){
  const base={id,title:titles[id],automatic,route:detect(),n:0};
  if(Object.hasOwn(factions,id)){
   const demo=demoMatch(id),d=E.CH[demo.leader.characterId];
-  const sel='.realm-header[data-realm="'+id+'"]';
+  const groups=notes(E.C,id);
+  const sel=groups.length?'.gallery[data-gallery="'+id+'"] .gallery-sign':'.realm-header[data-realm="'+id+'"]';
+  const tips=groups.length?[...groups.map(g=>g.name+' · '+g.tip),slots,
+   ...notes(E.C,'neutral').map(g=>'Neutral '+g.name+' · '+g.tip)]:factions[id].slice(1);
   show({...base,demo,type:'faction',rows:[
    [sel,'Hold a unit during battle to inspect it. Try a preview of '+d.name+' here.','inspect'],
    [sel,'Test the command on '+(demo.target.team==='S'?'your ally':'the enemy')+'. No resources are spent.','general'],
-   ...factions[id].slice(1).map(t=>[sel,t]),[sel,questions[id][3],'quiz']
+   ...tips.map(t=>[sel,t]),[sel,quiz(id)[3],'quiz']
   ]});
  }else{
   const rows=screens[id].map(r=>[...r]);

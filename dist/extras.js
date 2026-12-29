@@ -124,7 +124,9 @@ export function soloRecordId(state,initial){
  // attempt ID instead. Older boards must still resolve to their original key.
  const attempt=initial.dailyAttemptId;
  if(!state.arenaRun&&isDayKey(state.daily)&&state.daily===initial.daily&&typeof attempt==='string'&&attempt.length>0&&attempt.length<=64)return 'daily-'+state.daily+'-'+attempt;
- return state.arenaRun?.runId||[initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.difficulty,state.daily||''].join('-');
+ // Equal seeds can occur under both catalogs. Keep historical receipt
+ // keys and explicit Arena/daily run IDs intact.
+ return state.arenaRun?.runId||(initial.familyVersion===1?'family1:':'')+[initial.rngByTeam?.S,initial.rngByTeam?.N,initial.mapId,initial.objective,initial.difficulty,state.daily||''].join('-');
 }
 
 // Write the same result from the live board or a verified saved Arena board.

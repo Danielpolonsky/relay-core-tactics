@@ -13,7 +13,9 @@ test('Twenty unique authored AI player profiles, portraits, style weights and fo
  assert.equal(new Set(BOT_PROFILES.map(p=>p.username)).size,20);assert.equal(new Set(BOT_PROFILES.map(p=>p.portrait)).size,20);
  assert.equal(new Set(BOT_PROFILES.map(p=>JSON.stringify(p.weights))).size,20);
  const decks=new Set();for(const p of BOT_PROFILES){
-  assert.equal(E.CH[p.portrait].faction,p.faction);assert.ok(p.bio&&p.counter);assert.ok(Object.isFrozen(p.weights));
+  assert.ok(opponentDeck(p).characters.includes(p.portrait));
+  assert.equal(E.CH[p.portrait].faction,E.CH[p.portrait].neutral?'neutral':p.faction);
+  E.withLegacy(()=>assert.equal(E.CH[p.portrait].faction,p.faction));assert.ok(p.bio&&p.counter);assert.ok(Object.isFrozen(p.weights));
   assert.equal(difficultyProfile(p.difficulty).id,p.difficulty);
   for(const o of ['assault','heist']){const deck=opponentDeck(p,o);E.validateDeck(deck,{size:o==='assault'?4:3});assert.equal(E.personalCards(deck).length+deck.commonCards.length,14);assert.equal(E.factionOf(deck),p.faction);decks.add(JSON.stringify([deck.characters,deck.commonCards]));}
  }
@@ -100,9 +102,9 @@ function chooseAs(s,id,difficulty='easy'){
  const v={...structuredClone(s),botOpponentId:id},a=chooseAction(v,{difficulty}),n=E.apply(v,a);E.invariants(n);return {a,n,name:E.CA[v.cardInstances[a.cardId]?.definitionId]?.name||a.action||a.type};
 }
 test('Equal-deck pressure, fortification and support rivals select different legal actions',()=>{
- const s=sharedScenario('assault',['architect','zip','sentinel','patch'],robotCards),ns=[[0,-2],[1,-2],[2,-2],[3,-2]],ss=[[0,2],[-1,2],[-2,2],[-3,2]];
+ const s=sharedScenario('assault',['architect','zip','sentinel','patch'],robotCards.slice(0,10)),ns=[[0,-2],[1,-2],[2,-2],[3,-2]],ss=[[0,2],[-1,2],[-2,2],[-3,2]];
  for(let i=0;i<4;i++){unitPos(s.units['N:'+s.players.N.characterIds[i]],...ns[i]);unitPos(s.units['S:'+s.players.S.characterIds[i]],...ss[i]);}
- s.players.N.energy=1;hand(s,['build_relay_pylon','build_charge_generator','build_arc_turret','cmd_dash','cmd_guard']);E.invariants(s);
+ s.players.N.energy=E.CA.build_relay_pylon.energy;hand(s,['build_relay_pylon','build_charge_generator','build_arc_turret','cmd_dash','cmd_guard']);E.invariants(s);
  const rush=chooseAs(s,'copper-rush'),smith=chooseAs(s,'relay-smith'),medic=chooseAs(s,'patch-pilot');
  assert.ok(rush.n.events.some(e=>e.type==='move'));const a=rush.a.actorId,target=E.general(s,'S').position;
  assert.ok(E.dist(rush.n.units[a].position,target)<E.dist(s.units[a].position,target));assert.ok(smith.n.events.some(e=>e.type==='build'));

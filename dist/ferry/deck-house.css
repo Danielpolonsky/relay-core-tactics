@@ -138,4 +138,18 @@
 
  /* One line of cloths, as on the approved sheets */
  [data-catalog-shell] .port-dock.garden-dock:not(#dl){background:url(deck-stone.webp) 0 0/420px 280px,#211c2a!important;background-blend-mode:overlay!important}
+
+ /* Family browsing: paper tickets above the shelves. They scroll away with them. */
+ .deck-house[data-tab=catalog]:not(#dl):not(#c1) .dl-row>[data-off],.deck-house .dl-browse [hidden]:not(#dl):not(#hidden),.deck-house .dl-none[hidden]:not(#dl){display:none!important}
+ .deck-house .dl-browse{padding:10px 0 4px!important}
+ .deck-house .dl-families{position:relative!important;display:flex!important;gap:7px!important;overflow:auto hidden!important;scrollbar-width:none!important;padding:3px calc(var(--u) * 12)!important}
+ .deck-house :is(.dl-browse,.dl-none) button:not(#dl){all:unset!important;box-sizing:border-box!important;flex:none!important;display:grid!important;place-items:center!important;min-height:44px!important;padding:0 14px!important;cursor:pointer!important;white-space:nowrap!important;
+  font:700 14px/1 var(--sans)!important;color:var(--cream)!important;background:var(--ink)!important;border:1.4px solid #f1b75b80!important;border-radius:4px!important}
+ .deck-house :is(.dl-browse,.dl-none) button[aria-pressed=true]:not(#dl){color:var(--ink)!important;background:#e9b85c!important;border-color:var(--amb)!important}
+ .deck-house :is(.dl-browse,.dl-none) button:focus-visible:not(#dl){outline:2px solid #ffdf91!important;outline-offset:1px!important}
+ .deck-house .dl-owned{display:flex!important;margin:5px calc(var(--u) * 12) 0!important}
+ .deck-house .dl-owned button:not(#dl){flex:1 1 0!important;padding:0 6px!important;border-radius:0!important}
+ .deck-house .dl-about:not(#dl),.deck-house .dl-note:not(#dl){margin:8px calc(var(--u) * 12) 0!important;padding:8px 11px!important;font:600 13.5px/1.35 var(--sans)!important;color:var(--ink)!important;background:var(--paper)!important;background-blend-mode:overlay!important}
+ .deck-house .dl-none{background:#0f3a41!important;text-align:center!important;display:grid!important;justify-items:center!important;gap:12px!important;padding:28px 24px!important;color:var(--cream)!important}
+ .deck-house .dl-none p{margin:0!important;font:600 15px/1.4 var(--sans)!important}
 }

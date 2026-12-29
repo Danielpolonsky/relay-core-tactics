@@ -23,7 +23,7 @@ for(const f of factions)test('Live-balance starter '+f+': three independent roll
   const q=proof(f,{opponentAccount:'rival'+i,endedAt:day+i*120000,startedAt:day+i*120000-90000}),x=settle(p,q,launchFixture,random);
   assert(x.receipt.eligible);const chest=x.profile.chestLedger.chests[x.receipt.chestId],drops=chest.sealedDrops;
   assert.equal(drops.length,3);
-  for(const d of drops){const row=catalog.byId[d.id];assert([f,'neutral'].includes(row.faction));assert(!row.ownerId||x.profile.items[row.ownerId]);assert(rewardCardAvailable(catalog,p,d.id));
+  for(const d of drops){const row=catalog.byId[d.id];assert([f,'neutral'].includes(row.access??row.faction));assert(!row.ownerId||x.profile.items[row.ownerId]);assert(rewardCardAvailable(catalog,p,d.id));
    const [lo,hi]=LIVE_REWARD_POLICY.drops.copies[row.rarity];assert(d.count>=lo&&d.count<=hi);}
   assert.equal(projectChestInventory(x.profile,catalog).chests.find(c=>c.id===chest.id).sealedDrops,undefined);
   assert.equal(settle(x.profile,q).profile,x.profile);const t=open(x.profile,chest.id,q.endedAt+1);

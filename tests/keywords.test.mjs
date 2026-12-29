@@ -1,8 +1,9 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createKeywords} from '../dist/keywords.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url))),words=createKeywords(content);
+const content=structuredClone(legacyFixture),words=createKeywords(content);
 test('Every occurrence of rules vocabulary links, including former glossary gaps',()=>{
  const text='Circuit and Spores support movement. Shields absorb damage; another shield protects the general. Cycle a personal card from your hand. Ready a basic Move beside an adjacent ally.';
  const parts=words.parts(text),keys=parts.filter(p=>p.key).map(p=>p.key);

@@ -38,7 +38,7 @@ export function renderDecksCatalog({cards,counts=new Map(),activeName,activeId,a
   const defs=[...placed,...cardsArr.filter(d=>!priority.includes(d.id)).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id))];
   const activeIcon=crest[activeFaction]||crest.neutral;
   const tile=(d,copies=0)=>{
-    const duplicate=defs.filter(x=>x.name===d.name).length>1,kind=d.effect?.handler==='build'?'Building':d.kind==='signature'?'Personal spell':'Spell';
+    const duplicate=defs.filter(x=>x.name===d.name&&!x.legacy).length>1,kind=d.effect?.handler==='build'?'Building':d.kind==='signature'?'Personal spell':'Spell';
     const faction=F(d), r=rarityMeta(d.id), tier=r?.id||'common', label=r?.label||'Common';
     const pv=progressionView?.(d.id)||null;
     const progress=pv?.status!=='reference'&&pv?renderCatalogProgress(pv):null;

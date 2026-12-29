@@ -1,7 +1,7 @@
 // Independent integrated-engine regression cases. Run against the desired private stage:
 // RELAY_STAGE=/absolute/path/to/staging.json node --test tests/progression-cross-lane-audit.test.mjs
 import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';
-import * as E from '../dist/engine.js';import C from '../dist/content.json' with {type:'json'};
+import * as E from '../dist/engine.js';import C from './legacy-content.mjs';
 import{compileStagingCatalog}from '../dist/progression/release.js';import{composeMatch}from '../dist/progression/match.js';
 import {playerView}from '../server/rooms.mjs';
 E.configure(C);const d=JSON.parse(fs.readFileSync(process.env.RELAY_STAGE||new URL('../dist/campaign/catalog.private.json',import.meta.url))),cat=compileStagingCatalog({...d,content:C,rarities:Object.fromEntries(d.rows.map(r=>[r.id,r.rarity]))});

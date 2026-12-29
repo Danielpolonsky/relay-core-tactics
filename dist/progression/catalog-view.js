@@ -65,7 +65,7 @@ function upgradePane(v,def,api,useWild,busy){
  else state='<div class="sp-levels"><b>'+referenceLevel(v.level)+'</b>'+arrow+'<b>'+referenceLevel(v.level+1)+'</b></div>'+
    frameNote+(rows||plateau)+
 
-   (plan.offered?'<label class="sp-wildcards"><input data-sp-wildcards type="checkbox" '+(useWild?'checked':'')+' '+(busy?'disabled':'')+'> Use '+plan.missing+' wildcard '+(plan.missing===1?'copy':'copies')+' ('+(plan.missing*v.wildcardUnitsPerCopy)+' '+esc(factions[v.faction])+' units)</label>':'')+
+   (plan.offered?'<label class="sp-wildcards"><input data-sp-wildcards type="checkbox" '+(useWild?'checked':'')+' '+(busy?'disabled':'')+'> Use '+plan.missing+' wildcard '+(plan.missing===1?'copy':'copies')+' ('+(plan.missing*v.wildcardUnitsPerCopy)+' '+esc(factions[v.wildcardFaction??v.faction])+' units)</label>':'')+
    requirementHTML(v.requirements,api.catalog)+researchRow(v,api,busy);
  return state;
 }
@@ -101,7 +101,7 @@ function evolutionPane(v,def,api,m,choiceId,face,busy,inspect){
  return '<button type="button" class="sp-choice" aria-pressed="'+pressed+'" data-sp-choice="'+esc(c.id)+'" '+(busy?'disabled':'')+'><div class="sp-branch-art" data-side="'+(m.choices.indexOf(c)+1)+'">'+branchArt(v,c,def,face,m.choices[0])+'</div><strong>'+esc(c.name)+'</strong>'+linked+'<span class="sp-summary"'+((branchBrief[c.id]||c.summary).length>47?' data-long-text':'')+' title="'+esc(c.summary)+'">'+esc(branchBrief[c.id]||previewRule(c.summary))+'</span><span class="sp-read-hint">'+hint+'</span>'+(note?'<span class="sp-branch-note">'+esc(note)+'</span>':'')+'</button>';
  }).join('');
  return '<div class="sp-milestones" role="group" aria-label="Evolution milestones">'+v.milestones.map(x=>'<button type="button" class="sp-level-pill" data-sp-milestone="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'" aria-label="'+esc(x.name+', level '+x.level+(x.selectedId?', chosen':x.ready?', ready':''))+'">'+referenceLevel(x.level)+(x.selectedId?'<span class="sp-mini-check" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>'+
- '<p class="sp-choose-caption">'+(m.selectedId?'Evolution at Lv '+m.level:v.level<m.level?'Unlock at Lv '+m.level:'Choose an evolution at Lv '+m.level+':')+'</p><div class="sp-branches" role="group" aria-label="Evolution alternatives">'+branches+'</div>';
+ '<p class="sp-choose-caption">'+(m.needsReselection?'Level saved. Choose a new family evolution.':m.selectedId?'Evolution at Lv '+m.level:v.level<m.level?'Unlock at Lv '+m.level:'Choose an evolution at Lv '+m.level+':')+'</p><div class="sp-branches" role="group" aria-label="Evolution alternatives">'+branches+'</div>';
 }
 function evolveAction(v,m,choiceId,busy,message){
  if(!m)return '';

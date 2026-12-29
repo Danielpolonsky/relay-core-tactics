@@ -12,11 +12,13 @@ export async function resolveRoomProgression({catalog,policy,room,loadAccountCol
  need(room?.players?.S?.deck&&room?.players?.N?.deck,'Both decks must be locked before progression');
  // room, seat IDs, arenaId and policy are *server-owned* state. Public clients may propose branch IDs only.
  const kind=policy.kind;need(['ranked','friend-equalized','friend-collection'].includes(kind),'Invalid online rule');
+ const legacy=E.C?.familyVersion===1&&room.familyVersion===undefined;
+ const rules=run=>legacy?E.withLegacy(run):run();
  const profiles={};if(kind!=='friend-equalized')for(const team of ['S','N']){
   const account=room.players[team].verifiedAccountId;need(account&&loadAccountCollection,'Verified collections required; use equalized play for guests');
   const fromServer=await loadAccountCollection(account);need(fromServer,'Verified collection unavailable; no client fallback');
   profiles[team]=validateCollection(fromServer,catalog);
-  if(strictOwnership){const access=createOwnershipPolicy({catalog,engine:E,profile:profiles[team],owner:'server'});need(access.canPlay(room.players[team].deck,{objective:room.objective}),'Choose an unlocked faction and owned cards for collection play');}
+  if(strictOwnership)rules(()=>{const access=createOwnershipPolicy({catalog,engine:E,profile:profiles[team],owner:'server'});need(access.canPlay(room.players[team].deck,{objective:room.objective}),'Choose an unlocked faction and owned cards for collection play');});
  }
  // The matchmaker, not a client, optionally supplies a trusted arena for each seat.
  // If players belong to different arenas, both use the lower cap. Fail closed on incomplete metadata.
@@ -27,9 +29,32 @@ export async function resolveRoomProgression({catalog,policy,room,loadAccountCol
   arenaId=arenaCaps[ids[0]]===arenaCaps[ids[1]]&&ids.every(rankedArena)
    ?rankMatchArena(...ids).id:ids[arenaCaps[ids[0]]<=arenaCaps[ids[1]]?0:1];
  }
- const decks={};for(const t of ['S','N']){const d=room.players[t].deck,faction=catalog.source.get(d.characters[0])?.d.faction;
+ const decks={};for(const t of ['S','N']){const d=room.players[t].deck,faction=rules(()=>E.factionOf(d));
   decks[t]={characters:d.characters,commonCards:d.commonCards,generalId:room.objective==='assault'?catalog.content.generals.find(g=>g.faction===faction)?.id:null};}
- return composeMatch(catalog,{kind,arenaId,arenaCaps,equalLevel,south:decks.S,north:decks.N,profiles,
+ // composeMatch looks up linked signatures in the progression source.
+ // Pin those links to the original crew definitions for an old lobby or Heist.
+ let view=catalog;
+ if(legacy){
+  const source=new Map(catalog.source);
+  for(const id of [...decks.S.characters,...decks.N.characters])source.set(id,{...source.get(id),d:rules(()=>E.CH[id])});
+  view={...catalog,source};
+  // Heist ownership lets a newly earned crew member play its old printed
+  // order. Supply only the baseline level in a match-local view. Never write
+  // an inventory item, replace an earned level or infer shared-card access.
+  if(room.objective==='heist'&&catalog.familyVersion===1&&kind==='friend-collection'){
+   for(const t of ['S','N']){
+    const items={...profiles[t].items};
+    for(const id of decks[t].characters)if(Object.hasOwn(items,id)){
+     for(const order of source.get(id).d.signatureCardIds||[]){
+      const row=catalog.byId[order];
+      if(row?.legacy&&row.ownerId===id&&!Object.hasOwn(items,order))items[order]={level:1,unlockedEvolutions:[]};
+     }
+    }
+    profiles[t]={...profiles[t],items};
+   }
+  }
+ }
+ return composeMatch(view,{kind,arenaId,arenaCaps,equalLevel,south:decks.S,north:decks.N,profiles,
   branchSelections:kind==='friend-equalized'?{S:room.players.S.selectedBranches||{},N:room.players.N.selectedBranches||{}}:{}});
 }
 

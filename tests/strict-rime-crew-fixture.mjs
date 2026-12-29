@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import {rimeBindings} from '../dist/progression/rime-crew.js';
-const D=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(D);
+const D=structuredClone(legacyFixture);E.configure(D);
 const xy=(q,r)=>({q,r}),cp=structuredClone,empty={};const seen=new Set();
 function fx(id,more=[],enabled=true){const who=id.split('.')[0],pool=[who,...(who==='drift'?['sleet']:[]),...['glaze','drift','whiteout','sleet','snowcap'].filter(k=>k!==who)].slice(0,4),ds=E.completeDeck({characters:pool,commonCards:['sig_whiteout_veil','sig_drift_froststep']}),dn=E.completeDeck({characters:['ram','coil','patch','volt'],commonCards:[]}),ids=enabled?[id,...more]:[],training={level:15,hooks:Object.fromEntries(ids.map(id=>['rimeCrew.'+id,true])),stats:{},evolutions:ids};
  const s=E.createMatch({objective:'assault',south:ds,north:dn,mapId:'atrium',deploymentMode:'paid',progression:{version:1,rulesId:'cabinet-15-draft-1',kind:'solo',cap:15,teams:{S:{[who]:training},N:{}}}});

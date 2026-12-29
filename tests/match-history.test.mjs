@@ -68,7 +68,9 @@ test('win rates include draws, favorites count picks and hotseat games stay out'
  assert.deepEqual([stats.games,stats.wins,stats.draws,stats.losses,stats.rate],[3,1,1,1,33]);
  assert.deepEqual(Object.fromEntries(stats.factions.map(f=>[f.id,f.rate])),{robots:50,aliens:0});
  assert.equal(stats.favorites.length,4);
- assert.ok(stats.favorites.every(u=>u.games===2&&E.CH[u.id].faction==='robots'));
+ const picked=list.find(r=>r.mode==='solo'&&r.faction==='robots').crew;
+ assert.deepEqual(stats.favorites.map(u=>u.id).sort(),[...picked].sort());
+ assert.ok(stats.favorites.every(u=>u.games===2));
  assert.equal(statistics([]).rate,null);
 });
 test('bounded storage evicts recordings before summaries and preserves unreadable data',async()=>{
@@ -124,4 +126,30 @@ test('Practice sessions cannot enter history or statistics from either snapshot'
   assert.equal(await rememberMatch('guest',ended,{practiceSession},null,local),false);
  }
  assert.equal(local.data.size,0);
+});
+
+test('an old reserve lineup and a neutral-first family deck share history without sharing receipts',async()=>{
+ const db=storage(),opts={objective:'assault',mode:'solo',deploymentMode:'paid',seed:10007};
+ const legacy=E.createMatch({...opts,familyVersion:0,south:{characters:['wisp','stalker','vesper','leech']}});
+ const end=s=>E.apply(s,{type:'concede',team:'N'});
+ assert.equal(await rememberMatch('guest',end(legacy),legacy,null,db),true);
+ const [old]=await readHistory('guest',db);
+ assert.equal(old.faction,'aliens');
+ assert.equal(old.familyVersion,undefined);
+ assert.deepEqual(decodeReplay(old.replay).initial,legacy);
+ if(E.C.familyVersion===1){
+  const fresh=E.createMatch({...opts,south:{characters:['zip','wisp','patch','ram']}});
+  assert.equal(await rememberMatch('guest',end(fresh),fresh,null,db),true);
+  const [current,prior]=await readHistory('guest',db);
+  assert.deepEqual(prior,old);
+  assert.equal(current.faction,'robots');
+  assert.equal(current.familyVersion,1);
+  assert.deepEqual(decodeReplay(current.replay).initial,fresh);
+  for(const [row,other] of [[current,legacy],[old,fresh]]){
+   const file=JSON.parse(row.replay);
+   file.initial.contentHash=other.contentHash;
+   assert.throws(()=>decodeReplay(JSON.stringify(file)));
+   assert.equal(E.C.familyVersion,1);
+  }
+ }
 });

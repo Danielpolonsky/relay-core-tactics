@@ -19,25 +19,57 @@ function same(actual,expected){
  return keys.length===Object.keys(actual).length&&keys.every(k=>Object.hasOwn(actual,k)&&same(actual[k],expected[k]));
 }
 
+function inCatalog(source,run){
+ if(source.familyVersion===undefined)return E.C.familyVersion===1?E.withLegacy(run):run();
+ check(source.familyVersion===1&&E.C.familyVersion===1&&source.objective==='assault');
+ return run();
+}
+function readDeck(source,team){
+ const {characterIds:characters,faction}=source.players[team],size=source.objective==='assault'?4:3;
+ check(Array.isArray(characters)&&characters.length===size&&characters.every(id=>typeof id==='string'&&Object.hasOwn(E.CH,id)));
+ const cards=[];
+ for(let i=0;i<14;i++){
+  const {owner,definitionId:id}=source.cardInstances[team+':c'+i];
+  check(owner===team&&typeof id==='string'&&Object.hasOwn(E.CA,id));
+  cards.push(id);
+ }
+ const deck={characters:[...characters],commonCards:cards.filter(id=>E.CA[id].kind==='common')};
+ E.validateDeck(deck,{size});
+ check(E.factionOf(deck)===faction&&same(cards,[...E.personalCards(deck),...deck.commonCards]));
+ return deck;
+}
+
+// Local snapshots may contain training data and a mid-turn board. Check
+// immutable match choices without rebuilding or changing either snapshot.
+export function checkSavedBattle(initial,state){
+ check(['assault','heist'].includes(initial.objective)&&['solo','local'].includes(initial.mode));
+ for(const key of ['familyVersion','contentHash','mapId','mode','objective','deploymentMode','firstTeam'])
+  check(initial[key]===state[key]);
+ check(E.compatibleContent(initial)&&E.compatibleContent(state));
+ for(const s of [initial,state])check(s.familyVersion===1?object(s.family):s.family===undefined);
+ inCatalog(initial,()=>{
+  for(const team of sides){
+   const deck=readDeck(initial,team);
+   check(same(deck,readDeck(state,team)));
+   for(const s of [initial,state]){
+    for(const id of deck.characters){
+     const unit=s.units[team+':'+id];
+     check(unit.characterId===id&&unit.team===team&&unit.familyVersion===s.familyVersion);
+    }
+    if(s.objective==='assault')check(E.CH[E.general(s,team).characterId].faction===s.players[team].faction);
+   }
+  }
+  E.invariants(initial);
+  E.invariants(state);
+ });
+}
+
 function opening(source){
  const {objective,mode,mapId,difficulty,deploymentMode,firstTeam}=source;
  check(['solo','local'].includes(mode)&&sides.includes(firstTeam)&&!source.collectionRules&&!source.boardTest&&!source.campaignRun);
  check(['very-easy','easy','standard','normal','hard','nightmare'].includes(difficulty));
  check(['heist','assault'].includes(objective)&&['classic','paid'].includes(deploymentMode)&&E.C.maps.some(m=>m.id===mapId));
- function deck(team){
-  const characters=source.players[team].characterIds,size=objective==='assault'?4:3;
-  check(Array.isArray(characters)&&characters.length===size&&characters.every(id=>typeof id==='string'&&Object.hasOwn(E.CH,id)));
-  const commonCards=[];
-  for(let i=0;i<14;i++){
-   const id=source.cardInstances[team+':c'+i].definitionId;
-   check(typeof id==='string'&&Object.hasOwn(E.CA,id));
-   if(E.CA[id].kind==='common')commonCards.push(id);
-  }
-  const d={characters:[...characters],commonCards};
-  E.validateDeck(d,{size});
-  return d;
- }
- const clean=E.createMatch({objective,mode,mapId,difficulty,deploymentMode,firstTeam,south:deck('S'),north:deck('N'),ultimates:!!source.ultimates});
+ const clean=E.createMatch({familyVersion:source.familyVersion??0,objective,mode,mapId,difficulty,deploymentMode,firstTeam,south:readDeck(source,'S'),north:readDeck(source,'N'),ultimates:!!source.ultimates});
  // A v1 save has the shuffled piles and PRNG state, not the starting seed.
  // Only accept a full permutation of each side's own 14 generated cards.
  for(const t of sides){
@@ -62,7 +94,8 @@ const orders={
 };
 function order(s,c){
  check(s.phase==='actions'&&object(c)&&typeof c.type==='string'&&Object.hasOwn(orders,c.type));
- fields(c,['type','mantle',...orders[c.type]]);
+ const familyOrder=s.familyVersion===1&&c.type==='mantleOrder'&&['bloom:release','bramblefolk:travel'].includes(c.kind);
+ fields(c,['type','mantle',...(familyOrder?['actorId','kind']:orders[c.type])]);
  function point(p){
   fields(p,['q','r']);
   check(Number.isInteger(p.q)&&Number.isInteger(p.r)&&E.cells(s).some(cell=>E.eq(cell,p)));
@@ -81,7 +114,7 @@ function order(s,c){
    case 'path':case 'hexes':check(Array.isArray(v)&&v.length<=16);v.forEach(point);break;
    case 'targetIds':check(Array.isArray(v)&&v.length<=10&&v.every(known));break;
    case 'mantle':check(!!s.mantle&&Array.isArray(v)&&v.length>0&&v.length<=16&&v.every(n=>uint(n,255)));break;
-   case 'kind':check(['Plan','Cement','Burr'].includes(v)||s.mantle?.fields.some(f=>f.kind===v));break;
+   case 'kind':check(familyOrder||['Plan','Cement','Burr'].includes(v)||s.mantle?.fields.some(f=>f.kind===v));break;
    case 'plan':check(['first','decline'].includes(v)||known(v));break;
    default:check(key.endsWith('Id')&&known(v));
   }
@@ -93,20 +126,26 @@ function order(s,c){
 
 function rebuild(source,commands,importing=false){
  check(Array.isArray(commands)&&commands.length<=MAX_ORDERS);
- const initial=opening(source);
- if(importing)check(same(source,JSON.parse(JSON.stringify(initial))));
- const final=commands.reduce(order,initial);
- return {initial,final};
+ // Deck validation and command costs consult the configured catalog. Scope
+ // the complete synchronous rebuild, including failures, to the opening.
+ return inCatalog(source,()=>{
+  const initial=opening(source);
+  if(importing)check(same(source,JSON.parse(JSON.stringify(initial))));
+  const final=commands.reduce(order,initial);
+  return {initial,final};
+ });
 }
 function withinLimit(text){
  check(typeof text==='string'&&text.length<=REPLAY_BYTES&&new TextEncoder().encode(text).length<=REPLAY_BYTES);
 }
 export function encodeReplay(source,state){
+ check(source.familyVersion===state.familyVersion&&source.contentHash===state.contentHash&&
+  source.mapId===state.mapId&&source.objective===state.objective&&source.mode===state.mode);
  const commands=state.history;
  const {initial,final}=rebuild(source,commands);
  // Changes to a local ruleset or a partial journal must never silently
  // export a different game. Ignore save-only fields on the live board.
- for(const key of ['units','players','cardInstances','buildings','core','winner','phase','globalTurn','activeTeam','completedPlayerTurns','zones','extraction','resultReason','nextCommandSequence','rngByTeam','mantle','ultimates'])
+ for(const key of ['units','players','cardInstances','buildings','core','winner','phase','globalTurn','activeTeam','completedPlayerTurns','zones','extraction','resultReason','nextCommandSequence','rngByTeam','mantle','ultimates','family'])
   check(same(JSON.parse(JSON.stringify(state[key]??null)),JSON.parse(JSON.stringify(final[key]??null))));
  const text=JSON.stringify({game:'RELAY',version:1,initial,commands});
  withinLimit(text);

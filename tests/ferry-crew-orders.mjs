@@ -2,11 +2,11 @@
 // Both sides use real equalized decks, opening energy, card draws and turn costs.
 import assert from 'node:assert/strict'
 import * as E from '../dist/engine.js'
-import content from '../dist/content.json' with {type:'json'}
+import content from './legacy-content.mjs'
 import {composeMatch} from '../dist/progression/match.js'
 import {releaseProgressionCatalog} from '../server/progression-catalog.mjs'
 E.configure(content)
-const catalog=releaseProgressionCatalog()
+const catalog=releaseProgressionCatalog().legacyCatalog
 const origin={q:0,r:0}
 const deck=(faction,group)=>{
  const ids=content.characters.filter(c=>c.faction===faction).map(c=>c.id)

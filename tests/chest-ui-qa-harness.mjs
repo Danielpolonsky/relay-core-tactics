@@ -1,3 +1,4 @@
+import legacyFixture from './legacy-content.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,rmSync,writeFileSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -13,7 +14,7 @@ import {createAuthoritativeCollectionStore,createChestService,createChestHandler
 import {createAccountsHandler} from '../server/accounts.mjs';
 import {localStore} from '../server/local-store.mjs';
 import {PRIVATE_CHEST_POLICY as policy} from './chest-private-policy.mjs';
-const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url))),design=JSON.parse(readFileSync(new URL('../dist/campaign/catalog.private.json',import.meta.url)));
+const content=structuredClone(legacyFixture),design=JSON.parse(readFileSync(new URL('../dist/campaign/catalog.private.json',import.meta.url)));
 E.configure(content);
 const catalog=compileStagingCatalog({content,rows:design.rows,rules:design.rules,acceptedChoices:design.acceptedChoices,rarities:Object.fromEntries(design.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
 const win=JSON.parse(readFileSync(new URL('./ultimate-campaign-wins.json',import.meta.url)))[0][0];

@@ -1,7 +1,9 @@
 // Authored AI practice rivals, not human accounts. No network identity, rank,
 // premium boosts or simulated player histories. These decks are normal legal
 // 14-card decks, and the style biases affect search, not the rules engine.
-import {CH,CA,alive,structures,other,dist,general,isAssault,jabRange,jabPower,speed,frozen,rooted,buildingActive,powered,completeDeck,validateDeck,personalCards,carries,side} from './engine.js';
+import {BOT_SWAPS} from './family/kits.js';
+import * as Engine from './engine.js';
+import {C,CH,CA,alive,structures,other,dist,general,isAssault,jabRange,jabPower,speed,frozen,rooted,buildingActive,powered,completeDeck,validateDeck,personalCards,carries,side} from './engine.js';
 const weights=['advance','offense','guard','support','control','build','mobility','flank','formation','resource','focus','objective'];
 const profile=(id,username,faction,style,difficulty,crew,preferred,priorities,bio,counter)=>Object.freeze({
  id,username,faction,style,difficulty,portrait:crew.split(' ')[0],crew:Object.freeze(crew.split(' ')),
@@ -36,9 +38,12 @@ export const BOT_PROFILES=Object.freeze([
 export const botProfile=id=>BOT_PROFILES.find(p=>p.id===id)||null;
 export const practiceBot=state=>state?.mode==='solo'&&!state.arenaRun&&!state.boardTest&&!state.canonicalRankedAI&&!state.collectionRules&&!state.localCollectionRun&&!state.cabinetRun?botProfile(state.botOpponentId):null;
 export const botAlias=state=>{const p=practiceBot(state);return p?p.username+' · AI':'';};
-export function opponentDeck(p,objective='assault'){
+export function opponentDeck(p,objective='assault',{family=C?.familyVersion===1}={}){
+ // A battle saved before families builds and checks its lineup under its own rules.
+ if((!family||objective==='heist')&&C?.familyVersion===1)return Engine.withLegacy(()=>opponentDeck(p,objective,{family}));
  if(typeof p==='string')p=botProfile(p);if(!p)throw Error('Unknown AI opponent');
- const size=objective==='assault'?4:3,characters=p.crew.slice(0,size),slots=14-personalCards({characters}).length;
+ // Heist and pre-family battles keep the original lineup.
+ const size=objective==='assault'?4:3,swaps=family&&objective==='assault'&&BOT_SWAPS[p.id]||{},characters=p.crew.slice(0,size).map(id=>swaps[id]||id),slots=14-personalCards({characters}).length;
  const picks=[];for(const id of p.preferred){const c=CA[id];if(c?.kind==='common'&&(!c.faction||c.faction===p.faction)&&picks.filter(x=>x===id).length<2&&picks.length<slots)picks.push(id);}
  const deck=completeDeck({id:'practice-bot-'+p.id+'-'+objective,name:p.username+' (AI)',faction:p.faction,characters,commonCards:picks});
  validateDeck(deck,{size});return deck;
@@ -46,6 +51,7 @@ export function opponentDeck(p,objective='assault'){
 export function attachPracticeBot(state,id){
  const p=botProfile(id);if(!p||state?.mode!=='solo'||state.arenaRun||state.collectionRules||state.localCollectionRun||state.cabinetRun)return state;
  // Match metadata is public and optional. Never modify cards, units, RNG or history.
+ if(state.familyVersion!==1&&C?.familyVersion===1)return Engine.withLegacy(()=>attachPracticeBot(state,id));
  const deck=opponentDeck(p,state.objective),expected=[...personalCards(deck),...deck.commonCards].sort(),actual=Object.values(state.cardInstances).filter(c=>c.owner==='N').map(c=>c.definitionId).sort();
  if(state.players.N.faction===p.faction&&JSON.stringify(state.players.N.characterIds)===JSON.stringify(deck.characters)&&JSON.stringify(actual)===JSON.stringify(expected))state.botOpponentId=p.id;
  return state;

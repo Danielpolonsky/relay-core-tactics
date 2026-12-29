@@ -1,6 +1,7 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {generalChoices} from '../dist/progression/generals.js';import {compileCatalog,TIERS,MILESTONES} from '../dist/progression/catalog.js';import {composeMatch} from '../dist/progression/match.js';
-const E=await import(process.env.RELAY_GENERAL_ENGINE||'../dist/engine.js'), content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const E=await import(process.env.RELAY_GENERAL_ENGINE||'../dist/engine.js'), content=structuredClone(legacyFixture);E.configure(content);
 const ids=['mechanarch','matriarch','kingbriar','wintermere'], limits=[[4,8,15],[4,8,15],[5,10,15],[5,10,15]], rosters=[['spark','zip','patch','coil'],['vesper','mycel','leech','wisp'],['flint','scout','oak','pip'],['flurry','sleet','snowcap','icicle']];
 const r={...(await import('../dist/progression/tuning.js')).STAGING_RULES,id:'generalsProof',winsPerDrop:3,copiesPerDrop:2,costs:Object.fromEntries(TIERS.map(t=>[t,Array(14).fill(1)]))};
 const curves=(base,at,mid,at2,end)=>Array.from({length:15},(_,i)=>i+1>=at2?end:i+1>=at?mid:base);

@@ -4,6 +4,7 @@ import {copy,has,requireRule as need,safeKey} from './catalog.js';
 import {grantMissing,migrateStarters,settleSolo,validateCollection} from './collection.js';
 import {composeMatch} from './match.js';
 import {createBot} from '../bot.js';
+import {FAMILY_KITS,LEGACY_ROSTERS,LEGACY_SIGNATURES,isFamilyContent} from '../family/kits.js';
 // Preserve both unlock encounters and their IDs. The optional third match
 // belongs to an already-owned faction, including a player's starting crew.
 const starterDecks={frost:'assault_frost_hail',aliens:'assault_bloom_signal'};
@@ -52,6 +53,9 @@ const encounter=id=>{for(const r of TRACKS){const i=r.opponents.findIndex(o=>o.i
 const deck=(d,id)=>{const v=d.content.assaultPresets.find(x=>x.id===id);need(v,'Missing Campaign deck: '+id);const out=d.engine.completeDeck(v);out.generalId=d.content.generals.find(g=>g.faction===d.engine.factionOf(out))?.id;return out;};
 const roster=(d,f,id=byFaction(f).deckId)=>{const p=deck(d,id);return [...new Set([...p.characters,...p.commonCards])];};
 function hasRoster(d,s,f){
+ // Family presets changed the authored lineups. Older profiles keep being
+ // recognized by the rosters they could actually have owned, nothing newer.
+ if(isFamilyContent(d.content))return LEGACY_ROSTERS[f].some(ids=>ids.every(k=>d.c.byId[k]?.collectible&&has(s.items,k)));
  const complete=id=>roster(d,f,id).every(k=>d.c.byId[k]?.collectible&&has(s.items,k));
  return complete()||(Object.hasOwn(starterDecks,f)&&complete('assault_'+f+'_easy'));
 }
@@ -76,18 +80,34 @@ const reserves={
  frost:['drift','glaze','fac_rime_frostbite','fac_rime_slide']
 };
 export function factionKit(content,f){
+ if(isFamilyContent(content)){
+  const kit=Object.hasOwn(FAMILY_KITS,f)&&FAMILY_KITS[f];need(kit,'Unknown starter faction');
+  return {crew:[...kit.crew],orders:[...kit.orders]};
+ }
  const t=byFaction(f),preset=t&&content.assaultPresets.find(x=>x.id===t.deckId);
  need(preset&&reserves[f],'Unknown starter faction');
  const [a,b,...orders]=reserves[f];
  return {crew:[...preset.characters,a,b],orders};
 }
 export function grantFaction(d,s,f){
- const {crew,orders}=factionKit(d.content,f),shared=[...new Set(deck(d,byFaction(f).deckId).commonCards)];
- const valid=(id,kind)=>d.c.byId[id]?.collectible&&d.c.byId[id].kind===kind&&d.c.byId[id].faction===f;
+ const {crew,orders}=factionKit(d.content,f),family=isFamilyContent(d.content);
+ // Family presets are authored legal: take their orders as written, without engine completion.
+ const preset=family?d.content.assaultPresets.find(x=>x.id===byFaction(f).deckId):deck(d,byFaction(f).deckId);
+ need(preset,'Missing Campaign deck: '+byFaction(f).deckId);
+ const shared=[...new Set(preset.commonCards)];
+ // Neutral crew belong to the family roster of the unlock that brings them.
+ const valid=(id,kind)=>d.c.byId[id]?.collectible&&d.c.byId[id].kind===kind&&
+  (d.c.byId[id].faction===f||family&&kind==='crew'&&d.c.byId[id].faction==='neutral');
  need(new Set(crew).size===6&&crew.every(id=>valid(id,'crew'))&&new Set(orders).size===2&&
   orders.every(id=>valid(id,'spell')&&d.c.source.get(id)?.d.kind==='common')&&
   shared.every(id=>orders.includes(id)||d.c.byId[id]?.faction==='neutral'),'Invalid faction starter');
- grantMissing(d.c,s,[...crew,...orders,...shared]);
+ // Family signatures arrive with their crew. The old ones keep Heist playable.
+ if(family)need(crew.every(id=>{
+  const row=d.c.byId[id],sig='family_'+id;
+  return !row.legacy&&row.signatureIds?.includes(sig)&&d.c.byId[sig]?.collectible&&d.c.byId[sig].ownerId===id;
+ }),'Incomplete family starter signatures');
+ const old=family?crew.flatMap(id=>LEGACY_SIGNATURES[id]||[]).filter(id=>d.c.byId[id]?.collectible):[];
+ grantMissing(d.c,s,[...crew,...orders,...shared,...old]);
  if(!s.campaign.owned.includes(f))s.campaign.owned.push(f);
 }
 function status(p,r,i){

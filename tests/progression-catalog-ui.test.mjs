@@ -1,3 +1,4 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,7 +7,7 @@ import {spellUpgradePlan} from '../dist/progression/catalog-view.js';
 import {compileStagingCatalog} from '../dist/progression/release.js';
 import {newCollection,viewItem,applyCommand} from '../dist/progression/collection.js';
 import {getRarity} from '../dist/rarity.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));
+const content=structuredClone(legacyFixture);
 const data=JSON.parse(fs.readFileSync(new URL('../dist/campaign/catalog.private.json',import.meta.url)));
 const catalog=compileStagingCatalog({rows:data.rows,content,rules:data.rules,acceptedChoices:data.acceptedChoices,rarities:Object.fromEntries(data.rows.map(r=>[r.id,getRarity(r.kind==='spell'?'card':'unit',r.id)]))});
 const patch='sig_patch_up';

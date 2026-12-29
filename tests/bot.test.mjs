@@ -1,10 +1,11 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
 import {chooseAction,createBot,createSearchState,DIFFICULTIES,difficultyProfile} from '../dist/bot.js';
 
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));
+const content=structuredClone(legacyFixture);
 E.configure(content);
 const deck=characters=>E.completeDeck({characters,commonCards:[]});
 function tacticalPosition(){

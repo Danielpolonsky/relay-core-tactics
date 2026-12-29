@@ -1,5 +1,6 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import {chooseAction} from '../dist/bot.js';
-const C=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(C);const p=(q,r)=>({q,r});
+const C=structuredClone(legacyFixture);E.configure(C);const p=(q,r)=>({q,r});
 const deck=(f,chars)=>({characters:chars||C.factions.find(x=>x.id===f).starter,commonCards:C.presets[0].commonCards});
 function fixture(f='aliens',chars){const s=E.createMatch({south:deck(f,chars),north:deck('robots',['hook','fuse','rook']),mode:'local'});s.globalTurn=3;s.players.S.turnsStarted=2;s.players.N.turnsStarted=1;s.players.S.energy=3;s.players.S.resource=f==='squirrels'?6:5;s.core={mode:'ground',position:p(3,0)};const spots=[p(0,0),p(0,1),p(-1,1),p(1,0),p(1,-1),p(0,-2)];[...s.players.S.characterIds.map(id=>'S:'+id),...s.players.N.characterIds.map(id=>'N:'+id)].forEach((id,i)=>Object.assign(s.units[id],{position:spots[i],health:3,shield:1,...(i>=3?{spores:2,mark:{sourceTeam:'S',expiresAfterSourceTurn:3}}:{})}));if(f==='frost')for(const id of s.players.N.characterIds)s.units['N:'+id].chill=1;s.events=[];return s;}
 function play(s,definitionId,actorId,args={}){const cardId='test:'+definitionId;s.cardInstances[cardId]={definitionId,owner:s.activeTeam};s.players[s.activeTeam].hand.push(cardId);return E.apply(s,{type:'play',cardId,actorId,...args});}

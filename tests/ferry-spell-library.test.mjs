@@ -3,13 +3,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as E from '../dist/engine.js'
-import content from '../dist/content.json' with {type:'json'}
+import content from './legacy-content.mjs'
 import {SCENES,build,order} from './fixtures/spell-scenes.js'
 import {LIBRARY,ROADS} from './fixtures/spell-library.js'
 import {branches,scenario} from './mantle-scenarios.mjs'
-import {SPELLS,forOrder} from '../dist/ferry/spells/index.js'
+import {SPELLS as allSpells,forOrder} from '../dist/ferry/spells/index.js'
 import {Ink} from '../dist/ferry/spells/kit.js'
 E.configure(content)
+const SPELLS=Object.fromEntries(Object.entries(allSpells).filter(([id])=>!id.startsWith('family_')))
+test('the native set adds one painted effect for each family signature',()=>{
+ const family=Object.keys(allSpells).filter(id=>id.startsWith('family_'))
+ assert.equal(family.length,90)
+ for(const id of family)assert.equal(typeof allSpells[id].make,'function',id)
+})
 const seen=d=>p=>({x:370+d*Math.sqrt(3)*44*(p.q+p.r/2),y:350+d*66*Math.sin(Math.PI/3)*p.r})
 class Sheet extends Ink{constructor(){super();this.marks=[]}shape(d,s={}){if(d&&(s.alpha??1)>.004)this.marks.push([d,s])}}
 const draw=(fx,t)=>{const w=new Sheet(),a=new Sheet();fx.paint(t,w,a);return [...w.marks,...a.marks]}

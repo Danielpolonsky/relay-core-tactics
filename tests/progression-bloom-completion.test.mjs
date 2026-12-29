@@ -1,6 +1,7 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import * as BC from '../dist/progression/bloom-crew-complete.js';import * as BL from '../dist/progression/bloom-crew.js';
 import {compileCatalog,TIERS,MILESTONES} from '../dist/progression/catalog.js';import {composeMatch} from '../dist/progression/match.js';import {CARD_RARITY,UNIT_RARITY} from '../dist/rarity.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const pt=(q,r)=>({q,r}),co=p=>pt(...p),set=(...xs)=>new Set(xs),end={type:'end'};
 function game(id,{roster=[],rosterN=[],cards=[],cardsN=[],on=true,coords={},prep=null,firstTeam='S',extras=[]}={}){
  const name=id.split('.')[0],team=[...new Set([name,...roster,'wisp','vesper','brood','prism'])].slice(0,4),nt=[...new Set([...rosterN,'maw','brood','vesper','wisp'])].slice(0,4);const common=(xs)=>xs.filter(x=>!x.startsWith('sig_'));

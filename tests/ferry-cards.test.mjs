@@ -91,13 +91,14 @@ test('a free reserve still has a seal, exhausted units and collection items can 
   assert.match(orderCard(dash, 0), /class="ferry-card-cost"[^>]*>0</)
 })
 
-test('all published orders have distinct illustrated scenes and real rarity', () => {
+for(const [version,orders,count] of [['legacy',catalog.cards.filter(c=>c.kind==='common'||c.legacy),186],['active',catalog.cards.filter(c=>!c.legacy),182]])test(version+' orders have distinct illustrated scenes and real rarity', () => {
+  assert.equal(orders.length,count)
   const scenes=new Set()
-  for(const card of catalog.cards){
+  for(const card of orders){
     const html=orderCard(card,card.energy)
     assert.ok(html.includes('data-rarity="'+getRarityMeta('card',card.id).id+'"'),card.id)
     assert.ok(html.includes('data-cost="'+card.energy+'"'),card.id)
-    const art=html.match(/fc-oil fc-sheet-\d+[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
+    const art=html.match(/fc-oil fc-sheet-[0-7]\b[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
     assert.ok(art,card.id+' needs an action painting')
     assert.ok(!scenes.has(art),card.id+' repeats another illustration')
     scenes.add(art)

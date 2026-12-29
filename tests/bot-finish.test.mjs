@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/engine.js';
-import C from '../dist/content.json' with {type:'json'};
+import C from './legacy-content.mjs';
 import {edgeBotOrder,EDGE_BOT_PROBES} from '../server/edge-bot.mjs';
 E.configure(C);
 function deck(id){

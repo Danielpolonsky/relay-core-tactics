@@ -6,6 +6,7 @@ import {createHash,randomInt} from 'node:crypto';
 import {has,obj,copy,safeKey,requireRule as need} from '../dist/progression/catalog.js';
 import {ECONOMY,REWARD_SOURCES,periods,rollPool,rollCards,effectiveOdds,seasonName} from '../dist/progression/economy.js';
 import {addGold} from '../dist/progression/collection.js';
+import {accessFaction,isLegacy} from '../dist/progression/family-economy.js';
 import {rewardCardAvailable} from './release-economy.mjs';
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const add=(n,x)=>{need(nat(n)&&nat(x)&&Number.isSafeInteger(n+x),'Reward counter overflow');return n+x;};
@@ -52,8 +53,8 @@ function pickDaily(c,s,rng,previous){
  const pick=list=>{const n=rng(list.length);need(nat(n)&&n<list.length,'Invalid private random draw');return list[n];},old=k=>previous.find(q=>q.kind===k)?.id;
  const fresh=ECONOMY.daily.filter(x=>x.id!==old('daily')),task=pick(fresh);
  // Only a card this player can put in a deck today. Signatures follow their crew.
- const cards=c.playable.map(id=>c.byId[id]).filter(r=>r.collectible&&(r.kind==='crew'||r.kind==='spell'&&!r.ownerId)&&has(s.items,r.id)&&
-  (r.faction==='neutral'||s.campaign.owned.includes(r.faction)));
+ const cards=c.playable.map(id=>c.byId[id]).filter(r=>!isLegacy(r)&&r.collectible&&(r.kind==='crew'||r.kind==='spell'&&!r.ownerId)&&has(s.items,r.id)&&
+  (accessFaction(r)==='neutral'||s.campaign.owned.includes(accessFaction(r))));
  const others=cards.filter(r=>r.id!==old('card')),card=cards.length?pick(others.length?others:cards):null;
  return [{kind:'daily',id:task.id,goal:task.goal,progress:0,claimed:false},
   ...(card?[{kind:'card',id:card.id,goal:ECONOMY.cardGoal,progress:0,claimed:false}]:[])];

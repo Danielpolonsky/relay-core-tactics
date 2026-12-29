@@ -3,6 +3,7 @@
 // a balance pass never edits the card catalog. Card pools are derived from the
 // catalog at runtime. Adding crew or orders needs no change here.
 import {TIERS,has,obj,safeKey,requireRule as need} from './catalog.js';
+import {accessFaction,canDrop} from './family-economy.js';
 const freeze=x=>{for(const v of Object.values(x))if(v&&typeof v==='object'&&!Object.isFrozen(v))freeze(v);return Object.freeze(x);};
 export const DAY=86400000;
 export const ECONOMY=freeze({
@@ -56,11 +57,13 @@ export function periods(ms){
 export const seasonName=id=>({1:'Winter',2:'Spring',3:'Summer',4:'Autumn'})[id.slice(-1)]+' season';
 // A roll can find anything from an unlocked faction or the neutral set. Personal
 // actions arrive with their owner, then join the pool for upgrade copies.
+// Reserve cards never enter it. Neutral crew are open to every faction.
 export function rollPool(c,profile,available=()=>true){
  const owned=new Set(profile.campaign?.owned||[]);
+ if(c.familyVersion)for(const f of owned)if(!c.content.generals.some(g=>g.faction===f))owned.delete(f);
  if(!owned.size)return [];
  return c.playable.map(id=>c.byId[id]).filter(r=>r&&r.collectible&&(r.kind==='crew'||r.kind==='spell')&&
-  (r.faction==='neutral'||owned.has(r.faction))&&(!r.ownerId||has(profile.items,r.ownerId))&&available(r.id))
+  (accessFaction(r)==='neutral'||owned.has(accessFaction(r)))&&(!r.ownerId||has(profile.items,r.ownerId))&&canDrop(r,has(profile.items,r.id))&&available(r.id))
   .sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 }
 // Dropping an absent tier and rolling against the remaining weight is the same

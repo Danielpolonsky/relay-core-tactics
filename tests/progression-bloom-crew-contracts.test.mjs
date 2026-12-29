@@ -1,6 +1,7 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as E from '../dist/engine.js';import * as BL from '../dist/progression/bloom-crew.js';
-const content=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(content);
+const content=structuredClone(legacyFixture);E.configure(content);
 const pt=(q,r)=>({q,r}),copy=structuredClone, end={type:'end'}, jab=(u,v)=>({type:'basic',action:'jab',actorId:u.id,targetId:v.id});
 const use=(s,cmd)=>{const before=JSON.stringify(s),out=E.apply(s,cmd);assert.equal(JSON.stringify(s),before);assert.deepEqual(out,E.apply(JSON.parse(before),cmd));E.invariants(out);return out;};
 function setup(id,enabled=true){

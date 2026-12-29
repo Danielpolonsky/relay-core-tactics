@@ -1,3 +1,4 @@
+import {familyRig} from './families.js'
 import {special} from './mantle/special.js'
 import {layers,newcomers} from './mantle/index.js'
 // The crew as jointed puppets. Every shape comes from the drawings in
@@ -134,6 +135,8 @@ function grid([x,y,w,h],step){
 }
 // Both views of one character, packed on a sheet of their own.
 export function dressed(id,front,red=false){
+ const family=familyRig(id,front,red,{cloth,leg,side,unit:UNIT})
+ if(family)return family
  const rig=plan(id,front)||special(id,front)
  const parts=layers(id,front,red)
  const tip={tick:[96,56],puffball:[81,74],barnacle:[77,39],pitcher:[77,70],cuckoo:[80,65],vector:[98,92],lichen:[80,33],cordyx:[88,46],gulper:[81,46],nightcap:[90,30],cleaver:[96,17],teasel:[89,-6],filbert:[80,28],juniper:[83,20],bracken:[104,36],sumac:[105,57],hickory:[106,3],yarrow:[84,16],tamarack:[104,11],outrider:[86,-12],tappet:[99,59],gantry:[76,8],fresnel:[76,30],solder:[75,4],ohm:[76,5],parallax:[76,30],longcoil:[77,-11],crossbar:[76,18],sleet:[78,21],whiteout:[81,18],permafrost:[82,21]}[id]

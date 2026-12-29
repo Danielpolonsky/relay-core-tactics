@@ -67,6 +67,28 @@ export const SPELLS={
  cmd_dash:ride(F.dash),cmd_strike:cast(F.crossfire),cmd_shove:cast(F.shove),cmd_swap:ride(F.swap),cmd_guard:cast(F.formation),cmd_mark:cast(F.scramble),
  cmd_bolt:cast(F.overload,200),cmd_repair:cast(F.fieldRepair),cmd_cleanse:cast(F.purge),cmd_jam:cast(F.empField)
 }
+// A family signature is an independent order. Reuse the painted gestures that
+// match its outcome, including the actual endpoints of newly placed fields.
+const copyLine=b=>C.linkLine({...b,units:[...b.units,...b.laid]})
+const tunnel=b=>G.tunnelHop({...b,from:b.laid[0]||b.from,end:b.laid.at(-1)||b.to||b.end})
+const familyEffects={
+ loom:cast(copyLine),glint:ride(C.phaseGate),relay:cast(C.linkLine),parallax:cast(C.crossAngle,200),crossbar:cast(C.capacitor),spark:cast(C.dropPlate),
+ patch:cast(C.patchUp),architect:cast(C.dropPlate),volt:cast(C.capacitor),coil:cast(C.bulwark,150),bastion:cast(F.fieldRepair),solder:cast(C.jumperCable),
+ hook:cast(C.grapple),gantry:cast(C.hoist),ram:cast(C.lunge,130,{arrive:true}),rook:cast(C.lunge,130,{arrive:true}),gyre:cast(C.turntable),ohm:cast(C.groundOut,150),
+ brood:cast(B.broodPool),oracle:cast(B.sharedVision),vesper:cast(B.sporeNeedle),puffball:cast(B.earlyBurst),prism:cast(B.splinterRay),tick:cast(B.tapVein),
+ cordyx:cast(B.puppetWalk),cuckoo:cast(B.falseEgg),eclipse:cast(B.feedingTendril),nightcap:cast(B.midnightChain),nexus:cast(B.puppetWalk),molt:cast(B.shedSkin),
+ gulper:cast(B.safeInside),grafter:cast(B.feedingTendril),mycel:cast(B.acceleratedGrowth),barnacle:cast(B.crystalSymbiosis),leech:cast(B.colonyDrain),lichen:cast(B.sharedSkin),
+ teasel:cast(G.deadfall),filbert:cast(G.baitAcorn),hickory:cast(F.shove),bramble:cast(G.briarWall),cleaver:cast(G.yankLine),bracken:cast(G.acornBomb),
+ burrow:cast(tunnel),waykeeper:cast(tunnel),pip:ride(G.scamper),maple:ride(G.switcheroo),scout:cast(G.slingshot,170),tuck:ride(G.tunnelHop),
+ hazel:cast(G.autumnHarvest),kingnut:cast(G.royalDecree),juniper:cast(G.dropPack),sumac:cast(G.flingSpoils),oak:cast(G.underBoughs),nib:cast(G.trailSigns),
+ flurry:ride(R.powderPounce),icicle:cast(R.shardPierce,200),sleet:cast(R.rimeFeather),hail:cast(R.hailstorm,150),hoarfang:cast(R.shatterFang,190),glaze:cast(R.icePolish),
+ cairn:cast(R.snowShelter),breakwater:cast(R.breakLine,180),rimeguard:cast(R.winterShell),permafrost:cast(R.glacialFist,250),auger:cast(R.borehole),tallow:cast(R.borrowedCold),
+ sextant:cast(R.plottedFall),aurora:cast(R.waylight),whiteout:cast(R.plottedFall),toll:cast(R.stateTerms),hush:cast(R.heldMoment),brume:cast(R.fogbound),
+ fresnel:cast(C.burningLens,200),flint:cast(G.slingshot,170),scrapper:cast(F.crossfire),maw:cast(B.devour,180),lancet:ride(R.keelRush),longcoil:cast(C.slowRound),
+ willow:cast(F.fieldRepair),tusk:cast(B.communion),carapace:cast(B.carapace),snowcap:cast(R.hotCocoa),thorn:cast(B.crystalSymbiosis),sentinel:ride(F.swap),
+ zip:ride(C.slipstream),dart:cast(C.freshOrders),wisp:ride(B.riftStep),drift:ride(R.iceSkate),outrider:ride(G.rideHome),skiff:cast(R.towLine)
+}
+for(const [actor,effect] of Object.entries(familyEffects))SPELLS['family_'+actor]=effect
 // Evolved orders carry extra choices. They do other things, so they keep today's look.
 // The newer crew's orders are the exception: every one of them settles its choices
 // in one numbered list, evolved or not, and its effect reads only what came of it.

@@ -7,12 +7,14 @@ import {composeMatch} from '../dist/progression/match.js';
 import {RANKED_ARENA_CAPS} from '../server/release-economy.mjs';
 import * as E from '../dist/engine.js';
 
-const catalog=releaseProgressionCatalog(),content=catalog.content;
-E.configure(content);
-const all=Object.values(catalog.byId).filter(r=>r.collectible);
+const active=releaseProgressionCatalog();
+for(const [edition,catalog,count] of [['legacy',active.legacyCatalog,290],['family',active,276]]){
+const content=catalog.content;
+const all=Object.values(catalog.byId).filter(r=>r.collectible&&!r.legacy);
 const builds=content.cards.filter(c=>c.effect?.handler==='build');
 
-test('all released upgrades and branch choices are reachable, replaceable and attached to their playable card',()=>{
+test(edition+' all released upgrades and branch choices are reachable, replaceable and attached to their playable card',()=>{
+ E.configure(content);
  // Mechanical reachability only. This fixture supplies the exact spending
  // budget. The account test separately earns upgrades by playing matches.
  const rows=all.filter(r=>r.kind!=='general');
@@ -25,8 +27,8 @@ test('all released upgrades and branch choices are reachable, replaceable and at
   g.level=catalog.rules.maxLevel;
   g.xp=catalog.rules.generalXPThresholds.at(-1);
  }
- assert.equal(rows.length,286);
- assert.equal(all.length,290);
+ assert.equal(rows.length,count-4);
+ assert.equal(all.length,count);
  assert.equal(builds.length,11);
  assert.equal(new Set(builds.map(c=>c.effect.buildingId)).size,builds.length);
  for(const card of builds){
@@ -40,7 +42,7 @@ test('all released upgrades and branch choices are reachable, replaceable and at
   assert.equal(p.items[row.id].level,level,row.id);
   upgrades++;
  }
- assert.equal(upgrades,4004);
+ assert.equal(upgrades,(count-4)*14);
  assert.ok(Object.values(p.wildcards).every(n=>n===0));
  for(const row of all){
   const info=viewItem(catalog,p,row.id);
@@ -58,7 +60,7 @@ test('all released upgrades and branch choices are reachable, replaceable and at
    }
   }
  }
- assert.equal(choices,1740);
+ assert.equal(choices,count*6);
  validateCollection(JSON.parse(JSON.stringify(p)),catalog);
  // Exercise real legal decks at all four ranked caps. A higher level must
  // never leak its stats or an unequipped branch into a capped match.
@@ -83,3 +85,4 @@ test('all released upgrades and branch choices are reachable, replaceable and at
  }
  assert.deepEqual([...seen].sort(),['crew','general','shared','signature','structure']);
 });
+}

@@ -1,9 +1,10 @@
+import combined from '../dist/content.json' with {type:'json'}
 // Painted card effects: they follow the engine's outcome and nothing else.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import * as E from '../dist/engine.js'
-import content from '../dist/content.json' with {type:'json'}
+import content from './legacy-content.mjs'
 import {SCENES,build,order,step} from './fixtures/spell-scenes.js'
 import {SPELLS,forOrder,field,use} from '../dist/ferry/spells/index.js'
 import {trapAtRest} from '../dist/ferry/spells/bramble.js'
@@ -20,7 +21,7 @@ const wait=({x,side},after)=>{const s=E.apply(after,{type:'end'}),command=step(E
 const touched=(o,tells)=>new Set(o.next.events.filter(e=>e.unitId&&tells.has(e.type)&&(e.type!=='damage'||e.sourceId===o.command.actorId)).map(e=>e.unitId))
 
 test('every spell in the rules has a painted effect, buildings and basic orders do not',()=>{
- assert.deepEqual(Object.keys(SPELLS).sort(),content.cards.filter(c=>c.effect.handler!=='build').map(c=>c.id).sort())
+ assert.deepEqual(Object.keys(SPELLS).sort(),combined.cards.filter(c=>c.effect.handler!=='build').map(c=>c.id).sort())
  for(const c of cases.filter(c=>!c.crowded&&c.side==='S')){const o=play(c),other=E.legalActions(o.prev).filter(a=>a.type!=='play'||!SPELLS[o.prev.cardInstances[a.cardId].definitionId]);assert.ok(other.length)
   for(const command of other.slice(0,40)){const next=E.apply(o.prev,command);assert.equal(forOrder({command,prev:o.prev,next,E,xy})?.main??null,null)}}
 })

@@ -32,7 +32,7 @@ for(const t of TRACKS){
   if(t.faction==='frost'){
    assert.equal(authored.id,'assault_frost_hail')
    assert.ok(start.units['S:hail'])
-   assert.ok(Object.values(start.cardInstances).some(c=>c.definitionId==='sig_hail_storm'))
+   assert.ok(Object.values(start.cardInstances).some(c=>c.definitionId==='family_hail'))
   }
   const end=engine.apply(start,{type:'concede',team:'S'})
   assert.equal(end.winner,'N')

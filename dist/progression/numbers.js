@@ -16,4 +16,7 @@ export const CONDITIONAL_TAGS={
  stripOnMarkedTarget:['sig_scout_signal'],guardOnVent:['fac_vent'],shieldOnCleanse:['fac_reboot'],stripOnRoot:['fac_tendrils'],
  guardOnDoubleRefresh:['fac_rally'],stripShieldOnCold:['sig_flurry_pounce','sig_sleet_feather','sig_whiteout_deepfreeze','sig_whiteout_veil','sig_hoarfang_howl','fac_rime_flashfreeze','fac_rime_snowdrift','fac_rime_whiteout'],
  guardOnActualThaw:['sig_drift_froststep','sig_meltwick_trail'],stripOnSaturatedSpore:['matriarch']};
-export const supportedGate=(id,path)=>path.startsWith('progression.')&&CONDITIONAL_TAGS[path.slice(12)]?.includes(id);
+import {roster} from '../family/catalog.js';
+export const supportedGate=(id,path)=>path==='progression.guardOnMarkedCast'
+ ?id.startsWith('family_')&&roster(id.slice(7))?.signature.id===id
+ :path.startsWith('progression.')&&CONDITIONAL_TAGS[path.slice(12)]?.includes(id);

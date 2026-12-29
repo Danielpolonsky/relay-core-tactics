@@ -1,3 +1,4 @@
+import {blocks,deniedStep,fieldChoices,familyValue,extraRange} from '../dist/family/bot-evaluation.js';
 // A server-side tactical policy, not the browser's exhaustive turn search.
 // Fixed candidate/probe budgets apply to *both* level-one and evolved states.
 // The policy considers only the acting hand and public board and never returns
@@ -63,21 +64,24 @@ function scoreOps(e,a,t,allies,foes,goal){
 // around the river rocks can start with a sideways step. A reverse search
 // visits at most 51 hexes. The map cache contains no units or match data.
 const terrainRoutes=new WeakMap();
-function approachDistances(s,goal){
+function approachDistances(s,goal,actor){
+ // A breach, a newly raised ridge or a reserved bank may change reachability
+ // between any two orders. Never reuse the static map cache for these walks.
+ const dynamic=s.familyVersion===1;
  const map=E.C.maps.find(m=>m.id===s.mapId);
  let routes=terrainRoutes.get(map);
  if(!routes)terrainRoutes.set(map,routes=new Map());
  const id=(E.isAssault(s)?'assault:':'heist:')+key(goal);
- if(routes.has(id))return routes.get(id);
+ if(!dynamic&&routes.has(id))return routes.get(id);
  const queue=[goal],distance=new Map([[key(goal),0]]);
  for(let i=0;i<queue.length;i++){
   const pos=queue[i],next=distance.get(key(pos))+1;
   for(const d of DIRS){
    const p=at(pos,d),k=key(p);
-   if(!distance.has(k)&&!E.blocked(s,p)){distance.set(k,next);queue.push(p);}
+   if(!distance.has(k)&&!E.blocked(s,p)&&(!dynamic||!blocks(s,p,actor))){distance.set(k,next);queue.push(p);}
   }
  }
- routes.set(id,distance);
+ if(!dynamic)routes.set(id,distance);
  return distance;
 }
 function pathsToward(s,a,goal,maxSteps){
@@ -85,18 +89,24 @@ function pathsToward(s,a,goal,maxSteps){
  // terrain closes the lane, keep the steps already taken and use the
  // remaining movement to round the obstruction. Never revisit a hex.
  const lane=E.blocked(s,{q:goal.q,r:0})?-1:1;
+ const family=s.familyVersion===1;
+ const walkable=p=>family?!E.blocked(s,p)&&!deniedStep(s,a,pos,p,E)&&!E.at(s,p):E.free(s,p);
  const out=[];let pos=a.position;
  for(let i=0;i<Math.min(3,maxSteps);i++){
   const remaining=E.dist(pos,goal);
   if(remaining<=1)break;
   const nearby=DIRS.map(d=>at(pos,d));
-  let forward=nearby.filter(p=>E.dist(p,goal)<remaining&&!E.blocked(s,p));
+  let forward=nearby.filter(p=>E.dist(p,goal)<remaining&&(family?walkable(p):!E.blocked(s,p)));
   if(!forward.length){
-   const distance=approachDistances(s,goal),here=distance.get(key(pos));
+   const distance=approachDistances(s,goal,a),here=distance.get(key(pos));
    forward=nearby.filter(p=>distance.get(key(p))<here);
   }
-  const options=forward.filter(p=>!out.some(v=>E.eq(v,p))&&E.free(s,p))
+  const options=forward.filter(p=>!out.some(v=>E.eq(v,p))&&walkable(p))
    .sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||lane*perspective(a.team,x,y));
+  if(family){
+   const trap=s.family?.bramblefolk?.[E.other(a.team)]?.trap;
+   if(trap&&trap.kind!=='pack')options.sort((x,y)=>Number(E.eq(x,trap.at))-Number(E.eq(y,trap.at)));
+  }
   if(!options.length)break;
   pos=options[0];out.push(pos);
  }
@@ -114,17 +124,21 @@ function boardGain(s,n,team,goal){
   if(u.team===team&&!u.isGeneral&&u.position&&v.position&&goal)value+=4.5*(E.dist(u.position,goal)-E.dist(v.position,goal));
  }
  value+=(Object.keys(n.buildings||{}).length-Object.keys(s.buildings||{}).length)*2;
+ if(s.familyVersion===1)value+=familyValue(n,team,E)-familyValue(s,team,E);
  return value;
 }
 const {finish}=installBot(E,{});
 export function edgeBotOrder(s,{diagnostics}={}){
+ if(E.C?.familyVersion===1&&s.familyVersion===undefined)return E.withLegacy(()=>edgeBotOrder(s,{diagnostics}));
+ const family=s.familyVersion===1;
  const team=s.activeTeam,p=s.players[team],profile=botProfile(s.botOpponentId),w=profile?.weights||{},limit=EDGE_BOT_PROBES[s.difficulty]??EDGE_BOT_PROBES.standard;
  const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return s.ultimates?finish(s,a):a;};
  if(s.phase!=='actions')return result({type:'end'},0,0);
  // Standalone field orders can be free, including after the last paid cast.
  // Skip standing instructions. They do not themselves change the board.
- const fields=s.mantle?[...mantleOrders(s)]:[];
- if(p.energy===0){
+ // Only standalone orders representable in the existing journal grammar.
+ const fields=s.mantle?[...mantleOrders(s)].filter(a=>!family||a.kind!=='Plan'&&!a.hex):[];
+ if(p.energy===0&&(!family||!fields.length)){
   if(fields.length)s=E.prepareSearchSnapshot(s);
   let probes=0;
   for(const action of fields){
@@ -143,7 +157,7 @@ export function edgeBotOrder(s,{diagnostics}={}){
  s=E.prepareSearchSnapshot(s);
  const ours=E.alive(s,team).sort(byId),foes=E.combatants(s,E.other(team)).sort(byId),goal=E.general(s,E.other(team))?.position||{q:0,r:0},ar=[];
  const add=(a,score,signature=false)=>{if(Number.isFinite(score)&&score>0)ar.push({a,score,signature});};
- for(const action of fields)add(action,10);
+ for(const action of fields)add(action,family?22:10,family);
  const mobile=ours.filter(u=>!E.frozen(s,u)),crew=mobile.filter(u=>!u.isGeneral);
  // Each actor/target pair's public distance/LOS is computed once, not
  // again for every card. Sort before filtering to retain deterministic ties.
@@ -187,18 +201,29 @@ export function edgeBotOrder(s,{diagnostics}={}){
   const choices=E.deploymentHexes(s,u).sort((a,b)=>E.dist(a,u.originalSlot)-E.dist(b,u.originalSlot)||perspective(team,a,b));if(choices.length){const nearest=choices.reduce((a,b)=>E.dist(a,goal)<E.dist(b,goal)?a:b,choices[0]);for(const hex of [choices[0],nearest].filter((v,i,a)=>i===0||key(v)!==key(a[0])))add({type:'deploy',unitId:u.id,hex},(crew.length<2?27:14)+(w.formation||0)*2-E.dist(hex,goal)*.15);}
  }
  for(const a of mobile){
-  if(a.basicJabTurn!==s.globalTurn)for(const t of rankedFoes(a,E.jabRange(a)).slice(0,2))add({type:'basic',action:'jab',actorId:a.id,targetId:t.id},(18+E.jabPower(a)*6+(t.isGeneral?11:0)+(t.health+t.shield<=E.jabPower(a)?45:0))*aggressive);
+  if(family&&!p.energy)continue;
+  if(family&&a.basicJabTurn!==s.globalTurn)for(const f of s.mantle.fields){
+   if(!f.hp||f.team===team||E.dist(a.position,f.tiles[0])>E.jabRange(a))continue;
+   add({type:'basic',action:'jab',actorId:a.id,hex:f.tiles[0]},f.ice?16:12);
+  }
+  if(a.basicJabTurn!==s.globalTurn)for(const t of rankedFoes(a,E.jabRange(a)+(family?extraRange(s,a):0)).slice(0,2))add({type:'basic',action:'jab',actorId:a.id,targetId:t.id},(18+E.jabPower(a)*6+(t.isGeneral?11:0)+(t.health+t.shield<=E.jabPower(a)?45:0))*aggressive);
   if(!a.isGeneral&&a.basicMoveTurn!==s.globalTurn&&!E.rooted(s,a)){const path=pathsToward(s,a,goal,E.moveRange(s,a));if(path.length){const n=path.length;add({type:'basic',action:'step',actorId:a.id,path},(5+6*n)*advance);if(n>1)add({type:'basic',action:'step',actorId:a.id,path:path.slice(0,1)},7*advance);}}
   if(a.isGeneral&&a.generalAbilityTurn!==s.globalTurn){const e=E.CH[a.characterId].ability;if(e?.energy<=p.energy){const targets=e.target==='enemy'?rankedFoes(a,e.range):rankedAllies(a,e.range).filter(t=>t.id!==a.id);for(const t of targets.slice(0,2))add({type:'general',actorId:a.id,targetId:t.id},(scoreOps(e,a,t,ours,foes,goal)+sporeSetup(e,t))*support);}}
  }
- for(const a of ours.filter(u=>hasCold(u)&&!u.isGeneral))add({type:'thaw',targetId:a.id},a.frozen?25:7);
+ if(!family||p.energy)for(const a of ours.filter(u=>hasCold(u)&&!u.isGeneral))add({type:'thaw',targetId:a.id},a.frozen?25:7);
  for(const id of p.hand){
+  if(family&&!p.energy)break;
   const d=E.matchCardDefinition(s,id);if(!d)continue;const e=d.effect,h=e.handler;
   for(const a of crew.filter(u=>d.actor==='anyFriendly'||d.actor===u.characterId)){
    const base={type:'play',mode:'printed',cardId:id,actorId:a.id};
    // Equipped Mantle choices can lower the printed cost during resolution.
    if(h==='mantle'){
-    if(d.energy<=p.energy||s.cardInstances[id].training?.evolutions?.length)add(base,14,true);
+    if(d.energy<=p.energy||s.cardInstances[id].training?.evolutions?.length){
+     // A generic Mantle effect carries no target or damage metadata. A
+     // signature near the enemy general deserves a probe before a long move.
+     const close=family&&E.dist(a.position,goal)<=2;
+     add(base,family?(close?34:20):14,true);
+    }
     continue;
    }
    if(E.cardCost(s,d,a)>p.energy)continue;
@@ -257,11 +282,11 @@ export function edgeBotOrder(s,{diagnostics}={}){
     probes++;
     return true;
    }};
-   const moves=E.legalActions(s,{mode:'printed',cardId:a.cardId,actorId:a.actorId,withStates:true,searchBudget});
+   const moves=a.type==='mantleOrder'?fieldChoices(s,a,E,searchBudget):E.legalActions(s,{mode:'printed',cardId:a.cardId,actorId:a.actorId,withStates:true,searchBudget});
    for(const {action,state} of moves){
     const gain=boardGain(s,state,team,goal);
     if(state.phase==='ended'&&state.winner===team)return result(action,probes,ar.length);
-    if(gain<=0&&state.mantle.fields.length<=s.mantle.fields.length)continue;
+    if(gain<=0&&(family||state.mantle.fields.length<=s.mantle.fields.length))continue;
     const value=gain+score*.45;
     if(value>bestValue){best=action;bestValue=value;}
    }

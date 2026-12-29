@@ -1,6 +1,7 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';import A from 'node:assert/strict';import fs from 'node:fs';import * as E from '../dist/engine.js';import {choices} from '../dist/progression/rime-signatures.js';
 const records=JSON.parse(fs.readFileSync(new URL('./fixtures/rime-signatures-64.json',import.meta.url))).records;
-const D=JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url)));E.configure(D);const H=(q,r)=>({q,r}),copy=structuredClone,rot=p=>H(p.q+p.r,-p.q||0),drot=i=>(i+1)%6;
+const D=structuredClone(legacyFixture);E.configure(D);const H=(q,r)=>({q,r}),copy=structuredClone,rot=p=>H(p.q+p.r,-p.q||0),drot=i=>(i+1)%6;
 const paid=(s,c)=>{const prev=JSON.stringify(s);const n=E.apply(s,c);A.equal(JSON.stringify(s),prev);A.deepEqual(n,E.apply(JSON.parse(prev),copy(c)));E.invariants(n);return n;};
 function drawn(s,id){const p=s.players.S,k=Object.keys(s.cardInstances).find(k=>s.cardInstances[k].owner==='S'&&s.cardInstances[k].definitionId===id);A.ok(k,id);for(const f of ['hand','drawPile','discardPile'])p[f]=p[f].filter(x=>x!==k);p.hand.push(k);return k}
 import {compileStagingCatalog} from '../dist/progression/release.js';

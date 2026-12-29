@@ -1,5 +1,7 @@
 // Authoritative account-match transport. Uses a single account token and sends
 // only a narrow legal command; snapshots, turns and reward receipts are server owned.
+import * as E from './engine.js';
+import {rulesHeaders,checkSnapshot,refreshMessage} from './family/online-rules.js';
 import {Account} from './account.js';
 import {claimOrder} from './extras.js';
 export class RankedRoom{
@@ -38,11 +40,26 @@ export class RankedRoom{
   this.session.pending=null;this.resolved=pending;this.cleanResolved();
  }
  async request(body=null){
+  const epoch=this.epoch;
+  try{
+   const v=await this.fetchMatch(body);
+   if(epoch!==this.epoch)throw Error('Match view closed.');
+   if(E.C&&v?.room)checkSnapshot(v.room,this.room);
+   this.stale=false;
+   return v;
+  }catch(e){
+   if(epoch===this.epoch&&e.status===412){
+    this.running=false;clearTimeout(this.timer);this.stale=true;this.setConnection('stale');
+   }
+   throw e;
+  }
+ }
+ async fetchMatch(body=null){
   this.check();const epoch=this.epoch;
   if(this.inject){const x=await this.inject(body);this.check();if(epoch!==this.epoch)throw Error('Match view closed.');return x;}
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
   try{
-   const r=await fetch(body?'/api/ranked':'/api/ranked?snapshot=1',{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+this.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ctrl.signal});
+   const r=await fetch(body?'/api/ranked':'/api/ranked?snapshot=1',{method:body?'POST':'GET',cache:'no-store',headers:{...rulesHeaders(),Authorization:'Bearer '+this.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ctrl.signal});
    const v=await r.json().catch(()=>null);this.check();if(epoch!==this.epoch)throw Error('Match view closed.');
    if(!r.ok||!v)throw Object.assign(Error(v?.error||'Match service unavailable. Retry.'),{status:r.status});
    return v;
@@ -81,7 +98,7 @@ export class RankedRoom{
     try{await this.flush();}catch{/* A failed delivery remains eligible for polling. */}
    }
    this.pollLater();return this.latest;
-  }catch(e){this.failures++;this.setConnection('reconnecting');this.pollLater();throw e;}
+  }catch(e){if(e.status===412)throw e;this.failures++;this.setConnection('reconnecting');this.pollLater();throw e;}
  }
  resume(){return this.enter();}
  queue(deckId){return this.enter({op:'queue',...(deckId?{deckId}:{})});}
@@ -98,6 +115,7 @@ export class RankedRoom{
   return v;
  }
  async command(command){
+  if(this.stale)throw Error(refreshMessage);
   // A rival move can already be committed on the server while its reply is
   // in flight. Wait only for an explicit concession, never retarget a move.
   if(command.type==='concede'&&this.advancing){
@@ -155,7 +173,7 @@ export class RankedRoom{
    const v=await this.submitPending();
    this.settle(pending);return this.accept(v);
   }catch(e){
-   if(epoch!==this.epoch)throw e;
+   if(epoch!==this.epoch||e.status===412)throw e;
    this.check();
    // An interrupted 2xx body is an uncertain acknowledgement. Keep its retry ID.
    if(e.status>=400&&e.status<500){
@@ -168,7 +186,7 @@ export class RankedRoom{
     throw e;
    }
    this.failures++;this.setConnection('reconnecting');throw Error('Connection lost. Move kept for retry.');
-  }finally{this.sending=false;if(epoch===this.epoch){this.setConnection(this.session.pending?'reconnecting':'connected');this.pollLater();}}
+  }finally{this.sending=false;if(epoch===this.epoch&&!this.stale){this.setConnection(this.session.pending?'reconnecting':'connected');this.pollLater();}}
  }
  pollLater(){
   clearTimeout(this.timer);
@@ -197,7 +215,7 @@ export class RankedRoom{
      try{await step;}finally{if(this.advancing===step)this.advancing=null;}
     }else await this.status();
    }
-  }catch(e){if(epoch!==this.epoch)return;if([401,403,410].includes(e.status)){this.setConnection('expired');this.stop();}else{this.failures++;this.setConnection('reconnecting');}}
+  }catch(e){if(epoch!==this.epoch||e.status===412)return;if([401,403,410].includes(e.status)){this.setConnection('expired');this.stop();}else{this.failures++;this.setConnection('reconnecting');}}
   finally{if(epoch===this.epoch)this.pollLater();}
  }
  stop(){this.running=false;this.advancing=null;clearTimeout(this.timer);this.epoch++;this.connectionState=null;}

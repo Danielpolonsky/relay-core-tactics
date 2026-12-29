@@ -4,6 +4,11 @@ import {RankedRoom} from '../dist/ranked-online.js';
 import {harness,account,request,catalog,content,E} from './chest-ui-qa-harness.mjs';
 import {projectChestInventory} from '../server/chest-economy.mjs';
 import {campaignView} from '../dist/progression/campaign.js';
+function activeSnapshot(){
+ const state=E.createMatch({objective:'assault',mode:'online',firstTeam:'S'});
+ const {contentHash,mapId,objective,familyVersion}=state;
+ return {contentHash,mapId,objective,familyVersion,state};
+}
 const fields=['version','revision','items','generals','wildcards','tracked','verifiedWins','stamps','earnedDrops','stageClears','receipts','pending'];
 async function setup(){
  const h=await harness(),token=await account(h.accountsHandler,'alice'),owner='alice',session={token,username:owner},a={session,read:()=>session};
@@ -22,7 +27,7 @@ test('account collection rejects foreign owner, private reward data or inconsist
 });
 test('ranked transport never fabricates rooms, sends ID-only authoritative command and rejects changed-token view',async()=>{
  const session={username:'alice',token:'t'},account={session,read:()=>session},calls=[],seen=[];let revision=1;
- const room=()=>({id:'A',state:{activeTeam:'S'},phase:'playing',revision});
+ const room=()=>({id:'A',...activeSnapshot(),phase:'playing',revision});
  const rq=async x=>{calls.push(x);if(x?.op==='command')revision++;return {owner:'alice',status:'matched',room:room()};};
  const transport=new RankedRoom({account,request:rq,changed:v=>seen.push(v)});
  await transport.queue('starter');assert.deepEqual(calls[0],{op:'queue',deckId:'starter'});
@@ -31,7 +36,7 @@ test('ranked transport never fabricates rooms, sends ID-only authoritative comma
 });
 test('lost match response retries exact pending command instead of generating second command id',async()=>{
  const session={username:'alice',token:'t'},account={session,read:()=>session},calls=[];let lost=true;
- const request=async x=>{calls.push(x);if(x?.op==='command'&&lost){lost=false;throw Error('network lost');}return {status:'matched',room:{id:'m1',revision:x?.op==='command'?2:1,phase:'playing',state:{activeTeam:'S'}}};};
+ const request=async x=>{calls.push(x);if(x?.op==='command'&&lost){lost=false;throw Error('network lost');}return {status:'matched',room:{id:'m1',revision:x?.op==='command'?2:1,phase:'playing',...activeSnapshot()}};};
  const r=new RankedRoom({account,request});await r.start({mode:'campaign',stageId:'rival'});
  await assert.rejects(r.command({type:'end'}),/kept for retry/);assert.ok(r.session.pending);
  await r.flush();const sent=calls.filter(x=>x?.op==='command');assert.equal(sent.length,2);assert.deepEqual(sent[0],sent[1]);assert.equal(r.session.pending,null);r.stop();
@@ -39,7 +44,7 @@ test('lost match response retries exact pending command instead of generating se
 
 test('steady status polls never repaint the entire board and a match assigned during cancel remains resumable',async()=>{
  const session={username:'alice',token:'t'},account={session,read:()=>session},connections=[];let status='queued';
- const request=async x=>{if(x?.op==='cancel')status='matched';return status==='queued'?{status}:{status,room:{id:'m',revision:1,phase:'playing',state:{activeTeam:'S'}}};};
+ const request=async x=>{if(x?.op==='cancel')status='matched';return status==='queued'?{status}:{status,room:{id:'m',revision:1,phase:'playing',...activeSnapshot()}};};
  const r=new RankedRoom({account,request,connection:s=>connections.push(s)});
  await r.queue('starter');await r.status();await r.status();assert.deepEqual(connections,['connected']);
  const matched=await r.cancel();assert.equal(matched.status,'matched');assert.equal(r.running,true);assert.equal(r.room.id,'m');r.stop();

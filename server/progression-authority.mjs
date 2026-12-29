@@ -13,6 +13,7 @@ import {createRewardMatchJournal,accountKey} from './reward-match-journal.mjs';
 import {createRankedMatchmaker,RANKED_AI_FALLBACK_MS} from './ranked-matchmaker.mjs';
 import {rankedBattleMap,rankedBotSelection} from './ranked-ai.mjs';
 import {createCollectionRoomService} from './collection-match-policy.mjs';
+import {currentRules,requireCurrentClient,compatibleRoom,refreshMessage} from '../dist/family/online-rules.js';
 import {playerView} from './rooms.mjs';
 import {projectChestInventory,projectResearch,enterRankedArena,claimArenaMilestone} from './chest-economy.mjs';
 import {rewardsDue,advanceRewards,projectRewards} from './collection-rewards.mjs';
@@ -54,8 +55,17 @@ function safeProfile(p){
 export function createProgressionAuthority({store,accountsHandler,catalog,policy=LIVE_REWARD_POLICY,allowPrivateTest=false,
  now=()=>Date.now(),journalOptions={},matchmakerOptions={},rng=randomInt,soloRandom=randomInt}={}){
  need(catalog?.byId&&store&&accountsHandler,'Missing authoritative services');
+ const content=catalog.content;
  const d={c:catalog,content,engine:E},collections=createAuthoritativeCollectionStore({store,catalog});
- const queue=createRankedMatchmaker({store,collections,rankedArenaForProfile,rankMatchArena,policy,now,selectFallback:rankedBotSelection,...matchmakerOptions});
+ const isRanked=x=>x?.kind==='ranked'||x?.kind==='ranked-ai';
+ function checkRankedSnapshot(full){
+  if(!isRanked(full))return;
+  check(full.initial.familyVersion===full.state.familyVersion&&compatibleRoom({
+   familyVersion:full.initial.familyVersion,objective:'assault',mapId:full.initial.mapId,
+   contentHash:full.contentHash,state:full.state,phase:full.state.phase==='ended'?'ended':'playing'
+  }),409,refreshMessage);
+ }
+ const queue=createRankedMatchmaker({rulesStamp:currentRules(),store,collections,rankedArenaForProfile,rankMatchArena,policy,now,selectFallback:rankedBotSelection,...matchmakerOptions});
  const journal=createRewardMatchJournal({store,engine:E,catalog,loadAccountCollection:collections.loadAccountCollection,authorizeStart:queue.authorizeStart,arenaCaps:RANKED_ARENA_CAPS,now,...journalOptions});
  queue.setJournal(journal);
  const service=createChestService({catalog,collections,journal,policy,allowPrivateTest,now,rng,
@@ -114,6 +124,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
  }
  async function readRoom(owner,entry,ticket,full=null){
   full??=await journal.serverSnapshot(entry.matchId);
+  checkRankedSnapshot(full);
   const seat=Object.keys(full.participants).find(k=>full.participants[k]===owner);
   check(seat,403,'Match does not belong to this account');
   if(full.abandonedAt){await queue.mark(ticket,'abandoned');return {status:'abandoned',kind:full.kind,matchId:full.id};}
@@ -151,8 +162,15 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   check(queue.activeFor(locked,ticket)&&locked.status!=='queued',409,'Match reservation changed; refresh');
   if(locked.status==='abandoned')return {status:'abandoned',kind:entry.kind,matchId:entry.matchId};
   let full=await journal.findSnapshot(entry.matchId);
+  // A saved journal pins its own rules. A paired ticket that never started
+  // cannot safely create a new game using a different catalog's recipes.
+  if(!full&&entry.status==='matched'&&isRanked(entry)&&ticket.spec.rulesStamp!==currentRules()){
+   await queue.mark(ticket,'abandoned');
+   return {status:'abandoned',kind:entry.kind,matchId:entry.matchId};
+  }
   if(!full&&entry.status==='matched'){await journal.begin(ticket.id);full=await journal.serverSnapshot(entry.matchId);}
   check(full,404,'Authoritative match not found');
+  checkRankedSnapshot(full);
   if(advance&&full.kind!=='ranked'&&!full.abandonedAt&&full.state.phase==='actions'&&full.state.activeTeam==='N'){
    try{await journal.advanceBot(full.id,full.revision);}catch(e){if(e.status!==409)throw e;}
    full=await journal.serverSnapshot(entry.matchId);
@@ -200,12 +218,16 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   await queue.reap(settleAndNote);
   return assigned(owner,await queue.startSolo(owner,spec));
  }
- async function command(owner,data){
+ async function command(owner,data,request){
   check(strictKeys(data,['op','matchId','revision','requestId','command'])&&matchToken(data.matchId)&&nat(data.revision)&&requestToken(data.requestId)&&
    data.command&&typeof data.command==='object'&&!Array.isArray(data.command),400,'Invalid battle command');
   const x=await queue.getEntry(owner);
   check(x&&x.matchId===data.matchId&&['matched','ended'].includes(x.status),403,'No active match belongs to this account');
   const ticket=await queue.ticketById(x.ticketId);check(ticket,409,'Match ticket unavailable');
+  if(isRanked(x)){
+   requireCurrentClient(request);
+   checkRankedSnapshot(await journal.serverSnapshot(x.matchId));
+  }
   const idle=await queue.expire(ticket);
   if(idle?.phase==='abandoned')return {status:'abandoned',kind:x.kind,matchId:x.matchId};
   // One atomic journal CAS accepts only legal moves for this actual account
@@ -218,22 +240,27 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    await enroll(owner);
    // A read-only snapshot must not execute a planner or unrelated players'
    // settlement work. Old clients still progress via a bounded single order.
-   const entry=await queue.getEntry(owner),current=entry?.status==='queued'?await queue.poll(owner):entry;
+   const entry=await queue.getEntry(owner);
+   if(entry?.status==='queued'||isRanked(entry))requireCurrentClient(request);
+   const current=entry?.status==='queued'?await queue.poll(owner):entry;
    return assigned(owner,current,{advance:new URL(request.url).searchParams.get('snapshot')!=='1'});
   }
   const a=await parse(request);
+  if(a.op==='queue'||a.op==='cancel'||a.op==='leave'&&isRanked(await queue.getEntry(owner)))requireCurrentClient(request);
   if(a.op==='queue'&&strictKeys(a,['op'],['deckId'])&&(a.deckId===undefined||safeKey(a.deckId)))return beginQueue(owner,account,a);
   if(a.op==='start'&&strictKeys(a,['op','mode'],['deckId','stageId'])&&['solo','campaign','arena'].includes(a.mode)&&
    (a.deckId===undefined||safeKey(a.deckId))&&(a.mode==='solo'?a.stageId===undefined:safeKey(a.stageId)))return beginSolo(owner,account,a);
   if(a.op==='cancel'&&strictKeys(a,['op'])){await queue.cancel(owner);return {status:'idle'};}
   if(a.op==='leave'&&strictKeys(a,['op']))return leave(owner);
-  if(a.op==='command')return command(owner,a);
+  if(a.op==='command')return command(owner,a,request);
   if(a.op==='advance'&&strictKeys(a,['op','matchId','revision'])&&matchToken(a.matchId)&&nat(a.revision)){
    const x=await queue.getEntry(owner);check(x&&x.matchId===a.matchId&&['matched','ended'].includes(x.status),403,'No active match belongs to this account');
    const ticket=await queue.ticketById(x.ticketId);check(ticket,409,'Match ticket unavailable');
+   if(isRanked(x))requireCurrentClient(request);
    const expired=await queue.expire(ticket);
    if(expired?.phase==='abandoned')return {status:'abandoned',kind:x.kind,matchId:x.matchId};
    const full=await journal.serverSnapshot(x.matchId);
+   checkRankedSnapshot(full);
    check(full.kind!=='ranked'&&full.participants.S===owner,403,'Only your assigned AI may be advanced');
    if(!full.abandonedAt&&full.state.phase==='actions'&&full.state.activeTeam==='N'&&full.revision===a.revision){
     try{await journal.advanceBot(full.id,a.revision);}catch(e){if(e.status!==409)throw e;}

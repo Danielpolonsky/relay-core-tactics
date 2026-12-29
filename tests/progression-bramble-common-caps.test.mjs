@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/engine.js';
-import C from '../dist/content.json' with {type:'json'};
+import C from './legacy-content.mjs';
 import Canon from './progression-bramble-common-canonical.json' with {type:'json'};
 import {bindings as common} from '../dist/progression/bramble-common.js';
 import {bindings as orders} from '../dist/progression/bramble-orders.js';

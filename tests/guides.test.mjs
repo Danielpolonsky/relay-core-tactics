@@ -45,15 +45,25 @@ test('Every printed action has supported explanations in both modes',()=>{
 });
 test('Current rules agree with the explanations shown to new players',()=>{
  const gates=catalog.rows.flatMap(x=>x.milestones);
- assert.deepEqual([source.characters.length,source.generals.length,source.cards.length,source.cards.filter(c=>c.kind==='signature').length,source.cards.filter(c=>c.kind==='common').length,source.buildings.length,new Set(source.characters.map(c=>c.passive.type)).size,gates.length,gates.flatMap(m=>m.choices).length],[100,4,186,94,92,11,22,870,1740]);
+ assert.deepEqual([source.characters.length,source.generals.length,source.cards.length,source.cards.filter(c=>c.kind==='signature').length,source.cards.filter(c=>c.kind==='common').length,source.buildings.length,new Set(source.characters.map(c=>c.passive.type)).size,gates.length,gates.flatMap(m=>m.choices).length],[100,4,276,184,92,11,4,870,1740]);
  assert.deepEqual(Object.values(catalog.rules.wildcardUnit),[2,3,4,6,12]);
  assert.equal(catalog.rules.allowRespec,true);
  assert.equal(catalog.rows.find(r=>r.id==='zip').milestones[0].choices[0].name,'Slip guard');
  assert.deepEqual(RANKED_ARENAS.map(a=>[a.threshold,a.cap]),[[0,4],[500,6],[1200,10],[2400,15],[4200,15]]);
  assert.equal(LIVE_REWARD_POLICY.maxRewardedMatchesPerDay,40);
  assert.equal(LIVE_REWARD_POLICY.maxChestsPerDay,20);
- assert.equal(E.CH.volt.signatureCardIds[0],'sig_volt_capacitor');
- assert.deepEqual(E.CH.ram.signatureCardIds,[]);
+ assert.equal(E.CH.volt.signatureCardIds[0],'family_volt');
+ assert.deepEqual(E.CH.ram.signatureCardIds,['family_ram']);
+ assert.equal(source.families.length,15);
+ assert.equal(source.characters.filter(c=>c.active&&c.neutral).length,18);
+ assert.equal(source.cards.filter(c=>!c.legacy&&c.kind==='signature').length,90);
+ E.withLegacy(()=>{
+  assert.equal(E.C.cards.length,186);
+  assert.equal(E.C.cards.filter(c=>c.kind==='signature').length,94);
+  assert.equal(new Set(E.C.characters.map(c=>c.passive.type)).size,22);
+  assert.equal(E.CH.volt.signatureCardIds[0],'sig_volt_capacitor');
+  assert.deepEqual(E.CH.ram.signatureCardIds,[]);
+ });
 });
 test('Every settings replay maps to a real lesson with no purchase or mutation targets',()=>{
  assert.deepEqual(Object.keys(G.titles).sort(),[...Object.keys(screens),...Object.keys(factions),'heist1','heist2'].sort());

@@ -1,0 +1,812 @@
+[
+ {
+  "id": "loom",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_loom",
+   "energy": 1
+  }
+ },
+ {
+  "id": "glint",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_glint",
+   "energy": 2
+  }
+ },
+ {
+  "id": "relay",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_relay",
+   "energy": 1
+  }
+ },
+ {
+  "id": "parallax",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_parallax",
+   "energy": 2
+  }
+ },
+ {
+  "id": "crossbar",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_crossbar",
+   "energy": 1
+  }
+ },
+ {
+  "id": "spark",
+  "faction": "Circuit",
+  "family": "Mirrors",
+  "signature": {
+   "id": "family_spark",
+   "energy": 1
+  }
+ },
+ {
+  "id": "patch",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_patch",
+   "energy": 1
+  }
+ },
+ {
+  "id": "architect",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_architect",
+   "energy": 4
+  }
+ },
+ {
+  "id": "volt",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_volt",
+   "energy": 1
+  }
+ },
+ {
+  "id": "coil",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_coil",
+   "energy": 2
+  }
+ },
+ {
+  "id": "bastion",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_bastion",
+   "energy": 1
+  }
+ },
+ {
+  "id": "solder",
+  "faction": "Circuit",
+  "family": "Engineers",
+  "signature": {
+   "id": "family_solder",
+   "energy": 1
+  }
+ },
+ {
+  "id": "hook",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_hook",
+   "energy": 2
+  }
+ },
+ {
+  "id": "gantry",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_gantry",
+   "energy": 1
+  }
+ },
+ {
+  "id": "ram",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_ram",
+   "energy": 1
+  }
+ },
+ {
+  "id": "rook",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_rook",
+   "energy": 2
+  }
+ },
+ {
+  "id": "gyre",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_gyre",
+   "energy": 3
+  }
+ },
+ {
+  "id": "ohm",
+  "faction": "Circuit",
+  "family": "Magnets",
+  "signature": {
+   "id": "family_ohm",
+   "energy": 2
+  }
+ },
+ {
+  "id": "brood",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_brood",
+   "energy": 1
+  }
+ },
+ {
+  "id": "oracle",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_oracle",
+   "energy": 1
+  }
+ },
+ {
+  "id": "vesper",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_vesper",
+   "energy": 1
+  }
+ },
+ {
+  "id": "puffball",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_puffball",
+   "energy": 2
+  }
+ },
+ {
+  "id": "prism",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_prism",
+   "energy": 2
+  }
+ },
+ {
+  "id": "tick",
+  "faction": "Bloom",
+  "family": "Sporecasters",
+  "signature": {
+   "id": "family_tick",
+   "energy": 1
+  }
+ },
+ {
+  "id": "cordyx",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_cordyx",
+   "energy": 3
+  }
+ },
+ {
+  "id": "cuckoo",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_cuckoo",
+   "energy": 1
+  }
+ },
+ {
+  "id": "eclipse",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_eclipse",
+   "energy": 3
+  }
+ },
+ {
+  "id": "nightcap",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_nightcap",
+   "energy": 3
+  }
+ },
+ {
+  "id": "nexus",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_nexus",
+   "energy": 2
+  }
+ },
+ {
+  "id": "molt",
+  "faction": "Bloom",
+  "family": "Puppeteers",
+  "signature": {
+   "id": "family_molt",
+   "energy": 2
+  }
+ },
+ {
+  "id": "gulper",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_gulper",
+   "energy": 2
+  }
+ },
+ {
+  "id": "grafter",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_grafter",
+   "energy": 1
+  }
+ },
+ {
+  "id": "mycel",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_mycel",
+   "energy": 2
+  }
+ },
+ {
+  "id": "barnacle",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_barnacle",
+   "energy": 1
+  }
+ },
+ {
+  "id": "leech",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_leech",
+   "energy": 2
+  }
+ },
+ {
+  "id": "lichen",
+  "faction": "Bloom",
+  "family": "Hosts",
+  "signature": {
+   "id": "family_lichen",
+   "energy": 2
+  }
+ },
+ {
+  "id": "teasel",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_teasel",
+   "energy": 2
+  }
+ },
+ {
+  "id": "filbert",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_filbert",
+   "energy": 1
+  }
+ },
+ {
+  "id": "hickory",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_hickory",
+   "energy": 2
+  }
+ },
+ {
+  "id": "bramble",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_bramble",
+   "energy": 1
+  }
+ },
+ {
+  "id": "cleaver",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_cleaver",
+   "energy": 1
+  }
+ },
+ {
+  "id": "bracken",
+  "faction": "Bramblefolk",
+  "family": "Trappers",
+  "signature": {
+   "id": "family_bracken",
+   "energy": 2
+  }
+ },
+ {
+  "id": "burrow",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_burrow",
+   "energy": 2
+  }
+ },
+ {
+  "id": "waykeeper",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_waykeeper",
+   "energy": 1
+  }
+ },
+ {
+  "id": "pip",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_pip",
+   "energy": 1
+  }
+ },
+ {
+  "id": "maple",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_maple",
+   "energy": 1
+  }
+ },
+ {
+  "id": "scout",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_scout",
+   "energy": 1
+  }
+ },
+ {
+  "id": "tuck",
+  "faction": "Bramblefolk",
+  "family": "Burrowers",
+  "signature": {
+   "id": "family_tuck",
+   "energy": 1
+  }
+ },
+ {
+  "id": "hazel",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_hazel",
+   "energy": 1
+  }
+ },
+ {
+  "id": "kingnut",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_kingnut",
+   "energy": 2
+  }
+ },
+ {
+  "id": "juniper",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_juniper",
+   "energy": 1
+  }
+ },
+ {
+  "id": "sumac",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_sumac",
+   "energy": 2
+  }
+ },
+ {
+  "id": "oak",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_oak",
+   "energy": 2
+  }
+ },
+ {
+  "id": "nib",
+  "faction": "Bramblefolk",
+  "family": "Quartermasters",
+  "signature": {
+   "id": "family_nib",
+   "energy": 1
+  }
+ },
+ {
+  "id": "flurry",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_flurry",
+   "energy": 2
+  }
+ },
+ {
+  "id": "icicle",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_icicle",
+   "energy": 2
+  }
+ },
+ {
+  "id": "sleet",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_sleet",
+   "energy": 2
+  }
+ },
+ {
+  "id": "hail",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_hail",
+   "energy": 2
+  }
+ },
+ {
+  "id": "hoarfang",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_hoarfang",
+   "energy": 1
+  }
+ },
+ {
+  "id": "glaze",
+  "faction": "Rimebound",
+  "family": "Winterborn",
+  "signature": {
+   "id": "family_glaze",
+   "energy": 1
+  }
+ },
+ {
+  "id": "cairn",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_cairn",
+   "energy": 3
+  }
+ },
+ {
+  "id": "breakwater",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_breakwater",
+   "energy": 4
+  }
+ },
+ {
+  "id": "rimeguard",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_rimeguard",
+   "energy": 2
+  }
+ },
+ {
+  "id": "permafrost",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_permafrost",
+   "energy": 2
+  }
+ },
+ {
+  "id": "auger",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_auger",
+   "energy": 2
+  }
+ },
+ {
+  "id": "tallow",
+  "faction": "Rimebound",
+  "family": "Ridgewrights",
+  "signature": {
+   "id": "family_tallow",
+   "energy": 3
+  }
+ },
+ {
+  "id": "sextant",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_sextant",
+   "energy": 2
+  }
+ },
+ {
+  "id": "aurora",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_aurora",
+   "energy": 2
+  }
+ },
+ {
+  "id": "whiteout",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_whiteout",
+   "energy": 2
+  }
+ },
+ {
+  "id": "toll",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_toll",
+   "energy": 2
+  }
+ },
+ {
+  "id": "hush",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_hush",
+   "energy": 3
+  }
+ },
+ {
+  "id": "brume",
+  "faction": "Rimebound",
+  "family": "Forecasters",
+  "signature": {
+   "id": "family_brume",
+   "energy": 2
+  }
+ },
+ {
+  "id": "fresnel",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_fresnel",
+   "energy": 2
+  }
+ },
+ {
+  "id": "flint",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_flint",
+   "energy": 1
+  }
+ },
+ {
+  "id": "scrapper",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_scrapper",
+   "energy": 1
+  }
+ },
+ {
+  "id": "maw",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_maw",
+   "energy": 2
+  }
+ },
+ {
+  "id": "lancet",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_lancet",
+   "energy": 2
+  }
+ },
+ {
+  "id": "longcoil",
+  "faction": "Neutral",
+  "family": "Strikers",
+  "signature": {
+   "id": "family_longcoil",
+   "energy": 2
+  }
+ },
+ {
+  "id": "willow",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_willow",
+   "energy": 1
+  }
+ },
+ {
+  "id": "tusk",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_tusk",
+   "energy": 1
+  }
+ },
+ {
+  "id": "carapace",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_carapace",
+   "energy": 1
+  }
+ },
+ {
+  "id": "snowcap",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_snowcap",
+   "energy": 2
+  }
+ },
+ {
+  "id": "thorn",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_thorn",
+   "energy": 2
+  }
+ },
+ {
+  "id": "sentinel",
+  "faction": "Neutral",
+  "family": "Guardians",
+  "signature": {
+   "id": "family_sentinel",
+   "energy": 1
+  }
+ },
+ {
+  "id": "zip",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_zip",
+   "energy": 2
+  }
+ },
+ {
+  "id": "dart",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_dart",
+   "energy": 1
+  }
+ },
+ {
+  "id": "wisp",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_wisp",
+   "energy": 1
+  }
+ },
+ {
+  "id": "drift",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_drift",
+   "energy": 2
+  }
+ },
+ {
+  "id": "outrider",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_outrider",
+   "energy": 2
+  }
+ },
+ {
+  "id": "skiff",
+  "faction": "Neutral",
+  "family": "Runners",
+  "signature": {
+   "id": "family_skiff",
+   "energy": 2
+  }
+ }
+]

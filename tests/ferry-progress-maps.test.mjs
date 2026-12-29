@@ -1,6 +1,7 @@
+import {rulesHeaders} from '../dist/family/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {memory,starter} from './chest-ui-qa-harness.mjs';
+import {memory} from './chest-ui-qa-harness.mjs';
 import content from '../dist/content.json' with {type:'json'};
 import * as E from '../dist/engine.js';
 import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
@@ -12,7 +13,7 @@ import {createRoomsHandler} from '../server/rooms.mjs';
 import {rankedArenaForProfile,rankMatchArena,LIVE_REWARD_POLICY,RANKED_ARENA_CAPS} from '../server/release-economy.mjs';
 
 const ranked=['atrium','depot','crosscut','causeway','narrows'];
-const original={...content,maps:content.maps.filter(m=>ranked.slice(0,3).includes(m.id))};
+const starter=f=>E.completeDeck(E.C.assaultPresets.find(d=>d.id==='assault_'+f+'_easy'));
 const catalog=releaseProgressionCatalog(),d={content,engine:E,c:catalog};
 const player=f=>chooseStarter(d,prepareAccountCollection(d),f);
 E.configure(content);
@@ -84,8 +85,15 @@ test('server-assigned human and AI ranked tickets lock every tested board indepe
  }
 });
 
+// The three-board journal and its intervening map update both predate families.
+const activeContent=content;
+{
+const catalog=releaseProgressionCatalog().legacyCatalog,content=catalog.content;
+const original={...content,maps:content.maps.filter(m=>ranked.slice(0,3).includes(m.id))};
+const d={content,engine:E,c:catalog};
+const player=f=>chooseStarter(d,prepareAccountCollection(d),f);
 test('real three-board save and in-flight journal survive the map expansion, never a different rule set',async t=>{
- t.after(()=>E.configure(content));
+ t.after(()=>E.configure(activeContent));
  E.configure(original);
  const saved=original.maps.map(m=>E.apply(E.createMatch({objective:'assault',mapId:m.id}),{type:'end'}));
  const store=memory(),profile=player('robots');
@@ -115,12 +123,12 @@ test('real three-board save and in-flight journal survive the map expansion, nev
 });
 
 test('friend lobby started after update can resume but stale clients cannot create new matches',async t=>{
- t.after(()=>E.configure(content));
+ t.after(()=>E.configure(activeContent));
  E.configure(original);
  const handler=createRoomsHandler(memory());
  const call=async(seat,body,status=200)=>{
   const res=await handler(new Request('https://relay.test/api/rooms',{method:'POST',
-   headers:{authorization:'Bearer '+seat.repeat(64)},body:JSON.stringify(body)}));
+   headers:{...rulesHeaders(),authorization:'Bearer '+seat.repeat(64)},body:JSON.stringify(body)}));
   const result=await res.json();
   assert.equal(res.status,status,JSON.stringify(result));
   return result;
@@ -135,3 +143,4 @@ test('friend lobby started after update can resume but stale clients cannot crea
  assert.equal(battle.contentHash,E.CONTENT_HASH);
  assert.equal((await call('b',{op:'get',roomId})).state.mapId,'depot');
 });
+}

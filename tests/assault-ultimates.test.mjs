@@ -3,7 +3,7 @@ import {createBoardTest} from '../dist/board-test.js';
 import {createTraining} from '../dist/training.js';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
-import content from '../dist/content.json' with {type:'json'};
+import content from './legacy-content.mjs';
 const E = await import('../dist/engine.js');
 const {createBot, chooseAction} = await import('../dist/bot.js');
 const {edgeBotOrder} = await import('../server/edge-bot.mjs');

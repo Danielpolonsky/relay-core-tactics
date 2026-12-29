@@ -1,3 +1,8 @@
+import {deniedStep,fieldOrders,fieldChoices,familyValue,extraRange} from './family/bot-evaluation.js';
+// Engine commands select their own version. Search also reads live definition
+// bindings outside commands (including for hidden-hand sampling and scoring).
+const legacyView=s=>C?.familyVersion===1&&s.familyVersion===undefined;
+const boundedMatch=s=>s.familyVersion===1||s.collectionRules;
 import {C,CH,CA,alive,other,dist,side,carries,shortestDistance,legalActions,prepareSearchSnapshot,apply,los,contested,isAssault,general,jabPower,speed,cells,jabRange,structures,powered,buildingActive,surrounded,personalCards,circuit,frozen,warmed,paths,moveRange,unitMaxHealth,matchCardDefinition,dirs,blocked,homeAllowed,free} from './engine.js';
 import {practiceBot,opponentStyleValue,opponentActionBonus} from './bot-opponents.js';
 // Evaluation repeatedly asks about the same visible pieces. Cache lists only
@@ -28,7 +33,8 @@ function infrastructureValue(s,t){let score=0;for(const b of visibleStructures(s
 function coreEvaluate(s,team,style=null){
  if(s.phase==='ended')return s.winner===team?1e6:s.winner===other(team)?-1e6:0;
  const previous=evaluationContext;evaluationContext={s,units:alive(s),buildings:structures(s)};
- try{return evaluatePosition(s,team)+(style?opponentStyleValue(s,team,style):0);}finally{evaluationContext=previous;}
+ if(s.familyVersion===1&&team==='N'&&!style)style=practiceBot(s);
+ try{return evaluatePosition(s,team)+familyValue(s,team,Rules)+(style?opponentStyleValue(s,team,style):0);}finally{evaluationContext=previous;}
 }
 function evaluatePosition(s,team){const foe=other(team);if(isAssault(s))return assaultValue(s,team);let score=(s.players[team].score-s.players[foe].score)*1200;
  for(const t of [team,foe]){const sign=t===team?1:-1,us=visibleAlive(s,t),them=visibleAlive(s,other(t));score+=sign*(infrastructureValue(s,t)+us.reduce((n,u)=>n+u.health*4+u.shield*2.4+(u.power||0)*2.5-(u.mark?3:0)-(u.spores||0)*3-(u.root?4:0)-coldPenalty(s,u)+(warmed(s,u)?1:0),0)+(s.zones||[]).filter(z=>z.team===t).length*2);score-=sign*(3-us.length)*36;
@@ -88,7 +94,8 @@ function publicBoard(state,team){
  return result;
 }
 export function createSearchState(state,sample=0,knownPeek=null){
- if(!state.collectionRules)return legacyCreateSearchState(state,sample);
+ if(legacyView(state))return Rules.withLegacy(()=>createSearchState(state,sample,knownPeek));
+ if(!boundedMatch(state))return legacyCreateSearchState(state,sample);
  const {players,cardInstances}=state,team=state.activeTeam,foe=other(team),board=publicBoard(state,team);
  const result={...board,players:{},cardInstances:{},rngByTeam:{S:1,N:1},history:[],events:[]};
  const own=players[team],enemy=players[foe],peek=knownPeek??ownPeek(state);
@@ -215,7 +222,9 @@ function partitions(s,limit){
   const actors=members.filter(a=>!a.isGeneral&&(d.actor==='anyFriendly'||d.actor===a.characterId));
   // A common card may be cast by four crew; round-robin across the cards at
   // each actor index rather than spend the entire budget on the first caster.
-  if(actors.length)card.push(actors.map(a=>mk(trained?'evo-card':'card',{cardId:id,actorId:a.id},trained?3:1)));
+  const signature=s.familyVersion===1&&d.effect.handler==='mantle';
+  if(signature&&!trained&&d.energy>p.energy)continue;
+  if(actors.length)card.push(actors.map(a=>mk(signature?'signature':trained?'evo-card':'card',{cardId:id,actorId:a.id},signature||trained?3:1)));
  }
  const cards=roundRobin(card.sort((a,b)=>b[0].prio-a[0].prio));
  if(p.energy){for(const b of visibleStructures(s,team)){if(['turret','cannon'].includes(b.kind))build.push(mk('fire',{mode:'fire',buildingId:b.id},2));if(b.kind==='gate'||b.kind==='tunnel')build.push(mk('travel',{mode:'travel',buildingId:b.id}));if(b.health<unitMaxHealth(b))help.push(mk('repair',{mode:'repair',buildingId:b.id}));}
@@ -223,7 +232,8 @@ function partitions(s,limit){
  if(s.bloomEscrows?.length||s.bcFields?.length||s.bownActive||Object.values(s.units).some(u=>u.team===team&&(u.packReserve||u.bcReceipts||u.bown)))for(const mode of ['brambleRelease','packTransfer','ownedBrambleMove','nominateMender'])utility.push(mk('support',{mode}));
  // Major lanes alternated on the first pass; deepening a single hand card
  // cannot consume the allowance belonging to defense, movement, or paid Jab.
- return {parts:roundRobin([end,jab,cards,move,help,build,utility]),members,foes,goal};
+ const orders=Array.from(fieldOrders(s),order=>({group:'field',order,prio:3}));
+ return {parts:roundRobin([end,jab,cards,move,help,build,orders,utility]),members,foes,goal};
 }
 function actualCandidate(s,a,b){if(!b.take('attempt'))return null;try{return {action:a,state:apply(s,a,{record:false})};}catch{return null;}}
 // Objective probes choose a small number of directional routes based solely on
@@ -258,7 +268,7 @@ function directedRoutes(s,a,max,cross,b,goal,limit=2){
   const next=[],counts=new Map();
   for(const path of beam){for(const dir of dirs){if(!b.take('generate'))return found.sort((x,y)=>rank(x)-rank(y)).slice(0,limit);
    const p=endpoint(path),q={q:p.q+dir.q,r:p.r+dir.r},k=pkey(q),occ=occupied.get(k);
-   if(blocked(s,q)||!homeAllowed(s,a,q)||pkey(a.position)===k||path.some(z=>pkey(z)===k)||occ&&(!cross||occ.team!==a.team||occ.isBuilding))continue;
+   if(blocked(s,q)||deniedStep(s,a,p,q,Rules)||!homeAllowed(s,a,q)||pkey(a.position)===k||path.some(z=>pkey(z)===k)||occ&&(!cross||occ.team!==a.team||occ.isBuilding))continue;
    const line=[...path,q];next.push(line);if(!occ)found.push(line);
   }}
   next.sort((x,y)=>rank(x)-rank(y));
@@ -361,7 +371,7 @@ function tacticalProbe(s,members,foes,goal,b){
  // Immediate lethal/general defense probes and long useful routes are not
  // biased by the engine's lexicographic target or short-path enumeration.
  const targetRank=v=>Number(v===enemyGeneral)*1000-10*v.health-2*v.shield+Number(carries(s,v))*500;
- for(const a of members){if(!budgetLeft(b))break;if(a.basicJabTurn===s.globalTurn)continue;const ts=foes.filter(t=>dist(a.position,t.position)<=jabRange(a)).sort((x,y)=>targetRank(y)-targetRank(x));
+ for(const a of members){if(!budgetLeft(b))break;if(a.basicJabTurn===s.globalTurn)continue;const ts=foes.filter(t=>dist(a.position,t.position)<=jabRange(a)+(s.familyVersion===1?extraRange(s,a):0)).sort((x,y)=>targetRank(y)-targetRank(x));
   for(const t of ts.slice(0,2)){const x=actualCandidate(s,{type:'basic',action:'jab',actorId:a.id,targetId:t.id},b);if(x)out.push(x);}
  }
  if(goal)for(const a of members){if(!budgetLeft(b))break;if(a.basicMoveTurn===s.globalTurn||a.isGeneral||a.root)continue;
@@ -379,17 +389,22 @@ function enumerate(s,b,{root=false,reply=false,onAccepted=null}={}){
  const r=b.remaining(),probe=sliceBudget(b,Math.max(2,Math.min(16,Math.floor(r.attempts*.18))),Math.max(16,Math.floor(r.work*.16)));
  const probes=tacticalProbe(s,members,foes,goal,probe);b.record('direct',probes);for(const x of probes)add(x);
  const initial=b.remaining(),attemptQuota=Math.max(3,Math.min(root?12:8,Math.floor(initial.attempts/Math.max(1,parts.length))||3)),workQuota=Math.max(100,attemptQuota*65);
+ const query=(part,local)=>part.order?fieldChoices(s,part.order,Rules,local):
+  legalActions(s,{...part.opts,withStates:true,deployHexes:deployChoices,includeCrewEvolutions:true,searchBudget:local});
  const visited=[];
  for(const part of parts){if(!budgetLeft(b))break;
-  const n=part.prio>=2?attemptQuota+2:attemptQuota,local=sliceBudget(b,n,workQuota+part.prio*8);
-  const rows=legalActions(s,{...part.opts,withStates:true,deployHexes:deployChoices,includeCrewEvolutions:true,searchBudget:local});
-  b.record(part.group,rows);for(const x of rows)add(x);visited.push({part,found:rows.length,variants:rows.filter(x=>hasVariant(x.action)).length});
+  // Each ridge placement rebuilds the safe terrain graph twice. Sample a
+  // few complete choices, then leave the remaining probes to other orders.
+  const ridge=part.group==='signature'&&s.units[part.opts.actorId].characterId==='cairn';
+  const n=ridge?(root&&!reply?4:2):part.prio>=2?attemptQuota+2:attemptQuota,local=sliceBudget(b,n,workQuota+part.prio*8);
+  const rows=query(part,local);
+  b.record(part.group,rows);for(const x of rows)add(x);if(!ridge)visited.push({part,found:rows.length,variants:rows.filter(x=>hasVariant(x.action)).length});
  }
  // If a category's first slice exposed an interesting evolved order, deepen
  // it once with the remaining work. Revisited prefix attempts still count.
- if(root&&!reply&&budgetLeft(b))for(const item of visited.filter(v=>v.found&&v.part.prio>=2).sort((a,b)=>b.variants-a.variants||b.part.prio-a.part.prio)){
+ if(root&&!reply&&budgetLeft(b))for(const item of visited.filter(v=>v.part.group==='signature'||v.found&&v.part.prio>=2).sort((a,b)=>b.variants-a.variants||b.part.prio-a.part.prio)){
   if(!budgetLeft(b))break;const remain=b.remaining(),local=sliceBudget(b,Math.min(36,remain.attempts),Math.min(2500,remain.work));
-  const rows=legalActions(s,{...item.part.opts,withStates:true,deployHexes:deployChoices,includeCrewEvolutions:true,searchBudget:local});b.record(item.part.group,rows);for(const x of rows)add(x);
+  const rows=query(item.part,local);b.record(item.part.group,rows);for(const x of rows)add(x);
  }
  return out;
 }
@@ -412,7 +427,10 @@ function boundedTurn(s,settings,b,hideDraws=false,knownPeek=[],reply=false,onCan
   const phaseAttempts=level===0&&depth>1?Math.floor(remaining.attempts*.67):remaining.attempts,phaseWork=level===0&&depth>1?Math.floor(remaining.work*.67):remaining.work;
   const phase=sliceBudget(b,Math.max(1,phaseAttempts),Math.max(1,phaseWork));
   for(let i=0;i<beam.length&&budgetLeft(phase);i++){
-   const node=beam[i],r=phase.remaining(),left=beam.length-i,local=sliceBudget(phase,Math.ceil(r.attempts/left),Math.ceil(r.work/left));
+   const node=beam[i],r=phase.remaining(),left=beam.length-i;
+   // Keep a few probes for the end-of-turn shortlist on a busy family board.
+   const reserve=s.familyVersion===1?Math.min(settings.plans+3,Math.floor(r.attempts/4)):0;
+   const local=sliceBudget(phase,Math.ceil((r.attempts-reserve)/left),Math.ceil(Math.max(1,r.work-4*reserve)/left));
    const accepted=hideDraws&&level===0&&onCandidate?x=>{const a=x.action;if(a.rimeSignature?.id===whiteoutPeek&&!knownPeek.includes(a.rimeSignature.bottom))return;const value=x.score=evaluate(x.state,team)+peekPreference(node.s,a,knownPeek);if(value>bestProvisional){bestProvisional=value;onCandidate(a);}}:null;
    for(const result of enumerate(node.s,local,{root:level===0,reply,onAccepted:accepted})){const {action:a,state:ns}=result;
     if(hideDraws&&a.rimeSignature?.id===whiteoutPeek&&!knownPeek.includes(a.rimeSignature.bottom))continue;
@@ -451,11 +469,11 @@ function cycleCard(s){
 
 function choosePlan(state,{difficulty=state.difficulty||'standard',diagnostics=null,bounded=false,onCandidate=null}={}){
  if(state.phase!=='actions')return [{type:'end'}];
- const profile=difficultyProfile(difficulty);if(profile.id!=='standard'&&!bounded)return exactEvolvedChoosePlan(state,{difficulty});
+ const profile=difficultyProfile(difficulty);if(state.familyVersion!==1&&profile.id!=='standard'&&!bounded)return exactEvolvedChoosePlan(state,{difficulty});
  const settings=EVOLVED_SEARCH_LIMITS[profile.id],budget=makeBudget(settings.attempts,settings.work),team=state.activeTeam;
  const peekCommands=[],knownPeek=ownPeek(state,budget,peekCommands),s=createSearchState(state,0,knownPeek);
  const report=(result,details={})=>{if(diagnostics)Object.assign(diagnostics,{...budget.used,limits:budget.limits,...details});return result;};
- if(!s.players[team].energy){const id=cycleCard(s);if(id)return report([{type:'cycle',cardId:id}],{cycled:true});}
+ if(!s.players[team].energy&&fieldOrders(s).next().done){const id=cycleCard(s);if(id)return report([{type:'cycle',cardId:id}],{cycled:true});}
  const r=budget.remaining(),share=settings.replies?.64:1,root=sliceBudget(budget,Math.floor(r.attempts*share),Math.floor(r.work*share));
  let provisionalChecks=0;const safeCandidate=typeof onCandidate==='function'?a=>{if(provisionalChecks>=12)return;try{provisionalChecks++;apply(state,a,{record:false});onCandidate(a);}catch{}}:null;
  const verifyKnownWin=commands=>{try{if(commands.length!==2||!knownDrawSelection(commands[0],knownPeek)||!root.take('attempt'))return false;const after=apply(state,commands[0],{record:false});if(!after.players[team].hand.includes(knownDrawSelection(commands[0],knownPeek))||!root.take('attempt'))return false;return apply(after,commands[1],{record:false}).winner===team;}catch{return false;}};
@@ -567,13 +585,14 @@ function exactEvolvedChoosePlan(state,{difficulty=state.difficulty||'standard'}=
  return best.commands.length?best.commands:[best.first];
 }
 
-function coreChooseAction(state,options){return (state.collectionRules?choosePlan(state,options):legacyChoosePlan(state,options))[0];}
+function coreChooseAction(state,options){return (boundedMatch(state)?choosePlan(state,options):legacyChoosePlan(state,options))[0];}
 
 // The worker follows the plan it just evaluated instead of repeating an entire
 // search after each animation. A draw, changed board, undo, new difficulty or
 // turn always invalidates it. No cache is shared between opponents/matches.
 export function botVisibleKey(s){
- if(!s.collectionRules)return legacyVisibleKey(s);
+ if(legacyView(s))return Rules.withLegacy(()=>botVisibleKey(s));
+ if(!boundedMatch(s))return legacyVisibleKey(s);
  const team=s.activeTeam,board=publicBoard(s,team),own=s.players[team];
  const players=Object.fromEntries(Object.entries(s.players).map(([seat,p])=>{const {hand,drawPile,...pub}=p;
   return [seat,{...pub,hand:seat===team?hand:hand.length,drawCount:drawPile.length,revealed:[...p.discardPile,...(seat===team?hand:[]),...visibleStructures(s,seat).map(b=>b.cardId)].map(id=>[id,s.cardInstances[id]])}];
@@ -735,11 +754,20 @@ function legacyCreateBot(){
  };
 }
 
-function coreCreateBot(options={}){const legacy=legacyCreateBot(),evolved=evolvedCreateBot(options);return state=>state.collectionRules?evolved(state):legacy(state);}
+function coreCreateBot(options={}){const legacy=legacyCreateBot(),evolved=evolvedCreateBot(options);return state=>boundedMatch(state)?evolved(state):legacy(state);}
 
 import * as Rules from './engine.js';
 import {installBot} from './ultimate-bot.js';
 const UltimateBot=installBot(Rules,{chooseAction:coreChooseAction,createBot:coreCreateBot,evaluate:coreEvaluate});
-export function evaluate(state,team,style){return UltimateBot.evaluate(state,team,style);}
-export function chooseAction(state,options){return UltimateBot.chooseAction(state,options);}
-export function createBot(options){return UltimateBot.createBot(options);}
+export function evaluate(state,team,style){
+ if(legacyView(state))return Rules.withLegacy(()=>UltimateBot.evaluate(state,team,style));
+ return UltimateBot.evaluate(state,team,style);
+}
+export function chooseAction(state,options){
+ if(legacyView(state))return Rules.withLegacy(()=>UltimateBot.chooseAction(state,options));
+ return UltimateBot.chooseAction(state,options);
+}
+export function createBot(options){
+ const choose=UltimateBot.createBot(options);
+ return state=>legacyView(state)?Rules.withLegacy(()=>choose(state)):choose(state);
+}

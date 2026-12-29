@@ -49,7 +49,7 @@ test('an earned branch stays visible without copies and clears after equipping',
  assert.deepEqual(api.view(id).milestones[0].choices.map(c=>c.ready),[false,true])
  assert.match(render(),/Evolution available now\./)
  assert.match(render(),/No stat change\. Next evolution at Lv 8\./)
- profile=applyCommand(catalog,profile,{type:'evolve',id,evolutionId:'patch.1.b'})
+ profile=applyCommand(catalog,profile,{type:'evolve',id,evolutionId:api.view(id).milestones[0].choices[1].id})
  assert.doesNotMatch(render(),/Evolution available now/)
  assert.match(render(),/Next evolution at Lv 8\./)
 })

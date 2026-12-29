@@ -1,3 +1,4 @@
+import legacyFixture from './legacy-content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {newCollection,viewItem,applyCommand,settleArena,grandfatherDecks,validat
 import {composeMatch} from '../dist/progression/match.js';
 import {openProgression} from '../dist/progression/storage.js';
 import {CARD_RARITY,UNIT_RARITY} from '../dist/rarity.js';
-const content=JSON.parse(readFileSync(new URL('../dist/content.json',import.meta.url))); E.configure(content);
+const content=structuredClone(legacyFixture); E.configure(content);
 const rules={...MILESTONES,id:'test-not-shipping',costs:Object.fromEntries(TIERS.map((t,i)=>[t,Array.from({length:14},(_,j)=>2*(j+1)*(5-i))])),winsPerDrop:3,copiesPerDrop:2};
 const curve=(b)=>Array.from({length:15},(_,i)=>b+Math.floor((i+1)/3));
 const growth=(path,b)=>({path,label:path,values:curve(b)});

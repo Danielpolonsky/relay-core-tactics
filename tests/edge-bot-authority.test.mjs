@@ -85,8 +85,9 @@ test('Winter Pass routes through the opening from both sides even when the first
 });
 test('A clear route from every open hex reaches the opposing general at all three speeds',()=>{
  const crew=setGeneral(authoredDeck(d,'assault_signal_chain'));
+ assert.deepEqual(['volt','spark','zip'].map(id=>E.CH[id].moveSpeed),[1,2,3]);
  let cases=0;
- for(const {id:mapId} of C.maps)for(const team of ['S','N'])for(const name of ['fuse','spark','zip']){
+ for(const {id:mapId} of C.maps)for(const team of ['S','N'])for(const name of ['volt','spark','zip']){
   const s=E.createMatch({south:crew,north:crew,objective:'assault',mapId,deploymentMode:'paid',difficulty:'standard',firstTeam:team});
   const player=s.players[team],unit=s.units[team+':'+name],goal=E.general(s,E.other(team)).position;
   player.drawPile.push(...player.hand);player.hand=[];player.energy=1;
@@ -112,8 +113,9 @@ test('A clear route from every open hex reaches the opposing general at all thre
  }
  assert.equal(cases,1350);
 });
-test('Matriarch sees a legal Colony Drain finish only when the hand and energy can pay for both orders',()=>{
- const s=E.createMatch({south:authoredDeck(d,'assault_bloom_signal'),north:south,objective:'assault',deploymentMode:'paid',difficulty:'standard',firstTeam:'S'}),p=s.players.S;
+test('Matriarch sees a legal Colony Drain finish only when the hand and energy can pay for both orders',()=>E.withLegacy(()=>{
+ const preset=id=>E.completeDeck(E.C.assaultPresets.find(x=>x.id===id));
+ const s=E.createMatch({south:preset('assault_bloom_signal'),north:preset('assault_robots_easy'),objective:'assault',deploymentMode:'paid',difficulty:'standard',firstTeam:'S'}),p=s.players.S;
  const leech=s.units['S:leech'],target=E.general(s,'N');
  Object.assign(leech,{health:E.unitMaxHealth(leech),position:{q:-1,r:3},deployments:1});
  Object.assign(target,{health:3,position:{q:-2,r:2}});
@@ -133,7 +135,7 @@ test('Matriarch sees a legal Colony Drain finish only when the hand and energy c
  const result=E.apply(next,finisher);
  assert.equal(result.winner,'S');
  assert.equal(result.players.S.energy,0);
-});
+}));
 test('All twelve authored campaign rivals and 20 named ranked rivals produce bounded legal deterministic moves with no hidden enemy draw or input mutation',()=>{
  let decisions=0,stats=[],types=new Set();
  const entries=[...TRACKS.flatMap(t=>t.opponents.map(o=>({name:o.id,north:authoredDeck(d,o.deckId),difficulty:o.difficulty,mapId:o.mapId}))),...BOT_PROFILES.map(b=>({name:b.id,north:opponentDeck(b),difficulty:b.difficulty,mapId:'depot',bot:b.id}))];

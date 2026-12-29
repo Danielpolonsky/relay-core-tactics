@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as E from '../dist/engine.js';
+import {checkSavedBattle} from '../dist/portable-replay.js';
 import content from '../dist/content.json' with {type:'json'};
 
 const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
@@ -13,11 +14,11 @@ function part(from,to){
 
 // Exercise the actual readers, startup failure path, resume and pagehide writer.
 // Dynamic imports are inert here. A rejected account request cannot open a collection.
-const tab=new Function('E','localStorage',`
+const tab=new Function('E','checkSavedBattle','localStorage',`
  const account={signedIn:false,isCurrent:()=>true,acceptProfile:()=>true,session:{},
   request:async()=>{throw Error('offline')}};
  let collectionUI=null,collectionError=null,savedDecks=[],selectedDecks={},custom=null;
- let state=E.createMatch({objective:'assault'}),initial,log,restored=false,setupObjective,pagehide;
+ let state=E.createMatch({objective:'assault'}),initial,log,lastUndo=null,restored=false,setupObjective,pagehide;
  let message="",left=false;const controls={},modal=m=>message=m;
  const noop=()=>{},$=k=>controls[k]??={},toast=noop,drawTiles=noop,clearSelection=noop,closeModal=noop;
  const standalonePractice=false,trialRequested=false,authAccount=account;
@@ -49,7 +50,7 @@ const tab=new Function('E','localStorage',`
   start(board){initial=state=board;log=[];restored=true},
   move(){state=E.apply(state,{type:'end'})}
  };
-`).bind(null,E);
+`).bind(null,E,checkSavedBattle);
 
 const guest='relay.match.v7',slot=guest+':acct:fiction',other=guest+':acct:second';
 function board(objective='assault',opts={}){
@@ -84,6 +85,9 @@ test('a damaged or foreign slot never offers a prior board or becomes writable',
   '', 'null', '{"version":', {version:0},{version:2},{initial:null},{log:{}},
   {state:{...board().state,contentHash:'unknown'}},
   {initial:{...board().initial,contentHash:'unknown'}},
+  {initial:{...board().initial,familyVersion:2}},
+  {state:{...board().state,familyVersion:2}},
+  {state:{...board().state,players:{...board().state.players,S:{...board().state.players.S,faction:'neutral'}}}},
   {initial:{...board().initial,cabinetOwner:'acct:other'}},
   {state:{...board().state,cabinetOwner:'acct:other'}},
   {state:{...board().state,players:{}}},{initial:{...board().initial,players:{}}}

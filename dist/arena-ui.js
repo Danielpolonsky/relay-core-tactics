@@ -1,4 +1,5 @@
 import * as A from './arena.js';
+import {checkSavedBattle} from './portable-replay.js';
 import {RECORD_KEY,saveSoloRecord} from './extras.js';
 import {localSaveId} from './local-save-id.js';
 import {crewPortrait,fieldVignette} from './ferry/field.js';
@@ -27,7 +28,16 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
   }catch{progressError=true;return false;}
  }
  readProgress();
- function validMatch(value){try{return value?.version===1&&A.validRun(value.state?.arenaRun)&&value.state.arenaRun.runId===value.initial?.arenaRun?.runId&&E.compatibleContent(value.state)&&value.state.contentHash===value.initial.contentHash&&value.state.mapId===value.initial.mapId&&value.state.objective==='assault'&&value.state.mode==='solo'&&(E.invariants(value.state),E.invariants(value.initial),true);}catch{return false;}}
+ function validMatch(value){
+  try{
+   if(value?.version!==1||!Array.isArray(value.log)||!A.validRun(value.state?.arenaRun)||
+      !A.validRun(value.initial?.arenaRun)||value.state.arenaRun.runId!==value.initial.arenaRun.runId||
+      value.state.arenaRun.stageId!==value.initial.arenaRun.stageId||
+      value.state.objective!=='assault'||value.state.mode!=='solo')return false;
+   checkSavedBattle(value.initial,value.state);
+   return true;
+  }catch{return false;}
+ }
  // The menu follows storage. Only starting or resuming a battle may bind
  // the active board to its saved bytes, even when two tabs share a run ID.
  function refreshMatch(){
