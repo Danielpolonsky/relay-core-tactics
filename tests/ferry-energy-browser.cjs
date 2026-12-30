@@ -1,4 +1,5 @@
 // RELAY_TEST_LOCAL_ROUTE=1 node tests/ferry-energy-browser.cjs
+// RELAY_FACTIONS=aliens,squirrels runs a part of it.
 // Isolated touch matches use the real app, renderer, save format and rival AI.
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
@@ -25,7 +26,7 @@ async function main(){
  const browser=await playwright.chromium.launch(process.env.RELAY_BROWSER_EXE?{headless:true,executablePath:process.env.RELAY_BROWSER_EXE}:browserLaunchOptions())
  const errors=[]
  try{
-  for(const faction of ['frost','robots','aliens','squirrels'])for(const opening of [false,true]){
+  for(const faction of (process.env.RELAY_FACTIONS||'frost,robots,aliens,squirrels').split(','))for(const opening of [false,true]){
    const save=fixture(faction,opening)
    const key=faction+(opening?'-opening':'-late')
    const full=E.energyAllowance(save.state,'S')
@@ -67,7 +68,7 @@ async function main(){
      const lamps=Array.from(document.querySelectorAll('#ferry-dock .f-lamp'))
      window.meterHistory.push({turn:s.globalTurn,team:s.activeTeam,saved:s.players.S.energy,
       count:document.querySelector('.f-energy-count')?.textContent,
-      wicks:lamps.filter(n=>n.querySelector('[fill="#fff8ba"]')).length})
+      lamps:lamps.length,wicks:lamps.filter(n=>n.querySelector('[fill="#fff8ba"]')).length})
     }
     new MutationObserver(update).observe(document.querySelector('#ferry-dock'),{childList:true})
     update()
@@ -95,20 +96,22 @@ async function main(){
      const match=JSON.parse(localStorage.getItem('relay.match.v7')).state
      return {match,count:count.textContent,accessible:document.querySelector('#energy').getAttribute('aria-label'),
       // The translucent halo may bleed into the margin. The glass itself must fit.
-      visible:visible(count)&&lamps.length===6&&lamps.every(n=>visible(n.querySelector('path'))),overlap,
+      visible:visible(count)&&lamps.length===(document.body.matches('.f-slip,.f-confirm')?6:0)&&lamps.every(n=>visible(n.querySelector('path'))),overlap,
       on:lamps.filter(n=>n.matches('.burning,.marked')).length,
       wicks:lamps.filter(n=>n.querySelector('[fill="#fff8ba"]')&&visible(n.querySelector('[fill="#fff8ba"]'))).length,
       dim:lamps.filter(n=>n.matches('.spent')).length,sealed:lamps.filter(n=>n.matches('.sealed')).length,
       wrong:lamps.filter(n=>n.matches('.spent,.sealed')&&n.querySelector('[fill="#fff8ba"],[fill="#ffd3800b"]')).length,
+      strip:document.body.matches('.f-slip,.f-confirm'),
       perpetual:document.querySelector('#ferry-dock').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations===Infinity)}
     })
-    const {match,...readout}=state
+    // Lanterns come out beside an order. At rest the number stands alone.
+    const {match,strip,...readout}=state
     const budget=E.energyAllowance(match,'S'),energy=match.players.S.energy
     const id=key+' '+label
     assert.equal(energy,expected,id+' saved')
     assert.ok(readout.accessible.includes(energy+' energy left of '+budget),id+' accessible count')
     assert.deepEqual(readout,{count:energy+'/'+budget,accessible:readout.accessible,visible:true,overlap:false,
-     on:energy,wicks:energy,dim:budget-energy,sealed:6-budget,wrong:0,perpetual:false},id)
+     on:strip?energy:0,wicks:strip?energy:0,dim:strip?budget-energy:0,sealed:strip?6-budget:0,wrong:0,perpetual:false},id)
     if(capture&&faction==='frost')await p.screenshot({path:path.join(capture,'hud-'+key+'-'+label+'.png')})
     console.log(id,readout.count)
    }
@@ -152,7 +155,6 @@ async function main(){
     }
     const crew=E.units(save.state).find(u=>u.team==='S'&&!u.position&&E.deployCost(save.state,u)===amount)
     assert.ok(crew,key+' has matching deploy cost')
-    if(!await p.locator('[data-deploy-pick]').first().isVisible())await tap('#hand-view-toggle')
     await tap('[data-deploy-pick="'+crew.id+'"]');await check('deploy-target')
     await tap('[data-hex].available');await finish('deploy',amount)
    }else await move()
@@ -164,7 +166,7 @@ async function main(){
    const history=await p.evaluate(()=>window.meterHistory)
    assert.ok(history.some(row=>row.team==='N'),key+' observed rival turn')
    for(const row of history){
-    assert.equal(row.wicks,row.saved,key+' intermediate wick count '+JSON.stringify(row))
+    if(row.lamps)assert.equal(row.wicks,row.saved,key+' intermediate wick count '+JSON.stringify(row))
     assert.equal(Number(row.count.split('/')[0]),row.saved,key+' intermediate numeric count')
    }
    await context.close()

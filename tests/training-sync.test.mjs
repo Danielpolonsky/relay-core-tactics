@@ -35,10 +35,10 @@ test('Seeing the same guides in a different order does not churn the training ve
  assert.equal(school.enabled(),false);
 });
 
-test('Only the readiness marker or a win from battle two onward grants graduation',async t=>{
- const {school}=await session(t,{seen:['battle:1','skip:2','skip:invitation']},{});
+test('Any lesson win grants graduation, but skipping one does not',async t=>{
+ const {school}=await session(t,{seen:['skip:1','skip:2','skip:invitation']},{});
  assert.equal(school.graduated(),false);
- for(const key of ['battle:2','battle:3','battle:4','training:ready']){
+ for(const key of ['battle:1','battle:2','battle:3','battle:4','training:ready']){
   localStorage.setItem('relay.school.1:sailor',JSON.stringify({seen:[key]}));
   assert.equal(school.graduated(),true,key);
  }
@@ -47,7 +47,7 @@ test('Only the readiness marker or a win from battle two onward grants graduatio
 test('Graduation and the playable v2 checkpoint retry in one write without awarding a win',async t=>{
  const before={v:2,n:2,seed:12,events:[{type:'deploy'},{type:'end'}]};
  const after={...before,events:[...before.events,{type:'play'}]};
- const remote={seen:['battle:1','screen:campaign'],runs:{2:{at:20,data:before}}};
+ const remote={seen:['screen:campaign'],runs:{2:{at:20,data:before}}};
  const {school,written}=await session(t,{},remote);
  const write=localStorage.setItem,attempts=[];
  localStorage.setItem=(key,value)=>{
@@ -64,7 +64,7 @@ test('Graduation and the playable v2 checkpoint retry in one write without award
  assert.equal(attempts.length,2);
  for(const attempt of attempts){
   assert.deepEqual(attempt.runs[2].data,after);
-  assert.deepEqual(attempt.seen,['battle:1','screen:campaign','training:ready']);
+  assert.deepEqual(attempt.seen,['screen:campaign','training:ready']);
  }
  school.setTips(true,true);
  assert.equal(school.graduated(),true);
@@ -72,7 +72,7 @@ test('Graduation and the playable v2 checkpoint retry in one write without award
  await school.sync();
  await school.sync();
  assert.equal(written.length,1);
- assert.deepEqual(written[0].training.seen,['battle:1','training:ready']);
+ assert.deepEqual(written[0].training.seen,['training:ready']);
  assert.deepEqual(written[0].training.runs[2].data,after);
 });
 

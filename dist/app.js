@@ -31,6 +31,7 @@ import {menuPaintsReady,menuPaintURL,paintLanding,sharper} from './menu-paints.j
 import {createBoardTest} from './board-test.js';
 import * as Action from './action-motion.js';
 import {dragOrders} from './drag-orders.js';
+import {carried} from './hand-motion.js';
 import {waveCardIds} from './painted-wave.js';
 import {paintedFactionLanding,paintedLearnLanding,wirePaintedSecondary} from './secondary/painted-secondary.js';
 import {renderDecksCatalog,bindDecksCatalog,collectionPresentation,collectionStateLabel,mysteryCardURL} from './deck-catalog.js';
@@ -62,6 +63,7 @@ import {tacticResult} from './practice-tactics.js';
 import {openDaily,openRivalEditor,tacticMenu} from './practice-tactics-ui.js';
 import * as Training from './training.js';
 import * as School from './training-save.js';
+import {firstTip} from './first-tips.js';
 import {notes,slots} from './guides-data.js';
 import * as Guides from './guides.js';
 import {createKeywords,displayBuilding,installKeywordHelp} from './keywords.js';
@@ -263,7 +265,6 @@ async function beginStarterTrial(id,ranked){
   state=E.createMatch({...options,seed:crypto.getRandomValues(new Uint32Array(1))[0]});
   E.invariants(state);
   initial=structuredClone(state);log=[];restored=false;lastUndo=null;
-  handView='crew';handViewTeam='S';handViewByTeam={S:'crew'};
   clearSelection();armingEntry=true;
   try{
    drawTiles();closeModal();
@@ -303,7 +304,6 @@ let onlineEnabled=false,onlineView=null,onlineStatus='connected';
 let friendFormat='baseline';
 let canonicalRoom=null,canonicalActive=false,canonicalView=null,canonicalBusy=false,presentedReceipt=null,screenRelease=null;
 let arenaSettled=null,record=X.emptyRecord();try{record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)||'null'));}catch{}
-let handView=null,handViewTeam=null,handViewByTeam={};
 const friendRoom=new FriendRoom({accountSession:()=>authAccount?.read()?.token??null,changed:receiveRoom,connection:status=>{
  if(canonicalActive)return;
  onlineStatus=status;
@@ -369,7 +369,7 @@ function receiveRoom(room,fresh=false){
  // Matchmaking replaces its sheet directly, bypassing closeModal. Its Back
  // destination must not follow the player into a battle inspector.
  if(first){returnHome=false;homeOpener=null;homeReturn=null;modalReturn=null;
-  handView=null;log=[];recap=null;hideRecap();hideCaption();syncBattleAccess(false);$('#modal-root').innerHTML='';drawTiles();}
+  log=[];recap=null;hideRecap();hideCaption();syncBattleAccess(false);$('#modal-root').innerHTML='';drawTiles();}
  if(first||previous.revision!==room.revision){for(const event of state.events){const text=eventText(event);if(text)log.push(text);}}
  render();
  if(newRoomEntry(previous,room)||(fresh===true&&first&&room.phase==='playing'&&room.revision===0)){
@@ -496,9 +496,9 @@ function enrollRoute(){
 }
 function trainingProgress(){
  if(!enrolled||!routeReady||School.graduated())return 2
- return School.completed(1)?1:0
+ return 0
 }
-const trainingGoal=()=>School.completed(1)?'Play Formation in Reinforcements to unlock.':'Finish First Battle and play Formation in Reinforcements to unlock.'
+const trainingGoal=()=>'Win First Battle to unlock.'
 function arenaReady(){
  if(!enrolled)return true
  if(!account.signedIn)return X.rank(record).index>=1
@@ -510,7 +510,7 @@ const milestones={decks:1,factions:2,'home-more':2,'home-help':2,learn:2,'home-c
 function routeLock(dest){
  if(!routeReady||!enrolled)return ''
  const after=milestones[dest]
- if(after&&trainingProgress()<after)return after===1?'Win First Battle to unlock.':trainingGoal()
+ if(after&&trainingProgress()<after)return trainingGoal()
  if(dest==='home-arenas'&&!arenaReady())return account.signedIn?'Arenas · Best General level '+Math.max(1,...C.generals.map(g=>levelInCollection(g.id)))+' of 2.':'Arenas · 0 of 1 solo wins. Reach Sprout to unlock.'
  return ''
 }
@@ -549,10 +549,10 @@ function showRouteLocks(root){
  const play=root.querySelector('#battle'),picker=root.querySelector('.lr-picker')
  if(!play||!picker)return
  const resume=!!readTutorial(n)
- play.setAttribute('aria-label',(resume?'Resume ':'Start ')+battles[n-1]+'. Training battle '+n+' of 2')
+ play.setAttribute('aria-label',(resume?'Resume ':'Start ')+battles[n-1]+'. Training')
  const badge=document.createElement('div')
  badge.className='route-stage'
- badge.innerHTML='<span>'+(resume?'Resume · ':'Training · ')+n+' / 2</span><strong>'+esc(battles[n-1])+'</strong>'
+ badge.innerHTML='<span>'+(resume?'Resume training':'Training')+'</span><strong>'+esc(battles[n-1])+'</strong>'
  picker.replaceChildren(badge)
  picker.setAttribute('aria-label','Training progress')
 }
@@ -866,7 +866,7 @@ function practiceSlot(){
 bindPractice(SAVE);
 const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved),topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
-function resumeArenaMatch(saved){arenaSettled=null;handView=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
+function resumeArenaMatch(saved){arenaSettled=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
 const worker=guardedBotWorker(()=>new Worker('bot-worker.js',{type:'module'}),{fallback:s=>emergencyBotOrder(s,E)});
 let workerFailed=false;
@@ -960,7 +960,7 @@ function dressBattle(){
  const networkText=onlineStatus==='expired'?'Room closed':onlineStatus==='reconnecting'?'Reconnecting…':transport()?.session?.pending||onlineStatus==='sending'?'Sending move…':'';
  networkNote.hidden=!paintConnection||!onlineEnabled||!onlineView?.state||!networkText;
  if(networkNote.textContent!==networkText)networkNote.textContent=networkText;
- const cf=$('#cycle-side');if(cf&&illustrated){if(cf.parentElement!==$('#app'))$('#app').append(cf);cf.style.setProperty('display',cf.hidden||hasSelection()?'none':'flex','important');}else if(cf){cf.style.removeProperty('display');if(cf.parentElement===$('#app')){const destination=rowToolsMQ.matches?$('.action-row'):$('.hand-section');destination.append(cf);}}
+ const cf=$('#cycle-side');if(cf&&illustrated){if(cf.parentElement!==$('#app'))$('#app').append(cf);cf.style.setProperty('display',cf.hidden?'none':'flex','important');}else if(cf){cf.style.removeProperty('display');if(cf.parentElement===$('#app')){const destination=rowToolsMQ.matches?$('.action-row'):$('.hand-section');destination.append(cf);}}
  if(!illustrated){for(const side of ['north','south']){const note=$('#battle-seat-'+side);if(note)note.hidden=true;}}
  if(!illustrated&&!scene)return;
  if(illustrated){
@@ -977,7 +977,7 @@ function dressBattle(){
    el.innerHTML=Paint.plaque(g.characterId,hp,max,t===view);
    let note=$('#battle-seat-'+side);if(!note){note=document.createElement('span');note.id='battle-seat-'+side;note.className='battle-seat-note';$('#app').append(note);}
    const firstDeploy=side==='south'&&document.body.classList.contains('first-deploy-nudge');
-   note.hidden=!alias&&!active;note.innerHTML=(alias?'<span class="battle-seat-alias" data-user-text>'+esc(alias)+'</span>':'')+(active?'<strong class="battle-seat-turn">'+(firstDeploy?(document.body.classList.contains('deploy-hand')?'Tap a crew card to deploy':'Tap crew icon to deploy'):(t===view?'Your turn':'Rival turn'))+'</strong>':'');
+   note.hidden=!alias&&!active;note.innerHTML=(alias?'<span class="battle-seat-alias" data-user-text>'+esc(alias)+'</span>':'')+(active?'<strong class="battle-seat-turn">'+(firstDeploy?'Tap a crew portrait to deploy':(t===view?'Your turn':'Rival turn'))+'</strong>':'');
    el.setAttribute('aria-label',CH[g.characterId].name+(alias?', '+alias:'')+', '+hp+' of '+max+' health'+(active?', active turn':'')+'. Faction details');
    el.classList.toggle('their-turn',t!==view&&state.activeTeam===t);
  }
@@ -1001,7 +1001,7 @@ function dressBattle(){
     btn.setAttribute('aria-label',label+' for '+cost+' energy')
    }else btn.textContent='View reserves';
    btn.onclick=()=>{
-    handView='crew';clearSelection();
+    clearSelection();
     if(unit&&E.canDeploy(state,unit))selectDeploy(unit.id);else render();
    };
    panel.querySelector('.actor-choices:empty')?.remove();panel.append(btn);
@@ -1009,7 +1009,7 @@ function dressBattle(){
    const notice=document.createElement('p');notice.className='sel-warn';notice.textContent=$('#instruction').textContent;panel.prepend(notice);
   }
  }
- for(const [selector,key] of [['#threat-toggle','eye'],['#menu','pause'],['#general-command','command'],['#hand-view-toggle','hand'],['[data-basic=step]','move'],['[data-basic=jab]','jab'],['#end-turn','end']]){
+ for(const [selector,key] of [['#threat-toggle','eye'],['#menu','pause'],['#general-command','command'],['[data-basic=step]','move'],['[data-basic=jab]','jab'],['#end-turn','end']]){
   const b=$(selector);
   if(!b)continue;
   if(selector==='#general-command'){
@@ -1053,13 +1053,16 @@ const returnLabel=u=>{
 function returningCrew(){return E.units(state).filter(u=>!u.position&&!u.isGeneral).sort((a,b)=>(a.deployments>=2)-(b.deployments>=2)||E.returnTurns(state,a)-E.returnTurns(state,b)||CH[a.characterId].name.localeCompare(CH[b.characterId].name));}
 // Lives left counts the current life on the board plus any paid return still available.
 const livesLeft=u=>(u.position?1:0)+Math.max(0,2-(u.deployments||0));
-const livesPips=(u,cls='dc-lives')=>`<span class="${cls}" aria-hidden="true" title="${livesLeft(u)} of 2 lives left">${[0,1].map(i=>`<i class="${i<livesLeft(u)?'on':''}"></i>`).join('')}</span>`;
 function renderDeployTray(host,crew,view){
- const t=state.activeTeam,mine=crew.filter(u=>u.team===view),rivals=crew.filter(u=>u.team!==view),canAct=humanTurn()&&t===view;
- const card=u=>{const c=CH[u.characterId],out=u.deployments>=2,waiting=E.returnTurns(state,u)>0,ready=canAct&&E.canDeploy(state,u),poor=!out&&!waiting&&state.players[view].energy<E.deployCost(state,u),picked=mode==='deploy'&&actorId===u.id,label=c.name+' · '+returnLabel(u);
-  return `<button class="deploy-card ${c.faction} ${out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle'} ${picked?'picked':''}" data-deploy-pick="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${rarityLabel('unit',c.id)} rarity. Tap to deploy. Hold or press I for unit info." aria-keyshortcuts="I">${crewCard(c,out?null:E.deployCost(state,u),rarityLabel('unit',c.id),Math.max(0,2-u.deployments),BE.trainedLevel(u))}${out?'<span class="dc-flag">OUT</span>':waiting?'<span class="dc-flag">NEXT TURN</span>':u.deployments?'<span class="dc-flag last">LAST LIFE</span>':''}${livesPips(u)}</button>`;};
- host.innerHTML=`<div class="deploy-tray"><div class="deploy-yours"><span class="deploy-label" aria-hidden="true">DEPLOY<small>${mine.length?'tap or drag':'all in play'}</small></span><div class="deploy-cards" role="group" aria-label="Your reserves">${mine.map(card).join('')||'<button type="button" class="deploy-complete deploy-back-actions"><span><strong>All crew in play</strong><small>Return to action cards</small></span></button>'}</div></div><button class="return-summary deploy-more" aria-haspopup="dialog" aria-label="Reserves: ${mine.length} yours, ${rivals.length} rival. View deployment costs and lives."><span class="deploy-rival-label">RIVAL <b>${rivals.filter(u=>u.deployments<2).length}</b></span><span class="deploy-rivals">${rivals.map(u=>`<span class="rival-face ${u.deployments>=2?'out':''}" data-return-id="${u.id}" role="img" aria-label="${esc(CH[u.characterId].name+' · '+returnLabel(u))}">${robot(u.characterId,u.team,24)}${livesPips(u,'rf-lives')}</span>`).join('')||'<small>none</small>'}</span><b>Reserves</b></button></div>`;
- host.querySelector('.return-summary').onclick=()=>showReturns('rival');host.querySelector('.deploy-back-actions')?.addEventListener('click',()=>{handView='actions';clearSelection();render();$('#hand-view-toggle').focus({preventScroll:true});});
+ // Each crew member keeps one place, in deck order: in reserve, on the board or out.
+ const canAct=humanTurn()&&state.activeTeam===view;
+ const token=id=>{const u=state.units[view+':'+id];if(!u||u.isGeneral)return '';
+  const c=CH[id],board=!!u.position,out=!board&&u.deployments>=2,waiting=!board&&!out&&E.returnTurns(state,u)>0,ready=!board&&canAct&&E.canDeploy(state,u),poor=!board&&!out&&!waiting&&state.players[view].energy<E.deployCost(state,u);
+  const kind=board?'on-board':out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle',picked=actorId===u.id&&(board||mode==='deploy'),label=c.name+' · '+(board?'On the board':returnLabel(u));
+  const mark=out?'<b class="crew-flag">Out</b>':waiting?'<b class="crew-flag">Next</b>':board?'':'<b class="crew-cost">'+E.deployCost(state,u)+'</b>',last=!board&&!out&&u.deployments?'<i class="crew-last" title="Last life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2.5 12 2.5 8A5 5 0 0 1 12 6A5 5 0 0 1 21.5 8C21.5 12 19 15 12 21Z" fill="#e2603f" stroke="#3b2430" stroke-width="3.4" paint-order="stroke"/></svg></i>':'';
+  return `<button type="button" class="deploy-card crew-token ${c.faction} ${kind} ${picked?'picked':''}" ${board?'data-crew-token':'data-deploy-pick'}="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${board?'Tap to select.':'Tap to deploy.'} Hold or press I for unit info." aria-keyshortcuts="I"><span class="crew-face">${crewCard(c,null,rarityLabel('unit',c.id),null,BE.trainedLevel(u))}</span>${mark}${last}</button>`;};
+ host.innerHTML=`<div class="crew-row" role="group" aria-label="Your crew">${state.players[view].characterIds.map(token).join('')}</div>`;
+ host.querySelectorAll('[data-crew-token]').forEach(el=>el.onclick=()=>pickUnit(el.dataset.crewToken));
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});
 }
 // Tap a reserve card, then a legal home hex to deploy.
@@ -1076,25 +1079,14 @@ function deployFx(command){if(Combat.tells(state.events))return;setTimeout(()=>s
  el?.animate([{transform:`translate(${x}px,${y-90}px) scale(.55)`,opacity:0},{transform:`translate(${x}px,${y+6}px) scale(1.15,.82)`,opacity:1,offset:.62},{transform:`translate(${x}px,${y-4}px) scale(.96,1.05)`,offset:.8},{transform:`translate(${x}px,${y}px) scale(1)`}],{duration:620,easing:'cubic-bezier(.2,.9,.3,1.1)'});
  setTimeout(()=>{glints(u.position,'#f4c443',0,42);burst(u.position,again?'#df785e':'#f4c443',10,34,560);const text=svgEl('text',{x,y:y-44,class:'float-text deploy','text-anchor':'middle'});text.textContent=again?'BACK IN!':'DEPLOYED!';text.style.transformOrigin=`${x}px ${y-50}px`;$('#effects').append(text);setTimeout(()=>text.remove(),1100);},380);}
 function renderReturns(){
- const host=$('#return-status'),crew=returningCrew(),view=viewTeam(),paid=state.deploymentMode==='paid',hand=$('#hand'),toggle=$('#hand-view-toggle');
+ const host=$('#return-status'),crew=returningCrew(),view=viewTeam(),paid=state.deploymentMode==='paid',hand=$('#hand');
  document.body.classList.toggle('paid-deployment',paid);
- if(paid){
-  if(!handView)handViewByTeam={};
-  if(!handView||handViewTeam!==view){handView=handViewByTeam[view]||(crew.some(u=>u.team===view&&u.deployments<2&&E.returnTurns(state,u)===0)&&(!pocket.matches||!E.isAssault(state)||!E.alive(state,view).some(u=>!u.isGeneral))?'crew':'actions');handViewTeam=view;}
-  const count=crew.filter(u=>u.team===view&&u.deployments<2).length,prior=renderReturns.reserveCount;
-  if(!tutorial?.step&&prior?.map===state.mapId&&prior.team===view&&state.globalTurn>=prior.turn&&prior.count>0&&!count&&handView==='crew')handView='actions';
-  renderReturns.reserveCount={map:state.mapId,turn:state.globalTurn,team:view,count};
-  handViewByTeam[view]=handView;
-  if(host.parentElement!==$('.hand-section'))hand.before(host);
- }else if(host.parentElement!==$('.arena'))$('.board-wrap').before(host);
- const showingCrew=paid&&handView==='crew';
+ if(paid){if(host.parentElement!==$('.hand-section'))hand.before(host);}
+ else if(host.parentElement!==$('.arena'))$('.board-wrap').before(host);
  const firstDeploy=paid&&!tutorial&&!scene&&!replay&&humanTurn()&&!hasSelection()&&E.alive(state,view).every(u=>u.isGeneral)&&crew.some(u=>u.team===view&&u.deployments===0&&E.canDeploy(state,u));
- let nudge=$('#battle-deploy-hint');if(!nudge){nudge=document.createElement('div');nudge.id='battle-deploy-hint';nudge.setAttribute('role','status');$('#app').append(nudge);}nudge.hidden=true;nudge.textContent=showingCrew?'Deploy a crew member · tap a card':'Start by deploying · tap the crew icon';
  document.body.classList.toggle('first-deploy-nudge',firstDeploy);
- document.body.classList.toggle('deploy-hand',showingCrew);toggle.hidden=!paid;
- toggle.innerHTML=showingCrew?'<span class="hv-long">Action </span>cards':'<span class="hv-long">Deploy </span>crew';toggle.setAttribute('aria-label',showingCrew?'Show action cards':'Show deployment crew');toggle.setAttribute('aria-pressed',String(showingCrew));toggle.classList.toggle('has-ready',!showingCrew&&humanTurn()&&crew.some(u=>u.team===view&&E.canDeploy(state,u)));
- $('.hand-section').setAttribute('aria-label',showingCrew?'Your deployment crew':'Your command cards');
- hand.hidden=showingCrew;hand.inert=showingCrew;host.hidden=paid?!showingCrew:!crew.length;host.inert=paid&&!showingCrew;
+ $('.hand-section').setAttribute('aria-label',paid?'Your crew and cards':'Your command cards');
+ host.hidden=!paid&&!crew.length;
  if(!paid&&!crew.length){host.innerHTML='';return;}
  if(paid){renderDeployTray(host,crew,view);return;}
  host.innerHTML=`<button class="return-summary" aria-haspopup="dialog" aria-label="${paid?'Reserves':'Returning crew'}: ${crew.filter(u=>u.team===view).length} yours, ${crew.filter(u=>u.team!==view).length} rival. ${paid?'View deployment costs and lives.':'View all return times.'}"><span class="return-legend">${paid?'Reserves':'Returning'} <span>${paid?'· ⚡ deploy cost · × out':'· numbers are team turns'}</span><b aria-hidden="true">${paid?'Deploy':'Details'} ↗</b></span><span class="return-groups">${[view,E.other(view)].map(t=>`<span class="return-group ${t===view?'yours':'rival'}" data-return-team="${t}"><span class="return-team">${t===view?'Yours':'Rival'}</span><span class="return-chips">${crew.filter(u=>u.team===t).map(u=>{
@@ -1353,6 +1345,12 @@ function ultimateNotice(line,onShow){
  }
  setTimeout(present,120);
 }
+// Shown on the player's own turn, when there is time to read it.
+function showFirstTip(){
+ if(tutorial||scene||replay||onlineEnabled||!School.enabled()||!state.ultimates||state.phase!=='actions'||state.mode!=='solo'||state.activeTeam!=='S')return
+ const tip=firstTip(E,state,School.seen())
+ if(tip)ultimateNotice(tip.text,()=>School.mark(tip.key))
+}
 function hideCaption(){
  clearTimeout(captionTimer);
  const el=$('#action-caption');
@@ -1587,10 +1585,10 @@ const phoneMQ=matchMedia('(max-width:700px)');
 // Ferry resizes the camera in place. Rebuilding the tiles at the phone
 // breakpoint would discard keyboard focus and erase legal target highlights.
 phoneMQ.addEventListener?.('change',()=>{if(!Field.arrange())drawTiles();});
-// Phones in portrait: the crew/cards switch and Cycle join Move, Attack and the general in the order row, so the hand gets the full width.
+// Phones in portrait: Cycle joins Move, Attack and the general in the order row, so the hand gets the full width.
 const rowToolsMQ=matchMedia('(max-width:700px) and (orientation:portrait)');
-function placeRowTools(){const row=$('.action-row'),hs=$('.hand-section'),t=$('#hand-view-toggle'),c=$('#cycle-side');if(!row||!hs||!t||!c)return;
- if(rowToolsMQ.matches){if(t.parentElement!==row)row.append(t,c);}else if(t.parentElement!==hs)($('#return-status')?.parentElement===hs?$('#return-status'):$('#hand')).before(t,c);}
+function placeRowTools(){const row=$('.action-row'),hs=$('.hand-section'),c=$('#cycle-side');if(!row||!hs||!c)return;
+ if(rowToolsMQ.matches){if(c.parentElement!==row)row.append(c);}else if(c.parentElement!==hs)$('#hand').before(c);}
 placeRowTools();rowToolsMQ.addEventListener?.('change',()=>{placeRowTools();if(state)render();});
 const rhex=(x,y,r=40,k=7)=>{const v=Array.from({length:6},(_,i)=>{const t=(30+60*i)*Math.PI/180;return [x+r*Math.cos(t),y+r*Math.sin(t)];}),f=n=>n.toFixed(1);let d='';v.forEach((p,i)=>{const a=v[(i+5)%6],b=v[(i+1)%6],la=Math.hypot(a[0]-p[0],a[1]-p[1]),s=[p[0]+(a[0]-p[0])*k/la,p[1]+(a[1]-p[1])*k/la],e=[p[0]+(b[0]-p[0])*k/la,p[1]+(b[1]-p[1])*k/la];d+=(i?'L':'M')+f(s[0])+' '+f(s[1])+'Q'+f(p[0])+' '+f(p[1])+' '+f(e[0])+' '+f(e[1]);});return d+'Z';};
 // ---- night-garden board scene ------------------------------------------------
@@ -1857,7 +1855,7 @@ function fitDeckNames(){for(const g of $$('.sb-card-grid'))uniformNames(g,'.sb-d
 function fitCardNames(){const h=$('#hand');if(h)uniformNames(h,'.card-name',phoneMQ.matches?10.5:12.5);}
 function cycleLabel(){
  if(cycleMode)return 'Cancel Cycle and keep your hand.'
- return selectedCard?'Cycle '+cardDef(selectedCard).name+' now. Free once per turn. Cannot undo.':'Cycle: replace one hand card. Free once per turn.'
+ return selectedCard?'Cycle '+cardDef(selectedCard).name+' now. Free once per turn. Cannot undo.':'Drag a card here to swap it for a new one. Free once per turn.'
 }
 function canCycle(p){return !!p&&humanTurn()&&(!tutorial?.step||stage()?.expect==='cycle')&&!scene&&!replay&&state.phase==='actions'&&p.cyclesUsed===0&&p.hand.length>0;}
 // Explain the two actions without intercepting taps, changing targeting, or
@@ -1867,7 +1865,7 @@ let helpTimer;
 function dismissActionHelp(){clearTimeout(helpTimer);const tip=document.getElementById('order-help');if(tip)tip.hidden=true;}
 function showActionHelp(e){
  const el=e.target.closest?.(actionHelpTarget);
- if(cycleMode||!el || el.disabled || el.hidden || el.offsetWidth===0){dismissActionHelp();return;}
+ if(tutorial?.step||cycleMode||!el || el.disabled || el.hidden || el.offsetWidth===0){dismissActionHelp();return;}
  const swap=el.dataset.design==='cmd_swap';
  const tip=document.getElementById('order-help');
  tip.textContent=swap&&!cycleMode?'Swap: exchange two allied crew positions.':cycleLabel();
@@ -2361,7 +2359,7 @@ function commit(command,fromBot=false,resolved=null,recoverRival=true){if(replay
  E.invariants(next);lastUndo=!campaignRun&&!fromBot&&next.phase==='actions'&&
   (['play','basic','structure','travel','deploy'].includes(command.type)||state.familyVersion===1&&command.type==='mantleOrder')&&
   !next.events.some(e=>e.type==='draw')?{state:structuredClone(state),log:[...log],after:next}:null;
- state=next;if(tutorial){tutorial.events.push(command);saveTutorial()}if(!scene&&!tutorial&&!state.practiceSession)restored=true;if(!fromBot&&!scene&&!tutorial){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});const rival=fromBot&&state.mode==='solo'&&!scene&&previous==='N',rush=rival&&botRush;if(!fromBot){hideRecap();hideCaption();}if(rival)X.addRecap(recap??=X.newRecap(),command,prevState,state,previous);if(!fromBot&&command.type==='deploy'&&handView==='crew'&&!E.units(state).some(u=>u.team===previous&&!u.isGeneral&&!u.position&&u.deployments<2))handView='actions';clearSelection(fromBot||command.type==='end'?null:command.unitId||command.actorId||actorId);render();let hitAt=0;animK=rival?(settings.fastRival?.5:.8):1;try{if(rush)followWalk(command,prevState,state)?.reach(Infinity);hitAt=rush?0:animateCommand(command,prevState,state,cardRect)||0;animEndAt=Date.now()+hitAt+(hitAt?(rival?(settings.fastRival?220:320):650):0);if(!rush){actionCaption(command,prevState,state);if(command.type==='deploy')deployFx(command);}juice(prevState,state,hitAt);}catch(err){console.warn(err);}animK=1;Ult?.played(prevState,state);effects(state.events,hitAt);save();
+ state=next;if(tutorial){tutorial.events.push(command);saveTutorial()}if(!scene&&!tutorial&&!state.practiceSession)restored=true;if(!fromBot&&!scene&&!tutorial){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});const rival=fromBot&&state.mode==='solo'&&!scene&&previous==='N',rush=rival&&botRush;if(!fromBot){hideRecap();hideCaption();}if(rival)X.addRecap(recap??=X.newRecap(),command,prevState,state,previous);clearSelection(fromBot||command.type==='end'?null:command.unitId||command.actorId||actorId);render();let hitAt=0;animK=rival?(settings.fastRival?.5:.8):1;try{if(rush)followWalk(command,prevState,state)?.reach(Infinity);hitAt=rush?0:animateCommand(command,prevState,state,cardRect)||0;animEndAt=Date.now()+hitAt+(hitAt?(rival?(settings.fastRival?220:320):650):0);if(!rush){actionCaption(command,prevState,state);if(command.type==='deploy')deployFx(command);}juice(prevState,state,hitAt);}catch(err){console.warn(err);}animK=1;Ult?.played(prevState,state);effects(state.events,hitAt);save();showFirstTip();
  if(tacticResult(state)){
   const finalState=state;
   busy=true;
@@ -2470,7 +2468,7 @@ async function start(options={}){if(startingCollection)return;startingCollection
  }
  else{if(!requireCollection())return;if(!collectionUI?.authoritative)throw Error('Sign in to earn collection rewards, or select fixed-stat practice.');await startAuthoritativeBattle('solo',opts.south?.id);return;}
  }catch(e){toast(e.message);return;}finally{startingCollection=false;}
- handView=null;botRush=false;botFresh=true;recap=null;hideRecap();hideCaption();ticket++;busy=false;scene=null;replay=null;lastUndo=null;const {daily:dailyKey}=options;state=next;if(X.isDayKey(dailyKey)){state.daily=dailyKey;state.dailyAttemptId=localSaveId();}arena.attachMatch(state,options.arenaRun);if(options.practiceOnly)attachPracticeBot(state,options.botOpponentId);initial=structuredClone(state);log=[];restored=true;bindDeckWin(winDeck,state,initial);clearSelection();armingEntry=true;try{drawTiles();closeModal();save();presentEntry(()=>{scheduleBot();setTimeout(()=>{say(state.activeTeam,'start',true);setTimeout(()=>say(E.other(state.activeTeam),'start',true),1500);},1700);banner(state.mode==='local'?(state.firstTeam==='S'?'SOUTH TURN':'NORTH TURN')+' · OPENING TURN':pocket.matches&&E.isAssault(state)&&state.firstTeam==='S'?'YOUR TURN · Tap the card stack to deploy':(state.firstTeam==='S'?'YOUR TURN':'RIVAL TURN')+' · OPENING TURN');});}finally{armingEntry=false;}}
+ botRush=false;botFresh=true;recap=null;hideRecap();hideCaption();ticket++;busy=false;scene=null;replay=null;lastUndo=null;const {daily:dailyKey}=options;state=next;if(X.isDayKey(dailyKey)){state.daily=dailyKey;state.dailyAttemptId=localSaveId();}arena.attachMatch(state,options.arenaRun);if(options.practiceOnly)attachPracticeBot(state,options.botOpponentId);initial=structuredClone(state);log=[];restored=true;bindDeckWin(winDeck,state,initial);clearSelection();armingEntry=true;try{drawTiles();closeModal();save();presentEntry(()=>{scheduleBot();setTimeout(()=>{say(state.activeTeam,'start',true);setTimeout(()=>say(E.other(state.activeTeam),'start',true),1500);},1700);banner(state.mode==='local'?(state.firstTeam==='S'?'SOUTH TURN':'NORTH TURN')+' · OPENING TURN':pocket.matches&&E.isAssault(state)&&state.firstTeam==='S'?'YOUR TURN · Tap the card stack to deploy':(state.firstTeam==='S'?'YOUR TURN':'RIVAL TURN')+' · OPENING TURN');});}finally{armingEntry=false;}}
 // ---- installed-app behaviour (home-screen app on iPhone / Android) -------------------------
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -3427,10 +3425,10 @@ function wireAccount(){
 // undo/hand state on exit, even when the player opened setup from a pause.
 let practiceBack=null;
 function beginPracticeSession(board,back){
- const prior={state,initial,log,scene,replay,restored,lastUndo,handView,handViewTeam,handViewByTeam,returnHome,cycleMode,recap,botFresh,botRush,saveStatus:$('#save-status').textContent};
+ const prior={state,initial,log,scene,replay,restored,lastUndo,returnHome,cycleMode,recap,botFresh,botRush,saveStatus:$('#save-status').textContent};
  practiceBack=()=>{
   ticket++;clearTimeout(botTimer);busy=false;hideRecap();hideCaption();practiceBack=null;
-  ({state,initial,log,scene,replay,restored,lastUndo,handView,handViewTeam,handViewByTeam,returnHome,cycleMode,recap,botFresh,botRush}=prior);
+  ({state,initial,log,scene,replay,restored,lastUndo,returnHome,cycleMode,recap,botFresh,botRush}=prior);
   Combat.reset();$('#save-status').textContent=prior.saveStatus;
   clearSelection();drawTiles();back();
  };
@@ -3441,7 +3439,6 @@ function restartPracticeSession(){
  ticket++;clearTimeout(botTimer);busy=false;botRush=false;botFresh=true;recap=null;hideRecap();hideCaption();
  Combat.reset();state=structuredClone(initial);log=[];restored=false;scene=null;replay=null;lastUndo=null;cycleMode=false;
  const puzzle=state.practiceSession.kind==='daily-tactic';
- handView=puzzle?'actions':'crew';handViewTeam='S';handViewByTeam={S:handView};
  clearSelection();armingEntry=true;
  try{
   drawTiles();closeModal();
@@ -3794,10 +3791,10 @@ function help(tab='basics',back=null){if(typeof tab!=='string')tab='basics';cons
   basics:(()=>{const HB=C.help?.basics||{},step=(k,extra=[])=>HB[k]?{title:HB[k].title,points:[...HB[k].points,...extra]}:null;
    const practiceDeck=tutorial&&state.familyVersion===undefined
    const essentials=[
-    ...(practiceDeck?[{title:'Practice deck',points:['These staged battles use earlier cards and abilities. Proving Ground uses regular Assault rules.','In regular Assault, each of your 4 crew adds a personal card. Add 10 shared cards. Up to 2 crew can be neutral.','Kiro needs at least 2 hexes on his first basic Move to gain shield. Slipstream moves up to 2 hexes. Volt’s Capacitor gives 2 shield to a connected ally and 1 otherwise.']}]:[]),
-    ...(A?[{title:'Protect your general',points:['Your general normally starts at 12 health. The first three training rivals start at 3, 6 and 9.','Generals stay in their back two rows. They cannot be pushed or healed. Hostile effects must come from within 2 hexes.','After 64 combined turns or when both crews run out of lives, higher general health wins. Equal health is a draw.']},
+    ...(practiceDeck?[{title:'Practice deck',points:['This older lesson uses earlier cards and abilities. Restart from Help & Tutorials for the current rules.','In regular Assault, each of your 4 crew adds a personal card. Add 10 shared cards. Up to 2 crew can be neutral.','Kiro needs at least 2 hexes on his first basic Move to gain shield. Slipstream moves up to 2 hexes. Volt’s Capacitor gives 2 shield to a connected ally and 1 otherwise.']}]:[]),
+    ...(A?[{title:'Protect your general',points:['Your general normally starts at 12 health. Training rivals start lower.','Generals stay in their back two rows. They cannot be pushed or healed. Hostile effects must come from within 2 hexes.','After 64 combined turns or when both crews run out of lives, higher general health wins. Equal health is a draw.']},
     {title:'Ultimate meter',points:['In regular Assault, dealing health damage to enemy crew or generals charges your meter. Tap it for details.','Use your ultimate once per match. Your opponent gets a turn to respond.']}]:[]),
-    {title:'Crew and action cards',points:['Tap Actions to open your hand. Tap Crew to deploy or bring back a teammate.','Hold a card to read it. Pick the card, the crew member using it and any target it needs.','Check cost, owner, range and line of sight. Once per turn, Free Cycle puts a card on the bottom of your deck and draws another, even at zero energy.']},
+    {title:'Crew and action cards',points:['Your crew and cards are always in view. To deploy or bring back a teammate, tap their portrait, then a lit hex.','Hold a card to read it. Pick the card, the crew member using it and any target it needs.','Check cost, owner, range and line of sight. Once per turn, drag a card onto Cycle to put it on the bottom of your deck and draw another, even at zero energy.']},
     {title:'Reading the board',points:['Teal is yours. Red is hostile. Shield absorbs ordinary damage first. Piercing can bypass it. Crew can have 3 shield and generals 2.','In free play, hold a target to preview damage. Hold any unit to inspect it. The eye estimates enemy movement and basic attacks.','Open Rival Reserves to check costs and lives. Tap a highlighted word for its meaning.']},
     {title:'Abilities and status effects',points:['Each general has a special ability. Its cost comes from team energy.','At 3 Chill a unit freezes. Use Thaw for 1 energy to let it act again.','Root blocks movement. Mark makes a target vulnerable. Check Keywords for every effect and Factions for team abilities.']},
     {title:'Buildings',points:['Build on an empty hex within range. If it survives, the building activates next turn. Its card stays with it until removal.','Hold to inspect. Tap an active building for available orders. Enemies can destroy it.']},
@@ -4039,12 +4036,12 @@ function downloadReplay(){
 function watchHistory(file,back){
  // Keep the live board and its undo cursor outside the imported timeline.
  // Returning to the library must not run closeModal's bot scheduler.
- const prior={state,initial,log,lastUndo,restored,scene,setupObjective,handView,handViewTeam,handViewByTeam,recap};
+ const prior={state,initial,log,lastUndo,restored,scene,setupObjective,recap};
  ticket++;clearTimeout(botTimer);busy=false;hideRecap();hideCaption();
- scene=null;lastUndo=null;restored=false;log=[];handView=handViewTeam=recap=null;handViewByTeam={};
+ scene=null;lastUndo=null;restored=false;log=[];recap=null;
  replay={...file,index:0};initial=file.initial;state=structuredClone(initial);setupObjective=state.objective;
  Object.defineProperty(replay,'returnToHistory',{value:()=>{
-  ({state,initial,log,lastUndo,restored,scene,setupObjective,handView,handViewTeam,handViewByTeam,recap}=prior);
+  ({state,initial,log,lastUndo,restored,scene,setupObjective,recap}=prior);
   replay=null;clearSelection();drawTiles();back();render();
  }});
  clearSelection();drawTiles();closeModal();
@@ -4130,7 +4127,6 @@ function startBoardTest(){
  clearTimeout(botTimer);ticket++;busy=false;botFresh=true;botRush=false;
  hideRecap();recap=null;lastUndo=null;setupObjective='assault';
  state=createBoardTest();initial=structuredClone(state);log=[];restored=false;
- handView='crew';handViewTeam='S';handViewByTeam={S:'crew'};
  clearSelection();drawTiles();closeModal();
  $('#save-status').textContent='Test battle';
  // The exhibition keeps the current command surface unobstructed.
@@ -4156,7 +4152,6 @@ function menu(){if(state.practiceSession)return practiceMenu();if(starterTrial)r
  $('#return-game').onclick=closeModal;if($('#fit-board'))$('#fit-board').onclick=()=>{closeModal();setBoardFocus(true)};$('#new-match').onclick=()=>leaveAfterSave(()=>{if(restored&&state.phase!=='ended'&&!scene)confirmNew();else setup();});$('#rules-menu').onclick=help;$('#main-menu').onclick=()=>leaveAfterSave(()=>welcome('battle'));if(scene){$('#hint').onclick=showHint;$('#reset-lesson').onclick=()=>startLesson(sceneIndex);if($('#restore-match'))$('#restore-match').onclick=()=>{scene=null;({state,initial,log}=structuredClone(savedGame));drawTiles();closeModal();};}else{$('#export').onclick=downloadReplay;$('#review').onclick=startReplay;if($('#concede'))$('#concede').onclick=()=>confirmConcede(()=>commit(state.mode==='solo'?{type:'concede',team:'S'}:{type:'concede'},true));}}
 function confirmNew(){modal(`<h2>Start a fresh match?</h2><p>Your current match will be replaced when you start a new one.</p><div class="modal-actions"><button class="primary" id="continue-new">Choose a crew →</button><button class="secondary" id="keep-playing">Keep playing</button></div>`);$('#continue-new').onclick=setup;$('#keep-playing').onclick=closeModal;}
 $$('[data-basic]').forEach(el=>el.onclick=()=>selectBasic(el.dataset.basic));
-$('#hand-view-toggle').onclick=()=>{const button=$('#hand-view-toggle');handView=handView==='crew'?'actions':'crew';cycleMode=false;if(mode==='deploy'||selectedCard||document.body.classList.contains('illustrated')&&pocket.matches)clearSelection(actorId);if(tutorial?.step)lessonInput(handView);else{render();saveTutorial()}button.focus({preventScroll:true});};
 $('#thaw-command').onclick=selectThaw;$('#general-command').onclick=selectGeneral;{const ta=$('.top-actions'),tt=$('#threat-toggle');if(ta&&tt)ta.insertBefore(tt,$('#sound'));}$('#threat-toggle').onclick=()=>{settings.threat=!settings.threat;if(tutorial?.step)lessonInput('eye');else saveSettings();highlight();toast(settings.threat?'Estimated reach\nMove + Attack':'Reach hidden','threat');};
 document.addEventListener('keydown',e=>{if(!document.body.classList.contains('board-focus'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setBoardFocus(false);$('#board-zoom')?.focus({preventScroll:true});}else if(e.key==='Tab'){const items=[...$('.board-wrap').querySelectorAll('button:not([hidden]),[tabindex="0"]')].filter(x=>x.getBoundingClientRect().width&&getComputedStyle(x).display!=='none'),i=items.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus();}});
 let boardPan=null,boardDragged=false;$('#board').addEventListener('pointerdown',e=>{boardPan=document.body.classList.contains('board-focus')?{x:e.clientX,y:e.clientY}:null;boardDragged=false;},true);$('#board').addEventListener('pointermove',e=>{if(boardPan&&Math.hypot(e.clientX-boardPan.x,e.clientY-boardPan.y)>8)boardDragged=true;},true);$('#board').addEventListener('click',e=>{if(boardDragged){e.preventDefault();e.stopImmediatePropagation();}boardPan=null;boardDragged=false;},true);
@@ -4201,7 +4196,8 @@ function installRadioKeys(){document.addEventListener('keydown',e=>{const r=e.ta
 let dropChoice=null;
 function dragPlan(el){
  if(el.dataset.deploy&&modalOpen)closeModal();
- if(!humanTurn()||cycleMode)return;
+ if(!humanTurn())return;
+ if(cycleMode){if(!el.dataset.card)return;cycleMode=false;render()}
  const before=state,side=state.activeTeam;
  let card=el.dataset.card||el.closest('[data-inspect-card]')?.dataset.inspectCard;
  const id=el.dataset.deployPick||el.dataset.deploy||el.dataset.actor||el.dataset.crew||(el.id.startsWith('unit-')?el.id.slice(5):null);
@@ -4226,7 +4222,23 @@ function dragPlan(el){
  for(const p of cells)if(at(p).length||owner(p)){
   const key=E.key(p);sites.set(key,rivals.has(key)?'coral':'aqua')
  }
- return {art,cells,allowed:p=>sites.has(E.key(p)),preview:key=>{Field.dragColors(sites,key);aimAt('drag',key,key&&sites.has(key)&&!deploy?legal.filter(a=>actionFocus(a).some(v=>E.key(v)===key)):null)},
+ // Any card in the hand can go into Cycle, playable or not.
+ const pool=()=>$('#cycle-side').getBoundingClientRect();let on=false,away=false;
+ const tray=el.dataset.card&&canCycle(state.players[side])?{
+  center(){const r=pool(),u=r.width/30;return {x:r.right-44*u,y:r.top+58*u}},
+  // Only the strip itself. Opening never widens it, so every slot, the last one
+  // included, can take its card back. Picking a card up by its edge is not a trade.
+  over(x,y,from){
+   const r=pool(),u=r.width/30,edge=r.right-36*u;
+   if(x<edge-4*u)away=true;
+   return on=y>=r.top&&x>(on?edge-4*u:away?edge:Math.max(edge,Math.min(from+22*u,r.right-10*u)))
+  },
+  drop(){
+   if(!humanTurn()||state!==before||!canCycle(state.players[side]))return;
+   const hand=[...state.players[side].hand];carried(card);
+   commit({type:'cycle',cardId:card});focusDrawn(side,hand)
+  }}:null;
+ return {art,cells,tray,allowed:p=>sites.has(E.key(p)),preview:key=>{Field.dragColors(sites,key);aimAt('drag',key,key&&sites.has(key)&&!deploy?legal.filter(a=>actionFocus(a).some(v=>E.key(v)===key)):null)},
   clearPreview:()=>{Field.dragColors(null,null);aimAt('drag',null);if(edges.length)highlight()},drop(p){
   if(!humanTurn()||state!==before||state.activeTeam!==side)return;
   if(def&&refuseMoveCard(card))return;
@@ -4304,7 +4316,7 @@ function guidedOrder(a){return !tutorial?.step||Training.allowed(state,tutorial.
 function tutorialSelfOrder(){return !tutorial?.step||['any','play','thaw'].includes(stage()?.expect)}
 function readTutorial(n){
  const p=School.checkpoint(n)
- return [1,2].includes(p?.v)&&Number.isInteger(p.n)&&p.n>=1&&p.n<=4&&Array.isArray(p.events)?p:null
+ return (p?.v===3?Training.LESSONS.includes(p.n):[1,2].includes(p?.v))&&Number.isInteger(p.n)&&p.n>=1&&p.n<=4&&Array.isArray(p.events)?p:null
 }
 // Only the tab still playing a manual replay should resume it on reload.
 const trainingTab='relay.training.active:'+(account.signedIn?account.name.toLowerCase():'guest:')
@@ -4316,16 +4328,8 @@ function saveTutorial(){
  if(trainingPaused(false))return false
  // A win is final before its animation. A reload must not ask for it again.
  if(state.phase==='ended')return state.winner!=='S'||settleTutorial()
- const {n,seed,events}=tutorial,data={v:tutorial.version,n,seed,events,handView,threat:settings.threat}
- // Formation is the first card played in both versions of Reinforcements.
- const graduate=n===2&&School.completed(1)&&!School.graduated()&&events.some(e=>e.type==='play')
- const saved=School.saveRun(n,data,tutorial.saved,false,graduate)
- if(saved===true&&graduate){
-  landingPages.clear()
-  if(!account.signedIn){settings.tutorialComplete=true;saveSettings()}
-  rememberFirstVisit('completed')
-  tutorial.offerPractice=tutorial.step==='forward'
- }
+ const {n,seed,events}=tutorial,data={v:tutorial.version,n,seed,events,threat:settings.threat}
+ const saved=School.saveRun(n,data,tutorial.saved)
  if(saved===true)tutorial.saved=School.progress(data)
  if(saved===false||saved===null)return pauseSave(saved)
  return true
@@ -4337,15 +4341,16 @@ function pauseSave(saved){
 }
 function settleTutorial(){
  if(tutorial.settled)return true
- const {n}=tutorial,won=state.winner==='S'
+ const {n}=tutorial,won=state.winner==='S',first=won&&!School.graduated()
  // The result timer can retry a refused write. A changed checkpoint must
  // never be cleared by an old result callback.
- const saved=School.saveRun(n,null,tutorial.saved,won)
+ const saved=School.saveRun(n,null,tutorial.saved,won,won)
  if(!saved)return pauseSave(saved)
  tutorial.saveError=null
  tutorial.settled=true;setTrainingTab(null)
  if(won)landingPages.clear()
- if(won&&n===4){if(!account.signedIn){settings.tutorialComplete=true;saveSettings()}rememberFirstVisit('completed')}
+ // Any training win opens the whole game. Everything after it is optional.
+ if(first){if(!account.signedIn){settings.tutorialComplete=true;saveSettings()}rememberFirstVisit('completed')}
  return true
 }
 function trainingPaused(checkRun=true){
@@ -4369,7 +4374,7 @@ function trainingPaused(checkRun=true){
    if(School.ownerChanged()){trainingPaused();return}
    tutorial.saveError=null;tutorial.paused=false
    if(state.phase==='ended'){finishTutorial();return}
-   if(saveTutorial()){closeModal();offerPractice()}
+   if(saveTutorial())closeModal()
    return
   }
   if(!signedOut||account.signedIn||account.read()){location.reload();return}
@@ -4380,7 +4385,7 @@ function trainingPaused(checkRun=true){
  $('#training-leave').onclick=leave
  return true
 }
-function firstUnfinishedBattle(){return [1,2,3,4].find(n=>!School.completed(n))||1}
+function firstUnfinishedBattle(){return Training.LESSONS.find(n=>!School.completed(n))||1}
 function nextTrainingBattle(){
  return readTutorial()?.n||firstUnfinishedBattle()
 }
@@ -4400,26 +4405,33 @@ function tutorialIntro(n){
 }
 function startTutorial(n=1,progress=null){
  if(n==='core')n=1
+ // After the first win nothing is required, so a reload resumes this lesson.
+ if(School.graduated())firstTutorialReturn=null
  if(trainingProgress()<2&&!firstTutorialReturn){
-  if(n>trainingProgress()+1){toast(trainingGoal());return}
+  if(n>1&&!readTutorial(n)){toast(trainingGoal());return}
   firstTutorialReturn=returnToHarbor
   rememberFirstVisit('tutorial')
  }
- const version=progress?.v??2
+ const version=progress?.v??Training.lessonVersion(n)
  let run=Training.createTraining(n,progress?.seed,version)
  const opening=structuredClone(run.s)
  let history=[],messages=[]
+ const previous=state
  if(progress)try{
   // Rebuild from a deterministic origin. A synced training record can never
   // supply a match state, HTML or inventory.
   for(const event of progress.events){
    if(run.s.phase!=='actions')throw Error()
    run=run.step?Training.advance(run.s,run.step,event,version):{s:E.apply(run.s,event),step:null}
+   // The log names units and buildings from the board they stand on.
+   state=run.s
    if(!['inspect','eye','next','actions','crew'].includes(event.type))messages.push(...run.s.events.map(eventText).filter(Boolean))
    history.push(event)
   }
   E.invariants(run.s)
+  state=previous
  }catch{
+  state=previous
   modal('<h2>Lesson changed</h2><p>This checkpoint uses different rules. Your other battles are safe.</p><div class="modal-actions"><button class="primary" id="retry-training">Restart this battle</button><button class="secondary" id="training-home">Back home</button></div>')
   $('#retry-training').onclick=()=>startTutorial(n)
   if(firstTutorialReturn){
@@ -4430,30 +4442,15 @@ function startTutorial(n=1,progress=null){
  }
  if(!tutorial){
   save()
-  tutorialReturn=structuredClone({state,initial,log,scene,sceneIndex,replay,restored,setupObjective,handView,handViewTeam,handViewByTeam,threat:settings.threat,lastUndo})
+  tutorialReturn=structuredClone({state,initial,log,scene,sceneIndex,replay,restored,setupObjective,threat:settings.threat,lastUndo})
  }
  ticket++;clearTimeout(botTimer);busy=false;lastUndo=null;scene=null;replay=null;setupObjective='assault';cycleMode=false
  Combat.reset();hideCaption();hideRecap();recap=null
  setTrainingTab(firstTutorialReturn?null:n)
  tutorial={n,version,firstWin:!School.completed(n),step:run.step,seed:progress?.seed??run.seed,events:history,hint:0,saved:School.baseOf(progress||School.checkpoint(n))}
- state=run.s;initial=opening;log=messages
- handView=progress?.handView==='actions'?'actions':'crew';handViewTeam='S';handViewByTeam={S:handView}
+ state=run.s;initial=opening;log=messages;skipHandSwitch()
  settings.threat=progress?.threat??(n===3?run.step==='threats':tutorialReturn.threat)
- clearSelection(['strike','engage','forward'].includes(run.step)?stage()?.actorId:null);drawTiles();closeModal();if(saveTutorial())offerPractice()
-}
-function offerPractice(){
- if(!tutorial?.offerPractice)return
- tutorial.offerPractice=false
- const route=onGraduation
- modal(`<h2>Ready to play</h2><p>Kiro gained ${state.units['S:zip'].shield} shield. He can still Move and Attack.</p>
- <p>Campaign and regular battles unlocked. In regular Assault, every crew member brings a personal card. Kiro needs a Move of at least 2 hexes for his shield.</p>
- <div class="modal-actions"><button id="training-play" class="primary">${route?'Continue':'Play a battle'}</button><button id="training-practice" class="secondary">Keep practising</button><button id="training-home" class="secondary">Back to Home</button></div>`,'standard-sheet')
- $('#training-practice').onclick=()=>{setTrainingTab(2);closeModal()}
- $('#training-play').onclick=()=>{
-  exitTutorial()
-  if(!tutorial&&!route)openBattleChoices(!account.signedIn)
- }
- $('#training-home').onclick=()=>{onGraduation=null;exitTutorial()}
+ clearSelection(['strike','engage','forward','hit'].includes(run.step)?stage()?.actorId:null);drawTiles();closeModal();saveTutorial()
 }
 function exitTutorial(reason){
 
@@ -4463,12 +4460,13 @@ function exitTutorial(reason){
  spotlight.hide();tutorial=null;cycleMode=false;ticket++;clearTimeout(botTimer);busy=false;lastUndo=null
  if(tutorialReturn){
   settings.threat=tutorialReturn.threat
-  ;({state,initial,log,scene,sceneIndex,replay,restored,setupObjective,handView,handViewTeam,handViewByTeam,lastUndo}=tutorialReturn)
+  ;({state,initial,log,scene,sceneIndex,replay,restored,setupObjective,lastUndo}=tutorialReturn)
   tutorialReturn=null
  }
  Combat.reset();hideCaption();hideRecap();clearSelection();drawTiles()
  syncBattleAccess(false)
- if(!returnFromFirstTutorial())welcome('battle')
+ // A friend invite or Campaign link that waited for training opens now.
+ if(!returnFromFirstTutorial())returnToHarbor()
 }
 function confirmRestart(n,back){
  modal('<h2>Restart this battle?</h2><p>Your current attempt will be replaced. Other battles and unlocks are safe.</p><div class="modal-actions"><button class="primary" id="keep-attempt">Keep playing</button><button class="secondary" id="replace-attempt">Restart this battle</button></div>')
@@ -4486,6 +4484,8 @@ function tutorialMenu(){
  if($('#skip-training'))$('#skip-training').onclick=()=>confirmSkipTraining(tutorialMenu)
  if($('#training-concede'))$('#training-concede').onclick=()=>confirmConcede(()=>{closeModal();commit({type:'concede',team:'S'},true)})
 }
+// Older lessons had steps for switching between crew and cards. Both now stay in view.
+function skipHandSwitch(){const type=stage()?.expect;if(['crew','actions'].includes(type))stepEvent({type})}
 function stepEvent(event){
  const before=tutorial.step
  const run=Training.advance(state,before,event,tutorial.version)
@@ -4493,9 +4493,8 @@ function stepEvent(event){
  if(run.step!==before||!['inspect','crew','actions','eye'].includes(event.type))tutorial.events.push(event)
  if(run.step!==before||before==='optional'&&event.type==='basic'){
   tutorial.hint=0;tutorial.feedback=''
-  if(tutorial.step==='knocked'){handView='crew'}
   if(before==='threats'||before==='command'&&tutorial.version===2)settings.threat=false
-  if(stage()?.expect===handView)stepEvent({type:handView})
+  skipHandSwitch()
  }
 }
 function lessonInput(type,id){
@@ -4523,12 +4522,14 @@ function commitTutorial(command){
  render()
  const hit=animateCommand(command,before,state,rect)||0
  if(command.type==='deploy')deployFx(command)
- juice(before,state,hit);effects(state.events,hit)
+ juice(before,state,hit);Ult?.played(before,state);effects(state.events,hit)
  if(!saveTutorial())return
- if(tutorial.offerPractice){offerPractice();return}
  if(!tutorial.step&&state.phase==='actions'){
+  if(tutorial.version===3)toast('You can still win. Keep playing until you defeat the red general.')
+  else{
   if(command.type==='cycle')toast('New card drawn. Redeploy Kiro or use your other crew to defeat the general.')
   if(command.type==='basic'&&command.actorId==='S:ram')toast('Clear shot. Try Overload on Snowcap, then defeat Wintermere.')
+  }
  }
  if(state.phase==='ended'){const end=state;setTimeout(()=>{if(tutorial&&!tutorial.completed&&state===end)finishTutorial()},settings.motion?780:100)}
  else if(!tutorial.step)scheduleBot()
@@ -4542,7 +4543,7 @@ function renderTutorial(){
  }
  if(modalOpen&&(!spec.inspectId||!$('.painted-inspector'))){spotlight.hide();return}
  $('#coach').hidden=true;$('#undo').hidden=true
- spotlight.show(spec,{...tutorial,actor:actorId,card:selectedCard,mode,cycling:cycleMode,units:state.units,cards:state.cardInstances,hand:handView})
+ spotlight.show(spec,{...tutorial,actor:actorId,card:selectedCard,mode,cycling:cycleMode,aiming:!!$('#ult-aim'),aimed:Ult?.aimed(),units:state.units,cards:state.cardInstances})
 }
 import {still as fallenStill} from './ferry/crew/mantle/index.js'
 // King Briar, permanently defeated. Returns an SVG fragment for a 0 0 100 100 tile, feet near y 95.
@@ -4883,15 +4884,15 @@ function finishTutorial(){
  const {n,firstWin}=tutorial,win=state.winner==='S'
  if(!settleTutorial())return
  tutorial.completed=true;spotlight.hide()
- const gated=!!firstTutorialReturn&&!School.graduated()
- const reason=win&&gated&&firstWin&&n===1?'Decks unlocked. Next · Reinforcements':win&&n<4?'Next · '+battles[n]:outcomeReason('S')
+ const gated=!!firstTutorialReturn&&!School.graduated(),next=win?Training.nextLesson(n):null
+ const reason=next?(firstWin&&n===1?'Everything is unlocked. Battle Tactics is an optional extra.':'Next · '+battles[next-1]):outcomeReason('S')
  if(win&&fallenGeneralHex()){
   showFinalTile(battles[n-1],reason,()=>startTutorial(n),()=>exitTutorial())
   const primary=$('#retry-training')
-  if(n<4){
+  if(next&&!onGraduation){
    primary.id='next-training'
-   primary.querySelector('.ws-play-label').textContent='Next battle'
-   primary.onclick=()=>startTutorial(n+1,readTutorial(n+1))
+   primary.querySelector('.ws-play-label').textContent=battles[next-1]
+   primary.onclick=()=>startTutorial(next,readTutorial(next))
    $('#training-home').insertAdjacentHTML('beforebegin','<button class="ws-home ws-replay" id="retry-training">Replay</button>')
    $('#retry-training').onclick=()=>startTutorial(n)
   }else{
@@ -4904,16 +4905,16 @@ function finishTutorial(){
   }
   return
  }
- const title=win?(n===4?'Training complete':'Victory!'):state.winner?'Defeat':'Draw'
+ const title=win?'Victory!':state.winner?'Defeat':'Draw'
  modal(`<div class="eyebrow">${battles[n-1]}</div><h2 class="reward-title">${title}</h2>
  <p class="result-reason">${esc(outcomeReason('S'))}</p>
  ${state.winner?celebrate(state.winner,win):''}<div class="rs-side"><div class="modal-actions">
- ${win&&n<4?'<button id="next-training" class="primary">'+battles[n]+' →</button>':''}
+ ${next?'<button id="next-training" class="primary">'+battles[next-1]+' →</button>':''}
  ${!win?'<button id="retry-training" class="primary">Retry '+battles[n-1]+'</button>':''}
- ${gated?'<button id="training-home" class="'+(n===4&&win?'primary':'secondary')+'">Back to Home</button>':
- '<button id="tutorial-done" class="'+(win&&n===4?'primary':'secondary')+'">Continue to game</button><button id="review-training" class="secondary">Review a lesson</button>'}</div></div>`,
+ ${gated?'<button id="training-home" class="'+(win&&!next?'primary':'secondary')+'">Back to Home</button>':
+ '<button id="tutorial-done" class="'+(win&&!next?'primary':'secondary')+'">Continue to game</button><button id="review-training" class="secondary">Review a lesson</button>'}</div></div>`,
  'result match-sheet result-sheet standard-sheet reward-page outcome-'+(win?'win':'loss'))
- if($('#next-training'))$('#next-training').onclick=()=>startTutorial(n+1,readTutorial(n+1))
+ if($('#next-training'))$('#next-training').onclick=()=>startTutorial(next,readTutorial(next))
  if($('#retry-training'))$('#retry-training').onclick=()=>startTutorial(n)
  if(gated){
   $('#training-home').onclick=exitTutorial
@@ -4927,13 +4928,15 @@ function openHelpHub(){
  const general=id=>C.generals.find(g=>g.faction===id)
  const choices=(items)=>items.map(([id,label])=>`<button class="secondary${general(id)?' gb-crew':''}" data-guide="${esc(id)}">${general(id)?`<span class="guide-medal" aria-hidden="true">${Field.crewPortrait(general(id).id)}</span>`:''}<span>${esc(label)}</span></button>`).join('')
  const heist=([id])=>id.startsWith('heist'),faction=([id])=>!!general(id)
- const battle=(name,i)=>{
-  const status=readTutorial(i+1)?'Resume':School.completed(i+1)?'Complete':''
-  return `<button class="secondary gb-battle" data-training="${i+1}" aria-label="Battle ${i+1}: ${name}${status?', '+status.toLowerCase():''}"><b class="gb-number">${i+1}</b><span>${name}${status?`<small>${status}</small>`:''}</span></button>`
+ // Retired lessons stay listed only while one is in progress.
+ const lessons=[1,2,3,4].filter(n=>Training.LESSONS.includes(n)||readTutorial(n))
+ const battle=(n,i)=>{
+  const name=battles[n-1],status=readTutorial(n)?'Resume':School.completed(n)?'Complete':''
+  return `<button class="secondary gb-battle" data-training="${n}" aria-label="Battle ${i+1}: ${name}${status?', '+status.toLowerCase():''}"><b class="gb-number">${i+1}</b><span>${name}${status?`<small>${status}</small>`:''}</span></button>`
  }
  modal(`<header class="guide-head">${closeButton()}<h2>Help &amp; Tutorials</h2></header><div class="guide-mode" data-user-text>Field guide</div>
  <div class="help-body school-list" data-user-text><button class="primary" id="all-training"><span>${readTutorial()||nextTrainingBattle()>1?`Continue training &middot; ${battles[nextTrainingBattle()-1]}`:'Start First Battle'}</span></button>
- <div class="gb-pairs">${battles.map(battle).join('')}</div>
+ <div class="gb-pairs">${lessons.map(battle).join('')}</div>
  <h3>Rules &amp; practice</h3>
  <div class="gb-tiles"><button class="secondary" id="training-rules">${guideMedallion(0)}<span>Battle controls &amp; rules</span></button>
  <button class="secondary" id="training-glossary">${guideMedallion(1)}<span>Search the glossary</span></button>
@@ -5044,7 +5047,7 @@ function refreshOnboarding(){
  if(document.hidden)return
  if(enrolled&&!tutorial&&$('.modal.home')&&document.querySelector('.route-stage')){
   const badge=$('.route-stage strong')
-  if(badge&&(trainingProgress()===2||badge.textContent!==battles[trainingProgress()])){landingPages.clear();welcome('battle')}
+  if(badge&&trainingProgress()===2){landingPages.clear();welcome('battle')}
  }
  if(tutorial){
   if(tutorial?.saveError){trainingPaused();return}
@@ -5130,5 +5133,5 @@ function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(
  if(mode==='travel'&&actorId){const u=state.units[actorId];instruction=E.rooted(state,u)?'This unit is Rooted; travel is blocked.':E.carries(state,u)?'Core carriers cannot use tunnels or gates.':basicUsed(u,'step')?'This unit already used its basic Move this turn.':!available.length?'Pair the entrances and clear an exit.':'Choose a highlighted exit hex.';}
  if(state.players[b.team].energy<1)instruction='Not enough energy.';$('#instruction').textContent=instruction;if(selectedAction)$('#preview').innerHTML=previewHTML(selectedAction);}
 
-var Ult=createUltimateUI({E,state:()=>state,view:viewTeam,human:humanTurn,xy,esc,name,icon:inkIcon,crew:Living.order,modal,closeModal,commit,toast,ultimateNotice,render,clearSelection:()=>clearSelection()});
+var Ult=createUltimateUI({card:u=>crewCard(CH[u.characterId],null,rarityLabel('unit',u.characterId)),E,state:()=>state,view:viewTeam,human:humanTurn,xy,esc,name,icon:inkIcon,crew:Living.order,modal,closeModal,commit,toast,ultimateNotice,render,clearSelection:()=>clearSelection(),onAim:()=>{if(tutorial?.step)renderTutorial()}});
 Ult.sync();

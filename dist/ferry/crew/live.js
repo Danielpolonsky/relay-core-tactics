@@ -10,6 +10,7 @@ import {Wardrobe} from './wardrobe.js'
 import {cast,missile,kindOf} from './roster.js'
 import {Fx,INK,CREAM,AMBER,RUST,PLUM,ICE,LEAF,JADE} from './fx.js'
 import {anatomy} from '../field.js'
+import {limelight} from '../../focus.js'
 
 const K=.252,ROYAL=1.098,FOOT=9,PIXELS=3.2e6
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id)
@@ -426,6 +427,15 @@ function paint(list){
  for(const a of list){
   if(!a.rested)stage.draw(a.puppet,density)
   if(a.ghost&&clock-(a.lastGhost||0)>.034){a.lastGhost=clock;const tag={};if(stage.snapshot(a.puppet,tag))ghosts.push({tag,verts:quad(a.puppet),t:0,look:{...a.puppet.look,flash:1,flashTone:ghosts.length%2?TONE[a.guild].edge:[1,.86,.62],band:.02}})}
+ }
+ // A lesson lights some figures and keeps their neighbours grey. Draw just those
+ // figures, in the same order as the board, and hand the sheet over. Someone
+ // only breathing is copied every other frame, which costs a phone half as much.
+ if(limelight.paint&&(ticks%2||limelight.due||acting())){
+  limelight.due=false
+  stage.begin(v,clock);let any=false
+  for(const a of list){const tone=limelight.tone(a.uid);if(tone==null)continue;any=true;stage.blit(a.puppet,quad(a.puppet),a.puppet.look,{grey:tone})}
+  limelight.paint(skin,any)
  }
  stage.begin(v,clock)
  for(const a of list)if(!a.puppet.look.water)wetField?stage.blit(a.puppet,quad(a.puppet,1),a.puppet.look,{mirror:.36}):stage.blit(a.puppet,quad(a.puppet,2),{...a.puppet.look,flash:1,flashTone:SHADE},{alpha:.17})

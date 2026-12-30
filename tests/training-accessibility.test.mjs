@@ -57,8 +57,8 @@ test('lesson controls preserve a selected unit and an armed Cycle, outside click
 })
 
 test('Cycle hints follow the selected card, Cancel and the return to the goal',()=>{
- const spec={expect:'cycle',id:'slip',text:'Trade a card.',hints:['Check the owner.','Look for Kiro.','Tap Free Cycle.']}
- const ui={step:'cycle',hand:'actions',cards:{slip:{definitionId:'sig_slipstream'},other:{definitionId:'cmd_guard'}}}
+ const spec={expect:'cycle',id:'slip',text:'Trade a card.',hints:['Check the owner.','Look for Kiro.','Drag Slipstream onto Cycle.']}
+ const ui={step:'cycle',cards:{slip:{definitionId:'sig_slipstream'},other:{definitionId:'cmd_guard'}}}
  const cue=changes=>instruction(spec,{...ui,hint:0,...changes})
  assert.match(cue({cycling:true}),/Cancel/)
  assert.match(cue({cycling:true,hint:3}),/Tap Slipstream/)
@@ -69,8 +69,8 @@ test('Cycle hints follow the selected card, Cancel and the return to the goal',(
 })
 
 test('guided instructions identify the next input and keep failure feedback',()=>{
- const play={expect:'play',id:'guard',text:'Open Actions. Tap Formation, then Kiro.'}
- const ui={step:'cast',hand:'actions'}
+ const play={expect:'play',id:'guard',text:'Tap Formation, then Kiro.'}
+ const ui={step:'cast'}
  assert.equal(instruction(play,ui),'Tap Formation, then Kiro.')
  assert.match(instruction(play,{...ui,card:'guard'}),/^Tap Kiro/)
  assert.equal(instruction(play,{...ui,feedback:'Try again.'}),'Try again.')

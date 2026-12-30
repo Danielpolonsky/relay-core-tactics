@@ -14,40 +14,55 @@
  .ferry-ui #app #ult-rival{inset:var(--ult-top) auto auto var(--ult-side)!important}
  .ferry-ui #app .ult-meter[hidden],.ferry-ui.board-focus #app .ult-meter{display:none!important}
  .ferry-ui #app .ult-meter>svg{position:absolute!important;inset:calc((var(--ult-hit) - 12.4cqw)/2)!important;display:block!important;width:12.4cqw!important;height:12.4cqw!important;overflow:visible!important;pointer-events:none!important}
- .ferry-ui #app .ult-disc{fill:#242332;stroke:#ffcb77;stroke-width:1.3}
- .ferry-ui #app .ult-track{fill:none;stroke:#4b4152;stroke-width:4}
- .ferry-ui #app .ult-fill{fill:none;stroke:#ffcb77;stroke-width:4;transition:stroke-dashoffset .35s ease-out}
- .ferry-ui #app #ult-rival .ult-fill{stroke:#ee8a62}
- .ferry-ui #app .ult-meter i{position:absolute!important;inset:calc(var(--ult-hit)/2 - 3.5cqw)!important;display:grid!important;place-items:center!important;color:#fff0cd!important;pointer-events:none!important}
- .ferry-ui #app .ult-meter i svg{width:78%!important;height:78%!important}
- .ferry-ui #app .ult-meter:not([data-kind=frost]) i svg{filter:brightness(0) invert(94%) sepia(18%) saturate(620%) hue-rotate(332deg)!important}
- .ferry-ui #app .ult-meter span{
-  position:absolute!important;top:calc(50% + 3.3cqw)!important;padding:0 4px!important;border-radius:3px!important;white-space:nowrap!important;pointer-events:none!important;
-  font:12px/1.25 Space,sans-serif!important;color:#fff0cd!important;background:#2d2331!important;border:1px solid #c49253!important}
- /* The tag hangs from the disc's lower rim, so it stays off the strip and the first row. */
- .ferry-ui #app #ult-own span{right:calc(50% - 6.2cqw)!important}
- .ferry-ui #app #ult-rival span{left:calc(50% - 6.2cqw)!important}
- .ferry-ui #app .ult-meter[data-state=ready] .ult-disc{fill:#754433}
- .ferry-ui #app .ult-meter:is([data-state=ready],[data-state=active]) span{background:#ffdd8e!important;color:#2b2732!important}
- .ferry-ui #app .ult-meter[data-state=coming] span{background:#b4472b!important;color:#fff0cd!important}
- .ferry-ui #app .ult-meter[data-state=spent] :is(svg,i){opacity:.55}
+ .ferry-ui #app .ult-disc{fill:#662f2c;stroke:#ffcb77}
+ .ferry-ui #app #ult-rival .ult-disc{fill:#502a2e}
+ .ferry-ui #app .ult-well{fill:#2d2331;stroke:#c49253}
+ .ferry-ui #app .ult-stud{fill:#33202a}
+ .ferry-ui #app .ult-stud.on{fill:#ffcf7e}
+ .ferry-ui #app #ult-rival .ult-stud.on{fill:#ee8a62}
+ .ferry-ui #app .ult-plate{fill:#18343a;stroke:#ffcb77}
+ .ferry-ui #app .ult-meter text{font:11.5px Space,sans-serif!important;fill:#fff0cd}
+ .ferry-ui #app .ult-meter i{position:absolute!important;inset:calc(var(--ult-hit)/2 - 3cqw)!important;display:grid!important;place-items:center!important;color:#fff0cd!important;pointer-events:none!important}
+ .ferry-ui #app :is(.ult-meter i,.ult-crest) svg{width:82%!important;height:82%!important}
+ .ferry-ui #app :is(.ult-meter:not([data-kind=frost]) i,#ult-aim:not([data-kind=frost]) .ult-crest) svg{filter:brightness(0) invert(94%) sepia(18%) saturate(620%) hue-rotate(332deg)!important}
+ .ferry-ui #app .ult-meter:is([data-state=ready],[data-state=active]) .ult-disc{fill:#b4472b}
+ .ferry-ui #app .ult-meter:is([data-state=ready],[data-state=active]) .ult-plate{fill:#ffcb77;stroke:#754433}
+ .ferry-ui #app .ult-meter:is([data-state=ready],[data-state=active]) text{fill:#2d2331}
+ .ferry-ui #app .ult-meter[data-state=coming] .ult-plate{fill:#b4472b}
+ .ferry-ui #app .ult-meter[data-state=spent] :is(svg,i){opacity:.6}
  .ferry-ui #app .ult-meter:focus-visible{outline:2px solid #ffebac!important;outline-offset:2px!important;border-radius:50%!important}
+ /* Choosing a target takes the dock's place: the same cloth, crew cards and
+    hanging signs, laid out on the same 400-unit grid. */
  .ferry-ui #app #ult-aim{
-  position:absolute!important;box-sizing:border-box!important;inset:auto 0 0!important;min-height:68.4cqw!important;z-index:45!important;display:flex!important;flex-direction:column!important;gap:1.8cqw!important;
-  padding:3.2cqw 3.5cqw!important;background:#2d2331!important;border-top:2px solid #ffcb77!important;color:#fff0cd!important;overflow:auto!important}
- .ferry-ui #app #ult-aim h2{margin:0!important;font:bold max(19px,5.2cqw)/1.1 Georgia,serif!important;color:#fff0cd!important;text-align:center!important}
- .ferry-ui #app #ult-aim p{margin:0!important;font:max(13px,3.6cqw)/1.3 Space,sans-serif!important;color:#fff0cd!important;text-align:center!important;min-height:2.6em!important}
- .ferry-ui #app #ult-aim .ult-warn{color:#ffdd8e!important}
- .ferry-ui #app #ult-aim .ult-picks{display:flex!important;gap:1.6cqw!important;justify-content:center!important;flex:1!important;align-items:center!important}
- .ferry-ui #app #ult-aim button{all:revert!important;box-sizing:border-box!important;min-height:44px!important;margin:0!important;border:0!important;border-bottom:3px solid #c7975f!important;border-radius:3px!important;
-  background:#ffe4af!important;color:#2d2331!important;font:bold max(14px,3.8cqw)/1.15 Georgia,serif!important;cursor:pointer!important;touch-action:manipulation!important}
- .ferry-ui #app #ult-aim .ult-picks button{flex:1 1 0!important;max-width:40%!important;min-width:0!important;padding:5px 3px!important;overflow:hidden!important;text-overflow:ellipsis!important}
- .ferry-ui #app #ult-aim .ult-picks small{display:block!important;font:12px/1.3 Space,sans-serif!important}
- .ferry-ui #app #ult-aim [aria-pressed=true]{background:#1d6162!important;color:#fff1cf!important;border-color:#82bca6!important}
- .ferry-ui #app #ult-aim .ult-actions{display:grid!important;grid-template-columns:1fr 1.4fr!important;gap:2cqw!important}
- .ferry-ui #app #ult-aim #ult-announce{background:#b4472b!important;color:#fff0cd!important;border-color:#813327!important}
- .ferry-ui #app #ult-aim #ult-announce:disabled{background:#aaa5a3!important;color:#2d2331!important;border-color:#86807f!important;cursor:default!important}
- .ferry-ui #app #ult-aim button:focus-visible{outline:2px solid #ffebac!important;outline-offset:1px!important}
+  position:absolute!important;box-sizing:border-box!important;inset:auto 0 0!important;height:70.5cqw!important;z-index:45!important;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:0!important;
+  padding:8.4cqw 3.5cqw 2.4cqw!important;background:none!important;border:0!important;color:#fff0cd!important;overflow:visible!important}
+ .ferry-ui #app #ult-aim .ult-cloth{position:absolute!important;inset:0!important;z-index:-1!important;width:100%!important;height:100%!important;overflow:visible!important;pointer-events:none!important}
+ .ferry-ui #app #ult-aim header{display:flex!important;align-items:flex-start!important;gap:2.4cqw!important;min-height:14.6cqw!important;margin:0!important;padding:0!important;background:none!important}
+ .ferry-ui #app #ult-aim .ult-crest{flex:none!important;display:grid!important;place-items:center!important;width:9.4cqw!important;height:9.4cqw!important;border-radius:50%!important;color:#fff0cd!important;background:#b4472b!important;box-shadow:inset 0 0 0 1.5px #ffcb77!important}
+ .ferry-ui #app #ult-aim header div{flex:1!important;min-width:0!important}
+ .ferry-ui #app #ult-aim h2{margin:0!important;font:bold clamp(17px,4.9cqw,24px)/1.1 "Bill serif",Georgia,serif!important;color:#ffcb77!important;text-align:left!important;letter-spacing:0!important}
+ .ferry-ui #app #ult-aim p{margin:0!important;padding:0!important;min-height:2.56em!important;max-height:none!important;font:500 clamp(13px,3.6cqw,17px)/1.28 "Harbor text",system-ui,sans-serif!important;color:#fff0cd!important;text-align:left!important;text-wrap:pretty}
+ .ferry-ui #app #ult-aim .ult-warn{color:#ffcb77!important;font-weight:inherit!important}
+ .ferry-ui #app #ult-aim button{all:revert!important;box-sizing:border-box!important;position:relative!important;margin:0!important;padding:0!important;border:0!important;background:none!important;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+ .ferry-ui #app #ult-aim #ult-rules{flex:none!important;width:44px!important;height:44px!important;display:grid!important;place-items:center!important;font:bold 17px/1 "Bill serif",Georgia,serif!important;color:#fff0cd!important;background:var(--disc)!important}
+ .ferry-ui #app #ult-aim .ult-picks{display:flex!important;gap:3cqw!important;justify-content:center!important;align-items:stretch!important;min-height:0!important;padding:1.2cqw 0 4.2cqw!important}
+ .ferry-ui #app #ult-aim .ult-picks button{flex:none!important;height:100%!important;aspect-ratio:90/132!important;min-width:44px!important}
+ .ferry-ui #app #ult-aim .ult-picks .ferry-card{height:100%!important}
+ .ferry-ui #app #ult-aim .ult-picks .ult-hp{position:absolute!important;left:50%!important;bottom:-2.9cqw!important;width:8.4cqw!important;height:7cqw!important;translate:-50% 0!important;overflow:visible!important}
+ .ferry-ui #app #ult-aim .ult-hp text{font:16px Space,sans-serif!important;fill:#fff0cd}
+ .ferry-ui #app #ult-aim .ult-picks em{position:absolute!important;inset:auto 0 32%!important;padding:1px 0!important;font:normal 12px/1.3 Space,sans-serif!important;text-align:center!important;color:#2d2331!important;background:#ffcb77!important}
+ .ferry-ui #app #ult-aim [aria-pressed=true] .ferry-card{box-shadow:0 0 0 2px #2d2331,0 0 0 4.5px #ffcb77!important}
+ .ferry-ui #app #ult-aim:has([aria-pressed=true]) [aria-pressed=false] .ferry-card{filter:brightness(.62) saturate(.7)!important}
+ .ferry-ui #app #ult-aim .ult-actions{display:grid!important;grid-template-columns:132fr 202fr!important;gap:3cqw!important;align-items:end!important}
+ .ferry-ui #app #ult-aim .ult-actions button{display:block!important;min-height:44px!important;width:100%!important}
+ .ferry-ui #app #ult-aim .ult-actions svg{display:block!important;width:100%!important;height:auto!important;overflow:visible!important}
+ .ferry-ui #app #ult-aim .ult-actions text{font-family:Georgia,serif!important}
+ .ferry-ui #app #ult-aim .ult-actions button:active svg{translate:var(--press)!important;filter:brightness(1.12)!important}
+ .ferry-ui #app #ult-aim #ult-announce:disabled{cursor:default!important}
+ .ferry-ui #app #ult-aim #ult-announce:disabled svg{filter:grayscale(.94) brightness(.77)!important}
+ .ferry-ui #app #ult-aim button:focus-visible{outline:2px solid #ffebac!important;outline-offset:2px!important}
+ .ferry-ui.ult-aiming #app #ferry-dock{visibility:hidden!important}
  .ferry-ui.ult-aiming #app :is(.ult-meter,#cycle-side,#cycle-selected,#thaw-command,#undo){pointer-events:none!important}
  /* Phone landscape moves the HUD to its own column. The field's top corners are free. */
  @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
@@ -59,16 +74,17 @@
  @media (prefers-reduced-motion:no-preference){
   .ferry-ui:not(.reduced-motion) #app .ult-meter[data-state=ready] .ult-disc{animation:ult-ready 1.6s ease-in-out infinite alternate}
  }
- .ferry-ui.reduced-motion #app .ult-fill{transition:none}
 }
-@keyframes ult-ready{to{fill:#b4472b}}
+@keyframes ult-ready{to{fill:#d8653a}}
 .ult-mark{fill:#ffcb77;fill-opacity:.13;stroke:#ffcb77;stroke-width:3.4;stroke-dasharray:9 5;stroke-linejoin:round}
 .ult-mark.rival{fill:#d9502f;fill-opacity:.2;stroke:#c93f20}
 .ult-mark.centre{stroke-dasharray:none;fill-opacity:.3}
 #board[data-ultimate-fx=marks] #ult-marks{display:none}
 .ult-veil{fill:transparent}
-.ult-target{fill:#fff0cd;fill-opacity:.16;stroke:#fff0cd;stroke-width:4;cursor:pointer}
-.ult-target.picked{stroke:#b4472b;stroke-width:6;fill-opacity:.28}
+/* Over the units, so only the outlines are drawn. */
+#ult-targets .ult-mark{fill-opacity:0}
+.ult-target{fill:none;pointer-events:all;stroke:#fff0cd;stroke-width:3.4;stroke-linejoin:round;cursor:pointer}
+.ult-target.picked{stroke:#ffcb77;stroke-width:6;paint-order:stroke;filter:drop-shadow(0 0 1.2px #2d2331) drop-shadow(0 0 1.2px #2d2331)}
 .ult-sheet .ult-card{padding:10px 0 4px;border-top:1px solid #b98d56}
 .ult-sheet .ult-card h3{margin:0 0 7px;font:bold 19px Georgia,serif}
 .ult-sheet .ult-card p{margin:7px 0}
@@ -85,8 +101,9 @@
   width:max-content!important;max-width:min(94vw,390px)!important;min-height:0!important;padding:5px 10px!important;
   top:calc(env(safe-area-inset-top,0px) + min(46px,10.4vw))!important}
 }}
-.ult-bar{height:10px;border-radius:5px;background:#4b4152;overflow:hidden}
-.ult-bar i{display:block;height:100%;background:#d58c2f}
+.ult-pips{display:flex;justify-content:center;gap:7px;margin:2px 0 4px}
+.ult-pips i{width:15px;height:15px;border-radius:50%;background:#d9c39a;box-shadow:inset 0 0 0 1.5px #a5783f}
+.ult-pips i.on{background:#b4472b;box-shadow:inset 0 0 0 1.5px #6d2a1b,inset 0 3px 0 #d8653a}
 
 .ult-sheet .ult-scroll[data-more]{
  -webkit-mask-image:linear-gradient(black calc(100% - 18px),transparent);

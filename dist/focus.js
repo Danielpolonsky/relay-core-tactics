@@ -4,15 +4,20 @@
 //
 // light(owner, measure) paints what measure() returns:
 //  rects   [{x,y,w,h,r}]      controls, cards and stat rows
-//  hexes   [{x,y,w,h,tint}]   board tiles; tint marks the one a unit stands on
-//  shapes  [{x,y,w,h,paths}]  painted signs and lamps, cut to their drawn outline
-//  figures [{token,big}]      units and buildings, cut to their painted outline
-//  others  [{token,big}]      neighbours who lean over a lit tile, kept grey
-// It paints when the lesson, page or window changes. Only while a living crew
-// member is lit does it look again, about ten times a second, to follow them;
-// otherwise it checks for one second after a change, then stops.
+//  hexes   [{x,y,w,h}]        board tiles the player may choose
+//  shapes  [{x,y,w,h,paths,over}]  painted signs and lamps, cut to their drawn
+//                             outline; over holds the paint hanging in front
+//  figures [{token}]          units and buildings, cut to their painted outline
+//  others  [{token}]          neighbours close enough to overlap, kept grey
+// Nothing around a lit thing is lit with it: no tile under a unit, no margin
+// around a card. The living crew paint themselves here each frame (limelight).
+// The rest repaints when the lesson, page or window changes, and looks again
+// about ten times a second while a living crew member is lit.
 const NS='http://www.w3.org/2000/svg',GREY='#808080',DIM='rgba(9,14,20,.56)'
-let grey,dim,art,crew,cut,now=null,timer=0,frame=0,last='',rest=0
+// crew/live.js calls paint(sheet) once a frame with only the figures that have a
+// tone: 0 in colour, 1 grey.
+export const limelight={paint:null,tone:()=>null,due:false}
+let grey,dim,art,crew,cut,now=null,timer=0,last='',rest=0
 function build(){
  const layer=(tag,id)=>{
   const el=tag==='svg'?document.createElementNS(NS,tag):document.createElement(tag)
@@ -30,6 +35,8 @@ function watchRoute(owner){
  // when reduced motion has stopped the repaint timer.
  routeObserver??=new MutationObserver(()=>relight('lesson'))
  routeObserver.observe(tiles,{subtree:true,attributes:true,attributeFilter:['data-walk']})
+ // Cycle opens up while a card is dragged. The light opens with it.
+ routeObserver.observe(document.body,{attributes:true,attributeFilter:['class']})
 }
 export function light(owner,measure){
  watchRoute(owner)
@@ -41,22 +48,33 @@ export function light(owner,measure){
 export function dark(owner){
  if(owner&&now?.owner!==owner)return
  routeObserver?.disconnect()
- now=null;clearTimeout(timer);cancelAnimationFrame(frame)
+ now=null;limelight.paint=null;clearTimeout(timer)
  if(grey)for(const el of [grey,dim,art,crew])el.style.display='none'
 }
 export function relight(owner){if(now?.owner===owner)look()}
 
 const box=el=>el.getBoundingClientRect()
 const live=f=>f.token.classList.contains('crew-live')&&document.querySelectorAll('#crew-stage canvas')[1]
+const uid=f=>f.token.id.replace(/^(unit|building)-/,'')
+// Painted outlines as path data, so a badge or sign is cut exactly where its ink
+// ends. m places the path on the screen.
+export function inks(root){
+ return [...root.querySelectorAll('path,rect,circle')].map(el=>{
+  const n=k=>Number(el.getAttribute(k))||0,line=el.getAttribute('stroke'),{a,b,c,d,e,f}=el.getScreenCTM()
+  let path=el.getAttribute('d')
+  if(el.tagName==='circle'){const r=n('r'),x=n('cx'),y=n('cy');path=`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`}
+  if(el.tagName==='rect'){const x=n('x'),y=n('y'),w=n('width'),h=n('height'),r=Math.min(n('rx'),w/2,h/2),q=`a${r} ${r} 0 0 1 `;path=`M${x+r} ${y}h${w-2*r}${q}${r} ${r}v${h-2*r}${q}${-r} ${r}h${2*r-w}${q}${-r} ${-r}v${2*r-h}${q}${r} ${-r}Z`}
+  return {d:path,m:[a,b,c,d,e,f],line:line&&line!=='none'?n('stroke-width')||1:0,solid:el.getAttribute('fill')!=='none'}
+ })
+}
 // Health and status stamps belong to their unit but sit on another layer.
-const stamps=f=>[...document.querySelectorAll('#ff-readings>[data-actor="'+CSS.escape(f.token.id)+'"] .ff-stamps>*')].map(box).filter(r=>r.width)
+const stamps=f=>[...document.querySelectorAll('#ff-readings>[data-actor="'+CSS.escape(f.token.id)+'"] .ff-stamps>*')].filter(el=>el.getBoundingClientRect().width).flatMap(inks)
 const foot=f=>{const r=box(f.token.querySelector('.unit-hit,.building-hit')||f.token);return {x:r.left+r.width/2,y:r.top+r.height/2,u:r.width*.5813}}
 function hexPath(c,{x,y,w,h}){
  const X=x+w/2,Y=y+h/2
  c.beginPath();for(let i=0;i<6;i++){const a=(i+.5)*Math.PI/3;c.lineTo(X+Math.cos(a)*w*.5774*.965,Y+Math.sin(a)*h*.5*.965)}c.closePath()
 }
 const round=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
-const pill=(c,r,o=0)=>round(c,r.left-o,r.top-o,r.width+2*o,r.height+2*o,Math.min(r.width,r.height)/2+o)
 // Optional. A guide page lights only plain boxes.
 const shapes=scene=>scene.shapes||[]
 function outline(c,{paths}){
@@ -67,81 +85,83 @@ function outline(c,{paths}){
  }
  c.restore()
 }
-// One figure from the crew's own canvas, clipped to the room it stands in.
-function pose(c,f,wide=1.35){
- const skin=live(f);if(!skin)return
- const {x,y,u}=foot(f),s=box(skin),big=f.big?1.5:1,w=u*wide*big
- c.save();c.beginPath();c.rect(x-w,y-u*2.2*big,2*w,u*(2.2*big+.6));c.clip();c.drawImage(skin,s.left,s.top,s.width,s.height);c.restore()
-}
 function size(c){
  const d=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*d),H=Math.round(innerHeight*d)
  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x
 }
-function veil(scene,posed){
+function veil(scene){
  const c=size(cut);c.clearRect(0,0,innerWidth,innerHeight);c.fillStyle='#000'
+ const keep=draw=>{c.globalCompositeOperation='destination-out';draw();c.globalCompositeOperation='source-over'}
  for(const h of scene.hexes){hexPath(c,h);c.fill()}
- if(scene.hexes.length&&scene.others.length){
-  c.globalCompositeOperation='destination-out'
-  for(const f of scene.others){if(posed)pose(c,f,1.7);for(const r of stamps(f)){pill(c,r,3.5);c.fill()}}
-  c.globalCompositeOperation='source-over'
- }
- for(const f of scene.figures)for(const r of stamps(f)){pill(c,r);c.fill()}
+ if(scene.hexes.length)keep(()=>{for(const f of scene.others)outline(c,{paths:stamps(f)})})
+ for(const f of scene.figures)outline(c,{paths:stamps(f)})
  for(const r of scene.rects){round(c,r.x,r.y,r.w,r.h,Math.min(r.r??10,r.w/2,r.h/2));c.fill()}
- for(const s of shapes(scene))outline(c,s)
+ for(const s of shapes(scene)){outline(c,s);if(s.over?.length)keep(()=>outline(c,{paths:s.over}))}
  for(const [el,tone] of [[grey,GREY],[dim,DIM]]){
   const x=size(el);x.setTransform(1,0,0,1,0,0)
   x.globalCompositeOperation='copy';x.fillStyle=tone;x.fillRect(0,0,el.width,el.height)
   x.globalCompositeOperation='destination-out';x.drawImage(cut,0,0);x.globalCompositeOperation='source-over'
  }
 }
-// Tile wash, then drawn figures (buildings, and every unit when motion is off).
+// Drawn figures: buildings, and every unit when motion is off. Only the figure
+// itself is copied, never its reflection, shadow or ring.
 function drawn(scene){
- const marks=scene.figures.flatMap(stamps),W=innerWidth,H=innerHeight
- const m=document.querySelector('#board')?.getScreenCTM?.()
- const points=h=>Array.from({length:6},(_,i)=>{const a=(i+.5)*Math.PI/3;return (h.x+h.w/2+Math.cos(a)*h.w*.5774*.965).toFixed(1)+','+(h.y+h.h/2+Math.sin(a)*h.h*.5*.965).toFixed(1)}).join(' ')
- const stand=(f,c='')=>live(f)?'':'<use'+c+' href="#'+f.token.id+'"/>'
- const figures=scene.figures.map(f=>stand(f)).join(''),others=scene.hexes.length?scene.others.map(f=>stand(f,' class="teach-far"')).join(''):''
- const frame=s=>s&&m?'<g transform="matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')">'+s+'</g>':''
+ const W=innerWidth,H=innerHeight,all=[...scene.figures.map(f=>({f,on:true})),...scene.others.map(f=>({f}))]
+  .filter(({f})=>!live(f)).sort((a,b)=>foot(a.f).y-foot(b.f).y)
+ const copy=({f,on})=>{
+  const el=f.token.querySelector('.unit-art,.building-art')||f.token,m=el.parentNode.getScreenCTM?.();if(!m)return ''
+  el.id||='teach-of-'+f.token.id
+  return '<g transform="matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')"'+(on?'':' class="teach-far"')+'><use href="#'+el.id+'"/></g>'
+ }
+ const marks=all.flatMap(({f})=>stamps(f)).map(i=>'<path d="'+i.d+'" transform="matrix('+i.m.join(' ')+')" stroke="#000" stroke-width="'+i.line+'"/>').join('')
  art.setAttribute('viewBox','0 0 '+W+' '+H)
- art.innerHTML='<defs><mask id="teach-stamps" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><path fill="#fff" d="M0 0H'+W+'V'+H+'H0Z"/>'+
-  marks.map(r=>'<rect x="'+r.left+'" y="'+r.top+'" width="'+r.width+'" height="'+r.height+'" rx="'+Math.min(r.width,r.height)/2+'"/>').join('')+'</mask></defs>'+
-  '<g mask="url(#teach-stamps)">'+scene.hexes.filter(h=>h.tint).map(h=>'<polygon points="'+points(h)+'"/>').join('')+frame(others)+frame(figures)+'</g>'
+ art.innerHTML=!all.length?'':'<defs><mask id="teach-stamps" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><path fill="#fff" d="M0 0H'+W+'V'+H+'H0Z"/>'+marks+'</mask></defs>'+
+  '<g mask="url(#teach-stamps)">'+all.map(copy).join('')+'</g>'
 }
-function living(scene){
- const c=size(crew);c.clearRect(0,0,innerWidth,innerHeight)
- for(const f of scene.figures)pose(c,f)
- c.globalCompositeOperation='destination-out'
- for(const f of scene.figures)for(const r of stamps(f)){pill(c,r);c.fill()}
- c.globalCompositeOperation='source-over'
+// The living crew. live.js has just drawn only the lit figures and their grey
+// neighbours, each in its real place, so nothing else can come along.
+let marked=[],area=null
+function follow(scene){
+ const lit=new Map([...scene.others.map(f=>[f,1]),...scene.figures.map(f=>[f,0])].filter(([f])=>live(f)).map(([f,t])=>[uid(f),t]))
+ const everyone=[...scene.figures,...scene.others]
+ marked=everyone.flatMap(stamps)
+ limelight.tone=id=>lit.get(id)
+ limelight.paint=lit.size?sheet=>{
+  const c=crew.getContext('2d'),s=box(sheet)
+  if(area)c.clearRect(...area)
+  // Two hexes around each figure is more room than any pose needs.
+  let l=1/0,t=1/0,r=-1/0,b=-1/0
+  for(const f of everyone){const {x,y,u}=foot(f);l=Math.min(l,x-u*4);r=Math.max(r,x+u*4);t=Math.min(t,y-u*5);b=Math.max(b,y+u*3)}
+  area=[l-9,t-9,r-l+18,b-t+18]
+  c.save();c.beginPath();c.rect(l,t,r-l,b-t);c.clip()
+  c.drawImage(sheet,s.left,s.top,s.width,s.height)
+  c.globalCompositeOperation='destination-out';outline(c,{paths:marked})
+  c.restore()
+ }:null
 }
-// A card's cost disc hangs below its frame, so a lit card keeps the whole disc.
+// A card's cost disc hangs below its frame, so a lit card keeps the whole disc
+// and the dark ring drawn around it.
 export function seals(el,view){
  const face=el.closest('.ferry-card')||el,b=view?.getBoundingClientRect()
- return [...face.querySelectorAll('.ferry-card-cost')].map(d=>d.getBoundingClientRect())
-  .filter(r=>r.width&&(!b||r.top>b.top&&r.bottom<b.bottom)).map(r=>({x:r.left-4,y:r.top-4,w:r.width+8,h:r.height+8,r:99}))
+ return [...face.querySelectorAll('.ferry-card-cost,.crew-cost')].map(d=>d.getBoundingClientRect())
+  .filter(r=>r.width&&(!b||r.top>b.top&&r.bottom<b.bottom)).map(r=>{const rim=r.width*.07;return {x:r.left-rim,y:r.top-rim,w:r.width+2*rim,h:r.height+2*rim,r:99}})
 }
-const shape=s=>JSON.stringify([innerWidth,innerHeight,s.rects,s.hexes,shapes(s),s.figures.map(f=>[f.token.id,!!live(f),foot(f),stamps(f).map(r=>[r.left,r.top,r.width])]),s.others.map(f=>[f.token.id,!!live(f),foot(f)])],(k,v)=>typeof v==='number'?Math.round(v*2)/2:v)
+const shape=s=>JSON.stringify([innerWidth,innerHeight,s.rects,s.hexes,shapes(s).map(x=>[x.x,x.y,x.w,x.h]),[s.figures,s.others].map(l=>l.map(f=>[f.token.id,!!live(f),foot(f),stamps(f).map(i=>[i.d,...i.m])]))],(k,v)=>typeof v==='number'?Math.round(v*2)/2:v)
 function look(){
- clearTimeout(timer);cancelAnimationFrame(frame)
+ clearTimeout(timer)
  if(!now)return
  const scene=now.measure()
  const show=!!scene;for(const el of [grey,dim,art,crew])el.style.visibility=show?'':'hidden'
- if(!show){last='';grey.dataset.lit='';return}
+ if(!show){last='';grey.dataset.lit='';limelight.paint=null;return}
  const next=shape(scene),moved=next!==last;last=next
- if(moved)rest=performance.now()+1000
  if(moved){
-  veil(scene,false);drawn(scene);size(crew).clearRect(0,0,innerWidth,innerHeight)
+  rest=performance.now()+1000
+  veil(scene);drawn(scene);follow(scene)
+  size(crew).clearRect(0,0,innerWidth,innerHeight);area=null;limelight.due=true
   grey.dataset.lit=[...scene.rects,...scene.hexes,...shapes(scene)].map(r=>[r.x,r.y,r.w,r.h].map(Math.round)).join(';')
+  grey.dataset.crew=scene.figures.map(uid).join(';')
  }
- if(!scene.figures.some(live)&&!scene.others.some(f=>scene.hexes.length&&live(f))){if(performance.now()<rest)timer=setTimeout(look,120);return}
- // The crew's canvas is only readable in the frame that painted it. A resize
- // observer reports after that frame's drawing and before it reaches the screen.
- frame=requestAnimationFrame(()=>new ResizeObserver((_,o)=>{
-  o.disconnect();if(!now)return
-  if(moved&&scene.hexes.length&&scene.others.length)veil(scene,true)
-  living(scene)
-  if(scene.figures.some(live))timer=setTimeout(look,moved?16:90)
-  else if(performance.now()<rest)timer=setTimeout(look,120)
- }).observe(crew))
+ if(limelight.paint)timer=setTimeout(look,moved?16:90)
+ else if(performance.now()<rest)timer=setTimeout(look,document.body.classList.contains('order-drag')?16:120)
 }

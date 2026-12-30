@@ -4,8 +4,8 @@ import {gatehouse} from '../dist/ferry/print.js'
 
 const side=team=>({name:'General',hp:12,max:12,shield:0,team})
 const hud={
-  north:side('N'),south:side('S'),round:1,paid:true,hand:'Crew',human:true,
-  ability:{name:'Winter’s Grasp',energy:2},basic:{step:true,jab:true},
+  north:side('N'),south:side('S'),round:1,paid:true,human:true,
+  ability:{name:'Winter’s Grasp',energy:2},
 }
 const count=(svg,pattern)=>svg.match(pattern)?.length||0
 
@@ -20,6 +20,8 @@ for(const [view,options] of Object.entries({
       const {dock}=gatehouse({...hud,...options,budget,energy})
       const label=view+' '+energy+'/'+budget
       assert.match(dock,new RegExp('class="f-energy-count"[^>]*>'+energy+'/'+budget+'</text>'),label)
+      // At rest the number stands alone. Lanterns show what an order would use.
+      if(!options.selected){assert.equal(count(dock,/f-lamp/g),0,label);continue}
       assert.equal(count(dock,/class="f-lamp /g),6,label)
       assert.equal(count(dock,/class="f-lamp (burning|marked)"/g),energy,label)
       assert.equal(count(dock,/class="f-lamp spent"/g),budget-energy,label)

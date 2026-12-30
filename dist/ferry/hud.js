@@ -95,11 +95,13 @@ function mount(showReturns){
  app.insertAdjacentHTML('beforeend',`
  <svg aria-hidden="true" class="ferry-paint" id="ferry-head" viewBox="0 0 400 160"></svg>
  <svg aria-hidden="true" class="ferry-paint" id="ferry-dock" viewBox="0 0 400 264"></svg>
+ <svg aria-hidden="true" class="ferry-paint" id="ferry-cycle" viewBox="0 0 400 264"></svg>
  <button id="ferry-reserves" class="ferry-hit" type="button">Rival reserves</button>
  <div id="ferry-notice" role="status" hidden></div>
  <button type="button" id="ferry-rules" class="ferry-hit" hidden>Rules</button>
  <button type="button" id="ferry-outcome" class="ferry-hit" aria-controls="preview" aria-expanded="false" hidden>Full order preview</button>
  <div id="ferry-owner" hidden></div><aside id="ferry-ledger" aria-label="Battle information"></aside>`)
+ app.insertAdjacentHTML('afterend','<svg aria-hidden="true" id="ferry-cycle-edge" viewBox="0 0 400 264"></svg>')
  $('#ferry-reserves').onclick=()=>showReturns(document.body.classList.contains('f-no-crew')?'yours':'rival')
  $('#ferry-rules').onclick=()=>$('#help').click()
  const disclosure=$('#ferry-outcome')
@@ -117,7 +119,7 @@ function mount(showReturns){
    }
  })
 }
-const keys=['#art-north','#art-south','#menu','#threat-toggle','#hand-view-toggle','#general-command','[data-basic="handoff"]','[data-basic="jab"]','[data-basic="step"]','#end-turn','#cancel','#confirm','#cycle-side','#thaw-command','#cycle-selected']
+const keys=['#art-north','#art-south','#menu','#threat-toggle','#general-command','[data-basic="handoff"]','[data-basic="jab"]','[data-basic="step"]','#end-turn','#cancel','#confirm','#cycle-side','#thaw-command','#cycle-selected']
 // Preserve keyword buttons and the live spell rules produced by renderCommand.
 // The short form only replaces verbose, familiar instructions.
 function orderSlip(on,mode,cost,actor,linkify,state){
@@ -191,7 +193,7 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
    return general?{team:t,name:escape(E.CH[general.characterId].name),max:E.unitMaxHealth(general),hp:Math.max(0,general.health),shield:general.shield}:
     {team:t,name:t===view?'Your cores':'Rival cores',max:2,hp:s.players[t].score}
  }
- const hand=b.classList.contains('deploy-hand')?'Actions':'Crew'
+
  const r=E.units(s).filter(u=>!u.isGeneral&&!u.position&&(!paid||u.team!==view&&u.deployments<2)).length
  const rival=$('#ferry-reserves')
  rival.hidden=!paid&&!r
@@ -213,20 +215,20 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  $('#ferry-rules').hidden=paid||!!option||!!replay||!!tutorial
  const actor=s.units[actorId]
  const cost=!selected?0:mode==='deploy'&&actor?E.deployCost(s,actor):mode==='general'?ability?.energy:cardCost??(mode?1:0)
- // The painted controls and native hit targets must agree, including an empty selection.
- const basic={step:!$('[data-basic="step"]').disabled,jab:!$('[data-basic="jab"]').disabled}
- const cycle=!$('#cycle-side').hidden&&!selected?(cycleMode?'Cancel':'Free cycle'):!$('#cycle-selected').hidden&&!option?'Cycle':null
+ const cycle=!$('#cycle-side').hidden&&!option?(cycleMode?'Cancel':'Cycle'):null
  const canThaw=actor&&['step','jab','handoff'].includes(mode)&&E.cold(s,actor)&&actor.team===view
  const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option
  const round=Math.max(1,Math.ceil(s.globalTurn/2))
  const slip=orderSlip(mode!=='step'&&selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
  b.classList.toggle('f-slip',slip)
- const {header,dock}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,hand,ability,paid,energy,budget,cost,mode,thaw,cycle,selected,slip,confirm:option,human,used,basic,heist,locked:!me&&!heist})
+ const {header,dock,cycle:pool}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,ability,paid,energy,budget,cost,mode,thaw,cycle,cycled:own.cyclesUsed>0,selected,slip,confirm:option,human,used,heist,locked:!me&&!heist})
  draw($('#ferry-head'),header)
  draw($('#ferry-dock'),dock)
+ draw($('#ferry-cycle'),pool)
+ draw($('#ferry-cycle-edge'),pool)
  const motion=!b.classList.contains('reduced-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(motion&&previous?.team===team&&previous.energy!==energy){
-   // Keep the number and the six lanterns immediately legible throughout the change.
+   // Keep the number immediately legible throughout the change.
    $('#ferry-dock .f-energy-glint')?.animate?.([{opacity:.88},{opacity:0}],{duration:250,easing:'ease-out'})
  }
  previous={energy,team}
@@ -236,7 +238,6 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  }
  b.classList.toggle('f-confirm',!!option)
  b.classList.toggle('f-choose',!!selected&&!option)
- b.classList.toggle('f-actions',hand==='Crew')
  b.classList.toggle('f-thaw',thaw)
  b.classList.toggle('f-no-crew',!paid)
  b.classList.toggle('f-building',!!selectedBuilding)

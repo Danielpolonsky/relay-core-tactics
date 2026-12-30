@@ -33,6 +33,11 @@ async function profile(browser,origin,viewport,errors){
   const ctx=await browser.newContext({viewport,isMobile:true,hasTouch:true,serviceWorkers:'block',
     reducedMotion:motion?'no-preference':'reduce'})
   await ctx.route(url=>url.origin!==origin,request=>request.abort('blockedbyclient'))
+  // Friend opens once First Battle is finished.
+  await ctx.addInitScript(()=>{
+    const key='relay.school.1:guest:'
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({seen:['battle:1','training:ready']}))
+  })
   const p=await ctx.newPage()
   p.setDefaultTimeout(20000)
   p.on('pageerror',e=>errors.push(e.message))
@@ -46,7 +51,8 @@ async function profile(browser,origin,viewport,errors){
 async function read(p){
   return p.evaluate(async()=>{
     const {roomId,token}=JSON.parse(localStorage.getItem('relay.online.v1'))
-    const r=await fetch('/.netlify/functions/relay-rooms?room='+roomId,{headers:{authorization:'Bearer '+token}})
+    const {rulesHeaders}=await import('./family/online-rules.js')
+    const r=await fetch('/.netlify/functions/relay-rooms?room='+roomId,{headers:{...rulesHeaders(),authorization:'Bearer '+token}})
     if(!r.ok)throw Error('Room read failed '+r.status)
     return r.json()
   })
@@ -95,7 +101,6 @@ async function check(pages,revision){
 async function open(pages,origin){
   const {S:host,N:guest}=pages
   await host.goto(origin,options)
-  await tap(host,'#first-tutorial-skip')
   await openFriend(host)
   if(heist)await host.selectOption('#online-objective','heist')
   await host.fill('#online-name','South guest')
@@ -106,8 +111,7 @@ async function open(pages,origin){
   assert(invite.origin===origin&&/^#room=[A-F0-9]{16}$/.test(invite.hash),'unexpected invite format')
   assert(await host.locator('#online-start').isDisabled())
   await guest.goto(invite.href,options)
-  await tap(guest,'#first-tutorial-skip')
-  assert((await guest.inputValue('#online-code'))===invite.hash.slice(6),'invitation lost after skip')
+  assert((await guest.inputValue('#online-code'))===invite.hash.slice(6),'invitation lost on entry')
   await guest.fill('#online-name','North guest')
   await tap(guest,'#online-join')
   await guest.selectOption('#online-lobby-deck',{label:deck.N.name})
@@ -119,7 +123,7 @@ async function open(pages,origin){
     if(!heist)await p.locator('#tokens .unit .ff-token').first().waitFor()
     assert.equal(await p.locator('#tiles [data-hex]').count(),heist?37:51)
   }
-  console.log('PASS fresh guest invite, skip, independent decks, host-only start')
+  console.log('PASS returning guest invite, independent decks, host-only start')
   return check(pages)
 }
 

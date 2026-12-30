@@ -141,9 +141,9 @@ for(const version of [1,2])test(`v${version} checkpoints resume from seed and ev
  }
 });
 
-test('The default route takes seven orders to reach optional practice',()=>{
+test('Version 2 checkpoints keep their seven-order route',()=>{
  assert.equal(trainingNames[2],'Battle Tactics');
- assert.throws(()=>createTraining(1,seed,3),/version/);
+ assert.throws(()=>createTraining(1,seed,4),/version/);
  for(const n of [1,2,3,4])assert.deepEqual(createTraining(n,seed),createTraining(n,seed,2));
  const first=createTraining(1,seed);
  assert.throws(()=>current(first.s,'objective'),/checkpoint/);

@@ -38,7 +38,7 @@
  html.landscape-ok body.ferry-ui:not(.board-focus) #app #replay-bar{grid-template-columns:max(44px,12.5cqw) minmax(0,1fr) max(44px,12.5cqw) 23cqw!important}
  html.landscape-ok body.ferry-ui:not(.board-focus) #app #replay-bar button{min-height:max(44px,12.5cqw)!important}
  @container (width < 275px) {
-  html.landscape-ok body.ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
+  html.landscape-ok body.ferry-ui #app .ferry-hit:is([data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
   html.landscape-ok body.ferry-ui:is(.f-confirm,.f-slip) #app .ferry-hit#cancel{min-height:44px!important}
   html.landscape-ok body.ferry-ui #app :is([data-basic=handoff],#general-command),html.landscape-ok body.ferry-ui.f-confirm #app #ferry-outcome,html.landscape-ok body.ferry-ui.f-slip #app #cancel{--fb:calc(38.7cqw + 44px)}
  }

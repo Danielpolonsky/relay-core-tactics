@@ -35,11 +35,8 @@ export function checkpoint(n){
 export const completed=n=>seen().includes('battle:'+n)
 const ready='training:ready'
 const keepOnReset=key=>key===ready||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(key)
-// Existing players who already won Reinforcements or later can play on.
-export function graduated(){
- const keys=seen()
- return keys.includes(ready)||[2,3,4].some(n=>keys.includes('battle:'+n))
-}
+// Winning any lesson opens the game, including one won under older scripts.
+export const graduated=()=>seen().some(k=>k===ready||/^battle:[1-4]$/.test(k))
 function queueSync(){
  if(boundOwner!==guest){clearTimeout(timer);timer=setTimeout(sync,650)}
 }

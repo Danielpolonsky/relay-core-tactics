@@ -8,7 +8,6 @@ const dot=(r,c,x=0,y=0)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>
 const label=(x,y,t,size=16,c=paper,font='Space')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" style="font:'+size+'px '+font+'">'+t+'</text>'
 const eye=(x,y)=>g(x,y,'<title>Enemy reach</title>'+dot(18,'#88492f')+dot(17,gold)+dot(15.5,dark)+p(paper,'M-12 0Q-1 -15 12 0Q0 14-12 0')+dot(5,'#327479')+dot(2.8,dark)+dot(1.3,'white',2,-2)+stroke(gold,1.2,'M0-12v2M-8-10l2 2M8-10l-2 2'))
 const rival=(x,y,count)=>g(x,y,'<title>View reserves</title>'+p('#502a2e','M-38-16H38L36 14L0 18L-36 15Z')+p('#942f25','M-37-17H37L34 12L0 15L-34 12Z')+stroke(gold,1,'M-36-15L-33 11L0 15L33 11L36-15')+label(-9,-3,'RIVAL',10,gold)+label(17,-2,count,14)+label(0,10,'Reserves',12,paper,'Georgia'))
-const cards=(x,y)=>g(x,y,p(gold,'M-12-5L-2-10 5 4 -5 9Z')+p(dark,'M-5-9L10-6 6 11 -8 8Z')+p(paper,'M-3-8L9-5 5 10 -6 7Z')+p('#2d6966','M-1-5L6-3 4 6 -3 4Z'))
 function scroll(x,y,w,k,name,cost,red=false){
  const c=red?'#b4472b':'#ffe4af',edge=red?'#813327':'#c7975f',ink=red?paper:dark
  const size=name==='War Protocol'?w<150?14:16:w<95?14:w<120?15:17
@@ -21,6 +20,9 @@ function scroll(x,y,w,k,name,cost,red=false){
  label(w/2-(cost?12:name==='End turn'?8:0),k/2+size*.32,name,size,ink,'Georgia').replace('font:','font:bold ')+
  (cost?seal:name==='End turn'?g(w-13,k/2,seal):''))+'</g>'
 }
+// The same hanging signs and counter cloth, for panels laid over the dock.
+export const sign=(w,k,name,red)=>'<svg class="lit-shape" aria-hidden="true" viewBox="-1 -5 '+(w+2)+' '+(k+8)+'">'+scroll(0,0,w,k,name,null,red).replace(/<g transform="translate\([^"]*"><path fill="#ffcb77" d="M-6-7L5 0 -6 7 -2 0Z"\/><\/g>/,'')+'</svg>'
+export const cloth=()=>'<svg class="ult-cloth" aria-hidden="true" viewBox="0 0 400 264" preserveAspectRatio="none">'+back+'</svg>'
 const back=p('#392838','M0 11Q90 37 194 29T400 13V264H0Z')+p('#242332','M0 18Q140 47 400 20L400 264H0Z')+stroke('#734833',3,'M0 5Q181 33 400 4')+stroke('#eabd7e',1.2,'M0 4Q181 32 400 3')
 const silk='#fff1cf', amber='#ffcd79', plum='#302533'
 const path=(c,d)=>'<path fill="'+c+'" d="'+d+'"/>'
@@ -31,14 +33,34 @@ const row=(n,render)=>Array.from({length:n},(_,i)=>render(i)).join('')
 const cord=x=>stroke('#6c4135',3,'M'+x+' 45v16')+stroke('#ecb362',1,'M'+x+' 46v14')
 const command=s=>'<g class="cmd">'+s+'</g>'
 
-function swap(x,y,w,hand){
- const cloth='M2 0Q'+w/2+' 3 '+(w-1)+' 0L'+(w-4)+' 35Q'+w/2+' 40 4 35Z'
+// The general's command. A long name takes two lines and the price hangs on the corner.
+function order(x,y,w,name,seal){
+ const cloth='M1 0H'+(w-1)+'L'+(w-4)+' 36Q'+w/2+' 40 4 36Z'
+ // Sized for the iPhone's Georgia, which is wider than most stand-ins for it.
+ const words=name.split(' '),two=words.length>1&&name.length*8.4>w-16
+ const lines=two?[words.slice(0,-1).join(' '),words.at(-1)]:[name]
+ const size=Math.min(two?13:15.5,(w-(two?24:16))/Math.max(...lines.map(t=>t.length))/.6)
  return command(group('translate('+x+' '+y+')',
-  group('translate(0 2)',path('#13222e',cloth))+path('#1d6162',cloth)+
-  stroke('#82bca6',1,'M6 4L8 31Q'+w/2+' 36 '+(w-8)+' 31L'+(w-6)+' 4')+
-  stroke('#82452c',4,'M0 0L'+w+' 1')+stroke(amber,1.4,'M0 -1L'+w+' 0')+
-  stroke('#da9254',2,'M9 -4v8M13 -4v7M'+(w-11)+' -3v8M'+(w-15)+' -4v8')+
-  cards(17,19)+text(w/2+12,24,hand,silk,'bold 13px Georgia')))
+  path('#13222e','M1 2H'+(w-1)+'L'+(w-4)+' 38Q'+w/2+' 42 4 38Z')+path('#a4412a',cloth)+
+  stroke('#f6b96399',1,'M6 5L8 31Q'+w/2+' 35 '+(w-8)+' 31L'+(w-6)+' 5')+
+  stroke('#82452c',4.5,'M0 0H'+w)+stroke(amber,1.5,'M0 -1H'+w)+
+  lines.map((t,i)=>text(w/2,two?15.4+i*12.6:23,t,silk,'bold '+size.toFixed(1)+'px Georgia')).join('')+
+  bead(w-6,0,11,'#4b2932')+bead(w-6,0,9.6,amber)+text(w-6,5,seal,plum,'14px Space')))
+}
+// Cycle hangs off the edge of the screen: the general's cloth, turned on its side.
+// It is drawn open and hud.css slides it back until only a strip shows. The right
+// end is never seen, so the cloth simply runs on.
+function cycleArea(word){
+ const cancel=word==='Cancel',hem='Q58 150 110 150H330V0Z'
+ const turn=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><g class="cy-turn">'+(cancel?stroke(silk,3,'M-5.5 -5.5L5.5 5.5M5.5 -5.5L-5.5 5.5'):word==='Used'?stroke(silk,3,'M-6.5 0L-2 5.5L6.5 -6'):
+   stroke(silk,2.5,'M-7.2 -1.6A7.6 7.6 0 0 1 5.7 -5.1M7.2 1.6A7.6 7.6 0 0 1 -5.7 5.1')+path(silk,'M8.2 -8.9V-1.7H1.2ZM-8.2 8.9V1.7H-1.2Z'))+'</g></g>'
+ const name=cancel?word:'Cycle'
+ return '<g class="cy-slide">'+command('<g transform="translate(308 109)">'+
+  path('#13222e','M1 2H330V152H110Q58 152 3.5 148Z')+'<path class="cy-cloth" fill="'+(cancel?'#5b3040':'#a4412a')+'" d="M1 0L3.5 146'+hem+'"/>'+
+  '<path class="cy-seam" fill="none" stroke="#f6b96399" stroke-width="1" d="M5 5L7 141.5Q60 145.5 110 145.5H330"/>'+
+  stroke('#82452c',4.5,'M0 0H330')+stroke(amber,1.5,'M0 -1H330')+
+  '<g class="cy-rest">'+turn(14.5,24,1)+'<g transform="translate(19.5 88) rotate(-90)">'+text(0,0,name,silk,'bold '+(cancel?14.5:16)+'px Georgia')+'</g></g>'+
+  '<g class="cy-open">'+turn(47.5,46,2.4)+text(47.5,129,name,silk,'bold 21px Georgia')+'</g></g>')+'</g>'
 }
 function turnDrum(round){
  const ticks=row(8,i=>group('rotate('+i*45+')',path(amber,'M0 -24L2 -21L0 -20L-2 -21Z')))
@@ -49,32 +71,18 @@ function turnDrum(round){
   text(0,-5,'TURN',amber,'10px Space')+text(0,13,round,silk,'20px Space'))
 }
 
-export function gatehouse({north,south,reserves,round,hand,ability,paid,energy,budget,cost,mode,thaw,cycle,selected,slip,confirm,human,used,basic,heist,locked}){
+export function gatehouse({north,south,reserves,round,ability,paid,energy,budget,cost,mode,thaw,cycle,cycled,selected,slip,confirm,human,used,heist,locked}){
  const badge=paid?rival(354,70,reserves):reserves?rival(354,70,reserves).replace('RIVAL','CREW').replace('Reserves','Returns').replace('View reserves','Returning crew'):''
  const top=pennants(north,south)+cord(25)+eye(25,70)+turnDrum(round)+(badge?cord(335)+cord(374)+badge:'')
- const roof=path('#562d2d','M85 10Q122 24 199 1Q266 22 316 10L304 25L99 26Z')+
-  path('#23525a','M83 8Q138 18 199 0Q264 17 317 8L302 21L97 21Z')+
-  path('#50837a','M89 11Q142 19 196 3Q163 19 125 20L97 19Z')+
-  stroke('#f4ba6e',1.7,'M85 8Q134 20 199 1Q265 17 315 8M95 19Q151 24 197 10M203 10Q249 22 305 19')
- const gate=command(path('#743327','M102 20H298L293 55Q242 51 201 59Q154 52 105 55Z')+
-  path('#a4412a','M104 19H296L290 50Q239 49 201 55Q155 48 107 51Z')+
-  stroke('#f6b963',1,'M110 23L112 47Q144 44 178 50M233 49Q250 46 287 47L289 23')+
-  path(amber,'M118 26L129 22L141 27Q142 41 129 47Q118 41 118 26Z')+
-  path('#183f48','M120 27L129 24L139 28Q139 39 129 45Q120 39 120 27Z')+
-  path(silk,'M124 30L129 32L134 29L129 40Z')+
-  text(201,41,ability?.name||'Pass core',silk,'bold '+Math.min(16,196/(ability?.name.length||9))+'px Georgia')+
-  bead(273,35,11.5,'#77322a')+bead(273,35,10,amber)+text(273,40,used?'\u2713':ability?.energy||1,plum,'15px Space'))
  // Sources of truth are the current order, spendable energy and actual targeting rules.
- const seat=paid?swap(7,65,91,hand):scroll(7,65,91,36,'Rules',null)
- const controls=seat+
-   mark(scroll(284,65,108,36,'End turn',null,true),'endTurn',human)
- const showGate=heist||ability
- const commandArt=showGate?mark(gate,heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1))+roof:
-   label(200,40,'Choose an order',16,paper,'Georgia')
+ // The crew portraits are real buttons, laid over the left of this row by hud.css.
+ const command=heist||ability?mark(order(paid?180:106,64,paid?106:180,ability?.name||'Pass core',used?'\u2713':ability?.energy||1),heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1)):''
+ const tab=mark(cycleArea(cycle||(cycled?'Used':'Cycle')),'cycle',!!cycle)
+ const controls=(paid?'':scroll(7,64,91,36,'Rules',null))+command+
+   mark(scroll(294,64,99,37,'End turn',null,true),'endTurn',human)
  function mark(art,key,on){
    return '<g class="f-command '+key+(on?'':' unavailable')+(mode===key?' chosen':'')+'">'+art+'</g>'
  }
- const cycleTab=cycle&&!confirm?scroll(9,121,112,34,cycle,null,true):''
  const rightTab=!confirm&&((!slip&&selected)||thaw)?scroll(297,121,94,34,thaw?'Thaw':'Cancel',thaw?1:null):''
  const question=confirm?'<g class="f-choice">'+p(dark,'M0 15Q105 26 199 21T400 14V110H0Z')+
    text(85,46,confirm.title,gold,'bold '+Math.min(17,213/confirm.title.length)+'px Georgia')+
@@ -83,8 +91,9 @@ export function gatehouse({north,south,reserves,round,hand,ability,paid,energy,b
    text(290,52,confirm.extra,gold,'12px Space')+
    scroll(9,63,178,37,'Cancel',null)+scroll(199,63,192,37,'Confirm',null,true)+'</g>':''
  const slipInk=slip?p(dark,'M0 6Q97 1 195 3T400 6V63H0Z')+stroke('#e7b16b',1.5,'M0 6Q97 1 195 3T400 6')+scroll(7,17,82,36,'Cancel',null)+controls:''
- return {header:top+cycleTab+rightTab, dock:group('translate(0 18)',back)+(question||slipInk||group('translate(30 46) scale(.81 .96)',commandArt)+controls)+
-   group(confirm||slip?'translate(0 0)':'translate(0 23)',energyMeter(energy,budget,cost,confirm,slip))}
+ const crewWord=paid?'<text x="8" y="58" fill="'+gold+'" style="font:bold 13px Georgia">Crew</text>':''
+ return {header:top+rightTab, dock:group('translate(0 18)',back)+(question||slipInk||crewWord+controls)+
+   group(confirm||slip?'translate(0 0)':'translate(0 23)',energyMeter(energy,budget,cost,confirm,slip)),cycle:tab}
 }
 
 // A dark lamp has no flame or glow in its SVG, even with filters and animation disabled.
@@ -113,6 +122,7 @@ function energyMeter(energy,budget,cost,confirm,slip){
    p(energy?amber:'#a6babb','M-19 -8H-12L-18 -1H-13L-24 9L-20 2H-25Z')+
    '<text class="f-energy-count" x="7" y="6" text-anchor="middle" fill="'+silk+'" style="font:17px Space">'+energy+'/'+budget+'</text>')
  const rails='M6 5Q49 10 91 14M309 14Q351 10 394 5'
+ // At rest the number says it all. The lanterns come out to show what an order will use.
  return (confirm||slip?group('translate(200 -7) scale(.56) translate(-200 -33)',
-   stroke('#693c32',4,rails)+stroke(amber,1.5,rails)+lamps):group('translate(0 -13)',lamps))+counter
+   stroke('#693c32',4,rails)+stroke(amber,1.5,rails)+lamps):'')+counter
 }

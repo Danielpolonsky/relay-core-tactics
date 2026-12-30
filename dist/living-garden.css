@@ -286,7 +286,7 @@ body:not(.board-focus) #app :is(#hand [data-card],[data-deploy-pick],#tokens .un
  touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;cursor:grab
 }
 body.order-drag,body.order-drag *{cursor:grabbing!important;user-select:none!important}
-.relay-drag-ghost{position:fixed;top:0;left:0;width:64px;height:94px;z-index:100000;pointer-events:none!important;display:grid;place-items:end center;opacity:.84;filter:drop-shadow(0 6px 5px #4018047d);will-change:transform}
+.relay-drag-ghost{position:fixed;top:0;left:0;width:64px;height:94px;z-index:2147483520;pointer-events:none!important;display:grid;place-items:end center;opacity:.84;filter:drop-shadow(0 6px 5px #4018047d);will-change:transform}
 .relay-drag-ghost *{pointer-events:none!important}
 .relay-drag-ghost img,.relay-drag-ghost svg{display:block;width:100%;height:auto;max-height:94px;object-fit:contain}
 .relay-drag-ghost.valid{opacity:1;filter:drop-shadow(0 0 5px #fff5b9) drop-shadow(0 6px 4px #4018047d)}

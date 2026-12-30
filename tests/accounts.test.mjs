@@ -196,10 +196,10 @@ test('accounts keep graduation and both checkpoint versions across legacy tip re
  const op='training'
  const old={at:10,data:{v:1,n:1,seed:12,events:[{type:'next'}]}}
  const current={at:20,round:1,data:{v:2,n:2,seed:12,events:[{type:'deploy'}]}}
- const firstAttempt={at:30,data:{v:2,n:3,seed:13,events:[]}}
+ const firstAttempt={at:30,data:{v:3,n:3,seed:13,events:[]}}
  const runs={1:old,2:current,3:firstAttempt}
  const training={runs,seen:['training:ready','screen:campaign'],resetAt:0,preferenceAt:0,enabled:true}
- for(const v of [0,3,'2']){
+ for(const v of [0,4,'2']){
   const invalid={...training,runs:{2:{...current,data:{...current.data,v}}}}
   assert.equal((await call({op,version:0,training:invalid},token)).status,400)
  }

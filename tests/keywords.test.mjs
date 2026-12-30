@@ -45,7 +45,7 @@ test('Building orders and shared resources match both practice and current rules
   assert.match(g.fire[1],/1 energy.*clear sight within 3.*cannot target generals/);
   assert.match(g.repair[1],/up to 2 health once per building.*adjacent/);
   assert.match(g.dismantle[1],/No nearby crew.*last attached structure/);
-  assert.match(g.cycle[1],/bottom.*Cancel.*immediately/);
+  assert.match(g.cycle[1],/bottom.*immediately.*Drag.*Cycle.*Cancel/);
   assert.match(g.general[1],/cannot be healed or displaced.*64 combined turns.*Equal health draws/);
  }
  const active=createKeywords(current);

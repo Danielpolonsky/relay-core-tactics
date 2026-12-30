@@ -7,7 +7,9 @@
    background:#1c383d!important;
  }
  .ferry-ui #app{
-   container-type:inline-size!important;position:absolute!important;
+   /* Fixed, like the lessons and notes laid over it. If a viewer scrolls the page
+      under its own title bar, the battle and its instructions stay together. */
+   container-type:inline-size!important;position:fixed!important;
    width:min(100vw,calc(var(--ferry-height)*.5))!important;
    height:min(var(--ferry-height),227vw)!important;
    max-height:none!important;min-height:0!important;max-width:none!important;
@@ -33,7 +35,8 @@
  .ferry-ui:not(.board-focus) #board{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;overflow:visible!important;transform:none!important;z-index:1!important;pointer-events:auto!important}
  .ferry-ui #app .ferry-paint{position:absolute!important;width:100%!important;left:0!important;display:block!important;pointer-events:none!important;z-index:15!important;overflow:visible!important;filter:none!important;transform:none!important}
  .ferry-ui #ferry-head{top:0!important;height:40cqw!important}
- .ferry-ui #ferry-dock{bottom:0!important;height:66cqw!important}
+ .ferry-ui :is(#ferry-dock,#ferry-cycle){bottom:0!important;height:66cqw!important}
+ .ferry-ui #app #ferry-cycle{z-index:20!important}
  .ferry-ui #app .ferry-paint text[style*="Georgia"]{font-family:Georgia,serif!important}
  .ferry-ui #app .ferry-paint text[style*="Space"]{font-family:Space,sans-serif!important}
  .ferry-ui .ferry-paint *{pointer-events:none!important;text-shadow:none!important;text-transform:none!important;letter-spacing:normal!important;-webkit-text-stroke:0!important}
@@ -55,16 +58,16 @@
  .ferry-ui #art-south{--fl:56%;--fw:44%;--ft:0px;--fh:12cqw}
  .ferry-ui #threat-toggle{--fl:.5%;--fw:11.8%;--ft:12cqw}
  .ferry-ui #ferry-reserves{--fl:78%;--fw:21%;--ft:12cqw}
- .ferry-ui :is(#cycle-side,#cycle-selected){--fl:1%;--fw:30%;--ft:28.5cqw}
+ /* Drag a card onto Cycle, or tap it and then a card. */
+ .ferry-ui #cycle-side{--fl:92.5%;--fw:7.5%;--fb:0px;--fh:39.5cqw}
+ .ferry-ui #app .ferry-hit#cycle-selected{display:none!important}
  .ferry-ui :is(#cancel,#thaw-command){--fl:73%;--fw:26%;--ft:28.5cqw}
  .ferry-ui :is(#general-command,[data-basic=handoff]){--fl:24%;--fw:52%;--fb:50.8cqw;--fh:13cqw}
- .ferry-ui :is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn){--fb:40.1cqw}
- .ferry-ui #hand-view-toggle{--fl:.5%;--fw:25%}
+ .ferry-ui :is([data-basic=step],[data-basic=jab],#end-turn){--fb:40.1cqw}
  .ferry-ui [data-basic=step]{--fl:26%;--fw:21%}
  .ferry-ui [data-basic=jab]{--fl:47.5%;--fw:22.5%}
- .ferry-ui #end-turn{--fl:70%;--fw:29.5%}
- .ferry-ui.f-confirm #app :is(#general-command,#hand-view-toggle,[data-basic],#end-turn,#cycle-side,#cycle-selected,#thaw-command),
- .ferry-ui.f-choose #app #cycle-side,
+ .ferry-ui #end-turn{--fl:72.5%;--fw:27%}
+ .ferry-ui.f-confirm #app :is(#general-command,[data-basic],#end-turn,#cycle-side,#return-status,#thaw-command),
  .ferry-ui:not(.f-thaw) #app #thaw-command{display:none!important}
  .ferry-ui.f-confirm #cancel{--fl:1%;--fw:47%;--ft:auto;--fb:40.3cqw}
  .ferry-ui.f-confirm #confirm{--fl:49%;--fw:50%;--fb:40.3cqw}
@@ -77,7 +80,7 @@
    pointer-events:auto!important;z-index:21!important;opacity:1!important;overflow:visible!important;visibility:visible!important;
    container-type:normal!important;
  }
- .ferry-ui #app #hand:not([hidden]){inset:auto 2% 5.5cqw!important;width:96%!important;height:34cqw!important;gap:1.5cqw!important}
+ .ferry-ui #app #hand:not([hidden]){inset:auto auto 4.6cqw .8%!important;width:92.4%!important;height:34.6cqw!important;gap:.6cqw!important}
  .ferry-ui.f-no-crew #app #return-status:not([hidden]){display:none!important}
  .ferry-ui #modal-root .return-roster .return-row[data-return-inspect]{display:grid!important;grid-template-columns:50px 1fr 20px!important;gap:9px!important;align-items:center!important;width:100%!important;padding:4px 9px!important;color:#ffecc4!important;background:#22474b!important;text-align:left!important;margin:4px auto!important}
  .ferry-ui #modal-root .return-roster .return-row[data-return-inspect]>svg{display:block!important;width:48px!important;height:48px!important}
@@ -92,7 +95,7 @@
    transition:filter .18s,box-shadow .14s,translate .17s!important;
  }
  .ferry-ui #app .command-card{width:18cqw!important}
- .ferry-ui #app :is(.command-card.unaffordable,.deploy-card.poor,.deploy-card.waiting,.deploy-card.out){filter:grayscale(1) brightness(.77)!important}
+ .ferry-ui #app .command-card.unaffordable{filter:grayscale(1) brightness(.77)!important}
  .ferry-ui #app :is(.deploy-card.picked,.command-card.active,.deploy-card:focus-visible,.command-card:focus-visible){box-shadow:0 0 0 .5cqw #ffda8c,0 0 2.3cqw #ffdb89!important;outline:none!important}
  .ferry-ui #app :is(.deploy-card,.command-card):active{translate:0 -.5cqw!important}
  .ferry-ui #app :is(.dc-flag,.roc-out,.battle-card-level){font:2.25cqw/1.28 Space!important;color:#fff9d2!important;background:#192b33e6!important;position:absolute!important;inset:48% 3% auto!important;text-align:center!important;padding:.32cqw!important;border-radius:.45cqw!important;pointer-events:none!important;z-index:2!important;transform:none!important}
@@ -202,7 +205,6 @@
 }
 
 @layer ferryLayout{
- .ferry-ui.f-slip #app :is(#general-command,[data-basic=handoff]){display:none!important}
  .ferry-ui.f-slip #app #cancel{--fl:1%;--fw:21.5%;--ft:auto;--fb:51cqw;--fh:max(14cqw,44px)}
  .ferry-ui.f-slip #app #selected-details{
    all:revert!important;position:absolute!important;display:grid!important;align-items:safe center!important;
@@ -231,14 +233,14 @@
  .ferry-ui.f-expanded #app #preview :is(.preview-change,strong,span){max-width:none!important;min-width:0!important;max-height:none!important;height:auto!important;white-space:normal!important;word-break:normal!important;writing-mode:horizontal-tb!important}
  .ferry-ui #app .deploy-back-actions :is(strong,small){font:bold max(13px,4cqw)/1.4 Georgia,serif!important;color:#ffe9b9!important;text-shadow:none!important;display:block!important}
  .ferry-ui #app .deploy-back-actions small{font: max(12px,3.3cqw)/1.35 Space,sans-serif!important;color:#d8eee0!important}
- .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#cancel,#cycle-side,#cycle-selected,#ferry-rules,#thaw-command,#threat-toggle,#ferry-reserves,#general-command,[data-basic=handoff]){min-height:44px!important}
- .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:39.5cqw;z-index:28!important}
+ .ferry-ui #app .ferry-hit:is([data-basic=step],[data-basic=jab],#end-turn,#confirm,#cancel,#ferry-rules,#thaw-command,#threat-toggle,#ferry-reserves,#general-command,[data-basic=handoff]){min-height:44px!important}
+ .ferry-ui #app .ferry-hit:is([data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:39.5cqw;z-index:28!important}
  .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:max(50.8cqw,calc(39.5cqw + 44px))}
- .ferry-ui #app .ferry-hit:is(#threat-toggle,#cycle-side,#cycle-selected,#thaw-command,#ferry-reserves){min-width:44px!important}
+ .ferry-ui #app .ferry-hit:is(#threat-toggle,#thaw-command,#ferry-reserves){min-width:44px!important}
  /* At the shortest field ratio, row one starts just below 39cqw.
     The field center moves down by 94/153 of any extra height. Keep
     full targets where they fit, clear of the chips and playable hexes. */
- .ferry-ui #app .ferry-hit:is(#cycle-side,#cycle-selected,#thaw-command),
+ .ferry-ui #app .ferry-hit#thaw-command,
  .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{
    --fh:max(10.25cqw,44px);
    --ft:min(28.75cqw,calc(39cqw + max(0px,(100% - 204.1cqw)*94/153) - var(--fh)));
@@ -249,7 +251,7 @@
  .ferry-ui #app :is(#threat-toggle,#ferry-reserves){z-index:26!important}
  .ferry-ui #app :is(#own-chip,#rival-chip){z-index:27!important}
  @container (width < 275px){
-  .ferry-ui #app .ferry-hit:is(#cycle-side,#cycle-selected,#thaw-command),
+  .ferry-ui #app .ferry-hit#thaw-command,
   .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{--fh:10.25cqw}
  }
  .ferry-ui #app .ferry-hit#menu{min-height:44px!important;min-width:44px!important;--fl:min(44%,calc(50% - 22px))}
@@ -272,7 +274,7 @@
    .ferry-ui.f-slip #app #selected-details .f-slip-title{line-height:1!important;font-size:12px!important;margin:0!important}
    .ferry-ui.f-slip #app #selected-details .f-slip-title strong{font:12px/1.05 Space,sans-serif!important;min-width:1.12em!important}
    .ferry-ui.f-slip #app #selected-details .f-slip-title small{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
-   .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:38.7cqw}
+   .ferry-ui #app .ferry-hit:is([data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules),.ferry-ui.f-confirm #app #cancel{--fb:38.7cqw}
    .ferry-ui #app [data-basic=handoff],.ferry-ui #app #general-command,.ferry-ui.f-confirm #ferry-outcome,.ferry-ui.f-slip #app #cancel{--fb:calc(38.7cqw + 44px)}
    /* Reserve the space above the bottom actions for the command row.
       Its upper edge must stay below the last playable hex. */
@@ -401,7 +403,7 @@
    overflow:visible!important;box-shadow:0 0 0 1px #d9ae6c,0 0 56px #07141cee!important
   }
   .ferry-ui:not(.board-focus) #app .board-wrap{inset:0!important;overflow:hidden!important}
-  .ferry-ui:not(.board-focus) #app :is(#ferry-dock,#hand,#return-status,#general-command,#hand-view-toggle,#basic-actions [data-basic],#end-turn,#ferry-outcome,#selected-details,#action-options,#preview),
+  .ferry-ui:not(.board-focus) #app :is(#ferry-dock,#ferry-cycle,#hand,#return-status,#cycle-side,#general-command,#basic-actions [data-basic],#end-turn,#ferry-outcome,#selected-details,#action-options,#preview),
   .ferry-ui:not(.board-focus):is(.f-confirm,.f-slip) #app :is(#confirm,#cancel){translate:103cqw 0!important}
   .ferry-ui:not(.board-focus) #app #ferry-ledger{
    display:grid!important;grid-template-rows:auto 1fr 1fr minmax(18cqw,1fr)!important;
@@ -448,7 +450,7 @@
  @container (width < 275px) {
    /* The dock ends 66cqw above the bottom edge. Two fixed 44px rows
       reach past it on short phones, intercepting taps on the last hexes. */
-   .ferry-ui #app .ferry-hit:is(#hand-view-toggle,[data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
+   .ferry-ui #app .ferry-hit:is([data-basic=step],[data-basic=jab],#end-turn,#confirm,#ferry-rules,#general-command,[data-basic=handoff]),
    .ferry-ui:is(.f-confirm,.f-slip) #app .ferry-hit#cancel{
      min-height:13.5cqw!important;--fh:13.5cqw;
    }
@@ -480,8 +482,78 @@
  }
  .ferry-ui.f-thaw #app #action-caption .fc-summary b{font-size:3.2cqw!important}
 }
-body.ferry-ui:not(.board-focus) #app #general-command,body.ferry-ui #app [data-basic=handoff]{--fb:39.8cqw;--fl:27%;--fw:43%;--fh:11cqw}
+body.ferry-ui:not(.board-focus) #app #general-command,body.ferry-ui #app [data-basic=handoff]{--fb:39.5cqw;--fl:44.5%;--fw:27.5%;--fh:11cqw}
+body.ferry-ui.f-no-crew:not(.board-focus) #app #general-command,body.ferry-ui.f-no-crew #app [data-basic=handoff]{--fl:26%;--fw:46%}
+@layer ferryLayout{
+ /* The whole crew stands beside the orders: gold ring, ready to deploy; grey,
+    not yet; faded, already on the board. */
+ body.ferry-ui #app #return-status:not([hidden]){inset:auto auto 39.5cqw 1%!important;width:43cqw!important;height:11cqw!important;display:block!important}
+ body.ferry-ui #app .crew-row{display:flex!important;width:100%!important;height:100%!important;justify-content:flex-start!important}
+ body.ferry-ui #app .crew-token{
+  width:10.75cqw!important;flex:0 0 10.75cqw!important;border-radius:50%!important;
+  box-shadow:none!important;filter:none!important;--ring:#8d8584
+ }
+ body.ferry-ui #app .crew-token.ready{--ring:#ffcf82}
+ body.ferry-ui #app .crew-token.on-board{--ring:#6f9a91}
+ body.ferry-ui #app .crew-face{
+  position:absolute!important;display:block!important;box-sizing:border-box!important;inset:.75cqw auto auto .6cqw!important;
+  width:9.5cqw!important;height:9.5cqw!important;border-radius:50%!important;overflow:hidden!important;
+  border:.6cqw solid var(--ring)!important;background:#1d4a4c!important;transition:opacity .18s,border-color .18s!important;pointer-events:none!important
+ }
+ body.ferry-ui #app .crew-face .ferry-card{position:absolute!important;inset:-9% auto auto -11%!important;width:122%!important;height:auto!important;aspect-ratio:1/1.6!important;margin:0!important}
+ body.ferry-ui #app .crew-face :is(.ferry-card-trim,.ferry-card-name,.ferry-card-cost,.battle-card-level){display:none!important}
+ body.ferry-ui #app .crew-token:is(.poor,.waiting,.out,.idle) .crew-face{filter:grayscale(.9) brightness(.72)!important}
+ body.ferry-ui #app .crew-token.on-board:not(.picked) .crew-face{opacity:.5!important}
+ body.ferry-ui #app .crew-token:is(.picked,:focus-visible) .crew-face{border-color:#fff3c4!important;box-shadow:0 0 0 .5cqw #ffb52e,0 0 2.4cqw #ffdb89!important}
+ body.ferry-ui #app .crew-token :is(.crew-cost,.crew-flag){
+  position:absolute!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;z-index:2!important;
+  inset:auto -.15cqw -.2cqw auto!important;height:4.7cqw!important;min-width:4.7cqw!important;padding:0!important;border-radius:2.4cqw!important;
+  border:.5cqw solid #3b2430!important;background:#ffcf82!important;color:#2d2331!important;font:3.2cqw/1 Space,sans-serif!important;pointer-events:none!important
+ }
+ body.ferry-ui #app .crew-token:is(.poor,.idle) .crew-cost{background:#b9aea0!important}
+ body.ferry-ui #app .crew-token .crew-flag{inset:auto auto -.2cqw 50%!important;translate:-50% 0!important;padding:0 1cqw!important;background:#e4d3b4!important;font-size:2.7cqw!important}
+ body.ferry-ui #app .crew-token.out .crew-flag{background:#a8432d!important;color:#fff0cd!important}
+ body.ferry-ui #app .crew-token .crew-last{position:absolute!important;display:block!important;inset:-.2cqw -.2cqw auto auto!important;width:4cqw!important;height:4cqw!important;pointer-events:none!important}
+ body.ferry-ui #app .crew-last svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+}
 @media (orientation:portrait){body.ferry-ui:not(.board-focus) #app .board-wrap{bottom:52cqw!important}}
 /* Undo keeps its painted size; an unpainted 44px hit area hangs below it, clear of the scoreboard above.
    index.html orders layer ferryLayout before lagoon, so this outranks the .chip-btn:after{display:none!important} there. */
 @layer ferryLayout{.ferry-ui #app #undo:not([hidden])::after{content:""!important;display:block!important;position:absolute!important;inset:-1px auto auto 50%!important;width:max(100% + 2px,44px)!important;height:44px!important;transform:translateX(-50%)!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}}
+@layer ferryLayout{
+ /* The banner stays slim while a card is in the air, so the last slot can always
+    take its card back. It slides out only under the card, and leaves at once. */
+ .ferry-ui .cy-slide{transform:translateX(66px)}
+ .ferry-ui .cy-open{opacity:0}
+ .ferry-ui.cycle-offer #app #ferry-cycle{z-index:30!important}
+ .ferry-ui.cycle-over .cy-slide{transform:none}
+ .ferry-ui.cycle-over .cy-rest{opacity:0}
+ .ferry-ui.cycle-over .cy-open{opacity:1}
+ .ferry-ui.cycle-over .cy-cloth{fill:#ffcf82}
+ .ferry-ui.cycle-over .cy-seam{stroke:#a4412a}
+ .ferry-ui.cycle-over .cy-open text{fill:#2d2331}
+ .ferry-ui.cycle-over .cy-open path[fill="none"]{stroke:#2d2331}
+ .ferry-ui.cycle-over .cy-open path:not([fill="none"]){fill:#2d2331}
+ /* A phone browser's toolbars leave thin margins beside the battle. The same
+    cloth carries on across them, so it always ends at the edge of the screen. */
+ #ferry-cycle-edge{display:none}
+ @media (max-width:600px) and (orientation:portrait){
+  .ferry-ui:not(.board-focus,.ult-aiming,.victory-camera) #ferry-cycle-edge{
+   --app:min(100vw,calc(var(--ferry-height)*.5));display:block!important;position:fixed!important;
+   width:var(--app)!important;height:calc(var(--app)*.66)!important;left:calc((100vw - var(--app))/2)!important;
+   bottom:calc(env(safe-area-inset-bottom,0px) + (var(--ferry-height) - min(var(--ferry-height),227vw))/2)!important;
+   overflow:visible!important;pointer-events:none!important;clip-path:inset(-20px -50vw -20px 100%)!important
+  }
+  .ferry-ui #ferry-cycle-edge text{display:none}
+  .ferry-ui #ferry-cycle-edge .unavailable{filter:grayscale(.94) brightness(.77)!important}
+ }
+ .ferry-ui #app .command-card.lifted{opacity:.35!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ferry-ui:not(.reduced-motion) :is(.cy-slide,.cy-rest,.cy-open){transition:transform .1s ease-out,opacity .08s}
+  .ferry-ui:not(.reduced-motion) .cy-cloth{transition:fill .1s}
+  .ferry-ui.cycle-over:not(.reduced-motion) :is(.cy-slide,.cy-rest,.cy-open){transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .14s}
+  .ferry-ui:not(.reduced-motion) .cy-turn{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .ferry-ui.cycle-over:not(.reduced-motion) .cy-turn{transform:rotate(180deg)}
+  .ferry-ui:not(.reduced-motion) .relay-drag-ghost.settled{transition:transform .14s ease-out}
+ }
+}

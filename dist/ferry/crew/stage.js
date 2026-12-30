@@ -8,7 +8,7 @@ precision mediump float;in vec2 v;uniform sampler2D t;out vec4 o;void main(){o=t
 const SHOW_V=`#version 300 es
 in vec2 q;in vec2 uv;in float h;uniform vec4 cam;out vec2 v;out float up;void main(){v=uv;up=h;vec2 p=(q-cam.xy)*cam.zw;gl_Position=vec4(p.x-1.,1.-p.y,0,1);}`
 const SHOW_F=`#version 300 es
-precision highp float;in vec2 v;in float up;uniform sampler2D t;uniform vec4 flash,melt;uniform vec3 edge;uniform float alpha,ice,water,mirror,time;out vec4 o;
+precision highp float;in vec2 v;in float up;uniform sampler2D t;uniform vec4 flash,melt;uniform vec3 edge;uniform float alpha,ice,water,mirror,time,grey;out vec4 o;
 float r(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+vec2(1,1)),f.x),f.y);}
 void main(){
@@ -25,6 +25,8 @@ void main(){
   float e=n(g/19.)*.62+n(g/7.)*.24+melt.z*(up/330.)+melt.w*.0;float cut=melt.x*(1.1+abs(melt.z))-.06+min(0.,melt.z);
   float d=e-cut;if(d<0.)discard;k=mix(edge,k,smoothstep(0.,melt.y,d));a*=smoothstep(0.,.012,d);
  }
+ // The same grey and dimming the lesson light lays over the board.
+ if(grey>0.)k=vec3(dot(k,vec3(.3,.59,.11)))*.44+vec3(.0198,.0307,.0439);
  if(mirror>0.){k=mix(k,vec3(.1,.27,.29),.5);a*=mirror*(1.-smoothstep(0.,235.,up))*step(0.,up);}
  o=vec4(k*a,a)*alpha;
 }`
@@ -82,12 +84,12 @@ export class Stage{
   gl.useProgram(this.show.p);gl.uniform4f(this.show.u.cam,cam.x,cam.y,2/cam.w,2/cam.h);gl.uniform1f(this.show.u.time,time);gl.bindVertexArray(this.quad)
  }
  // corners: [boardX, boardY, u, v, height above water] per vertex, as triangles
- blit(key,verts,look,{mirror=0,alpha=1}={}){
+ blit(key,verts,look,{mirror=0,alpha=1,grey=0}={}){
   const gl=this.gl,s=this.surfaces.get(key),u=this.show.u;if(!s)return
   if(verts.length>this.data.length)this.data=new Float32Array(verts.length*2)
   this.data.set(verts);gl.bindBuffer(gl.ARRAY_BUFFER,this.quadBuffer);gl.bufferData(gl.ARRAY_BUFFER,this.data.subarray(0,verts.length),gl.DYNAMIC_DRAW)
   gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform4f(u.flash,...look.flashTone,look.flash);gl.uniform4f(u.melt,look.dissolve,look.band??.1,look.dir??0,0);gl.uniform3f(u.edge,...look.edge)
-  gl.uniform1f(u.alpha,alpha*look.alpha);gl.uniform1f(u.ice,look.ice);gl.uniform1f(u.water,look.water);gl.uniform1f(u.mirror,mirror)
+  gl.uniform1f(u.alpha,alpha*look.alpha);gl.uniform1f(u.ice,look.ice);gl.uniform1f(u.water,look.water);gl.uniform1f(u.mirror,mirror);gl.uniform1f(u.grey,grey)
   gl.drawArrays(gl.TRIANGLES,0,verts.length/5)
  }
 }

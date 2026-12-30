@@ -202,14 +202,14 @@ function run(before,now,state,delta) {
     ],200,i*21)
   }
   if(now.crew) return
-  const hand=box($('#hand')),left={left:hand.left+5,top:hand.bottom-6,width:0,height:0},right={...left,left:hand.right-5}
+  const hand=box($('#hand')),left={left:hand.left+5,top:hand.bottom-6,width:0,height:0},pool=box($('#ferry-cycle .cy-cloth')),right=pool?.width?{left:Math.min(pool.left+14,innerWidth),top:pool.top+pool.height/2,width:0,height:0}:{...left,left:hand.right-5}
   const changed=delta.added.length+delta.removed.length
   if(changed && !delta.switched){
     const start=delta.shuffled?425:delta.cycle?300:delta.removed.length?185:0
     if(delta.shuffled)shuffle(items[0].rect,left,right)
     for(const id of delta.removed) {
       const old=before.slots.get(id)
-      if(old)depart(old,delta.cycle?right:left,delta.cycle)
+      if(old&&id!==dropped)depart(old,delta.cycle?right:left,delta.cycle)
     }
     // Guard the hit surface only while a face is in the wrong slot.
     // An undo, room change or modal cancels the old choreography.
@@ -237,6 +237,10 @@ function run(before,now,state,delta) {
   }
 }
 
+// A card dropped into Cycle is already there. Only its replacement still travels.
+let dropped=null
+export const carried=id=>{dropped=id}
+
 export function updateHand(state,seat,replay,training) {
   const before=previous, now=snapshot(state,seat,!!replay,!!training)
   previous=now
@@ -248,6 +252,7 @@ export function updateHand(state,seat,replay,training) {
     }
   }
   run(before,now,state,delta)
+  if(delta?.advanced)dropped=null
 }
 
 // A folded or scrolled deck still needs feedback next to the crew picker.

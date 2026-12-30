@@ -18,7 +18,7 @@
 ## November 5 - Multiplayer frame and shared deployment/card tray
 
 - `npm test`: 265 passed.
-- `multiplayer-layout-browser`: real rooms, both seats in Assault and Heist at 320x568, 390x664, 390x844, 430x932, 844x390 and 1365x950. Every playable hex stays within the frame, Crew/Actions toggling preserves board geometry, Cycle retains a 44px target, and mouse/native-touch reserve holds do not deploy. Drag cancellation, selection cancellation, one authoritative deployment, turn changes, North reconnect, all-deployed status, preserving a selected board unit and per-side pass/play panel memory pass.
+- `multiplayer-layout-browser`: real rooms, both seats in Assault and Heist at 320x568, 390x664, 390x844, 430x932, 844x390 and 1365x950. Every playable hex stays within the frame, the crew row and hand stay in view together, and mouse/native-touch reserve holds do not deploy. Drag cancellation, selection cancellation, one authoritative deployment, turn changes, North reconnect, all-deployed status and preserving a selected board unit pass.
 - `online-browser`: authoritative moves from both seats, private hands, perspective, reconnect, offline retry and concession pass.
 - `deployment-browser` and offline `deploy-tray-browser`: prices, lives, chosen hexes, paid deployment/returns, permanent loss, save/reload, hold info and bottom-tray clearance pass.
 - `ui-layout-browser`: all six phone/tablet/landscape/desktop sizes pass, including horizontally scrolling extra draws.

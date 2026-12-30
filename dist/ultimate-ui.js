@@ -1,6 +1,7 @@
 /** Meter, explanation and target choice for the damage-charged ultimates. Uses the battle's existing
  * materials. All rules come from the engine, and board choreography belongs to ultimate-fx.js. */
 import {updateUltimateFX, resetUltimateFX} from './ultimate-fx.js';
+import {sign, cloth} from './ferry/print.js';
 
 const icons = {robots:'energy', frost:'snowflake', squirrels:'move', aliens:'power'};
 const say = {
@@ -58,26 +59,34 @@ export function createUltimateUI(app) {
     if (!b) {
       b = document.createElement('button');
       b.type = 'button'; b.id = id; b.className = 'ult-meter';
-      b.onclick = explain;
+      b.onclick = () => id==='ult-own' && !aim && canAnnounce() ? startAim() : explain();
       $('#app').append(b);
     }
     return b;
   }
+  // Six studs round a lacquered disc, one for each point of charge, over the same
+  // six-sided plate that counts energy.
+  const stud = (i,on) => `<path class="ult-stud${on?' on':''}" transform="rotate(${i*60} 24 24)" d="M16.8 5.9A19.5 19.5 0 0 1 31.2 5.9L29.9 9.2A16 16 0 0 0 18.1 9.2Z"/>`;
+  function plaque(tag) {
+    const w = tag.length<4 ? 15 : Math.max(18,tag.length*3.35+5);
+    return {w, art:`<path class="ult-plate" d="M${-w} 0L${-w+5} -7.5H${w-5}L${w} 0L${w-5} 7.5H${-w+5}Z" stroke-width="1.4"/><text y="4.1" text-anchor="middle">${tag}</text>`};
+  }
   function paintMeter(id, t, own) {
     const b = meter(id), s = state(), kind = s.players[t].faction, me = s.ultimates[t], now = status(t);
-    const length = 2*Math.PI*19, part = me.charge/me.need;
-    if (b.dataset.kind!==kind) {
-      b.dataset.kind = kind;
-      b.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ult-disc" cx="24" cy="24" r="22.5"/><circle class="ult-track" cx="24" cy="24" r="19"/>` +
-        `<circle class="ult-fill" cx="24" cy="24" r="19" transform="rotate(-90 24 24)" stroke-dasharray="${length}"/></svg><i aria-hidden="true">${icon(icons[kind],22)}</i><span></span>`;
+    const lit = now.key==='charging' ? me.charge : now.key==='spent' ? 0 : me.need;
+    const key = [kind,lit,now.key,now.tag].join();
+    if (b.dataset.key!==key) {
+      const p = plaque(now.tag), side = own ? 45.5-p.w : p.w+2.5;
+      b.dataset.key = key; b.dataset.kind = kind;
+      b.innerHTML = `<svg class="lit-shape" viewBox="0 0 48 48" aria-hidden="true"><circle class="ult-disc" cx="24" cy="24" r="23" stroke-width="1.6"/><circle class="ult-well" cx="24" cy="24" r="14.2" stroke-width="1"/>` +
+        Array.from({length:me.need},(_,i)=>stud(i,i<lit)).join('') + `<g transform="translate(${side} 45)">${p.art}</g></svg><i aria-hidden="true">${icon(icons[kind],22)}</i>`;
     }
-    b.querySelector('.ult-fill').style.strokeDashoffset = length*(1-part);
-    b.querySelector('span').textContent = now.tag;
     b.dataset.state = now.key;
     b.dataset.side = own ? 'own' : 'rival';
-    b.setAttribute('aria-label',`${possessive(t)} ${rules(t).name}. ${now.line} Open details`);
+    b.setAttribute('aria-label',`${possessive(t)} ${rules(t).name}. ${now.line} ${own && canAnnounce() ? 'Choose a target' : 'Open details'}`);
     b.hidden = false;
   }
+  const canAnnounce = () => { const me = state().ultimates?.[view()]; return !!me?.earned && !me.signalled && human() && state().activeTeam===view() && E.ultimateTargets(state()).length>0; };
 
   // ---- plain board outlines. They show the area to leave, with or without an animation module. ----
   const hexagon = p => {
@@ -110,12 +119,12 @@ export function createUltimateUI(app) {
     const card = t => {
       const r = rules(t), me = state().ultimates[t], now = status(t);
       return `<section class="ult-card" data-state="${now.key}"><h3>${esc(possessive(t))} ${esc(r.name)}</h3>
-        <div class="ult-bar" role="img" aria-label="${me.charge} of ${me.need} damage"><i style="width:${100*me.charge/me.need}%"></i></div>
-        <p class="ult-now">${esc(now.line)}</p><p>${esc(r.rule)}</p><p><b>${t===mine?'They can answer':'Your answer'}:</b> ${esc(r.counter)}</p></section>`;
+        <div class="ult-pips" role="img" aria-label="${me.charge} of ${me.need} damage">${Array.from({length:me.need},(_,i)=>`<i${i<me.charge?' class="on"':''}></i>`).join('')}</div>
+        <p class="ult-now">${esc(now.line)}</p><p>${esc(r.rule)}</p><p><b>${t===mine?'They can answer':'Your answer'}</b><br>${esc(r.counter)}</p></section>`;
     };
     const targets = can ? E.ultimateTargets(state()) : [];
-    app.modal(`<h2>Ultimates</h2><div class="ult-scroll" tabindex="0" role="region" aria-label="Ultimate rules"><p class="ult-lead">Each general has one ultimate per match. It charges when that side removes enemy crew or general health, up to ${E.CHARGE_PER_TURN} per turn. Damage soaked by Shield does not count. Once announced, the other side gets a full turn to answer.</p>
-      ${card(mine)}${card(foe)}</div>
+    app.modal(`<h2>Ultimates</h2><div class="ult-scroll" tabindex="0" role="region" aria-label="Ultimate rules">${card(mine)}${card(foe)}
+      <section class="ult-card"><h3>How ultimates work</h3><p>Each general has one per match. Taking health from enemy crew or their general charges it, up to ${E.CHARGE_PER_TURN} per turn. Damage soaked by Shield does not count. Once announced, the other side gets a full turn to answer.</p></section></div>
       <div class="ult-more" hidden>Scroll for more ↓</div>
       <div class="modal-actions">${can ? `<button class="primary" id="ult-choose" ${targets.length?'':'disabled'}>${targets.length?'Choose target':'No crew to mark yet'}</button>` : ''}<button class="secondary" id="ult-close">Back to battle</button></div>`,'match-sheet standard-sheet ult-sheet');
     const scroll = $('.ult-sheet .ult-scroll'), hint = $('.ult-sheet .ult-more');
@@ -145,6 +154,7 @@ export function createUltimateUI(app) {
     aim = {state:state(), targets, id:targets.length===1 ? targets[0].id : null};
     document.body.classList.add('ult-aiming');
     paintAim(true);
+    app.onAim?.();
   }
   function stopAim() {
     if (!aim) return;
@@ -152,6 +162,7 @@ export function createUltimateUI(app) {
     document.body.classList.remove('ult-aiming');
     $('#ult-aim')?.remove();
     document.getElementById('ult-targets')?.remove();
+    app.onAim?.();
   }
   /** The consequence as it stands now, as HTML. The rival still has a turn, so never promise it. */
   function forecast(u) {
@@ -167,20 +178,26 @@ export function createUltimateUI(app) {
     if (kind==='robots') return `Next turn ${who} can Move twice and Attack twice for free.`;
     return `Next turn ${who} gains 2 Shield and +2 on its first Attack.`;
   }
+  // The board's own health badge, so a card and its figure read alike.
+  const badge = v => v.team===view() ?
+    `<svg class="ult-hp lit-shape" viewBox="-18 -15 36 30" aria-hidden="true"><rect x="-16" y="-13.5" width="32" height="27" rx="13.5" fill="#133d49" stroke="#ffebba" stroke-width="1.6"/><text y="6" text-anchor="middle">${v.health}</text></svg>` :
+    `<svg class="ult-hp lit-shape" viewBox="-18 -18 36 36" aria-hidden="true"><path d="M-4-14Q0-17 4-14L14-4Q17 0 14 4L4 14Q0 17-4 14L-14 4Q-17 0-14-4Z" fill="#983726" stroke="#ffe1a2" stroke-width="1.6"/><text y="6" text-anchor="middle">${v.health}</text></svg>`;
   function paintAim(focus=false) {
     const s = state(), t = s.activeTeam, r = rules(t), u = aim.id && s.units[aim.id], area = u ? E.ultimateHexes(s,t,u.position) : [];
     const resists = v => E.ultimateResisting(s,t,v.position).includes(v);
     let bar = $('#ult-aim');
     if (!bar) {
       bar = document.createElement('section');
-      bar.id = 'ult-aim'; bar.setAttribute('aria-label','Announce '+r.name);
+      bar.id = 'ult-aim'; bar.setAttribute('aria-label','Announce '+r.name); bar.dataset.kind = s.players[t].faction;
       $('#app').append(bar);
     }
-    bar.innerHTML = `<h2>${esc(r.name)}</h2><p aria-live="polite">${u ? forecast(u) : s.players[t].faction==='frost' ? 'Tap an enemy crew member to mark their hex.' : 'Tap one of your crew.'}</p>
-      <div class="ult-picks">${aim.targets.map(v => `<button type="button" data-ult-pick="${v.id}" aria-pressed="${v.id===aim.id}">${esc(name(v.id))}<small>${resists(v) ? 'Frozen, resists' : v.health+' HP'}</small></button>`).join('')}</div>
-      <div class="ult-actions"><button type="button" id="ult-cancel">Cancel</button><button type="button" id="ult-announce" ${u?'':'disabled'}>${u&&resists(u)?'Announce anyway':'Announce'}</button></div>`;
-    const pick = id => { aim.id = id; paintAim(); bar.querySelector(`[data-ult-pick="${id}"]`)?.focus({preventScroll:true}); };
+    const chosen = u && resists(u), kind = s.players[t].faction;
+    bar.innerHTML = `${cloth()}<header><i class="ult-crest" aria-hidden="true">${icon(icons[kind],22)}</i><div><h2>${esc(r.name)}</h2><p aria-live="polite">${u ? forecast(u) : kind==='frost' ? 'Mark the hex under an enemy.' : 'Choose one of your crew.'}</p></div><button type="button" id="ult-rules" aria-label="Ultimate rules">?</button></header>
+      <div class="ult-picks" role="group" aria-label="Targets">${aim.targets.map(v => `<button type="button" data-ult-pick="${v.id}" aria-pressed="${v.id===aim.id}" aria-label="${esc(name(v.id))}, ${v.health} health${resists(v)?', Frozen, resists':''}">${app.card(v)}${badge(v)}${resists(v)?'<em>Resists</em>':''}</button>`).join('')}</div>
+      <div class="ult-actions"><button type="button" id="ult-cancel" aria-label="Cancel">${sign(130,38,'Cancel')}</button><button type="button" id="ult-announce" aria-label="${chosen?'Announce anyway':'Announce'}" ${u?'':'disabled'}>${sign(200,38,chosen?'Announce anyway':'Announce',true)}</button></div>`;
+    const pick = id => { aim.id = id; paintAim(); app.onAim?.(); bar.querySelector(`[data-ult-pick="${id}"]`)?.focus({preventScroll:true}); };
     for (const b of bar.querySelectorAll('[data-ult-pick]')) b.onclick = () => pick(b.dataset.ultPick);
+    $('#ult-rules').onclick = explain;
     $('#ult-cancel').onclick = () => { stopAim(); meter('ult-own').focus({preventScroll:true}); };
     $('#ult-announce').onclick = () => { const id = aim.id; stopAim(); app.commit({type:'ultimateSignal',targetId:id}); };
     const g = layer('ult-targets');
@@ -218,5 +235,5 @@ export function createUltimateUI(app) {
     const line = news.map(text).filter(Boolean).at(-1);
     if (line && next.phase==='actions') app.ultimateNotice(line);
   }
-  return {sync, played, reset, text, describe, explain, stopAim};
+  return {sync, played, reset, text, describe, explain, stopAim, aimed:() => aim?.id};
 }

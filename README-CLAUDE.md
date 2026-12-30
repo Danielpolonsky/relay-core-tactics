@@ -1,5 +1,16 @@
 # RELAY — Complete handoff for Claude
 
+## December 30 — Crew on show, and Cycle by dragging
+
+Daniel picked this battle layout from six mockups. It replaces the Crew/Actions switch; `#hand-view-toggle`, `handView` and `body.deploy-hand` are gone, so older notes below about switching panels no longer apply.
+
+- **Crew row** (`renderDeployTray`, `.crew-row`): every crew member keeps one round portrait, in deck order, beside the general's command and End turn. Gold ring: ready to deploy, with its price. Grey: can't yet (`Next` returns next turn, `Out` is permanent). Faded: on the board, and a tap selects them there. A small heart marks a last life. Holding a portrait opens the unit page.
+- **Hand**: always visible, five cards across about 92% of the width. Keep that space for card art.
+- **Cycle** (`cycleArea` in `ferry/print.js`, `#ferry-cycle`): a cloth banner on the right edge whose far half hangs off the screen, so it has no right border. It is drawn open and `hud.css` slides it back to a slim strip. It opens and turns gold only while the dragged card is on the strip (`body.cycle-over`) and closes at once when the card leaves. Picking a card up must never open it: the last slot has to stay clear so its card can go back. `#ferry-cycle-edge` carries the same cloth across the thin side margins a phone browser leaves. The drop commits an ordinary `cycle` command. Tapping Cycle and then a card, or a card and then Cycle, still works for keyboards and assistive tech. The drag lives in `dragPlan().tray` and `drag-orders.js`.
+- **Energy** is the number alone at rest. The six lanterns appear beside an order to show what it will spend.
+- **Training**: no step sends the player to another view. The Cycle lesson is one drag. Older checkpoints that waited for the switch complete themselves (`skipHandSwitch`).
+- Tests: `cycle-browser` (drag, nudge, unplayable card, once per turn, tap), `short-training-browser`, `ferry-energy.test.mjs`, `training-flow-regression.test.mjs`.
+
 ## November 17 — Faster, livelier matches and reasons to come back (v0.15, branch fable/fun-pass)
 
 Presentation and progression only: no card, crew, building or rule numbers changed. The one rules-level fix is who a concession belongs to (below).

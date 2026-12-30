@@ -1,32 +1,80 @@
-// Stormbound-style cycle tab: shown while the free cycle is unused, arms on tap, cycles the tapped card,
-// disappears once used and returns next turn; with a card selected it cycles that card directly.
-const {playwright,browserLaunchOptions,artifacts}=require('./browser-runtime.cjs');const assert=require('node:assert/strict');
-const out=artifacts,url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173';
-(async()=>{const b=await playwright.chromium.launch(browserLaunchOptions()),errors=[];
-for(const [w,h] of [[390,844],[1365,950]]){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:w<700,hasTouch:w<700,serviceWorkers:'block'});
-await ctx.addInitScript(()=>localStorage.setItem('relay.settings.v1',JSON.stringify({motion:false,coach:99})));
-const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.stack));await p.goto(url);await p.locator('#quick-play').click();await p.locator('[data-seg="mode-select"] [data-val="local"]').click();await p.locator('#start-match').click();await p.waitForTimeout(800);
-// Paid matches open on the Crew panel; the cycle tab lives with the action cards.
-if(!(await p.locator('#hand').isVisible())&&await p.locator('#hand-view-toggle').isVisible())await p.locator('#hand-view-toggle').click();
-const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7')).state);
-assert.ok(await p.locator('#cycle-side').isVisible(),'cycle tab visible at turn start');
-const before=(await save()).players.S.hand;
-await p.locator('#cycle-side').click();assert.ok(await p.evaluate(()=>document.body.classList.contains('cycle-mode')),'armed');
-assert.match(await p.locator('#instruction').innerText(),/swap/);
-await p.screenshot({path:`${out}/cycle-armed-${w}.png`});
-// tapping it again disarms
-await p.locator('#cycle-side').click();assert.ok(!(await p.evaluate(()=>document.body.classList.contains('cycle-mode'))),'disarmed');
-await p.locator('#cycle-side').click();
-const first=before[0];await p.locator(`[data-card="${first}"]`).click();await p.waitForTimeout(300);
-const after=await save();assert.equal(after.players.S.cyclesUsed,1);assert.ok(!after.players.S.hand.includes(first),'cycled card left the hand');assert.equal(after.players.S.hand.length,before.length);
-assert.ok(await p.locator('#cycle-side').isHidden(),'cycle tab gone after use');
-await p.screenshot({path:`${out}/cycle-used-${w}.png`});
-// next own turn: back again (local pass & play: end twice)
-const pass=async()=>{await p.locator('#end-turn').click();await p.waitForTimeout(900);for(let i=0;i<3&&await p.locator('.overlay .primary').count();i++){await p.locator('.overlay .primary').first().click();await p.waitForTimeout(500);}};await pass();await pass();
-assert.ok(await p.locator('#cycle-side').isVisible(),'cycle tab returns next turn');
-// selected card + tab cycles that card
-const s2=await save();const card=s2.players.S.hand[0];await p.locator(`[data-card="${card}"]`).click();
-if(await p.locator('#cycle-side').isVisible()){await p.locator('#cycle-side').click();}else{await p.locator('#cancel').click();await p.locator('#cycle-side').click();await p.locator(`[data-card="${card}"]`).click();}
-await p.waitForTimeout(300);assert.ok(!(await save()).players.S.hand.includes(card));
-console.log(w+'px: cycle tab shows, arms, cycles, hides after use and returns next turn.');await ctx.close();}
-await b.close();if(errors.length){console.error(errors);process.exit(1);}})().catch(e=>{console.error(e);process.exit(1)});
+// Drag a card onto Cycle to trade it. Tapping still works.
+// node tests/cycle-browser.cjs [width] [height]
+const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/',[,,W=390,H=844]=process.argv
+;(async()=>{
+ const E=await import('../dist/engine.js');E.configure(JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/content.json'))))
+ const deck=f=>E.C.assaultPresets.find(d=>d.recommended&&d.faction===f)
+ const match=E.createMatch({south:deck('robots'),north:deck('frost'),seed:314159,mapId:'atrium',objective:'assault',deploymentMode:'paid',mode:'solo',firstTeam:'S'})
+ const browser=await playwright.chromium.launch(browserLaunchOptions()),errors=[]
+ const ctx=await browser.newContext({viewport:{width:+W,height:+H},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
+ const p=await ctx.newPage(),cdp=await ctx.newCDPSession(p)
+ p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message))
+ const touch=(type,...at)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:at.length?[{x:at[0],y:at[1]}]:[]})
+ const hand=()=>p.locator('#hand [data-card]').evaluateAll(a=>a.map(e=>e.dataset.card))
+ const card=n=>p.locator('#hand [data-card]').nth(n).boundingBox()
+ const has=name=>p.evaluate(name=>document.body.classList.contains(name),name)
+ const start=async()=>{
+  await p.goto(url+'icon.svg')
+  await p.evaluate(state=>{
+   localStorage.setItem('relay.settings.v1',JSON.stringify({coach:99,sound:false,music:false,tutorialComplete:true}))
+   localStorage.setItem('relay.first-visit-tutorial.v1','skip')
+   localStorage.setItem('relay.match.v7',JSON.stringify({version:1,state,initial:state,log:[]}))
+   localStorage.setItem('relay.school.1:guest:',JSON.stringify({enabled:false,seen:['screen:home','battle:1','training:ready']}))
+  },match)
+  await p.goto(url);await p.locator('#battle').tap();await p.waitForSelector('#hand [data-card]');await p.waitForTimeout(500)
+ }
+ const middle=b=>[b.x+b.width/2,b.y+b.height/2]
+ const pull=async(from,to)=>{await touch('touchStart',...from);for(let i=1;i<=5;i++)await touch('touchMove',from[0]+(to[0]-from[0])*i/5,from[1]+(to[1]-from[1])*i/5);await p.waitForTimeout(60)}
+ try{
+  await start()
+  const before=await hand(),pool=middle(await p.locator('#cycle-side').boundingBox())
+  assert.equal(before.length,5)
+  // Everything is on screen together, and the cards own nearly the whole width.
+  assert.equal(await p.locator('.crew-token:visible').count(),match.players.S.characterIds.filter(id=>!E.CH[id].isGeneral).length)
+  const app=await p.locator('#app').boundingBox(),first=await card(0),last=await card(4)
+  assert.ok((last.x+last.width-first.x)/app.width>.9,'five cards fill the hand')
+  assert.ok(last.x+last.width<=(await p.locator('#ferry-cycle .cy-cloth').boundingBox()).x+1,'Cycle leaves every card uncovered')
+  // A nudge on the last card, next to Cycle, is not a trade.
+  const edge=[last.x+last.width-6,last.y+60]
+  await pull(edge,[edge[0]+13,edge[1]]);assert.equal(await has('cycle-over'),false);await touch('touchEnd')
+  await p.waitForTimeout(150);assert.deepEqual(await hand(),before)
+  // The banner opens only under the card, and closes the moment it leaves, so the
+  // last slot can always take its card back.
+  const strip=async()=>Math.round((app.x+app.width-(await p.locator('#ferry-cycle .cy-cloth').boundingBox()).x)*400/app.width),slim=await strip()
+  assert.ok(slim<=30,'a slim strip at rest')
+  const slot=middle(last),slide=async(a,b)=>{for(let i=1;i<=5;i++)await touch('touchMove',a[0]+(b[0]-a[0])*i/5,a[1]);await p.waitForTimeout(60)}
+  await touch('touchStart',...slot);await touch('touchMove',slot[0]-12,slot[1]);await p.waitForTimeout(60)
+  assert.equal(await has('cycle-offer'),true);assert.equal(await strip(),slim,'picking a card up opens nothing')
+  await slide(slot,[pool[0],slot[1]]);assert.equal(await has('cycle-over'),true);assert.ok(await strip()>80,'open under the card')
+  await slide([pool[0],slot[1]],slot);assert.equal(await has('cycle-over'),false);assert.equal(await strip(),slim,'slim again over the last slot')
+  await touch('touchEnd');await p.waitForTimeout(150);assert.deepEqual(await hand(),before)
+  // Letting go elsewhere keeps the hand.
+  await pull(middle(await card(1)),[middle(await card(2))[0],first.y+40])
+  assert.equal(await has('cycle-offer'),true);assert.equal(await has('cycle-over'),false)
+  await touch('touchEnd');await p.waitForTimeout(150)
+  assert.deepEqual(await hand(),before);assert.equal(await has('cycle-offer'),false)
+  // The first card belongs to someone in reserve. It can't be played, but it trades.
+  await pull(middle(await card(0)),pool);assert.equal(await has('cycle-over'),true);await touch('touchEnd');await p.waitForTimeout(350)
+  const after=await hand()
+  assert.equal(after.length,5);assert.ok(!after.includes(before[0]));assert.deepEqual(after.slice(0,4),before.slice(1))
+  assert.match(await p.locator('.f-energy-count').first().textContent(),/^2\/2$/,'free')
+  // One trade each turn.
+  assert.equal(await p.locator('#cycle-side').isVisible(),false)
+  await pull(middle(await card(2)),pool);assert.equal(await has('cycle-offer'),false);await touch('touchEnd');await p.waitForTimeout(150)
+  assert.deepEqual(await hand(),after)
+  // Tap Cycle, change your mind, then tap it again and choose a card.
+  await start()
+  await p.locator('#cycle-side').tap();assert.equal(await has('cycle-mode'),true)
+  await p.locator('#cycle-side').tap();assert.equal(await has('cycle-mode'),false);assert.deepEqual(await hand(),before)
+  await p.locator('#cycle-side').tap();await p.locator('#hand [data-card]').nth(3).tap();await p.waitForTimeout(350)
+  assert.ok(!(await hand()).includes(before[3]))
+  // A selected card trades straight away.
+  await start()
+  await p.locator('#hand [data-card]').nth(2).tap();await p.waitForTimeout(150);await p.locator('#cycle-side').tap();await p.waitForTimeout(350)
+  assert.ok(!(await hand()).includes(before[2]))
+  assert.deepEqual(errors,[]);console.log('PASS cycle by drag and by tap')
+ }catch(e){console.error(e);process.exitCode=1}
+ finally{await browser.close()}
+})()

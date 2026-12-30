@@ -28,13 +28,22 @@ async function check(browser,E,width,height,reducedMotion,kind){
   },state)
   await p.goto(origin+'/')
   await p.tap('#battle')
+  // A ready meter opens the target choice. The rules are one tap away.
   await p.tap('#ult-own')
+  await p.waitForSelector('#ult-aim')
+  await p.tap('#ult-rules')
   await p.waitForSelector('.ult-more:visible')
   const rules=p.locator('.ult-scroll')
   await rules.evaluate(el=>{el.scrollTop=el.scrollHeight})
   await p.waitForFunction(()=>document.querySelector('.ult-more')?.textContent.includes('Scroll up'))
   assert(await rules.evaluate(el=>el.lastElementChild.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1))
   await p.tap('#ult-choose')
+  const panel=await p.locator('#ult-aim').boundingBox()
+  for(const el of await p.locator('#ult-aim button').all()){
+   const b=await el.boundingBox()
+   assert.ok(b.height>=43.5&&b.width>=43.5,'every control is at least 44px')
+   assert.ok(b.y>=panel.y&&b.y+b.height<=height+.5,'every control is on screen')
+  }
   await p.locator('[data-ult-pick]').first().tap()
   await p.waitForTimeout(850)
   assert.equal(await p.locator('#ferry-guide[data-kind=tip]').count(),0)

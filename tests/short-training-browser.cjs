@@ -1,108 +1,175 @@
 // Touch the actual controls, including the guest's first reload and handoff.
+// node tests/short-training-browser.cjs [width] [height] [first|tactics|older|miss]
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict')
 const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
+const [,,W=390,H=844,flow='first']=process.argv
 const unit=id=>'[id="unit-'+id+'"] .unit-hit'
 const card=id=>'#hand [data-design="'+id+'"]'
 const tile='[data-hex].available'
 const reserve=id=>'[data-deploy-pick="S:'+id+'"]'
+const K='S:zip',V='S:volt',R='S:ram'
 ;(async()=>{
  const browser=await playwright.chromium.launch(browserLaunchOptions())
  const errors=[]
- const ctx=await browser.newContext({viewport:{width:Number(process.argv[2])||390,height:Number(process.argv[3])||844},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'})
+ const ctx=await browser.newContext({viewport:{width:+W,height:+H},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:process.env.RELAY_MOTION?'no-preference':'reduce',deviceScaleFactor:+process.env.RELAY_DPR||1})
  const p=await ctx.newPage()
+ // RELAY_SAFE=top,bottom stands in for a notch or a viewer's own title bar.
+ if(process.env.RELAY_SAFE){
+  const [top,bottom]=process.env.RELAY_SAFE.split(',').map(Number)
+  await (await ctx.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride',{insets:{top,topMax:top,bottom,bottomMax:bottom}})
+ }
  p.setDefaultTimeout(14000)
+ // Every line the panel shows, in order. A lesson never says the same thing twice.
+ await p.addInitScript(()=>{const said=window.lessonLines=[];new MutationObserver(()=>{const t=document.querySelector('#ferry-lesson:not([hidden]) #lesson-task')?.textContent;if(t&&said.at(-1)!==t)said.push(t)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
+ const fresh=async()=>{const said=await p.evaluate(()=>window.lessonLines);assert.ok(said.length>3);assert.deepEqual(said.filter((t,i)=>said.indexOf(t)!==i),[],'no line repeats')}
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
- const step=async name=>{await p.waitForSelector('#ferry-lesson[data-step="'+name+'"]:not([hidden])');console.log(name,await p.innerText('#lesson-task'))}
+ const shot=async name=>{if(process.env.RELAY_ONLY&&!process.env.RELAY_ONLY.split(',').includes(name))return;if(process.env.RELAY_SHOTS){await p.waitForTimeout(process.env.RELAY_MOTION?1500:550);await p.screenshot({path:process.env.RELAY_SHOTS+'/'+[W,flow,name].join('-')+'.png',scale:process.env.RELAY_DPR?'device':'css'})}}
+ // The panel must never cover anything the current step asks the player to touch.
+ const step=async(name,...clear)=>{
+  await p.waitForSelector('#ferry-lesson[data-step="'+name+'"]:not([hidden])')
+  await p.waitForTimeout(60)
+  console.log(name,'|',await p.innerText('#lesson-task'))
+  await shot(name)
+  const panel=await p.locator('#ferry-lesson section').boundingBox()
+  assert.ok(panel.y>=0&&panel.y+panel.height<=+H,name+' panel is on screen')
+  for(const selector of clear){
+   const b=await p.locator(selector).first().boundingBox()
+   assert.ok(b,name+' shows '+selector)
+   const x=b.x+b.width/2,y=b.y+b.height/2
+   assert.ok(x<panel.x||x>panel.x+panel.width||y<panel.y||y>panel.y+panel.height,name+' panel covers '+selector)
+  }
+ }
  const tap=async selector=>{await p.locator(selector).first().tap();await p.waitForTimeout(200)}
- const load=async()=>{await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForSelector('#battle',{timeout:30000})}
+ // A finger, not a mouse: the card must follow it all the way into Cycle.
+ const cdp=await ctx.newCDPSession(p)
+ const drag=async(from,to)=>{
+  const a=await p.locator(from).first().boundingBox(),b=await p.locator(to).boundingBox(),x=a.x+a.width/2,y=a.y+a.height/2
+  const touch=(type,...at)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:at.length?[{x:at[0],y:at[1]}]:[]})
+  await touch('touchStart',x,y)
+  for(let i=1;i<=6;i++)await touch('touchMove',x+(b.x+b.width/2-x)*i/6,y+(b.y+b.height/2-y)*i/6)
+  await shot('trade-over');await touch('touchEnd');await p.waitForTimeout(250)
+ }
+ const load=async(query='')=>{await p.goto(url+query,{waitUntil:'domcontentloaded'});await p.waitForSelector('#battle',{timeout:30000})}
  const record=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('relay.school.1:guest:')))
- try{
-  if(process.argv[4]==='practice'){
-   const resume=async(n,v=2)=>{
-    await p.goto(url,{waitUntil:'domcontentloaded'})
-    await p.evaluate(({n,v})=>{
-     localStorage.setItem('relay.first-visit-tutorial.v1','completed')
-     localStorage.setItem('relay.school.1:guest:',JSON.stringify({seen:['battle:1','training:ready'],runs:{[n]:{at:1,data:{v,n,seed:21,events:[]}}}}))
-     sessionStorage.setItem('relay.training.active:guest:',String(n))
-    },{n,v})
-    await p.goto(url+'?entry=tutorial',{waitUntil:'domcontentloaded'})
-   }
-   await resume(3)
-   await step('recruit');await tap(reserve('zip'));await tap(tile)
-   await step('opening');await tap('#end-turn')
-   await step('enemy');await p.locator('[id="unit-N:sleet"]').press('i')
-   await p.waitForSelector('.painted-inspector');await tap('.fc-close')
-   await step('reach');await tap('#threat-toggle')
-   await step('command');await tap('#general-command');await tap(unit('S:ram'))
-   await step('optional');await tap(unit('S:ram'));await tap(unit('N:sleet'))
-   assert.equal(await p.locator('#lesson-next').isVisible(),false)
-   await tap('#end-turn');await step('thaw');await tap('#thaw-command')
-   if(await p.getAttribute('#ferry-lesson','data-step')==='thaw')await tap(unit('S:ram'))
-   await step('build');await tap('#hand-view-toggle');await tap(card('build_relay_pylon'));await tap(unit('S:ram'));await tap(tile)
-   await step('activate');await tap('#end-turn');await step('angle')
-   await tap(unit('S:ram'));await tap('[data-hex="-1,0"].available,[data-hex="-3,1"].available')
-   await p.waitForSelector('#ferry-lesson',{state:'hidden'})
-   await resume(4);await p.waitForSelector('#ult-own')
-   await resume(1,1);await step('objective')
-   await tap('#lesson-next');await tap('#lesson-next');await step('kiro')
-   await tap('#lesson-next');await step('health')
-   await p.keyboard.press('Enter');await step('range')
-   assert.deepEqual(errors,[])
-   console.log('PASS optional practice, current ultimates and old inspection')
-   return
-  }
-  await load()
-  await tap('#battle')
-  await step('approach')
-  await tap(unit('S:zip'));await tap(tile)
-  await step('strike')
+ const resume=async(n,v)=>{
+  await p.goto(url,{waitUntil:'domcontentloaded'})
+  await p.evaluate(({n,v})=>{
+   localStorage.setItem('relay.first-visit-tutorial.v1','completed')
+   localStorage.setItem('relay.school.1:guest:',JSON.stringify({seen:['battle:1','training:ready'],runs:{[n]:{at:1,data:{v,n,seed:21,events:[]}}}}))
+   sessionStorage.setItem('relay.training.active:guest:',String(n))
+  },{n,v})
+  await p.goto(url+'?entry=tutorial',{waitUntil:'domcontentloaded'})
+ }
+ const guided=async()=>{
+  await step('move',unit(K),unit('N:mycel'))
+  await tap(unit(K));await shot('move-picked');await tap(tile)
+  await step('hit',unit(K),unit('N:mycel'))
   await tap('#lesson-pause');await tap('#exit-tutorial')
-  await load();await tap('#battle');await step('strike')
-  await tap(unit('S:zip'));await tap(unit('N:matriarch'))
-  await step('spent');await tap('#end-turn')
-  await step('finish');await tap(unit('S:sentinel'));await tap(unit('N:matriarch'))
-  await tap('#next-training')
-  await step('deploy');await tap(reserve('zip'));await tap(tile)
-  await step('pass');await tap('#end-turn')
-  await step('cast');await tap('#hand-view-toggle');await tap(card('cmd_guard'));await tap(unit('S:zip'))
-  await p.waitForSelector('#training-practice')
-  assert.deepEqual((await record()).seen.filter(k=>k.startsWith('battle:')||k==='training:ready'),['battle:1','training:ready'])
-  if(process.argv[4]==='campaign'){
-   await tap('#training-play')
-   await p.waitForURL('**/campaign/**')
-   await p.waitForSelector('#app > *')
-   assert.deepEqual(errors,[])
-   console.log('PASS pending Campaign entry')
-   return
+  await load();assert.match(await p.innerText('.route-stage'),/Resume training\s+First Battle/i)
+  await tap('#battle');await step('hit')
+  await tap(unit(K));await tap(unit('N:mycel'))
+  await step('rest','#end-turn');await tap('#end-turn')
+  await step('recruit',reserve('volt'));await tap(reserve('volt'));await shot('recruit-picked');await tap(tile)
+  await step('lend');await shot('lend-cards');await tap(card('family_volt'));await shot('lend-picked');await tap(unit(K))
+  await step('refill','#end-turn');await tap('#end-turn')
+  await step('protocol','#general-command',unit(K));await tap('#general-command');await shot('protocol-picked')
+  if(await p.getAttribute('#ferry-lesson','data-step')==='protocol')await tap(unit(K))
+  await step('crossfire');await tap(card('cmd_strike'));await shot('crossfire-picked')
+  await tap(unit(K))
+  if(await p.getAttribute('#ferry-lesson','data-step')==='crossfire')await tap(unit('N:scrapper'))
+  await step('trade','#cycle-side',card('family_ram'));await drag(card('family_ram'),'#cycle-side')
+  await step('ultimate','#ult-own');await shot('ultimate-meter');await tap('#ult-own')
+  await step('ultimate','[data-ult-pick="S:zip"]','#ult-announce',unit(K));await tap('[data-ult-pick="S:zip"]');await shot('ultimate-picked');await tap('#ult-announce')
+  await step('warn','#end-turn');await tap('#end-turn')
+  await step('win',unit(K),unit('N:matriarch'))
+  // A viewer with its own title bar can scroll the page. The battle must not
+  // slide away from its instructions, and the enemy general stays reachable.
+  const at=()=>p.evaluate(()=>['#app','#ferry-lesson section'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top)))
+  const before=await at()
+  await p.evaluate(()=>{const gap=document.createElement('div');gap.id='gap';gap.style.height='200vh';document.body.append(gap);for(const el of [document.documentElement,document.body])el.style.setProperty('overflow','visible','important');for(const el of [document.scrollingElement,document.body])el.scrollTop=74})
+  await p.waitForTimeout(80);assert.deepEqual(await at(),before,'a scrolled page moves nothing')
+  await p.evaluate(()=>{document.querySelector('#gap').remove();for(const el of [document.documentElement,document.body])el.style.removeProperty('overflow');scrollTo(0,0)})
+  await fresh()
+ }
+ try{
+  if(flow==='tactics'){
+   await resume(3,3)
+   await step('meet',unit('N:sleet'));await tap('#lesson-next')
+   await p.waitForSelector('.painted-inspector');await shot('meet-card');await tap('.fc-close')
+   await step('sight',unit(V),unit('N:sleet'));await tap(unit(V));await shot('sight-picked');await tap(tile)
+   await step('shoot');await tap(card('cmd_bolt'));await shot('shoot-picked');await tap(unit(V))
+   if(await p.getAttribute('#ferry-lesson','data-step')==='shoot')await tap(unit('N:sleet'))
+   await step('construct');await tap(card('build_relay_pylon'));await shot('construct-picked')
+   if(!await p.locator(tile).count())await tap(unit(V))
+   await tap(tile)
+   await step('ready','#end-turn');await tap('#end-turn')
+   await step('melt','#thaw-command',unit(R));await tap('#thaw-command')
+   if(await p.getAttribute('#ferry-lesson','data-step')==='melt')await tap(unit(R))
+   await step('victory',unit(R),unit('N:wintermere'));await fresh()
+   await tap(unit(R))
+   // Choose a hex beside Wintermere, the way the second hint describes.
+   await p.locator('[data-hex="1,-3"].available,[data-hex="2,-3"].available').first().tap();await p.waitForTimeout(250)
+   await tap(unit(R));await tap(unit('N:wintermere'))
+   await tap(card('cmd_strike'));await tap(unit(R))
+   if(!await p.locator('.win-scene').count())await tap(unit('N:wintermere'))
+   await p.waitForSelector('#training-done');await shot('result')
+   assert.ok((await record()).seen.includes('battle:3'))
+   await tap('#training-done');await p.waitForSelector('#battle')
+   assert.deepEqual(errors,[]);console.log('PASS Battle Tactics');return
   }
-  if(process.argv[4]==='play'){
-   await tap('#training-play')
-   await p.waitForSelector('#play-practice')
-   assert.deepEqual(errors,[])
-   console.log('PASS direct handoff to battle choices')
-   return
+  if(flow==='older'){
+   await resume(2,2);await step('deploy');await tap(reserve('zip'));await tap(tile);await step('pass')
+   await resume(3,2);await step('recruit')
+   await resume(4,2);await p.waitForSelector('#ult-own')
+   await resume(1,1);await step('objective');await tap('#lesson-next')
+   await step('protect');await p.keyboard.press('Enter');await step('kiro')
+   assert.deepEqual(errors,[]);console.log('PASS older checkpoints resume');return
   }
-  await tap('#training-practice');await step('forward')
-  if(process.argv[4]==='extended'){
-   await tap(unit('S:zip'));await tap(tile);await step('engage')
-   await tap(unit('S:zip'));await tap(unit('N:ram'));await step('replenish')
-   await tap('#end-turn');await step('volt')
-   await tap('#hand-view-toggle');await tap(reserve('volt'));await tap(tile)
-   await step('charge');await tap('#hand-view-toggle');await tap(card('sig_volt_capacitor'));await tap(unit('S:zip'))
-   await step('counter');await tap('#end-turn');await step('cycle')
-   await tap('#cycle-side');await tap('#lesson-next')
-   assert.equal(await p.getAttribute('#cycle-side','aria-pressed'),'true')
-   await tap(card('sig_slipstream'));await p.waitForSelector('#ferry-lesson',{state:'hidden'})
-   await tap('#menu')
-  }else await tap('#lesson-pause')
-  await tap('#exit-tutorial')
-  await load()
-  assert.equal(await p.locator('.route-stage').count(),0)
+  await load();await shot('home')
+  assert.match(await p.innerText('.route-stage'),/Training\s+First Battle/i)
   await tap('#battle')
-  await p.waitForSelector('#play-practice')
-  assert.deepEqual(errors,[])
-  console.log('PASS graduation, saved practice and regular play')
+  await step('goal',unit('N:matriarch'),unit('S:mechanarch'));await tap('#lesson-next')
+  await guided()
+  if(flow==='miss'){
+   await tap('#end-turn')
+   await p.waitForSelector('#ferry-lesson',{state:'hidden'})
+   await p.waitForFunction(()=>!document.querySelector('#end-turn').disabled,null,{timeout:40000})
+   await shot('after');assert.deepEqual(errors,[]);console.log('PASS missed win carries on');return
+  }
+  // The hint names the plan without lighting any one answer until the last.
+  await tap('#lesson-next');await shot('hint');assert.match(await p.innerText('#lesson-task'),/Move twice and Attack twice/)
+  const reach=async()=>p.evaluate(()=>{
+   const at=id=>{const b=document.querySelector('[id="unit-'+id+'"] .unit-hit').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}
+   const [x,y]=at('N:matriarch'),d=(a,b)=>Math.hypot(a-x,b-y)
+   const best=[...document.querySelectorAll('[data-hex].available')].map(e=>{const b=e.getBoundingClientRect();return [d(b.x+b.width/2,b.y+b.height/2),e.dataset.hex]}).sort((a,b)=>a[0]-b[0])[0]
+   return {near:d(...at('S:zip')),best:best?.[1]}
+  })
+  for(let i=0;i<2;i++){
+   await tap(unit(K))
+   let r=await reach()
+   if(r.near<75)break
+   if(!r.best){await tap(unit(K));r=await reach()}
+   await tap('[data-hex="'+r.best+'"]');await p.waitForTimeout(250)
+  }
+  const inspected=async()=>{if(!await p.locator('.painted-inspector').count())return false;await tap('.fc-close');return true}
+  for(let i=0;i<2;i++){
+   await tap(unit('N:matriarch'))
+   // Reading a rival is what a tap does until someone is selected.
+   if(await inspected()){await tap(unit(K));await tap(unit('N:matriarch'))}
+   await p.waitForTimeout(250)
+  }
+  await shot('last-hit');await tap(card('cmd_strike'));await tap(unit(K))
+  if(!await p.locator('.win-scene').count())await tap(unit('N:matriarch'))
+  await p.waitForSelector('#next-training');await shot('result')
+  const seen=(await record()).seen
+  assert.ok(seen.includes('battle:1')&&seen.includes('training:ready'))
+  // Battle 2 is an offer. Leaving opens every menu.
+  await tap('#training-home');await p.waitForSelector('#battle')
+  assert.equal(await p.locator('.route-stage').count(),0)
+  assert.equal(await p.locator('[data-unlocks]').count(),await p.locator('#home-arenas[data-unlocks],[data-arena-route-entry][data-unlocks],[data-open-arena][data-unlocks]').count())
+  await load();await tap('#battle');await p.waitForSelector('#play-practice')
+  assert.deepEqual(errors,[]);console.log('PASS First Battle, unlock and regular play')
  }catch(e){
   console.error(await p.locator('body').innerText().then(x=>x.slice(-450)))
   if(process.env.RELAY_SHOT)await p.screenshot({path:process.env.RELAY_SHOT,scale:'css'})
