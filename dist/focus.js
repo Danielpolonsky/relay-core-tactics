@@ -157,10 +157,16 @@ function look(){
  const next=shape(scene),moved=next!==last;last=next
  if(moved){
   rest=performance.now()+1000
+  const ids=scene.figures.map(uid).join(';')
+  const sameFocus=limelight.paint&&grey.dataset.crew===ids
   veil(scene);drawn(scene);follow(scene)
-  size(crew).clearRect(0,0,innerWidth,innerHeight);area=null;limelight.due=true
+  // A tap can reflow the lesson after the crew has drawn this frame. Keep
+  // the same figures lit until follow's next paint clears and replaces them.
+  const ctx=size(crew)
+  if(!sameFocus||!limelight.paint){ctx.clearRect(0,0,innerWidth,innerHeight);area=null}
+  limelight.due=true
   grey.dataset.lit=[...scene.rects,...scene.hexes,...shapes(scene)].map(r=>[r.x,r.y,r.w,r.h].map(Math.round)).join(';')
-  grey.dataset.crew=scene.figures.map(uid).join(';')
+  grey.dataset.crew=ids
  }
  if(limelight.paint)timer=setTimeout(look,moved?16:90)
  else if(performance.now()<rest)timer=setTimeout(look,document.body.classList.contains('order-drag')?16:120)
