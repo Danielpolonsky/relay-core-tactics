@@ -352,78 +352,78 @@ const cardName=def=>E.CA[def].name;
 const guide=(title,cues,focus,expect,fields={})=>act(title,cues.pick,focus,expect,{cues,...fields});
 const guideCard=(s,def,title,cues,fields={})=>guide(title,cues,card(s,def),'play',{id:card(s,def),...fields});
 const battle={
- goal:()=>note('Defeat the red general','The red general is your enemy. Get its health to 0 to win. The teal general is yours. Keep it alive.',foe,{lights:[foe,M]}),
+ goal:()=>note('Defeat the red general','Get the red general to 0 health. Keep your teal general alive.',foe,{lights:[foe,M]}),
  move:s=>guide('Move Kiro',{
-  pick:`Tap Kiro, one of your crew. He can walk up to ${E.moveRange(s,s.units[K])} hexes. A Move costs 1 of your ${s.players.S.energy} energy.`,
-  aim:'Tap a lit hex to move Kiro there. They’re all next to Mycel, the enemy you’ll attack.'
+  pick:`Tap Kiro. Move up to ${E.moveRange(s,s.units[K])} hexes for 1 of your ${s.players.S.energy} energy.`,
+  aim:'Tap a lit hex to move Kiro beside Mycel.'
  },'move','basic',{action:'step',actorId:K,hexes:beside(s,K,mycel)}),
  hit:()=>guide('Attack Mycel',{
-  pick:'Tap Kiro again. Moving 2 or more hexes gave him 1 shield. Shield absorbs damage before health does.',
-  aim:'Now tap Mycel to attack. An Attack also costs 1 energy.'
+  pick:'Tap Kiro again. Moving 2+ hexes gave Kiro 1 shield to absorb damage.',
+  aim:'Tap Mycel to attack for 1 energy.'
  },'attack','basic',{action:'jab',actorId:K,targetId:mycel}),
  rest:()=>guide('First knockout',{
-  pick:'You knocked out Mycel. Crew can come back once, but a second knockout is permanent. You’re out of energy, so tap End Turn.'
+  pick:'Mycel is out. Crew can return once. Tap End Turn to refill energy.'
  },'end','end'),
  recruit:s=>guide('Bring in Volt',{
-  pick:`Tap Volt’s portrait to bring him in for ${E.deployCost(s,s.units[V])} energy. Your energy refills every turn and grows by 1, up to 6.`,
-  aim:'Tap a lit hex near your general to place Volt. Any energy you don’t spend this turn is lost.'
+  pick:`Tap Volt’s portrait to deploy for ${E.deployCost(s,s.units[V])} energy. Your energy cap grows to 6.`,
+  aim:'Tap a lit hex near your general to place Volt. Unspent energy expires.'
  },V,'deploy',{id:V,hexes:E.deploymentHexes(s,s.units[V]).filter(p=>E.dist(p,s.units[K].position)<=E.CA.family_volt.effect.range&&E.los(s,p,s.units[K].position))}),
  lend:s=>guideCard(s,'family_volt','Shield Kiro',{
-  pick:`Tap ${cardName('family_volt')}, a card that shields an ally. It’s Volt’s personal card, so only he can play it.`,
-  aim:'Now tap Kiro to give him the shield.'
+  pick:`Tap ${cardName('family_volt')}. Only Volt can play this shield card.`,
+  aim:'Tap Kiro to shield him.'
  },{actorId:V,hexes:[{...s.units[K].position}],show:K}),
  refill:()=>guide('Finish your turn',{
-  pick:'Tap End Turn to refill your hand to 5 cards. Each turn, every unit can Move once and Attack once.'
+  pick:'Tap End Turn to refill to 5 cards. Each unit can Move and Attack once per turn.'
  },'end','end'),
  protocol:()=>guide('Power up Kiro',{
-  pick:'Tap War Protocol, your general’s command. For 2 energy, a crew member gets 1 shield and 1 extra damage on their next hit.',
+  pick:'Tap War Protocol. Spend 2 energy for 1 shield and +1 damage on the next hit.',
   aim:'Tap Kiro to give him both bonuses.'
  },'general','general',{actorId:M,targetId:K}),
  crossfire:s=>guideCard(s,strike,'Hit Scrapper',{
-  pick:`Tap ${cardName(strike)}, an attack card. It’s a shared card, so any of your crew can play it.`,
-  actor:`Tap Kiro to have him play ${cardName(strike)}. Playing a card doesn’t use up his Move or Attack.`,
-  aim:'Tap Scrapper, the enemy next to Kiro, to hit it.'
+  pick:`Tap ${cardName(strike)}. Any crew member can play this shared attack card.`,
+  actor:`Tap Kiro to play ${cardName(strike)}. Kiro keeps both Move and Attack.`,
+  aim:'Tap Scrapper beside Kiro to deal damage.'
  },{actorId:K,targetId:scrapper}),
  trade:s=>guide('Swap a card for free',{
-  pick:`Ram isn’t on the board, so you can’t play ${cardName('family_ram')}. Drag it onto Cycle for a new card. It’s free once per turn.`,
-  aim:`Now tap ${cardName('family_ram')} to swap it for a new card.`,
+  pick:`Drag ${cardName('family_ram')} onto Cycle. Ram is off the board. Swap free once per turn.`,
+  aim:`Now tap ${cardName('family_ram')} to swap for a new card.`,
   done:`Slide ${cardName('family_ram')} right, onto the Cycle banner.`
  },'hand','cycle',{id:card(s,'family_ram')}),
  ultimate:()=>guide('Your ultimate is ready',{
-  pick:'Tap the glowing meter to use your ultimate, a powerful move you get once per battle. Damaging enemies charged it.',
-  aim:'Overdrive gives one crew member extra free Moves and Attacks. Tap Kiro, who’s closest to the red general.',
+  pick:'Tap the glowing meter. Damage charges your ultimate once per battle.',
+  aim:'Tap Kiro for extra free Moves and Attacks with Overdrive.',
   done:'Tap Announce to confirm Overdrive on Kiro.'
  },'ultimate','ultimateSignal',{targetId:K}),
  warn:()=>guide('Overdrive is announced',{
-  pick:'Overdrive starts on your next turn, so your enemy gets one turn to react first. Tap End Turn.'
+  pick:'Tap End Turn. The enemy gets one turn before Overdrive starts.'
  },'end','end'),
- win:s=>challenge('Your turn to win',`Every choice is yours now. Defeat the red general this turn. Only ${s.units[foe].health} health to go.`,'any',[
+ win:s=>challenge('Your turn to win',`Defeat the red general this turn. Only ${s.units[foe].health} health to go.`,'any',[
   'Overdrive lets Kiro Move twice and Attack twice for free.',
   'Move Kiro next to the red general, then Attack it twice.',
   `Finally, play ${cardName(strike)} on the red general with Kiro.`
  ],{focus:foe,freeplay:true})
 };
 const field={
- meet:()=>act('Know your enemy','Hold Sleet, an enemy, or tap Inspect to see its stats. Any unit or card works. The eye shows how far enemies reach.',sleet,'inspect',{id:sleet}),
+ meet:()=>act('Know your enemy','Press and hold Sleet or tap Inspect to check the enemy’s stats.',sleet,'inspect',{id:sleet}),
  sight:s=>guide('Find a clear shot',{
-  pick:'Tap Volt. The reeds block his view of Sleet. Ranged attacks and most cards need a clear line to their target.',
-  aim:'Tap a lit hex to move Volt there. He’ll have a clear line to Sleet.'
+  pick:'Tap Volt. Reeds block the line of sight to Sleet.',
+  aim:'Tap a lit hex to give Volt a clear shot at Sleet.'
  },'move','basic',{action:'step',actorId:V,hexes:shotAt(s,V,sleet),lights:[V,sleet,hex(-2,0)]}),
  shoot:s=>guideCard(s,bolt,'Take the shot',{
-  pick:`Tap ${cardName(bolt)}, an attack card that reaches ${E.CA[bolt].effect.range} hexes. Generals are the exception. They can only be hit from within 2.`,
-  actor:`Tap Volt to have him play ${cardName(bolt)}.`,
-  aim:'Tap Sleet to hit it.'
+  pick:`Tap ${cardName(bolt)}. Range is ${E.CA[bolt].effect.range} hexes, but only 2 against generals.`,
+  actor:`Tap Volt to play ${cardName(bolt)}.`,
+  aim:'Tap Sleet to land the shot.'
  },{actorId:V,targetId:sleet}),
  construct:s=>guideCard(s,pylon,`Build a ${cardName(pylon)}`,{
-  pick:`Tap ${cardName(pylon)}, a building card. Each turn, the Pylon gives 1 shield to a crew member connected to it.`,
-  actor:'Tap Volt to have him build the Pylon. He powers buildings next to him.',
+  pick:`Tap ${cardName(pylon)}. Each turn the Pylon gives a connected ally 1 shield.`,
+  actor:'Tap Volt to build the Pylon. Volt powers nearby buildings.',
   aim:'Tap a lit hex next to Volt to place the Pylon.'
  },{actorId:V,hexes:E.cells(s).filter(p=>E.free(s,p)&&E.dist(p,s.units[V].position)===1)}),
  ready:()=>guide('Buildings take a turn',{
-  pick:'Tap End Turn to give the Pylon time to start. It works from your next turn, unless enemies destroy it first.'
+  pick:'Tap End Turn to activate the Pylon next turn if the Pylon survives.'
  },'end','end'),
  melt:()=>guide('Free Ram',{
-  pick:'Enemies gave Ram 3 Chill, so he’s Frozen and can’t Move or Attack. Tap Thaw, which costs 1 energy.',
+  pick:'Tap Thaw for 1 energy. At 3 Chill, Ram is Frozen and cannot Move or Attack.',
   aim:'Now tap Ram to free him.'
  },'thaw','thaw',{targetId:R}),
  victory:s=>challenge('One last push',`Wintermere, the red general, is down to ${s.units[wintermere].health} health. Finish the battle this turn.`,'any',[
@@ -472,6 +472,7 @@ function matches(spec,event){
 export function allowed(s,step,command,version=2){
  const spec=current(s,step,version);
  // "Without moving": never offer an order that would be refused for moving.
+ if(step==='angle'&&command.actorId===R&&command.path?.length)return lineOfSight(s)(command.path.at(-1));
  if(step==='finish'&&(command.path||command.type==='concede'))return false;
  if(version===2&&step==='optional')return matches(spec,command)||(!!spec.independent&&optionalAttack(command,version));
  return !spec||spec.independent||matches(spec,command);

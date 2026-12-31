@@ -301,8 +301,10 @@ test('Battle Tactics accepts all affordable reserves, War targets and angles acr
     const angle=until(ready,'angle');
     const shoot=s=>cast(s,'cmd_bolt',R,'N:snowcap');
     assert.throws(()=>E.apply(angle.s,shoot(angle.s)));
+    assert.ok(!allowed(angle.s,'angle',move(R,[{q:-3,r:2}])));
     assert.throws(()=>take(angle,move(R,[{q:-3,r:2}])));
     for(const target of [{q:-1,r:0},{q:-3,r:1}]){
+     assert.ok(allowed(angle.s,'angle',move(R,[target])));
      const im=take(angle,move(R,[target]));
      assert.equal(im.step,null);
      assert.equal(E.apply(im.s,shoot(im.s)).units['N:snowcap'].health,3);

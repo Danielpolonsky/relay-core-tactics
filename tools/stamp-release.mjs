@@ -20,6 +20,7 @@ function replace(path,pattern,value){
 replace('package.json',/"version": "[^"]+"/,'"version": "'+version+'"');
 replace('package-lock.json',/^  "version": "[^"]+"/m,'  "version": "'+version+'"');
 replace('package-lock.json',/("": \{\s+"name": "[^"]+",\s+"version": )"[^"]+"/,'$1"'+version+'"');
+replace('dist/ferry/bug-report.js',/const REPORT_VERSION='[^']+'/, "const REPORT_VERSION='"+version+"'");
 replace('dist/ferry/world.js',/const RELEASE_VERSION='[^']+'/, "const RELEASE_VERSION='"+version+"'");
 
 // New files have no predecessor cache entry. Refresh modified files and directory aliases.
@@ -28,6 +29,10 @@ const digest=createHash('sha256');
 const tracked=git('ls-tree','-r','-z',base,'dist').split('\0').filter(Boolean)
  .map(row=>row.split('\t')).filter(([,path])=>path!=='dist/sw.js'&&existsSync(path));
 // Let Git normalize line endings just as it will for publication.
+// Include newly added shell assets in the cache digest on the first release.
+for(const path of git('diff','--cached','--name-only','--diff-filter=A','-z',base,'--','dist').split('\0').filter(Boolean)){
+ if(existsSync(path))tracked.push(['new',path]);
+}
 const hashes=execFileSync('git',['hash-object','--stdin-paths'],{
  input:tracked.map(([,path])=>path).join('\n')+'\n',encoding:'utf8'
 }).trim().split('\n');
@@ -41,7 +46,9 @@ for(const [i,[meta,path]] of tracked.entries()){
  if(!edits.has(path)&&git('hash-object','--no-filters',path)===published)continue;
  digest.update(path).update(oid);
  const key=path.slice(5);
- changed.add(key);
+ // These routes bypass sw.js entirely. Campaign caches only its directory URL.
+ if(/^(?:about|privacy|google-auth)\//.test(key))continue;
+ if(key!=='campaign/index.html')changed.add(key);
  if(key.endsWith('/index.html')||key==='index.html')changed.add(key.slice(0,-10)||'./');
 }
 const files=JSON.stringify([...changed].sort());

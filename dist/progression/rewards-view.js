@@ -108,7 +108,10 @@ export function mountRewards(host,api,{view='rewards',onBack=()=>{},onNavigate=(
   Object.assign(state,{busy:true,notice:'',failed:false,confirm:null});render(focus);
   try{const result=await work();state.notice=done(result);sound('bank');try{onChanged();}catch{}}
   catch(e){state.failed=true;state.notice=e?.message||'That did not save. Try again.';}
-  finally{state.busy=false;render(focus);}
+  finally{
+   state.busy=false;render(focus);
+   if(!disposed&&!state.won)find('.fp-notice')?.scrollIntoView?.({block:'nearest'});
+  }
  }
  const paid=x=>[x.gold>0?'+'+num(x.gold)+' Gold':'',x.points?'+'+many(x.points,'Research Point'):'',x.chestId?'1 chest ready':''].filter(Boolean).join(' · ')+'.';
  const granted=result=>{const receipt=result.receipt||{};if(receipt.chestId)state.won={chestId:receipt.chestId,rolls:receipt.rolls,gold:Math.max(0,receipt.gold||0)};return paid(receipt);};

@@ -12,7 +12,7 @@ import {cast,missile,kindOf} from './roster.js'
 import {Fx,INK,CREAM,AMBER,RUST,PLUM,ICE,LEAF,JADE} from './fx.js'
 import {anatomy} from '../field.js'
 import {Model,isModel,coat,coated,keepCoats,buildingLib} from './buildings.js'
-import {isCrew,company,wantStill} from './rigs.js'
+import {isCrew,company,wantStill,hasGeneralStill} from './rigs.js'
 import {limelight} from '../../focus.js'
 
 const K=.252,ROYAL=1.098,FOOT=9,PIXELS=3.2e6
@@ -115,8 +115,12 @@ function wear(a){
  // fetched before a frame of the match has really been seen.
  const rig=shown||!isCrew(a.id)?wardrobe.rig(a.id,wake):null
  if(a.puppet){if(rig&&!a.puppet.rig.actor&&idle(a))trade(a,rig);return true}
- // At the start of a match the rig gets a moment to arrive. After that the
- // figure everyone knows walks on, and gives way when nothing is going on.
+ // A general can only enter in the current art. If the rig is late the
+ // normal entrance timeout reveals the bundled still and cancels the spawn.
+ if(!rig&&hasGeneralStill(a.id)){
+  if(rig===undefined){a.fresh=false;a.hidden=0;a.el?.classList.remove('crew-soon')}
+  return false
+ }
  if(rig===null&&a.fresh&&performance.now()-a.born<650)return false
  const views=rig||wardrobe.get(a.id,wake,a.rival)
  if(!views||performance.now()<a.late)return false
@@ -182,7 +186,7 @@ function warm(state){
  const dress=id=>{
   if(isModel(id))return !coated(stage,id)&&coat(stage,id,then)===null
   if(isCrew(id)){if(!wardrobe.worn.has('rig:'+id))return wardrobe.rig(id,then)===null;if(wardrobe.rig(id)!==undefined)return false}
-  return cast(id)&&!wardrobe.worn.has(id)&&wardrobe.get(id,then)===null
+  return !hasGeneralStill(id)&&cast(id)&&!wardrobe.worn.has(id)&&wardrobe.get(id,then)===null
  }
  const next=()=>{if(!stage)return;while(i<list.length){if(dress(list[i]))return;i++}drawnOnly(state)}
  next()

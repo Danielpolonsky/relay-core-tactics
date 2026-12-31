@@ -33,6 +33,11 @@ const K='S:zip',V='S:volt',R='S:ram'
   await shot(name)
   const panel=await p.locator('#ferry-lesson section').boundingBox()
   assert.ok(panel.y>=0&&panel.y+panel.height<=+H,name+' panel is on screen')
+  if(!await p.locator('#ferry-lesson[data-detail]').count()){
+   const app=await p.locator('#app').boundingBox()
+   assert.ok(panel.y+panel.height<=app.y,name+' covers the game')
+   assert.ok(await p.locator('#lesson-task').evaluate(t=>t.scrollHeight<=t.clientHeight+1&&t.scrollWidth<=t.clientWidth+1),name+' clipped')
+  }
   for(const selector of clear){
    const b=await p.locator(selector).first().boundingBox()
    assert.ok(b,name+' shows '+selector)
@@ -60,6 +65,15 @@ const K='S:zip',V='S:volt',R='S:ram'
    sessionStorage.setItem('relay.training.active:guest:',String(n))
   },{n,v})
   await p.goto(url+'?entry=tutorial',{waitUntil:'domcontentloaded'})
+ }
+ const victory=async id=>{
+  const scene=p.locator('#victory-fallen[data-general="'+id+'"]')
+  await scene.waitFor()
+  assert.ok(await scene.locator('image.rig-still[href^="data:image/webp"]').count())
+  assert.equal(await p.locator('.ult-meter:visible').count(),0)
+  const figure=await scene.boundingBox(),panel=await p.locator('.ws-banner').boundingBox()
+  if(+H>=+W)assert.ok(figure.y+figure.height*.9<panel.y,'fallen general is clear of the banner')
+  await shot('result')
  }
  const guided=async()=>{
   await step('move',unit(K),unit('N:mycel'))
@@ -96,7 +110,7 @@ const K='S:zip',V='S:volt',R='S:ram'
   if(flow==='tactics'){
    await resume(3,3)
    await step('meet',unit('N:sleet'));await tap('#lesson-next')
-   await p.waitForSelector('.painted-inspector');await shot('meet-card');await tap('.fc-close')
+   await p.waitForSelector('.painted-inspector');await shot('meet-card');await tap('.painted-inspector [data-close]')
    await step('sight',unit(V),unit('N:sleet'));await tap(unit(V));await shot('sight-picked');await tap(tile)
    await step('shoot');await tap(card('cmd_bolt'));await shot('shoot-picked');await tap(unit(V))
    if(await p.getAttribute('#ferry-lesson','data-step')==='shoot')await tap(unit('N:sleet'))
@@ -113,7 +127,7 @@ const K='S:zip',V='S:volt',R='S:ram'
    await tap(unit(R));await tap(unit('N:wintermere'))
    await tap(card('cmd_strike'));await tap(unit(R))
    if(!await p.locator('.win-scene').count())await tap(unit('N:wintermere'))
-   await p.waitForSelector('#training-done');await shot('result')
+   await p.waitForSelector('#training-done');await victory('wintermere')
    assert.ok((await record()).seen.includes('battle:3'))
    await tap('#training-done');await p.waitForSelector('#battle')
    assert.deepEqual(errors,[]);console.log('PASS Battle Tactics');return
@@ -152,7 +166,7 @@ const K='S:zip',V='S:volt',R='S:ram'
    if(!r.best){await tap(unit(K));r=await reach()}
    await tap('[data-hex="'+r.best+'"]');await p.waitForTimeout(250)
   }
-  const inspected=async()=>{if(!await p.locator('.painted-inspector').count())return false;await tap('.fc-close');return true}
+  const inspected=async()=>{if(!await p.locator('.painted-inspector').count())return false;await tap('.painted-inspector [data-close]');return true}
   for(let i=0;i<2;i++){
    await tap(unit('N:matriarch'))
    // Reading a rival is what a tap does until someone is selected.
@@ -161,7 +175,7 @@ const K='S:zip',V='S:volt',R='S:ram'
   }
   await shot('last-hit');await tap(card('cmd_strike'));await tap(unit(K))
   if(!await p.locator('.win-scene').count())await tap(unit('N:matriarch'))
-  await p.waitForSelector('#next-training');await shot('result')
+  await p.waitForSelector('#next-training');await victory('matriarch')
   const seen=(await record()).seen
   assert.ok(seen.includes('battle:1')&&seen.includes('training:ready'))
   // Battle 2 is an offer. Leaving opens every menu.

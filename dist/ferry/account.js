@@ -67,7 +67,7 @@ function gatehouse(v){
 }
 
 export function accountPage(view){
- if(!view.online)return region(`<div class="ac-post" data-mode="offline"><i class="ac-king" aria-hidden="true"></i><div class="ac-paper">${title('Account',58)}<p class="ac-lead">Accounts: website or installed app. Offline decks stay on this device.</p>${historyButton}</div></div>`)
+ if(!view.online)return region(`${back}<div class="ac-post" data-mode="offline"><i class="ac-king" aria-hidden="true"></i><div class="ac-paper">${title('Account',58)}<p class="ac-lead">Accounts: website or installed app. Offline decks stay on this device.</p>${historyButton}</div></div>`)
  return view.name?gatehouse(view):guest(view.mode)
 }
 

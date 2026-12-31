@@ -277,15 +277,15 @@
   /* The Workshop fades out completely before the inspector's action row. */
   .ferry-ui #modal-root .overlay:has(>.regal-workshop-modal .fc-detail) {background:linear-gradient(#0d1d2a94 55%,#12252f 82%)!important}
   .ferry-ui #modal-root :is(.modal.painted-inspector,.regal-builder-shell):has(.fc-detail) {
-    --gd-room:100dvh;
+    --gd-room:var(--sky,100dvh);
     --u:min(calc(100vw / 390),1.15px,calc(var(--gd-room) / 690));
     display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;
     width:calc(390*var(--u))!important;max-width:100vw!important;max-height:none!important;overflow:visible!important;
     background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:auto!important;
   }
-  .ferry-ui #modal-root :is(.regal-workshop-modal,.regal-builder-shell.with-actions):has(.fc-detail) {--gd-room:calc(100dvh - 76px)}
+  .ferry-ui #modal-root :is(.regal-workshop-modal,.regal-builder-shell.with-actions):has(.fc-detail) {--gd-room:calc(var(--sky,100dvh) - 76px)}
   /* A shared card's tray also carries a line of help. */
-  .ferry-ui #modal-root .regal-builder-shell.with-actions:has(.fc-detail) {--gd-room:calc(100dvh - 112px)}
+  .ferry-ui #modal-root .regal-builder-shell.with-actions:has(.fc-detail) {--gd-room:calc(var(--sky,100dvh) - 112px)}
   .ferry-ui #modal-root .fc-detail {
     --low:#242332;--brass:#ffcf82;--chalk:#fff1d3;--sand:#f1dcb1;--read:"Harbor text",system-ui,sans-serif;--figure:Space,FerryCardDigits,sans-serif;
     --book:"Bill serif","Lantern serif",Georgia,serif;--squeeze:0;
@@ -533,7 +533,7 @@
   body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .overlay:has(.painted-inspector) {
     box-sizing:border-box!important;padding-top:calc(var(--lesson-room,110px) + 26px)!important;
   }
-  body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .modal.painted-inspector:has(.fc-detail) {--gd-room:calc(100dvh - var(--lesson-room,110px) - 34px)}
+  body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .modal.painted-inspector:has(.fc-detail) {--gd-room:calc(var(--sky,100dvh) - var(--lesson-room,110px) - 34px)}
 }
 
 /* Collection inspector. Keep the whole square atlas cell separate from text and trim. */
@@ -555,6 +555,7 @@
 .ferry-ui #modal-root .herald-card .hf-caption{position:absolute;left:7%;width:86%;font:700 calc(12 * var(--z))/1.3 "Harbor text",sans-serif;letter-spacing:.11em;color:var(--hf-edge)}
 .ferry-ui #modal-root .herald-card .hf-stats{position:absolute;left:8%;width:84%;height:6%;margin:0!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;color:#fff1cf}
 .ferry-ui #modal-root .herald-card .hf-stats>div{flex:1;display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--z));height:75%}
+.ferry-ui #modal-root .herald-card .hf-stats:has(>div:nth-child(5))>div:is([data-part=health],[data-part=shield]){flex-grow:1.38}
 .ferry-ui #modal-root .herald-card .hf-stats>div+div{border-left:1px solid color-mix(in srgb,var(--hf-edge) 50%,transparent)}
 .ferry-ui #modal-root .herald-card .hf-stats dt{font:700 calc(12 * var(--z))/1 "Harbor text",sans-serif}
 .ferry-ui #modal-root .herald-card .hf-stats svg{display:block;width:calc(26 * var(--z));height:calc(26 * var(--z))}

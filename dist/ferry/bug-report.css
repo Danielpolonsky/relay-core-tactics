@@ -1,0 +1,57 @@
+/* On a phone the report tab owns its own row. On a wide display it sits
+   in the unused margin outside the game. Only the button accepts input. */
+html.reports-on{--report-gap:36px;--report-top:calc(env(safe-area-inset-top,0px) + var(--report-gap))}
+@media(min-width:820px){html.reports-on{--report-gap:0px}}
+@layer lanternHome{
+ html.reports-on body.ferry-ui{
+  --sky:calc(100dvh - var(--report-top) - env(safe-area-inset-bottom,0px))!important;
+  --ferry-height:var(--sky)!important;
+ }
+ html.reports-on .ferry-ui #app:not(main){top:var(--report-top)!important}
+ html.reports-on #modal-root>.overlay{top:var(--report-gap)!important}
+ html.reports-on #modal-root .modal.home:has([data-lantern-home]){height:calc(100dvh - var(--report-gap))!important}
+ html.reports-on #ferry-lesson{padding-top:var(--report-top)!important}
+ html.reports-on body:has(>main#app){padding-top:var(--report-top)!important}
+}
+#bug-report,#bug-form button{
+ box-sizing:border-box;cursor:pointer;touch-action:manipulation;margin:0;
+ border:1px solid #e9bb76;border-radius:9px;background:#173840;color:#fff1d3;
+ box-shadow:0 2px 4px #06182255;font:700 15px/1.2 Space,system-ui,sans-serif;
+ min-height:44px;padding:8px 16px;letter-spacing:normal;text-transform:none
+}
+#bug-report{
+ position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);right:calc(env(safe-area-inset-right,0px) + 6px);
+ z-index:2147483647;min-height:32px;padding:4px 10px;font-size:12px;border-radius:7px;
+}
+#bug-report:focus-visible,#bug-form :focus-visible{outline:3px solid #ffbb4c;outline-offset:1px}
+#bug-form:not([open]){display:none}
+#bug-form[open]{
+ box-sizing:border-box;position:fixed;inset:0;margin:0;border:0;max-width:none;max-height:none;
+ width:100%;height:100%;height:100dvh;overflow:auto;overscroll-behavior:contain;
+ padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+ background:radial-gradient(ellipse at top,#28525a,#122934);color:#fff0cf;
+ font:16px/1.4 Space,system-ui,sans-serif;text-align:left;touch-action:pan-y
+}
+#bug-form::backdrop{background:#122934}
+#bug-form form{margin:auto;width:min(100%,640px);min-height:100%;display:flex;flex-direction:column;gap:14px}
+#bug-form .bug-head,#bug-form .bug-actions{position:static;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#bug-form h2{margin:0;font:bold 28px/1.2 Georgia,serif;color:#ffe6b5}
+#bug-form p{margin:0;color:#d2e5dc;font:14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+#bug-form #bug-screen{color:#ffd891;margin-bottom:6px}
+#bug-form textarea{
+ box-sizing:border-box;width:100%;min-height:130px;flex:1;resize:none;user-select:text;-webkit-user-select:text;
+ touch-action:auto;overflow:auto;padding:14px;border:2px solid #dab36d;border-radius:10px;
+ font:400 17px/1.5 system-ui,sans-serif!important;background:#fff6df;color:#202530
+}
+#bug-form [role=status]{font-size:14px}
+#bug-form [type=submit]{flex:none;background:#ffda8f;color:#15353f}
+#bug-form button:disabled{opacity:.55;cursor:default}
+
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion) #bug-form[open]{animation:bug-expand .16s ease-out}
+ @keyframes bug-expand{from{clip-path:inset(0 0 96% 84% round 7px)}to{clip-path:inset(0)}}
+}
+@media(max-height:520px){
+ #bug-form form{gap:7px}
+ #bug-form textarea{min-height:84px}
+}

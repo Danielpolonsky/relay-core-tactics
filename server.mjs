@@ -1,3 +1,4 @@
+import {saveBugReport} from './server/bug-reports.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +21,8 @@ if(enabled==='staging'){
 }else if(enabled==='release')authority=createProgressionAuthority({store:localStore(path.join(dataDir,'progression')),accountsHandler:accounts,catalog:releaseProgressionCatalog()});
 const rooms=createRoomsHandler(localStore(dataDir),{collectionService:authority?.collectionRoomService});
 const unavailable=()=>Response.json({error:'Progression is not enabled on this local server.'},{status:503});
-const api={'/.netlify/functions/relay-rooms':rooms,'/api/rooms':rooms,'/.netlify/functions/relay-accounts':accounts,'/api/accounts':accounts,
+const reports=localStore(path.join(dataDir,'bug-reports'));
+const api={'/api/bug-reports':request=>saveBugReport(request,reports,'local'),'/.netlify/functions/relay-rooms':rooms,'/api/rooms':rooms,'/.netlify/functions/relay-accounts':accounts,'/api/accounts':accounts,
  '/api/ranked':authority?.handler||unavailable,'/api/progression':authority?.handler||unavailable,'/api/chests':authority?.handler||unavailable};
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf'};
 const localServer=http.createServer(async(req,res)=>{

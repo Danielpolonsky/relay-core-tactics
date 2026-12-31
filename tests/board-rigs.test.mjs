@@ -106,3 +106,15 @@ test('the rules know nothing of the rigs: one faction a crew, and no retired bui
  assert.throws(()=>E.validateDeck(mixed,{size:4}),/one faction/);
  for(const d of E.C.assaultPresets.filter(d=>d.recommended))for(const id of d.commonCards)assert.ok(!E.CA[id].legacy,d.name+' '+id);
 });
+
+test('generals have both current views before any external rig or still loads',async()=>{
+ const {crewStill}=await import('../dist/ferry/crew/rigs.js');
+ const images=new Set();
+ for(const {id} of content.generals)for(const face of ['front','back']){
+  const src=lists.GENERALS[id][face];
+  assert.match(src,/^data:image\/webp;base64,UklGR/);
+  assert.ok(crewStill(id,face==='front').includes('href="'+src+'"'),id+' '+face);
+  images.add(src);
+ }
+ assert.equal(images.size,2*content.generals.length);
+});

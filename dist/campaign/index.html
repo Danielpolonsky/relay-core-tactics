@@ -11,7 +11,12 @@
  <link rel="stylesheet" href="campaign-research.css">
  <link rel="stylesheet" href="starter-codex.css">
  <link rel="preload" as="image" href="../ferry/e0.png">
-<link rel="stylesheet" href="../guides.css"><script type="module" src="../guides.js"></script></head>
+<link rel="stylesheet" href="../guides.css"><script type="module" src="../guides.js"></script><link rel="stylesheet" href="../ferry/bug-report.css">
+<script type="module">
+ import {installBugReport} from '../ferry/bug-report.js'
+ installBugReport(()=>({page:'Campaign'}))
+</script>
+</head>
 <body class="ferry-ui">
  <main id="app">
   <header class="campaign-loading-head">Campaign</header>

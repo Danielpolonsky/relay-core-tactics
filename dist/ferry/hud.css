@@ -324,6 +324,7 @@
  @keyframes lamp-glow{to{opacity:.55;transform:translateY(-6px)}}
 }
 @layer ferryLayout{
+ .ferry-ui #app:has(#battle-network-note:not([hidden])) #ferry-notice:not([hidden]){display:none!important}
  /* The connection notice must remain above the enlarged playing field. */
  .ferry-ui #app #battle-network-note:not([hidden]){inset:24cqw 28% auto!important;width:44%!important;max-width:44%!important;transform:none!important;translate:none!important;pointer-events:none!important}
  .ferry-ui.board-focus #app #battle-network-note:not([hidden]){visibility:visible!important;opacity:1!important;z-index:67!important;inset:15cqw 23% auto!important;width:54%!important;max-width:54%!important;font-size:max(13px,3.6cqw)!important}

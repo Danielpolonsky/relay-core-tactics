@@ -61,6 +61,16 @@ const active=[...C.characters.filter(c=>!c.legacy),...C.generals].map(c=>c.id),l
 if(lost.length)throw Error('No rig for '+lost.join(', '))
 const HIGH={};for(const id of buildings)HIGH[id]=Math.round((await import(pathToFileURL(path.join(out,id+'.js')))).default.tall*.252)
 const PLANS=Object.fromEntries(C.cards.filter(c=>buildings.includes(c.effect?.buildingId)).map(c=>[c.id,c.effect.buildingId]))
+// Generals are on the board before any animation requests can finish.
+// Include both views in the board bundle, including the single-file edition.
+const GENERALS={}
+for(const {id} of C.generals){
+ GENERALS[id]={}
+ for(const view of ['front','back']){
+  const image=await sharp(path.join(out,id+'-'+view+'.webp')).resize(192).webp({quality:84}).toBuffer()
+  GENERALS[id][view]='data:image/webp;base64,'+image.toString('base64')
+ }
+}
 fs.writeFileSync(path.join(dist,'ferry/crew/rig-list.js'),`// Written by tools/pack-rigs.mjs. Who has a board rig in dist/rigs, and which card builds what.
 // The size of the still in board units and the share of it the figure fills, front then back.
 export const CREW=${JSON.stringify(SIZE)}
@@ -68,6 +78,7 @@ export const PAINTED=${JSON.stringify(Object.keys(units))}
 // How far a building stands above its foot, in board units.
 export const BUILDINGS=${JSON.stringify(HIGH)}
 export const PLANS=${JSON.stringify(PLANS)}
+export const GENERALS=${JSON.stringify(GENERALS)}
 `)
 const files=fs.readdirSync(out).sort(),worker=path.join(dist,'sw.js'),text=fs.readFileSync(worker,'utf8'),line='const RIG_FILES='+JSON.stringify(files.map(f=>'rigs/'+f))+';'
 if(/^const RIG_FILES=.*;/m.test(text))fs.writeFileSync(worker,text.replace(/^const RIG_FILES=.*;/m,()=>line))

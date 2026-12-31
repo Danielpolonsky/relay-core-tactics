@@ -31,3 +31,31 @@ test('all printed cards retain a single focus target per cost, owner and targeti
     assert.deepEqual(facts(html), ['cost','owner','target'], def.id)
   }
 })
+
+test('all current cards use their own full painting and current faction frame in ordinary inspection',async()=>{
+ const {painting}=await import('../dist/ferry/cards.js')
+ const current=[...content.generals,...content.characters,...content.cards].filter(c=>!c.legacy)
+ assert.equal(current.length,276)
+ const images=new Set()
+ for(const c of current){
+  const html=collectionDetail({id:c.id,title:c.name,rule:c.text||''})
+  const art=painting(c.id)
+  assert.ok(art&&html.includes(art),c.id)
+  assert.ok(html.includes('fc-detail herald-card'),c.id)
+  images.add(art)
+ }
+ assert.equal(images.size,current.length)
+})
+
+test('inspecting a general during a lesson preserves live health, shield and ability cost',()=>{
+ for(const general of content.generals){
+  const html=collectionDetail({guided:true,id:general.id,title:general.name,
+   detailStats:[['HP','1 / 12'],['Shield','0 / 2'],['Move',1],['Attack',1],['Range',1]],rule:general.ability.text})
+  assert.match(html,/class="fc-detail herald-card"/)
+  assert.ok(html.includes(general.ability.name))
+  assert.ok(html.includes('Ability cost, '+general.ability.energy+' energy'))
+  assert.match(html,/>1\/12</)
+  assert.match(html,/>0\/2</)
+  assert.doesNotMatch(html,/null energy|undefined energy|· Passive/)
+ }
+})

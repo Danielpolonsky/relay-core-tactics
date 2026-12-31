@@ -45,7 +45,7 @@
   filter:drop-shadow(0 1px 0 #17324855) drop-shadow(0 0 7px #1c35528c)!important}
  [data-lantern-home] :is(#home-account-entry,.art-settings summary){all:unset!important;box-sizing:border-box!important;position:absolute!important;z-index:3!important;cursor:pointer!important;pointer-events:auto!important;
   top:max(8px,calc(var(--safe-u) + 2px))!important;height:46px!important;display:flex!important;align-items:center!important;color:var(--cream)!important;-webkit-tap-highlight-color:transparent!important}
- [data-lantern-home] #home-account-entry{left:0!important;padding:0 12px 0 calc(var(--u) * 40)!important;font:560 clamp(16px,4.55cqw,21px)/1 var(--serif)!important;text-shadow:0 1px 4px #17324899!important}
+ [data-lantern-home] #home-account-entry{left:0!important;padding:0 12px 0 calc(var(--u) * 40)!important;font:560 clamp(16px,4.55cqw,21px)/1 var(--serif)!important;text-shadow:0 1px 2px #102734,0 0 5px #173248!important}
  [data-lantern-home] .art-settings{all:unset!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:6!important;pointer-events:none!important}
  [data-lantern-home] .art-settings summary:not(#lr){right:0!important;left:auto!important;width:calc(var(--u) * 58 + 32px)!important;justify-content:center!important;list-style:none!important}
  [data-lantern-home] .art-settings summary::-webkit-details-marker{display:none!important}
@@ -241,6 +241,9 @@ body.ferry-ui .route-reason{position:absolute;left:5%;right:5%;top:12%;backgroun
 @layer lanternHome{
 /* Load last. Only active between focusFallenGeneral() and clearVictoryCamera(). */
 html:has(body.victory-camera){overflow:hidden!important}
+@layer lanternHome{
+ body.victory-camera.ferry-ui #app :is(.ult-meter,#ff-readings){display:none!important}
+}
 html body.victory-camera:not(#_):not(#__) #app :is(.game-layout,.arena,.board-wrap){overflow:visible!important;contain:none!important}
 html body.victory-camera:not(#_):not(#__) #app :is(.topbar,.scoreboard,.faction-status,.return-status,.hand-section,.bottom-dock,.command-panel,.squad-panel,.board-tools,.turn-recap,.action-caption,#turn-banner){opacity:0!important;pointer-events:none!important}
 html body.victory-camera #board :is(#plaques,#threat,#route){visibility:hidden!important}

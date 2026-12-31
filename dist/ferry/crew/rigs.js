@@ -2,7 +2,7 @@
 // asks for it, and nothing waits for it: whoever has no rig yet, or never gets
 // one, keeps the figure the game already draws. The worker keeps what was
 // fetched, so a match played once also has its rigs offline.
-import {CREW,BUILDINGS,PLANS} from './rig-list.js'
+import {CREW,BUILDINGS,PLANS,GENERALS} from './rig-list.js'
 export {CREW,PLANS}
 // The single offline file has no rigs beside it, and Node has no pictures.
 const here=!globalThis.RELAY_STANDALONE&&typeof document!=='undefined',home=new URL('../../rigs/',import.meta.url).href
@@ -23,7 +23,9 @@ export function body(id){
  return jobs.get(id)
 }
 // ---- Stills: the drawn board and reduced motion
-const stills=new Map(),wanted=new Set(),told=new Set()
+// The opening lineup is available synchronously, even without external rigs.
+export const hasGeneralStill=id=>Object.hasOwn(GENERALS,id)
+const stills=new Map(Object.entries(GENERALS)),wanted=new Set(stills.keys()),told=new Set()
 export const onStill=fn=>{told.add(fn)}
 const blob=async file=>{const r=await fetch(home+file);if(!r.ok)throw Error(file+' '+r.status);const url=URL.createObjectURL(await r.blob()),image=new Image();image.src=url;await image.decode();return url}
 export function wantStill(id){
@@ -33,7 +35,7 @@ export function wantStill(id){
 }
 // A crew member on the 100 by 100 card the drawn board uses, feet where theirs are.
 export function crewStill(id,front){
- const s=stills.get(id);if(!s||!isCrew(id))return ''
+ const s=stills.get(id);if(!s||!Object.hasOwn(CREW,id))return ''
  const [size,fill]=CREW[id].slice(front?0:2),w=Math.min(size/3.24,94/fill) // tall horns stay inside the crew panel
  return `<image class="rig-still" x="${(50-w*.5).toFixed(2)}" y="${(97.6-w*.9375).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" href="${front?s.front:s.back}"/>`
 }

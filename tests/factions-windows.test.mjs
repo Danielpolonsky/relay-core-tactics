@@ -1,3 +1,4 @@
+import {GENERALS} from '../dist/ferry/crew/rig-list.js';
 // Factions landing, "four windows": structure, accessible names and shipped assets.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../dist/'+p,import.meta.url),'utf8');
@@ -5,7 +6,7 @@ const world=read('ferry/world.js'),sheet=read('ferry/world.css'),css=sheet.slice
 // world.js pulls browser-only modules, so evaluate just the landing section with its small data table.
 const start=world.indexOf('const factions={'),tableEnd=world.indexOf('const ticket='),from=world.indexOf('const houseTone='),to=world.indexOf('// A continuous strip of painted coast');
 assert.ok(start>=0&&tableEnd>start&&from>tableEnd&&to>from,'landing section located');
-const factionLanding=new Function(world.slice(start,tableEnd)+world.slice(from,to).replace('export function factionLanding','function factionLanding')+';return factionLanding')();
+const factionLanding=new Function('GENERALS',world.slice(start,tableEnd)+world.slice(from,to).replace('export function factionLanding','function factionLanding')+';return factionLanding')(GENERALS);
 const html=factionLanding(),houses=html.split('<section class="port-house"').slice(1);
 const rows=[['robots','The Circuit','Circuit','Power the line','mechanarch','Mechanarch'],['aliens','The Bloom','Bloom','Sow the spores','matriarch','Matriarch'],['squirrels','The Bramblefolk','Bramblefolk','Strike together','kingbriar','King Briar'],['frost','The Rimebound','Rimebound','Freeze &amp; shatter','wintermere','Wintermere']];
 test('landing keeps the page hooks, one heading and four houses in faction order',()=>{
@@ -26,11 +27,13 @@ test('each house keeps both real controls with their accessible names and live l
 });
 test('art is composed from game assets, decorative, and never a screenshot',()=>{
  assert.ok(!/<img\b/.test(html)&&!/factions-a/.test(html+css));
- // one mast, then per house: sign board and window; each window nests two cropped views of existing sheets
+ // one mast, then per house: sign board and window; each window crops the original landscape and uses the current general
  const svgs=html.match(/<svg [^>]*>/g),top=svgs.filter(s=>s.includes('aria-hidden="true"')&&s.includes('focusable="false"'));
- assert.equal(top.length,1+4*2);assert.equal(svgs.length-top.length,4*2);
+ assert.equal(top.length,1+4*2);assert.equal(svgs.length-top.length,4);
+ for(const [i,row] of rows.entries())assert.ok(houses[i].includes('class="fac-figure" href="'+GENERALS[row[4]].back+'"'),row[4]);
+ assert.ok(!html.includes('ferry/e0.png'));
  const refs=[...html.matchAll(/<image href="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual([...new Set(refs)].sort(),['ferry/e0.png','ferry/land0.png','ferry/land1.png','ferry/land2.png','ferry/land3.png']);
+ assert.deepEqual([...new Set(refs)].sort(),['ferry/land0.png','ferry/land1.png','ferry/land2.png','ferry/land3.png']);
  for(const r of refs){assert.ok(fs.statSync(new URL('../dist/'+r,import.meta.url)).isFile(),r);assert.ok(sw.includes('"'+r+'"'),r+' is already in the offline list');}
  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'svg ids are unique');
  for(const m of html.matchAll(/url\(#([^)]+)\)/g))assert.ok(ids.includes(m[1]),m[1]);

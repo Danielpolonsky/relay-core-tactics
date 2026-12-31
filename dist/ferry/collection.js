@@ -139,7 +139,7 @@ export function collectionDetail(props) {
   const ability = order ? '' : def.passive?.name || def.ability?.name
   const details = extra === '<p>'+esc(ability)+'</p>' ? '' : extra
   const onBoard = !order && detailStats[0]?.[0]==='HP' && detailStats[1]?.[0]==='Shield'
-  const seal = cost ?? (order || def.isBuilding ? null : def.deploymentCost)
+  const seal = cost ?? (def.isGeneral ? def.ability?.energy : order || def.isBuilding ? null : def.deploymentCost)
   const readingOrder = ['HP','Health','Shield','Move','Attack','Range']
   const sound = def.isBuilding && /^(.+) HP$/.exec(price)
   const rows = order ? orderLamps(def,rule,target) : [...detailStats]
@@ -173,7 +173,7 @@ export function collectionDetail(props) {
   const half = Math.round(Math.max(88,Math.min(122,letters*nameSize*.25+30)))
   // Large crew and order views share one frame in the collection, Workshop and battle.
   // Guided lessons spotlight live stats, owner and target simultaneously. Keep those facts exposed.
-  if (!props.guided && !def.isGeneral && !def.isBuilding && face.includes('fc-oil')) {
+  if ((!props.guided || def.isGeneral) && !def.isBuilding && face.includes('fc-oil')) {
     return heraldry({id,def,land:def.faction||CH[def.actor]?.faction,order,title,ability,face,seal,onBoard,rarity,owner,lamps,rule,facts,status,notes,actions,closeLabel,closeMode})
   }
   return `<article class="fc-detail" aria-label="${esc(title)} details" data-card-inspected="${esc(id)}" data-fd-land="${esc(def.faction)}" data-kind="${def.isBuilding ? 'building' : order ? 'order' : 'crew'}" style="--name:${nameSize.toFixed(1)};--half:${half}">
@@ -315,7 +315,7 @@ function panel(p) {
  const long=description.replace(/<[^>]*>/g,'').length>68
  const statY=shared?483:long?423:443,typeY=statY-39,fy=statY+(shared?28:22)
  const y0=shared?83:72,size=346,artEnd=Math.min(y0+size,typeY-12)
- const meta=(crew ? [order?crew.name:rarity,membership] : [rarity,order?owner:land]).filter(Boolean).join(' · ').toUpperCase()
+ const meta=(crew ? [order?crew.name:rarity,membership] : [rarity,order?owner:def.isGeneral?(owner||land):land]).filter(Boolean).join(' · ').toUpperCase()
  const pretty=grad('metal',[['#ad6a34'],['#ffe7a0'],['#ffefc4'],['#daa561'],['#98582c'],['#f5cc85'],['#fff0ba'],['#b17436']],'100%','45%')+grad('silk',[[light],[edge],[mid],[shade],[edge]],'65%','100%')+grad('ink',[[shade],[ink],[shade]])+grad('curtain',[[ink,0],[ink,.56],[ink,1]])+grad('sky',[[shade],[shade,.65],[shade,0]])+grad('top',[[mid],[shade],[ink]])+grad('floor',[[ink],[ink],[shade]])+grad('accent',[[light,0],[light,1],[light,0]],'100%','0%')
 
  let s='<svg class="hf-frame" viewBox="0 0 360 628" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><defs>'+pretty+'<clipPath id="cut">'+path(outer,'white')+'</clipPath></defs>'
@@ -344,11 +344,11 @@ s+=circ(180,602,23.3,'#061d2180')+circ(180,599,23.5,'#132d33',metal,1.25)+circ(1
  s=(s+'</svg>').replaceAll('url(#','url(#'+scope).replaceAll(' id="',' id="'+scope)
  const stats=lamps.map(({name,value})=>{
    const kind=marks[name.toLowerCase()],small=lamps.length>4||String(value).length>2
-   return '<div data-part="'+esc(name.toLowerCase())+'"'+(parseInt(value)===0?' data-out':'')+'><dt title="'+esc(name)+'">'+(kind?'<svg viewBox="0 0 32 32" aria-hidden="true">'+icon(kind,16,16,31)+'</svg><span class="hf-sr">'+esc(name)+'</span>':'<span>'+esc(name)+'</span>')+'</dt><dd'+(small?' class="hf-small"':'')+'>'+esc(value)+'</dd></div>'
+   return '<div data-part="'+esc(name.toLowerCase())+'"'+(parseInt(value)===0?' data-out':'')+'><dt title="'+esc(name)+'">'+(kind?'<svg viewBox="0 0 32 32" aria-hidden="true">'+icon(kind,16,16,31)+'</svg><span class="hf-sr">'+esc(name)+'</span>':'<span>'+esc(name)+'</span>')+'</dt><dd'+(small?' class="hf-small"':'')+'>'+esc(value.replaceAll(' / ','/'))+'</dd></div>'
  }).join('')
  const help=passiveHelp[type]
  const related=passive ? '<p><strong>Signature · '+esc(signatureName)+'</strong><br>'+esc(signature.text)+'</p>' : ''
- const heading=crew ? [order?rarity:title,membership,order?(owner||crew.name):passive?'Passive':''].filter(Boolean).join(' · ') : title+' · '+(order?'Order':'Passive')
+ const heading=crew ? [order?rarity:title,membership,order?(owner||crew.name):passive?'Passive':''].filter(Boolean).join(' · ') : title+' · '+(order?'Order':def.isGeneral?'General ability':'Passive')
  const titlePx=Math.min(36,Math.floor(375/Math.max(title.length,1)))
  const statLine=stats?'<dl class="hf-stats" style="top:'+(statY-23)/6.28+'%">'+stats+'</dl>':''
  const copyTop=stats?fy:typeY+9
@@ -358,7 +358,7 @@ s+=circ(180,602,23.3,'#061d2180')+circ(180,599,23.5,'#132d33',metal,1.25)+circ(1
  '<div class="hf-caption'+(crew?' hf-member':'')+'"'+(order&&owner?' data-part="owner"':'')+' style="top:'+(typeY-14)/6.28+'%">'+esc(meta)+'</div>'+statLine+
  '<div class="hf-info" style="top:'+copyTop/6.28+'%"><button type="button" class="hf-explain" aria-expanded="false" style="--hf-word:'+Math.min(shared?29:24,Math.floor(404/summary.length))+'">'+esc(summary)+'</button>'+
  (shared?'':'<div class="hf-short" tabindex="0">'+description+'</div>')+'</div>'+
- '<div class="hf-cost"'+(onBoard?'':' data-part="cost"')+' aria-label="'+esc(seal)+' energy">'+esc(seal)+'</div>'+
+ '<div class="hf-cost"'+(onBoard?'':' data-part="cost"')+' aria-label="'+(def.isGeneral?'Ability cost, ':'')+esc(seal)+' energy">'+esc(seal)+'</div>'+
  '<aside hidden class="hf-help" role="region" aria-label="'+esc(summary)+' details"><button class="hf-dismiss" type="button" aria-label="Close explanation">×</button><div class="hf-body" tabindex="0"><small>'+esc(heading)+'</small><h3>'+esc(summary)+'</h3><div class="fc-rule">'+description+'</div>'+
  related+(help?'<p>'+esc(help)+'</p>':'')+(facts?'<dl>'+facts+'</dl>':'')+status+notes+'</div></aside>'+
  '<button type="button" class="tide-close hf-exit'+(closeMode==='builder'?' wb-sheet-close':'')+'" data-close '+(closeMode==='deck'?'id="def-back"':'')+' aria-label="'+closeLabel+'">×</button></div>'+footer+'</article>'

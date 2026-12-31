@@ -35,3 +35,15 @@ Migration verification found no account files in Netlify's `relay-accounts-v1` s
 ## Free plan
 
 Use Workers Free and D1 Free. There is no paid subscription requirement in this configuration, but free request, CPU, database and build limits still apply. Room polling uses dynamic requests; do not describe this as unlimited hosting. Verify real account creation/sign-in and a two-browser friend match on the deployed URL before declaring publication complete.
+
+## Review playtest reports
+
+In Cloudflare, open **D1 → relay-core-tactics → Console** and run [review-bugs.sql](tools/review-bugs.sql).
+The results show the time received in UTC, version, screen, exact comment and report ID, newest first.
+For one playtest round, add a date or version filter before ORDER BY. Keep report contents private.
+Only mark a report fixed after reproducing the issue and checking the fix against the reported screen.
+Submitting a report never starts work or publishes a build.
+
+Guests and signed-in players use the same write-only POST endpoint at `/api/bug-reports`.
+The existing D1 table uses the `bug-reports` namespace. No database migration is needed.
+For local QA, `node server.mjs` writes to the bug-reports subdirectory of RELAY_LOCAL_DATA_DIR.

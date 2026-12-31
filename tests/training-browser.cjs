@@ -51,7 +51,7 @@ for(let i=0;i<50;i++){
  let exp=await p.locator('#ferry-lesson').getAttribute('data-expect')
  if(step==='done')break
  if(exp==='next'){await tap('#lesson-next');continue}
- if(exp==='inspect'){await hold(({kiro:u('S:zip'),sentinel:u('S:sentinel'),reserve:r('zip'),scout:r('zip'),enemy:u('N:sleet'),ice:u('S:ram'),formation:c('cmd_guard'),personal:c('sig_volt_capacitor')})[step]);if(step==='scout')await tap('.fc-close');continue}
+ if(exp==='inspect'){await hold(({kiro:u('S:zip'),sentinel:u('S:sentinel'),reserve:r('zip'),scout:r('zip'),enemy:u('N:sleet'),ice:u('S:ram'),formation:c('cmd_guard'),personal:c('sig_volt_capacitor')})[step]);if(step==='scout')await tap('.painted-inspector [data-close]');continue}
  if(exp==='end'){await tap('#end-turn');continue}
  if(exp==='actions'||exp==='crew'){await tap('#hand-view-toggle');continue}
  if(exp==='eye'){await tap('#threat-toggle');continue}

@@ -13,14 +13,6 @@
  #ferry-lesson section:has(#lesson-next[hidden]) [role=status]{grid-column:1/3!important;padding-right:6px!important}
  #ferry-lesson #lesson-pause{grid-area:1/2!important;justify-self:end!important}
  #ferry-lesson #lesson-next{grid-area:2/2!important;align-self:end!important;margin:4px 3px 0 0!important}
- /* On a crowded board the title gives up its row. */
- #ferry-lesson section[data-snug]{grid-template-columns:minmax(0,1fr) auto auto!important;gap:0 6px!important;padding:9px 6px 10px 14px!important}
- #ferry-lesson section[data-snug] :is([role=status],button){margin-block:0!important}
- #ferry-lesson:not([data-expect=inspect]) section[data-snug] #lesson-next[aria-label^=Inspect]{display:none!important}
- #ferry-lesson section[data-snug] .lesson-kicker{display:none!important}
- #ferry-lesson section[data-snug] [role=status]{grid-area:1/1!important}
- #ferry-lesson section[data-snug] #lesson-next{grid-area:1/2!important;align-self:center!important;margin:0!important}
- #ferry-lesson section[data-snug] #lesson-pause{grid-area:1/3!important}
  /* A finished walk leaves a coloured trail. Under the grey it reads as a stain. */
  body.ferry-ui.lesson-lit #app #board #tiles .hex-wrap[data-walk] .ff-cell{fill:none!important}
  /* The lit stat row stays clear of the sign's edge and dividers. */
@@ -35,3 +27,51 @@
 }
 .ferry-ui #modal-root nav.port-dock.garden-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ferry-ui #modal-root .port-panel button.quay-tool{grid-column:span 6!important}
+
+
+/* A persistent instruction area. Text changes never move a target under a
+   finger. The top right is reserved for the report button even on small phones. */
+@layer lanternHome{
+ body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){
+  --lesson-band:100px;
+  --play-top:calc(env(safe-area-inset-top,0px) + var(--lesson-band));
+  --ferry-height:calc(100dvh - var(--play-top) - env(safe-area-inset-bottom,0px))!important;
+ }
+ html.reports-on body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])) #app{
+  top:var(--play-top)!important;
+ }
+ #ferry-lesson:not([data-detail]) section{
+  top:env(safe-area-inset-top,0px)!important;width:min(100%,580px)!important;
+  height:calc(var(--lesson-band) - 4px)!important;
+  padding:4px 6px 5px 11px!important;
+  grid-template-columns:minmax(0,1fr) 44px 88px!important;
+  grid-template-rows:38px 1fr!important;gap:0 3px!important;
+  box-shadow:0 2px 0 #dea769!important;pointer-events:none!important
+ }
+ #ferry-lesson:not([data-detail]) section::before{display:none!important}
+ #ferry-lesson:not([data-detail]) .lesson-kicker{display:none!important}
+ #ferry-lesson:not([data-detail]) #lesson-task{
+  grid-area:1/1/3/2!important;align-self:center!important;
+  font:500 clamp(14px,3.9vw,17px)/1.22 "Harbor text",system-ui,sans-serif!important;
+  max-height:100%!important;overflow:auto!important;overscroll-behavior:contain;
+  touch-action:pan-y;pointer-events:auto!important;text-wrap:pretty;
+ }
+ #ferry-lesson:not([data-detail]) #lesson-pause,
+ #ferry-lesson:not([data-detail]) #lesson-next{
+  align-self:center!important;justify-self:center!important;margin:0!important;pointer-events:auto!important;min-height:44px!important;min-width:44px!important
+ }
+ #ferry-lesson:not([data-detail]) #lesson-pause{grid-area:2/2!important}
+ #ferry-lesson:not([data-detail]) #lesson-next{
+  grid-area:2/3!important;min-width:74px!important;padding-inline:6px!important;font-size:16px!important
+ }
+ #ferry-lesson:not([data-detail]) section:has(#lesson-next[hidden]) #lesson-task{grid-column:1/3!important}
+ #ferry-lesson:not([data-detail]) section:has(#lesson-next[hidden]) #lesson-pause{grid-column:3!important}
+ @media(max-width:360px){
+  body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){--lesson-band:104px}
+ }
+ @media(orientation:landscape) and (max-height:520px){
+  body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){--lesson-band:90px}
+  #ferry-lesson:not([data-detail]) section{grid-template-rows:36px 1fr!important;padding-block:1px!important}
+  #ferry-lesson:not([data-detail]) #lesson-task{font-size:14px!important}
+ }
+}

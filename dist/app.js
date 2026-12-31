@@ -1,3 +1,4 @@
+import {installBugReport} from './ferry/bug-report.js';
 import * as Ice from './family/ice.js';
 import {createUltimateUI} from './ultimate-ui.js';
 import {createAudio} from './ferry/audio.js';
@@ -14,7 +15,7 @@ import * as River from './ferry/river.js';
 import * as Spells from './ferry/spells/index.js';
 import * as Combat from './ferry/combat.js';
 import * as Living from './ferry/crew/live.js';
-import {crewCard,crewFace,orderCard,practiceTarget} from './ferry/cards.js';
+import {crewCard,crewFace,orderCard,practiceTarget,painting} from './ferry/cards.js';
 import {paintHUD,castCardBack} from './ferry/hud.js';
 import {ropePauseHTML,wireRopePause,warmRopePause} from './pause-rope.js';
 import {themeDialog,dock,learnLanding,factionLanding} from './ferry/world.js';
@@ -306,14 +307,14 @@ let canonicalRoom=null,canonicalActive=false,canonicalView=null,canonicalBusy=fa
 let arenaSettled=null,record=X.emptyRecord();try{record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)||'null'));}catch{}
 const friendRoom=new FriendRoom({accountSession:()=>authAccount?.read()?.token??null,changed:receiveRoom,connection:status=>{
  if(canonicalActive)return;
- onlineStatus=status;
+ const previous=onlineStatus;onlineStatus=status;
  if(status==='stale')onlineError(Error(refreshMessage));
  if(!onlineEnabled||!onlineView?.state)return;
  // A room can expire while the menu or the concession prompt is still open.
  if(status==='expired'){
   clearSelection();
-  if($('#modal-root .rope-pause #online-return, #confirm-concede'))onlineMenu();
  }
+ if(previous!==status&&($('#modal-root .rope-pause #online-return')||status==='expired'&&$('#confirm-concede')))onlineMenu();
  render();
 }});
 function roomLink(){return location.origin+location.pathname+'#room='+onlineView.id;}
@@ -334,6 +335,12 @@ function onlineIntro(invite=''){
  if($('#online-resume'))$('#online-resume').onclick=e=>roomAction(e.currentTarget,async()=>{onlineEnabled=true;onlineView=null;friendRoom.session=friendRoom.saved();try{await friendRoom.resume();}catch(error){if(error instanceof TypeError||error?.name==='AbortError')throw Error('Can’t reach the room. Check your connection, then tap Reconnect again.');throw error;}});
  fitRoomKeyboard($('#modal-root .modal'));
 }
+// On phones, the overlay starts below the report control. The visual
+// viewport can also pan while the keyboard is up.
+function visibleFormHeight(form,vv){
+ const top=form.closest('.overlay')?.getBoundingClientRect().top||0;
+ return Math.max(0,Math.round(vv.height-Math.max(0,top-vv.offsetTop)))+'px';
+}
 // Keep the friend room form inside the space left above an on-screen keyboard.
 function fitRoomKeyboard(dialog){
  const vv=window.visualViewport;if(!vv||!dialog)return;
@@ -341,7 +348,7 @@ function fitRoomKeyboard(dialog){
   if(!dialog.isConnected){vv.removeEventListener('resize',fit);return;}
   const field=document.activeElement,keyed=vv.height<innerHeight-90&&dialog.contains(field)&&field.matches('input,textarea');
   dialog.classList.toggle('room-keyboard',keyed);
-  if(keyed){dialog.style.setProperty('--room-visible-height',Math.round(vv.height)+'px');field.scrollIntoView({block:'nearest'});}
+  if(keyed){dialog.style.setProperty('--room-visible-height',visibleFormHeight(dialog,vv));field.scrollIntoView({block:'nearest'});}
   else dialog.style.removeProperty('--room-visible-height');
  };
  vv.addEventListener('resize',fit);dialog.addEventListener('focusin',()=>requestAnimationFrame(fit));
@@ -404,7 +411,7 @@ function receiveRoom(room,fresh=false){
  if(room.phase==='ended'&&(first||previous.phase!=='ended'))result();
 }
 async function sendOnline(command){
- if(!onlineEnabled||onlineStatus==='stale'||(!canonicalActive&&onlineStatus==='expired')||transport()?.session?.pending)return;
+ if(!onlineEnabled||onlineStatus==='stale'||onlineStatus==='expired'||transport()?.session?.pending)return;
  if(command.type==='concede'&&transport()?.advancing)toast('Conceding…');
  try{await transport().command(command);}catch(error){if(!(canonicalActive&&canonicalView?.room?.phase==='ended'&&(canonicalView?.rewardPending||canonicalView?.reward)))toast(error.message);}finally{if(onlineEnabled&&state.phase!=='ended')render();}
 }
@@ -415,8 +422,8 @@ function renderOnline(){
  const rival=room.players[E.other(room.you)],foe=presentPlayerName(rival)+(rival?.isAI?' · AI':''),st={connected:'Connected',sending:'Sending move…',reconnecting:'Reconnecting…',expired:'Room expired',stale:'Refresh to reconnect'}[onlineStatus]||onlineStatus,trouble=onlineStatus==='reconnecting'||onlineStatus==='expired'||onlineStatus==='stale';
  bar.classList.toggle('trouble',trouble);bar.classList.toggle('quiet-connection',!pending&&onlineStatus==='connected');bar.classList.toggle('pending-connection',pending||onlineStatus==='sending');bar.setAttribute('role','status');bar.innerHTML='<span class="ob-who">vs <b data-user-text>'+esc(foe)+'</b></span><span class="ob-side">'+(room.you==='S'?'South':'North')+'</span><span class="ob-state">'+(room.kind==='ranked-ai'&&rival?.isAI?'AI rival'+(st==='Connected'?'':' · '+st):st)+'</span>';bar.setAttribute('aria-atomic','true');bar.title=onlineStatus==='reconnecting'?'Connection lost. Moves can be sent after reconnecting.':onlineStatus==='expired'?'Room closed. Leave from the match menu.':'';document.body.classList.toggle('online-trouble',trouble);
  $('#phase-title').textContent=state.phase==='ended'?'Match over':state.activeTeam===room.you?'Your turn':canonicalActive?'Rival’s turn':'Friend’s turn';renderTurnPill();
- const closed=!canonicalActive&&onlineStatus==='expired';
- $('#save-status').textContent=closed?'● ROOM CLOSED':pending?'● SYNCING':onlineStatus==='connected'?'● ONLINE SAVED':'● RECONNECTING';
+ const closed=onlineStatus==='expired';
+ $('#save-status').textContent=closed?(canonicalActive?'● SIGN IN AGAIN':'● ROOM CLOSED'):pending?'● SYNCING':onlineStatus==='connected'?'● ONLINE SAVED':'● RECONNECTING';
  $('#south-name').textContent=(room.you==='S'?'YOU · ':'')+room.players.S.name;$('#north-name').textContent=(room.you==='N'?'YOU · ':'')+room.players.N.name;
  $('#undo').hidden=true;
  if(onlineStatus==='stale'){
@@ -425,9 +432,9 @@ function renderOnline(){
   return;
  }
  if(closed){
-  $('#phase-title').textContent='Room closed';
+  $('#phase-title').textContent=canonicalActive?'Session expired':'Room closed';
   $('#turn-who').textContent='Read only';
-  $('#instruction').textContent='Room closed. View the last board or return to the main menu.';
+  $('#instruction').textContent=canonicalActive?'Sign in again to resume this battle.':'Room closed. View the last board or return to the main menu.';
   return;
  }
  if(!hasSelection()&&!modalOpen)$('#instruction').textContent=pending?'Syncing your move.':state.activeTeam!==room.you?(canonicalActive?'Rival is playing. Hold a unit or card for info.':'Friend is playing. Hold a unit or card for info.'):state.deploymentMode==='paid'&&E.units(state).some(u=>u.team===state.activeTeam&&E.canDeploy(state,u))?'Tap glowing crew to deploy. Hearts: lives left.':'Choose unit or card.';
@@ -628,7 +635,10 @@ function canonicalTransport(){
  if(canonicalRoom)return canonicalRoom;
  canonicalRoom=new RankedRoom({account,changed:receiveCanonical,
   deferAI:()=>entryActive()||!!$('#relay-boot')||!!$('#match-turn-note[data-side="rival"]'),
-  connection:status=>{onlineStatus=status;if(status==='stale')onlineError(Error(refreshMessage));if(canonicalActive&&onlineView?.state){if(canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending)updateSettlementStatus();else render();}}});return canonicalRoom;
+  connection:status=>{const previous=onlineStatus;onlineStatus=status;if(status==='stale')onlineError(Error(refreshMessage));if(canonicalActive&&onlineView?.state){
+   if(status==='expired')clearSelection();
+   if(previous!==status&&($('#modal-root .rope-pause #online-return')||status==='expired'&&$('#confirm-concede')))canonicalMenu();
+   if(canonicalView?.room?.phase==='ended'&&canonicalView.rewardPending)updateSettlementStatus();else render();}}});return canonicalRoom;
 }
 function canonicalLabel(room=onlineView){return room?.kind==='campaign'?'Campaign':room?.kind==='arena'?'Arena':room?.kind==='ranked'?'Ranked Battle':room?.kind==='ranked-ai'?'Ranked Battle · AI rival':'Collection Battle';}
 let canonicalEntryMode=null;
@@ -708,7 +718,10 @@ async function resumeAuthoritativeBattle(options={}){
 }
 function canonicalMenu(){
  const label=canonicalLabel();
- showRopePause({kind:label,status:'Saved to your account',note:'Your position is saved on the account. Reconnect on any signed-in device.',resumeLabel:state.phase==='ended'?'View final result':'Resume battle',canConcede:state.phase==='actions'});
+ const expired=onlineStatus==='expired',lost=onlineStatus==='reconnecting';
+ showRopePause({kind:label,status:expired?'Session expired':lost?'Reconnecting…':'Saved to your account',
+  note:expired?'Sign in again to resume this battle.':'Your position is saved on the account. Reconnect on any signed-in device.',
+  resumeLabel:state.phase==='ended'?'View final result':expired?'View board':'Resume battle',canConcede:!expired&&state.phase==='actions'});
  $('#online-return').onclick=()=>state.phase==='ended'?canonicalResult():closeModal();$('#online-home').onclick=()=>closeCanonicalView();if($('#online-concede'))$('#online-concede').onclick=()=>confirmConcede(()=>sendOnline({type:'concede'}));
 }
 async function closeCanonicalView({navigate=true,leave=state.phase==='ended',preserveScreen=false}={}){
@@ -957,7 +970,7 @@ function dressBattle(){
  if(!networkNote){networkNote=document.createElement('div');networkNote.id='battle-network-note';networkNote.setAttribute('role','status');networkNote.hidden=true;$('#app').append(networkNote);}
  const paintConnection=document.body.classList.contains('ferry-ui')||(illustrated&&!document.body.classList.contains('board-focus'));
  if(connection){if(paintConnection)connection.style.setProperty('display','none','important');else connection.style.removeProperty('display');}
- const networkText=onlineStatus==='expired'?'Room closed':onlineStatus==='reconnecting'?'Reconnecting…':transport()?.session?.pending||onlineStatus==='sending'?'Sending move…':'';
+ const networkText=onlineStatus==='stale'?'Refresh to reconnect':onlineStatus==='expired'?(canonicalActive?'Sign in again':'Room closed'):onlineStatus==='reconnecting'?'Reconnecting…':transport()?.session?.pending||onlineStatus==='sending'?'Sending move…':'';
  networkNote.hidden=!paintConnection||!onlineEnabled||!onlineView?.state||!networkText;
  if(networkNote.textContent!==networkText)networkNote.textContent=networkText;
  const cf=$('#cycle-side');if(cf&&illustrated){if(cf.parentElement!==$('#app'))$('#app').append(cf);cf.style.setProperty('display',cf.hidden?'none':'flex','important');}else if(cf){cf.style.removeProperty('display');if(cf.parentElement===$('#app')){const destination=rowToolsMQ.matches?$('.action-row'):$('.hand-section');destination.append(cf);}}
@@ -1194,7 +1207,7 @@ function drawReturns(initialGroup,returnTo){
 const shownText=d=>E.isAssault(state)&&d.assaultText?d.assaultText:d.text;
 const name=id=>CH[E.entity(state,id)?.characterId]?.name||id?.split(':')[1]||'';
 const teamName=t=>t==='S'?'Your crew':'Rival crew';
-const humanTurn=()=>!replay&&(onlineEnabled?onlineStatus!=='stale'&&(canonicalActive||onlineStatus!=='expired')&&onlineView?.phase==='playing'&&state.activeTeam===onlineView.you&&!transport()?.session?.pending&&!transport()?.sending:state.mode==='local'||state.activeTeam==='S')&&!busy&&!modalOpen&&state.phase==='actions'&&!tutorial?.waiting&&!tutorial?.intro;
+const humanTurn=()=>!replay&&(onlineEnabled?onlineStatus!=='stale'&&onlineStatus!=='expired'&&onlineView?.phase==='playing'&&state.activeTeam===onlineView.you&&!transport()?.session?.pending&&!transport()?.sending:state.mode==='local'||state.activeTeam==='S')&&!busy&&!modalOpen&&state.phase==='actions'&&!tutorial?.waiting&&!tutorial?.intro;
 const cardDef=id=>state.collectionRules?E.matchCardDefinition(state,id):CA[state.cardInstances[id]?.definitionId];
 const hasSelection=()=>!!selectedCard||mode!=='printed';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1914,7 +1927,9 @@ function describe(a){const familyTitle=FamilyHUD.title(state,a,C);if(familyTitle
 
 function basicUsed(u,action){const field=action==='step'?'basicMoveTurn':action==='jab'?'basicJabTurn':null;return !!field&&!!u&&u[field]===state.globalTurn;}
 function selectionBlockReason(){const u=state.units[actorId];if(!u)return null;const who=CH[u.characterId].name;if(!u.position)return state.deploymentMode==='paid'?who+(u.deployments>=2?' is permanently out. Cycle this personal card.':(u.deployments?' is knocked out. ':' is in reserve. ')+returnLabel(u)+'. Deploy from the tray'+(state.players[state.activeTeam].cyclesUsed?'.':', or Cycle this card.')) :who+' is out. '+returnLabel(u)+'. Knockouts miss 3 own turns.';if(E.frozen(state,u))return who+' is Frozen. Thaw: 1 energy; ally Cleanse; or wait until turn end.';if(basicUsed(u,mode)&&!available.length)return who+' already used its basic '+(mode==='step'?'Move':'Attack')+' this turn. Play '+(mode==='step'?'a movement':'an attack')+' card to '+(mode==='step'?'move':'attack')+' again.';const d=mode==='general'?abilityDef(u):mode==='printed'?cardDef(selectedCard):null;if(mode==='general'&&u.generalAbilityTurn===state.globalTurn)return who+' used its command this turn.';const h=d?.effect.handler||mode;if(h==='build'){const b=CH[d.effect.buildingId];if(E.structures(state,u.team).length+(d.effect.count||1)>C.rules.buildingLimits[b.faction])return d.effect.count===2?'Phase Gate needs 2 free slots. Dismantle first.': 'Faction limit: '+C.rules.buildingLimits[b.faction]+' buildings. Dismantle first.';if(!['gate','tunnel'].includes(b.kind)&&E.structures(state,u.team).some(v=>v.characterId===b.id))return b.name+' is in play. Rebuild after destruction/dismantling.';}if(E.rooted(state,u)&&(h==='step'||h==='move'||d?.effect.ops?.some(o=>['move','blink'].includes(o.type))))return who+' is Rooted through next own turn. Attacks/nonmoving spells and pushes/swaps still work.';if(d?.effect.spend&&sharedRes(state.players[u.team].faction)){const need=['all','upTo4'].includes(d.effect.spend)?1:d.effect.spend;if((state.players[u.team].resource||0)<need)return d.name+' needs '+need+' shared '+sharedRes(state.players[u.team].faction)+'. Gather with a teammate first.';}if(d?.effect.ops?.some(o=>o.type==='shatter')&&!E.alive(state,E.other(u.team)).some(v=>E.cold(state,v)))return 'Shatter needs a Chilled or Frozen enemy. Add Chill first.';if(d?.effect.ops?.some(o=>['consume','requireSpore'].includes(o.type))&&!E.alive(state,E.other(u.team)).some(v=>v.spores>0))return d.name+' needs a spored enemy. Seed Spores first.';if(E.carries(state,u)&&(['step','move','handoff','swap','intercept'].includes(h)||d?.effect.ops?.some(o=>['move','blink','swap'].includes(o.type)))&&!E.coreCanTravel(state))return 'Core travel spent. Pickup uses all travel; otherwise 2 hexes/turn.';if(mode==='handoff'&&!E.carries(state,u))return 'Only the carrier can Pass.';return null;}
-function recompute(){available=hasSelection()?BE.battleOrders(E,state,{cardId:selectedCard,mode,actorId,buildingId:selectedBuilding}):[];// A unit tap offers both basic orders. The target chooses which one to send.
+function recompute(){
+ if(tutorial?.step)tutorial.feedback=''
+ available=hasSelection()?BE.battleOrders(E,state,{cardId:selectedCard,mode,actorId,buildingId:selectedBuilding}):[];// A unit tap offers both basic orders. The target chooses which one to send.
  if(mode==='step'&&actorId)available.push(...BE.battleOrders(E,state,{mode:'jab',actorId}),...FamilyHUD.extraOrders(E,state,actorId));
  if(tutorial)available=available.filter(guidedOrder);if(selectedAction&&!available.some(a=>JSON.stringify(a)===JSON.stringify(selectedAction)))selectedAction=null;}
 
@@ -1972,6 +1987,11 @@ function chooseActor(id){
  }
  const u=state.units[id],d=selectedCard?cardDef(selectedCard):null;if(!u||u.team!==state.activeTeam)return;if(d&&d.actor!=='anyFriendly'&&d.actor!==u.characterId){toast(d.name+' belongs to '+CH[d.actor].name+' only.');return;}if(d&&u.isGeneral){toast('Generals use their own command ability and basic actions.');return;}actorId=id;firstBuildHex=null;focused=null;selectedAction=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1)selectedAction=available[0];finishSelection();}
 function pickUnit(id){const u=state.units[id];
+ // Let a learner recover from picking a card by following the highlighted unit.
+ if(tutorial?.version===3&&tutorial.step&&selectedCard&&humanTurn()){
+  const guide=stage()
+  if(guide?.expect==='basic'&&guide.actorId===id){clearSelection();cycleMode=false;selectBasic('step',id);return}
+ }
  // A second tap cancels the selection unless the unit is a legal self-target.
  if(hasSelection()&&u?.position&&actorId===id&&humanTurn()&&!available.some(a=>actionFocus(a).some(p=>E.eq(p,u.position)))){
   clearSelection();render();return
@@ -3233,6 +3253,9 @@ function openProgressionCard(id,{onBack=()=>navigateWelcome('decks'),onCrew=cid=
  landingPages.clear();modal('<div class="progression-spell-host"></div>','welcome home progression-spell-page');
  screenRelease=spellMount($('.progression-spell-host'),collectionUI,{id,onBack,onCrew,onNavigate:tab=>navigateWelcome(tab),faceHTML:()=>collectionFace(c,c.energy,collectionState(id)==='locked'),dockHTML:gardenDock('decks'),target:cardReach(c)?.long??'',onChanged:()=>{landingPages.clear();policyMemo=null;}});
 }
+// The classic manifest predates the family roster. Use the active card
+// atlas for both opening an inspector and returning from its lore page.
+const hasCrewDetail=c=>Field.enabled()?!!painting(c.id):!!regalDetailAsset(c.id)
 function baseRegalCrew(c){return {id:c.id,title:c.name,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),priceLabel:c.isGeneral?c.maxHealth+' / '+c.maxHealth+' HP':c.deploymentCost+' energy to deploy',cost:c.isGeneral?undefined:c.deploymentCost,owner:factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:[['Move',c.moveSpeed],['Attack',c.basicAttack],['Range',c.jabRange],['Health',c.maxHealth]],extra:'<p>'+esc(c.isGeneral?'General':unitIdentity(c))+'</p>'};}
 // Menu crew details keep the live screen they came from behind them, as spell
 // cards do. With no menu to keep, a harbor backdrop covers the idle board.
@@ -3258,8 +3281,8 @@ function unitInfo(c,from='factions',full=false,origin=c?.id){
  if(from!=='decks'&&!full&&collectionUI&&crewMount&&collectionUI.catalog.byId[c.id])return navigateWelcome('factions',{realm:c.faction,unit:c,focus:'.gallery-back'});
  const behind=menuBehind();
  const size=deckSize(),spellText=x=>size===4&&x.assaultText?x.assaultText:x.text;returnHome=true;homeTab=from;if($('.home-view')||!homeReturn)homeReturn={tab:from,scroll:$('.home-view')?.scrollTop||0,focus:'[data-hero="'+c.id+'"],[data-unit-info="'+c.id+'"],[data-lineup-info="'+c.id+'"]'};
- if(!full&&regalDetailAsset(c.id)){const a=baseRegalCrew(c),scenic=renderRegalDetail({...a,actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'});if(scenic){modal(scenic,'painted-inspector field-inspector');keepMenuBehind(behind);$('[data-close]').onclick=()=>returnToMenu(behind,from,origin);$('[data-roster-codex]').onclick=()=>unitInfo(c,from,true,origin);return;}}
- modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">${full&&regalDetailAsset(c.id)?'Back to '+esc(c.name):'Back to '+(from==='battle'?'menu':from==='decks'?'your deck':'factions')}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');keepMenuBehind(behind);const goBack=()=>full&&regalDetailAsset(c.id)?unitInfo(c,from,false,origin):returnToMenu(behind,from,origin);$('#back-factions').onclick=goBack;$('.log-back').setAttribute('aria-label',$('#back-factions').textContent);$('.log-back').onclick=goBack;$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from,false,origin));}
+ if(!full&&hasCrewDetail(c)){const a=baseRegalCrew(c),scenic=renderRegalDetail({...a,actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'});if(scenic){modal(scenic,'painted-inspector field-inspector');keepMenuBehind(behind);$('[data-close]').onclick=()=>returnToMenu(behind,from,origin);$('[data-roster-codex]').onclick=()=>unitInfo(c,from,true,origin);return;}}
+ modal(`${rosterInspector(c)}${crewInfoSections(c,null,spellText)}<div class="modal-actions"><button id="back-factions" class="secondary">${full&&hasCrewDetail(c)?'Back to '+esc(c.name):'Back to '+(from==='battle'?'menu':from==='decks'?'your deck':'factions')}</button></div>`,'crew-inspection match-sheet page-sheet realm-inspector');keepMenuBehind(behind);const goBack=()=>full&&hasCrewDetail(c)?unitInfo(c,from,false,origin):returnToMenu(behind,from,origin);$('#back-factions').onclick=goBack;$('.log-back').setAttribute('aria-label',$('#back-factions').textContent);$('.log-back').onclick=goBack;$$('#modal-root [data-related-info]').forEach(el=>el.onclick=()=>unitInfo(CH[el.dataset.relatedInfo],from,false,origin));}
 function quickBattle(){if(account.signedIn&&!standalonePractice){if(!requireCollection())return;if(collectionUI?.authoritative){if(setupObjective!=='assault'){toast('Earned progression uses General Assault. Core Heist is available in practice.');setupObjective='assault';}return startAuthoritativeBattle('solo',activeDeck().id);}}if(!requireCollection())return;const d=activeDeck();if(!fixedStatOnly()&&!canEarn(d)){toast('This mode needs an owned deck. Open Practice or Campaign.');return setup('',{practice:true});}const fid=E.factionOf(d),pool=(setupObjective==='assault'?C.assaultPresets:C.presets).filter(p=>E.factionOf(p)!==fid),rival=pool[Math.floor(Math.random()*pool.length)],map=C.maps[Math.floor(Math.random()*C.maps.length)];
  start({south:d,north:rival,mapId:map.id,objective:setupObjective,mode:'solo',difficulty:difficultyProfile(settings.difficulty).id,firstTeam:'S'});}
 function resumeMatch(){
@@ -3394,7 +3417,7 @@ function wireAccount(){
   };
   const sync=()=>{if(!page.isConnected)return;
    const keyed=!!vv&&vv.height<innerHeight-90&&page.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
-   if(keyed){page.dataset.softKeyboard='1';page.closest('.modal')?.style.setProperty('--account-visible-height',Math.round(vv.height)+'px');}
+   if(keyed){page.dataset.softKeyboard='1';page.closest('.modal')?.style.setProperty('--account-visible-height',visibleFormHeight(page,vv));}
    else{delete page.dataset.softKeyboard;page.closest('.modal')?.style.removeProperty('--account-visible-height');}
   };
   const changed=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{sync();revealFocus();});};
@@ -3684,7 +3707,7 @@ function crewBuilder(draft=structuredClone(activeDeck()),tab='faction',drafts=ne
  $$('[data-crew-slot]').forEach(el=>el.onclick=()=>{const out=el.dataset.crewSlot;if(!swap){toggleUnit(out);return;}if(!swap.targets.includes(out)){toast(swap.reason);return;}const before=structuredClone(draft),id=wbSwapIn;$('#toast')?.classList.remove('show');wbSwapIn=null;draft.characters=Family.swapUnit(draft.characters,out,id);redraw('[data-crew-slot="'+id+'"]');offerUndo(before,crewMessage(CH[id].name+' replaced '+CH[out].name+'.',before));});
  $('[data-swap-cancel]')?.addEventListener('click',()=>{const id=wbSwapIn;wbSwapIn=null;redraw('[data-robot="'+id+'"]');});
  $$('[data-crew-source]').forEach(el=>el.onclick=()=>{wbSource=el.dataset.crewSource;redraw('[data-crew-source="'+wbSource+'"]');});
- $$('[data-peek]').forEach(el=>el.onclick=()=>{rememberName();const c=CH[el.dataset.peek],selected=draft.characters.includes(c.id),wy=$('.wb-view')?.scrollTop||0,peekBack=()=>{crewBuilder(draft,tab,drafts);const v=$('.wb-view');if(v)v.scrollTop=wy;$('[data-peek="'+c.id+'"]')?.focus({preventScroll:true});};const plan=selected?null:Family.pickPlan(draft.characters,c.id,CH,size),actions=`${plan?.type==='swap'?`<p class="wb-sheet-why" id="pick-why">${plan.reason}</p>`:''}<button id="pick-detail" class="primary"${plan?.type==='swap'?' aria-describedby="pick-why"':''}>${selected?'Remove from team':plan.type==='swap'?'Swap in':'Add to team'}</button><button id="back-builder" class="secondary">Back to deck</button>`;const workshop=$('#modal-root > .overlay:has(.deck-builder)');const showPeek=(full=false)=>{const scenic=!full&&regalDetailAsset(c.id)?renderRegalDetail({...baseRegalCrew(c),actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'}):null;modal(scenic?scenic+`<div class="regal-workshop-actions">${actions}</div>`:`${rosterInspector(c)}${crewInfoSections(c,null,spellText,Family.isNeutral(c))}<div class="modal-actions">${actions}</div>`,scenic?'painted-inspector field-inspector regal-workshop-modal':'crew-inspection match-sheet page-sheet realm-inspector regal-workshop-codex');if(workshop){workshop.classList.add('catalog-behind-inspector','workshop-behind-inspector');workshop.inert=true;workshop.setAttribute('aria-hidden','true');$('#modal-root').append(workshop);const scroll=workshop.querySelector('.wb-view');if(scroll)scroll.scrollTop=wy;}$('[data-close]').onclick=full&&regalDetailAsset(c.id)?()=>showPeek(false):peekBack;$('#back-builder').onclick=peekBack;$('#pick-detail').onclick=()=>{if(!selected&&!ownedCard(c.id)){toast('Unlock this crew first.');return;}if(plan?.type==='swap'){startSwap(c.id,peekBack);return;}wbSwapIn=null;const before=structuredClone(draft);draft.characters=selected?draft.characters.filter(id=>id!==c.id):[...draft.characters,c.id];peekBack();const message=crewMessage((selected?'Removed ':'Added ')+c.name+'.',before);if(selected)offerUndo(before,message);else toast(message);};if(scenic)$('[data-roster-codex]').onclick=()=>showPeek(true);};showPeek();});
+ $$('[data-peek]').forEach(el=>el.onclick=()=>{rememberName();const c=CH[el.dataset.peek],selected=draft.characters.includes(c.id),wy=$('.wb-view')?.scrollTop||0,peekBack=()=>{crewBuilder(draft,tab,drafts);const v=$('.wb-view');if(v)v.scrollTop=wy;$('[data-peek="'+c.id+'"]')?.focus({preventScroll:true});};const plan=selected?null:Family.pickPlan(draft.characters,c.id,CH,size),actions=`${plan?.type==='swap'?`<p class="wb-sheet-why" id="pick-why">${plan.reason}</p>`:''}<button id="pick-detail" class="primary"${plan?.type==='swap'?' aria-describedby="pick-why"':''}>${selected?'Remove from team':plan.type==='swap'?'Swap in':'Add to team'}</button><button id="back-builder" class="secondary">Back to deck</button>`;const workshop=$('#modal-root > .overlay:has(.deck-builder)');const showPeek=(full=false)=>{const scenic=!full&&hasCrewDetail(c)?renderRegalDetail({...baseRegalCrew(c),actions:'<button class="inspector-codex" data-roster-codex type="button">Abilities, stats &amp; lore</button>'}):null;modal(scenic?scenic+`<div class="regal-workshop-actions">${actions}</div>`:`${rosterInspector(c)}${crewInfoSections(c,null,spellText,Family.isNeutral(c))}<div class="modal-actions">${actions}</div>`,scenic?'painted-inspector field-inspector regal-workshop-modal':'crew-inspection match-sheet page-sheet realm-inspector regal-workshop-codex');if(workshop){workshop.classList.add('catalog-behind-inspector','workshop-behind-inspector');workshop.inert=true;workshop.setAttribute('aria-hidden','true');$('#modal-root').append(workshop);const scroll=workshop.querySelector('.wb-view');if(scroll)scroll.scrollTop=wy;}$('[data-close]').onclick=full&&hasCrewDetail(c)?()=>showPeek(false):peekBack;$('#back-builder').onclick=peekBack;$('#pick-detail').onclick=()=>{if(!selected&&!ownedCard(c.id)){toast('Unlock this crew first.');return;}if(plan?.type==='swap'){startSwap(c.id,peekBack);return;}wbSwapIn=null;const before=structuredClone(draft);draft.characters=selected?draft.characters.filter(id=>id!==c.id):[...draft.characters,c.id];peekBack();const message=crewMessage((selected?'Removed ':'Added ')+c.name+'.',before);if(selected)offerUndo(before,message);else toast(message);};if(scenic)$('[data-roster-codex]').onclick=()=>showPeek(true);};showPeek();});
  $$('[data-minus]').forEach(el=>el.onclick=()=>{const before=structuredClone(draft);draft.commonCards.splice(draft.commonCards.indexOf(el.dataset.minus),1);rerender();offerUndo(before,'Removed '+CA[el.dataset.minus].name+'.');});
  $$('[data-jump-shared]').forEach(el=>el.onclick=()=>{const view=$('.wb-view'),tabs=$('#wb-shared'),head=tabs?.previousElementSibling;if(view&&tabs){const target=head||tabs;view.scrollTop+=target.getBoundingClientRect().top-view.getBoundingClientRect().top-6;}tabs?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});});
 if(undoBar.pending?.sig&&undoBar.pending.sig!==JSON.stringify([draft.characters,draft.commonCards])){undoBar.pending=null;$('#undo-bar')?.remove();}
@@ -3824,8 +3847,8 @@ function drawInspect(id){
  const u=state.units[id];if(!u)return;const c=CH[u.characterId],status=crewStatus(c,u);
  const effects=u.position?[E.frozen(state,u)?'Frozen':u.chill?u.chill+' / 3 Chill':E.warmed(state,u)?'Warm':'',u.spores&&u.spores+' Spores',E.rooted(state,u)&&'Rooted',u.mark&&'Marked',u.power&&'+'+u.power+' power',u.momentum&&'Momentum'].filter(Boolean):[];
  const frame=c.isGeneral?'<div class="field-portrait general">'+robot(c.id,u.team,144)+'</div>':realmCard(c,E.deployCost(state,u),u.team);
- modal(paintedPopup({guided:!!tutorial,id:c.id,title:c.name,frame,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),
-  rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),cost:u.position||c.isGeneral?undefined:E.deployCost(state,u),priceLabel:u.position?(u.health+' / '+E.unitMaxHealth(u)+' HP'):(E.deployCost(state,u)+' energy to deploy'),
+ modal(paintedPopup({guided:!!stage()?.inspectId,id:c.id,title:c.name,frame,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),
+  rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),cost:c.isGeneral?battleHudAbility(u)?.energy:u.position?undefined:E.deployCost(state,u),priceLabel:u.position?(u.health+' / '+E.unitMaxHealth(u)+' HP'):(E.deployCost(state,u)+' energy to deploy'),
   owner:(u.team===viewTeam()?'Your ':'Rival ')+factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:u.position?[['HP',u.health+' / '+E.unitMaxHealth(u)],['Shield',u.shield+' / '+(u.isGeneral?2:3)],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]]:[['HP',c.maxHealth],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]],extra:'<p>'+esc([...effects,status?.[1]||unitIdentity(c)].join(' · '))+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Abilities, stats &amp; lore</button>'}),'painted-inspector field-inspector');
  wireClose();$('[data-field-codex]').onclick=()=>inspectUnitJournal(id);
 }
@@ -4183,7 +4206,7 @@ function drawInspectCard(id){
  const who=owner?esc(CH[d.actor].name):'',reach=cardReach(d),energy=state.players[team].energy,paid=state.deploymentMode==='paid',out=!!owner&&!owner.position,gone=out&&paid&&owner.deployments>=2,crew=E.units(state).filter(u=>u.team===team&&!u.isGeneral).slice(0,4);
  const notes=(gone?ciNote('bad',robot(d.actor,team,40),`<b>${who} is permanently out.</b> This card can only be cycled.`):out?ciNote('warn card-owner-price',robot(d.actor,team,40),paid?`<b>${who} is ${owner.deployments?'knocked out':'in reserve'}.</b> Deploy ${who}: <b>${E.deployCost(state,owner)} energy</b>, then cast this card.`:`<b>${who} is out.</b> ${esc(returnLabel(owner))}. Cast this once ${who} is back.`):'')
   +(energy<cost?ciNote('warn',inkIcon('energy',24),`<b>Not enough energy.</b> You have ${energy}; this card costs ${cost}.`):'');
- modal(paintedPopup({guided:!!tutorial,id:d.id,title:d.name,frame:inspectorFace(d,team,cost),rarity:rarityLabel('card',d.id),rarityBadge:rarityBadge('card',d.id),rule:ciNums(linkify(shownText(d))),cost,printedCost:d.energy,owner:owner?CH[d.actor].name+' only':'Any crew',target:reach?.long??'',notes,
+ modal(paintedPopup({guided:!!stage()?.inspectId,id:d.id,title:d.name,frame:inspectorFace(d,team,cost),rarity:rarityLabel('card',d.id),rarityBadge:rarityBadge('card',d.id),rule:ciNums(linkify(shownText(d))),cost,printedCost:d.energy,owner:owner?CH[d.actor].name+' only':'Any crew',target:reach?.long??'',notes,
  extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${building.maxHealth} HP</p><p>${ciNums(linkify(displayBuilding(building).text))}</p>`:''}),'painted-inspector');wireClose();
 }
 // Numbers in a rule stand out; tags and entities from the keyword pass are left alone.
@@ -4491,7 +4514,7 @@ function stepEvent(event){
  const run=Training.advance(state,before,event,tutorial.version)
  state=run.s;tutorial.step=run.step
  if(run.step!==before||!['inspect','crew','actions','eye'].includes(event.type))tutorial.events.push(event)
- if(run.step!==before||before==='optional'&&event.type==='basic'){
+ if(run.step!==before||before==='optional'&&event.type==='basic'||tutorial.version===3&&['win','victory'].includes(before)&&event.type!=='inspect'){
   tutorial.hint=0;tutorial.feedback=''
   if(before==='threats'||before==='command'&&tutorial.version===2)settings.threat=false
   skipHandSwitch()
@@ -4503,7 +4526,7 @@ function lessonInput(type,id){
  try{
   stepEvent({type,id})
   const now=stage()
-  if(tutorial.step==='approach'&&old?.expect==='next')clearSelection()
+  if(old?.expect==='next'){clearSelection();cycleMode=false}
   if(!saveTutorial())return
   if(modalOpen&&$('.painted-inspector')&&!now?.inspectId&&(old?.inspectId||tutorial.version===1&&old?.expect==='inspect'&&old?.id===id))closeModal()
   else if(modalOpen)renderTutorial()
@@ -4545,7 +4568,7 @@ function renderTutorial(){
  $('#coach').hidden=true;$('#undo').hidden=true
  spotlight.show(spec,{...tutorial,actor:actorId,card:selectedCard,mode,cycling:cycleMode,aiming:!!$('#ult-aim'),aimed:Ult?.aimed(),units:state.units,cards:state.cardInstances})
 }
-import {still as fallenStill} from './ferry/crew/mantle/index.js'
+import {crewStill as fallenStill} from './ferry/crew/rigs.js'
 // King Briar, permanently defeated. Returns an SVG fragment for a 0 0 100 100 tile, feet near y 95.
 // He drops to his knees, then sags onto the sword he has driven into the ground.
 // Every attribute holds the final pose, so reduced motion or missing SMIL still shows it.
@@ -4801,7 +4824,7 @@ function fallenGeneralHex(s=state){
 function victoryCrown(p){
  const {x,y}=xy(p),g=E.general(state,E.other(state.winner))
  const poses={mechanarch:fallen_mechanarch,matriarch:fallen_matriarch,kingbriar:fallen_kingbriar,wintermere:fallen_wintermere}
- const id=g.characterId,art=fallenStill(id,true,true)
+ const id=g.characterId,art=fallenStill(id,true)
  const still=!settings.motion||REDUCE_MQ.matches||document.body.classList.contains('reduced-motion')
  const figure=svgEl('svg',{id:'victory-fallen',x:x-50,y:y-56,width:100,height:100,viewBox:'0 0 100 100',overflow:'visible','data-general':id,'pointer-events':'none','aria-hidden':'true'},poses[id]?poses[id](art,still):art)
  return figure
@@ -4820,7 +4843,18 @@ function aimVictoryCamera(animate){
  const center=()=>{const r=tile.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width};};
  const from=animate?getComputedStyle(board).transform:null;
  set('transition','none');set('transform',cam.base);
- const w=center().w,view=innerWidth>innerHeight?VICTORY_CAMERA.landscape:VICTORY_CAMERA.portrait;
+ const w=center().w,view={...(innerWidth>innerHeight?VICTORY_CAMERA.landscape:VICTORY_CAMERA.portrait)};
+ // The panel rises from below. Measure its resting position after the
+ // tutorial has added its extra action, independent of the animation.
+ const panel=$('.win-scene .ws-panel'),rule=$('.win-scene .ws-rule');
+ if(panel&&rule&&innerHeight>=innerWidth){
+  const top=rule.getBoundingClientRect().bottom;
+  const space=panel.offsetParent.getBoundingClientRect().top+panel.offsetTop-top;
+  if(space>0){
+   view.y=(top+space*.39)/innerHeight;
+   view.tile=Math.min(view.tile,space*.67/innerWidth);
+  }
+ }
  if(!w)return false;
  const k=Math.max(VICTORY_CAMERA.min,Math.min(VICTORY_CAMERA.max,view.tile*Math.min(innerWidth,innerHeight)/w));
  const pose=(x,y)=>`translate(${x}px,${y}px) scale(${k}) ${cam.base==='none'?'':cam.base}`.trim();
@@ -4877,7 +4911,7 @@ function showFinalTile(name,reason,again,home,normal=false){
  modal(normal?html.replace('id="retry-training"','id="rematch"').replace('id="training-home"','id="result-home"'):html,'win-scene')
  $(normal?'#rematch':'#retry-training').onclick=again
  $(normal?'#result-home':'#training-home').onclick=home
- focusFallenGeneral()
+ if(normal)focusFallenGeneral()
 }
 
 function finishTutorial(){
@@ -4903,6 +4937,7 @@ function finishTutorial(){
    $('#retry-training').textContent='Replay'
    $('#retry-training').onclick=()=>startTutorial(n)
   }
+  focusFallenGeneral()
   return
  }
  const title=win?'Victory!':state.winner?'Defeat':'Draw'
@@ -4959,6 +4994,11 @@ function openHelpHub(){
 }
 
 
+installBugReport(()=>({
+ tab:homeTab,lesson:tutorial?.n,step:tutorial?.step,
+ page:replay?'Replay':campaignRun?'Campaign battle':onlineEnabled?'Online battle':'Battle',
+ mode:state?.mode,phase:state?.phase,action:mode,unit:state?.units[actorId]?.characterId
+}));
 $('#footer-status').textContent='RELAY · COLLECTION PLAY';installForecast();dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis===rotationBlocksPlay)return;rotationBlocksPlay=vis;$('#modal-root').inert=vis;syncBattleAccess();if(vis)$('#rotate-continue')?.focus({preventScroll:true});};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();
 const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');
 await Promise.all([menuPaintsReady,document.fonts?.load(Field.enabled()?'16px Space':'700 16px RelayDeckHand').catch(()=>{})]);

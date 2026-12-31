@@ -80,7 +80,7 @@ function targets(spec,ui){
  if(expect==='thaw'&&ui.mode!=='thaw')return ui.version===3?[$('#thaw-command'),unit(spec.targetId)]:[$('#thaw-command')]
  if(expect==='play'){
   if(ui.card!==id)return [card(id)]
-  if(!ui.actor)return [unit(a)]
+  if(!ui.actor||ui.version===3&&a&&ui.actor!==a)return [unit(a)]
  }
  if(expect==='cycle')return ui.cycling||ui.card&&ui.card!==id?[card(id)]:[card(id),$('#cycle-side')]
  if((spec.hexes?.length&&expect!=='next')||f==='obstacle')return spec.hexes.map(tile)
@@ -119,24 +119,6 @@ function painted(el){
 function trimmed(el){
  const face=el.querySelector('.crew-face')||el.querySelector('.ferry-card')||el,b=box(face),corner=getComputedStyle(face).borderTopLeftRadius
  return {x:b.left,y:b.top,w:b.width,h:b.height,r:(parseFloat(corner)||0)*(corner.includes('%')?b.width/100:1)}
-}
-// The whole figure and everything that belongs to it. A unit's tap area is
-// only its hex: heads, crowns and health hang outside. A card's seal does too.
-function extent(el){
- let {left,top,right,bottom}=el.getBoundingClientRect()
- const add=(r,pad=0)=>{if(r?.width){left=Math.min(left,r.left-pad);top=Math.min(top,r.top-pad);right=Math.max(right,r.right+pad);bottom=Math.max(bottom,r.bottom+pad)}}
- const token=el.closest('.unit,.building')
- if(token){
-  const h=bottom-top
-  top-=h*(/mechanarch|matriarch|wintermere|briar/.test(token.id)?.5:.44)
-  bottom-=h*.12
-  for(const mark of document.querySelectorAll('#ff-readings>[data-actor="'+CSS.escape(token.id)+'"] .ff-stamps>*'))add(mark.getBoundingClientRect(),1)
- }
- if(el.id==='board')return waters()
- add(el.querySelector?.('.crew-cost,.ferry-card-cost')?.getBoundingClientRect(),3)
- // Sentences and pictures need air inside the frame. Sign rows already have it.
- if(el.closest('.fc-detail')&&!el.closest('.fd-sign')){left-=9;right+=9;top-=3;bottom+=4}
- return {left,top,right,bottom,width:right-left,height:bottom-top}
 }
 // The board's canvas continues beneath the controls. Frame only the hexes.
 function waters(){
@@ -242,83 +224,18 @@ export class Lantern{
  layout(){
   if(!this.spec||this.root.hidden)return
   this.room()
-  const {spec,ui,panel}=this,W=innerWidth,H=innerHeight
-  let hits=targets(spec,ui).filter(Boolean).map(extent).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<H)
-  if(spec.inspectId)hits=facts(hits)
-  const margin=Math.max(8,parseFloat(getComputedStyle(this.root).paddingTop)||0)
-  const h=panel.offsetHeight,limit=H-h-Math.max(10,parseFloat(getComputedStyle(this.root).paddingBottom)||0)
-  const top=Math.min(...hits.map(r=>r.top)),bottom=Math.max(...hits.map(r=>r.bottom))
-  const field=waters()
-  // One resting place: the water above the board, clear of the first row.
-  const upper=Math.max(margin,Math.min(margin+Math.min(H*.094,78),field.top-h-8))
-  let y=upper
-  if(spec.inspectId){
+  // Ordinary instructions have their own row outside the board. Only
+  // older lessons that spotlight an open sheet need to follow that sheet.
+  if(this.spec.inspectId){
+   const margin=parseFloat(getComputedStyle(this.root).paddingTop)||0
    const sheet=$('.fc-detail')?.getBoundingClientRect()
-   y=sheet?sheet.top-h-14:margin
-  }
-  else if(hits.length&&top<h+upper+16)y=['next','inspect'].includes(spec.expect)&&field.bottom+15<=limit?field.bottom+15:bottom+15<=limit?Math.max(bottom+15,H*.49):margin
-  else if(hits.length&&top>H*.55)y=Math.min(top-h-22,upper)
-  if(!spec.inspectId&&hits.length&&top<h+upper+16&&bottom>limit-15)y=margin
-  // These controls hang above the board. Explain them from the dock, so the
-  // board stays in full view.
-  if(['thaw','eye','general','menu'].includes(spec.focus)&&top<H*.2)y=field.bottom+15<=limit?field.bottom+15:W>700&&margin+h+4<field.top?margin:H*.245
-  if(spec.independent&&!hits.length)y=margin
-  // The board spans the whole play area. Keep the controls used to
-  // demonstrate dragging clear even when there is room below the board.
-  if(ui.step==='gestures')y=margin
-  if(!spec.inspectId&&(y===upper||spec.focus==='eye')){
-   const opponent=Object.values(ui.units).find(u=>u.team==='N'&&u.isGeneral&&u.position)
-   const bounds=opponent&&unit(opponent.id)?.getBoundingClientRect()
-   // Keep the enemy general visible on short screens without displacing
-   // the primary target. Allow room for the crest above the hit area.
-   if(bounds&&y+h>bounds.top-bounds.height*.5&&y<bounds.bottom+8){
-    if(margin+h+8<Math.min(bounds.top,top))y=margin
-    else if(spec.focus==='eye'&&y<bounds.bottom&&bounds.bottom+12<=limit)y=Math.max(bottom,bounds.bottom)+12
-   }
-  }
-  if(ui.version===3)y=this.clearing(margin,Math.max(10,parseFloat(getComputedStyle(this.root).paddingBottom)||0),upper,hits)
-  panel.style.top=Math.round(ui.version===3&&!spec.inspectId?y:Math.min(limit,Math.max(margin,y)))+'px'
+   this.panel.style.top=Math.round(Math.max(margin,sheet?sheet.top-this.panel.offsetHeight-14:margin))+'px'
+  }else this.panel.style.removeProperty('top')
   Focus.light('lesson',()=>{
    const scene=this.scene()
    document.body.classList.toggle('lesson-lit',!!scene&&this.spec.action!=='step')
    return scene
   })
- }
- // Live lessons rest wherever they cover least. What the step names comes first,
- // then both generals, everyone else and the hexes on offer. The painted signs
- // matter least. A panel with no clear home gives up its title row and looks again.
- clearing(margin,floor,upper,hits){
-  const {spec,ui,panel}=this,H=innerHeight,busy=[],put=(r,cost)=>{if(r?.width&&r.height)busy.push({top:r.top,bottom:r.bottom,left:r.left,right:r.right,cost})}
-  for(const r of hits)put(r,400)
-  for(const u of Object.values(ui.units))if(u.position&&unit(u.id))put(extent(unit(u.id)),(u.isGeneral?200:90)*(spec.freeplay?1:.3))
-  for(const el of document.querySelectorAll('#tiles [data-hex].available'))put(el.getBoundingClientRect(),spec.freeplay?40:4)
-  const act=['play','cycle','deploy'].includes(spec.expect)||spec.freeplay
-  put($('#hand:not([hidden])')?.getBoundingClientRect(),act?150:12)
-  put($('#return-status:not([hidden])')?.getBoundingClientRect(),act?150:12)
-  put($('#ferry-dock')?.getBoundingClientRect(),spec.freeplay?120:14)
-  put($('#ferry-head')?.getBoundingClientRect(),2)
-  put(waters(),9)
-  if($('#ult-aim'))put($('#ult-aim').getBoundingClientRect(),300)
-  const find=()=>{
-   const p=panel.getBoundingClientRect(),h=panel.offsetHeight,end=Math.max(margin,H-h-floor)
-   let best=null
-   for(let y=margin;y<=end;y+=4){
-    // The rod and its shadow need a little air too.
-    const cost=Math.abs(y-upper)/40+busy.reduce((sum,r)=>{
-     const over=Math.min(r.bottom,y+h+4)-Math.max(r.top,y-6)
-     return over>0&&r.right>p.left&&r.left<p.right?sum+r.cost*(.35+.65*Math.min(1,over/(r.bottom-r.top))):sum
-    },0)
-    if(!best||cost<best.cost)best={y,cost}
-   }
-   return best
-  }
-  panel.removeAttribute('data-snug')
-  const roomy=find()
-  if(roomy.cost<15)return roomy.y
-  panel.setAttribute('data-snug','')
-  const snug=find()
-  if(snug.cost<roomy.cost-5)return snug.y
-  panel.removeAttribute('data-snug');return roomy.y
  }
  // What stays in colour. A challenge greys nothing until its last hint.
  scene(){

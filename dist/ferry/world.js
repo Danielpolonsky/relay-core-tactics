@@ -1,8 +1,9 @@
+import {GENERALS} from './crew/rig-list.js'
 import {themeProgress} from './progression.js'
 import {mark, crossing, emblem, dockFace, moreButton, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
 import {billKing} from './bill-king.js'
-const RELEASE_VERSION='0.15.7'
+const RELEASE_VERSION='0.15.8'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
   aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],
@@ -78,8 +79,6 @@ const houseTone={robots:'#1c5f63',aliens:'#953725',squirrels:'#914b21',frost:'#2
 const houseEdge={robots:'#8fd0c0',aliens:'#ffbf92',squirrels:'#ffd48c',frost:'#c5e9f0'}
 // Painted street behind each window: [land sheet, crop x, y, width, height, mirrored]. Sheets are the board lands already cached offline.
 const houseView={robots:[0,330,60,694,700,1],aliens:[2,0,0,560,560,0],squirrels:[3,90,0,630,620,0],frost:[1,260,0,700,690,0]}
-// General seen from behind, cut from the cast sheet e0.png: [x, y, width, height on the sheet, width drawn in the 174-wide window]
-const houseFigure={robots:[35,669,242,273,133],aliens:[337,693,298,250,150],squirrels:[651,692,279,249,146],frost:[977,681,270,261,152]}
 const signShape={
  robots:'M8 0H166V8H174V76H166V84H8V76H0V8H8Z',
  aliens:'M0 30Q10 -6 87 -6Q164 -6 174 30Q175 78 152 82Q130 90 87 87Q44 90 22 82Q-1 78 0 30Z',
@@ -107,7 +106,8 @@ function houseSign(id){
  </svg>`
 }
 function houseWindow(id){
- const [sheet,vx,vy,vw,vh,mirror]=houseView[id],[fx,fy,fw,fh,width]=houseFigure[id],height=+(width*fh/fw).toFixed(1),tone=houseTone[id]
+ const [sheet,vx,vy,vw,vh,mirror]=houseView[id],tone=houseTone[id]
+ const general=GENERALS[factions[id][2]]
  return `<svg aria-hidden="true" class="fac-window-art" viewBox="-3 -3 180 222" focusable="false">
  <defs><clipPath id="fac-arch-${id}"><path d="M8 212V87A79 79 0 0 1 166 87V212Z"/></clipPath>
  <linearGradient id="fac-dusk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tone}" stop-opacity=".1"/><stop offset=".55" stop-color="${tone}" stop-opacity=".3"/><stop offset="1" stop-color="#120c18" stop-opacity=".62"/></linearGradient>
@@ -116,7 +116,7 @@ function houseWindow(id){
  <path d="M0 212V87A87 87 0 0 1 174 87V212Z" fill="#2b2030" stroke="#c98f4e" stroke-width="1.5" stroke-opacity=".9"/>
  <g clip-path="url(#fac-arch-${id})"><g${mirror?' transform="translate(174 0) scale(-1 1)"':''}><svg x="5" y="2" width="164" height="212" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="none"><image href="ferry/land${sheet}.png" width="1024" height="1536"/></svg></g>
  <rect width="174" height="214" fill="url(#fac-dusk-${id})"/><ellipse cx="87" cy="110" rx="86" ry="90" fill="url(#fac-glow-${id})"/>
- <svg class="fac-figure" x="${87-width/2}" y="${+(212-height).toFixed(1)}" width="${width}" height="${height}" viewBox="${fx} ${fy} ${fw} ${fh}" preserveAspectRatio="none"><image href="ferry/e0.png" width="1619" height="971"/></svg></g>
+ <image class="fac-figure" href="${general.back}" x="-9" y="39" width="192" height="192"/></g>
  <path d="M8 212V87A79 79 0 0 1 166 87V212Z" fill="none" stroke="#140d18" stroke-width="2.4"/>
  </svg>`
 }

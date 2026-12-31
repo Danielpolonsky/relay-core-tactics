@@ -82,7 +82,11 @@ const spot=r=>r?Math.round(r.top)+','+Math.round(r.bottom):'';
 function align(){
  if(!active||!host)return;
  const r=inView(active.anchor);placed=spot(r);
- const box=host.getBoundingClientRect(),margin=10,top=margin+(parseFloat(getComputedStyle(host).getPropertyValue('--safe-t'))||0);
+ const box=host.getBoundingClientRect(),margin=10;
+ // A page guide can open after the rest of the screen has settled. Reserve
+ // the live report control's lower edge, including any safe-area inset.
+ const report=document.getElementById('bug-report')?.getBoundingClientRect();
+ const top=Math.max(margin+(parseFloat(getComputedStyle(host).getPropertyValue('--safe-t'))||0),(report?.bottom||0)+5);
  const bottom=innerHeight-margin-(parseFloat(getComputedStyle(host).getPropertyValue('--safe-b'))||0);
  const mid=r?r.left+r.width/2:innerWidth/2;
  let y=r&&r.bottom+box.height+20<bottom?r.bottom+20:r&&r.top>top+box.height+18?r.top-box.height-18:
@@ -139,7 +143,7 @@ function align(){
   y=[y,top,...occupied.map(b=>b.bottom+8)].find(fits);
   if(y===undefined){close();return;}
  }
- Object.assign(host.style,{left:Math.round(x)+'px',top:Math.round(Math.min(bottom-box.height,Math.max(top,y)))+'px'});
+ Object.assign(host.style,{left:Math.round(x)+'px',top:Math.round(Math.max(top,Math.min(bottom-box.height,y)))+'px'});
  Focus.relight('guide');
 }
 function show(config){
