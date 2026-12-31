@@ -501,7 +501,7 @@ body.ferry-ui.f-no-crew:not(.board-focus) #app #general-command,body.ferry-ui.f-
   border:.6cqw solid var(--ring)!important;background:#1d4a4c!important;transition:opacity .18s,border-color .18s!important;pointer-events:none!important
  }
  body.ferry-ui #app .crew-face .ferry-card{position:absolute!important;inset:-9% auto auto -11%!important;width:122%!important;height:auto!important;aspect-ratio:1/1.6!important;margin:0!important}
- body.ferry-ui #app .crew-face .crew-portrait{position:absolute;inset:0;background:url("./crew-faces.webp") no-repeat;background-size:1000% 900%}
+ body.ferry-ui #app .crew-face .crew-portrait{position:absolute;inset:0;background:url("./crew-faces.webp") no-repeat;background-size:1000% 1000%}
  body.ferry-ui #app .crew-face :is(.ferry-card-trim,.ferry-card-name,.ferry-card-cost,.battle-card-level){display:none!important}
  body.ferry-ui #app .crew-token:is(.poor,.waiting,.out,.idle) .crew-face{filter:grayscale(.9) brightness(.72)!important}
  body.ferry-ui #app .crew-token.on-board:not(.picked) .crew-face{opacity:.5!important}

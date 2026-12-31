@@ -60,8 +60,8 @@ for(const [version,orders,count] of [['legacy',content.cards.filter(c=>c.kind===
  assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.3-e914bda889f53018';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.4-b5f62f997dbf4167'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.4-b5f62f997dbf4167';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.5-3b4617a6958d6240'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -76,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='8d3c6693cc2782909dc335f10f6837d22a6f7950';
+ const cwd=fileURLToPath(at('')),base='7481c348f3c7650443b4efdf716e91fb2a3c4ce6';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -86,7 +86,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=["app.js","ferry/cards.css","ferry/cards.js","ferry/hud.css","ferry/mantle-cards-0.webp","ferry/mantle-cards-1.webp","ferry/mantle-cards-2.webp","ferry/mantle-cards-3.webp","ferry/mantle-cards-4.webp","ferry/mantle-cards-5.webp","ferry/mantle-cards-6.webp","ferry/mantle-cards-7.webp","ferry/world.js"];
+ const refreshed=["ferry/cards.js","ferry/crew-faces.webp","ferry/field.js","ferry/hud.css","ferry/world.js"];
  assert.deepEqual([...exact.fetched].sort(),[...refreshed].sort(),'no unrelated art or pack is refreshed');
  assert.equal(Object.keys(REGAL_DETAIL_ART).length,215);assert.equal(new Set(Object.values(REGAL_DETAIL_ART).map(a=>a.paint)).size,207);
  for(const path of refreshed){assert(exact.fetched.has(path),path);assert(!exact.copied.has(path),path);if(!path.endsWith('/'))assert(readFileSync(at(path)).length>0,path);}

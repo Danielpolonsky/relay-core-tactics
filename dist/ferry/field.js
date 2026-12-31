@@ -1,3 +1,4 @@
+import { facePortrait } from './faces.js'
 import {familyFigure} from './crew/families.js'
 import {still as mantleArt,newcomers} from './crew/mantle/index.js'
 import {livingBoard} from './living-board.js'
@@ -380,6 +381,8 @@ function figure(id,front,moving=false,red=front){
 }
 let portraitSerial=0
 function crewPortrait(id,moving=false){
+ const face=facePortrait(id)
+ if(face)return face
  const artFamily=familyFigure(id,true,false)
  if(artFamily){
   const inside=moving?`<g class="ff-idle" ${rhythm(id,id)}>${artFamily}</g>`:artFamily
