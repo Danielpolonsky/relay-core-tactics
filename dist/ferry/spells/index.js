@@ -8,6 +8,7 @@ import {snowdrift,shatter} from './rime.js'
 import {miasma,hostRupture} from './bloom.js'
 import {snare,snap,pincer,trapAtRest} from './bramble.js'
 import {readOrder} from './brief.js'
+import {bodies} from '../crew/rigs.js'
 import {Brush,Paths,Ink} from './kit.js'
 import * as C from './circuit-set.js'
 import * as R from './rime-set.js'
@@ -106,7 +107,7 @@ export function forOrder(order){
 function read({command,prev,next,E,xy}){
  let main=null;const traps=[]
  if(command.type==='play'&&Object.keys(command).every(k=>PLAIN.has(k))){
-  const def=E.matchCardDefinition(prev,command.cardId),s=SPELLS[def?.id]
+  const def=E.matchCardDefinition(prev,command.cardId),s=def?.id==='family_flint'&&bodies.flint?null:SPELLS[def?.id] // the rig draws its own bow
   if(s&&E.entity(prev,command.actorId)?.position){
    const effect=def.effect,ops=effect.ops||[],own=effect.target==='self',reach=own||s.wide&&(effect.target==='hex'||effect.target==='path')
    // Those orders name a hex, never a unit: whoever stands there is the one meant.

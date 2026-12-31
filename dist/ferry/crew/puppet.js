@@ -1,3 +1,4 @@
+import {bend as bendPaint,points as paintPoints,trim} from './actor.js'
 // Puppet: one crew member as jointed, meshed paint.
 // Pose channels drive bones, feet are solved with two-bone IK so they stay
 // planted, and every cape, tail, scarf and tendril is a simulated chain that
@@ -174,7 +175,7 @@ export class Puppet{
    if(abs(o[0])<1e-4&&abs(o[1])<1e-3)delete this.off[k];else if(!(k in want))want[k]=neutral(k)
   }
   for(const k in want){const v=want[k]+(this.off[k]?.[0]||0);next[k]=v;if(dt>1e-5)this.speed[k]=(v-(this.pose[k]??neutral(k)))/dt}
-  this.pose=next
+  this.pose=next;trim(this)
   if(this.turn){
    const T=this.turn;T.t+=dt/T.time
    if(T.t>=.5&&!T.swapped){T.swapped=true;this.base=T.view;this.flip=T.flip}
@@ -196,6 +197,7 @@ export class Puppet{
   const spin=g('spin'),half=Math.round(spin*2),odd=abs(half)%2===1
   const show=odd?(this.base==='front'?'back':'front'):this.base;if(show!==this.view)this.swap(show)
   this.width=max(.05,abs(cos(spin*2*PI)))*(this.turn?max(.05,abs(cos(this.turn.t*PI))):1)*(odd?-1:1)
+  if(this.rig.actor)this.width=1
   const rig=this.rig,[ox,oy]=rig.origin,B=rig.bones,M={root:[1,0,0,1,0,0]},R={root:0}
   const aim=atan2(this.aim[1],max(.02,this.aim[0]))
   for(const name in B){
@@ -252,6 +254,7 @@ export class Puppet{
     const drop=sill-o.q[i][1];if(sill&&drop<c.len[i]&&sin(o.phi[i])*c.len[i]>drop){const s=max(-1,drop/c.len[i]);o.phi[i]=atan2(s,sqrt(1-s*s)*(cos(o.phi[i])<0?-1:1));o.w[i]*=.5}
     o.q[i+1]=[o.q[i][0]+cos(o.phi[i])*c.len[i]*g('torso.sx'),o.q[i][1]+sin(o.phi[i])*c.len[i]*g('torso.sy')]}
   }
+  bendPaint(this,dt)
   // Skin every layer.
   const out=this.buffer,bend=g('bend'),bell=g('bell'),yaw=g('head.yaw'),pitch=g('head.pitch');let n=0
   for(const L of rig.layers){
@@ -300,6 +303,7 @@ export class Puppet{
   this.points.head=B.head?put(M.head,...B.head.at):put(M.torso,B.torso.at[0],B.torso.at[1]-60)
   if(rig.marks.tip&&M.gear)this.points.gear=put(M.gear,...rig.marks.tip)
   if(rig.marks.gill)this.points.gill=put(M.torso,...rig.marks.gill)
+  paintPoints(this)
  }
  along(){const a=this.get('along')*this.reach();return [this.aim[0]*a*this.flip+this.get('x')*this.flip,this.aim[1]*a]}
  reach(){return this.span||150}

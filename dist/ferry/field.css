@@ -36,6 +36,7 @@ body.ferry-ui #app #board #tokens .unit .ff-token .unit-art{display:inline!impor
 #crew-stage{position:absolute;z-index:1;pointer-events:none;contain:layout style}
 #crew-stage>*{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;pointer-events:none!important;overflow:visible}
 body.ferry-ui #app #board #tokens .unit:is(.crew-live,.crew-soon) .ff-token :is(.unit-art,.ff-reflection,.ff-contact,.ff-side,.ff-rim,.ff-swell){display:none!important}
+body.ferry-ui #app #board #building-tokens .building.crew-live .ff-token{display:none!important}
 /* Scale the painted body at its feet, independent of idle and combat motion. */
 body.ferry-ui #app #board #tokens .unit[data-neighbours] .ff-token .ff-fit{transform-origin:0 7px!important;transform:scale(.89)!important}
 body.ferry-ui #app #board #tokens .unit[data-neighbours="2"] .ff-token .ff-fit{transform:scale(.81)!important}
@@ -46,6 +47,7 @@ body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number{fill:#fff7e6;s
 body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number.ff-shield{font-size:14px}
 body.ferry-ui #app :is(#board,#board-top) #ff-readings .ff-number.ff-wide{font-size:16px}
 body.ferry-ui #app #board #tokens .ff-side{stroke-width:2.5;stroke-linecap:round;opacity:.83}
+body.ferry-ui #app #board #tokens .ff-token:has(.rig-still) .ff-side{display:none}
 body.ferry-ui #app #board #tokens .ff-reflection{opacity:.16;filter:brightness(.23);mask-image:linear-gradient(transparent,#000 74%);mask-clip:fill-box}
 body.ferry-ui #app #board[data-field]:not([data-field="0"],[data-field="4"]) .ff-reflection{transform:translateY(8px) skewX(-52deg) scaleY(.36) translateY(-8px);opacity:.23}
 body.ferry-ui #app #board[data-field="2"] .ff-reflection{transform:translateY(8px) skewX(-17deg) scaleY(-.54) translateY(-8px)}

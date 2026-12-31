@@ -2,6 +2,7 @@ import { facePortrait } from './faces.js'
 import {familyFigure} from './crew/families.js'
 import {still as mantleArt,newcomers} from './crew/mantle/index.js'
 import {livingBoard} from './living-board.js'
+import {crewStill,buildingRise,buildingStill,onStill} from './crew/rigs.js'
 // Relay's battle renderer. Keep gameplay in axial coordinates. The projection below
 // matches the two painted axes in the 400 x 852 H02 composition, including its
 // slightly taller paper surface. Art and health stamps are counter-scaled.
@@ -376,9 +377,18 @@ function figure(id,front,moving=false,red=front){
  // A pattern contains the whole texture without enlarging the unit's SVG
  // bounds. Browser focus, press-and-hold and drag all use these bounds.
  const texture=`<rect width="100" height="100" fill="url(#ff-art-${slot})"/>`
- const art=familyFigure(id,front,red)||mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
+ const art=crewStill(id,front)||familyFigure(id,front,red)||mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
  return `<svg class="board-skin" x="${-size*.5}" y="${-size*.78}" width="${size}" height="${size}" viewBox="0 0 100 100" overflow="visible" data-facing="${front?'front':'back'}" data-slot="${slot??id}">${art}</svg>`
 }
+// A still arrives after the board was drawn: swap the painted part in place.
+onStill(id=>{
+ for(const g of document.querySelectorAll('#tokens>.unit')){
+  const front=g.dataset.portrait===id+'-true'
+  if(front||g.dataset.portrait===id+'-false')for(const skin of g.querySelectorAll('.board-skin'))skin.outerHTML=figure(id,front)
+ }
+ for(const g of document.querySelectorAll('#building-tokens>[data-building-art="'+id+'"] .building-art'))g.innerHTML=boardBuilding(id,'S',75)
+})
+const boardBuilding=(id,team,size)=>buildingStill(id,size)||buildingArt(id,team,size)
 let portraitSerial=0
 function crewPortrait(id,moving=false){
  const face=facePortrait(id)
@@ -1080,8 +1090,9 @@ function buildingArt(id,team='S',size=64){
 
 function building(g,{b,active,on,rival,badgeIcon}){
  if(!enabled())return false
- const art=buildingArt(b.characterId,rival?'N':'S',75)
+ const art=boardBuilding(b.characterId,rival?'N':'S',75)
  if(!art)return false
+ g.dataset.buildingArt=b.characterId
  const paintKey=JSON.stringify([b.characterId,b.health,active,on,rival])
  if(g.dataset.fieldBuilding===paintKey)return true
  g.dataset.fieldBuilding=paintKey
@@ -1091,7 +1102,8 @@ function building(g,{b,active,on,rival,badgeIcon}){
   <g class="building-art" transform="translate(-37.5 -54)" opacity="${active?1:.67}">${art}</g>
  </g>`
  const progress=active?on&&stamp('status',24,-32,27,27,badgeIcon(0,0,'charge')):
-  stamp('status',0,-41,70,18,'<rect x="-35" y="-9" width="70" height="18" rx="4" fill="#173641"/><text y="4" text-anchor="middle" fill="#ffe39e" font-size="11" font-weight="700">BUILDING<title>CONSTRUCTING</title></text>')
+  // Above the roof: its foot is nine below the middle of the hex, and the tag laps the top by a hair.
+  stamp('status',0,buildingRise(b.characterId)?4-buildingRise(b.characterId):-41,70,18,'<rect x="-35" y="-9" width="70" height="18" rx="4" fill="#173641"/><text y="4" text-anchor="middle" fill="#ffe39e" font-size="11" font-weight="700">BUILDING<title>CONSTRUCTING</title></text>')
  printStamps(g,[health(b,rival),progress])
  return true
 }
@@ -1231,4 +1243,4 @@ export const palette={ink,paper,sand,rust,mint,brass,cream,moss,ocean,frost,wine
 export const press={path,disc,group,curve}
 export const anatomy={profiles,robeParts,brush,strands,bloomParts,pinion,skull,headdress,implement,matriarchParts,mechanarchParts,briarParts,wintermereParts}
 export const measure={width,unitScale,leaders,frontSlots,backSlots}
-export {enabled,arrange,draw,building,buildingArt,highlight,unit,figure,walk,perform,attack,flinch,dragColors,crewPortrait}
+export {enabled,arrange,draw,building,buildingArt,boardBuilding,highlight,unit,figure,walk,perform,attack,flinch,dragColors,crewPortrait}

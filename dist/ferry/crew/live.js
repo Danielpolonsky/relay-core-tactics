@@ -6,10 +6,13 @@
 // is reduced or the browser has no WebGL 2.
 import {Puppet,sin,cos,abs,min,max,hypot,PI,exp,smooth,clamp,mix} from './puppet.js'
 import {Stage,BOX} from './stage.js'
+import {stand,clipOf,partOf,PACE} from './actor.js'
 import {Wardrobe} from './wardrobe.js'
 import {cast,missile,kindOf} from './roster.js'
 import {Fx,INK,CREAM,AMBER,RUST,PLUM,ICE,LEAF,JADE} from './fx.js'
 import {anatomy} from '../field.js'
+import {Model,isModel,coat,coated,keepCoats,buildingLib} from './buildings.js'
+import {isCrew,company,wantStill} from './rigs.js'
 import {limelight} from '../../focus.js'
 
 const K=.252,ROYAL=1.098,FOOT=9,PIXELS=3.2e6
@@ -29,7 +32,7 @@ const SWIFT=new Set(['arrow','needle','shard','bolt','shell','blade','spear'])
 const PROPS={orb:'spark',bolt:'bolt',bomb:'bomb',shield:'disc',arrow:'arrow',nut:'nut',berry:'nut',sand:'nut',spore:'pod',bud:'pod',thorn:'needle',vine:'needle',gem:'spark',eye:'spark',target:'spark',crown:'spark',lamp:'spark',cell:'bolt',leaf:'leaf',spear:'spear',ice:'shard',flake:'shard',snow:'snowball',kit:'kit',heart:'kit',cup:'kit',gear:'disc',wrench:'blade',log:'nut'}
 
 let stage=null,wardrobe=null,box=null,under=null,skin=null,over=null,top=null,A=null,C=null
-let broken=false,raf=0,then=0,clock=0,view=null,ticks=0,cost=0,lean=false,cue=null,holding=()=>false,match='',length=0,latest=null,asleep=false
+let broken=false,raf=0,then=0,clock=0,view=null,ticks=0,cost=0,lean=false,cue=null,due=0,holding=()=>false,match='',length=0,latest=null,asleep=false,shown=false
 const actors=new Map(),leaving=[],ghosts=[],shards=[],later=[],fx=new Fx(),guests=new Set()
 
 const still=()=>document.body.classList.contains('reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -97,22 +100,50 @@ function fit(){
 function recruit(uid,id,front,rival,general,at){
  return {uid,id,front,rival,general,lib:cast(id),guild:guildOf(id),home:at,puppet:null,state:'up',hidden:0,shown:1,wait:0,size:1,chill:0,cold:false,trail:[],born:performance.now(),late:0,seed:[...uid].reduce((s,c)=>(s*31+c.charCodeAt(0))%9973,7)/200}
 }
+// A building: same list, same light, its own player.
+const SOIL={relay_pylon:'forge',charge_generator:'forge',arc_turret:'forge',phase_gate:'forge',siege_cannon:'forge',spore_organ:'bloom',mycel_root:'bloom',living_husk:'bloom',tunnel_entrance:'grove',acorn_cache:'grove',decoy_drey:'grove'}
+function found(uid,id,rival,at){return {uid,id,front:true,rival,general:false,building:true,lib:buildingLib,guild:SOIL[id]||'forge',home:at,puppet:null,state:'up',hidden:2,shown:1,wait:0,size:1,chill:0,cold:false,trail:[],born:performance.now(),late:0,power:1,seed:[...uid].reduce((s,c)=>(s*31+c.charCodeAt(0))%9973,7)/200}}
 function wear(a){
- if(a.puppet||!a.lib)return !!a.puppet
- const views=wardrobe.get(a.id,wake,a.rival)
+ if(a.building){
+  if(a.puppet)return true
+  if(!shown)return false
+  const texture=coat(stage,a.id,wake);if(!texture||performance.now()<a.late)return false
+  const p=a.puppet=new Model(a.id,texture,{seed:a.seed});a.scale=p.scale=K;p.power=a.power;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge;return true
+ }
+ if(!a.lib)return !!a.puppet
+ // The board is also drawn for a moment behind the home screen. Nothing is
+ // fetched before a frame of the match has really been seen.
+ const rig=shown||!isCrew(a.id)?wardrobe.rig(a.id,wake):null
+ if(a.puppet){if(rig&&!a.puppet.rig.actor&&idle(a))trade(a,rig);return true}
+ // At the start of a match the rig gets a moment to arrive. After that the
+ // figure everyone knows walks on, and gives way when nothing is going on.
+ if(rig===null&&a.fresh&&performance.now()-a.born<650)return false
+ const views=rig||wardrobe.get(a.id,wake,a.rival)
  if(!views||performance.now()<a.late)return false
  const p=a.puppet=new Puppet(a.id,views,a.lib,{home:a.front?'front':'back',seed:a.seed})
- a.scale=K*(a.general?ROYAL:1);p.scale=a.scale*a.size;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge
+ stand(p);a.scale=K*(a.general?ROYAL:1);p.scale=a.scale*a.size;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge
  return true
 }
+// Nothing is being played, nothing is about to be, and they stand in their place.
+const idle=a=>a.state==='up'&&!a.hidden&&performance.now()>due&&!acting()
+function trade(a,views){
+ const old=a.puppet,p=a.puppet=new Puppet(a.id,views,a.lib,{home:old.home,seed:a.seed})
+ stand(p);p.scale=old.scale;p.pos=old.pos.slice();p.look.edge=old.look.edge;p.look.ice=old.look.ice
+ stage.drop(old)
+ if(![...actors.values(),...leaving].some(b=>b.puppet?.rig.texture===old.rig.texture))wardrobe.shed(a.id,a.rival)
+}
+const drawnOnly=state=>{const {crew,buildings}=company(state);for(const id of [...crew,...buildings])wantStill(id)}
+const drawnSoon=state=>{clearTimeout(drawnSoon.t);drawnSoon.t=setTimeout(()=>{if(!on()&&document.body.classList.contains('ferry-ui')&&!covered())drawnOnly(state)},120)}
 export function sync(state,xy,wait){
- if(!on()){if(box?.isConnected)retire();return}
+ if(!on()){if(box?.isConnected)retire();drawnSoon(state);return}
  if(wait)holding=wait
  // Behind the home screen or a menu there is nobody to perform for.
  latest=[state,xy];asleep=covered();if(asleep){nap();return}
  if(!mount()){if(broken&&box?.isConnected)retire();return}
  const steps=state.history?.length||0,name=[state.mapId,state.firstTeam,...Object.keys(state.units)].join()
- if(name!==match||!steps&&length>1){for(const a of [...actors.values(),...leaving])drop(a);actors.clear();leaving.length=0;fx.clear();shards.length=ghosts.length=0;match=name}
+ if(name!==match||!steps&&length>1){for(const a of [...actors.values(),...leaving])drop(a);actors.clear();leaving.length=0;fx.clear();shards.length=ghosts.length=0;match=name
+  const {crew,buildings}=company(state);wardrobe.keep(new Set(crew));keepCoats(stage,new Set(buildings))
+ }
  length=steps
  const seen=new Set()
  for(const g of $('board').querySelectorAll('#tokens>.unit')){
@@ -130,14 +161,30 @@ export function sync(state,xy,wait){
   a.chosen=chosen;a.el=g;a.home=at;a.chill=u.chill||0
   wear(a);g.classList.toggle('crew-live',!!a.puppet);g.classList.toggle('crew-soon',!a.puppet&&!!a.fresh)
  }
+ for(const g of $('board').querySelectorAll('#building-tokens>.building')){
+  const uid=g.dataset.buildingId,b=state.buildings?.[uid];if(!b?.position||!isModel(b.characterId))continue
+  const q=xy(b.position),at=[q.x,q.y+FOOT],rival=!!g.querySelector('.ff-token')&&b.team!==(xy({q:0,r:1}).y>xy({q:0,r:0}).y?'S':'N');seen.add(uid)
+  let a=actors.get(uid);if(a&&(a.id!==b.characterId||a.state!=='up')){drop(a);actors.delete(uid);a=null;g.classList.remove('crew-live')}
+  if(!a){a=found(uid,b.characterId,rival,at);actors.set(uid,a)}
+  a.el=g;a.home=at;a.power=+(g.dataset.power??1);wear(a);if(a.puppet)a.puppet.power=a.power;g.classList.toggle('crew-live',!!a.puppet)
+ }
  for(const [uid,a] of actors)if(!seen.has(uid)&&a.state==='up'){a.state='gone';a.gone=3}
  // Everyone who could still be called gets dressed ahead of time.
  clearTimeout(sync.warm);sync.warm=setTimeout(()=>warm(state),400)
  view=null;wake()
 }
 function warm(state){
- const list=[...new Set(Object.values(state.units).map(u=>u.characterId))];let i=0
- const next=()=>{while(i<list.length){const id=list[i++];if(wardrobe&&cast(id)&&!wardrobe.worn.has(id)){wardrobe.get(id,()=>{wake();setTimeout(next,60)});return}}}
+ if(!stage)return
+ if(covered()){asleep=true;nap();return}
+ const {crew,buildings}=company(state),list=[...crew,...buildings];let i=0
+ const then=()=>{wake();setTimeout(next,60)}
+ // True while this one still has to be waited for.
+ const dress=id=>{
+  if(isModel(id))return !coated(stage,id)&&coat(stage,id,then)===null
+  if(isCrew(id)){if(!wardrobe.worn.has('rig:'+id))return wardrobe.rig(id,then)===null;if(wardrobe.rig(id)!==undefined)return false}
+  return cast(id)&&!wardrobe.worn.has(id)&&wardrobe.get(id,then)===null
+ }
+ const next=()=>{if(!stage)return;while(i<list.length){if(dress(list[i]))return;i++}drawnOnly(state)}
  next()
 }
 function drop(a){if(a.puppet)stage?.drop(a.puppet);a.el?.classList.remove('crew-live','crew-soon')}
@@ -171,6 +218,7 @@ function common(a){
   burst(){const [x,y]=chest(p);fx.spores(x,p.pos[1]-10,22);fx.ripple(p.pos[0],p.pos[1],1.6);fx.add('over',.24,(c,v)=>{c.translate(x,y);c.globalAlpha=(1-v)*.85;c.strokeStyle='#f0c3b5';c.lineWidth=6*(1-v);c.beginPath();c.arc(0,0,mix(12,46,v),0,PI*2);c.stroke()})},
   shatter(){breakUp(a)},
   arrow(){
+   if(p.rig.actor)return
    const [x,y]=p.pos
    fx.projectile('arrow',[x-150*p.flip,y-330],[x,y-7],{time:.17,done(){fx.ripple(x,y,.8);drops(x,y,5,60,90);fx.add('over',.5,(c,v)=>{c.translate(x,y-8);c.rotate(1.14*p.flip+sin(v*44)*.13*(1-v)**2+(p.flip<0?PI:0));c.globalAlpha=smooth((1-v)*6);c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.moveTo(-32,0);c.lineTo(4,0);c.stroke();c.fillStyle=RUST;c.lineWidth=1;c.beginPath();c.moveTo(-36,-5);c.lineTo(-27,-5);c.lineTo(-22,0);c.lineTo(-27,5);c.lineTo(-36,5);c.lineTo(-31,0);c.closePath();c.fill();c.stroke()})}})},
   dropbow(){
@@ -210,7 +258,7 @@ export const fallRate=(length,rate,hold=0)=>length/(length/rate-max(0,hold-.075)
 // The part combat.js talks to. Times are milliseconds from the start of the
 // order; `cue` is combat's own clock, so blow, number and body stay together.
 export const order={
- begin(at){cue=at},
+ begin(at){cue=(ms,fn)=>{due=max(due,performance.now()+max(0,ms)+600);at(ms,fn)}},
  // Is this figure drawn here? If they are still being dressed, the drawn one
  // plays this order, and the swap waits until it is over.
  has(uid){
@@ -227,7 +275,7 @@ export const order={
    if(!hard&&a.puppet?.clip&&a.puppet.playing==='plunge'){const p=a.puppet;p.pos=a.home.slice();p.play('emerge',{events:common(a)}).then(()=>settle(a))}
    if(hard&&a.puppet){const p=a.puppet;a.slide=null;p.move=null;p.gait=0;if(p.playing!=='spawn'||!p.clip)p.release();p.pos=a.home.slice();p.look.water=0;p.look.alpha=1;p.look.dissolve=0;settle(a)}
   }
-  if(hard){for(const a of leaving)drop(a);leaving.length=0;later.length=0;fx.clear();for(const s of shards)stage?.drop(s.tag);shards.length=0}
+  if(hard){due=0;for(const a of leaving)drop(a);leaving.length=0;later.length=0;fx.clear();for(const s of shards)stage?.drop(s.tag);shards.length=0}
   else for(const a of leaving)if(!a.fell)a.out=true
   cue=null;wake()
  },
@@ -248,7 +296,7 @@ export const order={
  // hit area with the returned frames.
  walk(uid,pts,start,K=1,{rush=false,back=false}={}){
   const a=actor(uid),p=a.puppet,lib=a.lib,P=pts.map(q=>[q.x,q.y+FOOT]),r=route(P),k=p.scale
-  const lead=rush?lib.clips.dash.length/speed(K)*1000*.92:40*K,ramp=rush?.1:.16,pace=(rush?560:lib.pace)/K
+  const lead=rush?lib.clips.dash.length/speed(K)*1000*.92:40*K,ramp=rush?.1:.16,pace=(rush?560:p.rig.actor?PACE:lib.pace)/K
   const time=min((rush?.75:1.5)*max(.5,K),r.length/pace+ramp*K),ease=cruise(time,ramp*K),heavy=HEAVY.has(a.id),light=a.guild==='bloom'||a.general
   a.wait++
   const setOff=()=>{
@@ -281,6 +329,7 @@ export const order={
  attack(uid,t,{from,to,near,K=1,gesture='',prop=''}){
   const a=actor(uid),p=a.puppet,lib=a.lib,rate=speed(K),lead=70*K,far=to[0],d=hypot(far.x-from.x,far.y-from.y)
   let kind=gesture&&kindOf(gesture)
+  if(kind==='shot'&&a.id==='flint'&&p.rig.actor)near=false
   if(near)kind={strike:'strike',slam:'slam',sweep:'sweep',whirl:'whirl'}[kind]||'near';else kind||='far'
   const c=lib.clips[kind],beat=c.beat/rate*1000,thrown=near||['slam','whirl'].includes(kind)?null:shotOf(a,kind,prop)
   const flight=near?0:thrown?airtime(thrown,d)*K*1000:min(170,d*.7)*K,when=t+lead+beat+flight
@@ -299,13 +348,28 @@ export const order={
   const a=actor(uid),p=a.puppet,rate=speed(K),kind=gesture?kindOf(gesture):'raise',c=a.lib.clips[kind]||a.lib.clips.raise,lead=(to.length?70:20)*K,beat=c.beat/rate*1000
   const thrown=prop!==false&&to.length&&!['slam','whirl','guard','sweep'].includes(kind)?shotOf(a,kind,prop):null,d=to[0]?hypot(to[0].x-from.x,to[0].y-from.y):0,flight=thrown?airtime(thrown,d)*K:0
   cue(t,()=>{if(to[0])p.toward(to[0].x-from.x,to[0].y-from.y)})
-  cue(t+lead,()=>{p.span=60;p.play(kind,{aim:p.aim,rate,events:common(a)}).then(()=>settle(a))})
+  cue(t+lead,()=>{p.span=60;p.order=true;p.play(kind,{aim:p.aim,rate,events:common(a)}).then(()=>settle(a))})
   if(thrown)cue(t+lead+beat,()=>{for(const q of to.slice(0,5))launch(a,thrown,q,flight,{kind:true})})
   return t+lead+beat+flight*1000
  },
  royal(uid,t,ms){
   const a=actor(uid),p=a.puppet,c=a.lib.clips.royal||a.lib.clips.raise
   cue(t,()=>{p.play(c,{events:common(a),rate:clamp(c.beat/max(.12,ms/1000),.7,3)}).then(()=>settle(a))})
+ },
+ // A building goes up, does what it is for, shoots, is taken down again.
+ build(uid,t,K=1){
+  const a=actor(uid),rate=1.2/max(.55,K);a.hidden=1e9;cue(t,()=>{const p=a.puppet;a.hidden=0;p.pos=a.home.slice();p.play('spawn',{events:common(a),rate})});return t+740/rate
+ },
+ work(uid,t,K=1){const a=actor(uid),rate=1.15/max(.55,K);cue(t,()=>a.puppet.play('act',{rate}));return t+500/rate},
+ fire(uid,t,{from,to,K=1}){
+  const a=actor(uid),p=a.puppet,rate=1.15/max(.55,K),beat=500/rate,gun={arc_turret:'bolt',siege_cannon:'shell'}[a.id],goal=q=>[q.x,q.y+FOOT-27],d=hypot(to[0].x-from.x,to[0].y-from.y),fly=gun?airtime(gun,d)*max(.6,K):0
+  cue(t,()=>{const h=p.world('head'),g=goal(to[0]);p.toward(g[0]-h[0],g[1]-h[1]);p.play('act',{aim:p.aim,rate})})
+  if(gun)cue(t+beat,()=>{for(const q of to.slice(0,6))fx.projectile(gun,p.world('tip'),goal(q),{arc:gun==='shell'?16:3,time:max(.06,fly),colors:[AMBER,CREAM],trail:(x,y)=>fx.burst(x,y+20,20,1,{colors:gun==='shell'?['#6d5c4a','#f3e3c4']:[AMBER,CREAM],shape:gun==='shell'?'puff':'chip',speed:18,up:10,g:10,life:.5,size:.45})})})
+  return t+beat+fly*1000
+ },
+ fold(uid,when,K=1){
+  const a=actor(uid);a.state='falling';a.gone=0;if(actors.get(uid)===a){actors.delete(uid);leaving.push(a)}
+  cue(when,()=>{a.fell=true;a.hidden=0;a.puppet.play('leave',{hold:true,rate:1.2/max(.55,K)})})
  },
  cheer(uid,t){const a=actor(uid);cue(t,()=>{const p=a.puppet;if(!p.clip&&!p.move&&!a.cold)p.play('ready',{events:common(a)})})},
  // Contact, on someone or something.
@@ -316,7 +380,7 @@ export const order={
   const braced=held||spent
   if(braced&&a?.puppet&&!a.cold){
    const c=a.lib.clips.guard,rate=1.5
-   if(c)cue(max(0,when-c.beat/rate*1000),()=>{const p=a.puppet;if(p.clip&&!['fidget','ready'].includes(p.playing)||p.move||a.wait||a.slide||a.fell)return;p.toward(-dir.x*50,-dir.y*50);p.play('guard',{aim:p.aim,events:common(a),rate}).then(()=>settle(a))})
+   if(c)cue(max(0,when-c.beat/rate*1000),()=>{const p=a.puppet;if(p.clip&&!['fidget','ready'].includes(p.playing)||p.move||a.wait||a.slide||a.fell)return;p.toward(-dir.x*50,-dir.y*50);p.order=false;p.play('guard',{aim:p.aim,events:common(a),rate}).then(()=>settle(a))})
   }
   cue(when,()=>{
    const p=a?.puppet,s=striker&&actor(striker),q=p&&!a.hidden?chest(p):[at.x,at.y+FOOT-26],stop=fells?fells==='final'?.21:.165:braced?.06:power>1.3?.115:power>1?.1:.075
@@ -406,7 +470,7 @@ function advance(a,dt,p=a.puppet){
  if(L.alpha)L.ice=c?.ice?smooth((t-c.ice[0])/(c.ice[1]-c.ice[0])):mix(L.ice,a.cold?.78:min(3,a.chill)*.13,1-exp(-dt*(a.cold?14:5)))
  if(p.playing!=='die'&&(p.playing!=='spawn'||!c||t>c.length*.6))a.shown=min(1,a.shown+dt*4);if(p.playing==='die')a.shown=max(0,a.shown-dt*5)
  for(const q of a.trail)q[2]+=dt;while(a.trail.length&&a.trail[0][2]>.17)a.trail.shift()
- if(c?.trail&&t>c.trail[1]&&t<c.trail[2]&&!(p.stop>0)){let q=p.world(c.trail[0]);if(a.id==='pip'&&c===a.lib.clips.near){const [X,Y]=p.place(0,-95),f=p.get('spin')*PI*2;q=[X-cos(f)*31*p.flip,Y+sin(f)*10]}a.trail.push([q[0],q[1],0])}
+ if(c?.trail&&!p.rig.actor&&t>c.trail[1]&&t<c.trail[2]&&!(p.stop>0)){let q=p.world(c.trail[0]);if(a.id==='pip'&&c===a.lib.clips.near){const [X,Y]=p.place(0,-95),f=p.get('spin')*PI*2;q=[X-cos(f)*31*p.flip,Y+sin(f)*10]}a.trail.push([q[0],q[1],0])}
 }
 const CROWD={1:.93,2:.87}
 const RIVAL=new Path2D('M-31 6L0 16 31 6'),OURS=new Path2D('M-31 6C-28 19 26 19 31 6')
@@ -415,10 +479,12 @@ function paint(list){
  for(const c of [A,C]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,v.W,v.H);c.setTransform(s,0,0,s,-v.x*s,-v.y*s)}
  for(const a of list){
   const p=a.puppet,L=p.look,k=p.scale,see=L.alpha*(1-smooth(L.dissolve*1.3))*(L.water?0:1);if(see<.01)continue
-  const [ax,ay]=p.along(),x=p.pos[0]+ax*k,y=p.pos[1]+ay*k,h=clamp(p.get('y')/330),w=(1-.5*h)*a.size*(a.general?1.1:1)
+  const [ax,ay]=p.along(),x=p.pos[0]+ax*k,y=p.pos[1]+ay*k,h=clamp(p.get('y')/330),w=(1-.5*h)*a.size*(a.building?1.22:a.general?1.1:1)
   A.save();A.translate(x,y);A.globalAlpha=see*(1-.55*h)
   A.save();A.scale(35*w*(a.guild==='bloom'?.85:1),11.5*w);A.fillStyle=shade();A.fillRect(-1,-1,2,2);A.restore()
-  A.globalAlpha=see*a.shown*(1-h*.6)*.86;A.translate(0,-FOOT);A.scale(w,w);A.lineWidth=2.6;A.lineCap='round';A.lineJoin='round';A.strokeStyle=a.rival?'#a64130':'#104f60';A.stroke(a.rival?RIVAL:OURS)
+  A.globalAlpha=see*a.shown*(1-h*.6)*.86;A.translate(0,-FOOT);A.scale(w,w);A.lineWidth=2.6;A.lineCap='round';A.lineJoin='round'
+  // The rigs stand without a side line. The drawn figures keep theirs.
+  if(!p.rig.actor){A.strokeStyle=a.rival?'#a64130':'#104f60';A.stroke(a.rival?RIVAL:OURS)}
   if(a.cold&&L.ice>.4){A.globalAlpha=see*smooth((L.ice-.4)/.3)*.9;A.fillStyle=ICE;A.strokeStyle='#2a6b86';A.lineWidth=1.1;for(let i=0;i<7;i++){const f=PI*(.02+i*.16),X=cos(f)*29,Y=8+sin(f)*8,H=8+(i*5)%7;A.beginPath();A.moveTo(X-4,Y);A.lineTo(X+(X>0?3:-3),Y-H);A.lineTo(X+4,Y);A.closePath();A.fill();A.stroke()}}
   A.restore()
  }
@@ -461,17 +527,18 @@ function splinter(s){
 }
 const acting=()=>guests.size||leaving.length||shards.length||fx.list.length||[...actors.values()].some(a=>a.wait||a.slide||a.puppet&&(a.puppet.move||a.puppet.clip&&a.puppet.playing!=='fidget'))
 const covered=()=>{const b=$('board');return document.hidden||!b?.getClientRects().length||!!document.querySelector('#modal-root .modal')&&!acting()&&(view?.aim||'')===lens()}
-function nap(){clearTimeout(nap.t);nap.t=setTimeout(()=>covered()?nap():asleep?sync(...latest):wake(),160)}
+function nap(){shown=false;clearTimeout(nap.t);nap.t=setTimeout(()=>covered()?nap():asleep?sync(...latest):wake(),160)}
 function wake(){if(!raf&&box?.isConnected&&!broken)raf=requestAnimationFrame(frame)}
 function frame(now){
  raf=0;if(!on()||!stage||!box.isConnected){if(box?.isConnected)retire();return}
  if(covered()){then=0;nap();return}
- const board=$('board')
+ shown=true;const board=$('board')
  const begun=performance.now();let left=then?min(.4,(now-then)/1000):.016;then=now
  if(!view||view.aim!==lens()||++ticks%20===0)fit();if(!view){raf=requestAnimationFrame(frame);return}
  fx.wet=['0','4'].includes(board.dataset.field);if(board.dataset.field==='1')fx.dust=['#ffffff','#dceef2'];else fx.dust=['#f3e3c4','#d9c19a']
  // Newcomers: dressed at last, or tired of waiting for their entrance.
  for(const [uid,a] of actors){
+  if(a.puppet&&!a.building&&!a.puppet.rig.actor)wear(a)
   if(!a.puppet&&wear(a)){a.el?.classList.add('crew-live');a.el?.classList.remove('crew-soon')}
   if(!a.puppet&&a.fresh&&now-a.born>900){a.fresh=false;a.hidden=0;a.el?.classList.remove('crew-soon')}
   if(a.state==='gone'&&--a.gone<0){drop(a);actors.delete(uid);continue}
@@ -499,5 +566,5 @@ function frame(now){
  raf=requestAnimationFrame(frame)
 }
 // For the tests and the curious: who is drawn here right now.
-export const report=()=>({on:on(),live:[...actors.values()].filter(a=>a.puppet&&!a.hidden).length,waiting:[...actors.values()].filter(a=>!a.puppet).map(a=>a.id),falling:leaving.length,cost:+cost.toFixed(2),lean,running:!!raf,playing:Object.fromEntries([...actors].filter(([,a])=>a.puppet).map(([u,a])=>[u,a.puppet.clip?String(a.puppet.playing):a.puppet.move?'walk':'idle'])),at:Object.fromEntries([...actors].filter(([,a])=>a.puppet).map(([u,a])=>[u,a.puppet.pos.map(Math.round)]))})
+export const report=()=>({painted:Object.fromEntries([...actors.values(),...leaving].filter(a=>a.puppet?.rig.actor).map(a=>[a.uid,{clip:clipOf(a.puppet),part:partOf(a.puppet),view:a.puppet.mime?.shown?.[1],flip:a.puppet.mime?.shown?.[2],bad:a.puppet.bad||0}])),on:on(),live:[...actors.values()].filter(a=>a.puppet&&!a.hidden).length,waiting:[...actors.values()].filter(a=>!a.puppet).map(a=>a.id),falling:leaving.length,cost:+cost.toFixed(2),lean,running:!!raf,playing:Object.fromEntries([...actors].filter(([,a])=>a.puppet).map(([u,a])=>[u,a.puppet.clip?String(a.puppet.playing):a.puppet.move?'walk':'idle'])),at:Object.fromEntries([...actors].filter(([,a])=>a.puppet).map(([u,a])=>[u,a.puppet.pos.map(Math.round)]))})
 if(globalThis.document)document.addEventListener('relay-crew-report',e=>{e.detail.report=report()})

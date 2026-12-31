@@ -1,3 +1,4 @@
+import {drawPainted} from './actor.js'
 // WebGL stage. Each puppet is drawn once into its own small canvas-sized
 // texture; the board copy, water reflection, ghosts and shards all reuse it.
 export const BOX={x:-340,y:-430,w:680,h:590}
@@ -68,6 +69,7 @@ export class Stage{
  }
  drop(key){const s=this.surfaces.get(key);if(s){this.gl.deleteTexture(s.tex);this.gl.deleteFramebuffer(s.fbo);this.surfaces.delete(key)}}
  draw(puppet,density){
+  if(puppet.rig.actor)return drawPainted(this,puppet,this.surface(puppet,density),BOX)
   const gl=this.gl,s=this.surface(puppet,density),v=this.geometry(puppet.rig)
   gl.bindFramebuffer(gl.FRAMEBUFFER,s.fbo);gl.viewport(0,0,s.w,s.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
   gl.useProgram(this.paint.p);gl.uniform4f(this.paint.u.box,BOX.x,BOX.y,BOX.w,BOX.h);gl.bindTexture(gl.TEXTURE_2D,puppet.rig.texture)

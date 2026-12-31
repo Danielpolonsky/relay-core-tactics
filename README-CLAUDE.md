@@ -1,5 +1,15 @@
 # RELAY — Complete handoff for Claude
 
+## December 31 — Animated board pieces
+
+The 90 current crew, the 4 generals and the 11 buildings move as painted rigs that match their cards. Presentation only: `engine.js`, `content.json`, order timing data, replays and the bot are untouched. Legacy crew keep their older pieces.
+
+- **Files:** `dist/rigs/<id>.js` (that unit's own data), `<id>.webp` (sheet), `<id>-front.webp` and `-back.webp` (stills), and `engine-*.js` (players several rigs share). They are generated: `SHARP_FROM=<package.json of a checkout with sharp> node tools/pack-rigs.mjs SOURCE` splits the rig sources, writes `ferry/crew/rig-list.js` and refreshes `RIG_FILES` in `sw.js`. Never edit them by hand.
+- **Loading** (`ferry/crew/rigs.js`): a rig is fetched only when its unit is in the match, after a frame of the match has been seen. Until then, and whenever a file fails, the drawn piece stays. Rigs are not precached (the install budget is 56 MiB); the worker keeps each one after its first fetch, so a match played once also works offline. The single offline file has no rigs and keeps the drawn pieces.
+- **Drawing:** `actor.js` puts a rig behind the same `Puppet` handles as a drawn figure, `buildings.js` does so for buildings. A step only moves the bones; the skin is laid once, in `drawPainted`. On a slow phone figures that only breathe share frames, as before.
+- **Stills:** reduced motion and the SVG board use `crewStill` and `boardBuilding` in `field.js`. Portraits are the Style A faces of `crewPortrait`. The BUILDING tag stands above each roof by `buildingRise`.
+- Tests: `board-rigs.test.mjs`.
+
 ## December 30 — Crew on show, and Cycle by dragging
 
 Daniel picked this battle layout from six mockups. It replaces the Crew/Actions switch; `#hand-view-toggle`, `handView` and `body.deploy-hand` are gone, so older notes below about switching panels no longer apply.
