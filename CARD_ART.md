@@ -1,6 +1,8 @@
 # Card art
 
-The icon library covers 175 spells. The Circuit, Bloom and Bramblefolk each have 40, Rimebound has 45, and 10 are neutral. Building cards use the drawings in `art.js`. The full card frames use the separate painted sheets in `dist/ferry`. Those seven `mantle-cards` sheets hold all 290 faces as 288px tiles on a 296px pitch, 6 across and 7 down; `painting()` in `ferry/cards.js` and `background-size` in `ferry/cards.css` depend on that layout. Add a drawing for each new spell before release. The coverage check lives in `tests/card-art.test.mjs`.
+The icon library covers 175 spells. The Circuit, Bloom and Bramblefolk each have 40, Rimebound has 45, and 10 are neutral. Building cards use the drawings in `art.js`. The full card frames use the separate painted sheets in `dist/ferry`. The ten `mantle-cards` sheets (0–9) hold every face as 288px tiles on a 296px pitch, 6 across and 7 down; `painting()` in `ferry/cards.js` and `background-size` in `ferry/cards.css` depend on that layout.
+
+**Style A (v0.15.4).** Every current crew member, general and order uses the Style A paintings with the paper grain finish. Legacy crew and retired signature orders keep their earlier paintings for old saves. Slots 0–289 and 294–328 keep their indices; the 55 family orders that used to borrow an older signature painting now have their own slots from 329 (sheets 7–9). The battle Crew row shows Style A faces from `ferry/crew-faces.webp` (10 across, 160px tiles, order listed in `crewFace()` in `ferry/cards.js`); crew without a face fall back to the cropped card. `release/offline-art/` holds 62.5% copies of the sheets and faces that `build-standalone.mjs` embeds instead, so `release/RELAY.html` stays below 25 MiB. Rebuild both sets together when art changes. Add a drawing for each new spell before release. The coverage check lives in `tests/card-art.test.mjs`.
 
 ## Where it lives
 

@@ -298,7 +298,26 @@ for(const [id,source] of Object.entries({
   family_drift: 'sig_drift_skate',
   family_outrider: 'sig_outrider_ride',
   family_skiff: 'sig_skiff_towline'
-}))paintings.set(id,paintings.get(source))
+}).map(([id],i)=>[id,i]))paintings.set(id,7*42+additionalOrders.length+source)
+// Each of these family orders now has its own Style A painting after the 35 above (sheets 8 and 9).
+// Crew circles in the battle row: Style A faces, 10 across in crew-faces.webp.
+const faces=new Map((
+  "patch coil loom spark glint zip hook rook volt relay " +
+  "bastion vesper mycel leech oracle wisp brood thorn maw prism " +
+  "molt nexus eclipse pip hazel bramble flint tuck willow scout " +
+  "burrow oak nib maple kingnut ram sentinel architect carapace grafter " +
+  "scrapper dart waykeeper flurry sleet rimeguard icicle snowcap drift hail " +
+  "permafrost glaze whiteout hoarfang gantry fresnel solder ohm parallax gyre " +
+  "longcoil crossbar tick puffball barnacle cuckoo lichen cordyx gulper nightcap " +
+  "cleaver teasel filbert juniper bracken sumac hickory outrider tusk skiff " +
+  "auger sextant tallow lancet brume cairn toll aurora hush breakwater"
+).split(' ').map((id,index)=>[id,index]))
+export function crewFace(id) {
+  const index=faces.get(id)
+  if(index==null)return null
+  const xy=(index%10*100/9).toFixed(4)+'% '+(Math.floor(index/10)*100/(9-1)).toFixed(4)+'%'
+  return `<span class="crew-portrait" aria-hidden="true" style="background-position:${xy}"></span>`
+}
 export function painting(id) {
   const index=paintings.get(id)
   if(index==null)return null

@@ -14,7 +14,7 @@ import * as River from './ferry/river.js';
 import * as Spells from './ferry/spells/index.js';
 import * as Combat from './ferry/combat.js';
 import * as Living from './ferry/crew/live.js';
-import {crewCard,orderCard,practiceTarget} from './ferry/cards.js';
+import {crewCard,crewFace,orderCard,practiceTarget} from './ferry/cards.js';
 import {paintHUD,castCardBack} from './ferry/hud.js';
 import {ropePauseHTML,wireRopePause,warmRopePause} from './pause-rope.js';
 import {themeDialog,dock,learnLanding,factionLanding} from './ferry/world.js';
@@ -1060,7 +1060,7 @@ function renderDeployTray(host,crew,view){
   const c=CH[id],board=!!u.position,out=!board&&u.deployments>=2,waiting=!board&&!out&&E.returnTurns(state,u)>0,ready=!board&&canAct&&E.canDeploy(state,u),poor=!board&&!out&&!waiting&&state.players[view].energy<E.deployCost(state,u);
   const kind=board?'on-board':out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle',picked=actorId===u.id&&(board||mode==='deploy'),label=c.name+' · '+(board?'On the board':returnLabel(u));
   const mark=out?'<b class="crew-flag">Out</b>':waiting?'<b class="crew-flag">Next</b>':board?'':'<b class="crew-cost">'+E.deployCost(state,u)+'</b>',last=!board&&!out&&u.deployments?'<i class="crew-last" title="Last life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2.5 12 2.5 8A5 5 0 0 1 12 6A5 5 0 0 1 21.5 8C21.5 12 19 15 12 21Z" fill="#e2603f" stroke="#3b2430" stroke-width="3.4" paint-order="stroke"/></svg></i>':'';
-  return `<button type="button" class="deploy-card crew-token ${c.faction} ${kind} ${picked?'picked':''}" ${board?'data-crew-token':'data-deploy-pick'}="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${board?'Tap to select.':'Tap to deploy.'} Hold or press I for unit info." aria-keyshortcuts="I"><span class="crew-face">${crewCard(c,null,rarityLabel('unit',c.id),null,BE.trainedLevel(u))}</span>${mark}${last}</button>`;};
+  return `<button type="button" class="deploy-card crew-token ${c.faction} ${kind} ${picked?'picked':''}" ${board?'data-crew-token':'data-deploy-pick'}="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${board?'Tap to select.':'Tap to deploy.'} Hold or press I for unit info." aria-keyshortcuts="I"><span class="crew-face">${crewFace(c.id)||crewCard(c,null,rarityLabel('unit',c.id),null,BE.trainedLevel(u))}</span>${mark}${last}</button>`;};
  host.innerHTML=`<div class="crew-row" role="group" aria-label="Your crew">${state.players[view].characterIds.map(token).join('')}</div>`;
  host.querySelectorAll('[data-crew-token]').forEach(el=>el.onclick=()=>pickUnit(el.dataset.crewToken));
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});

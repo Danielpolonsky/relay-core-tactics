@@ -98,7 +98,7 @@ for(const [version,orders,count] of [['legacy',catalog.cards.filter(c=>c.kind===
     const html=orderCard(card,card.energy)
     assert.ok(html.includes('data-rarity="'+getRarityMeta('card',card.id).id+'"'),card.id)
     assert.ok(html.includes('data-cost="'+card.energy+'"'),card.id)
-    const art=html.match(/fc-oil fc-sheet-[0-7]\b[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
+    const art=html.match(/fc-oil fc-sheet-[0-9]\b[^>]*><div class="ferry-card-subject" style="background-position:[^"]+"/)?.[0]
     assert.ok(art,card.id+' needs an action painting')
     assert.ok(!scenes.has(art),card.id+' repeats another illustration')
     scenes.add(art)

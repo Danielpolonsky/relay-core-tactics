@@ -204,7 +204,9 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
     const bytes=fs.readFileSync(local(name));
     resources[name]=[type,packPNG(bytes),bytes.length];
    }else{
-    const data=fs.readFileSync(local(name)).toString('base64');
+    // Card sheets and crew faces have lighter copies so the single file stays below 25 MiB.
+    const lite=path.join(import.meta.dirname,'release/offline-art',name);
+    const data=fs.readFileSync(type==='image/webp'&&fs.existsSync(lite)?lite:local(name)).toString('base64');
     // The deck catalog and game can use the same font under different paths.
     // Point both stylesheet references at one resource only if the bytes match.
     if(type==='font/ttf'){
