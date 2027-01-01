@@ -3145,7 +3145,7 @@ function rosterInspector(c,u=null){
  const status=u?crewStatus(c,u):null;
  const side=u?(u.team===viewTeam()?'Yours':'Rival')+' · ':'';
  const price=c.isGeneral?'General':(u?E.deployCost(state,u):c.deploymentCost)+' energy to deploy';
- return `<header class="log-crew" data-fd-land="${esc(c.faction)}">
+ return `<header class="log-crew" data-card-inspected="${esc(c.id)}" data-fd-land="${esc(c.faction)}">
    ${inspectionHarbor()}
    <button type="button" class="log-back" data-close aria-label="Back">${harborMark('next')}</button>
    <h2 class="sr-only" data-user-text>${esc(c.name)}</h2>
@@ -3915,7 +3915,7 @@ function drawInspect(id){
  const frame=c.isGeneral?'<div class="field-portrait general">'+robot(c.id,u.team,144)+'</div>':realmCard(c,E.deployCost(state,u),u.team);
  modal(paintedPopup({guided:!!stage()?.inspectId,id:c.id,title:c.name,frame,rarity:rarityLabel('unit',c.id),rarityBadge:rarityBadge('unit',c.id),
   rule:esc(c.passive?.text||c.ability?.text||unitIdentity(c)),cost:c.isGeneral?battleHudAbility(u)?.energy:u.position?undefined:E.deployCost(state,u),priceLabel:u.position?(u.health+' / '+E.unitMaxHealth(u)+' HP'):(E.deployCost(state,u)+' energy to deploy'),
-  owner:(u.team===viewTeam()?'Your ':'Rival ')+factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:u.position?[['HP',u.health+' / '+E.unitMaxHealth(u)],['Shield',u.shield+' / '+(u.isGeneral?2:3)],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]]:[['HP',c.maxHealth],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]],extra:'<p>'+esc([...effects,status?.[1]||unitIdentity(c)].join(' · '))+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Abilities, stats &amp; lore</button>'}),'painted-inspector field-inspector');
+  owner:(u.team===viewTeam()?'Your ':'Rival ')+factionName(c.faction).replace(/^The /i,''),factsLabel:'Crew facts',detailStats:u.position?[['HP',u.health+' / '+E.unitMaxHealth(u)],['Shield',u.shield+' / '+(u.isGeneral?2:3)],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]]:[['HP',c.maxHealth],['Move',E.moveRange(state,u)],['Attack',E.jabPower(u)],['Range',E.jabRange(u)]],extra:'<p>'+esc([...effects,status?.[1]||unitIdentity(c)].join(' · '))+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Abilities, stats &amp; lore</button>'}),'painted-inspector field-inspector battle-peek');
  wireClose();$('[data-field-codex]').onclick=()=>inspectUnitJournal(id);
 }
 function inspectUnitJournal(id){return lessonView(drawInspectUnitJournal,id)}
@@ -4273,7 +4273,7 @@ function drawInspectCard(id){
  const notes=(gone?ciNote('bad',robot(d.actor,team,40),`<b>${who} is permanently out.</b> This card can only be cycled.`):out?ciNote('warn card-owner-price',robot(d.actor,team,40),paid?`<b>${who} is ${owner.deployments?'knocked out':'in reserve'}.</b> Deploy ${who}: <b>${E.deployCost(state,owner)} energy</b>, then cast this card.`:`<b>${who} is out.</b> ${esc(returnLabel(owner))}. Cast this once ${who} is back.`):'')
   +(energy<cost?ciNote('warn',inkIcon('energy',24),`<b>Not enough energy.</b> You have ${energy}; this card costs ${cost}.`):'');
  modal(paintedPopup({guided:!!stage()?.inspectId,id:d.id,title:d.name,frame:inspectorFace(d,team,cost),rarity:rarityLabel('card',d.id),rarityBadge:rarityBadge('card',d.id),rule:ciNums(linkify(shownText(d))),cost,printedCost:d.energy,owner:owner?CH[d.actor].name+' only':'Any crew',target:reach?.long??'',notes,
- extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${instance.training?.stats?.['building.maxHealth']??building.maxHealth} HP</p>`+(building.fort?'':`<p>${ciNums(linkify(displayBuilding(building).text))}</p>`):''}),'painted-inspector');wireClose();
+ extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${instance.training?.stats?.['building.maxHealth']??building.maxHealth} HP</p>`+(building.fort?'':`<p>${ciNums(linkify(displayBuilding(building).text))}</p>`):''}),'painted-inspector battle-peek');wireClose();
 }
 // Numbers in a rule stand out; tags and entities from the keyword pass are left alone.
 const ciNums=html=>html.replace(/(<[^>]+>|&[#\w]+;)|([+−]?\d+)/g,(m,keep,n)=>keep||`<b class="ci-n">${n}</b>`);

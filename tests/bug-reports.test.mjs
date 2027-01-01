@@ -35,6 +35,7 @@ test('private bug review preserves the exact comment and original screen, withou
 test('bug reports reject cross-origin requests, malformed fields, oversize bodies and spam',async t=>{
  const {send,list}=setup(t)
  assert.equal((await send(report,{origin:'https://elsewhere.test'})).status,403)
+ assert.equal((await send(report,{origin:'null'})).status,403)
  assert.equal((await send(report,{'content-type':'text/plain'})).status,415)
  for(const bad of [{id:'../x'},{screen:''},{version:1},{comment:'  '},{comment:'a'.repeat(2001)},{extra:'a'.repeat(17000)}])
   assert.equal((await send({...report,...bad})).status,400)

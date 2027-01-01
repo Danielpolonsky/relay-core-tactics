@@ -411,7 +411,7 @@ export function placeNote(panel,targets){
  const piece=focus?.matches('.unit-hit')
  const obstacles=[],rows=new Set([prefer,goal.y+35,top,bottom])
  function avoid(el,weight,gap){
-  if(!el||el.id==='board')return
+  if(!el||el.id==='board'||el.matches('#ferry-lesson[data-expect=next] #lesson-next'))return
   const r=footprint(el)
   if(!r.width||!r.height)return
   const a=r.top-gap,b=r.bottom+gap

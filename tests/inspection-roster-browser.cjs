@@ -2,6 +2,7 @@
 // one layout covers a group of cards, without replaying a battle per card.
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict')
+const compact=process.argv.includes('--battle')
 const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
 ;(async()=>{
  const browser=await (process.env.RELAY_TEST_BROWSER==='webkit'?playwright.webkit:playwright.chromium).launch(browserLaunchOptions())
@@ -11,7 +12,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:90000})
   await p.waitForSelector('#battle',{timeout:90000})
-  await p.evaluate(async()=>{
+  await p.evaluate(async compact=>{
    const E=await import('./engine.js'),{collectionDetail}=await import('./ferry/collection.js'),{getRarityMeta}=await import('./rarity.js')
    const items=[...Object.values(E.CH),...Object.values(E.CA)].filter(x=>!x.legacy&&!x.isBuilding)
    const inputs=items.map(x=>{
@@ -28,6 +29,7 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
    window.inspections=inputs.map(props=>collectionDetail(props))
    window.ids=inputs.map(x=>x.id)
    const modal=root.querySelector('.modal')
+   modal.classList.toggle('battle-peek',compact)
    modal.innerHTML=inspections[0]
    await document.fonts.ready
    window.measure=()=>{
@@ -39,6 +41,8 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
       const fail=why=>(issues[why]??=[]).push(id)
       const subject=find('.hf-frame .hf-paint image')
       if(!subject||card.dataset.cardInspected!==id){fail('wrong template');continue}
+      const bounds=find('.hf-face').getBoundingClientRect()
+      if(Math.abs(bounds.width*628/360-bounds.height)>1)fail('distorted frame')
       const image=subject.getAttribute('href')
       const paint=subject.parentElement,frame=find('.hf-frame')
       if(paint.y.baseVal.value<72||paint.x.baseVal.value!==7||paint.width.baseVal.value!==346||getComputedStyle(paint).overflow!=='hidden'||!frame.contains(paint))fail('art outside frame')
@@ -52,18 +56,18 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
       if(summary&&summary.clientHeight<14)fail('no readable line')
       if(info.scrollHeight>info.clientHeight+2)fail('ability clipped')
       if(!find('.hf-cost').textContent.trim()||/undefined|NaN/.test(card.innerText))fail('invalid value')
-      if(card.getBoundingClientRect().height>innerHeight-36)fail('too tall')
+      if(card.getBoundingClientRect().height>(compact?innerHeight*.53:innerHeight-36))fail('too tall')
      }
     }
     return {count:ids.length,sheets:[...sheets],issues}
    }
-  })
+  },compact)
   let bad=0
   for(const [width,height] of [[390,669],[320,568],[430,932]]){
    await p.setViewportSize({width,height})
    const {count,sheets,issues}=await p.evaluate(()=>measure())
    console.log(width,height,count,'inspections',sheets.length,'sheets',JSON.stringify(issues))
-   if(count!==276||!sheets.length||Object.keys(issues).length)bad++
+   if(count!==288||!sheets.length||Object.keys(issues).length)bad++
    if(width===390)await p.evaluate(async sheets=>{
     for(const background of sheets){
      const im=new Image()

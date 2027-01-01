@@ -29,8 +29,7 @@
 .ferry-ui #modal-root .port-panel button.quay-tool{grid-column:span 6!important}
 
 
-/* Chalk on the board, with the two real buttons in the unused end of the
-   report row. Keep legacy inspection pages in their original dialog stack. */
+/* Chalk on the board, with Next just below its prompt. Keep legacy inspection pages in their original dialog stack. */
 @layer lanternHome{
  #ferry-lesson:not([data-detail]) section{
   left:var(--note-x,10px)!important;top:var(--note-y,50px)!important;
@@ -73,6 +72,14 @@
   min-width:74px!important;padding:0 9px 2px!important;font-size:15px!important
  }
  #ferry-lesson:not([data-detail]) #lesson-next::before{inset:2px 0!important}
+ #ferry-lesson[data-expect=next]:not([data-detail]) #lesson-next{
+  position:relative!important;inset:auto!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;gap:9px!important;
+  margin:9px auto 0!important;height:44px!important;min-width:92px!important;font-size:17px!important
+ }
+ #ferry-lesson[data-expect=next]:not([data-detail]) #lesson-next::after{
+  content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)
+ }
  #ferry-lesson .chalk-drawing{
   position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;
   stroke:#fff8d0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none;

@@ -1,6 +1,6 @@
 // Keep this independent of the game modal stack. The player can return to
 // a selected unit, an open inspector or a partially completed form.
-const REPORT_VERSION='0.15.9'
+const REPORT_VERSION='0.15.10'
 const visible=selector=>[...document.querySelectorAll(selector)].find(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]'))
 // Only static interface labels. Never use a player's text or the identity
 // of a card or unit as a key for a private draft.
@@ -30,12 +30,14 @@ function screenAtOpen(context){
  if(campaign)parts.push('Campaign',campaign.dataset.view)
  if(lesson||context.step&&!modal?.querySelector('.home-shell'))parts.push('Tutorial '+context.lesson,lesson?.closest('#ferry-lesson').dataset.step||context.step)
  if(modal){
+  const crewTab=visible('#modal-root .crew-inspection [data-crew-page][aria-selected=true]')
   const view=reportViews.find(([selector])=>modal.matches(selector)||visible('#modal-root .modal :is('+selector+')'))
   if(view)parts.push(view[1])
-  if(modal.querySelector('.home-shell'))parts.push('Home',context.tab)
+  if(crewTab)parts.push('Unit details',crewTab.id.replace('crew-tab-',''))
+  else if(modal.querySelector('.home-shell'))parts.push('Home',context.tab)
   else parts.push([...modal.classList].filter(c=>!['modal','standard-sheet','has-inner-paper'].includes(c)).join(' ')||'Dialog')
   const pane=visible('#modal-root .modal [role=tabpanel][id],#modal-root .modal [role=tab][aria-selected=true][id]')
-  if(pane)parts.push(pane.id)
+  if(!crewTab&&pane)parts.push(pane.id)
   const gallery=visible('.realm-library[data-gallery]')
   if(gallery)parts.push(gallery.dataset.gallery)
   const hub=visible('.fp-hub [aria-current=page]')
@@ -48,7 +50,7 @@ function screenAtOpen(context){
   const inspected=visible('[data-card-inspected]')
   if(inspected)parts.push(inspected.dataset.cardInspected)
   const action=modal.querySelector('button[id]:not([data-close]),input[id]')
-  if(action&&!hub&&!modal.querySelector('.home-shell'))parts.push(action.id)
+  if(!crewTab&&action&&!hub&&!modal.querySelector('.home-shell'))parts.push(action.id)
  }
  if(!parts.length){
   parts.push(context.page||'Battle',context.mode,context.phase,context.action,context.unit)
@@ -67,7 +69,7 @@ function screenAtOpen(context){
 
 // Private labels never read arbitrary DOM values or gameplay state.
 export function reportLabel(screen){
- const safe=screen.split(' / ').filter(label=>knownViews.has(label)||/^(Construction|Deploy|Building details|Order|Ability details|Order help|signin|create|recover|campaign|unlock|rewards|meet|sight|shoot|construct|ready|melt|victory|Home|More|Decks|Settings|Guide|Campaign|Chests|Rewards|Achievements|Battle|Online battle|Campaign battle|Replay|Rotate device|Tutorial [1-3]|starter|goal|move|hit|rest|recruit|lend|refill|protocol|crossfire|trade|ultimate|warn|win|catalog|builder|friends|account|factions|battle)$/.test(label))
+ const safe=screen.split(' / ').filter(label=>knownViews.has(label)||/^(Unit details|stats|abilities|about|Construction|Deploy|Building details|Order|Ability details|Order help|signin|create|recover|campaign|unlock|rewards|meet|sight|shoot|construct|ready|melt|victory|Home|More|Decks|Settings|Guide|Campaign|Chests|Rewards|Achievements|Battle|Online battle|Campaign battle|Replay|Rotate device|Tutorial [1-3]|starter|goal|move|hit|rest|recruit|lend|refill|protocol|crossfire|trade|ultimate|warn|win|catalog|builder|friends|account|factions|battle)$/.test(label))
  return [...new Set(safe)].join(' / ')||'Dialog'
 }
 
@@ -163,11 +165,21 @@ export function installBugReport(context){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000)
   try{
    draft.id??=crypto.randomUUID()
-   const response=await fetch('/api/bug-reports',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',mode:'same-origin',
+   // WebKit sends Origin: null on no-referrer POSTs. Share only the
+   // origin so the worker can authenticate the source without a URL path.
+   const response=await fetch('/api/bug-reports',{method:'POST',credentials:'omit',referrerPolicy:'strict-origin',redirect:'error',mode:'same-origin',
     headers:{'Content-Type':'application/json'},signal:abort.signal,
     body:JSON.stringify({id:draft.id,version,screen:draft.screen,comment:draft.comment})})
    if(response.status===429){draft.message='Too many reports. Try again later.';return}
-   if(!response.ok||(await response.json()).saved!==true)throw Error()
+   if(!response.ok){
+    draft.message=response.status===403?'Report blocked. Open the game directly and try again.':
+     response.status===409?'Report ID already used. Your note is here. Try again.':
+     response.status>=500?'Report service unavailable. Your note is here. Try again later.':
+     'Report rejected ('+response.status+'). Your note is still here.'
+    if(response.status===409)draft.id=null
+    return
+   }
+   if((await response.json()).saved!==true)throw Error()
    drafts.delete(draft.screen)
    draft.message=privateBuild?'Saved on this computer.':'Report sent. Thank you!';draft.comment=''
    if(current===draft)comment.value=''

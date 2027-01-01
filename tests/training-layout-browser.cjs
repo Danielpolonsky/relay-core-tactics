@@ -43,8 +43,13 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(url).hostname))
    const normal=app.getBoundingClientRect()
    lesson.hidden=false
    for(const [step,text,label] of lines){
+    lesson.dataset.expect=label==='Next'?'next':'action'
     chalkText(task,text,step==='move'&&text.startsWith('Tap a lit hex'));btn.hidden=!label;btn.textContent=label
     placeNote(panel,[])
+    if(label==='Next'){
+     const r=btn.getBoundingClientRect(),note=task.getBoundingClientRect()
+     if(r.height<44||r.top<note.bottom||r.top>note.bottom+18||r.right<note.left||r.left>note.right)bugs.push([step,'Next detached'])
+    }
     const els=[task,$('#bug-report'),$('#lesson-pause'),...(label?[btn]:[])]
     for(const [i,el] of els.entries()){
      const r=el.getBoundingClientRect()
