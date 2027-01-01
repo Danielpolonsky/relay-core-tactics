@@ -1,6 +1,6 @@
 // Keep this independent of the game modal stack. The player can return to
 // a selected unit, an open inspector or a partially completed form.
-const REPORT_VERSION='0.15.11'
+const REPORT_VERSION='0.15.12'
 const visible=selector=>[...document.querySelectorAll(selector)].find(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]'))
 // Only static interface labels. Never use a player's text or the identity
 // of a card or unit as a key for a private draft.

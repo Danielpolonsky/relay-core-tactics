@@ -111,14 +111,6 @@
  .ferry-ui #modal-root .battle-picker .bp-ticket small{margin-top:calc(3*var(--u))!important;font:max(11px,calc(12*var(--u)))/1.2 var(--read)!important;letter-spacing:-.01em!important;color:#863b2a!important}
  .ferry-ui #modal-root .battle-picker .bp-tip{margin:calc(20*var(--u)) auto 0!important;padding:0!important;max-width:calc(274*var(--u));font:max(12px,calc(13*var(--u)))/1.4 var(--read)!important;color:#5c3a35!important;text-align:center!important;text-wrap:balance}
 
- /* Without an account there is one ticket, laid on its side. */
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-tickets{grid-template-columns:minmax(0,1fr)!important}
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket{flex-direction:row!important;align-items:center!important;min-height:0!important;padding:calc(9*var(--u)) calc(12*var(--u))!important;text-align:left!important}
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket .bp-arch{width:calc(84*var(--u))}
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket .bp-copy{padding:0 0 0 calc(20*var(--u))!important}
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket b{font-size:calc(25*var(--u))!important}
- .ferry-ui #modal-root .battle-picker.bp-guest .bp-ticket small{font-size:max(12px,calc(14*var(--u)))!important}
-
  .ferry-ui #modal-root .battle-picker button:focus-visible{outline:3px solid #166970!important;outline-offset:2px!important}
  .ferry-ui #modal-root .battle-picker :is(.bp-banner,.bp-ticket):active{transform:scale(.975)!important;filter:brightness(.93)!important}
  @media(hover:hover){.ferry-ui #modal-root .battle-picker :is(.bp-banner,.bp-ticket):hover{filter:brightness(1.07)!important}}
@@ -128,9 +120,9 @@
  /* Short phones trade painting and spare paper for readable controls. */
  @media(max-height:700px) and (orientation:portrait){
   .ferry-ui #modal-root .modal.battle-picker{--tall:606;--scene:98;--foot:30;--gap:14}
-  .ferry-ui #modal-root .modal.battle-picker.bp-tall:not(.bp-guest){--tall:690;--scene:76;--gap:11}
-  .ferry-ui #modal-root .battle-picker:not(.bp-guest) .bp-ticket{min-height:calc(140*var(--u))!important}
-  .ferry-ui #modal-root .battle-picker:not(.bp-guest) .bp-ticket small{margin-inline:calc(-3*var(--u))!important;letter-spacing:-.03em!important;white-space:nowrap!important}
+  .ferry-ui #modal-root .modal.battle-picker.bp-tall{--tall:690;--scene:76;--gap:11}
+  .ferry-ui #modal-root .battle-picker .bp-ticket{min-height:calc(140*var(--u))!important}
+  .ferry-ui #modal-root .battle-picker .bp-ticket small{margin-inline:calc(-3*var(--u))!important;letter-spacing:-.03em!important;white-space:nowrap!important}
   .ferry-ui #modal-root .battle-picker .bp-title{margin:calc(12*var(--u)) 0 calc(7*var(--u))!important}
   .ferry-ui #modal-root .battle-picker .bp-tip{margin-top:calc(13*var(--u))!important}
  }

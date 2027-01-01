@@ -60,8 +60,8 @@ for(const [version,orders,count] of [['legacy',content.cards.filter(c=>!c.fort&&
  assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.10-4d0f82ebbcd151b0';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.11-97518c38a6e0e2fd'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.11-97518c38a6e0e2fd';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.12-0a637d54623d43fa'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -76,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='f8210a7299c5c2989b43d76f37bee960ffb87e53';
+ const cwd=fileURLToPath(at('')),base='c0fb82bda1b62e395b6c4ae5412967c9b82b9356';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -86,7 +86,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=["app.js","arena-ui.js","campaign/campaign.js","ferry/bug-report.js","ferry/world.js","progression/account-ui-session.js","training-save.js"];
+ const refreshed=["app.js","ferry/bug-report.js","ferry/lantern-home.css","ferry/picker.css","ferry/world.js"];
  // A changed board rig is neither installed nor carried over: the next match fetches it.
  const rigs=refreshed.filter(p=>p.startsWith('rigs/'));for(const p of rigs)assert(!exact.fetched.has(p)&&!exact.copied.has(p),p);
  assert.deepEqual([...exact.fetched].sort(),refreshed.filter(p=>!rigs.includes(p)).sort(),'no unrelated art or pack is refreshed');
