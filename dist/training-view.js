@@ -147,6 +147,10 @@ export class Lantern{
   this.root.hidden=true
   this.root.innerHTML='<section><div class="lesson-kicker"><b data-user-text></b></div><div role="status" aria-atomic="true" id="lesson-task"></div><button type="button" id="lesson-next" aria-describedby="lesson-task"></button><button type="button" id="lesson-pause" aria-label="Pause training"></button></section>'
   document.body.append(this.root)
+  this.chalk=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  this.chalk.setAttribute('class','chalk-drawing')
+  this.chalk.setAttribute('aria-hidden','true')
+  this.root.append(this.chalk)
   this.panel=this.root.querySelector('section')
   this.button=$('#lesson-next')
   this.button.onclick=()=>{
@@ -194,7 +198,14 @@ export class Lantern{
   const task=this.panel.children[1],cue=instruction(spec,ui)
   // Older lessons add a reason while nothing is selected. Live lessons say each thing once.
   const copy=spec.tip&&!hint&&!ui.feedback&&!ui.cycling&&!ui.card&&ui.mode!=='deploy'&&ui.mode!=='step'?cue+' '+spec.tip:cue
-  if(task.textContent!==copy)task.textContent=copy
+  const move=ui.step==='move'&&moment(spec,ui)==='aim'&&!ui.feedback&&!hint
+  if(ui.version===3&&!spec.inspectId){
+   if(task.getAttribute('aria-label')!==copy)chalkText(task,copy,move)
+  }else{
+   task.removeAttribute?.('aria-label')
+   task.removeAttribute?.('data-move')
+   if(task.textContent!==copy)task.textContent=copy
+  }
   this.button.hidden=!next&&!inspect&&!spec.hints?.length
   this.button.toggleAttribute('data-begin',next&&ui.n===4)
   this.button.textContent=inspect?'Inspect':next?(ui.n===4?'Begin':'Next'):hint>=spec.hints?.length?'Show goal':'Hint'
@@ -224,13 +235,16 @@ export class Lantern{
  layout(){
   if(!this.spec||this.root.hidden)return
   this.room()
-  // Ordinary instructions have their own row outside the board. Only
-  // older lessons that spotlight an open sheet need to follow that sheet.
   if(this.spec.inspectId){
    const margin=parseFloat(getComputedStyle(this.root).paddingTop)||0
    const sheet=$('.fc-detail')?.getBoundingClientRect()
    this.panel.style.top=Math.round(Math.max(margin,sheet?sheet.top-this.panel.offsetHeight-14:margin))+'px'
-  }else this.panel.style.removeProperty('top')
+  }else {
+   this.panel.style.removeProperty('top')
+   const group=targets(this.spec,this.ui).filter(Boolean)
+   placeNote(this.panel,group)
+   drawChalk(this.chalk,this.panel,group,this.spec.action==='step'&&this.ui.actor?unit(this.ui.actor):null)
+  }
   Focus.light('lesson',()=>{
    const scene=this.scene()
    document.body.classList.toggle('lesson-lit',!!scene&&this.spec.action!=='step')
@@ -291,6 +305,142 @@ export class Lantern{
   scene.rects=scene.rects.filter(r=>r.w>8&&r.h>8)
   return scene
  }
+}
+// Keep the full instruction available to screen readers. On the field,
+// separate the action from its explanation, using the lesson's live numbers.
+export function chalkText(task,copy,move){
+ const text=move?'Tap any lit hex':copy
+ task.setAttribute('aria-label',copy)
+ task.toggleAttribute('data-move',move)
+ const [first,...rest]=text.split('. ')
+ const headline=first.replace(/\.$/,'')
+ const split=move?7:headline.length>22?headline.lastIndexOf(' ',headline.length-5):headline.indexOf(' ')
+ if(headline.length>33){
+  // Preserve longer cues and fallback hints as a single readable paragraph.
+  task.textContent=text
+  return
+ }
+ const words=document.createElement('strong')
+ words.textContent=headline.slice(split+1)
+ task.replaceChildren(headline.slice(0,Math.max(0,split))+(split>0?' ':''),words)
+ if(rest.length){
+  const detail=document.createElement('small')
+  detail.textContent=' '+rest.join('. ')
+  task.append(detail)
+ }
+}
+
+function center(el){
+ const r=box(el)
+ return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}
+}
+function edge(p,toward,pad){
+ const x=toward.x-p.x,y=toward.y-p.y
+ const k=Math.min((p.w/2+pad)/(Math.abs(x)||.01),(p.h/2+pad)/(Math.abs(y)||.01))
+ return {x:p.x+k*x,y:p.y+k*y}
+}
+// A painted unit stands above its hex. Keep the arrow in the upper half
+// of its tap area, even with a second unit standing on the adjacent hex.
+export function chalkAnchor({x,y,w,h}){
+ return {x,y:y-h*.22,w:w*.28,h:h*.18}
+}
+function footprint(el){
+ const hit=box(el)
+ const art=el.matches('.unit-hit')&&el.closest('.unit')?.querySelector('.unit-art .board-skin')
+ if(!art)return hit
+ const top=Math.min(hit.top,box(art).top)
+ return {...edges(el),top,width:hit.width,height:hit.bottom-top}
+}
+// A curved leader points at the target. The dashed route is an
+// example only. Outline every legal tile and leave native taps untouched.
+function drawChalk(svg,panel,group,actor){
+ // A lit obstacle explains line of sight. It is never a movement option.
+ const note=center(panel),tiles=group[0]?.matches('.unit-hit')?[]:group.filter(el=>el.matches('[data-hex]')).map(center)
+ const nearest=tiles.length?tiles.reduce((a,b)=>Math.abs(a.x-note.x)<Math.abs(b.x-note.x)?a:b):null
+ const target=nearest||group.find(el=>el.id!=='board'&&box(el).width)
+ let ink=''
+ if(target){
+  const piece=!nearest&&target.matches('.unit-hit')
+  const to=nearest||(piece?chalkAnchor(center(target)):center(target))
+  const gap=piece?0:5
+  let a=edge(note,to,6),b=edge(to,note,gap)
+  // When two corners almost meet, lead from the middle of the open edge.
+  if(Math.hypot(a.x-b.x,a.y-b.y)<28){
+   if(Math.abs(to.y-note.y)>note.h/2)a.x=note.x
+   else a.y=note.y
+   b=edge(to,a,gap)
+  }
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)
+  if(d>14&&dx*(to.x-note.x)+dy*(to.y-note.y)>0){
+   const bend=Math.min(28,d*.34)*(dy<0?-1:1)
+   const x=(a.x+b.x)/2+(dx<0?-1:1)*dy*bend/d,y=(a.y+b.y)/2-Math.abs(dx)*bend/d
+   const angle=Math.atan2(b.y-y,b.x-x)*180/Math.PI
+   ink+=`<path d="M${a.x} ${a.y}Q${x} ${y} ${b.x} ${b.y}"/><path transform="translate(${b.x} ${b.y}) rotate(${angle})" d="M-10 -6L0 0 -9 6"/>`
+  }
+  if(nearest&&actor){
+   const from=center(actor),body=footprint(actor)
+   const start=edge({...from,y:body.top+body.height/2,h:body.height},to,2)
+   const side=to.x<from.x?-1:1
+   if(Math.abs(to.y-from.y)>from.h*1.35){
+    // Round the outside of the other choices so the sample path
+    // never seems to stop in the neighbouring destination.
+    const endX=to.x+side*to.w*.17,endY=to.y+Math.sign(from.y-to.y)*to.h*.43
+    ink+=`<path class="route" d="M${start.x} ${start.y}C${endX} ${start.y} ${endX+side*to.w*.3} ${(start.y+endY)/2} ${endX} ${endY}"/>`
+   }
+  }
+ }
+ for(const {x,y,w} of tiles){
+  const points=Array.from({length:6},(_,i)=>[x+Math.sin(i*Math.PI/3)*w*.495,y+Math.cos(i*Math.PI/3)*w*.495])
+  ink+='<path class="landings" d="M'+points.map(p=>p.join(' ')).join('L')+'Z"/>'
+ }
+ if(svg.innerHTML!==ink)svg.innerHTML=ink
+}
+
+// Look for a clear pocket along either edge. Test the boundaries of the
+// things on screen so a small gap is usable even between two occupied rows.
+export function placeNote(panel,targets){
+ const {width:w,height:h}=box(panel),style=getComputedStyle(panel.parentElement)
+ const inset=side=>6+(parseFloat(style['padding'+side])||0)
+ const app=box($('#app'))
+ const left=Math.max(10,inset('Left'),app.left-w-20),right=Math.min(innerWidth-inset('Right')-w,innerWidth-10-w,app.right+20)
+ const top=Math.max(inset('Top'),box($('#lesson-pause')).bottom+14),bottom=innerHeight-inset('Bottom')-h
+ const tiles=targets[0]?.matches('.unit-hit')?[]:targets.filter(el=>el.matches('[data-hex]'))
+ const focus=tiles.length?tiles.reduce((a,b)=>box(a).left<box(b).left?a:b):targets.find(el=>el.id!=='board'&&box(el).width)
+ const goal=focus?center(focus):{x:app.left+app.width/2,y:app.top+app.height*.46}
+ const prefer=goal.y-h-35
+ const piece=focus?.matches('.unit-hit')
+ const obstacles=[],rows=new Set([prefer,goal.y+35,top,bottom])
+ function avoid(el,weight,gap){
+  if(!el||el.id==='board')return
+  const r=footprint(el)
+  if(!r.width||!r.height)return
+  const a=r.top-gap,b=r.bottom+gap
+  obstacles.push({left:r.left-gap,right:r.right+gap,top:a,bottom:b,weight,
+   neighbor:piece&&el!==focus&&el.matches('.unit-hit')&&Math.abs(r.bottom-goal.y)<r.height})
+  rows.add(Math.floor(a-h));rows.add(Math.ceil(b))
+ }
+ for(const el of targets)avoid(el,10000,14)
+ for(const el of document.querySelectorAll('#lesson-pause,#lesson-next,#bug-report,#art-north,#art-south,[data-hex].available,[data-ult-pick],#ult-announce,#end-turn,#hand,#cycle-side,#return-status,#general-command,#thaw-command,#cancel,#confirm,#menu'))avoid(el,1000,4)
+ for(const el of document.querySelectorAll('#tokens .unit-hit,#building-tokens .building-hit'))avoid(el,100,9)
+ for(const el of document.querySelectorAll('#ferry-reserves,#ult-own,#ult-rival,#threat-toggle,.f-energy-count'))avoid(el,10,4)
+ avoid($('#app'),.001,0)
+ let best=Infinity,bestX=left,bestY=top
+ for(const x of [left,right])for(const y of rows){
+  if(y<top||y>bottom)continue
+  let score=(Math.abs(y-prefer)+Math.abs(x+w/2-goal.x)*.55)/innerHeight
+  for(const r of obstacles){
+   const dx=Math.min(x+w,r.right)-Math.max(x,r.left)
+   const dy=Math.min(y+h,r.bottom)-Math.max(y,r.top)
+   // Prefer a leader approaching from the unoccupied side of a melee.
+   if(r.neighbor&&(x+w/2-goal.x)*((r.left+r.right)/2-goal.x)>0&&
+    Math.abs((r.left+r.right)/2-goal.x)<goal.w*1.4)score+=1
+   if(dx>0&&dy>0)score+=r.weight*(1+dx*dy/(w*h))
+  }
+  if(score<best){best=score;bestX=x;bestY=y}
+ }
+ panel.style.setProperty('--note-x',bestX+'px')
+ panel.style.setProperty('--note-y',bestY+'px')
+ panel.style.setProperty('--lean',bestX===left?'-5deg':'4deg')
 }
 const box=el=>el.getBoundingClientRect()
 const edges=el=>{const {left,top,right,bottom}=box(el);return {left,top,right,bottom}}

@@ -52,7 +52,7 @@ function order(x,y,w,name,seal){
 // end is never seen, so the cloth simply runs on.
 function cycleArea(word){
  const cancel=word==='Cancel',hem='Q58 150 110 150H330V0Z'
- const turn=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><g class="cy-turn">'+(cancel?stroke(silk,3,'M-5.5 -5.5L5.5 5.5M5.5 -5.5L-5.5 5.5'):word==='Used'?stroke(silk,3,'M-6.5 0L-2 5.5L6.5 -6'):
+ const turn=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><g class="cy-turn">'+(cancel?stroke(silk,3,'M-5.5 -5.5L5.5 5.5M5.5 -5.5L-5.5 5.5'):
    stroke(silk,2.5,'M-7.2 -1.6A7.6 7.6 0 0 1 5.7 -5.1M7.2 1.6A7.6 7.6 0 0 1 -5.7 5.1')+path(silk,'M8.2 -8.9V-1.7H1.2ZM-8.2 8.9V1.7H-1.2Z'))+'</g></g>'
  const name=cancel?word:'Cycle'
  return '<g class="cy-slide">'+command('<g transform="translate(308 109)">'+
@@ -71,18 +71,19 @@ function turnDrum(round){
   text(0,-5,'TURN',amber,'10px Space')+text(0,13,round,silk,'20px Space'))
 }
 
-export function gatehouse({north,south,reserves,round,ability,paid,energy,budget,cost,mode,thaw,cycle,cycled,selected,slip,confirm,human,used,heist,locked}){
+export function gatehouse({north,south,reserves,round,ability,paid,energy,budget,cost,mode,thaw,build,cycle,cycled,selected,slip,confirm,human,used,heist,locked}){
  const badge=paid?rival(354,70,reserves):reserves?rival(354,70,reserves).replace('RIVAL','CREW').replace('Reserves','Returns').replace('View reserves','Returning crew'):''
  const top=pennants(north,south)+cord(25)+eye(25,70)+turnDrum(round)+(badge?cord(335)+cord(374)+badge:'')
  // Sources of truth are the current order, spendable energy and actual targeting rules.
  // The crew portraits are real buttons, laid over the left of this row by hud.css.
  const command=heist||ability?mark(order(paid?180:106,64,paid?106:180,ability?.name||'Pass core',used?'\u2713':ability?.energy||1),heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1)):''
- const tab=mark(cycleArea(cycle||(cycled?'Used':'Cycle')),'cycle',!!cycle)
+ const tab=cycled?'':mark(cycleArea(cycle||'Cycle'),'cycle',!!cycle)
  const controls=(paid?'':scroll(7,64,91,36,'Rules',null))+command+
    mark(scroll(294,64,99,37,'End turn',null,true),'endTurn',human)
  function mark(art,key,on){
    return '<g class="f-command '+key+(on?'':' unavailable')+(mode===key?' chosen':'')+'">'+art+'</g>'
  }
+ const buildTab=build?mark(scroll(9,121,94,34,build.spent?'Built':'Build',build.spent?'✓':build.energy),'construct',!build.spent&&energy>=build.energy):''
  const rightTab=!confirm&&((!slip&&selected)||thaw)?scroll(297,121,94,34,thaw?'Thaw':'Cancel',thaw?1:null):''
  const question=confirm?'<g class="f-choice">'+p(dark,'M0 15Q105 26 199 21T400 14V110H0Z')+
    text(85,46,confirm.title,gold,'bold '+Math.min(17,213/confirm.title.length)+'px Georgia')+
@@ -92,7 +93,7 @@ export function gatehouse({north,south,reserves,round,ability,paid,energy,budget
    scroll(9,63,178,37,'Cancel',null)+scroll(199,63,192,37,'Confirm',null,true)+'</g>':''
  const slipInk=slip?p(dark,'M0 6Q97 1 195 3T400 6V63H0Z')+stroke('#e7b16b',1.5,'M0 6Q97 1 195 3T400 6')+scroll(7,17,82,36,'Cancel',null)+controls:''
  const crewWord=paid?'<text x="8" y="58" fill="'+gold+'" style="font:bold 13px Georgia">Crew</text>':''
- return {header:top+rightTab, dock:group('translate(0 18)',back)+(question||slipInk||crewWord+controls)+
+ return {header:top+buildTab+rightTab, dock:group('translate(0 18)',back)+(question||slipInk||crewWord+controls)+
    group(confirm||slip?'translate(0 0)':'translate(0 23)',energyMeter(energy,budget,cost,confirm,slip)),cycle:tab}
 }
 

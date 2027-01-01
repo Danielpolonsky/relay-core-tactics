@@ -309,3 +309,8 @@ svg{display:block}
  body:not(.reduced-motion) .stop[aria-pressed=true] .stop-face>svg,
  body:not(.reduced-motion) .rival-portrait svg{transform-origin:50% 85%;animation:crew-breeze 7.5s ease-in-out infinite alternate}
 }
+
+.research-picker{margin:10px 0;width:100%;min-width:0}
+.research-picker summary{min-height:44px;padding:12px 4px;color:inherit;font-weight:bold;cursor:pointer}
+.research-picker label{display:block;text-align:left}
+.research-picker select{display:block;width:100%;min-height:46px;margin:6px 0 12px;padding:8px;font:16px system-ui;color:#15363c;background:#fff1c7;border:2px solid #cc924a;border-radius:10px}

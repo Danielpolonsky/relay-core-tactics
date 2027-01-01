@@ -1,6 +1,7 @@
 import {requireRule as need,has,safeKey} from './catalog.js';
 import {canonical,hasCombatReceipt} from './evidence.js';
 import {validateReaction} from './reactions.js';
+import {fortRows} from './fortifications.js';
 import {digestJSON} from './family-digest.js';
 
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
@@ -19,15 +20,16 @@ export function familyRequirements(c,base,hooks){
  need(c.familyVersion===1&&c.releaseChecked===false&&!c.stageReport&&base.releaseChecked===true,'Family proof requires audited original release');
  need(c.rules.maxLevel===15&&same(c.rules,base.rules),'Invalid family rules');
  const native=new Map(),shared=new Set(),archived=new Set(),growth=new Set(),plays=new Set(),seen=new Set();
- const counts={crew:0,signature:0,shared:0,general:0,reserve:0,oldSpell:0,building:0};
+ const forts=fortRows(c.content,c.rules),expanded=Object.keys(forts).length>0;
+ const counts={crew:0,signature:0,fort:0,shared:0,general:0,reserve:0,oldSpell:0,building:0};
  const originalIDs=new Set(Object.values(base.byId).flatMap(r=>r.milestones.flatMap(m=>m.choices.map(e=>e.id))));
  need(originalIDs.size===1740,'Original release branch count changed');
  need(c.source.size===Object.keys(c.byId).length,'Family source coverage differs');
  for(const [id,{kind,d}] of c.source){
-  const row=c.byId[id],prior=base.byId[id];
+  const row=c.byId[id],prior=base.byId[id],fort=forts[id];
   need(row?.id===id&&row.kind===kind,'Missing projected row '+id);
   if(kind==='building'){
-   need(!row.collectible&&same(row,prior),'Unexpected building progression '+id);
+   need(!row.collectible&&same(row,fort??prior),'Unexpected building progression '+id);
    counts.building++;continue;
   }
   need(row.collectible===true&&row.milestones.length===3,'Missing family milestones '+id);
@@ -39,11 +41,13 @@ export function familyRequirements(c,base,hooks){
    need(same(row,{...old,legacy:true,trainable:false}),'Altered archived choice '+id);
    continue;
   }
-  const crew=kind==='crew',signature=kind==='spell'&&d.kind==='signature',changed=crew||signature;
-  counts[crew?'crew':signature?'signature':kind==='general'?'general':'shared']++;
+  const crew=kind==='crew',signature=kind==='spell'&&d.kind==='signature',changed=crew||signature||!!fort;
+  counts[crew?'crew':signature?'signature':fort?'fort':kind==='general'?'general':'shared']++;
   need(!d.legacy&&row.trainable!==false&&row.grows.length>0,'Untrainable active row '+id);
   if(!changed){
    need(same(row,prior)&&same(d,base.source.get(id)?.d),'Shared choice requires new evidence '+id);
+  }else if(fort){
+   need(!prior&&same(row,fort),'Invalid construction progression '+id);
   }else if(crew){
    need(d.active===true&&row.signatureIds.length===1&&row.signatureIds[0]==='family_'+id,'Invalid family crew '+id);
    const kept=prior.grows.filter(g=>g.path==='maxHealth'||g.path==='basicAttack');
@@ -60,7 +64,7 @@ export function familyRequirements(c,base,hooks){
    growth.add(key);
   }
   const previous=signature?base.byId[row.replaces]:prior;
-  const levels=previous??base.byId[row.ownerId];
+  const levels=fort??previous??base.byId[row.ownerId];
   for(const [i,m] of row.milestones.entries()){
    need(safeKey(m.id)&&m.level===levels.milestones[i].level&&m.choices.length===2,'Missing paired choices '+id);
    for(const [j,e] of m.choices.entries()){
@@ -71,7 +75,7 @@ export function familyRequirements(c,base,hooks){
     if(originalIDs.has(e.id)){
      need(crew&&same(e,old),'Changed semantics under original ID '+e.id);
     }else{
-     need(e.replaces===(old?.id??null)&&e.hook==='battle.reaction','Invalid replacement '+e.id);
+     need((fort||e.replaces===(old?.id??null))&&e.hook==='battle.reaction','Invalid replacement '+e.id);
      validateReaction(e.params);
     }
     for(const gate of e.requires||[]){
@@ -83,8 +87,8 @@ export function familyRequirements(c,base,hooks){
    }
   }
  }
- need(same(counts,{crew:90,signature:90,shared:92,general:4,reserve:10,oldSpell:94,building:11}),'Incomplete family collection');
- need(native.size===1080&&shared.size===576&&archived.size===624&&growth.size===314,'Incomplete family proof obligations');
+ need(same(counts,{crew:90,signature:90,fort:expanded?12:0,shared:92,general:4,reserve:10,oldSpell:94,building:expanded?28:11}),'Incomplete family collection');
+ need(native.size===1080+6*counts.fort&&shared.size===576&&archived.size===624&&growth.size===314+counts.fort,'Incomplete family proof obligations');
  return {native,shared,archived,growth,plays,excluded:new Set([...originalIDs].filter(id=>!seen.has(id)))};
 }
 

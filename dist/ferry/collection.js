@@ -1,7 +1,7 @@
-import { CA, CH } from '../engine.js'
+import { C, CA, CH } from '../engine.js'
 import { getRarityMeta } from '../rarity.js'
-import { crewCard, orderCard } from './cards.js'
-import { crewPortrait, buildingArt } from './field.js'
+import { crewCard, orderCard, paintingSlot } from './cards.js'
+import { crewPortrait, buildingArt, builderNote } from './field.js'
 import { lantern } from './trimmings.js'
 import { insignia } from './insignia.js'
 
@@ -143,6 +143,8 @@ export function collectionDetail(props) {
   const readingOrder = ['HP','Health','Shield','Move','Attack','Range']
   const sound = def.isBuilding && /^(.+) HP$/.exec(price)
   const rows = order ? orderLamps(def,rule,target) : [...detailStats]
+  const plan=order && def.effect?.handler==='build' && CH[def.effect.buildingId]
+  if(plan && closeMode!=='battle')rows.unshift(['Health',plan.maxHealth])
   if (sound) rows.push(['Health',sound[1]])
   if (!order) rows.sort((a,b)=>readingOrder.indexOf(a[0])-readingOrder.indexOf(b[0]))
   // Health and shield hang on the left, reach and actions on the right. An
@@ -161,7 +163,7 @@ export function collectionDetail(props) {
   const costRow = seal != null ? `<div class="gd-seal"${onBoard ? '' : ' data-part="cost"'}><dt>${order ? 'Costs' : 'Deploy'}</dt><dd>${esc(seal)}<i> energy</i></dd></div>` : ''
   const line = (part,label,text) => text ? `<div data-part="${part}"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : ''
   const changed = printedCost != null && printedCost !== cost
-  const facts = line('printed','Printed cost',changed ? printedCost+' energy' : '')+line('target','Target',target)
+  const facts = line('owner','Played by',!props.guided&&plan?.fort&&owner)+line('printed','Printed cost',changed ? printedCost+' energy' : '')+line('target','Target',target)
   const caption = [rarity,!order && owner].filter(Boolean).map(esc).join(' · ')
   const player = order && owner ? `<div class="fd-sign gd-owner"><dl><div data-part="owner"><dt>Played by</dt><dd>${esc(owner === 'Any crew' ? 'Any crew can play it' : owner)}</dd></div></dl></div>` : ''
   const status = [details,!onBoard && !order && seal == null && !sound && price ? '<p>'+esc(price)+'</p>' : ''].join('')
@@ -173,8 +175,9 @@ export function collectionDetail(props) {
   const half = Math.round(Math.max(88,Math.min(122,letters*nameSize*.25+30)))
   // Large crew and order views share one frame in the collection, Workshop and battle.
   // Guided lessons spotlight live stats, owner and target simultaneously. Keep those facts exposed.
-  if ((!props.guided || def.isGeneral) && !def.isBuilding && face.includes('fc-oil')) {
-    return heraldry({id,def,land:def.faction||CH[def.actor]?.faction,order,title,ability,face,seal,onBoard,rarity,owner,lamps,rule,facts,status,notes,actions,closeLabel,closeMode})
+  const slot=(!props.guided || def.isGeneral) && !def.isBuilding && paintingSlot(def.id)
+  if (slot) {
+    return heraldry({id,def,plan,land:def.faction||CH[def.actor]?.faction,order,title,ability,slot,seal,onBoard,rarity,owner,lamps,rule,facts,status,notes,actions,closeLabel,closeMode})
   }
   return `<article class="fc-detail" aria-label="${esc(title)} details" data-card-inspected="${esc(id)}" data-fd-land="${esc(def.faction)}" data-kind="${def.isBuilding ? 'building' : order ? 'order' : 'crew'}" style="--name:${nameSize.toFixed(1)};--half:${half}">
     <div class="gd-panel" aria-hidden="true"></div>${footArt}
@@ -295,7 +298,7 @@ const passiveHelp={
 }
 const marks={health:'life',move:'move',attack:'blade',range:'aim',shield:'shield',heal:'life',spores:'spore',chill:'chill',damage:'blade'}
 function panel(p) {
- const {id,def,order,title,ability,face,seal,onBoard,rarity,owner,lamps,rule,facts,status,notes,actions,closeLabel,closeMode}=p
+ const {id,def,plan,order,title,ability,slot,seal,onBoard,rarity,owner,lamps,rule,facts,status,notes,actions,closeLabel,closeMode}=p
  const key=Object.hasOwn(lands,p.land)?p.land:'shared'
  const [land,ink,shade,mid,edge,light]=lands[key],metal=fill('metal'),silk=fill('silk')
  const type=def.passive?.type
@@ -311,7 +314,8 @@ function panel(p) {
  const description=passive ? esc(passive.effect) : signatureOnly ? esc(signatureName)+'<br>'+esc(signature.text) :
    type==='infectious' && rule===esc(def.passive.text) && /1 Spore/.test(rule)
    ?'If the target survives '+esc(title)+'’s first basic attack of the turn, it gains 1 Spore.':rule.replace(/within 1 (?=\d)/g,'within 1 hex ').replace(/within 2 (?=\d)/g,'within 2 hexes ')
- const summary=passive?.trigger || (signatureOnly?'Signature':order && crew?'Signature order':order?'Order effect':ability||'Ability')
+ const construction=!order&&crew&&C.buildings?.find(b=>b.builderId===crew.id)
+ const summary=construction?(passive?.trigger||'Signature')+' · Build':plan?'Building plan':passive?.trigger || (signatureOnly?'Signature':order && crew?'Signature order':order?'Order effect':ability||'Ability')
  const long=description.replace(/<[^>]*>/g,'').length>68
  const statY=shared?483:long?423:443,typeY=statY-39,fy=statY+(shared?28:22)
  const y0=shared?83:72,size=346,artEnd=Math.min(y0+size,typeY-12)
@@ -322,8 +326,13 @@ function panel(p) {
  s+=path(outer,ink,'#100e19',7)+'<g clip-path="url(#cut)">'+path(outer,fill('ink'))
 const rect=(x,y,w,h,color)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>'
 
- const art=face.match(/<div class="fc-oil fc-sheet-\d+"[^>]*>.*?<\/div><\/div>/)?.[0]
- s+='<foreignObject x="7" y="'+y0+'" width="346" height="346">'+(art||face)+'</foreignObject>'
+ // Keep the painting in the frame's SVG coordinate system. WebKit can
+ // composite positioned HTML in foreignObject above the plaque at (0,0).
+ {
+  const file='ferry/mantle-cards-'+slot.page+'.webp'
+  const src=globalThis.RELAY_MEDIA?.[file]||file
+  s+=`<svg class="hf-paint" x="7" y="${y0}" width="${size}" height="${size}" overflow="hidden" viewBox="${slot.x} ${slot.y} 288 288"><image width="1776" height="2072" preserveAspectRatio="none" href="${esc(src)}"/></svg>`
+ }
  s+=rect(0,y0-1,360,31,fill('sky'))+rect(0,artEnd-82,360,83,fill('curtain'))+rect(0,artEnd,360,630-artEnd,fill('floor'))
 
  const cap=d=>path(d,fill('top'),metal,1.9)
@@ -360,7 +369,7 @@ s+=circ(180,602,23.3,'#061d2180')+circ(180,599,23.5,'#132d33',metal,1.25)+circ(1
  (shared?'':'<div class="hf-short" tabindex="0">'+description+'</div>')+'</div>'+
  '<div class="hf-cost"'+(onBoard?'':' data-part="cost"')+' aria-label="'+(def.isGeneral?'Ability cost, ':'')+esc(seal)+' energy">'+esc(seal)+'</div>'+
  '<aside hidden class="hf-help" role="region" aria-label="'+esc(summary)+' details"><button class="hf-dismiss" type="button" aria-label="Close explanation">×</button><div class="hf-body" tabindex="0"><small>'+esc(heading)+'</small><h3>'+esc(summary)+'</h3><div class="fc-rule">'+description+'</div>'+
- related+(help?'<p>'+esc(help)+'</p>':'')+(facts?'<dl>'+facts+'</dl>':'')+status+notes+'</div></aside>'+
+ builderNote(construction)+related+(help?'<p>'+esc(help)+'</p>':'')+(facts?'<dl>'+facts+'</dl>':'')+status+notes+'</div></aside>'+
  '<button type="button" class="tide-close hf-exit'+(closeMode==='builder'?' wb-sheet-close':'')+'" data-close '+(closeMode==='deck'?'id="def-back"':'')+' aria-label="'+closeLabel+'">×</button></div>'+footer+'</article>'
 }
 function toggle(card,open){

@@ -15,6 +15,15 @@ const effects = {
  frost: ['Cold Front','adjacentEnemy','chill','give one adjacent enemy crew member 1 Chill']
 };
 
+// A construction order uses the same one-shot reactions around its builder.
+// The card supplies the trigger, so the building never repeats it on a pulse.
+export function castReaction(code){
+ const [name,target,action,benefit]=effects[code];
+ const params={after:'cast',target,action,amount:1,limit:'ownerTurn'};
+ validateReaction(params);
+ return {name,benefit,params};
+}
+
 // Slot A at the second and final tiers trains with the owner. Group by the
 // printed order's job, including exceptions within the same family. Avoid
 // contact perks after Coil's mass push, and never stack Chill onto Sleet's 2.
@@ -63,9 +72,7 @@ export function completeSignatureGrowth({byId,base,content}){
   row.milestones=tiers.map((prior,i)=>{
    const id=row.id+'.'+(i+1),level=prior.level;
    const choices=layout[i].map((code,j)=>{
-    const [name,target,action,benefit]=effects[code];
-    const params={after:'cast',target,action,amount:1,limit:'ownerTurn'};
-    validateReaction(params);
+    const {name,benefit,params}=castReaction(code);
     const previous=old?.milestones[i].choices[j];
     const linked=j===0&&(i>0||previous?.requires?.length>0);
     const peerLevel=owner.milestones[i].level;

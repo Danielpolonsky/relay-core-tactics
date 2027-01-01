@@ -20,6 +20,9 @@ body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-
 /* Pale on snow disappears, so The Narrows alone takes a darker wash. :where adds
    no weight: every meaning below still paints over it. */
 body.ferry-ui #app #board:where([data-map=narrows]) #tiles .hex-wrap:is([data-signal=aqua],.available,.ff-drop) .ff-cell{fill:#5f9c93;fill-opacity:.46}
+/* Placement sites should be distinct even over shallow water and snow.
+   Leave the original wash for movement, threats and selected sites. */
+body.ferry-ui:where(.placing-structure) #app #board #tiles .hex-wrap[data-signal=aqua]:where(.available:not(.chosen,.origin,.ff-over)) .ff-cell{fill:#ffd66b;fill-opacity:.83}
 body.ferry-ui #app #board #tiles .hex-wrap[data-signal=coral] .ff-cell{fill:#f4553d;fill-opacity:.86}
 body.ferry-ui #app #board #tiles .hex-wrap:is([data-signal=amber],.chosen,.origin,.ff-over) .ff-cell{fill:#fff;fill-opacity:.8}
 body.ferry-ui #app #board #tiles .hex-wrap.ff-focus .ff-cell{fill:#fff;fill-opacity:.62}

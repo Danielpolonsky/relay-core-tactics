@@ -72,6 +72,12 @@ function puzzleDeck(rows,size,cards=[]){
 }
 
 export function dailyTactic(day=dayKey()){
+ // The fixed positions, reserve crews and signature cards use the original rules.
+ // Select that catalog before building either deck, including for Heist puzzles.
+ return E.withLegacy(()=>buildDailyTactic(day));
+}
+
+function buildDailyTactic(day){
  // Count calendar days, independent of daylight saving transitions. Use the
  // same local date as Daily Battle, but never its reward or receipt fields.
  const date=new Date(day+'T00:00:00Z');

@@ -210,8 +210,9 @@ class FamilyRules extends Rules {
  attackField(a,p){
   const f=onMap(this.s,p)
   need(f&&(!['Copy','Node'].includes(f.kind)||f.team!==a.team))
-  if(!f.ice)return super.attackField(a,p)
-  need(this.D(a,p)<=this.E.jabRange(a)&&this.E.los(this.s,a.position,p))
+  const range=this.E.jabRange(a)+extraRange(this.s,a)
+  if(!f.ice)return super.attackField(a,p,range)
+  need(this.D(a,p)<=range&&this.E.los(this.s,a.position,p))
   stat(a).jab=this.turn()
   this.dispatch('ice',{kind:'strike',actor:a,position:p,amount:this.E.jabPower(a)})
  }

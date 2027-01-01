@@ -91,7 +91,7 @@ test('a free reserve still has a seal, exhausted units and collection items can 
   assert.match(orderCard(dash, 0), /class="ferry-card-cost"[^>]*>0</)
 })
 
-for(const [version,orders,count] of [['legacy',catalog.cards.filter(c=>c.kind==='common'||c.legacy),186],['active',catalog.cards.filter(c=>!c.legacy),182]])test(version+' orders have distinct illustrated scenes and real rarity', () => {
+for(const [version,orders,count] of [['legacy',catalog.cards.filter(c=>!c.fort&&(c.kind==='common'||c.legacy)),186],['active',catalog.cards.filter(c=>!c.fort&&!c.legacy),182]])test(version+' orders have distinct illustrated scenes and real rarity', () => {
   assert.equal(orders.length,count)
   const scenes=new Set()
   for(const card of orders){

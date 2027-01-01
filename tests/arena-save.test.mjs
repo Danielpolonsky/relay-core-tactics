@@ -174,7 +174,7 @@ test('A deck picker left open before a second tab settles cannot remove its reco
 const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const start=app.indexOf('function settleMatchRecord(){');
 const settle=new Function('X','arena','state','initial','record',`
- const restored=true,onlineEnabled=false,tutorial=false,scene=false,replay=false,renderProfileChip=()=>{};
+ const restored=true,onlineEnabled=false,tutorial=false,scene=false,replay=false,renderProfileChip=()=>{},practiceSlot=()=>'relay.match.v7';
  ${app.slice(start,app.indexOf('const plural=',start))}
  return settleMatchRecord();
 `);
@@ -347,6 +347,9 @@ test('Practice recovery only counts eligible saved boards and survives a denied 
  for(let i=0;i<62;i++)X.saveSoloRecord(storage,{...state,arenaRun:run('arena-'+i)},'arena-'+i);
  assert.equal(await check(state),true);
  assert.equal(record().games,63);
+ for(let i=0;i<60;i++)X.saveSoloRecord(storage,state,'other-'+i,'relay.match.v7:acct:b');
+ assert.equal(await check(state),true);
+ assert.equal(record().games,123,'returning to a guest board after 60 account matches must not count it twice');
 });
 
 test('A named rival result survives reload and a refused write without entering ordinary solo totals',async t=>{

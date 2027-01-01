@@ -5,6 +5,7 @@ import * as E from './engine.js';
 
 export const REPLAY_BYTES=128*1024;
 const MAX_ORDERS=768;
+const DECK_SIZE=14;
 const sides=['S','N'];
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const uint=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -22,13 +23,13 @@ function same(actual,expected){
 function inCatalog(source,run){
  if(source.familyVersion===undefined)return E.C.familyVersion===1?E.withLegacy(run):run();
  check(source.familyVersion===1&&E.C.familyVersion===1&&source.objective==='assault');
- return run();
+ return E.withMatchRules(source,run);
 }
 function readDeck(source,team){
  const {characterIds:characters,faction}=source.players[team],size=source.objective==='assault'?4:3;
  check(Array.isArray(characters)&&characters.length===size&&characters.every(id=>typeof id==='string'&&Object.hasOwn(E.CH,id)));
  const cards=[];
- for(let i=0;i<14;i++){
+ for(let i=0;i<DECK_SIZE;i++){
   const {owner,definitionId:id}=source.cardInstances[team+':c'+i];
   check(owner===team&&typeof id==='string'&&Object.hasOwn(E.CA,id));
   cards.push(id);
@@ -43,15 +44,27 @@ function readDeck(source,team){
 // immutable match choices without rebuilding or changing either snapshot.
 export function checkSavedBattle(initial,state){
  check(['assault','heist'].includes(initial.objective)&&['solo','local'].includes(initial.mode));
- for(const key of ['familyVersion','contentHash','mapId','mode','objective','deploymentMode','firstTeam'])
+ for(const key of ['familyVersion','turnRulesVersion','contentHash','mapId','mode','objective','deploymentMode','firstTeam'])
   check(initial[key]===state[key]);
  check(E.compatibleContent(initial)&&E.compatibleContent(state));
- for(const s of [initial,state])check(s.familyVersion===1?object(s.family):s.family===undefined);
+ for(const s of [initial,state]){
+  check(sides.includes(s.activeTeam)&&sides.includes(s.firstTeam));
+  check(s.familyVersion===1?object(s.family):s.family===undefined);
+  check(Array.isArray(s.history)&&s.history.length===s.nextCommandSequence&&
+   s.history.every(c=>object(c)&&typeof c.type==='string'&&c.type.length>0));
+ }
+ check(initial.history.length===0);
  inCatalog(initial,()=>{
   for(const team of sides){
    const deck=readDeck(initial,team);
    check(same(deck,readDeck(state,team)));
    for(const s of [initial,state]){
+    const {hand,drawPile,discardPile}=s.players[team];
+    check([hand,drawPile,discardPile].every(Array.isArray));
+    // One build card can be attached to both halves of a phase gate.
+    const cards=new Set([...hand,...drawPile,...discardPile,...E.structures(s,team).map(b=>b.cardId)]);
+    check(cards.size===DECK_SIZE);
+    for(let i=0;i<DECK_SIZE;i++)check(cards.has(team+':c'+i));
     for(const id of deck.characters){
      const unit=s.units[team+':'+id];
      check(unit.characterId===id&&unit.team===team&&unit.familyVersion===s.familyVersion);
@@ -79,6 +92,9 @@ function opening(source){
   check([...hand,...drawPile].every(id=>ids.delete(id))&&!ids.size);
   p.hand=[...hand];p.drawPile=[...drawPile];clean.rngByTeam[t]=rng;
  }
+ // Pre-versioned recordings retain their original charge and expiry rules.
+ if(source.turnRulesVersion===undefined)delete clean.turnRulesVersion;
+ else check(source.turnRulesVersion===clean.turnRulesVersion);
  clean.contentHash=source.contentHash;
  check(E.compatibleContent(clean));
  E.invariants(clean);
@@ -87,7 +103,7 @@ function opening(source){
 
 const orders={
  end:[],concede:['team'],cycle:['cardId'],thaw:['targetId'],ultimateSignal:['targetId'],
- deploy:['unitId','hex','cost','deployments'],basic:['actorId','action','hex','path','targetId'],
+ construct:['actorId','hex'],deploy:['unitId','hex','cost','deployments'],basic:['actorId','action','hex','path','targetId'],
  general:['actorId','targetId'],play:['actorId','cardId','mode','targetId','targetIds','recipientId','path','hex','hexes'],
  structure:['actorId','action','buildingId','targetId'],travel:['actorId','buildingId','exitId','hex'],
  mantleOrder:['actorId','kind','plan']
@@ -139,7 +155,7 @@ function withinLimit(text){
  check(typeof text==='string'&&text.length<=REPLAY_BYTES&&new TextEncoder().encode(text).length<=REPLAY_BYTES);
 }
 export function encodeReplay(source,state){
- check(source.familyVersion===state.familyVersion&&source.contentHash===state.contentHash&&
+ check(source.familyVersion===state.familyVersion&&source.turnRulesVersion===state.turnRulesVersion&&source.contentHash===state.contentHash&&
   source.mapId===state.mapId&&source.objective===state.objective&&source.mode===state.mode);
  const commands=state.history;
  const {initial,final}=rebuild(source,commands);

@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import * as E from '../dist/engine.js';
 import {RankedRoom} from '../dist/ranked-online.js';
+import {openAccountCollectionUI} from '../dist/progression/account-ui-session.js';
 import content from '../dist/content.json' with {type:'json'};
 import {createBot} from '../dist/bot.js';
 import {grantMissing,validateCollection} from '../dist/progression/collection.js';
@@ -365,6 +366,47 @@ test('AI loadout numbers use actual effective card levels and shared arena cap, 
  assert.equal(r.room.botLevel,4);assert.equal(r.room.state.collectionRules.cap,4);assert.equal(fstate.initial.collectionRules.kind,'ranked-ai');
  for(const u of Object.values(fstate.initial.units).filter(u=>!u.isGeneral))assert.equal(u.training.level,4);
  for(const card of Object.values(fstate.initial.cardInstances))assert.equal(card.training.level,4);
+});
+
+// Some mobile browsers expose getRandomValues but no randomUUID.
+for(const action of ['starter','battle'])test('Without randomUUID a player can save a '+action+' choice exactly once',async t=>{
+ const f=fixture(t),username='maple';
+ const token=action==='starter'?await f.signup(username):await owned(f,username);
+ const account={session:{username,token},read(){return this.session;}};
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{getRandomValues:crypto.getRandomValues.bind(crypto)}});
+ t.after(()=>Object.defineProperty(globalThis,'crypto',original));
+ const ids=[];
+ const send=async(path,body)=>{
+  const r=await f.request(path,token,body??undefined);
+  assert.equal(r.statusCode,200,r.error);
+  if(body?.requestId){
+   ids.push(body.requestId);
+   if(ids.length===1)throw Error('lost acknowledgement');
+  }
+  return r;
+ };
+ if(action==='starter'){
+  const ui=await openAccountCollectionUI({account,loaded:{content,catalog:c,engine:E},request:send});
+  t.after(()=>ui.close());
+  await ui.chooseCampaignStarter('robots');
+  // The subsequent inventory refresh may also advance daily rewards.
+  const saved=await f.h.collections.loadAccountCollection(username);
+  assert.equal(saved.commandReceipts.filter(x=>x.id===ids[0]).length,1);
+  assert.equal(ui.snapshot().revision,saved.revision);
+  assert.equal(ui.campaign().needsStarter,false);
+ }else{
+  const client=new RankedRoom({account,request:body=>send('/api/ranked',body)});
+  t.after(()=>client.stop());
+  await client.start({mode:'solo'});
+  const before=client.room.revision;
+  await assert.rejects(client.command({type:'end'}),/retry/);
+  await client.poll();
+  assert.equal(client.room.revision,before+1);
+  assert.equal(client.session.pending,null);
+ }
+ assert.match(ids[0],/^[0-9a-f-]{36}$/);
+ assert.deepEqual(ids,[ids[0],ids[0]]);
 });
 
 for(const [mode,stageId] of [['campaign','squirrels-stash-keepers'],['arena','fence-runners'],['solo',undefined]]){

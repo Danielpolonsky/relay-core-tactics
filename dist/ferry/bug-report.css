@@ -1,7 +1,13 @@
 /* On a phone the report tab owns its own row. On a wide display it sits
    in the unused margin outside the game. Only the button accepts input. */
 html.reports-on{--report-gap:36px;--report-top:calc(env(safe-area-inset-top,0px) + var(--report-gap))}
-@media(min-width:820px){html.reports-on{--report-gap:0px}}
+@media(min-width:820px){html.reports-on:not(:has(#update-chip:not([hidden]))){--report-gap:0px}}
+/* Never place a version change over the player's hand or replay controls. */
+html.reports-on #update-chip{
+ top:calc(env(safe-area-inset-top,0px) + 2px);left:calc(env(safe-area-inset-left,0px) + 6px);
+ bottom:auto;transform:none;z-index:2147483646;box-sizing:border-box;height:32px;
+ padding:3px 9px;font-size:12px;letter-spacing:normal;box-shadow:none
+}
 @layer lanternHome{
  html.reports-on body.ferry-ui{
   --sky:calc(100dvh - var(--report-top) - env(safe-area-inset-bottom,0px))!important;

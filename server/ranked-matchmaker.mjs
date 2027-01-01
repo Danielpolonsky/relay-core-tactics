@@ -30,9 +30,13 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   const q=old?.data||empty();check(q.version===1&&q.entries&&q.tickets,503,'Matchmaking data unavailable');
   return {q,etag:old?.etag??null};
  }
+ function expired(x,at){
+  return stale(x)||(['queued','changing-arena'].includes(x.status)&&x.expiresAt<=at)||
+   ((x.status==='abandoned'||x.status==='ended'&&x.settled===true)&&x.updatedAt+RESULT_RETENTION<=at);
+ }
  function cleanup(q,at){
   for(const [owner,x] of Object.entries(q.entries)){
-   if(stale(x)||['queued','changing-arena'].includes(x.status)&&x.expiresAt<=at||(x.status==='abandoned'||x.status==='ended'&&x.settled===true)&&x.updatedAt+RESULT_RETENTION<=at)delete q.entries[owner];
+   if(expired(x,at))delete q.entries[owner];
   }
   const referenced=new Set(Object.values(q.entries).filter(x=>x.ticketId).map(x=>x.ticketId));
   for(const k of Object.keys(q.tickets))if(!referenced.has(k))delete q.tickets[k];
@@ -51,7 +55,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   }
   fail(503,'Matchmaking is busy; retry shortly.');
  }
- const getEntry=async owner=>{const x=owned((await load()).q.entries,owner);return stale(x)||x&&['queued','changing-arena'].includes(x.status)&&x.expiresAt<=now()?null:x;};
+ const getEntry=async owner=>{const x=owned((await load()).q.entries,owner);return x&&expired(x,now())?null:x;};
  async function ticketById(id){
   if(!safeKey(id))return null;
   const {q}=await load(),t=owned(q.tickets,id);if(!t)return null;

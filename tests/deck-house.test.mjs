@@ -54,7 +54,9 @@ test('only earned reserves appear, including collected crew from locked factions
  const state=id=>({fuse:'owned',sig_scatterburst:'owned',stalker:'faction-locked'}[id]||'locked');
  const all=render({collectionState:state},{crewState:state}).split('id="relay-dc-cards"')[1].split('id="relay-dc-my"')[0];
  assert.equal((all.match(/data-lineup-info=/g)||[]).length,92);
- assert.equal((all.match(/data-def-info=/g)||[]).length,183);
+ const rendered=[...all.matchAll(/data-def-info="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(rendered.sort(),[...content.cards.filter(c=>!c.legacy).map(c=>c.id),'sig_scatterburst'].sort());
+ assert.equal(rendered.length,195);
  assert.match(all,/data-lineup-info="stalker"/);
  assert.match(all,/data-lineup-info="fuse"/);
  assert.match(all,/data-def-info="sig_scatterburst"/);

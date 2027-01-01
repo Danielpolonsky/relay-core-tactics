@@ -66,7 +66,8 @@ export function createAudio(prefs,makeSound=RelaySound){
    const hits=events.filter(e=>e.type==='damage')
    const amount=Math.max(0,...hits.map(e=>e.amount-(e.absorbed||0)))
    if(hits.length)cue(!amount?'block':amount>=3?'heavy':'hit')
-   for(const k of ['heal','shield','chill','freeze','thaw','shatter','ko'])if(has(k))cue(k)
+   for(const k of ['heal','shield','chill','freeze','thaw','shatter','build'])if(has(k))cue(k)
+   if(has('ko')||has('buildingDestroyed'))cue('ko')
   }
  }
  function hide(value){

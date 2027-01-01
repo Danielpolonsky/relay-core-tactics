@@ -1,6 +1,5 @@
-// Relay rarity catalog: presentation metadata only.
-// Based on dist/content.json at 2effb2a62c95116be50162f220487411121bdf65.
-// Rarity does not affect game rules, costs, deck limits, or availability.
+// Collection rarity selects the discovery threshold and copy curve.
+// It does not change printed energy costs or deck limits.
 // Common/uncommon represent fundamentals; rare/epic mark specialized and swing
 // plays; legendary marks signature faction moments and the four generals.
 function fromTiers(tiers) {
@@ -26,8 +25,19 @@ export const RARITY_META = Object.freeze({
   legendary: Object.freeze({ id: 'legendary', label: 'Legendary', shape: 'crown', color: '#e9a53a', ink: '#362108', light: '#ffe3a2' }),
 });
 
+// New standalone constructions share one rarity with their printed order.
+// Only the order can drop or spend copies. Builder-only structures are units below.
+const forts = {
+  common: ['shell_nursery', 'briar_fence', 'rime_spire'],
+  uncommon: ['nut_granary', 'hearth_lodge', 'snow_bastion'],
+  rare: ['tendril_pit', 'quill_ballista', 'shard_mortar'],
+  epic: ['signal_press', 'fang_bloom', 'weather_station'],
+};
+const constructionCards = tier => forts[tier].map(id => 'build_' + id);
+
 export const CARD_RARITY = fromTiers({
   common: [
+    ...constructionCards('common'),
     // Family orders keep the rarity of the order they replace.
     'family_spark', 'family_patch', 'family_volt', 'family_bastion', 'family_gantry',
     'family_ram', 'family_vesper', 'family_puffball', 'family_tick', 'family_barnacle',
@@ -53,6 +63,7 @@ export const CARD_RARITY = fromTiers({
     'sig_scout_ambush', 'sig_sleet_read', 'sig_tag', 'sig_vesper_seed', 'sig_volt_capacitor',
   ],
   uncommon: [
+    ...constructionCards('uncommon'),
     // Family orders keep the rarity of the order they replace.
     'family_relay', 'family_coil', 'family_solder', 'family_hook', 'family_rook', 'family_ohm',
     'family_brood', 'family_oracle', 'family_cuckoo', 'family_nexus', 'family_grafter',
@@ -89,6 +100,7 @@ export const CARD_RARITY = fromTiers({
     'sig_willow_trail', 'sig_wisp_veil',
   ],
   rare: [
+    ...constructionCards('rare'),
     // Family orders keep the rarity of the order they replace.
     'family_loom', 'family_glint', 'family_parallax', 'family_prism', 'family_molt',
     'family_mycel', 'family_leech', 'family_lichen', 'family_hickory', 'family_bracken',
@@ -113,6 +125,7 @@ export const CARD_RARITY = fromTiers({
     'sig_waykeeper_decoy', 'sig_whiteout_deepfreeze', 'sig_whiteout_veil', 'sig_wisp_rift',
   ],
   epic: [
+    ...constructionCards('epic'),
     // Family orders keep the rarity of the order they replace.
     'family_architect', 'family_gyre', 'family_cordyx', 'family_gulper', 'family_hail',
     'family_aurora', 'family_hush', 'family_longcoil',
@@ -143,6 +156,7 @@ export const CARD_RARITY = fromTiers({
 
 export const UNIT_RARITY = fromTiers({
   common: [
+    ...forts.common, 'field_kitchen',
     'sprat',
     'tusk',
     'pitcher',
@@ -158,6 +172,7 @@ export const UNIT_RARITY = fromTiers({
     'wisp', 'zip',
   ],
   uncommon: [
+    ...forts.uncommon, 'weld_station', 'brood_lantern',
     'brume',
     'lancet',
     'tallow',
@@ -177,6 +192,7 @@ export const UNIT_RARITY = fromTiers({
     'oracle', 'rook', 'spore_organ', 'thorn', 'tuck', 'waykeeper',
   ],
   rare: [
+    ...forts.rare, 'ice_cairn', 'hail_bell',
     'toll',
     'cairn',
     'hickory',
@@ -189,6 +205,7 @@ export const UNIT_RARITY = fromTiers({
     'rimeguard', 'tunnel_entrance', 'whiteout',
   ],
   epic: [
+    ...forts.epic,
     'hush',
     'aurora',
     'tamarack',

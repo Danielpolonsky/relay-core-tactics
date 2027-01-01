@@ -274,3 +274,22 @@ test('an interrupted nested choice cannot exceed the emergency reducer budget',(
  assert.equal(action.type,'play');
  E.invariants(E.apply(s,action));
 });
+
+for (const policy of [edgeBotOrder,chooseAction]) {
+ test(policy.name+' can plan from the bank of a real Tallow shelf',()=>{
+  const s=position(['sextant','tallow','fresnel','zip'],'S',{mapId:'atrium'})
+  const a=s.units['S:tallow']
+  a.position={q:-3,r:0}
+  isolate(s,'tallow')
+  const {state:w}=E.legalActions(s,{mode:'printed',cardId:s.players.S.hand[0],withStates:true})
+   .find(({action})=>action.hex.q===-4&&action.hex.r===1)
+  isolate(w)
+  const u=w.units['S:zip']
+  u.position={q:-4,r:3}
+  u.basicMoveTurn=null
+  E.invariants(w)
+  const shelf=w.family.ice.shelves[0].tiles
+  assert.ok(shelf.some(p=>E.dist(p,u.position)===1))
+  checked(w,policy)
+ })
+}

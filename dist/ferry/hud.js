@@ -41,6 +41,10 @@ export function castCardBack(rect,target,faction){
 }
 const display=(title,effect,extra='')=>({title:escape(title),effect:escape(effect),extra:escape(extra)})
 function decision(s,a,ability,describe,name){
+ if(a.type==='construct'){
+  const plan=constructionFor(s,s.units[a.actorId])
+  if(plan)return display('Build',plan.name,plan.maxHealth+' HP · Ready next turn')
+ }
  const target=name(a.targetId||a.targetIds?.[0])
  if(a.type==='general'&&ability?.name==='War Protocol'){
    const changes=$('#preview')?.textContent||''
@@ -96,6 +100,7 @@ function mount(showReturns){
  <svg aria-hidden="true" class="ferry-paint" id="ferry-head" viewBox="0 0 400 160"></svg>
  <svg aria-hidden="true" class="ferry-paint" id="ferry-dock" viewBox="0 0 400 264"></svg>
  <svg aria-hidden="true" class="ferry-paint" id="ferry-cycle" viewBox="0 0 400 264"></svg>
+ <button id="ferry-construct" type="button" class="ferry-hit" hidden>Build</button>
  <button id="ferry-reserves" class="ferry-hit" type="button">Rival reserves</button>
  <div id="ferry-notice" role="status" hidden></div>
  <button type="button" id="ferry-rules" class="ferry-hit" hidden>Rules</button>
@@ -183,7 +188,30 @@ function showLedger(options){
    else if(e.target.closest('.fl-journal'))journal()
  }
 }
-export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,cardCost,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial,view,selectedBuilding,linkify,log,journal,inspect,portrait}){
+// This is an order belonging to a deployed crew member, independent of the
+// hand and of their signature. Only the engine chooses legal building sites.
+function constructionFor(s,actor){
+ if(s.familyVersion!==1||!E.isAssault(s)||s.phase!=='actions'||!actor?.position||actor.team!==s.activeTeam)return
+ return E.C.buildings?.find(b=>b.builderId===actor.characterId&&b.faction===s.players[actor.team].faction)
+}
+const constructed=actor=>actor.builtDeployment===(actor.deployments??1)
+export function renderConstruction(s,actor,available,linkify){
+ const plan=constructionFor(s,actor),instruction=$('#instruction')
+ if(!plan)return
+ const player=s.players[actor.team],standing=E.structures(s,actor.team)
+ const reason=constructed(actor)?'Already built this deployment.':
+  E.frozen(s,actor)?'Thaw this builder first.':
+  player.energy<plan.energy?'Need '+plan.energy+' energy.':
+  standing.some(b=>b.characterId===plan.id)?plan.name+' is already in play.':
+  standing.length>=E.C.rules.buildingLimits[player.faction]?'Building limit reached. Dismantle one first.':
+  'No legal building site in sight.'
+ instruction.textContent=available.length?'Tap a highlighted hex to build.':reason
+ instruction.classList.toggle('warn',!available.length)
+ $('#selected-details').innerHTML='<div class="sel-card"><div class="sel-head"><strong>'+escape(plan.name)+'</strong></div>'+
+  '<p class="selected-card-text open">'+escape(plan.maxHealth)+' HP · Range 2 · Once per deployment. Ready next turn. '+linkify(plan.text)+'</p></div>'
+}
+
+export function paintHUD({onConstruct,state:s,team,human,budget,mode,actorId,order,selected,cardCost,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial,view,selectedBuilding,linkify,log,journal,inspect,portrait}){
  mount(showReturns)
  showLedger({s,view,log,journal,inspect,portrait,actorId})
  const b=document.body, heist=!E.isAssault(s), paid=s.deploymentMode==='paid'
@@ -214,14 +242,26 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  if(!owner.hidden)owner.textContent=$('#turn-who')?.textContent||'Rival turn'
  $('#ferry-rules').hidden=paid||!!option||!!replay||!!tutorial
  const actor=s.units[actorId]
- const cost=!selected?0:mode==='deploy'&&actor?E.deployCost(s,actor):mode==='general'?ability?.energy:cardCost??(mode?1:0)
+ const plan=constructionFor(s,actor)
+ const build=$('#ferry-construct')
+ const offer=plan&&mode==='step'&&human&&selected&&!option&&!scene&&!tutorial&&!replay&&!cycleMode&&onConstruct
+ build.hidden=!offer
+ build.onclick=null
+ if(offer){
+  const spent=constructed(actor)
+  build.disabled=spent
+  build.title='Build '+plan.name+' · '+plan.energy+' energy · '+(spent?'Already built this deployment':'Once per deployment')
+  build.setAttribute('aria-label',build.title)
+  if(!spent)build.onclick=()=>onConstruct(actor.id)
+ }
+ const cost=!selected?0:mode==='construct'&&plan?plan.energy:mode==='deploy'&&actor?E.deployCost(s,actor):mode==='general'?ability?.energy:cardCost??(mode?1:0)
  const cycle=!$('#cycle-side').hidden&&!option?(cycleMode?'Cancel':'Cycle'):null
  const canThaw=actor&&['step','jab','handoff'].includes(mode)&&E.cold(s,actor)&&actor.team===view
  const thaw=!$('#thaw-command').hidden&&(!selected||canThaw)&&!option
  const round=Math.max(1,Math.ceil(s.globalTurn/2))
  const slip=orderSlip(mode!=='step'&&selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
  b.classList.toggle('f-slip',slip)
- const {header,dock,cycle:pool}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,ability,paid,energy,budget,cost,mode,thaw,cycle,cycled:own.cyclesUsed>0,selected,slip,confirm:option,human,used,heist,locked:!me&&!heist})
+ const {header,dock,cycle:pool}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,ability,paid,energy,budget,cost,mode,thaw,build:offer&&{energy:plan.energy,spent:build.disabled},cycle,cycled:own.cyclesUsed>0,selected,slip,confirm:option,human,used,heist,locked:!me&&!heist})
  draw($('#ferry-head'),header)
  draw($('#ferry-dock'),dock)
  draw($('#ferry-cycle'),pool)
@@ -245,7 +285,7 @@ export function paintHUD({state:s,team,human,budget,mode,actorId,order,selected,
  b.classList.toggle('f-puzzle',!!scene)
  b.classList.toggle('f-replay',!!replay)
  const note=$('#ferry-notice'), ins=$('#instruction')
- const custom=!tutorial&&!replay&&!option&&(selected&&ins.classList.contains('warn')||scene||cycleMode||(selected&&mode==='printed')||
+ const custom=!tutorial&&!replay&&!option&&(selected&&ins.classList.contains('warn')||scene||cycleMode||(selected&&['printed','construct'].includes(mode))||
     (selected&&(!actorId||!actor?.position&&mode!=='deploy')))
  note.hidden=!custom||!ins.textContent||!!(canThaw&&slip&&E.frozen(s,actor))
  note.textContent=note.hidden?'':slip&&ins.textContent==='Choose the unit that acts.'?

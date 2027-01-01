@@ -8,7 +8,8 @@ const git=(...args)=>execFileSync('git',args,{cwd:path.dirname(root),maxBuffer:6
 // Recent release fixtures include a real guest guide checkpoint.
 const tide=process.argv.includes('--tide'),gatehouse=tide||process.argv.includes('--gatehouse'),battle=gatehouse||process.argv.includes('--battle'),pause=process.argv.includes('--pause'),pages=process.argv.includes('--pages')
 const playtest=battle||pause||pages||process.argv.includes('--playtest')
-const base=tide?'37026edaba983569339f7e9017037e229ea8052a':gatehouse?'d7eb921d03208258f270ccad809e1e26e2b4d188':battle?'d9c81c97838ca5a1e245e0faef2086ce2ce8da75':pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
+const fromMain=process.argv.includes('--from-main')
+const base=fromMain?(process.argv.includes('--v157')?'4be7238b2dc034cd593d28a30d574b1153c7646b':'29d0a0befe18cd763fece3ed832b58a0ce3e418c'):tide?'37026edaba983569339f7e9017037e229ea8052a':gatehouse?'d7eb921d03208258f270ccad809e1e26e2b4d188':battle?'d9c81c97838ca5a1e245e0faef2086ce2ce8da75':pause?'5300c4b0db2b58efd8c0f9c69b31b1b1b976e4ed':pages?'9c3166fc9ef91b5b3fb78b300057902cd04b36e2':playtest?'e765a072cb29a86d2b29f7e8a181452608130b1a':process.argv.includes('--dock')?'62db366':'9df0038'
 const added=new Set(git('diff','--name-only','--diff-filter=A',base,'--','dist').toString().trim().split('\n').filter(Boolean).map(name=>name.slice(5)))
 const prior=new Map()
 for(const name of git('diff','--name-only','--diff-filter=MD',base,'--','dist').toString().trim().split('\n').filter(Boolean)){
@@ -37,11 +38,16 @@ async function run(){
   fs.createReadStream(target).on('error',e=>res.destroy(e)).pipe(res)
  })
  try{
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  await new Promise(resolve=>server.listen(4201,'127.0.0.1',resolve))
   const origin='http://127.0.0.1:'+server.address().port
   browser=await playwright.chromium.launch({...browserLaunchOptions(),args:['--disable-gpu','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   await ctx.route(url=>url.origin!==origin,route=>route.abort())
+  // Main now gates practice on First Battle. Exercise the upgrade of a returning guest.
+  if(fromMain)await ctx.addInitScript(()=>{
+   const key='relay.school.1:guest:'
+   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({enabled:false,seen:['battle:1','training:ready']}))
+  })
   const page=await ctx.newPage()
   page.setDefaultTimeout(150000)
   page.on('pageerror',error=>errors.push(error.message))
@@ -80,7 +86,7 @@ async function run(){
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:120000})
    assert.deepEqual(await page.evaluate(()=>caches.keys()),[current])
-   await tap('#first-tutorial-skip')
+   if(!fromMain)await tap('#first-tutorial-skip')
    await page.waitForSelector('#battle')
    phase='offline'
    await ctx.setOffline(true)
@@ -180,7 +186,8 @@ async function run(){
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:240000})
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[oldVersion])
   console.log('Installed',oldVersion)
-  for(const id of ['first-tutorial-skip','battle','play-practice','start-match'])await tap('#'+id)
+  if(!fromMain)await tap('#first-tutorial-skip')
+  for(const id of ['battle','play-practice','start-match'])await tap('#'+id)
   await page.locator('.deploy-card.ready').first().waitFor()
   const original=await save()
   assert(original)
@@ -211,21 +218,32 @@ async function run(){
   assert.equal(await update(),'activated')
   console.log('Activated',current)
   await page.locator('#update-chip').waitFor()
+  const bytes=await page.evaluate(async key=>{
+   const cache=await caches.open(key)
+   let n=0
+   for(const request of await cache.keys())n+=(await (await cache.match(request)).arrayBuffer()).byteLength
+   return n
+  },current)
+  console.log('Installed bytes including cached optional art',bytes)
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[current])
   for(const name of [...prior.keys(),...added]){
    if(name==='sw.js'||!fs.existsSync(path.join(root,name)))continue
+   if(/^(about|privacy|google-auth)\//.test(name)){
+    assert.equal(await page.evaluate(async name=>!!await caches.match(name),name),false,'online-only page '+name)
+    continue
+   }
    const actual=await page.evaluate(async ({name,current})=>{
     const response=await (await caches.open(current)).match(name)
     if(!response?.ok)throw new Error('Missing installed asset '+name)
     const bytes=await response.arrayBuffer()
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
-   },{name,current})
+   },{name:name==='campaign/index.html'?'campaign/':name,current})
    const expected=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest()
    assert.deepEqual(actual,[...expected],'stale bytes: '+name)
   }
   // The home URL has its own cache entry. A stale shell here can omit new
   // styles even when the copy at index.html is correct.
-  if(battle){
+  if(battle||fromMain){
    const shell=await page.evaluate(async version=>{
     const response=await (await caches.open(version)).match('./')
     if(!response?.ok)throw Error('Missing installed home URL')
@@ -237,6 +255,14 @@ async function run(){
   await Promise.all([page.waitForEvent('domcontentloaded'),tap('#update-chip')])
   await page.locator('#battle').waitFor()
   assert.equal(await save(),original)
+  if(fromMain){
+   await tap('.art-settings summary')
+   const version='v'+require('../package.json').version
+   assert.equal(await page.locator('.log-settings .relay-version').innerText(),version)
+   console.log('Settings on 390x844',version)
+   if(process.env.RELAY_SHOTS)await page.screenshot({path:process.env.RELAY_SHOTS+'/settings.png'})
+   await tap('.log-dismiss')
+  }
   await offline()
   assert.equal(await save(),original)
   console.log('Resumed after upgrade offline')

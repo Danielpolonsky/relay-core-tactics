@@ -27,6 +27,8 @@ const rules={
   "brambleRelease|":"actorId type",
   "concede|":"team type",
   "cycle|":"cardId type",
+  "construct|":"type actorId hex",
+  "construct|hex":"q r",
   "deploy|":"mantle crewEvolution hex type unitId",
   "deploy|crewEvolution":"helperId hex id sourceId targetId",
   "deploy|crewEvolution.hex":"q r",

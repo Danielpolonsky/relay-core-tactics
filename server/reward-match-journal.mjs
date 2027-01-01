@@ -27,7 +27,7 @@ const canonical=x=>x===null||typeof x!=='object'?(JSON.stringify(x)??'null'):Arr
 const digest=x=>createHash('sha256').update(canonical(x)).digest('hex');
 const key=id=>'reward-matches/'+id;
 export const matchIdFor=authorizationId=>'reward:'+createHash('sha256').update('relay-server-ticket:'+authorizationId).digest('hex').slice(0,40);
-const PLAYER_ACTIONS=new Set(['basic','general','play','deploy','structure','travel','thaw']);
+const PLAYER_ACTIONS=new Set(['basic','general','play','deploy','construct','structure','travel','thaw']);
 const EXTRA_ACTIONS=new Set(['mantleOrder','passiveOrder','bloomOrder','nominateMender','brambleRelease','packTransfer','ownedBrambleMove']);
 const COMMAND_TYPES=new Set([...PLAYER_ACTIONS,...EXTRA_ACTIONS,'ultimateSignal','end','cycle','concede']);
 const HOSTILE=new Set(['damage','chill','freeze','spore','mark','root']);

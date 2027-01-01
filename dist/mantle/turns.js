@@ -220,9 +220,9 @@ export const turns={
   if(u.shield){if(!h('3a'))return;u.m.skipMove=turn()+2}
   shield(h('2a')&&pick(xs.filter(E.isCrew),'Share',true,u)||u)
  },
- attackField(a,p){
+ attackField(a,p,range=this.E.jabRange(a)){
   const {E,s,D,turn,hit}=this,f=E.onMap(s,p)
-  E.need(f&&D(a,p)<=E.jabRange(a)&&E.los(s,a.position,p)&&!(f.kind==='Double'&&f.team===a.team))
+  E.need(f&&D(a,p)<=range&&E.los(s,a.position,p)&&!(f.kind==='Double'&&f.team===a.team))
   f.hp-=E.jabPower(a);E.stat(a).jab=turn()
   if(f.hp<=0){this.drop(f);if(f.explode)for(const t of this.adj(p))hit(this.get(f.owner),t)}
  },

@@ -189,7 +189,7 @@ export const tips={
  ready:'A spent basic order is ready again. Using it still costs energy.',
  field:'A trap waits on the board. Inspect its source to see who triggers it and when it expires.',
  decoyTriggered:'Decoy Drey hits approaching enemy crew once, then disappears.',
- build:'A building activates at the start of your next turn if it survives. Its card stays attached until removal.',
+ build:'Buildings activate next own turn. Played plans stay attached. Crew can Build once per deployment without a card.',
  buildingReady:'Select a completed building to check its actions. Hold to inspect health and automatic effects.',
  travel:'Paired travel spends a Move and 1 energy. Both Gates need power. Core carriers cannot travel.',
  disconnected:'Reconnect a turret or cannon to Mechanarch, Volt or a Generator to fire.',

@@ -4,6 +4,7 @@ import * as E from './engine.js';
 import {rulesHeaders,checkSnapshot,refreshMessage} from './family/online-rules.js';
 import {Account} from './account.js';
 import {claimOrder} from './extras.js';
+import {localSaveId} from './local-save-id.js';
 export class RankedRoom{
  constructor({account=new Account(),changed=()=>{},connection=()=>{},request=null,deferAI=()=>false}={}){
   this.account=account;this.owner=account.session?.username?.toLowerCase();this.token=account.session?.token;
@@ -68,7 +69,13 @@ export class RankedRoom{
  accept(v,started=false){
   if(!v||!['idle','queued','matched','abandoned'].includes(v.status)||v.status==='matched'&&!v.room?.state)throw Error('Invalid match authority response.');
   if(v.owner&&v.owner!==this.owner)throw Error('Wrong account match.');
-  if(v.room&&this.room&&v.room.id===this.room.id&&v.room.revision<this.room.revision)return this.latest;
+  if(v.room&&this.room&&v.room.id===this.room.id){
+   if(v.room.revision<this.room.revision)return this.latest;
+   // Settlement can advance without another move. A delayed pending poll
+   // must not erase the receipt already shown for this final position.
+   if(v.room.revision===this.room.revision&&this.room.phase==='ended'&&
+     this.latest.rewardPending===false&&this.latest.reward&&v.rewardPending)return this.latest;
+  }
   const fresh=!!(v.room?.phase==='playing'&&v.room.revision===0&&(started||this.latest.status==='queued'));
   this.latest=v;this.room=v.room||null;this.failures=0;
   this.changed(v,fresh);
@@ -81,6 +88,7 @@ export class RankedRoom{
  // Read the slot before requesting the assignment. A reply can retire
  // this exact order, never a newer one written while the request ran.
  async enter(body=null){
+  const epoch=this.epoch;
   this.running=true;
   try{
    this.cleanResolved();
@@ -98,7 +106,7 @@ export class RankedRoom{
     try{await this.flush();}catch{/* A failed delivery remains eligible for polling. */}
    }
    this.pollLater();return this.latest;
-  }catch(e){if(e.status===412)throw e;this.failures++;this.setConnection('reconnecting');this.pollLater();throw e;}
+  }catch(e){if(epoch!==this.epoch||e.status===412)throw e;this.failures++;this.setConnection('reconnecting');this.pollLater();throw e;}
  }
  resume(){return this.enter();}
  queue(deckId){return this.enter({op:'queue',...(deckId?{deckId}:{})});}
@@ -132,7 +140,7 @@ export class RankedRoom{
   if(this.session.pending||this.sending)throw Error('Your last move is still syncing.');
   if(!this.room?.id||this.latest.status!=='matched')throw Error('No authenticated match.');
   const epoch=this.epoch;
-  const pending={op:'command',matchId:this.room.id,revision:this.room.revision,requestId:globalThis.crypto.randomUUID(),command:structuredClone(command)};
+  const pending={op:'command',matchId:this.room.id,revision:this.room.revision,requestId:localSaveId(),command:structuredClone(command)};
   const claim=claimOrder(this.key,()=>{
    this.check();this.cleanResolved();
    if(epoch!==this.epoch||pending.matchId!==this.room?.id||pending.revision!==this.room.revision)throw Error('Match changed. Check your move.');

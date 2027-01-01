@@ -1,6 +1,7 @@
 // Crew showroom cabinet: presentation only. All ownership, costs and decisions come
 // from the actual collection controller and immutable authored catalog.
 import {robot} from '../art.js';
+import {builderNote} from '../ferry/field.js';
 import {ferrySheet,insignia,levelFrameHint,inspectionHarbor,evolutionPrint} from '../ferry/insignia.js';
 import {RARITY_META} from '../rarity.js';
 import {evolutionArtHTML,evolutionArtKinds} from './evolution-art.js';
@@ -74,6 +75,7 @@ function header(c,v,api,busy){
  <div class="cp-statline">${stats(c,v)}</div>
  <div class="cp-levelrow"><span class="cp-levelchip">${img('star')}<b class="cp-ink-line" aria-label="${owned?'Level '+v.level:'Locked'}">${owned?levelInk(v.level):'Locked'}</b></span><div class="cp-balance">${img('copies')}<div><b class="cp-ink-line" aria-label="${esc(copies)}">${v.copiesRequired==null?esc(copies):ink('copies-word','Copies:',11.5)+gap(3)+numerals(v.copiesOwned,12,'copy')+numerals('/',12)+numerals(v.copiesRequired,12,'copy')}</b>${bar(v.status==='max'?1:found?v.discoveryCopies:v.copiesOwned,v.status==='max'?1:found?v.discoveryRequired:v.copiesRequired||1)}</div></div></div>
  <button type="button" class="cp-passive" data-cp-action="passive-details" aria-label="Read ${esc(c.passive?.name||c.role)} details and associated crew spells"${disabled(busy)}>${img('passive')}<div class="cp-passive-copy"><strong>${esc(c.passive?.name||c.role)}</strong><div class="cp-passive-meta"><small>Always active</small></div><p class="cp-body-ink">${passiveInk(c,v)}</p></div></button>
+ ${owned?builderNote(api.content.buildings?.find(b=>b.builderId===c.id)):''}
  </section>`;
 }
 function tabs(tab,busy,general=false){if(general)return `<div class="cp-tabs cp-general-tabs" role="tablist" aria-label="General progression">${['upgrade','evolution'].map(k=>`<button type="button" class="cp-tab" role="tab" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" ${disabled(busy)}>${k==='upgrade'?'Training':'Evolution'}</button>`).join('')}</div>`;return `<div class="cp-tabs" role="tablist" aria-label="Crew progression" data-current="${tab}">${TABS.map(k=>`<button class="cp-tab" role="tab" type="button" data-cp-tab="${k}" aria-selected="${k===tab}" aria-controls="crew-panel-${k}" tabindex="${k===tab?0:-1}"${disabled(busy)}><span class="cp-sr">${cap(k)}</span></button>`).join('')}</div>`;}
@@ -272,7 +274,7 @@ export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='o
     if(ferrySheet())target?.scrollIntoView({block:target.dataset.cpTab?'start':'nearest'});
    }
  };
- const run=async(fn)=>{
+ const run=async(fn,focusSelector)=>{
   if(busy)return;
   busy=true;notice='';render();
   try{
@@ -284,8 +286,18 @@ export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='o
    }
   }catch(err){notice=String(err?.message||'Could not save. Try again.');}
   finally{
+   // The busy render removed the activating button. Leave new focus elsewhere alone.
+   const doc=host.ownerDocument,restore=focusSelector&&doc.activeElement===doc.body;
    busy=false;render();
-   if(!disposed&&ferrySheet())host.querySelector('.cp-notice')?.scrollIntoView({block:'nearest'});
+   if(!disposed&&host.isConnected){
+    const status=host.querySelector('.cp-notice');
+    if(restore&&doc.activeElement===doc.body){
+     const retry=host.querySelector(focusSelector);
+     if(!retry&&status)status.tabIndex=-1;
+     (retry||status)?.focus({preventScroll:true});
+    }
+    if(ferrySheet())status?.scrollIntoView({block:'nearest'});
+   }
   }
  };
  const listener=e=>{const b=e.target.closest('button');if(!b||!host.contains(b)||b.disabled||busy)return;
@@ -303,11 +315,16 @@ export function mountCrew(host,api,{crewId,onBack,onCard,onChanged,initialTab='o
  if(a==='passive-details'||a==='close-passive'){passiveOpen=a==='passive-details';render(passiveOpen?'[data-cp-action="close-passive"]':'[data-cp-action="passive-details"]');return;}
  if(a==='details'||a==='close-details'){expanded=a==='details';render(expanded?'[data-cp-action="close-details"]':'[data-cp-detail="'+selected+'"]');return;}
  if(a==='campaign'){api.toCampaign();return;}
- if(a==='upgrade'&&v.itemKind!=='general'){const u=upgradeState(v);if(u.ready)run(()=>api.upgrade(crewId,u.wild));return;}
- if(a==='evolve'){if(v.evolutions.find(x=>x.id===selected)?.ready)run(()=>api.evolve(crewId,selected));return;}
+ const submit=fn=>{
+  const keyboard=e.detail===0&&host.ownerDocument.activeElement===b;
+  const grant=b.dataset.grant?'[data-grant="'+CSS.escape(b.dataset.grant)+'"]':'';
+  run(fn,keyboard?'[data-cp-action="'+a+'"]'+grant+':enabled':null);
+ };
+ if(a==='upgrade'&&v.itemKind!=='general'){const u=upgradeState(v);if(u.ready)submit(()=>api.upgrade(crewId,u.wild));return;}
+ if(a==='evolve'){if(v.evolutions.find(x=>x.id===selected)?.ready)submit(()=>api.evolve(crewId,selected));return;}
  if(a==='research-continue'){dismissResearchReceipt(api,api.content.characters.find(c=>c.id===crewId));render('[data-cp-action=track]');return;}
- if(a==='track'){run(()=>api.track(api.snapshot().tracked===crewId?null:crewId));return;}
- if(a==='claim'&&b.dataset.grant){const g=api.snapshot().pending?.[b.dataset.grant];if(g?.choices.some(c=>c.id===crewId))run(()=>api.claim(b.dataset.grant,crewId));}
+ if(a==='track'){submit(()=>api.track(api.snapshot().tracked===crewId?null:crewId));return;}
+ if(a==='claim'&&b.dataset.grant){const g=api.snapshot().pending?.[b.dataset.grant];if(g?.choices.some(c=>c.id===crewId))submit(()=>api.claim(b.dataset.grant,crewId));}
  };
  const keys=e=>{if(!e.target.closest('.cp-content')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   // Gallery's parent has its own arrow-key navigation; inside tab/branch controls use local nav instead.

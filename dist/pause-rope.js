@@ -56,9 +56,9 @@ function signalBoard({kind,status,resumeId,resumeLabel,menuId,menuLabel,canConce
  ${!lesson?`<small>${esc(kind)}</small>`:''}
  <h2>${title}</h2><span>${esc(status)}</span></div>
  <div class="signal-fold signal-continue">
- <button type="button" id="${esc(resumeId)}" class="rp-sign rp-resume primary">${icon(roomClosed?'port':'play')}${esc(resumeLabel)}</button>
+ <button type="button" id="${esc(resumeId)}" class="rp-sign rp-resume primary"${roomClosed?'':' data-escape'}>${icon(roomClosed?'port':'play')}${esc(resumeLabel)}</button>
  <div class="signal-fold signal-middle"><div class="signal-pair">
- <button type="button" class="rp-sign rp-main" id="${esc(menuId)}">${icon(roomClosed?'view':'port')}<span>${esc(menuLabel)}</span></button>
+ <button type="button" class="rp-sign rp-main" id="${esc(menuId)}"${roomClosed?' data-escape':''}>${icon(roomClosed?'view':'port')}<span>${esc(menuLabel)}</span></button>
  <details class="pause-options rp-options"><summary class="rp-sign rp-preferences" aria-expanded="false">${icon('adjust')}<span>${extra?'Preferences &amp; tools':'Preferences'}</span></summary></details></div>
  ${lower}</div></div></div></div>`
 }
@@ -73,7 +73,7 @@ function rigSignals(dialog,swing){
  options.addEventListener('toggle',()=>{if(!options.open&&!still())lift.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:120,easing:'ease-out'})})
  dialog.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!options.open){
-   event.preventDefault();event.stopPropagation();swing.querySelector('.rp-resume').click()
+   event.preventDefault();event.stopPropagation();swing.querySelector('[data-escape]').click()
   }
  })
 }

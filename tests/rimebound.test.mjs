@@ -156,6 +156,18 @@ test('Frozen crew cannot repair buildings or use completed paired transport',()=
 test('Freezing an armed Heist carrier cancels extraction and prevents banking during its Frozen turn',()=>{
  let s=E.createMatch({south:deck(['patch','coil','zip']),north:deck(['flurry','sleet','icicle']),mode:'local'});s.activeTeam='N';s.globalTurn=2;s.players.N.turnsStarted=1;s.players.N.energy=6;s.units['S:zip'].position=p(-1,3);s.units['N:sleet'].position=p(0,1);s.units['S:patch'].position=p(-3,2);s.units['S:coil'].position=p(-2,2);s.core={mode:'carried',carrierId:'S:zip'};s.extraction={team:'S',carrierId:'S:zip',armedAtTurn:1};
  coldUnit(s,'S:zip',1);s=play(s,'fac_rime_flashfreeze','N:sleet',{targetId:'S:zip'});assert.equal(s.extraction,null);assert.ok(E.frozen(s,s.units['S:zip']));s=end(s);assert.equal(s.players.S.score,0);assert.ok(E.frozen(s,s.units['S:zip']));E.invariants(s);
+ s.players.S.score=1;
+ const expired=end(s);
+ assert.equal(expired.extraction,null,'automatic thaw cannot retroactively arm extraction');
+ assert.ok(!E.frozen(expired,expired.units['S:zip']));
+ const waiting=end(expired);
+ assert.equal(waiting.players.S.score,1);
+ assert.equal(waiting.phase,'actions');
+ const ready=end(E.apply(s,{type:'thaw',targetId:'S:zip'}));
+ assert.equal(ready.extraction?.carrierId,'S:zip');
+ assert.equal(end(ready).resultReason,'twoCores');
+ const old=structuredClone(s);delete old.turnRulesVersion;
+ assert.equal(end(end(old)).resultReason,'twoCores','replay pre-fix turns using their original timing');
 });
 
 test('Cold clears on knockout and cannot survive a crew respawn',()=>{

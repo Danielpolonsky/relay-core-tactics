@@ -24,7 +24,7 @@ const routes=[
  ['campaign','[data-pick],.campaign-paths'],['decks','.relay-deck-catalog'],['home','[data-cohesive-home] #battle']
 ];
 function detect(){
- if(first('.art-settings[open]'))return '';
+ if(first('.art-settings[open],.lr-more:not([hidden])'))return '';
  for(const [id,target] of routes)if(first(target))return id;
  return first('.realm-library[data-gallery]')?.dataset.gallery||'';
 }
@@ -447,7 +447,7 @@ export function install(options){
  const {signal}=controller;
  const root=$('#modal-root')||$('#app');
  modalWatch=new MutationObserver(watch);
- modalWatch.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','data-gallery','open']});
+ modalWatch.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','data-gallery','open','aria-expanded']});
  window.addEventListener('resize',align,{signal});
  document.addEventListener('scroll',align,{capture:true,passive:true,signal});
  document.addEventListener('keydown',event=>{
@@ -456,7 +456,7 @@ export function install(options){
  document.addEventListener('click',event=>{
   if(host?.contains(event.target))return;
   if(event.target.closest('[data-lesson],#training-puzzles'))play=null;
-  if(event.target.closest('.art-settings summary')&&active?.id==='home'){api.mark('skip:screen:home');close()}
+  if(event.target.closest('.art-settings summary,#home-more')&&active?.id==='home'){api.mark('skip:screen:home');close()}
   if(active&&!active.automatic&&active.type!=='tip'&&!play?.won&&!event.target.closest('.ferry-bell'))close();
   if(active?.type==='tip')close();
   if(active?.type==='page'&&active.rows[active.n][2]==='card'&&event.target.closest('.dc-card,.dl-order'))finish();

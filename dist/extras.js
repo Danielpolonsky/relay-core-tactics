@@ -16,6 +16,11 @@ export function normalizeRecord(value){
  // even if many ordinary games have pushed it out of the bounded recent list.
  if(typeof value.lastArenaRun==='string'&&value.lastArenaRun.length<100)r.lastArenaRun=value.lastArenaRun;
  if(typeof value.lastPracticeId==='string'&&value.lastPracticeId.length<120)r.lastPracticeId=value.lastPracticeId;
+ // Guest, account and recovery boards can each outlive the recent history.
+ if(value.practiceReceipts&&typeof value.practiceReceipts==='object'){
+  r.practiceReceipts=Object.fromEntries(Object.entries(value.practiceReceipts).filter(([slot,id])=>
+   /^(?:relay\.recovery\.)?relay\.match\.v7(?::.{1,180})?$/.test(slot)&&typeof id==='string'&&id.length<120));
+ }
  if(Array.isArray(value.settled))r.settled=[...new Set(value.settled.filter(id=>typeof id==='string'&&id.length<120))].slice(-60);
  return r;
 }
@@ -29,7 +34,7 @@ export function settleRecord(record,match){
  if(typeof id!=='string'||!id||!['win','loss','draw'].includes(outcome)||r.settled.includes(id))return {record:r,changed:false};
  const before=rank(r);r.games++;r[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
  if(outcome==='win'){r.streak++;r.bestStreak=Math.max(r.bestStreak,r.streak);if(objective==='assault'&&Number.isSafeInteger(rounds)&&rounds>0)r.fastestWin=r.fastestWin===null?rounds:Math.min(r.fastestWin,rounds);}
- else if(outcome==='loss')r.streak=0;
+ else r.streak=0;
  if(typeof faction==='string'&&faction.length<40){const f=r.byFaction[faction]||{games:0,wins:0};f.games++;if(outcome==='win')f.wins++;r.byFaction[faction]=f;}
  let dailyWin=false;if(outcome==='win'&&isDayKey(daily)&&r.daily.last!==daily&&(!r.daily.last||r.daily.last<daily)){const d=r.daily;d.streak=d.last===previousDay(daily)?d.streak+1:1;d.best=Math.max(d.best,d.streak);d.wins++;d.last=daily;dailyWin=true;}
  r.settled.push(id);r.settled=r.settled.slice(-60);
@@ -131,17 +136,20 @@ export function soloRecordId(state,initial){
 
 // Write the same result from the live board or a verified saved Arena board.
 // A failed write is retryable and never credits the in-memory profile alone.
-export function saveSoloRecord(storage,state,id){
+export function saveSoloRecord(storage,state,id,slot){
  const arena=state.arenaRun?.runId;
  const receipt={id:String(id),outcome:state.winner==='S'?'win':state.winner==='N'?'loss':'draw',
   faction:state.players.S.faction,rounds:Math.ceil(state.globalTurn/2),objective:state.objective,daily:state.daily};
  function settle(bytes){
   const record=normalizeRecord(JSON.parse(bytes));
-  if(arena?record.lastArenaRun===arena:record.lastPracticeId===receipt.id)return {record,changed:false};
+  if(arena?record.lastArenaRun===arena:record.lastPracticeId===receipt.id||record.practiceReceipts?.[slot]===receipt.id)return {record,changed:false};
   const result=settleRecord(record,receipt);
   if(result.changed){
    if(arena)result.record.lastArenaRun=arena;
-   else result.record.lastPracticeId=receipt.id;
+   else {
+    result.record.lastPracticeId=receipt.id;
+    if(slot) (result.record.practiceReceipts??={})[slot]=receipt.id;
+   }
   }
   return result;
  }

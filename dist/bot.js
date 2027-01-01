@@ -1,7 +1,7 @@
-import {deniedStep,fieldOrders,fieldChoices,familyValue,extraRange} from './family/bot-evaluation.js';
+import {usefulBuilder,deniedStep,fieldOrders,fieldChoices,familyValue,extraRange} from './family/bot-evaluation.js';
 // Engine commands select their own version. Search also reads live definition
 // bindings outside commands (including for hidden-hand sampling and scoring).
-const legacyView=s=>C?.familyVersion===1&&s.familyVersion===undefined;
+const savedView=s=>C?.familyVersion===1&&s.familyVersion===undefined||Rules.previousFamilyMatch(s);
 const boundedMatch=s=>s.familyVersion===1||s.collectionRules;
 import {C,CH,CA,alive,other,dist,side,carries,shortestDistance,legalActions,prepareSearchSnapshot,apply,los,contested,isAssault,general,jabPower,speed,cells,jabRange,structures,powered,buildingActive,surrounded,personalCards,circuit,frozen,warmed,paths,moveRange,unitMaxHealth,matchCardDefinition,dirs,blocked,homeAllowed,free} from './engine.js';
 import {practiceBot,opponentStyleValue,opponentActionBonus} from './bot-opponents.js';
@@ -29,7 +29,16 @@ function assaultValue(s,team){let score=0;for(const t of [team,other(team)]){con
  for(const u of crew){const d=shortestDistance(s,u.position,goals);score-=sign*d*7;const range=dist(u.position,enemy.position);if(range<=2&&los(s,u.position,enemy.position))score+=sign*(10+Math.min(jabPower(u),2)*3);}
  const threats=foes.map(u=>{const d=dist(u.position,g.position);return d<=2&&los(s,u.position,g.position)?jabPower(u)+2:d<=speed(u)+1?1:0;}).sort((a,b)=>b-a);const pressure=(threats[0]||0)+(threats[1]||0)*.6;score-=sign*(pressure*8+Math.max(0,pressure-g.health-g.shield)*35);if(pressure>0)for(const u of crew)if(dist(u.position,g.position)<=2)score+=sign*4;
  }return score+tacticsValue(s,team)-tacticsValue(s,other(team))+reserveValue(s,team)-reserveValue(s,other(team));}
-function infrastructureValue(s,t){let score=0;for(const b of visibleStructures(s,t)){const active=buildingActive(s,b),on=powered(s,b),enemies=visibleAlive(s,other(t)).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=3&&los(s,b.position,u.position));score+=b.health*.5+(active?2:0);if(['turret','cannon'].includes(b.kind))score+=(on?6:0)+enemies.length*(on?12:2);if(b.kind==='generator')score+=(circuit(s,b).some(u=>!u.isBuilding&&!u.isGeneral)?4:0)+circuit(s,b).filter(u=>['turret','cannon'].includes(u.kind)).length*8;if(b.kind==='pylon')score+=on?5:1;if(['gate','tunnel'].includes(b.kind)){const exits=visibleStructures(s,t).filter(v=>v.id!==b.id&&v.kind===b.kind);score+=exits.length?Math.min(12,dist(exits[0].position,b.position)*2):1;}if(b.kind==='organ')score+=enemies.length*4;if(b.kind==='root')score+=visibleAlive(s,t).filter(u=>dist(u.position,b.position)<=2&&u.health<CH[u.characterId].maxHealth).length*3;if(b.kind==='cache')score+=visibleAlive(s,t).some(u=>dist(u.position,b.position)===1)?6:1;}return score;}
+function infrastructureValue(s,t){let score=0;for(const b of visibleStructures(s,t)){const active=buildingActive(s,b),on=powered(s,b),enemies=visibleAlive(s,other(t)).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=3&&los(s,b.position,u.position));score+=b.health*.5+(active?2:0);if(['turret','cannon'].includes(b.kind))score+=(on?6:0)+enemies.length*(on?12:2);if(b.kind==='generator')score+=(circuit(s,b).some(u=>!u.isBuilding&&!u.isGeneral)?4:0)+circuit(s,b).filter(u=>['turret','cannon'].includes(u.kind)).length*8;if(b.kind==='pylon')score+=on?5:1;if(['gate','tunnel'].includes(b.kind)){const exits=visibleStructures(s,t).filter(v=>v.id!==b.id&&v.kind===b.kind);score+=exits.length?Math.min(12,dist(exits[0].position,b.position)*2):1;}if(b.kind==='organ')score+=enemies.length*4;if(b.kind==='root')score+=visibleAlive(s,t).filter(u=>dist(u.position,b.position)<=2&&u.health<CH[u.characterId].maxHealth).length*3;if(CH[b.characterId].fort){
+ const near=visibleAlive(s,t).filter(u=>!u.isGeneral&&dist(u.position,b.position)===1);
+ const role=CH[b.characterId].role;
+ if(role==='offense'||role==='control')score+=Math.min(2,enemies.length)*3;
+ else if(role==='economy')score+=(near.length||on)?5:1;
+ else if(b.characterId==='ice_cairn'){
+  const actor=s.units[b.builderId];
+  score+=actor&&usefulBuilder(s,actor,Rules,b.position)?4:-4;
+ }else if(near.some(u=>u.health<CH[u.characterId].maxHealth||u.shield<2))score+=4;
+}if(b.kind==='cache')score+=visibleAlive(s,t).some(u=>dist(u.position,b.position)===1)?6:1;}return score;}
 function coreEvaluate(s,team,style=null){
  if(s.phase==='ended')return s.winner===team?1e6:s.winner===other(team)?-1e6:0;
  const previous=evaluationContext;evaluationContext={s,units:alive(s),buildings:structures(s)};
@@ -83,7 +92,7 @@ function publicBoard(state,team){
  // Passive bookkeeping can be created merely because an unseen spell is trained.
  // Drop private receipts/flags for unrevealed hostile spell tracks, retaining
  // already paid effects (fields, status, captured board and spent tokens).
- const result=structuredClone(board),ids=[...players[foe].discardPile,...visibleStructures(state,foe).map(b=>b.cardId)];
+ const result=structuredClone(board),ids=[...players[foe].discardPile,...visibleStructures(state,foe).map(b=>b.cardId).filter(Boolean)];
  const revealed=ids.map(id=>cardInstances[id]).filter(Boolean),knownOwner=(u,prefix)=>revealed.some(c=>CA[c.definitionId]?.actor===u.characterId&&Object.keys(c.training?.hooks||{}).some(k=>k.startsWith(prefix)));
  const knownSlip= revealed.some(c=>c.definitionId==='sig_slipstream'&&equipped(c,'sig_slipstream.1.a'));
  for(const u of Object.values(result.units)){if(u.bown?.shownTop&&Object.hasOwn(u.bown.shownTop,'id')){const v=u.bown.shownTop,face=cardInstances[v.id]?.definitionId;delete v.id;if(face)v.definitionIdAtReveal=face;}if(u.team!==foe)continue;
@@ -94,12 +103,12 @@ function publicBoard(state,team){
  return result;
 }
 export function createSearchState(state,sample=0,knownPeek=null){
- if(legacyView(state))return Rules.withLegacy(()=>createSearchState(state,sample,knownPeek));
+ if(savedView(state))return Rules.withMatchRules(state,()=>createSearchState(state,sample,knownPeek));
  if(!boundedMatch(state))return legacyCreateSearchState(state,sample);
  const {players,cardInstances}=state,team=state.activeTeam,foe=other(team),board=publicBoard(state,team);
  const result={...board,players:{},cardInstances:{},rngByTeam:{S:1,N:1},history:[],events:[]};
  const own=players[team],enemy=players[foe],peek=knownPeek??ownPeek(state);
- const attached=[...new Set(visibleStructures(state).map(b=>b.cardId))];
+ const attached=[...new Set(visibleStructures(state).map(b=>b.cardId).filter(Boolean))];
  const known=[...own.hand,...own.drawPile,...own.discardPile,...enemy.discardPile,...attached];
  for(const id of known)result.cardInstances[id]=structuredClone(cardInstances[id]);
  result.players[team]=structuredClone(own);
@@ -213,6 +222,8 @@ function partitions(s,limit){
  members.sort((a,b)=>Number(b.isGeneral)-Number(a.isGeneral)||threat(a)-threat(b)||a.id.localeCompare(b.id));
  const mk=(group,opts,prio=0)=>({group,opts,prio}),end=[mk('end',{mode:'end'},2)],jab=[],move=[],card=[],help=[],build=[],utility=[];
  for(const a of members){
+  if(s.familyVersion===1&&a.builtDeployment!==(a.deployments??1)&&C.buildings.some(d=>d.builderId===a.characterId&&d.energy<=p.energy)&&usefulBuilder(s,a,Rules))
+   build.push(mk('construct',{mode:'construct',actorId:a.id},1));
   if(p.energy){jab.push(mk('jab',{mode:'jab',actorId:a.id},3));move.push(mk('move',{mode:'step',actorId:a.id},1));if(a.isGeneral)help.push(mk('general',{mode:'general',actorId:a.id}));if(carries(s,a))help.push(mk('handoff',{mode:'handoff',actorId:a.id},2));}
   if(a.training?.evolutions?.length){utility.push(mk('prep',{mode:'passiveOrder',actorId:a.id}));utility.push(mk('prep',{mode:'bloomOrder',actorId:a.id}));}
  }
@@ -591,11 +602,11 @@ function coreChooseAction(state,options){return (boundedMatch(state)?choosePlan(
 // search after each animation. A draw, changed board, undo, new difficulty or
 // turn always invalidates it. No cache is shared between opponents/matches.
 export function botVisibleKey(s){
- if(legacyView(s))return Rules.withLegacy(()=>botVisibleKey(s));
+ if(savedView(s))return Rules.withMatchRules(s,()=>botVisibleKey(s));
  if(!boundedMatch(s))return legacyVisibleKey(s);
  const team=s.activeTeam,board=publicBoard(s,team),own=s.players[team];
  const players=Object.fromEntries(Object.entries(s.players).map(([seat,p])=>{const {hand,drawPile,...pub}=p;
-  return [seat,{...pub,hand:seat===team?hand:hand.length,drawCount:drawPile.length,revealed:[...p.discardPile,...(seat===team?hand:[]),...visibleStructures(s,seat).map(b=>b.cardId)].map(id=>[id,s.cardInstances[id]])}];
+  return [seat,{...pub,hand:seat===team?hand:hand.length,drawCount:drawPile.length,revealed:[...p.discardPile,...(seat===team?hand:[]),...visibleStructures(s,seat).map(b=>b.cardId).filter(Boolean)].map(id=>[id,s.cardInstances[id]])}];
  }));
  const knownDeck=own.drawPile.map(id=>[id,s.cardInstances[id]]).sort((a,b)=>a[0].localeCompare(b[0],'en'));
  return JSON.stringify([board,players,knownDeck,ownPeek(s,difficultyProfile(s.difficulty).id==='standard'?makeBudget(24,1800):null)]);
@@ -621,7 +632,7 @@ function legacyCreateSearchState(state,sample=0){
  const {players,cardInstances,rngByTeam,history,events,...board}=state,team=state.activeTeam,foe=other(team);
  const result=structuredClone({...board,players:{},cardInstances:{},rngByTeam:{S:1,N:1},history:[],events:[]});
  const own=players[team],enemy=players[foe];
- const attached=[...new Set(visibleStructures(state).map(b=>b.cardId))];
+ const attached=[...new Set(visibleStructures(state).map(b=>b.cardId).filter(Boolean))];
  const known=[...own.hand,...own.drawPile,...own.discardPile,...enemy.discardPile,...attached];
  for(const id of known)result.cardInstances[id]={...cardInstances[id]};
  result.players[team]=structuredClone(own);
@@ -760,14 +771,14 @@ import * as Rules from './engine.js';
 import {installBot} from './ultimate-bot.js';
 const UltimateBot=installBot(Rules,{chooseAction:coreChooseAction,createBot:coreCreateBot,evaluate:coreEvaluate});
 export function evaluate(state,team,style){
- if(legacyView(state))return Rules.withLegacy(()=>UltimateBot.evaluate(state,team,style));
+ if(savedView(state))return Rules.withMatchRules(state,()=>UltimateBot.evaluate(state,team,style));
  return UltimateBot.evaluate(state,team,style);
 }
 export function chooseAction(state,options){
- if(legacyView(state))return Rules.withLegacy(()=>UltimateBot.chooseAction(state,options));
+ if(savedView(state))return Rules.withMatchRules(state,()=>UltimateBot.chooseAction(state,options));
  return UltimateBot.chooseAction(state,options);
 }
 export function createBot(options){
  const choose=UltimateBot.createBot(options);
- return state=>legacyView(state)?Rules.withLegacy(()=>choose(state)):choose(state);
+ return state=>savedView(state)?Rules.withMatchRules(state,()=>choose(state)):choose(state);
 }

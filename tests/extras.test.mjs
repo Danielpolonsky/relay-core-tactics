@@ -250,3 +250,11 @@ test('Daily losses can be retried for a win without duplicating receipts, wins p
  assert.equal(again.record.wins,2);
  assert.equal(finish(null,'N').changed,false,'legacy retry stays settled');
 });
+
+test('a draw breaks consecutive wins without breaking the daily calendar streak',()=>{
+ let record=X.emptyRecord();
+ for(const [id,outcome,daily] of [['a','win','2026-12-01'],['b','draw'],['c','win','2026-12-02']]){
+  record=X.settleRecord(record,{id,outcome,daily}).record;
+ }
+ assert.deepEqual([record.streak,record.bestStreak,record.daily.streak],[1,1,2]);
+});

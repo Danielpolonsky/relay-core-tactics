@@ -1,12 +1,20 @@
 // Public board features shared by local practice and the campaign policy.
 // The reducer owns legality, reaction order, terrain expiry and all damage.
-import {denies} from './ice.js';
 import {actions,blocks,probe,extraRange} from '../mantle/rules.js';
 import {enumerationInterrupted,withEnumerationBudget} from '../search-enumeration.js';
 
 export {blocks,extraRange};
+// Ice Cairn shields only engaged crew. Avoid taking a slot and spending
+// Cairn's deployment charge when no ally in building reach can benefit.
+export function usefulBuilder(s,a,E,hex=null){
+ if(a.characterId!=='cairn')return true;
+ const foes=E.alive(s,E.other(a.team)).filter(u=>!u.isGeneral);
+ return E.alive(s,a.team).some(u=>!u.isGeneral&&u.shield<3&&
+  (hex?E.dist(hex,u.position)===1:E.dist(a.position,u.position)<=3)&&
+  foes.some(v=>E.dist(v.position,u.position)===1));
+}
 export const deniedStep=(s,u,from,p,E)=>s.familyVersion===1&&
- (blocks(s,p,u)||denies(s,u,from,p,E));
+ E.blockedStep(s,u,from,p);
 export function* fieldOrders(s){
  if(s.familyVersion===1&&s.mantle)for(const a of actions(s))if(a.kind!=='Plan')yield a;
 }

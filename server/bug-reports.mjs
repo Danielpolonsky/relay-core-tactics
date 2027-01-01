@@ -42,7 +42,7 @@ export async function saveBugReport(request,store,ip){
  const {id,screen,comment,version}=data
  if(typeof id!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(id)||
     typeof screen!=='string'||!screen.trim()||screen.length>240||/[\x00-\x1f]/.test(screen)||
-    typeof version!=='string'||!/^v\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)||
+    typeof version!=='string'||!/^v\d{1,4}\.\d{1,4}\.\d{1,4}(?:-private\.[1-9]\d{0,3})?$/.test(version)||
     typeof comment!=='string'||!comment.trim()||comment.length>2000)return rejected(400)
  try{
   if(!await allow(store,ip))return rejected(429)

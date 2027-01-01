@@ -9,6 +9,7 @@ import {exerciseGrowth} from './growth.mjs'
 import {signatures} from './signatures.mjs'
 import {verifyBranches,verifyExclusions} from './branches.mjs'
 import {signatureCases} from './signature-cases.mjs'
+import {fortCases} from '../../tests/fort-ledger-cases.mjs'
 import {crewCases} from './crew-cases.mjs'
 import {retainedCases} from './retained.mjs'
 
@@ -39,7 +40,7 @@ function sourceHash(){
     add(relative(root,resolve(dirname(path(file)),p)))
   }
  }
- for(const file of ['dist/engine.js','dist/rarity.js','dist/progression/release.js','dist/progression/match.js',
+ for(const file of ['tests/fort-ledger-cases.mjs','dist/engine.js','dist/rarity.js','dist/progression/release.js','dist/progression/match.js',
   'dist/content.json','dist/campaign/catalog.private.json','server/progression-evidence.json',
   'tools/verify-progression-cases.mjs','tools/verify-final-circuit-branches.mjs'])add(file)
  for(const file of readdirSync(path('tools/family-proof')).filter(f=>/\.(mjs|json)$/.test(f)))add('tools/family-proof/'+file)
@@ -73,7 +74,7 @@ if(mode!=='--check-inputs'){
  const excluded=verifyExclusions(ctx,req.excluded)
  console.error('Growth paths',Object.keys(growth).length,'retired/replaced controls',Object.keys(excluded).length)
  const retained=retainedCases(ctx),crew=crewCases(ctx),orders=signatureCases(ctx)
- const evidence=verifyBranches(ctx,req.native,[...retained,...crew,...orders])
+ const evidence=verifyBranches(ctx,req.native,[...retained,...crew,...orders,...fortCases(ctx)])
  console.error('Family combat cases',Object.keys(evidence.cases).length,'retained',retained.length,'new crew',crew.length,'orders',orders.length)
  assert.equal(sourceHash(),sources,'Candidate changed during verification')
  assert.equal(hash(familyBindings(catalog)),definitions,'Fixture mutated candidate')

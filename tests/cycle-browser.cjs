@@ -15,6 +15,12 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/',[,,W=390,H=844]=p
  const hand=()=>p.locator('#hand [data-card]').evaluateAll(a=>a.map(e=>e.dataset.card))
  const card=n=>p.locator('#hand [data-card]').nth(n).boundingBox()
  const has=name=>p.evaluate(name=>document.body.classList.contains(name),name)
+ const checkCycle=async available=>{
+  assert.equal(await p.locator('#cycle-side').isVisible(),available)
+  for(const host of ['#ferry-cycle','#ferry-cycle-edge']){
+   assert.equal(await p.locator(host+' .cy-cloth').count(),available?1:0,host+' painted tab')
+  }
+ }
  const start=async()=>{
   await p.goto(url+'icon.svg')
   await p.evaluate(state=>{
@@ -61,19 +67,25 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/',[,,W=390,H=844]=p
   assert.equal(after.length,5);assert.ok(!after.includes(before[0]));assert.deepEqual(after.slice(0,4),before.slice(1))
   assert.match(await p.locator('.f-energy-count').first().textContent(),/^2\/2$/,'free')
   // One trade each turn.
-  assert.equal(await p.locator('#cycle-side').isVisible(),false)
+  await checkCycle(false)
   await pull(middle(await card(2)),pool);assert.equal(await has('cycle-offer'),false);await touch('touchEnd');await p.waitForTimeout(150)
   assert.deepEqual(await hand(),after)
+  await p.tap('#end-turn')
+  await p.waitForSelector('#cycle-side',{timeout:45000})
+  await checkCycle(true)
   // Tap Cycle, change your mind, then tap it again and choose a card.
   await start()
   await p.locator('#cycle-side').tap();assert.equal(await has('cycle-mode'),true)
   await p.locator('#cycle-side').tap();assert.equal(await has('cycle-mode'),false);assert.deepEqual(await hand(),before)
+  await checkCycle(true)
   await p.locator('#cycle-side').tap();await p.locator('#hand [data-card]').nth(3).tap();await p.waitForTimeout(350)
   assert.ok(!(await hand()).includes(before[3]))
+  await checkCycle(false)
   // A selected card trades straight away.
   await start()
   await p.locator('#hand [data-card]').nth(2).tap();await p.waitForTimeout(150);await p.locator('#cycle-side').tap();await p.waitForTimeout(350)
   assert.ok(!(await hand()).includes(before[2]))
+  await checkCycle(false)
   assert.deepEqual(errors,[]);console.log('PASS cycle by drag and by tap')
  }catch(e){console.error(e);process.exitCode=1}
  finally{await browser.close()}

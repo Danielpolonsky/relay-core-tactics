@@ -12,11 +12,22 @@ const content=JSON.parse(read('content.json'));
 const lists=await import('../dist/ferry/crew/rig-list.js');
 const current=[...content.characters.filter(c=>!c.legacy),...content.generals].map(c=>c.id);
 
-test('every current crew member, general and building has a complete rig, and nobody retired has one',()=>{
+test('crew, generals and all 28 buildings have complete rigs, and a drawn shape until those arrive',async()=>{
+ const {boardBuilding}=await import('../dist/ferry/field.js');
+ const existing=content.buildings;
+ assert.equal(existing.length,28);
+ for(const b of existing)for(const side of ['S','N']){
+  const drawn=boardBuilding(b.id,side,96);
+  assert.ok(drawn.includes('data-structure="'+b.id+'"'),b.id);
+  assert.doesNotMatch(drawn,/DRAFT|provisional/i,b.id);
+ }
+ // Crew who build without a card: their structure is fetched with the match.
+ assert.deepEqual(lists.BUILDERS,Object.fromEntries(existing.filter(b=>b.builderId).map(b=>[b.builderId,b.id])));
+ assert.deepEqual([...new Set([...Object.values(lists.PLANS),...Object.values(lists.BUILDERS)])].sort(),existing.map(b=>b.id).sort());
  assert.deepEqual(Object.keys(lists.CREW).sort(),current.slice().sort());
- assert.deepEqual(Object.keys(lists.BUILDINGS).sort(),content.buildings.map(b=>b.id).sort());
+ assert.deepEqual(Object.keys(lists.BUILDINGS).sort(),existing.map(b=>b.id).sort());
  for(const id of current)for(const file of ['.js','.webp','-front.webp','-back.webp'])assert.ok(has('rigs/'+id+file),id+file);
- for(const b of content.buildings)for(const file of ['.js','.webp','-front.webp'])assert.ok(has('rigs/'+b.id+file),b.id+file);
+ for(const b of existing)for(const file of ['.js','.webp','-front.webp'])assert.ok(has('rigs/'+b.id+file),b.id+file);
  for(const [card,id] of Object.entries(lists.PLANS))assert.equal(content.cards.find(c=>c.id===card).effect.buildingId,id);
 });
 

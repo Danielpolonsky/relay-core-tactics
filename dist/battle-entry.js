@@ -74,7 +74,8 @@ export function playEntry({sides,title,place,reduce,onDone}){
  const events=['pointerdown','pointerup','mousedown','mouseup','click','dblclick','touchstart','touchend','keydown','keyup','beforeinput','wheel','contextmenu'];
  const trap=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
  for(const t of events)window.addEventListener(t,trap,{capture:true,passive:false});
- const hide=()=>{if(document.hidden)finish(true)},leave=()=>finish(false);
+ // A page kept for the back button returns to this match, so it still has to start.
+ const hide=()=>{if(document.hidden)finish(true)},leave=e=>finish(!!e.persisted);
  function finish(completed){if(closed)return;closed=true;cancelAnimationFrame(raf);clearTimeout(timer);for(const t of events)window.removeEventListener(t,trap,true);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',leave);stage.remove();restoreHUD();if(app&&!priorInert){const rotate=document.getElementById('rotate-hint');app.inert=!!(rotate&&getComputedStyle(rotate).display!=='none');}current=null;if(completed)onDone?.();}
  document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',leave);current=finish;
  function draw(time,firstLayout=false){

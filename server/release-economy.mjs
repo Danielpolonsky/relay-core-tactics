@@ -2,7 +2,7 @@
 // trophy total, drop table or wildcard count is taken from an HTTP request.
 // No cash costs or opening timers. Gold is only ever earned. The cabinet's existing
 // per-rarity price curve, General XP and Research Points stay unchanged.
-import {ECONOMY} from '../dist/progression/economy.js';
+import {ECONOMY,rollPool} from '../dist/progression/economy.js';
 import {copy,obj,safeKey,requireRule as need} from '../dist/progression/catalog.js';
 const freeze=x=>{for(const v of Object.values(x))if(v&&typeof v==='object'&&!Object.isFrozen(v))freeze(v);return Object.freeze(x);};
 export const LIVE_REWARD_POLICY=freeze({
@@ -126,8 +126,10 @@ export function rewardCardAvailable(c,profile,id,{arena=rankedArenaForProfile(pr
  return own(profile.items||{},id)||RARITIES.indexOf(row.rarity)<=RARITIES.indexOf(arena.maxNewRarity);
 }
 export function newlyAvailableCardIds(c,profile,from,to){
- const lo=RARITIES.indexOf(from.maxNewRarity),hi=RARITIES.indexOf(to.maxNewRarity);
- return c.playable.filter(id=>{const row=c.byId[id],rank=RARITIES.indexOf(row.rarity);return ['crew','spell'].includes(row.kind)&&rank>lo&&rank<=hi&&!own(profile.items,id);});
+ // Arena entry changes the rarity gate only. Keep the same faction and
+ // signature ownership requirements as the player's actual chest rolls.
+ return rollPool(c,profile,id=>rewardCardAvailable(c,profile,id,{arena:to})&&
+  !rewardCardAvailable(c,profile,id,{arena:from})).map(row=>row.id);
 }
 export function projectArenaView(profile,catalog){
  const s=readRankedProgress(profile),current=rankedArena(s.enteredArenaId),next=nextArena(current.id),pending=pendingRankedUnlock(s);

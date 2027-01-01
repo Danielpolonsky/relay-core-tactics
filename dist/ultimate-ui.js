@@ -208,7 +208,8 @@ export function createUltimateUI(app) {
     g.onpointerdown = e => e.stopPropagation();
     if (focus) (bar.querySelector('[data-ult-pick]') || bar).focus({preventScroll:true});
   }
-  addEventListener('keydown', e => { if (aim && e.key==='Escape') { e.stopPropagation(); $('#ult-cancel')?.click(); } }, true);
+  // A sheet opened over the board owns Escape. The choice waits underneath it.
+  addEventListener('keydown', e => { if (aim && e.key==='Escape' && !$('#modal-root .overlay')) { e.stopPropagation(); $('#ult-cancel')?.click(); } }, true);
 
   /** After every render. A state nobody announced through played() is a resync, not a new order. */
   function sync() {

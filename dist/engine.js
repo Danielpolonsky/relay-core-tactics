@@ -1,3 +1,4 @@
+import * as Fort from './rules/building.js';
 import {migrateDeck} from './family/legacy.js';
 import {legacyContent} from './family/catalog.js';
 import * as M from './mantle/rules.js';
@@ -64,7 +65,7 @@ function contentHash(maps,characters=C.characters,cards=C.cards){
 }
 // Preserve both complete definition sets and their original fingerprints.
 // Commands run synchronously. Always restore the caller's view, even on rejection.
-let legacyView;
+let legacyView,previousFamily;
 function view(){return {C,CH,CA,CONTENT_HASH,originalContentHash,priorHash,priorOriginalHash}}
 function selectView(v){({C,CH,CA,CONTENT_HASH,originalContentHash,priorHash,priorOriginalHash}=v)}
 export function withLegacy(run){
@@ -72,13 +73,29 @@ export function withLegacy(run){
  const active=view();
  try{selectView(legacyView);return run()}finally{selectView(active)}
 }
+// Before construction, the family catalog had the same crew but fewer orders.
+// Recompute its fingerprint from the unchanged definitions. Never promote a
+// saved match, portable replay or waiting Friend room to the expanded rules.
+export function previousFamilyMatch(s){
+ return !!previousFamily && s?.familyVersion===1 && s.contentHash===previousFamily.CONTENT_HASH && CONTENT_HASH!==s.contentHash;
+}
+export function withMatchRules(s,run){
+ if(oldMatch(s))return withLegacy(run);
+ if(!previousFamilyMatch(s))return run();
+ const active=view();
+ try{selectView(previousFamily);return run()}finally{selectView(active)}
+}
 function oldMatch(s){return C.familyVersion===1&&s?.familyVersion===undefined}
 export function configure(content){
  assert(content.familyVersion===undefined||content.familyVersion===1,'Unsupported family catalog');
- legacyView=undefined;
+ legacyView=previousFamily=undefined;
  if(content.familyVersion===1){
   configureView(legacyContent(content));
   legacyView=view();
+  if(content.legacy.buildings && content.cards.some(d=>d.fort)){
+   configureView({...content,buildings:content.legacy.buildings,cards:content.cards.filter(d=>!d.fort)});
+   previousFamily=view();
+  }
  }
  configureView(content);
 }
@@ -102,6 +119,7 @@ function configureView(content){
 export function configureClient(content){
  configure(content);
  if(legacyView)legacyView.C=withLegacy(()=>projectClient(C));
+ if(previousFamily)previousFamily.C=withMatchRules({familyVersion:1,contentHash:previousFamily.CONTENT_HASH},()=>projectClient(previousFamily.C));
  return projectClient(content);
 }
 function projectClient(content){
@@ -116,7 +134,7 @@ function projectClient(content){
  return C;
 }
 export function compatibleContent(state){
- if(oldMatch(state))return withLegacy(()=>compatibleContent(state));
+ if(oldMatch(state)||previousFamilyMatch(state))return withMatchRules(state,()=>compatibleContent(state));
  if(state?.familyVersion!==C.familyVersion)return false;
  if(C.familyVersion===1)return state.contentHash===CONTENT_HASH&&C.maps.some(m=>m.id===state.mapId);
  return !!state&&C.maps.some(m=>m.id===state.mapId)&&(state.contentHash===CONTENT_HASH||
@@ -272,6 +290,11 @@ export function completeDeck(deck){
   return structuredClone(converted??deck);
  }
  const d=structuredClone(deck),need=commonSlots(d);d.commonCards=(d.commonCards||[]).filter(id=>CA[id]?.kind==='common'&&(!CA[id].faction||CA[id].faction===factionOf(d))).slice(0,need);const pool=['cmd_dash','cmd_guard','cmd_strike','cmd_shove','cmd_swap','cmd_repair','cmd_cleanse',...C.cards.filter(c=>c.kind==='common'&&c.faction===factionOf(d)).map(c=>c.id)];while(d.commonCards.length<need){const id=pool.find(id=>d.commonCards.filter(c=>c===id).length<2);assert(id,'Not enough shared cards');d.commonCards.push(id);}return d;}
+// Old recipes stay legal. A deck using the expansion always has at least
+// six shared non-building cards in addition to its four crew signatures.
+export function planOverflow(ids){
+ return ids.some(id=>CA[id]?.fort)&&ids.filter(id=>CA[id]?.effect?.handler==='build').length>4;
+}
 export function validateDeck(deck,{size=null}={}){
  if(C.familyVersion===1&&(size===3||size===null&&deck.characters.length===3))return withLegacy(()=>validateDeck(deck,{size}));
  if(C.familyVersion===1){
@@ -280,6 +303,7 @@ export function validateDeck(deck,{size=null}={}){
   assert(ids.filter(id=>CH[id].faction==='neutral').length<=2,'Choose at most two neutral crew');
   assert(C.generals.some(g=>g.faction===f)&&(!deck.faction||deck.faction===f)&&ids.every(id=>['neutral',f].includes(CH[id].faction)),'Choose one faction');
   assert(deck.generalId===undefined||deck.generalId===C.generals.find(g=>g.faction===f)?.id,'Choose the general of this faction');
+  assert(!planOverflow(deck.commonCards),'Keep at most four building cards when using new plans');
   assert(deck.commonCards.length===10&&personalCards(deck).length===4,'Choose ten shared cards');
  }
  assert((size?deck.characters.length===size:[3,4].includes(deck.characters.length))&&new Set(deck.characters).size===deck.characters.length&&deck.characters.every(c=>CH[c]&&!CH[c].isGeneral&&!CH[c].isBuilding),'Choose '+(size||'three or four')+' different crew units');assert(C.familyVersion===1||new Set(deck.characters.map(id=>CH[id].faction)).size===1,'Choose units from one faction');assert(deck.commonCards.length===commonSlots(deck)&&deck.commonCards.every(c=>CA[c]?.kind==='common'),'Choose '+commonSlots(deck)+' faction or neutral cards to make 14');assert(deck.commonCards.every(id=>!CA[id].faction||CA[id].faction===factionOf(deck)),'A deck may use only its own faction spells and neutral spells');assert(deck.commonCards.every(c=>deck.commonCards.filter(x=>x===c).length<=2),'At most two copies of a common card');}
@@ -299,6 +323,9 @@ function coreCreateMatch({south=null,north=null,mapId='atrium',seed=314159,mode=
   for(const ci of Object.values(s.cardInstances)){const p=progression.teams[ci.owner][ci.definitionId];if(p){ci.training=cloneTraining(p);changed=true;if(BOWN.supports(ci.definitionId)&&Object.keys(p.hooks||{}).some(k=>k.startsWith('brambleOwned.'))){const u=s.units[ci.owner+':'+CA[ci.definitionId].actor];if(u)u.bownTracked=true;}}}
   if(changed)s.collectionRules={version:COLLECTION_RULES_PROTOCOL,rulesId:progression.rulesId,kind:progression.kind,cap:progression.cap};
  }
+ // The journal replays from the opening board, including old matches still
+ // waiting for settlement. An absent version keeps the original turn rules.
+ s.turnRulesVersion=2;
  s.deploymentMode=deploymentMode;
  if(deploymentMode==='paid')for(const u of units(s).filter(u=>!u.isGeneral)){u.position=null;u.health=0;u.deployments=0;u.deployAvailableOwnerTurn=0;}
  M.init(s,mantlePorts);startTurn(s);if(s.collectionRules)runTrainingReactions(s,{type:'start'});
@@ -319,10 +346,16 @@ function startTurn(s){const t=s.activeTeam,p=s.players[t];p.turnsStarted++;M.cur
  for(const u of units(s).filter(u=>s.deploymentMode!=='paid'&&u.team===t&&!u.position&&!u.inside&&!u.isGeneral&&u.respawnAtOwnerTurn<=p.turnsStarted)){const choices=[u.originalSlot,...cells(s).filter(p=>side(t,s).respawnRows.includes(p.r)).sort((a,b)=>dist(a,u.originalSlot)-dist(b,u.originalSlot)||a.r-b.r||a.q-b.q)];const pos=choices.find(p=>free(s,p));if(pos){u.position={...pos};u.health=unitMaxHealth(u);u.shield=0;u.respawnAtOwnerTurn=null;u.spores=0;u.root=null;u.power=0;u.evolved=false;u.passiveUsedTurn=null;u.armorUsedTurn=null;u.chill=0;u.frozen=null;u.warm=null;M.current(s)?.deploy(u);pickup(s,u);event(s,'respawn',{unitId:u.id});}}
  p.energy=energyAllowance(s,t);if(s.collectionRules)BZ.start(s,t,finalBloomOps(s));startInfrastructureTurn(s,t);if(s.bloomEscrows?.length)BZ.afterStart(s,t);if(s.collectionRules)BL.afterOwnStart(s,t,bloomOps(s));p.cyclesUsed=0;s.phase='actions';M.current(s)?.start();event(s,'turn',{team:t});
 }
-function endTurn(s){M.current(s)?.end();const t=s.activeTeam,p=s.players[t];rimeEvent(s,{kind:'turnEnd',team:t});if(s.circuitParcels)CF.expire(s,t,'end');if(s.collectionRules){BCommon.end(s,t,commonBrambleOps(s));BO.end(s,t);BS.end(s,t);CX.end(s,t,circuitAreaOps(s));RL.end(s);CS.end(s,csOps(s));BB.finish(s,t,burstOps(s));BR.finish(s,t);OL.end(s);XF.end(s);PG.end(s);SP.end(s);FR.end(s);SWP.expire(s);}if(s.collectionRules)BL.afterOwnEnd(s,t);if(s.collectionRules)for(const b of structures(s,t))SX.structureReserve(s,b,structureOps(s));if(s.dashTokens)delete s.dashTokens;for(const u of units(s)){if(u.stasis)continue;u.momentum=false;u.power=0;if(u.root&&u.team===t&&u.root.untilOwnerTurn<=p.turnsStarted){if(s.collectionRules)BC.rootLoss(s,u);u.root=null;}if(u.mark?.sourceTeam===t&&u.mark.expiresAfterSourceTurn<=p.turnsStarted)u.mark=null;}
+function endTurn(s){M.current(s)?.end();const t=s.activeTeam,p=s.players[t];rimeEvent(s,{kind:'turnEnd',team:t});if(s.circuitParcels)CF.expire(s,t,'end');if(s.collectionRules){BCommon.end(s,t,commonBrambleOps(s));BO.end(s,t);BS.end(s,t);CX.end(s,t,circuitAreaOps(s));RL.end(s);CS.end(s,csOps(s));BB.finish(s,t,burstOps(s));BR.finish(s,t);OL.end(s);XF.end(s);PG.end(s);SP.end(s);FR.end(s);SWP.expire(s);}if(s.collectionRules)BL.afterOwnEnd(s,t);if(s.collectionRules)for(const b of structures(s,t))SX.structureReserve(s,b,structureOps(s));if(s.dashTokens)delete s.dashTokens;for(const u of units(s)){if(u.stasis)continue;u.momentum=false;u.power=0;if(u.root&&u.team===t&&u.root.untilOwnerTurn<=p.turnsStarted){if(s.collectionRules)BC.rootLoss(s,u);u.root=null;}}
+ // Scramble and EMP can mark structures as well as crew and generals.
+ const expireMark=u=>{if(!u.stasis&&u.mark?.sourceTeam===t&&u.mark.expiresAfterSourceTurn<=p.turnsStarted)u.mark=null;};
+ units(s).forEach(expireMark);
+ if(s.turnRulesVersion===2)structures(s).forEach(expireMark);
+ // Voluntary Thaw restores extraction. Expiring Frozen after play is too late to arm it.
+ const frozenCarrier=s.turnRulesVersion===2&&s.core.mode==='carried'&&frozen(s,s.units[s.core.carrierId])?s.core.carrierId:null;
  for(const u of units(s).filter(x=>x.team===t&&(x.position||x.inside)&&!x.stasis)){if(u.warm&&u.warm.untilOwnerTurn<=p.turnsStarted)u.warm=null;if(u.frozen&&u.frozen.untilOwnerTurn<=p.turnsStarted)thawUnit(s,u);else if(u.chill>0){u.chill--;event(s,'chillDecay',{unitId:u.id,amount:u.chill});}}
  if(s.collectionRules)BZ.expiringZones(s,t,finalBloomOps(s));s.zones=(s.zones||[]).filter(z=>z.team!==t||z.expiresAfterOwnerTurn>p.turnsStarted);
- const carrier=s.core.mode==='carried'&&s.units[s.core.carrierId];if(carrier&&carrier.team===t&&!frozen(s,carrier)&&onPad(carrier)&&!contested(s,carrier)){s.extraction={team:t,carrierId:carrier.id,armedAtTurn:s.globalTurn};event(s,'armed',{unitId:carrier.id});}refill(s,t);
+ const carrier=s.core.mode==='carried'&&s.units[s.core.carrierId];if(carrier&&carrier.id!==frozenCarrier&&carrier.team===t&&!frozen(s,carrier)&&onPad(carrier)&&!contested(s,carrier)){s.extraction={team:t,carrierId:carrier.id,armedAtTurn:s.globalTurn};event(s,'armed',{unitId:carrier.id});}refill(s,t);
  if(s.core.mode==='pendingRespawn'){s.core={mode:'ground',position:{q:0,r:0}};const u=at(s,s.core.position);if(u)pickup(s,u);event(s,'coreSpawn');}
  s.completedPlayerTurns++;if(isAssault(s)&&s.completedPlayerTurns>=64){s.phase='ended';const a=general(s,'S').health,b=general(s,'N').health;s.winner=a===b?null:a>b?'S':'N';s.resultReason='generalTurnCap';return;}if(!isAssault(s)&&s.completedPlayerTurns>=48){s.phase='ended';s.winner=s.players.S.score===s.players.N.score?null:s.players.S.score>s.players.N.score?'S':'N';s.resultReason='turnCap';return;}
  if(s.collectionRules)BC.afterEnd(s);s.activeTeam=other(t);s.globalTurn++;startTurn(s);
@@ -371,7 +404,7 @@ function hit(s,source,target,n,primary,ctx){if(!target?.position||target.stasis)
  if(s.circuitParcels){amount=CF.guard(s,source,target,amount,cfOps(s),piercing);piercing=Math.min(piercing,amount);}
  if(s.bownActive&&source.team!==target.team){amount=BOWN.guard(s,target,amount);piercing=Math.min(piercing,amount);}
  const dressed=target.pressureDressing&&amount-piercing>0?1:0;if(dressed){delete target.pressureDressing;event(s,'pressureBlocked',{unitId:target.id});}
- if(s.bloomEscrows?.length)BZ.incoming(s,source,target,amount,finalBloomOps(s));const ordinary=Math.min(target.shield,Math.max(0,amount-piercing-dressed)),absorbed=ordinary+dressed+(source.team!==target.team&&target.bcReceipts&&(target.bcReceipts.ward||target.bcReceipts.mercyGuard)?BCommon.healthWard(s,target,Math.max(0,amount-ordinary-dressed),commonBrambleOps(s)):0);target.shield-=ordinary;const guarded=amount>absorbed?rimeEvent(s,{kind:'beforeHpLoss',unit:target.id,amount:amount-absorbed,hostile:source.team!==target.team}):0;amount-=guarded;let healthLoss=s.bloomEscrows?.length?BZ.beforeLoss(s,source,target,amount-absorbed,finalBloomOps(s)):amount-absorbed;if(s.mantle&&healthLoss>0){const kept=M.current(s)?.health(source,target,healthLoss,ctx)??healthLoss;amount-=healthLoss-kept;healthLoss=kept;}target.health=Math.max(ctx.spareId===target.id?1:0,target.health-healthLoss);event(s,'damage',{unitId:target.id,amount,absorbed,position:pos,sourceId:source.id,...(s.ultimates?{sourceTeam:source.team,healthLost:beforeHealth-target.health}:{})});
+ if(s.bloomEscrows?.length)BZ.incoming(s,source,target,amount,finalBloomOps(s));const ordinary=Math.min(target.shield,Math.max(0,amount-piercing-dressed)),absorbed=ordinary+dressed+(source.team!==target.team&&target.bcReceipts&&(target.bcReceipts.ward||target.bcReceipts.mercyGuard)?BCommon.healthWard(s,target,Math.max(0,amount-ordinary-dressed),commonBrambleOps(s)):0);target.shield-=ordinary;const guarded=amount>absorbed?rimeEvent(s,{kind:'beforeHpLoss',unit:target.id,amount:amount-absorbed,hostile:source.team!==target.team}):0;amount-=guarded;let healthLoss=s.bloomEscrows?.length?BZ.beforeLoss(s,source,target,amount-absorbed,finalBloomOps(s)):amount-absorbed;if(s.mantle&&healthLoss>0){const kept=M.current(s)?.health(source,target,healthLoss,ctx)??healthLoss;amount-=healthLoss-kept;healthLoss=kept;}target.health=Math.max(ctx.spareId===target.id?1:0,target.health-healthLoss);event(s,'damage',{unitId:target.id,amount,absorbed,position:pos,sourceId:source.id,...(s.ultimates?{sourceTeam:source.team,healthLost:beforeHealth-target.health,...(s.turnRulesVersion===2?{turn:s.globalTurn}:{})}:{})});
 
 
 
@@ -404,7 +437,7 @@ function nearest(s,source,pos,exclude,range,marked,needsLOS=true){return combata
 function echo(s,source,ctx){if(ctx.echo){const e=ctx.echo,t=nearest(s,source,e.pos,e.exclude,2,true);if(t){hit(s,source,t,1,false,{});event(s,'echo',{sourceId:source.id,unitId:t.id});}ctx.echo=null;}}
 function move(s,u,path,max,cross=false){const mr=M.current(s);mr?.beforeWalk(u);const walkStart=u.position;if(s.collectionRules){assert(CCX.movable(s,u),'Circuit: anchored');CCX.preMove(s,u,path||[],cross,cxOps(s));}if(s.collectionRules)assert(CCX.movable(s,u)&&RX.mayMove(s,u)&&BX.mayWalk(s,u),'Guard has reserved armor against forced movement');assert(!frozen(s,u),'This unit is Frozen. Thaw it for 1 energy before acting');assert(!rooted(s,u),'This unit is Rooted through its next turn; walking and blink are blocked');assert(Array.isArray(path)&&path.length>0&&path.length<=max,'Choose a legal path');assert(!carries(s,u)||path.length<=1,'Carriers move one hex per command');if(s.bloomEscrows?.length&&paths(s,u,max,cross).some(x=>JSON.stringify(x)===JSON.stringify(path))&&BZ.voluntary(s,u,path.at(-1),finalBloomOps(s)))return 0;if(u.leashBloom&&s.activeTeam===u.team)BR.validatePath(u,path,{need:assert,dist});const visited=new Set([key(u.position)]);let steps=0,carried=carries(s,u);
  if(carried)spendCoreTravel(s);
- for(let i=0;i<path.length;i++){const p=path[i];assert(p&&Number.isInteger(p.q)&&Number.isInteger(p.r)&&dist(u.position,p)===1&&!blocked(s,p)&&homeAllowed(s,u,p)&&!visited.has(key(p)),'Blocked path');const occ=at(s,p);assert(!M.blocks(s,p,u)&&!Ice.denies(s,u,u.position,p,mantlePorts)&&(i<path.length-1||!stopBlocked(s,p,u)),"Blocked route");assert(!occ||mr?.cross(u,occ,p)&&i<path.length-1||(cross&&!occ.isBuilding&&occ.team===u.team&&i<path.length-1),'Occupied destination');visited.add(key(p));const prior=u.position;u.position={...p};steps++;if(!occ){if(s.collectionRules){BC.moved(s,u,prior,false,bloomOps(s));BZ.recordMove(s,u,prior);}enterZones(s,u,prior,{voluntary:true});if(u.position)rimeEnter(s,u,prior);if(!u.position)break;pickup(s,u);if(carries(s,u)){carried=true;break;}if(s.collectionRules&&(rooted(s,u)||frozen(s,u)))break;if(mr?.stopped.has(u.id)||s.bownActive&&BOWN.stop(s,u))break;}}
+ for(let i=0;i<path.length;i++){const p=path[i];assert(p&&Number.isInteger(p.q)&&Number.isInteger(p.r)&&dist(u.position,p)===1&&!blocked(s,p)&&homeAllowed(s,u,p)&&!visited.has(key(p)),'Blocked path');const occ=at(s,p);assert(!blockedStep(s,u,u.position,p)&&(i<path.length-1||!stopBlocked(s,p,u)),"Blocked route");assert(!occ||mr?.cross(u,occ,p)&&i<path.length-1||(cross&&!occ.isBuilding&&occ.team===u.team&&i<path.length-1),'Occupied destination');visited.add(key(p));const prior=u.position;u.position={...p};steps++;if(!occ){if(s.collectionRules){BC.moved(s,u,prior,false,bloomOps(s));BZ.recordMove(s,u,prior);}enterZones(s,u,prior,{voluntary:true});if(u.position)rimeEnter(s,u,prior);if(!u.position)break;pickup(s,u);if(carries(s,u)){carried=true;break;}if(s.collectionRules&&(rooted(s,u)||frozen(s,u)))break;if(mr?.stopped.has(u.id)||s.bownActive&&BOWN.stop(s,u))break;}}
 
  mr?.afterWalk(u,walkStart,path.slice(0,steps));checkExtraction(s);event(s,'move',{unitId:u.id});return steps;
 }
@@ -541,7 +574,8 @@ function coreApply(state,command,{record=true}={}){enumerationWork('attempt');if
  if(s.collectionRules||command.circuit||command.circuitOrder)CCX.begin(s,command,cxOps(s));
  if(s.collectionRules||command.rime||command.rimeOrder||command.rimeSight||command.rimeLane)RX.begin(s,command,rimeOps(s));
  if(s.collectionRules||command.crewEvolution||command.brambleOrders||command.brambleSight||command.bramblePass)BX.begin(s,command,brambleOps(s));
- if(command.type==='mantleOrder'){assert(mr);mr.orderAction()}else if(command.type==='deploy'){const u=s.units[command.unitId];assert(s.deploymentMode==='paid','Deployment is unavailable in this training match');assert(u&&u.team===team&&!u.isGeneral&&!u.position,'Choose a friendly crew unit in reserve');assert(u.deployments<2,'This unit is permanently knocked out');assert((u.deployAvailableOwnerTurn||0)<=p.turnsStarted,'This unit can return on your next turn');const cost=deployCost(s,u);assert(Number.isInteger(cost)&&cost>=1&&p.energy>=cost,'Not enough energy to deploy this unit');const choices=deploymentHexes(s,u),hex=command.hex||choices[0];assert(hex&&choices.some(p=>eq(p,hex)),'Choose a free home hex');p.energy-=cost;Object.assign(u,{position:{...hex},health:unitMaxHealth(u),shield:0,mark:null,momentum:false,respawnAtOwnerTurn:null,spores:0,root:null,power:0,evolved:false,passiveUsedTurn:null,armorUsedTurn:null,chill:0,frozen:null,warm:null,deployAvailableOwnerTurn:0,deployments:u.deployments+1});mr?.deploy(u);event(s,'deploy',{unitId:u.id,team,cost,redeployment:u.deployments===2});enterZones(s,u);if(u.position)pickup(s,u);if(s.familyVersion===1&&u.position)mr.dispatch('deploy',{unit:u});
+ if(command.type==='construct'){Fort.construct(s,command,constructionPorts())}
+ else if(command.type==='mantleOrder'){assert(mr);mr.orderAction()}else if(command.type==='deploy'){const u=s.units[command.unitId];assert(s.deploymentMode==='paid','Deployment is unavailable in this training match');assert(u&&u.team===team&&!u.isGeneral&&!u.position,'Choose a friendly crew unit in reserve');assert(u.deployments<2,'This unit is permanently knocked out');assert((u.deployAvailableOwnerTurn||0)<=p.turnsStarted,'This unit can return on your next turn');const cost=deployCost(s,u);assert(Number.isInteger(cost)&&cost>=1&&p.energy>=cost,'Not enough energy to deploy this unit');const choices=deploymentHexes(s,u),hex=command.hex||choices[0];assert(hex&&choices.some(p=>eq(p,hex)),'Choose a free home hex');p.energy-=cost;Object.assign(u,{position:{...hex},health:unitMaxHealth(u),shield:0,mark:null,momentum:false,respawnAtOwnerTurn:null,spores:0,root:null,power:0,evolved:false,passiveUsedTurn:null,armorUsedTurn:null,chill:0,frozen:null,warm:null,deployAvailableOwnerTurn:0,deployments:u.deployments+1});mr?.deploy(u);event(s,'deploy',{unitId:u.id,team,cost,redeployment:u.deployments===2});enterZones(s,u);if(u.position)pickup(s,u);if(s.familyVersion===1&&u.position)mr.dispatch('deploy',{unit:u});
  }else if(command.type==='brambleRelease'){assert(s.collectionRules&&Object.keys(command).every(k=>['type','actorId'].includes(k)),'Invalid withheld dose');BCommon.release(s,s.units[command.actorId],commonBrambleOps(s));}else if(command.type==='packTransfer'){assert(s.collectionRules&&Object.keys(command).every(k=>['type','actorId','targetId'].includes(k)),'Invalid Bramble reserve command');BO.transfer(s,command,boOps(s));}else if(command.type==='ownedBrambleMove'){assert(s.bownActive&&s.collectionRules,'No move reservation');BOWN.follow(s,command,bownOps(s));}else if(command.type==='passiveOrder'){const u=s.units[command.actorId],id=command.choiceId,v=s.units[command.targetId];assert(u?.position&&u.team===team&&!u.isGeneral&&!frozen(s,u)&&u.passiveOrderTurn!==s.globalTurn,'Choose your active crew once per owner turn');
   const o=u.training?.hooks?.['crew.passiveTrade']?.find(q=>q.id===id);assert(id===null?u.passiveIntent:o,'Not an equipped passive response');
   if(o){if(['neighborOfActualPatient','adjacentChosenFriendlyCrew','adjacentChosenEnemyCrew'].includes(o.target))assert(v?.position&&!v.isGeneral&&v.id!==u.id&&(o.target==='adjacentChosenEnemyCrew'?v.team!==team:v.team===team),'Select an eligible crew recipient');u.passiveIntent={id,...v&&{targetId:v.id}};}else delete u.passiveIntent;
@@ -643,7 +677,12 @@ function coreApply(state,command,{record=true}={}){enumerationWork('attempt');if
  }
  if(s.collectionRules)FT.maintain(s,{shield});if(s.collectionRules){CCX.finish(s);RX.finish(s);RX.expire(s);BX.finish(s);BX.sweep(s);}mr?.finish();s.nextCommandSequence++;if(record)s.history.push(structuredClone(command));return s;
 }
-export function paths(s,u,max,cross=false){enumerationWork('generate');const out=[];if(rooted(s,u)||frozen(s,u))return out;if(carries(s,u)){if(!coreCanTravel(s))return out;max=1;}function visit(pos,path,seen){enumerationWork('generate');if(path.length>=max)return;for(const d of dirs){enumerationWork('scan');const p=add(pos,d);if(blocked(s,p)||!homeAllowed(s,u,p)||seen.has(key(p)))continue;const occ=at(s,p);if(M.blocks(s,p,u)||Ice.denies(s,u,pos,p,mantlePorts)||occ&&(occ.isBuilding||!cross||occ.team!==u.team)&&!M.canCross(s,u,occ,p))continue;const next=[...path,p];if(!occ&&!stopBlocked(s,p,u))out.push(next);if(s.core.mode==='ground'&&eq(p,s.core.position))continue;visit(p,next,new Set([...seen,key(p)]));}}visit(u.position,[],new Set([key(u.position)]));return out.sort((a,b)=>a.length-b.length);}
+// Bot probes and real walks need the same terrain queries, including
+// protected landing sites and safe returns from a temporary ice shelf.
+export function blockedStep(s,u,from,p){
+ return M.blocks(s,p,u)||Ice.denies(s,u,from,p,mantlePorts);
+}
+export function paths(s,u,max,cross=false){enumerationWork('generate');const out=[];if(rooted(s,u)||frozen(s,u))return out;if(carries(s,u)){if(!coreCanTravel(s))return out;max=1;}function visit(pos,path,seen){enumerationWork('generate');if(path.length>=max)return;for(const d of dirs){enumerationWork('scan');const p=add(pos,d);if(blocked(s,p)||!homeAllowed(s,u,p)||seen.has(key(p)))continue;const occ=at(s,p);if(blockedStep(s,u,pos,p)||occ&&(occ.isBuilding||!cross||occ.team!==u.team)&&!M.canCross(s,u,occ,p))continue;const next=[...path,p];if(!occ&&!stopBlocked(s,p,u))out.push(next);if(s.core.mode==='ground'&&eq(p,s.core.position))continue;visit(p,next,new Set([...seen,key(p)]));}}visit(u.position,[],new Set([key(u.position)]));return out.sort((a,b)=>a.length-b.length);}
 // Search may reuse the already validated successor instead of applying every order twice.
 // deployHexes(s,unit,hexes) may narrow the home hexes considered (bots use it to keep search small).
 // Bounded enumeration only: sort-free stable path stream, shortest first and original
@@ -652,7 +691,7 @@ function* boundedPaths(s,u,max,cross=false){
  if(rooted(s,u)||frozen(s,u))return;if(carries(s,u)){if(!coreCanTravel(s))return;max=1;}
  function* depth(pos,path,seen,target){if(path.length>=target)return;for(const d of dirs){
   enumerationWork('scan');const p=add(pos,d);if(blocked(s,p)||!homeAllowed(s,u,p)||seen.has(key(p)))continue;
-  const occ=at(s,p);if(occ&&(occ.isBuilding||!cross||occ.team!==u.team))continue;if(s.familyVersion===1&&(M.blocks(s,p,u)||Ice.denies(s,u,pos,p,mantlePorts)))continue;const next=[...path,p];
+  const occ=at(s,p);if(occ&&(occ.isBuilding||!cross||occ.team!==u.team))continue;if(s.familyVersion===1&&blockedStep(s,u,pos,p))continue;const next=[...path,p];
   if(next.length===target){if(!occ&&!(s.familyVersion===1&&stopBlocked(s,p,u)))yield next;continue;}
   if(s.core.mode==='ground'&&eq(p,s.core.position))continue;yield* depth(p,next,new Set([...seen,key(p)]),target);
  }}
@@ -674,7 +713,7 @@ export function circuitPublicChoices(s,c){const out=[];for(const v of CCX.candid
 export function rimePublicChoices(s,c){const out=[];for(const v of RX.candidates(s,c,cells(s))){try{apply(s,v,{record:false});out.push(v);}catch{}}return out;}
 export function bramblePublicChoices(s,cmd){const out=[];for(const variant of BX.candidates(s,cmd,cells(s))){try{apply(s,variant,{record:false});out.push(variant);}catch{}}return out;}
 export function legalActions(s,options={}){
- if(oldMatch(s))return withLegacy(()=>legalActions(s,options));
+ if(oldMatch(s)||previousFamilyMatch(s))return withMatchRules(s,()=>legalActions(s,options));
  assert(s.familyVersion===C.familyVersion,'Unsupported match version');
  if(!options.searchBudget)return enumerateLegal(s,options);
  const prefix=[];return withEnumerationBudget(options.searchBudget,()=>enumerateLegal(s,options,prefix),prefix);
@@ -722,6 +761,9 @@ function enumerateLegal(s,{cardId=null,mode=null,actorId=null,buildingId=null,in
  if(!cardId&&(!mode||mode==='end')&&actors.some(a=>(enumerationWork('scan'),hasTrainingHook(a,'patch.nightShift'))))tryAdd({type:'end',bankMender:true});
  if(!cardId&&mode!=='printed'&&p.energy>=1)for(const action of mode?[mode]:['step','jab','handoff']){enumerationWork('scan');for(const a of actors){enumerationWork('scan');const base={type:'basic',action,actorId:a.id};if(action==='step'){if(a.slowBloom&&moveRange(s,a)===1&&a.basicMoveTurn!==s.globalTurn)tryAdd({...base,path:[]});if(a.basicMoveTurn!==s.globalTurn)for(const path of candidatePaths(s,a,moveRange(s,a)+(s.circuitParcels?CF.paidCapacity(s,a)+CFO.extraRoute(s,a,null,cfOps(s)):0)+(s.rimeFields?.some(x=>(enumerationWork('scan'),x.kind==='stepBonus'&&x.who===a.id))?1:0)+(includeCrewEvolutions&&a.cx?.lifeline?1:0),a.freedPath||s.rimeFields?.some(x=>(enumerationWork('scan'),['cross','nextCross'].includes(x.kind)&&x.who===a.id))||s.rimeSigTickets?.some(x=>(enumerationWork('scan'),x.kind==='cross'&&x.subject===a.id))||s.bownActive&&BOWN.canCross(s,a)||s.collectionRules&&(CFO.canCross(s,a)||BX.canCrossPath(s,a)||includeCrewEvolutions&&(RX.canCross(s,a)||a.team===s.activeTeam&&s.units[a.team+':ram']?.cx?.rubble)))){enumerationWork('scan');tryAdd({...base,path});if(hasTrainingHook(a,'patch.reserveMenderOnMove'))for(const v of alive(s,a.team).filter(v=>(enumerationWork('scan'),menderEligible(s,a,v,path.at(-1))))){enumerationWork('scan');tryAdd({...base,path,menderPatientId:v.id});}}}else for(const t of combatants(s).filter(t=>(enumerationWork('scan'),action==='jab'&&s.circuitParcels?.some(p=>(enumerationWork('scan'),p.slot==='sight'&&p.on.startsWith(a.id+'@')&&dist(p.hex,t.position)<=jabRange(a)))||dist(a.position,t.position)<=(action==='jab'?jabRange(a)+M.extraRange(s,a)+Number(a.characterId==='gulper'&&M.has(a,'1b'))+(includeCrewEvolutions&&a.training?.hooks?.['circuitCrew.ram.2.b']&&t.isBuilding?1:0):1)))){enumerationWork('scan');tryAdd({...base,targetId:t.id});}}}
  if(isAssault(s)&&(!mode||mode==='general')&&!cardId){for(const a of actors.filter(a=>(enumerationWork('scan'),a.isGeneral))){enumerationWork('scan');for(const t of alive(s)){enumerationWork('scan');tryAdd({type:'general',actorId:a.id,targetId:t.id});}if(a.training?.evolutions?.length&&a.generalAbilityTurn!==s.globalTurn&&p.energy>=CH[a.characterId].ability.energy)for(const cmd of GX.variants(s,a,applyMatchStats(CH[a.characterId],a.training,'ability').ability,royalOps(s))){enumerationWork('scan');tryAdd(cmd);}}}
+ if(!cardId && (!mode||mode==='construct') && s.familyVersion===1){
+  for(const cmd of Fort.candidates(s,actorId,constructionPorts()))rawAdd(cmd);
+ }
  if(mode&&mode!=='printed')return out;
  for(const id of cardId?[cardId]:p.hand){enumerationWork('scan');const def=matchCardDefinition(s,id);if(!def)continue;if(includeCycle&&p.cyclesUsed===0)tryAdd({type:'cycle',cardId:id});for(const a of actors){enumerationWork('scan');if(a.isGeneral||def.actor!=='anyFriendly'&&def.actor!==a.characterId||def.effect.handler!=='mantle'&&cardCost(s,def,a)>p.energy)continue;const base={type:'play',cardId:id,mode:'printed',actorId:a.id},h=def.effect.handler,e=def.effect;
  if(h==='mantle'){rawAdd(base);continue;}
@@ -759,7 +801,7 @@ function enumerateLegal(s,{cardId=null,mode=null,actorId=null,buildingId=null,in
   }}else for(const t of candidates){enumerationWork('scan');tryAdd({...base,targetId:t.id});if(socket&&dist(a.position,t.position)<=(e.range||1)&&los(s,a.position,t.position)&&dist(socket.position,t.position)<=(e.range||1)&&los(s,socket.position,t.position))tryAdd({...base,targetId:t.id,medicalOriginId:socket.id});}
  }}return out;
 }
-function coreInvariants(s){if(s.collectionRules)assert(s.collectionRules.version===COLLECTION_RULES_PROTOCOL,'Unsupported saved progression rules');const seen=new Set();for(const u of units(s)){if(u.isGeneral&&u.position)assert(homeAllowed(s,u,u.position),'General home-zone invariant');assert(Number.isInteger(u.chill||0)&&(u.chill||0)>=0&&(u.chill||0)<=2,'Chill invariant');assert(!(u.isGeneral&&((u.chill||0)>0||u.frozen||u.warm)),'General cold immunity invariant');assert(!u.frozen||Number.isInteger(u.frozen.untilOwnerTurn),'Frozen duration invariant');assert(!u.warm||Number.isInteger(u.warm.untilOwnerTurn),'Warm duration invariant');assert(!(u.frozen&&u.warm),'Cold immunity invariant');assert((u.spores||0)>=0&&(u.spores||0)<=3,'Spore invariant');assert(u.shield>=0&&u.shield<=(u.isGeneral?2:3),'Shield invariant');assert(u.health>=0&&u.health<=unitMaxHealth(u),'Health invariant');if(u.position){assert(u.health>0&&!blocked(s,u.position)&&!seen.has(key(u.position)),'Position invariant');seen.add(key(u.position));}else if(u.inside)assert(u.health>0&&s.units[u.inside]?.position&&s.mantle?.fields.some(f=>f.who===u.id&&f.owner===u.inside),'Passenger invariant');else assert(u.health===0&&(u.isGeneral||s.deploymentMode==='paid'||u.respawnAtOwnerTurn!==null),'KO invariant');if(s.deploymentMode==='paid'&&!u.isGeneral){assert(Number.isInteger(u.deployments)&&u.deployments>=0&&u.deployments<=2,'Deployment count invariant');assert(!u.position||u.deployments>=1,'Deployed unit invariant');assert(u.respawnAtOwnerTurn===null,'Paid recovery invariant');assert(Number.isInteger(u.deployAvailableOwnerTurn)&&u.deployAvailableOwnerTurn>=0,'Deployment availability invariant');}}for(const b of structures(s)){assert(b.health>0&&b.health<=unitMaxHealth(b)&&!blocked(s,b.position)&&!seen.has(key(b.position)),'Building invariant');seen.add(key(b.position));assert(s.cardInstances[b.cardId]?.owner===b.team&&CH[b.characterId].faction===s.players[b.team].faction&&CA[s.cardInstances[b.cardId].definitionId].effect.buildingId===b.characterId,'Building card ownership invariant');assert(![...s.players[b.team].hand,...s.players[b.team].drawPile,...s.players[b.team].discardPile].includes(b.cardId),'Attached card invariant');}for(const t of ['S','N'])assert(structures(s,t).length<=C.rules.buildingLimits[s.players[t].faction],'Building limit invariant');if(s.core.mode==='carried')assert(s.units[s.core.carrierId]?.position,'Carrier invariant');if(s.core.mode==='ground')assert(!at(s,s.core.position),'Ground core invariant');if(s.extraction)assert(extractionValid(s),'Extraction invariant');for(const p of Object.values(s.players)){assert((p.resource||0)>=0&&(p.resource||0)<=(p.faction==='squirrels'?6:5),'Resource invariant');assert(p.energy>=0&&p.energy<=C.rules.maxEnergy);assert(new Set([...p.hand,...p.drawPile,...p.discardPile]).size===p.hand.length+p.drawPile.length+p.discardPile.length,'Card zones invariant');}return true;}
+function coreInvariants(s){if(s.collectionRules)assert(s.collectionRules.version===COLLECTION_RULES_PROTOCOL,'Unsupported saved progression rules');const seen=new Set();for(const u of units(s)){if(u.isGeneral&&u.position)assert(homeAllowed(s,u,u.position),'General home-zone invariant');assert(Number.isInteger(u.chill||0)&&(u.chill||0)>=0&&(u.chill||0)<=2,'Chill invariant');assert(!(u.isGeneral&&((u.chill||0)>0||u.frozen||u.warm)),'General cold immunity invariant');assert(!u.frozen||Number.isInteger(u.frozen.untilOwnerTurn),'Frozen duration invariant');assert(!u.warm||Number.isInteger(u.warm.untilOwnerTurn),'Warm duration invariant');assert(!(u.frozen&&u.warm),'Cold immunity invariant');assert((u.spores||0)>=0&&(u.spores||0)<=3,'Spore invariant');assert(u.shield>=0&&u.shield<=(u.isGeneral?2:3),'Shield invariant');assert(u.health>=0&&u.health<=unitMaxHealth(u),'Health invariant');if(u.position){assert(u.health>0&&!blocked(s,u.position)&&!seen.has(key(u.position)),'Position invariant');seen.add(key(u.position));}else if(u.inside)assert(u.health>0&&s.units[u.inside]?.position&&s.mantle?.fields.some(f=>f.who===u.id&&f.owner===u.inside),'Passenger invariant');else assert(u.health===0&&(u.isGeneral||s.deploymentMode==='paid'||u.respawnAtOwnerTurn!==null),'KO invariant');if(s.deploymentMode==='paid'&&!u.isGeneral){assert(Number.isInteger(u.deployments)&&u.deployments>=0&&u.deployments<=2,'Deployment count invariant');assert(!u.position||u.deployments>=1,'Deployed unit invariant');assert(u.respawnAtOwnerTurn===null,'Paid recovery invariant');assert(Number.isInteger(u.deployAvailableOwnerTurn)&&u.deployAvailableOwnerTurn>=0,'Deployment availability invariant');}}for(const b of structures(s)){assert(b.health>0&&b.health<=unitMaxHealth(b)&&!blocked(s,b.position)&&!seen.has(key(b.position)),'Building invariant');seen.add(key(b.position));if(b.builderId)assert(Fort.validBuilder(s,b,mantlePorts),'Building builder invariant');else assert(s.cardInstances[b.cardId]?.owner===b.team&&CH[b.characterId].faction===s.players[b.team].faction&&CA[s.cardInstances[b.cardId].definitionId].effect.buildingId===b.characterId,'Building card ownership invariant');assert(![...s.players[b.team].hand,...s.players[b.team].drawPile,...s.players[b.team].discardPile].includes(b.cardId),'Attached card invariant');}for(const t of ['S','N'])assert(structures(s,t).length<=C.rules.buildingLimits[s.players[t].faction],'Building limit invariant');if(s.core.mode==='carried')assert(s.units[s.core.carrierId]?.position,'Carrier invariant');if(s.core.mode==='ground')assert(!at(s,s.core.position),'Ground core invariant');if(s.extraction)assert(extractionValid(s),'Extraction invariant');for(const p of Object.values(s.players)){assert((p.resource||0)>=0&&(p.resource||0)<=(p.faction==='squirrels'?6:5),'Resource invariant');assert(p.energy>=0&&p.energy<=C.rules.maxEnergy);assert(new Set([...p.hand,...p.drawPile,...p.discardPile]).size===p.hand.length+p.drawPile.length+p.discardPile.length,'Card zones invariant');}return true;}
 export function shortestDistance(s,start,goals,{ignoreUnits=true}={}){const structureCells=new Set(structures(s).map(b=>key(b.position)));if(s.familyVersion===1){for(const f of s.mantle?.fields||[])if(f.solid)for(const p of f.tiles)structureCells.add(key(p));for(const bank of s.family?.ice?.banks||[])structureCells.add(key(bank.position));}const footprint=[...structureCells].sort().join(';');
  // A walker can return via its own reserved bank. Touching shelves are
  // distinct projects, so even adjacent tiles can require a detour on land.
@@ -775,8 +817,25 @@ export function circuit(s,u){if(!u?.position||CH[u.characterId]?.faction!=='robo
 export function powered(s,u){const nodes=circuit(s,u),base=(!u?.isBuilding||buildingActive(s,u))&&(nodes.some(n=>n.isGeneral||n.characterId==='volt'||n.kind==='generator')||s.familyVersion===1&&M.familyPower(s,nodes));return s.collectionRules?SX.structurePower(s,u,nodes,base,structureOps(s)):base;}
 export function surrounded(s,target,team){return !!target?.position&&alive(s,team).some(u=>CH[u.characterId].passive?.type==='flankStrike'&&dist(u.position,target.position)<=jabRange(u)&&alive(s,team).some(v=>v.id!==u.id&&dist(v.position,target.position)===1));}
 
-function destroyBuilding(s,b,why='dismantle'){if(!s.buildings?.[b.id])return;if(s.collectionRules){CCX.onDestroyed(s,b,why,cxOps(s));SX.structureRemoved(s,b,why,structureOps(s));}event(s,'buildingDestroyed',{unitId:b.id,position:{...b.position},name:CH[b.characterId].name});delete s.buildings[b.id];if(!structures(s,b.team).some(v=>v.cardId===b.cardId))s.players[b.team].discardPile.push(b.cardId);}
+function destroyBuilding(s,b,why='dismantle'){if(!s.buildings?.[b.id])return;if(s.collectionRules){CCX.onDestroyed(s,b,why,cxOps(s));SX.structureRemoved(s,b,why,structureOps(s));}event(s,'buildingDestroyed',{unitId:b.id,position:{...b.position},name:CH[b.characterId].name});delete s.buildings[b.id];if(b.cardId&&!structures(s,b.team).some(v=>v.cardId===b.cardId))s.players[b.team].discardPile.push(b.cardId);}
 function buildHexAllowed(s,a,pos,e){return pos&&Number.isInteger(pos.q)&&Number.isInteger(pos.r)&&free(s,pos)&&((origin)=>{const ok=dist(origin,pos)<=e.range&&los(s,origin,pos);return s.collectionRules?CCX.buildRange(s,a,pos,e,ok,cxOps(s)):ok;})(s.collectionRules?BX.buildOrigin(s,a,e.buildingId,pos,brambleOps(s)):a.position)&&!(s.core.mode==='ground'&&eq(pos,s.core.position))&&(isAssault(s)||!eq(pos,{q:0,r:0}))&&(isAssault(s)||!['S','N'].some(t=>side(t,s).extraction.some(p=>eq(p,pos))))&&(!isAssault(s)||dist(pos,general(s,other(a.team)).position)>2);}
+function constructionPorts(){
+ return {...mantlePorts,build,buildHexAllowed,need:assert,limits:C.rules.buildingLimits,buildings:C.buildings};
+}
+// Test both ends of a Gate together. Temporary occupants may move away,
+// but a permanent wall must not close the route between home zones.
+function keepsPassage(s,positions){
+ const south=general(s,'S').position,north=general(s,'N').position;
+ if(!south||!north)return false;
+ const buildings={...s.buildings};
+ positions.forEach((position,i)=>{buildings['plan'+i]={id:'plan'+i,position}});
+ const after={...s,buildings};
+ if(s.deploymentMode==='paid'){
+  const rows=side(s.activeTeam,s).respawnRows;
+  if(positions.some(p=>rows.includes(p.r))&&!cells(s).some(p=>rows.includes(p.r)&&free(after,p)))return false;
+ }
+ return shortestDistance(after,south,[north])<20 || shortestDistance(s,south,[north])===20;
+}
 function build(s,a,command,e){
  const d=CH[e.buildingId],count=e.count||1,positions=count===2?command.hexes:[command.hex];
  assert(d?.isBuilding&&d.faction===s.players[a.team].faction,'Choose a building of your faction');
@@ -785,6 +844,7 @@ function build(s,a,command,e){
  assert(positions.every(pos=>buildHexAllowed(s,a,pos,e)),'Build on visible free hexes within 2, clear of core spawns, extraction pads and the enemy general');
  assert(new Set(positions.map(key)).size===count,'Choose two distinct Phase Gate hexes');
  assert(!structures(s,a.team).some(b=>b.characterId===d.id)||['tunnel','gate'].includes(d.kind),'This building is already in play');
+ if(s.familyVersion===1&&C.legacy.buildings&&C.buildings!==C.legacy.buildings)assert(keepsPassage(s,positions),'Leave a deployment hex and an open route between generals');
  s.buildings??={};positions.forEach((pos,i)=>{const id=a.team+':b'+s.nextCommandSequence+(count>1?':'+i:'');s.buildings[id]={id,characterId:d.id,kind:d.kind,isBuilding:true,team:a.team,position:{...pos},health:d.maxHealth,shield:0,spores:0,mark:null,cardId:command.cardId,readyAtOwnerTurn:s.players[a.team].turnsStarted+1};const trained=s.cardInstances[command.cardId]?.training;if(trained){s.buildings[id].training=cloneTraining(trained);s.buildings[id].health=unitMaxHealth(s.buildings[id]);}event(s,'build',{unitId:id,actorId:a.id,position:{...pos},name:d.name});});if(s.collectionRules)CCX.built(s,a,positions,e,cxOps(s));
 }
 // Patch owns one Mender budget per friendly turn. Nominations reorder eligible patients;
@@ -810,7 +870,7 @@ function interruptMender(s,v){const u=s.units[v.team+':patch'];if(!u?.position||
  u.nightShift.used=true;mendPatient(s,u,v);event(s,'nightShiftHeal',{unitId:u.id,targetId:v.id});
 }
 function startInfrastructureTurn(s,team){for(const b of structures(s,team)){if(b.expiresAfterOwnerTurn&&s.players[team].turnsStarted>=b.expiresAfterOwnerTurn){if(s.collectionRules)BC.wither(s,b,bloomOps(s));destroyBuilding(s,b,'wither');continue;}if(buildingActive(s,b)&&!b.activationAnnounced){b.activationAnnounced=true;if(b.kind==='husk')b.expiresAfterOwnerTurn=s.players[team].turnsStarted+(s.collectionRules&&SX.hasStructureChoice(b,2)?3:2);event(s,'buildingReady',{unitId:b.id});}}
- for(const b of structures(s,team).filter(b=>buildingActive(s,b))){if(b.railWarning){RL.activate(s,b,railOps(s));if(!s.buildings[b.id])continue;}if(s.collectionRules&&SX.structurePulse(s,b,structureOps(s)))continue;if(b.kind==='pylon'&&powered(s,b)){const u=circuit(s,b).filter(u=>!u.isBuilding&&!u.isGeneral&&u.shield<3).sort((a,b)=>a.shield-b.shield||a.id.localeCompare(b.id,'en'))[0];if(u)shield(s,u,structureMagnitude(b,'shield',1),false);}if(b.kind==='organ')for(const u of combatants(s,other(team)).filter(u=>dist(u.position,b.position)<=2&&los(s,b.position,u.position)))infect(s,u,s.bloomEscrows?.length?BZ.structureDose(s,b,u,structureMagnitude(b,'spores',1),finalBloomOps(s)):structureMagnitude(b,'spores',1));if(b.kind==='root'){const u=alive(s,team).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=2&&u.health<unitMaxHealth(u)).sort((a,b)=>(unitMaxHealth(b)-b.health)-(unitMaxHealth(a)-a.health)||a.id.localeCompare(b.id,'en'))[0];const before=u?.health||0;healUnit(s,u,structureMagnitude(b,'heal',2));if(s.collectionRules&&u?.health>before)BC.rootPatient(s,b,u,u.health-before);}if(b.kind==='cache'){const us=alive(s,team).filter(u=>!u.isGeneral&&dist(u.position,b.position)===1);if(us.length){const u=us.filter(u=>u.health<unitMaxHealth(u)).sort((a,b)=>(unitMaxHealth(b)-b.health)-(unitMaxHealth(a)-a.health)||a.id.localeCompare(b.id,'en'))[0];healUnit(s,u,structureMagnitude(b,'heal',1));}}}
+ for(const b of structures(s,team).filter(b=>buildingActive(s,b))){if(b.railWarning){RL.activate(s,b,railOps(s));if(!s.buildings[b.id])continue;}if(Fort.pulse(s,b,mantlePorts))continue;if(s.collectionRules&&SX.structurePulse(s,b,structureOps(s)))continue;if(b.kind==='pylon'&&powered(s,b)){const u=circuit(s,b).filter(u=>!u.isBuilding&&!u.isGeneral&&u.shield<3).sort((a,b)=>a.shield-b.shield||a.id.localeCompare(b.id,'en'))[0];if(u)shield(s,u,structureMagnitude(b,'shield',1),false);}if(b.kind==='organ')for(const u of combatants(s,other(team)).filter(u=>dist(u.position,b.position)<=2&&los(s,b.position,u.position)))infect(s,u,s.bloomEscrows?.length?BZ.structureDose(s,b,u,structureMagnitude(b,'spores',1),finalBloomOps(s)):structureMagnitude(b,'spores',1));if(b.kind==='root'){const u=alive(s,team).filter(u=>!u.isGeneral&&dist(u.position,b.position)<=2&&u.health<unitMaxHealth(u)).sort((a,b)=>(unitMaxHealth(b)-b.health)-(unitMaxHealth(a)-a.health)||a.id.localeCompare(b.id,'en'))[0];const before=u?.health||0;healUnit(s,u,structureMagnitude(b,'heal',2));if(s.collectionRules&&u?.health>before)BC.rootPatient(s,b,u,u.health-before);}if(b.kind==='cache'){const us=alive(s,team).filter(u=>!u.isGeneral&&dist(u.position,b.position)===1);if(us.length){const u=us.filter(u=>u.health<unitMaxHealth(u)).sort((a,b)=>(unitMaxHealth(b)-b.health)-(unitMaxHealth(a)-a.health)||a.id.localeCompare(b.id,'en'))[0];healUnit(s,u,structureMagnitude(b,'heal',1));}}}
  for(const u of alive(s,team).filter(u=>!u.isGeneral)){const d=CH[u.characterId];if(d.passive?.type==='poweredArmor'&&powered(s,u)&&(!s.collectionRules||!CCX.turnShield(s,u,passiveMagnitude(u,'shield'),cxOps(s))))shield(s,u,passiveMagnitude(u,'shield'),false);if(d.passive?.type==='colonyArmor'&&!(s.collectionRules&&BC.colony(s,u,bloomOps(s)))&&structures(s,team).some(b=>buildingActive(s,b)&&dist(b.position,u.position)===1)&&(!s.collectionRules||!BL.colony(s,u,bloomOps(s))))shield(s,u,passiveMagnitude(u,'shield'),false);if(d.passive?.type==='shieldStart'&&!passiveTrade(s,u,'shieldStart')&&(!s.collectionRules||!CCX.turnShield(s,u,passiveMagnitude(u,'shield'),cxOps(s)))){if(s.collectionRules)CFO.startReceipt(s,u,passiveMagnitude(u,'shield'));shield(s,u,passiveMagnitude(u,'shield'),false);}if(d.passive?.type==='mender')resolveMender(s,u);}}
 function triggerDecoys(s,u){for(const b of structures(s,other(u.team)).filter(b=>b.kind==='decoy'&&buildingActive(s,b)&&!u.isGeneral&&dist(b.position,u.position)===1)){if(s.collectionRules&&SX.structureDecoy(s,b,u,structureOps(s))){if(!u.position)break;continue;}hit(s,b,u,structureMagnitude(b,'damage',2),false,{trap:true});event(s,'decoyTriggered',{unitId:b.id,targetId:u.id});destroyBuilding(s,b);if(!u.position)break;}}
 function infrastructureCommand(s,a){const p=s.players[s.activeTeam],b=s.buildings?.[a.buildingId];assert(p.energy>=1,'Not enough energy');assert(b?.team===s.activeTeam,'Choose your building');if(a.type==='travel'){const u=s.units[a.actorId],exit=s.buildings?.[a.exitId];assert(u?.position&&u.team===b.team&&!u.isGeneral,'Choose an active friendly crew unit');assert(!frozen(s,u),'Frozen units cannot use tunnels or gates');assert(!rooted(s,u),'Rooted units cannot use tunnels or gates');assert(!carries(s,u),'Core carriers cannot use tunnels or gates');assert(u.basicMoveTurn!==s.globalTurn,'This unit already used its basic Move');assert(['tunnel','gate'].includes(b.kind)&&exit?.id!==b.id&&exit?.team===b.team&&exit.kind===b.kind,'Choose a paired entrance');assert(buildingActive(s,b)&&buildingActive(s,exit),'Both entrances must finish construction');if(s.collectionRules&&b.kind==='gate'&&(b.training||exit.training))assert(b.cardId===exit.cardId,'Evolved gates must use their own paired exit');assert(b.kind!=='gate'||powered(s,b)&&powered(s,exit),'Both phase gates need power');if(s.collectionRules)assert(CCX.movable(s,u)&&RX.mayMove(s,u)&&BX.mayWalk(s,u),'Cannot travel while standing guard');const guideTravel=s.collectionRules&&SX.structureGuide(s,b,exit,a.hex);const alternateTravel=s.collectionRules&&BX.altTravel(s,u,b,exit,a.hex,brambleOps(s),guideTravel);assert(dist(u.position,b.position)===1&&a.hex&&Number.isInteger(a.hex.q)&&Number.isInteger(a.hex.r)&&(alternateTravel||dist(a.hex,exit.position)===1||guideTravel)&&free(s,a.hex),'Choose a free exit hex and a crew member beside the entrance');if(s.bloomEscrows?.length&&BZ.voluntary(s,u,a.hex,finalBloomOps(s))){u.basicMoveTurn=s.globalTurn;p.energy--;return;}const old={...u.position};if(alternateTravel)BX.consumeAltTravel(s,u);if(guideTravel)SX.structureGuide(s,b,exit,a.hex,true);u.position={...a.hex};u.basicMoveTurn=s.globalTurn;if(s.collectionRules)CFO.travel(s,u,cfOps(s));if(s.collectionRules)BZ.recordMove(s,u,old);enterZones(s,u,old,{voluntary:true});if(u.position)rimeEnter(s,u,old);if(u.position){if(s.collectionRules&&!alternateTravel)BX.recordTunnelTrip(s,u,b,exit,a.hex,brambleOps(s));const printed=Math.max(b.kind==='gate'?structureMagnitude(b,'shield',1):0,CH[u.characterId].passive?.type==='safePassage'?passiveMagnitude(u,'shield'):0);const evolved=s.collectionRules&&SX.structureTravel(s,b,exit,u,old,printed,structureOps(s));pickup(s,u);if(!evolved&&!(s.collectionRules&&BX.onTravel(s,u,b,exit,old,printed,brambleOps(s)))&&printed)shield(s,u,printed,false);}checkExtraction(s);event(s,'travel',{unitId:u.id,entryId:b.id,exitId:exit.id});}
@@ -935,7 +995,7 @@ const familyTraining={
 const mantlePorts={...M,familyTraining,draw:drawOne,definition:u=>CH[u.characterId],card:c=>CA[c.definitionId],alive,structures,loss:loseLastHealth,active:buildingActive,offBoard,other,dist,eq,add,dirs,key,at,free,blocked,cells,side,los,paths,move,force,swap,rooted,frozen,warmed,carries,cold,circuit,powered,max:unitMaxHealth,ready:readyBasic,heal:healUnit,shield,mark,root:rootUnit,thaw:thawUnit,chill:chillUnit,infect,hit,enter:enterZones,rimeEnter,pickup,check:checkExtraction,event,jabPower,jabRange,speed};
 const Ultimate=installUltimates({apply:coreApply,createMatch:coreCreateMatch,invariants:coreInvariants,isAssault,alive,general,other,dist,eq,cells,free,frozen,chillUnit,force,hit,shield,readyBasic,canReadyBasic});
 export function apply(state,command,options){
- if(oldMatch(state))return withLegacy(()=>apply(state,command,options));
+ if(oldMatch(state)||previousFamilyMatch(state))return withMatchRules(state,()=>apply(state,command,options));
  assert(state.familyVersion===C.familyVersion,'Unsupported match version');
  return Ultimate.apply(state,command,options);
 }
@@ -946,7 +1006,8 @@ export function createMatch(options={}){
  return Ultimate.createMatch(options);
 }
 export function invariants(state){
- if(oldMatch(state))return withLegacy(()=>invariants(state));
+ assert(state.turnRulesVersion===undefined||state.turnRulesVersion===2,'Unsupported turn rules');
+ if(oldMatch(state)||previousFamilyMatch(state))return withMatchRules(state,()=>invariants(state));
  assert(state.familyVersion===C.familyVersion,'Unsupported match version');
  return Ultimate.invariants(state);
 }

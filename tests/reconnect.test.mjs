@@ -26,6 +26,19 @@ function open(t,Class,...steps){
  return {r,calls,events};
 }
 const denied=status=>()=>Response.json({error:'room unavailable'},{status});
+test('A Friend move survives an offline retry without browser randomUUID',async t=>{
+ const {r,calls}=open(t,FriendRoom,room(3),denied(503),room(4));
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{getRandomValues:crypto.getRandomValues.bind(crypto)}});
+ t.after(()=>Object.defineProperty(globalThis,'crypto',original));
+ await r.join(room(3).id,'test');
+ await assert.rejects(r.command({type:'end'}),/retry/);
+ await r.poll();
+ assert.match(calls[1].requestId,/^[0-9a-f-]{36}$/);
+ assert.deepEqual(calls[1],calls[2]);
+ assert.equal(r.room.revision,4);
+ assert.equal(r.saved().pending,null);
+});
 for(const status of [401,403,404,410])test('Friend terminal snapshot '+status+' leaves no false reconnect indicator',async t=>{
  const {r,events}=open(t,FriendRoom,room(3),denied(status));
  await r.join(room(3).id,'test');await r.poll();

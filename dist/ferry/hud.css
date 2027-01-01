@@ -62,6 +62,7 @@
  .ferry-ui #cycle-side{--fl:92.5%;--fw:7.5%;--fb:0px;--fh:39.5cqw}
  .ferry-ui #app .ferry-hit#cycle-selected{display:none!important}
  .ferry-ui :is(#cancel,#thaw-command){--fl:73%;--fw:26%;--ft:28.5cqw}
+ .ferry-ui #ferry-construct{--fl:1%;--fw:26%}
  .ferry-ui :is(#general-command,[data-basic=handoff]){--fl:24%;--fw:52%;--fb:50.8cqw;--fh:13cqw}
  .ferry-ui :is([data-basic=step],[data-basic=jab],#end-turn){--fb:40.1cqw}
  .ferry-ui [data-basic=step]{--fl:26%;--fw:21%}
@@ -223,6 +224,15 @@
    width:100%!important;overflow-wrap:anywhere!important;color:#fff1ce!important
  }
  .ferry-ui.f-slip #app #selected-details .f-slip-title{display:flex!important;align-items:center!important;gap:1.5cqw!important;font:bold max(13px,3.8cqw)/1.1 Georgia,serif!important;color:#ffcf81!important;margin:0 0 .25cqw!important}
+ /* Keep the order and cost fixed while the rule scrolls independently. */
+ .ferry-ui.f-slip.placing-structure #app #selected-details .sel-card .selected-card-text{
+   max-height:2lh!important;overflow-y:auto!important;overscroll-behavior:contain!important;touch-action:pan-y!important;
+   font-size:clamp(12px,3.8cqw,13px)!important;line-height:1.05!important;scrollbar-width:thin!important
+ }
+ .ferry-ui.f-slip.placing-structure #app #selected-details .f-slip-title{line-height:1!important;margin:0!important}
+ @container (width < 303px){
+   .ferry-ui.f-slip.placing-structure #app #selected-details .sel-card .selected-card-text{max-height:1lh!important}
+ }
  .ferry-ui.f-slip #app #selected-details .f-slip-title b{color:inherit!important}
  .ferry-ui.f-expanded #app #preview :is(span.kw-flow,span.kw){display:inline!important;pointer-events:auto!important}
  .ferry-ui.f-expanded #app #preview span.kw{color:#81321f!important;text-decoration:underline dotted!important}
@@ -240,7 +250,7 @@
  /* At the shortest field ratio, row one starts just below 39cqw.
     The field center moves down by 94/153 of any extra height. Keep
     full targets where they fit, clear of the chips and playable hexes. */
- .ferry-ui #app .ferry-hit#thaw-command,
+ .ferry-ui #app .ferry-hit:is(#thaw-command,#ferry-construct),
  .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{
    --fh:max(10.25cqw,44px);
    --ft:min(28.75cqw,calc(39cqw + max(0px,(100% - 204.1cqw)*94/153) - var(--fh)));
@@ -251,7 +261,7 @@
  .ferry-ui #app :is(#threat-toggle,#ferry-reserves){z-index:26!important}
  .ferry-ui #app :is(#own-chip,#rival-chip){z-index:27!important}
  @container (width < 275px){
-  .ferry-ui #app .ferry-hit#thaw-command,
+  .ferry-ui #app .ferry-hit:is(#thaw-command,#ferry-construct),
   .ferry-ui:not(.f-confirm):not(.f-slip) #app .ferry-hit#cancel{--fh:10.25cqw}
  }
  .ferry-ui #app .ferry-hit#menu{min-height:44px!important;min-width:44px!important;--fl:min(44%,calc(50% - 22px))}

@@ -15,7 +15,7 @@ export async function launch({width=393,height=852,scale=1,speed=1,motion=true,w
  await context.route('**/*',r=>{
   const u=new URL(r.request().url());if(!u.href.startsWith(site))return r.abort()
   const f=path.join(root,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));if(!f.startsWith(root)||!existsSync(f)||!statSync(f).isFile())return r.fulfill({status:404,body:''})
-  let body=readFileSync(f);if(u.pathname==='/app.js')body=body.toString()+hook+extra;if(u.pathname==='/ferry/crew/live.js')body=body.toString()+';globalThis.QACREW={actors,leaving,fx,get clock(){return clock}}'
+  let body=readFileSync(f);if(u.pathname==='/app.js')body=body.toString()+hook+extra;if(u.pathname==='/ferry/crew/live.js')body=body.toString()+';globalThis.QACREW={actors,leaving,fx,painted:id=>!!(stage&&coat(stage,id)),get clock(){return clock}}'
   return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body})
  })
  const page=await context.newPage()

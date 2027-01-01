@@ -32,15 +32,20 @@ test('all printed cards retain a single focus target per cost, owner and targeti
   }
 })
 
-test('all current cards use their own full painting and current faction frame in ordinary inspection',async()=>{
- const {painting}=await import('../dist/ferry/cards.js')
- const current=[...content.generals,...content.characters,...content.cards].filter(c=>!c.legacy)
- assert.equal(current.length,276)
+test('every current card has its own full painting, the twelve new building plans included',async()=>{
+ const {painting,paintingSlot}=await import('../dist/ferry/cards.js')
+ const all=[...content.generals,...content.characters,...content.cards].filter(c=>!c.legacy)
+ assert.equal(all.length,288)
+ const current=all
+ assert.equal(all.filter(c=>c.fort).length,12)
  const images=new Set()
  for(const c of current){
   const html=collectionDetail({id:c.id,title:c.name,rule:c.text||''})
   const art=painting(c.id)
-  assert.ok(art&&html.includes(art),c.id)
+  const {page,x,y}=paintingSlot(c.id)
+  assert.ok(art.includes('fc-sheet-'+page)&&html.includes('href="ferry/mantle-cards-'+page+'.webp"'),c.id)
+  assert.ok(html.includes(`viewBox="${x} ${y} 288 288"`),c.id)
+  assert.doesNotMatch(html,/<foreignObject/i,c.id)
   assert.ok(html.includes('fc-detail herald-card'),c.id)
   images.add(art)
  }

@@ -10,6 +10,7 @@ const path = require('node:path')
 const {playwright, browserLaunchOptions} = require('./browser-runtime.cjs')
 const {assertOwnArmyBelow,assertOppositeBoards} = require('./friend-view.cjs')
 const content = require('../dist/content.json')
+const firstVisit=process.argv.includes('--fresh')
 const motion = process.argv.includes('--motion')
 const counters=process.argv.includes('--counters')
 const heist=process.argv.includes('--heist')
@@ -34,13 +35,18 @@ async function profile(browser,origin,viewport,errors){
     reducedMotion:motion?'no-preference':'reduce'})
   await ctx.route(url=>url.origin!==origin,request=>request.abort('blockedbyclient'))
   // Friend opens once First Battle is finished.
-  await ctx.addInitScript(()=>{
+  if(!firstVisit)await ctx.addInitScript(()=>{
     const key='relay.school.1:guest:'
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({seen:['battle:1','training:ready']}))
   })
   const p=await ctx.newPage()
   p.setDefaultTimeout(20000)
   p.on('pageerror',e=>errors.push(e.message))
+  if(firstVisit){
+    await require('./short-training-browser.cjs')(p,origin+'/')
+    await p.goto('about:blank')
+    p.setDefaultTimeout(20000)
+  }
   const guide=p.locator('#ferry-guide:not([hidden]) [data-fg-close]').first()
   // The room poll can replace a tip while Playwright waits for it to settle.
   // Dismiss only the current tip in one DOM task. All play still uses taps.
@@ -100,16 +106,18 @@ async function check(pages,revision){
 
 async function open(pages,origin){
   const {S:host,N:guest}=pages
+  const changeDeck=!heist&&!counters&&!restart
   await host.goto(origin,options)
   await openFriend(host)
   if(heist)await host.selectOption('#online-objective','heist')
   await host.fill('#online-name','South guest')
-  await host.selectOption('#online-deck',{label:deck.S.name})
+  await host.selectOption('#online-deck',{label:changeDeck?deck.N.name:deck.S.name})
   await host.selectOption('#online-map',mapId)
   await tap(host,'#online-create')
   const invite=new URL(await host.inputValue('#online-invite'))
   assert(invite.origin===origin&&/^#room=[A-F0-9]{16}$/.test(invite.hash),'unexpected invite format')
   assert(await host.locator('#online-start').isDisabled())
+  if(changeDeck)await host.selectOption('#online-lobby-deck',{label:deck.S.name})
   await guest.goto(invite.href,options)
   assert((await guest.inputValue('#online-code'))===invite.hash.slice(6),'invitation lost on entry')
   await guest.fill('#online-name','North guest')
@@ -117,6 +125,20 @@ async function open(pages,origin){
   await guest.selectOption('#online-lobby-deck',{label:deck.N.name})
   assert.equal(await guest.locator('#online-start').count(),0)
   await tap(guest,'#online-ready')
+  if(changeDeck){
+    // The other player's join and ready events both refresh the lobby.
+    await host.getByText('Deck ready ✓',{exact:true}).waitFor()
+    const selected=await host.locator('#online-lobby-deck option:checked').textContent()
+    const startBlocked=await host.isDisabled('#online-start')
+    assert.deepEqual({selected,startBlocked},{selected:deck.S.name,startBlocked:true},
+      'A lobby refresh must preserve the draft and block starting the previously locked deck')
+    await host.selectOption('#online-lobby-deck',{label:deck.N.name})
+    assert(await host.isEnabled('#online-start'),'Returning to the locked deck restores Start')
+    await host.selectOption('#online-lobby-deck',{label:deck.S.name})
+    assert(await host.isDisabled('#online-start'),'A new selection must be locked before starting')
+    await tap(host,'#online-ready')
+    console.log('PASS draft survives guest readiness and Start requires the selected deck')
+  }
   await tap(host,'#online-start:enabled')
   for(const p of [host,guest]){
     await p.locator('body.relay-friend-battle #app:not([inert]) #end-turn').waitFor()
@@ -509,7 +531,7 @@ async function run(){
   E.configure(content)
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'relay-guest-'))
   const server=spawn(process.execPath,['server.mjs'],{cwd:path.join(__dirname,'..'),
-    env:{PORT:'0',RELAY_LOCAL_DATA_DIR:dir},stdio:['ignore','pipe','inherit']})
+    env:{PORT:'4200',RELAY_LOCAL_PROGRESSION:'release',RELAY_LOCAL_DATA_DIR:dir},stdio:['ignore','pipe','inherit']})
   // Also stop this disposable server if a browser callback fails outside run().
   const stop=()=>{if(server.exitCode===null&&!server.killed)server.kill()}
   process.once('exit',stop)
@@ -566,7 +588,28 @@ async function run(){
       }
       assert.equal(final.state.winner,winner)
       if(!completed)assert.equal(final.state.activeTeam,room.state.activeTeam,'waiting player concession must preserve the turn')
-      await tap(p,'#online-home')
+    }
+    if(heist){
+      const {S:host,N:guest}=pages
+      await tap(host,'#online-rematch')
+      const invite=await host.inputValue('#online-invite')
+      await tap(guest,'#online-home')
+      await guest.goto(invite,options)
+      await guest.reload(options)
+      await guest.fill('#online-name','North guest')
+      await tap(guest,'#online-join')
+      await guest.selectOption('#online-lobby-deck',{label:deck.N.name})
+      await tap(guest,'#online-ready')
+      await tap(host,'#online-start:enabled')
+      const next=await check(pages)
+      assert.notEqual(next.id,room.id)
+      assert.equal(next.state.players.S.score+next.state.players.N.score,0)
+      await pass(pages,next)
+      console.log('PASS separate rematch, reset score and first turn on both clients')
+      for(const button of ['#menu','#online-concede','#confirm-concede'])await tap(guest,button)
+    }
+    for(const p of Object.values(pages)){
+      await tap(p,'.result #online-home')
       await p.locator('#battle').waitFor()
       assert(await p.evaluate(()=>!localStorage.getItem('relay.account.v1')&&!localStorage.getItem('relay.match.v7')))
     }

@@ -3,7 +3,7 @@ export default DATA=>{
 // One small 3D skeleton; painted parts lie between its projected joints; clips are curves over time (or over ground covered);
 // every act starts from the pose and speed of the one before. Hair, capes, tails, wings and tentacles are strands on springs.
 const id=DATA.id,sheet=DATA.sheet,tall=DATA.top,MAX=6000
-const info={name:DATA.name,order:DATA.order,quad:!!DATA.quad,lift:Math.min(1,DATA.fit.leg*(DATA.amp.walk??1)),wide:DATA.fit.turn>1.15,main:DATA.main,mirror:DATA.mirror,legs:DATA.legs,arms:DATA.arms,attack:DATA.attack.style||'custom',ability:DATA.ability.style||'custom',props:[...DATA.front.props.a,...DATA.front.props.b].map(p=>p.name),strands:DATA.extras.map(e=>e.name+':'+e.kind)}
+const info={solid:!!DATA.solid,gun:!!DATA.gun,name:DATA.name,order:DATA.order,quad:!!DATA.quad,lift:Math.min(1,DATA.fit.leg*(DATA.amp.walk??1)),wide:DATA.fit.turn>1.15,main:DATA.main,mirror:DATA.mirror,legs:DATA.legs,arms:DATA.arms,attack:DATA.attack.style||'custom',ability:DATA.ability.style||'custom',props:[...DATA.front.props.a,...DATA.front.props.b].map(p=>p.name),strands:DATA.extras.map(e=>e.name+':'+e.kind)}
 const rects=DATA.rects // where each part lies in the sheet; for the tests only
 
 const {abs,min,max,sin,cos,sqrt,atan2,hypot,PI,round,floor,sign}=Math,TAU=PI*2,DEG=PI/180
@@ -12,9 +12,12 @@ const GROUND=.4,STEP=.62 // how far down the screen one unit toward the viewer l
 
 // ---- Channels of a pose. Everything is an offset from the painted stance, in units and radians.
 const NAMES=['px','py','pz','pitch','roll','twist','cpitch','croll','ctwist','hpitch','hroll','htwist',
- 'ax','ay','az','bx','by','bz','ma','mb','ea','eb','breath','squash','e0','e1','flap','tilt','ox','oy','yaw',
+ 'ax','ay','az','bx','by','bz','ma','mb','ea','eb','breath','squash','e0','e1','flap','tw','tilt','ox','oy','yaw',
  'fax','fad','fal','fap','fbx','fbd','fbl','fbp']
 const C={};NAMES.forEach((n,i)=>C[n]=i)
+// An act cut short carries its speed on: the last few units before the edge of the box give way softly, so nothing crosses it.
+const EDGE=DATA.edge
+const HOLD=Object.fromEntries(DATA.extras.filter(e=>e.hold).map(e=>[e.hold,1]))
 const N=NAMES.length,FEET=C.fax
 // Body frame: x to screen right when facing us, y up, z forward. Side A holds the main prop and has x < 0; a left-handed unit is
 // worked out in a mirror and turned back on the way in and out.
@@ -38,7 +41,7 @@ const table=o=>Object.entries(o).map(([k,v])=>{if(!(k in C||k in FOOT))throw Err
 // Feet in clips are given in the body frame: step to the side, step forward, lift, heel up.
 const FIT=DATA.fit,X=DATA.extras,LEGS=DATA.legs,ARMS=DATA.arms,MAIN=DATA.main // sizes against Patch, strands, what the body has
 const FOOT={Ax:0,Az:1,Al:2,Ap:3,Bx:4,Bz:5,Bl:6,Bp:7}
-const A0=DATA.mallet[0],B0=DATA.mallet[1],HANGS=A0===0,D=d=>(HANGS?min(d,110):d)*DEG-A0,E=d=>HANGS?(180-d)*DEG*.3:d*DEG-A0,S=d=>d*DEG-B0 // mallet angles: 0 hangs down, 90 forward, 180 up, 270 back
+const A0=DATA.mallet[0],B0=DATA.mallet[1],HANGS=A0===0,GUN=!!DATA.gun,D=d=>GUN?0:(HANGS?min(d,110):d)*DEG-A0,E=d=>GUN?0:HANGS?(180-d)*DEG*.3:d*DEG-A0,S=d=>GUN?d*DEG*.3:d*DEG-B0 // mallet angles: 0 hangs down, 90 forward, 180 up, 270 back
 
 // Seconds in the game's own clip lengths. Angles in radians, distances in board units (5.49 to a phone pixel).
 const IDLE=6.2,GAITLIFT=20,HOPLIFT=44,LIMIT=110,MODE=DATA.gait
@@ -82,8 +85,8 @@ const ACTIONS={
   [.375,{pz:24,py:-14,twist:.12,ctwist:.22,cpitch:.2,hpitch:-.12,htwist:-.2,ax:20,ay:42,az:68,ma:90,mb:0,bx:4,by:10,bz:-20,Bz:26,e0:1}],
   [.5,{pz:22,py:-14,cpitch:.2,az:60,ay:40,ma:92,Bz:26,bz:-18}]]},
  jab:{length:.95,beat:.34,hard:['az','pz'],keys:[
-  [.18,{pz:-9,py:-6,twist:-.16,ctwist:-.26,cpitch:-.02,htwist:.32,ax:4,ay:40,az:4,ma:150,mb:-14,bx:6,by:42,bz:36,e0:-.4}],
-  [.34,{pz:18,py:-9,twist:.14,ctwist:.32,cpitch:.16,croll:-.04,htwist:-.24,ax:22,ay:56,az:68,ma:112,mb:-4,bx:2,by:34,bz:12,Bz:20,e0:1}],
+  [.18,{pz:-11,py:-7,twist:-.2,ctwist:-.36,cpitch:-.05,croll:.05,htwist:.42,ax:-12,ay:36,az:-22,ma:150,mb:-14,bx:6,by:42,bz:38,e0:-.4}],
+  [.34,{pz:21,py:-10,twist:.16,ctwist:.38,cpitch:.18,croll:-.05,htwist:-.3,ax:24,ay:56,az:74,ma:112,mb:-4,bx:2,by:34,bz:12,Bz:20,e0:1}],
   [.45,{pz:17,py:-9,cpitch:.17,az:62,ay:54,by:32,bz:14,Bz:20}]]},
  uppercut:{length:1.05,beat:.39,hard:['ay'],keys:[
   [.22,{pz:-6,py:-20,pitch:.12,cpitch:.14,ctwist:-.28,htwist:.3,ax:-2,ay:-6,az:-14,ma:140,bx:4,by:34,bz:32,e0:-.4}],
@@ -151,13 +154,76 @@ const ACTIONS={
   [.3,{py:-14,cpitch:.1,ax:14,ay:12,az:16,bx:-14,by:12,bz:16,breath:-.05,squash:.09,e0:-1}],
   [.5,{py:4,cpitch:-.08,hpitch:-.14,ax:-26,ay:48,az:10,bx:26,by:48,bz:10,breath:.13,squash:-.06,e0:1.2}],
   [.72,{py:0,ax:-22,ay:40,bx:22,by:40,breath:.07,squash:-.02,e0:.8}]]},
+
+ // ---- blows with something that is carried, not swung by its handle: shield, sack, wheel, spool, acorn (tw turns it in the hand)
+ bash:{length:1.02,beat:.375,out:.4,hard:['ax','az','tw'],keys:[
+  [.22,{pz:-13,py:-8,twist:-.26,ctwist:-.44,cpitch:-.08,croll:.1,htwist:.5,ax:-34,ay:52,az:-34,tw:-.85,bx:-4,by:26,bz:34}],
+  [.375,{pz:24,py:-13,twist:.2,ctwist:.42,cpitch:.2,croll:-.08,htwist:-.36,hpitch:-.08,ax:42,ay:34,az:74,tw:.75,bx:8,by:14,bz:-26,Bz:24}],
+  [.5,{pz:23,py:-14,twist:.2,ctwist:.44,cpitch:.2,ax:46,ay:24,az:66,tw:.9,Bz:24}],[.64,{ctwist:.2,ax:24,ay:18,az:44,tw:.35,Bz:24}]]},
+ fling:{length:1.1,beat:.41,out:.2,hard:['az','tw'],keys:[
+  [.23,{pz:-11,py:-10,twist:-.16,ctwist:-.34,cpitch:-.02,croll:.06,htwist:.38,ax:-22,ay:16,az:-24,tw:-.6,bx:4,by:22,bz:22}],
+  [.41,{pz:19,py:-5,twist:.12,ctwist:.32,cpitch:.1,croll:-.05,htwist:-.26,hpitch:-.05,ax:24,ay:68,az:72,tw:.5,by:14,bz:-10,Bz:20}],
+  [.58,{pz:17,py:-6,ctwist:.28,cpitch:.09,ay:62,az:64,tw:.3,Bz:20}]]},
+ // ---- a rifle: rests across the body, swings to the target with the front shoulder leading (fw: 0 across, 1 at the target; gp: muzzle up, degrees)
+ fire:{length:1.1,beat:.4,keys:[
+  [.24,{pz:-3,py:-7,twist:-.24,ctwist:-.5,cpitch:.04,htwist:.62,hroll:.06,hpitch:.04,ax:18,ay:20,az:6,fw:1,gp:0,Bz:16}],
+  [.4,{pz:-1,py:-9,twist:-.24,ctwist:-.52,cpitch:.06,htwist:.66,hroll:.07,hpitch:.05,ax:18,ay:22,az:10,fw:1,gp:0,Bz:16}],
+  [.47,{pz:-14,py:-9,ctwist:-.46,cpitch:-.09,htwist:.58,ax:16,ay:25,az:-3,fw:1,gp:13,Bz:16}],[.62,{pz:-7,cpitch:.02,ctwist:-.44,ax:16,ay:22,az:4,fw:.92,gp:2,Bz:16}],[.84,{fw:.4}]]},
+ snipe:{length:1.4,beat:.66,keys:[
+  [.2,{fw:.34}],[.44,{py:-20,pz:-2,twist:-.24,ctwist:-.5,cpitch:.1,htwist:.62,hroll:.08,hpitch:.07,ax:18,ay:22,az:8,fw:1,gp:0,Bz:22,Az:-8}],
+  [.66,{py:-24,pz:0,twist:-.24,ctwist:-.52,cpitch:.13,htwist:.66,hroll:.1,hpitch:.08,ax:18,ay:24,az:11,fw:1,gp:-1,Bz:22,Az:-8}],
+  [.74,{py:-17,pz:-19,ctwist:-.42,cpitch:-.12,htwist:.54,ax:14,ay:28,az:-6,fw:1,gp:17,Bz:22,Az:-8}],[.96,{py:-12,pz:-7,cpitch:.02,ctwist:-.42,ax:16,ay:22,az:4,fw:.85,gp:2,Bz:20,Az:-6}],[1.16,{fw:.36}]]},
+ // ---- a hand on a wing, by what it holds (tw turns the held thing in the hand; minus is outward)
+ knell:{length:1.05,beat:.38,hard:['az'],keys:[
+  [.21,{pz:-8,py:-5,ctwist:-.24,cpitch:-.06,htwist:.24,ax:-8,ay:66,az:-14,tw:-.6,e0:1.2}],
+  [.38,{pz:18,py:-12,ctwist:.24,cpitch:.18,htwist:-.18,hpitch:-.08,ax:14,ay:26,az:64,tw:.55,Bz:20,e0:-.6}],
+  [.52,{pz:17,py:-12,cpitch:.17,ay:28,az:58,tw:-.4,Bz:20}],[.68,{tw:.2}]]},
+ ring:{length:1.4,beat:.6,keys:[
+  [.24,{py:-8,cpitch:.05,ax:-6,ay:74,az:14,tw:-.4,hpitch:-.08}],[.42,{py:-2,croll:.05,ay:88,az:20,tw:.5}],
+  [.6,{py:0,pz:5,cpitch:-.06,croll:-.05,hpitch:-.16,ax:-4,ay:92,az:24,tw:-.6,breath:.04,e0:1.4}],[.77,{croll:.04,ay:90,tw:.5}],[.94,{py:-1,croll:0,ay:84,az:22,tw:-.32,e0:1}],[1.1,{tw:.14}]]},
+ toss:{length:1.05,beat:.4,hard:['ay'],keys:[
+  [.22,{pz:-8,py:-16,cpitch:.12,ctwist:-.24,croll:.06,htwist:.24,ax:10,ay:-10,az:-6,tw:.2,e0:-.5}],
+  [.4,{pz:14,py:-3,cpitch:.02,ctwist:.24,croll:-.05,htwist:-.2,ax:4,ay:62,az:52,tw:-.75,Bz:18,e0:1.6}],
+  [.56,{pz:13,py:-4,ctwist:.2,ay:66,az:46,tw:-.6,Bz:18,e0:1.2}]]},
+ pour:{length:1.35,beat:.6,keys:[
+  [.26,{py:-3,cpitch:-.05,hpitch:-.08,ax:8,ay:62,az:16,tw:.08,e0:.6}],
+  [.6,{pz:12,py:-9,cpitch:.13,croll:-.06,hpitch:.08,htwist:-.1,ax:2,ay:54,az:54,tw:-.95,Bz:14,e0:1.6}],
+  [.92,{pz:11,py:-9,cpitch:.12,croll:-.05,hpitch:.07,ax:-8,ay:50,az:50,tw:-1,Bz:14,e0:1.3}]]},
+ flash:{length:1.1,beat:.4,hard:['az'],keys:[
+  [.22,{pz:-10,py:-7,ctwist:-.22,cpitch:.05,htwist:.22,ax:12,ay:30,az:10,tw:.35,e0:-.6}],
+  [.4,{pz:16,py:-8,ctwist:.24,cpitch:.1,htwist:-.18,ax:10,ay:50,az:68,tw:-.2,Bz:20,e0:1.4}],
+  [.6,{pz:15,py:-8,cpitch:.09,ay:48,az:62,tw:-.12,Bz:20,e0:1}]]},
+ sight:{length:1.4,beat:.66,keys:[
+  [.32,{pz:-3,py:-7,cpitch:.07,hroll:.12,hpitch:.08,htwist:.1,ax:18,ay:64,az:34,tw:.3}],[.46,{pz:-3,py:-7,hroll:.12,hpitch:.08,htwist:.08,ax:18,ay:66,az:36,tw:-.25}],
+  [.66,{pz:11,py:-5,cpitch:.06,ctwist:.16,hroll:0,hpitch:-.06,htwist:-.14,ax:2,ay:74,az:58,tw:0,Bz:14,e0:1.2}],[.95,{pz:10,py:-5,cpitch:.05,ay:72,az:54,Bz:14,e0:1}]]},
+ drop:{length:1.1,beat:.42,hard:['ay','py'],keys:[
+  [.24,{pz:-6,py:3,cpitch:-.1,ctwist:-.14,hpitch:-.08,ax:2,ay:80,az:10,tw:-.25,e0:1.4}],
+  [.42,{pz:15,py:-20,cpitch:.22,ctwist:.14,hpitch:-.12,ax:16,ay:8,az:58,tw:.25,Bz:18,e0:-.6}],
+  [.58,{pz:14,py:-18,cpitch:.2,ay:10,az:54,tw:.12,Bz:18}]]},
+ still:{length:1.45,beat:.6,keys:[
+  [.26,{py:-13,cpitch:.12,hpitch:.14,ax:12,ay:16,az:18,tw:.25,e0:-.7}],
+  [.6,{pz:4,py:2,cpitch:-.07,hpitch:-.12,ax:-2,ay:80,az:28,tw:-1.15,breath:.05,e0:2}],
+  [1,{pz:4,py:2,cpitch:-.07,hpitch:-.12,ax:-2,ay:80,az:28,tw:-1.15,breath:.05,e0:2}]]},
+ // ---- wings with nothing in them
+ gust:{length:1.05,beat:.4,hard:['e0'],keys:[
+  [.23,{pz:-12,py:2,cpitch:-.14,hpitch:-.06,squash:-.02,e0:2.6}],
+  [.4,{pz:20,py:-11,pitch:.08,cpitch:.18,hpitch:-.16,Bz:20,squash:.03,e0:-1.4}],[.56,{pz:18,py:-10,cpitch:.15,Bz:20,e0:-.7}]]},
+ stoop:{length:1.35,beat:.62,hard:['py'],keys:[
+  [.22,{py:-14,cpitch:.1,hpitch:.1,e0:-.8,squash:.04}],[.44,{py:14,pz:2,cpitch:-.12,hpitch:-.1,e0:2.8,squash:-.03}],
+  [.62,{py:-25,pz:10,pitch:.1,cpitch:.2,hpitch:-.18,squash:.04,e0:-1.1}],[.92,{py:-23,pz:10,cpitch:.18,hpitch:-.16,squash:.03,e0:-.9}]]},
+ flare:{length:1.05,beat:.4,hard:['breath'],keys:[
+  [.23,{pz:-9,py:-12,cpitch:.16,ctwist:-.18,hpitch:.12,breath:-.04,e0:-1.2}],
+  [.4,{pz:26,py:0,cpitch:-.06,ctwist:.1,hpitch:-.06,Bz:18,breath:.12,e0:1.9}],[.58,{pz:23,py:-1,cpitch:-.05,Bz:18,breath:.07,e0:1.6}]]},
+ bless:{length:1.45,beat:.64,keys:[
+  [.28,{py:-9,cpitch:.15,hpitch:.2,e0:-1.3}],[.64,{py:3,pz:4,cpitch:-.08,hpitch:-.18,breath:.07,e0:2.5}],
+  [.92,{py:-4,pz:6,cpitch:.1,hpitch:.1,breath:.04,e0:2.1}],[1.1,{cpitch:.08,hpitch:.08,e0:1.4}]]},
 }
 const ANGLES=new Set(['ma','mb'])
 // Key poses to curves. {beat, length, out, end, hard, keys:[[time,{channel:value,...}],...]}: a channel starts at 0, passes its keys and
 // is back at 0 at `end`. Channels in `hard` run into the beat at speed and stop dead there: that is what makes a blow land.
 function poses(K){
  const o={},end=K.end??K.length*.93,hard=new Set(K.hard||[])
- for(const [t,p] of K.keys)for(const k in p)(o[k]||=[[0,0]]).push([t,ANGLES.has(k)?(k==='ma'?D(p[k]):S(p[k])):p[k]])
+ for(const [t,p] of K.keys)for(const k in p)k==='fw'?(o.mb||=[[0,0]]).push([t,-B0*p[k]]):k==='gp'?(o.ma||=[[0,0]]).push([t,p[k]*DEG]):(o[k]||=[[0,0]]).push([t,ANGLES.has(k)?(k==='ma'?D(p[k]):S(p[k])):p[k]])
  for(const k in o){const a=o[k];if(a.at(-1)[0]<end)a.push([end,0]);if(hard.has(k)){const i=a.findIndex(q=>q[0]===K.beat);if(i>0){const m=(a[i][1]-a[i-1][1])/(a[i][0]-a[i-1][0]);a[i]=[...a[i].slice(0,2),m*1.5,0]}}}
  const w=K.out||0,b=K.beat;return {length:K.length,beat:b,out:curve([[0,0],[b*.65,0],[b,w],[Math.min(b+.35,end-.1),w],[end,0]]),tracks:table(o)}
 }
@@ -194,7 +260,7 @@ const CLIPS={
 }
 if(DATA.fall==='sink')CLIPS.defeat={melt:1.32,length:1.75,tracks:table({
  pz:[[0,0,0,-120],[.12,-10],[.6,0]],py:[[0,0],[.14,12],[.55,-24],[.9,-30],[1.15,-30]],cpitch:[[0,0],[.13,-.2],[.5,.12],[1,.05]],croll:[[0,0],[.3,.12],[.7,-.06],[1.05,.04]],
- hpitch:[[0,0],[.12,-.26],[.55,.28],[1.1,.24]],hroll:[[0,0],[.5,.12],[1.1,.2]],squash:[[0,0],[.13,-.04],[.6,.36],[.76,.31],[.95,.37],[1.15,.36]],tilt:[[0,0],[.14,-.07],[.5,-.1],[.9,-.05],[1.1,-.05]],
+ hpitch:[[0,0],[.12,-.26],[.55,.28],[1.1,.24]],hroll:[[0,0],[.5,.12],[1.1,.2]],squash:[[0,0],[.13,-.04],[.6,.25],[.76,.2],[.95,.26],[1.15,.25]],tilt:[[0,0],[.14,.06],[.6,-.42],[.76,-.34],[.95,-.44],[1.15,-.42]],
  ay:[[0,0],[.14,24],[.7,-6],[1.1,-8]],by:[[0,0],[.14,28],[.7,-6],[1.1,-8]],ax:[[0,0],[.7,-16],[1.1,-16]],bx:[[0,0],[.7,16],[1.1,16]],ma:[[0,0],[.2,E(180)],[.95,E(110)],[1.15,E(106)]],mb:[[0,0],[.3,S(-20)],[1.1,S(-40)]],
  e0:[[0,0],[.13,.8],[.7,-.5],[1.15,-.6]],flap:[[0,0],[.14,1],[.6,-.6],[1.1,-.5]]})}
 // Rest: two breaths, one shift of weight and a look to each side in one loop. Everything repeats exactly.
@@ -267,7 +333,11 @@ function make({seed=0,home='front'}={}){
   }else if(a==='hit')play(CLIPS.hit.tracks,len>1&&at>.16?.16+(at-.16)*(.62-.16)/(1-.16):at*(len>1?1:.62/len),p)
   else if(a==='defeat')play(CLIPS.defeat.tracks,at*CLIPS.defeat.melt/melt,p)
   else{const K=CLIPS.spawn,q=a==='leave'?len-at:at;play(K.tracks,q<land?q*K.land/land:K.land+(q-land)*(K.length-K.land)/max(.05,len-land),p)}
+  if(a==='defeat'&&DATA.rest){const q=min(1,abs(p[C.tilt])/1.46);p[C.ox]-=DATA.rest[0]/FIT.tall*q;p[C.oy]+=DATA.rest[1]/FIT.tall*q}
+  const aimed=GUN&&(a==='attack'||a==='ability')?clamp(-p[C.mb]/B0):0
   fit(p,AMP[a==='leave'?'spawn':a]??1,a==='spawn'||a==='leave')
+  // The body turns only three quarters of the way; the barrel points right at the target.
+  if(aimed){const r=atan2(aim[0]*flip,aim[1])-p[C.yaw]-p[C.twist]-p[C.ctwist];p[C.mb]=aimed*(atan2(sin(r),cos(r))-B0)}
   if(a==='defeat'||a==='hit'){const m=flip;p[C.tilt]*=m;p[C.ox]*=m}
   stand(p,yawTo)
  }
@@ -323,7 +393,7 @@ function make({seed=0,home='front'}={}){
   blend=0
   for(let i=0;i<N;i++){
    off[i]=before[i]-goal[i];rate[i]=speed[i]-(was[i]-goal[i])/e
-   let q=i===C.yaw?(FIT.turn||1)*max(a==='idle'?.36:a==='attack'?.26:a==='walk'?.21:.19,(FIT.turn||1)*turn/(a==='idle'?4.5:a==='defeat'?4:a==='walk'?5.6:a==='ability'?4.6:6)):T
+   let q=i===C.yaw?min(a==='idle'?.8:9,(FIT.turn||1)*max(a==='idle'?.36:a==='attack'?.26:a==='walk'?.21:.19,(FIT.turn||1)*turn/(a==='idle'?4.5:a==='defeat'?4:a==='walk'?5.6:a==='ability'?4.6:6))):T
    if(a!=='idle'&&a!=='walk'&&a!=='hit'&&a!=='defeat')q=min(q,(a==='attack'||a==='ability'?beat:land)-.03)
    span[i]=q;wait[i]=0
    if(i>=FEET){rate[i]=0;if(a!=='walk'){const second=i>=C.fbx;q=a==='idle'?.2:.15;span[i]=q;wait[i]=second?q*.8:0}}
@@ -361,13 +431,18 @@ function make({seed=0,home='front'}={}){
   solve(cur);strands(held?0:dt,fresh);choose(dt,fresh);fresh=false
  }
  // ---- What lies in front of what, and which head is painted. Each is a choice with a little give, so nothing hovers between
- // two states, and a change is a dissolve of a few hundredths of a second.
- const sides={a:{v:1,to:1},b:{v:1,to:1},m:{v:1,to:1},leg:{v:0,to:0},head:{v:0,to:0},right:1}
+ // two states. A change is one clean swap, half way: a flat cutout that fades lets whatever is behind it show through. (Patch keeps its dissolve.)
+ const sides={a:{v:1,to:1},b:{v:1,to:1},m:{v:1,to:1},leg:{v:0,to:0},head:{v:0,to:0},fa:{v:0,to:0},fb:{v:0,to:0},right:1},SOLID=!!DATA.solid,part2=v=>SOLID?+(v>=.5):v
+ let rearSeen=false
+ const isFront=()=>SOLID?!rearSeen:turnB<.5
+ const folded=s=>{const p=J[s+'shoulder'],e=J[s+'elbow'],h=J[s+'wrist'];return ((e[0]-p[0])*(h[0]-e[0])+(e[1]-p[1])*(h[1]-e[1])+(e[2]-p[2])*(h[2]-e[2]))/1400}
  function choose(dt,snap){
   const go=(o,x,give,time)=>{if(x>give)o.to=1;else if(x<-give)o.to=0;o.v=snap?o.to:o.v<o.to?min(o.to,o.v+dt/time):max(o.to,o.v-dt/time)}
-  const view=turnB<.5?DATA.front:DATA.back,low=turnB<.5?-10:-400 // an arm painted behind the body stays there until it clearly comes round
-  for(const s of ['a','b'])go(sides[s],P[s+'shoulder'][2]*.4+P[s+'elbow'][2]*.3+P[s+'wrist'][2]*.3-P.neck[2]+(view.under[s]?low:23.5*FIT.wide),3,.05)
-  go(sides.m,P.awrist[2]+(MAIN?malletDir[2]*80:0)-P.neck[2]+(view.under.a?low:28*FIT.wide),5,.04)
+  if(snap)rearSeen=turnB>=.5;else if(turnB>.6)rearSeen=true;else if(turnB<.4)rearSeen=false
+  if(SOLID&&ARMS)for(const s of ['a','b'])go(sides['f'+s],min(-.12-folded(s),(J[s+'wrist'][2]-J[s+'elbow'][2]-13)/70),.03,.03)
+  const view=isFront()?DATA.front:DATA.back,low=isFront()?-10:-400 // an arm painted behind the body stays there until it clearly comes round
+  for(const s of ['a','b'])go(sides[s],P[s+'shoulder'][2]*.4+P[s+'elbow'][2]*.3+P[s+'wrist'][2]*.3-P.neck[2]+(view.under[s]?low:view.fore?.[s]?200:23.5*FIT.wide),3,.05)
+  go(sides.m,P.awrist[2]+(MAIN?malletDir[2]*80:0)-P.neck[2]+(view.under.a?low:view.fore?.a?200:28*FIT.wide),5,.04)
   go(sides.leg,P.aankle[2]+P.aknee[2]-P.bankle[2]-P.bknee[2],6,.04)
   const n=sin(yawHead);if(sides.head.v===0||snap)sides.right=n>=0?1:-1;go(sides.head,n*sides.right-.45,.03,.06)
  }
@@ -391,11 +466,12 @@ function make({seed=0,home='front'}={}){
   spin(chestAx,1,0,0,cp,cr,yawChest);spin(hipAx,1,0,0,pr*.3,rr*.5,yawBody);spin(headAx,1,0,0,0,cr*.5+p[C.hroll],yawHead)
   for(const s of ['a','b']){
    const h=s==='a'?C.ax:C.bx,sh=J[s+'shoulder'],a=rel(s+'elbow',s+'shoulder'),b=rel(s+'wrist',s+'elbow'),full=[a[0]+b[0],a[1]+b[1],a[2]+b[2]]
-   const to=[full[0]+p[h],full[1]+p[h+1],full[2]+p[h+2]]
-   if(DATA.two){const ma=A0+p[C.ma],mb=B0+p[C.mb],g=DATA.two
+   const lift=DATA.room&&full[1]>0&&p[h+1]>0?DATA.room*Math.tanh(p[h+1]/DATA.room):p[h+1],to=[full[0]+p[h],full[1]+lift,full[2]+p[h+2]] // an arm painted overhead has little room to go higher
+   if(DATA.two){const ma=A0+p[C.ma],mb=B0+p[C.mb],g=DATA.two,near=GUN?1-.33*soft((1-mb/B0)*2):1 // on an aimed rifle the front hand slides nearer
     if(s==='a')for(let i=0;i<3;i++)two[i]=p[C.ax+i]
-    else{to[0]=full[0]+two[0]+g*(sin(mb)-sin(B0));to[1]=full[1]+two[1]+g*(cos(A0)*cos(B0)-cos(ma)*cos(mb));to[2]=full[2]+two[2]+g*sin(ma)*cos(mb)-g*sin(A0)*cos(B0)
+    else{to[0]=full[0]+two[0]+g*(near*sin(mb)-sin(B0));to[1]=full[1]+two[1]+g*(cos(A0)*cos(B0)-near*cos(ma)*cos(mb));to[2]=full[2]+two[2]+g*near*sin(ma)*cos(mb)-g*sin(A0)*cos(B0)
      const l=hypot(...to),m=(hypot(...a)+hypot(...b))*1.12;if(l>m)for(let i=0;i<3;i++)to[i]*=m/l}}
+   if(HOLD[s]){const l=hypot(...to),m=hypot(...full)*1.12;if(l>m)for(let i=0;i<3;i++)to[i]*=m/l}
    const e=bone(a,b,full,to,p[s==='a'?C.ea:C.eb],true)
    spin(J[s+'elbow'],e[0],e[1],e[2],cp,cr,yawChest);spin(J[s+'wrist'],to[0],to[1],to[2],cp,cr,yawChest)
    for(let i=0;i<3;i++){J[s+'elbow'][i]+=sh[i];J[s+'wrist'][i]+=sh[i]}
@@ -431,7 +507,9 @@ function make({seed=0,home='front'}={}){
   const {cols,rows,x,y,w,h,uv}=part;let g=0
   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
    place(x+w*i/cols,y+h*j/rows);const X=F[0]*squX,Y=F[1]*squY
-   grid[g++]=X*ct-(Y+22)*st+OX;grid[g++]=X*st+(Y+22)*ct-22+OY
+   let gx=X*ct-(Y+22)*st+OX,gy=X*st+(Y+22)*ct-22+OY
+   if(EDGE){const a=EDGE[0],b=EDGE[1];if(gx>a)gx=a+(299.4-a)*Math.tanh((gx-a)/(299.4-a));else if(gx<-a)gx=-a-(299.4-a)*Math.tanh((-gx-a)/(299.4-a));if(gy<-b)gy=-b-(399.4-b)*Math.tanh((-gy-b)/(399.4-b))}
+   grid[g++]=gx;grid[g++]=gy
   }
   const n=cols+1
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
@@ -478,14 +556,15 @@ function make({seed=0,home='front'}={}){
  // Length of the handle as drawn: true to the view, but never quite nothing.
  const fold0=l=>sqrt((l*l+.2)/1.2)
  // ---- Hands and what they hold. A swung prop follows ma/mb; a held one turns a little with the hand; a level one stays upright.
+ const facing=y=>{const k=cos(y);return k/sqrt(k*k+.08)}
  const G0={x:0,y:0,turn:0,fa:0}
  function grip(V,s){
   const fo=V.parts[s+'forearm'],el=P[s+'elbow'],wr=P[s+'wrist'],fa=fo?lean(fo,el,wr):0,pr=V.props[s][0],G={x:wr[0],y:wr[1],turn:fa,fa}
   if(pr){
    const M=V.parts[pr.name],hand=J2(V,s+'wrist')
    if(pr.main){const mx=M.to[0]-M.from[0],my=M.to[1]-M.from[1],ml=hypot(mx,my),sx=malletDir[0],sy=GROUND*malletDir[2]-malletDir[1],pl=hypot(sx,sy)||1e-3
-    G.sx=sx;G.sy=sy;G.pl=pl;G.turn=mix(fa,(mx*sy-my*sx)/(ml*fold0(pl))*.6,.5)}
-   else G.turn=fa*.5
+    G.sx=sx;G.sy=sy;G.pl=pl;G.turn=GUN?fa*.5:mix(fa,(mx*sy-my*sx)/(ml*fold0(pl))*.6,.5)}
+   else{G.tw=s==='a'?cur[C.tw]*facing(yawChest):0;G.turn=fa*.5+G.tw*.6}
    const hx=M.from[0]-hand[0],hy=M.from[1]-hand[1],c=cos(G.turn),i=sin(G.turn);G.x+=hx*c-hy*i;G.y+=hx*i+hy*c;G.o=M.from
   }
   return G
@@ -493,7 +572,9 @@ function make({seed=0,home='front'}={}){
  const J2=(V,k)=>V.joints[k]
  function propPlace(V,G,pr){
   const M=V.parts[pr.name]
-  if(!pr.main){const o=M.from,g=pr.grip==='level'?0:G.turn*.8,c=cos(g),i=sin(g),n=sin(yawChest),W=pr.flat?sqrt(1-.6*n*n):1;const ox=o[0]-G.o[0],oy=o[1]-G.o[1];return (x,y)=>{const X=(x-o[0])*W+ox,Y=y-o[1]+oy;F[0]=G.x+X*c-Y*i;F[1]=G.y+X*i+Y*c}}
+  if(!pr.main){const o=M.from,g=(pr.grip==='level'?0:(G.turn-G.tw*.6)*.8)+G.tw,c=cos(g),i=sin(g),n=sin(yawChest),W=pr.across?sqrt(1.03-n*n):pr.flat?sqrt(1-.6*n*n):1;const ox=o[0]-G.o[0],oy=o[1]-G.o[1];return (x,y)=>{const X=(x-o[0])*W+ox,Y=y-o[1]+oy;F[0]=G.x+X*c-Y*i;F[1]=G.y+X*i+Y*c}}
+  // A rifle turns like a flat board standing on edge: its sights stay up whichever way it points.
+  if(GUN){const o=M.from,k=M.to[0]>o[0]?1:-1;return (x,y)=>{const s=(x-o[0])*k;F[0]=G.x+G.sx*s;F[1]=G.y+G.sy*s+y-o[1]}}
   const mx=M.to[0]-M.from[0],my=M.to[1]-M.from[1],ml=hypot(mx,my),f=fold0(G.pl),ux=mx/ml,uy=my/ml,vx=G.sx/f,vy=G.sy/f,neck=ml*M.neck,fh=.62+.38*min(1,f)
   return (x,y)=>{const px=x-M.from[0],py=y-M.from[1],s=px*ux+py*uy,n=ux*py-uy*px,q=s>neck?neck*f+(s-neck)*fh:s*f;F[0]=G.x+vx*q-vy*n;F[1]=G.y+vy*q+vx*n}
  }
@@ -502,7 +583,7 @@ function make({seed=0,home='front'}={}){
  const lines=X.map(x=>({x,base:[0,0],px:0,py:0,vx:0,vy:0,tx:0,ty:0,ux:0,uy:1,len:1,turn:0,bend:0,wide:1}))
  const D3=[0,0,0]
  function strands(dt,snap){
-  const V=turnB<.5?DATA.front:DATA.back,b=turnB,walkV=act==='walk'&&dt>1e-6?clamp((dist-distWas)/dt,0,700):0;distWas=dist
+  const V=isFront()?DATA.front:DATA.back,b=turnB,walkV=act==='walk'&&dt>1e-6?clamp((dist-distWas)/dt,0,700):0;distWas=dist
   const cp=cur[C.pitch]+cur[C.cpitch],cr=cur[C.roll]+cur[C.croll],th=act==='walk'?PI*dist/stride:0,A=TAU*rest/LOOP,wk=act==='walk'
   walkMix+=((wk?1:0)-walkMix)*(1-Math.exp(-dt*9));wave+=dt*(wk?walkV/stride*PI:0)
   for(let i=0;i<lines.length;i++){
@@ -525,9 +606,11 @@ function make({seed=0,home='front'}={}){
    q.pit=pit;q.rol=rol;q.yw=yw;const L=x.len,k=cos(yw),face=k/sqrt(k*k+.08);{const m=hypot(q.ux,q.uy)/L,f=sqrt((m*m+.12)/1.12);q.seen=m;q.ux/=L*f;q.uy/=L*f}
    // What it does by itself: a wave that repeats with the resting loop, beats and steps with the walk, and what the clip asks for.
    const calm=act==='defeat'?1-soft(t/melt/.6):1,w=calm*x.wave*sin(x.beat*A-x.phase)*(1-walkMix*.5)+x.wave*1.5*walkMix*sin(2*wave-x.phase)
-   const own=(w+calm*x.flap*(sin(2*A-.4)*.35*(1-walkMix)+sin(2*wave)*walkMix)+x.flap*cur[C.flap]+x.step*sin(wave+x.phase)*walkMix+x.e0*cur[C.e0]+x.e1*cur[C.e1])*x.side*face
-   q.turn=own*(1-x.bend);q.own=own*x.bend;const R2=max(L,64)
-   const c=cos(own),n=sin(own),X0=q.base[0]+(q.ux*c-q.uy*n)*R2,Y0=q.base[1]+(q.ux*n+q.uy*c)*R2,X1=X0-(wk?wayX*walkV*x.drag:0),Y1=Y0-(wk?wayY*walkV*x.drag:0)
+   const own=(w+calm*x.flap*(sin(2*A-.4)*.35*(1-walkMix)+sin(2*wave)*walkMix)+x.flap*cur[C.flap]+x.step*sin(wave+x.phase)*walkMix+x.e0*cur[C.e0]+x.e1*cur[C.e1])*x.side*face*(x.hold?.25:1)
+   // A wing with a hand on it goes where the hand goes.
+   let h=0;if(x.hold){const w=x.hold+'wrist',f=DATA.front.joints[w],g=DATA.back.joints[w];spin(D3,mix(f[0],-g[0],b)-bx,-(mix(f[1],g[1],b)-by),0,pit,rol,yw);const rx=D3[0],ry=GROUND*D3[2]-D3[1],nx=P[w][0]-q.base[0],ny=P[w][1]-q.base[1];h=atan2(rx*ny-ry*nx,rx*nx+ry*ny+.55*x.len*x.len)*1.25;h=1.5*Math.tanh(h/1.5)}
+   q.turn=own*(1-x.bend)+h;q.own=own*x.bend;const R2=max(L,64)
+   const c=cos(own+h),n=sin(own+h),X0=q.base[0]+(q.ux*c-q.uy*n)*R2,Y0=q.base[1]+(q.ux*n+q.uy*c)*R2,X1=X0-(wk?wayX*walkV*x.drag:0),Y1=Y0-(wk?wayY*walkV*x.drag:0)
    if(snap){q.px=X1;q.py=Y1;q.vx=q.vy=0}
    else if(dt>0){
     const W=x.stiff*(act==='defeat'?1+1.5*soft((t/melt-.7)/.25):1),z=act==='defeat'?max(.85,x.damp):x.damp,g=Math.exp(-z*W*dt),wd=W*sqrt(1-z*z),cs=cos(wd*dt),sn=sin(wd*dt)
@@ -554,9 +637,10 @@ function make({seed=0,home='front'}={}){
  }
  function strandsIn(V,slot,alpha){
   const list=V.slots[slot];if(!list)return
-  for(const i of list){const q=lines[i],part=V.strands[q.x.name];if(!part)continue;hangOn(V,i)
-   const o=part.from,e=part.to,lx=e[0]-o[0],ly=e[1]-o[1],l=hypot(lx,ly),ux=lx/l,uy=ly/l,k=q.x.len/l
-   lay(part,q.x.hide?alpha*(1-sides.head.v):alpha,(x,y)=>{const X=x-o[0],Y=y-o[1],s=(X*ux+Y*uy)*k,n=(ux*Y-uy*X)*q.wide;curl(q,s);F[0]-=T3[1]*n;F[1]+=T3[0]*n})}
+  for(const i of list){let q=lines[i],i0=i;const part=V.strands[q.x.name];if(!part)continue
+   while(q.x.lock&&V.strands[lines[q.x.parent].x.name])q=lines[i0=q.x.parent] // painted in one piece with its parent: moves exactly as it does
+   hangOn(V,i0);const root=V.strands[q.x.name],o=root.from,e=root.to,lx=e[0]-o[0],ly=e[1]-o[1],l=hypot(lx,ly),ux=lx/l,uy=ly/l,k=q.x.len/l
+   lay(part,q.x.hide?alpha*(1-part2(sides.head.v)):alpha,(x,y)=>{const X=x-o[0],Y=y-o[1],s=(X*ux+Y*uy)*k,n=(ux*Y-uy*X)*q.wide;curl(q,s);F[0]-=T3[1]*n;F[1]+=T3[0]*n})}
  }
  function figure(V,w,yaw,face){
   if(w<=.002)return
@@ -565,50 +649,53 @@ function make({seed=0,home='front'}={}){
    let held=null
    const m=s==='a',sh=P[s+'shoulder'],el=P[s+'elbow'],wr=P[s+'wrist']
    const G=grip(V,s),turn=G.turn,before=[],after=[]
-   for(const pr of V.props[s]){if(pr.main&&over&&nm<=.002)continue;const al2=pr.main&&over?al*nm:al;(pr.over?after:before).push(()=>{lay(V.parts[pr.name],al2,propPlace(V,G,pr));strandsIn(V,'on:'+pr.name,al2)})}
+   for(const pr of V.props[s]){if(pr.layer)continue;if(pr.main&&over&&nm<=.002)continue;const al2=pr.main&&over?al*nm:al;(pr.over?after:before).push(()=>{lay(V.parts[pr.name],al2,propPlace(V,G,pr));strandsIn(V,'on:'+pr.name,al2)})}
    if(m&&w>.5){const t=V.props.a[0]?.main?along(V,G,V.props.a[0]):[G.x,G.y];tipX=t[0];tipY=t[1]}
    if(before.length)held=()=>before.forEach(f=>f())
    if(!over)held?.()
-   if(only)return
+   if(only){after.forEach(f=>f());return} // a thing held in front of the fist goes behind the body too
    if(V.parts[s+'upper']?.whole)limb(V,s+'upper',sh,wr,null,null,al)
    else{limb(V,s+'forearm',el,wr,sh,null,al);limb(V,s+'upper',sh,el,null,wr,al)}
    const p=J[s+'shoulder'],e=J[s+'elbow'],h=J[s+'wrist'],fold=((e[0]-p[0])*(h[0]-e[0])+(e[1]-p[1])*(h[1]-e[1])+(e[2]-p[2])*(h[2]-e[2]))/1400
-   limb(V,s+'forearm',el,wr,sh,null,al*soft((-.02-fold)/.2)*soft((h[2]-e[2]-6)/14))
+   limb(V,s+'forearm',el,wr,sh,null,SOLID?al*part2(sides['f'+s].v):al*soft((-.02-fold)/.2)*soft((h[2]-e[2]-6)/14))
    if(over)held?.()
    rigid(V,s+'hand',wr,turn,al);after.forEach(f=>f());strandsIn(V,s+'arm',al)
   }
-  strandsIn(V,'under',w)
+  const layered=l=>{if(ARMS)for(const s of ['a','b'])for(const pr of V.props[s])if(pr.layer===l){const G=grip(V,s);lay(V.parts[pr.name],w,propPlace(V,G,pr));strandsIn(V,'on:'+pr.name,w)}}
+  const overs=early=>{if(!ARMS||DATA.quad)return;if(+(V.early?.b||0)===early&&nb>.002)arm('b',w*nb,true);if(+(V.early?.a||0)===early&&na>.002)arm('a',w*na,true)}
+  layered('low');strandsIn(V,'under',w)
   const leg=(s,al)=>{
    const hip=P[s+'hip'],kn=P[s+'knee'],an=P[s+'ankle'],f=s==='a'?C.fap:C.fbp
    rigid(V,s+'boot',an,cur[f]*sin(yaw)*.9,al,sin(yaw)*.24,1);const short=p=>p&&FIT.leg<.7;if(short(V.parts[s+'shin']))stub(V,s+'shin',kn,an,al);else limb(V,s+'shin',kn,an,hip,null,al);const T=V.parts[s+'thigh']?.whole;if(T)stub(V,s+'thigh',hip,an,al);else if(short(V.parts[s+'thigh']))stub(V,s+'thigh',hip,kn,al);else limb(V,s+'thigh',hip,kn,null,an,al)
   }
-  const na=sides.a.v,nb=sides.b.v,nm=sides.m.v
+  const na=part2(sides.a.v),nb=part2(sides.b.v),nm=part2(sides.m.v)
   const quad=DATA.quad,rear=V===DATA.back;if(quad){if(rear){arm('a',w);arm('b',w)}}else if(ARMS){if(na<.998)arm('a',w);else if(nm<.998)arm('a',w,false,true);if(nb<.998)arm('b',w)}
-  const lz=sides.leg.v
+  const lz=part2(sides.leg.v)
   if(LEGS){if(lz<.998)leg('a',w);leg('b',w);if(lz>.002)leg('a',w*lz)}
   strandsIn(V,'waist',w)
   mass(V,'pelvis',P.waist,[P.waist[0],P.waist[1]-20],hipAx,yawBody,face,.8,w,1)
   const neckPart=()=>{if(V.parts.neck)rigid(V,'neck',P.neck,half(0,-1,P.head[0]-P.neck[0],P.head[1]-P.neck[1],max(12,abs(V.joints.head[1]-V.joints.neck[1])))*2,w)}
     mass(V,'torso',P.waist,P.neck,chestAx,yawChest,face,.8,w,1+cur[C.breath]*.7)
   if(quad&&!rear){arm('a',w);arm('b',w)}
-  neckPart();strandsIn(V,'mid',w)
+  overs(1);neckPart();strandsIn(V,'mid',w);overs(2)
   const H=V.parts.head,hl=V.headLen,up=[0,0,0];spin(up,0,hl,0,(cur[C.pitch]+cur[C.cpitch])*.6+cur[C.hpitch],headRoll(),yawHead)
   const tx=P.head[0]+up[0],ty=P.head[1]-up[1]+GROUND*up[2]*.35
   // Square-on head, melting into the painted three-quarter head as the look turns; both are drawn on the same bones.
-  const n=sin(yawHead),q=sides.head.v,nod=cur[C.hpitch]*18*face,side=sides.right>0?'headRight':'headLeft'
+  const n=sin(yawHead),q=part2(sides.head.v),nod=cur[C.hpitch]*18*face,side=sides.right>0?'headRight':'headLeft'
   strandsIn(V,'headUnder',w)
   const turns=!!V.parts.headRight
   mass(V,'head',P.head,[tx,ty],headAx,yawHead,face,1,turns?w*clamp(2-2*q):w,1,nod);if(turns)mass(V,side,P.head,[tx,ty],headAx,yawHead-sides.right*.6*face,face,1,w*clamp(2*q),1,nod)
   if(w>.5){headX=tx;headY=ty;if(!ARMS){const e=DATA.tip>=0?lines[DATA.tip]:null;tipX=e?e.ex:tx+sin(yaw)*46*FIT.tall;tipY=e?e.ey:ty+24+cos(yaw)*18}}
   strandsIn(V,'headTop',w);strandsIn(V,'top',w)
-  if(ARMS&&!quad){if(nb>.002)arm('b',w*nb,true);if(na>.002)arm('a',w*na,true)}
+  overs(0);layered('high')
  }
  const headRoll=()=>(cur[C.roll]+cur[C.croll])*.5+cur[C.hroll]
- function frame(){const q=cur[C.squash],a=cur[C.tilt];squY=1-q;squX=1+q*(q>.2?.6-(q-.2)*.9:.6);ct=cos(a);st=sin(a);OX=cur[C.ox];OY=-cur[C.oy]}
+ function frame(){const q=cur[C.squash],a=cur[C.tilt];squY=1-q;squX=1+q*(q>.2?.6-(q-.2)*.9:.6)*(q>0?FIT.spread??1:1);ct=cos(a);st=sin(a);OX=cur[C.ox];OY=-cur[C.oy]}
  function mesh(o){
   if(!started)update(0,{act:'idle',view:home,flip:1});out=o;k=0;frame()
   // Seen edge-on, both paintings lie on the same bones; the new one fades in on top before the old one leaves.
   const y=cur[C.yaw]
+  if(SOLID){if(rearSeen)figure(DATA.back,1,y,-1);else figure(DATA.front,1,y,1)}else
   if(turnB<.5){figure(DATA.back,turnB<=0?0:clamp(turnB*2),y,-1);figure(DATA.front,1,y,1)}
   else{figure(DATA.front,turnB>=1?0:clamp((1-turnB)*2),y,1);figure(DATA.back,1,y,-1)}
   if(MIR<0)for(let i=0;i<k;i+=5)out[i]=-out[i]

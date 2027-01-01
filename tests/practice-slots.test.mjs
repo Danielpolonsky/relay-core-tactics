@@ -19,8 +19,8 @@ const tab=new Function('E','checkSavedBattle','localStorage',`
   request:async()=>{throw Error('offline')}};
  let collectionUI=null,collectionError=null,savedDecks=[],selectedDecks={},custom=null;
  let state=E.createMatch({objective:'assault'}),initial,log,lastUndo=null,restored=false,setupObjective,pagehide;
- let message="",left=false;const controls={},modal=m=>message=m;
- const noop=()=>{},$=k=>controls[k]??={},toast=noop,drawTiles=noop,clearSelection=noop,closeModal=noop;
+ let message="",left=false,hidden=false;const controls={},modal=m=>message=m;
+ const noop=()=>{},$=k=>controls[k]??={},toast=noop,drawTiles=noop,clearSelection=noop,render=noop,closeModal=()=>{hidden=false},handover=()=>{hidden=true};
  const standalonePractice=false,trialRequested=false,authAccount=account;
  const starterTrial=null,campaignRun=null,onlineEnabled=false,scene=null,replay=null,tutorial=null;
  const arena={saveMatch:()=>false},document={hidden:true,addEventListener:noop};
@@ -46,7 +46,7 @@ const tab=new Function('E','checkSavedBattle','localStorage',`
   get saved(){return savedGame},get key(){return practiceKey},
   leave(){leaveAfterSave(()=>{left=true});return message},
   retry(){controls['#retry-save'].onclick();return left},
-  resume:resumeMatch,pagehide,
+  resume:resumeMatch,pagehide,get handHidden(){return hidden},
   start(board){initial=state=board;log=[];restored=true},
   move(){state=E.apply(state,{type:'end'})}
  };
@@ -137,6 +137,7 @@ test('original three-map classic boards and current boards continue in both slot
   const s=store(),bytes=JSON.stringify(b);s.data.set(target,bytes);
   const t=tab(s);if(target===slot)t.bind();
   assert.deepEqual(t.saved,JSON.parse(bytes));t.resume();assert(!t.pagehide());
+  assert.equal(t.handHidden,b.state.mode==='local');
   assert.equal(s.data.get(target),bytes);
   t.move();assert(!t.pagehide());
   assert.deepEqual(JSON.parse(s.data.get(target)).state,E.apply(JSON.parse(bytes).state,{type:'end'}));

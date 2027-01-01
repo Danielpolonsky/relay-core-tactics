@@ -16,7 +16,7 @@ import * as Spells from './ferry/spells/index.js';
 import * as Combat from './ferry/combat.js';
 import * as Living from './ferry/crew/live.js';
 import {crewCard,crewFace,orderCard,practiceTarget,painting} from './ferry/cards.js';
-import {paintHUD,castCardBack} from './ferry/hud.js';
+import {paintHUD,castCardBack,renderConstruction} from './ferry/hud.js';
 import {ropePauseHTML,wireRopePause,warmRopePause} from './pause-rope.js';
 import {themeDialog,dock,learnLanding,factionLanding} from './ferry/world.js';
 import {guardedBotWorker,emergencyBotOrder,hasDecisionDeadline} from './progression/bot-worker-guard.js';
@@ -70,7 +70,7 @@ import * as Guides from './guides.js';
 import {createKeywords,displayBuilding,installKeywordHelp} from './keywords.js';
 import {Lantern,battles} from './training-view.js';
 import {createArena} from './arena-ui.js';
-import {friendChoices,refreshMessage} from './family/online-rules.js';
+import {friendChoices,friendDeckKey,refreshMessage} from './family/online-rules.js';
 import {FriendRoom} from './online.js';
 import {RankedRoom} from './ranked-online.js';
 import {mountChestUI} from './chest-ui.js';
@@ -84,9 +84,38 @@ import {firstChallengeFaction,campaignWinNote} from './progression/campaign.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 SB.installSprite();document.documentElement.classList.add('sb');
 let modalResizeObserver=null;
-const matchContent=await fetch('content.json').then(r=>r.json());
-const content=E.configureClient(matchContent);
-const lessonData=await fetch('lessons.json').then(r=>r.json());
+// The opening curtain covers the board. An unavailable catalog should
+// never leave controls reachable behind it or write an empty guest save.
+async function readOpening(response){
+ if(!response.ok)throw Error('Game data unavailable');
+ return response.json();
+}
+async function loadOpening(){
+ try{
+  const [cards,lessons]=await Promise.all([
+   fetch('content.json').then(readOpening),
+   fetch('lessons.json').then(readOpening)
+  ]);
+  if(!Array.isArray(cards?.characters)||!cards.characters.length||!Array.isArray(cards.cards)||
+    !Array.isArray(cards.maps)||!Array.isArray(lessons?.scenes))throw Error('Incomplete game data');
+  return [cards,E.configureClient(cards),lessons];
+ }catch(error){
+  const curtain=$('#relay-boot'),retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent='Try again';
+  retry.onclick=()=>location.reload();
+  curtain.textContent='Relay couldn’t load. Check your connection.';
+  curtain.setAttribute('role','alert');
+  curtain.append(retry);
+  retry.focus();
+  console.warn('Opening Relay',error);
+  return null;
+ }
+}
+const opening=await loadOpening();
+// Stop bootstrap before account, practice or storage initialization.
+if(!opening)await new Promise(()=>{});
+const [matchContent,content,lessonData]=opening;
 // Live bindings follow the engine's synchronous lesson view.
 import {C,CH,CA} from './engine.js';
 if(!Field.enabled())void warmRopePause();
@@ -304,7 +333,7 @@ let state=E.createMatch({objective:'assault'}),initial=structuredClone(state),lo
 let onlineEnabled=false,onlineView=null,onlineStatus='connected';
 let friendFormat='baseline';
 let canonicalRoom=null,canonicalActive=false,canonicalView=null,canonicalBusy=false,presentedReceipt=null,screenRelease=null;
-let arenaSettled=null,record=X.emptyRecord();try{record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)||'null'));}catch{}
+let record=X.emptyRecord();try{record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)||'null'));}catch{}
 const friendRoom=new FriendRoom({accountSession:()=>authAccount?.read()?.token??null,changed:receiveRoom,connection:status=>{
  if(canonicalActive)return;
  const previous=onlineStatus;onlineStatus=status;
@@ -353,22 +382,50 @@ function fitRoomKeyboard(dialog){
  };
  vv.addEventListener('resize',fit);dialog.addEventListener('focusin',()=>requestAnimationFrame(fit));
 }
-function onlineLobby(){
- const room=onlineView;setupObjective=room.objective;const decks=friendDecks(room.progression?.kind??'baseline',room),own=room.players[room.you],other=room.players[E.other(room.you)],selected=decks.findIndex(d=>own.deck?JSON.stringify(d.characters)===JSON.stringify(own.deck.characters)&&JSON.stringify(d.commonCards)===JSON.stringify(own.deck.commonCards):d.id===activeDeck().id);
- const code=room.id.match(/.{4}/g).join('-'),startWhy=!other?'Waiting for friend.':!own.ready?'Lock in your deck.':!other.ready?'Waiting for friend’s deck.':'';
- modal(`<button class="lobby-back secondary" id="online-back" aria-label="Leave the room and go back to the menu">← Menu</button><div class="eyebrow">FRIEND ROOM · ${room.objective==='assault'?'GENERAL ASSAULT':'CORE HEIST'}</div><h2>Your table</h2><div class="room-code-card"><small>ROOM CODE</small><b class="room-code" aria-label="Room code ${code.replaceAll('-','').split('').join(' ')}">${code.split('-').map(group=>'<span>'+group+'</span>').join('<i aria-hidden="true">·</i>')}</b><div class="room-code-actions"><button id="online-copy" class="secondary">Copy invite link</button><button id="online-copy-code" class="secondary">Copy code</button></div><label class="invite-label">INVITE LINK<input type="text" id="online-invite" readonly dir="ltr" spellcheck="false" value="${esc(roomLink())}"></label></div><div class="room-players"><div class="room-player"><small>You</small><strong>${esc(own.name)}</strong><span class="room-ready ${own.ready?'ready':''}">${own.ready?'Deck locked in ✓':'Choose a deck, then lock it in'}</span></div><div class="room-player"><small>Friend</small><strong>${other?esc(other.name):'Waiting for your friend…'}</strong><span class="room-ready ${other?.ready?'ready':''}">${other?(other.ready?'Deck ready ✓':'Choosing a deck…'):'Share your invite link'}</span></div></div><label class="room-deck-label">YOUR DECK<select id="online-lobby-deck">${decks.map((d,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><div class="modal-actions"><button class="${own.ready?'secondary':'primary'}" id="online-ready" data-ready="${own.ready?1:0}">${own.ready?'Deck locked in ✓':'Lock in this deck'}</button>${room.you==='S'?'<button class="primary" id="online-start" '+(!room.players.S.ready||!room.players.N?.ready?'disabled aria-describedby="start-why"':'')+'>Start match →</button>'+(startWhy?'<p class="start-why" id="start-why">'+startWhy+'</p>':''):'<p class="start-why">'+(startWhy||'Both decks ready? Friend starts match.')+'</p>'}<button class="secondary" id="online-home">Back to menu</button></div><p id="online-error" role="alert"></p><p class="corner-tip">${room.progression?.kind==='friend-collection'?'Owned levels and selected evolutions.':'Equalized printed stats.'} Collection rewards and ranked play are unavailable. Private hands. Sent moves cannot be undone.</p>`,'match-sheet standard-sheet friend-room');
+let lobbyDraft=null;
+function onlineLobby(previous){
+ const room=onlineView;
+ setupObjective=room.objective;
+ const decks=friendDecks(room.progression?.kind??'baseline',room);
+ const own=room.players[room.you],other=room.players[E.other(room.you)];
+ // Polls can replace this sheet between choosing a deck and locking it.
+ // Keep only a draft for the same seat and clear it on acknowledgement.
+ const locked=friendDeckKey(own.deck);
+ if(previous?.id!==room.id||previous.you!==room.you||locked===lobbyDraft)lobbyDraft=null;
+ let selected=lobbyDraft?decks.findIndex(d=>friendDeckKey(d)===lobbyDraft):-1;
+ if(selected<0)selected=locked?decks.findIndex(d=>friendDeckKey(d)===locked):decks.findIndex(d=>d.id===activeDeck().id);
+ const code=room.id.match(/.{4}/g).join('-');
+ modal(`<button class="lobby-back secondary" id="online-back" aria-label="Leave the room and go back to the menu">← Menu</button><div class="eyebrow">FRIEND ROOM · ${room.objective==='assault'?'GENERAL ASSAULT':'CORE HEIST'}</div><h2>Your table</h2><div class="room-code-card"><small>ROOM CODE</small><b class="room-code" aria-label="Room code ${code.replaceAll('-','').split('').join(' ')}">${code.split('-').map(group=>'<span>'+group+'</span>').join('<i aria-hidden="true">·</i>')}</b><div class="room-code-actions"><button id="online-copy" class="secondary">Copy invite link</button><button id="online-copy-code" class="secondary">Copy code</button></div><label class="invite-label">INVITE LINK<input type="text" id="online-invite" readonly dir="ltr" spellcheck="false" value="${esc(roomLink())}"></label></div><div class="room-players"><div class="room-player"><small>You</small><strong>${esc(own.name)}</strong><span class="room-ready" id="own-deck-status"></span></div><div class="room-player"><small>Friend</small><strong>${other?esc(other.name):'Waiting for your friend…'}</strong><span class="room-ready ${other?.ready?'ready':''}">${other?(other.ready?'Deck ready ✓':'Choosing a deck…'):'Share your invite link'}</span></div></div><label class="room-deck-label">YOUR DECK<select id="online-lobby-deck">${decks.map((d,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><div class="modal-actions"><button id="online-ready"></button>${room.you==='S'?'<button class="primary" id="online-start" disabled aria-describedby="start-why">Start match →</button>':''}<p class="start-why" id="start-why" role="status"></p><button class="secondary" id="online-home">Back to menu</button></div><p id="online-error" role="alert"></p><p class="corner-tip">${room.progression?.kind==='friend-collection'?'Owned levels and selected evolutions.':'Equalized printed stats.'} Collection rewards and ranked play are unavailable. Private hands. Sent moves cannot be undone.</p>`,'match-sheet standard-sheet friend-room');
  $('#online-copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());$('#online-copy').textContent='Copied ✓';}catch{$('#online-invite').select();toast('Select and copy the invite link.');}};
  $('#online-copy-code').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#online-copy-code').textContent='Copied ✓';}catch{toast('Room code: '+code);}};$('#online-back').onclick=leaveOnline;
- if(!decks.length){$('#online-ready').disabled=true;$('#online-error').textContent='No compatible decks available for this room.';}
- $('#online-lobby-deck').onchange=()=>{const b=$('#online-ready');b.className='primary';b.textContent='Lock in this deck';};
- $('#online-ready').onclick=e=>roomAction(e.currentTarget,()=>friendRoom.update('deck',{deck:decks[Number($('#online-lobby-deck').value)]}));
- if($('#online-start'))$('#online-start').onclick=e=>roomAction(e.currentTarget,()=>friendRoom.update('start'));
+ const picker=$('#online-lobby-deck'),ready=$('#online-ready'),start=$('#online-start'),why=$('#start-why');
+ function showSelection(){
+  const choice=decks[picker.selectedIndex];
+  const confirmed=!!choice&&own.ready&&friendDeckKey(choice)===locked;
+  lobbyDraft=confirmed?null:friendDeckKey(choice);
+  ready.dataset.ready=confirmed?'1':'0';
+  ready.className=confirmed?'secondary':'primary';
+  ready.textContent=confirmed?'Deck locked in ✓':'Lock in this deck';
+  ready.disabled=!choice;
+  const status=$('#own-deck-status');
+  status.classList.toggle('ready',confirmed);
+  status.textContent=confirmed?'Deck locked in ✓':own.ready?'Locked: '+own.deck.name:'Choose a deck, then lock it in';
+  if(start)start.disabled=!confirmed||!other?.ready;
+  why.textContent=!confirmed?(own.ready&&!start?'Your friend can still start with your locked deck.':'Lock in your deck.'):
+   !other?'Waiting for friend.':!other.ready?'Waiting for friend’s deck.':start?'':'Both decks ready. Your friend starts the match.';
+  why.hidden=!why.textContent;
+ }
+ picker.onchange=showSelection;
+ showSelection();
+ if(!decks.length)$('#online-error').textContent='No compatible decks available for this room.';
+ ready.onclick=()=>roomAction(ready,()=>friendRoom.update('deck',{deck:decks[picker.selectedIndex]}));
+ if(start)start.onclick=()=>roomAction(start,()=>friendRoom.update('start'));
  $('#online-home').onclick=leaveOnline;
 }
 let entryAfterBoot=null;
 function receiveRoom(room,fresh=false){
  if(!onlineEnabled)return;const previous=onlineView;onlineView=room;
- if(!room.state){onlineLobby();return;}
+ if(!room.state){onlineLobby(previous);return;}
  if(previous?.state&&previous.id===room.id&&previous.revision===room.revision&&previous.phase===room.phase&&previous.state.activeTeam===room.state.activeTeam){renderOnline();return;}
  const first=!previous?.state||previous.id!==room.id;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;
  const sameTurn=!first&&previous.id===room.id&&previous.state.globalTurn===room.state.globalTurn&&room.you===room.state.activeTeam;
@@ -877,9 +934,9 @@ function practiceSlot(){
  return 'relay.recovery.'+practiceKey;
 }
 bindPractice(SAVE);
-const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)arenaSettled=res;},resultExtra:saved=>storyHTML(arenaSettled||saved),topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
+const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)renderProfileChip();},resultExtra:storyHTML,resultRecord:recordHTML,topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
-function resumeArenaMatch(saved){arenaSettled=null;ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
+function resumeArenaMatch(saved){ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
 const worker=guardedBotWorker(()=>new Worker('bot-worker.js',{type:'module'}),{fallback:s=>emergencyBotOrder(s,E)});
 let workerFailed=false;
@@ -1536,7 +1593,7 @@ function leaveAfterSave(leave){
 }
 function showSaveProblem(problem,retry,finished=false){
  const separate=problem===localSaveProblems.protected;
- modal(`<h2>${problem.status}</h2><p role="alert">${problem.note} Reloading will discard unsaved moves.</p>
+ modal(`<h2>${problem.status}</h2><p role="alert">${problem.note} Reloading will erase unsaved moves.</p>
   <div class="modal-actions"><button class="primary" id="retry-save">${separate?'Save separately':'Retry save'}</button>
   <button class="secondary" id="keep-playing">${finished?'View without saving':'Keep playing'}</button>
   <button class="danger" id="discard-and-reload">Reload without saving</button></div>`);
@@ -1567,7 +1624,7 @@ async function recoverPractice(){
   if(stored?.version!==1||JSON.stringify(stored.state)!==JSON.stringify(s)||JSON.stringify(stored.initial)!==JSON.stringify(first)||
      first.familyVersion!==s.familyVersion||first.contentHash!==s.contentHash||!E.compatibleContent(first)||!E.compatibleContent(s))return true;
   if(s.botOpponentId)return savePracticeResult(s,first,localStorage)!=='failed';
-  const result=X.saveSoloRecord(localStorage,s,X.soloRecordId(s,first));
+  const result=X.saveSoloRecord(localStorage,s,X.soloRecordId(s,first),slot);
   const saved=result?.pending?await result.pending:result;
   if(!saved)return false;
   record=saved.record;
@@ -1908,7 +1965,12 @@ function actionFocus(a){
  }
  const alt=(state.collectionRules||state.mantle)&&BE.alternativeFocus(state,a);if(alt?.length)return alt;if(a.hexes)return firstBuildHex?(a.hexes.some(p=>E.eq(p,firstBuildHex))?a.hexes.filter(p=>!E.eq(p,firstBuildHex)):[]):a.hexes;if(a.type==='thaw')return [state.units[a.targetId]?.position].filter(Boolean);if(a.hex)return [a.hex];const h=a.type==='basic'?a.action:a.type==='general'?'spell':cardDef(a.cardId)?.effect.handler;if(a.path?.length&&h!=='backstep')return [a.path.at(-1)];const ids=a.targetIds||[a.targetId||a.actorId];return ids.map(id=>E.entity(state,id)?.position).filter(Boolean);}
 
-function describe(a){const familyTitle=FamilyHUD.title(state,a,C);if(familyTitle)return familyTitle;if((state.collectionRules||state.mantle)&&BE.isVariant(a))return BE.orderTitle(state,a,C,battleCopy);if(a.type==='deploy')return (state.units[a.unitId].deployments?'Redeploy ':'Deploy ')+name(a.unitId)+' · '+E.deployCost(state,state.units[a.unitId])+' energy';if(a.type==='thaw')return 'Thaw '+name(a.targetId)+' · 1 energy';if(a.type==='travel')return name(a.actorId)+': travel through '+name(a.buildingId)+' → '+name(a.exitId);if(a.type==='structure')return ({fire:'Fire at ',repair:'Repair ',dismantle:'Dismantle '}[a.action])+name(a.targetId||a.buildingId);
+function describe(a){
+ if(a.type==='construct'){
+  const plan=C.buildings.find(b=>b.builderId===state.units[a.actorId]?.characterId);
+  return name(a.actorId)+' builds '+plan.name+' · '+plan.energy+' energy';
+ }
+ const familyTitle=FamilyHUD.title(state,a,C);if(familyTitle)return familyTitle;if((state.collectionRules||state.mantle)&&BE.isVariant(a))return BE.orderTitle(state,a,C,battleCopy);if(a.type==='deploy')return (state.units[a.unitId].deployments?'Redeploy ':'Deploy ')+name(a.unitId)+' · '+E.deployCost(state,state.units[a.unitId])+' energy';if(a.type==='thaw')return 'Thaw '+name(a.targetId)+' · 1 energy';if(a.type==='travel')return name(a.actorId)+': travel through '+name(a.buildingId)+' → '+name(a.exitId);if(a.type==='structure')return ({fire:'Fire at ',repair:'Repair ',dismantle:'Dismantle '}[a.action])+name(a.targetId||a.buildingId);
  const actor=name(a.actorId),d=a.type==='general'?abilityDef(state.units[a.actorId]):a.type==='basic'?{name:{step:'Move',jab:'Attack',handoff:'Pass'}[a.action]}:cardDef(a.cardId),h=a.type==='basic'?a.action:a.type==='general'?'spell':d.effect.handler,targets=(a.targetIds||[a.targetId]).filter(Boolean).map(name).join(' + '),movement=a.path?.length?'Move '+a.path.length:'';
  if(h==='build')return actor+': construct '+(d.effect.count===2?'2 Phase Gates':CH[d.effect.buildingId].name);
  if(['move','step'].includes(h))return actor+': '+movement+' '+(a.path.length===1?'hex':'hexes');
@@ -1963,7 +2025,7 @@ function outsideOrder(e){
  if(orderExplanation(e.target)||state?.familyVersion===1&&e.target.closest?.('#battle-evo-open'))return
  if(modalOpen||!humanTurn()||(!hasSelection()&&!cycleMode&&!actorId))return
  // These controls resolve the current order or select a new one themselves.
- if(e.target.closest?.('[data-hex],#tokens .unit,#building-tokens .building,[data-card],[data-deploy-pick],[data-basic],[data-actor],[data-option],#general-command,#thaw-command,#confirm,#cancel,#cycle,#cycle-side,#cycle-selected,#ferry-outcome,#action-options'))return
+ if(e.target.closest?.('[data-hex],#tokens .unit,#building-tokens .building,[data-card],[data-deploy-pick],[data-basic],[data-actor],[data-option],#general-command,#thaw-command,#ferry-construct,#confirm,#cancel,#cycle,#cycle-side,#cycle-selected,#ferry-outcome,#action-options'))return
  dismissOrder()
 }
 document.addEventListener('click',outsideOrder,true)
@@ -1977,7 +2039,7 @@ function selectBasic(action,id=null){
  if(action!=='handoff'&&(!u?.position||u.team!==state.activeTeam))return;
  if(!id&&mode===action&&actorId){dismissOrder();return;}
  clearSelection(previous);mode=action;
- if(action==='handoff'&&state.core.mode==='carried'&&state.units[state.core.carrierId].team===state.activeTeam)actorId=state.core.carrierId;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+ if(action==='handoff'&&state.core.mode==='carried'&&state.units[state.core.carrierId].team===state.activeTeam)actorId=state.core.carrierId;recompute();if(action!=='construct'&&(!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectThaw(){if(!humanTurn())return;const chosen=state.units[actorId];clearSelection();mode='thaw';actorId=chosen&&chosen.team===state.activeTeam&&E.cold(state,chosen)?chosen.id:null;recompute();if(actorId&&available.length===1&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 function selectGeneral(){if(!humanTurn())return;if(mode==='general'){dismissOrder();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(available.length===1)selectedAction=available[0];finishSelection();}
 function chooseActor(id){
@@ -1996,7 +2058,7 @@ function pickUnit(id){const u=state.units[id];
  if(hasSelection()&&u?.position&&actorId===id&&humanTurn()&&!available.some(a=>actionFocus(a).some(p=>E.eq(p,u.position)))){
   clearSelection();render();return
  }
- if(selectedBuilding&&['fire','travel','repair','dismantle'].includes(mode)&&u?.team===state.activeTeam){if(['travel','repair'].includes(mode)&&!u.isGeneral)chooseActor(id);else selectBasic('step',id);return;}if(!u?.position)return;if(!humanTurn()){if(!busy)inspect(id);return;}if(!hasSelection()){if(cycleMode){cycleMode=false;if(u.team!==state.activeTeam){render();return}}if(u.team===state.activeTeam)selectBasic('step',id);else inspect(id);return;}if(!actorId&&u.team===state.activeTeam){chooseActor(id);return;}const targetActions=available.filter(a=>actionFocus(a).some(p=>E.eq(p,u.position)));if(targetActions.length){pickHex(u.position);return;}
+ if(selectedBuilding&&['fire','travel','repair','dismantle','inspectStructure'].includes(mode)&&u?.team===state.activeTeam){if(['travel','repair'].includes(mode)&&!u.isGeneral)chooseActor(id);else selectBasic('step',id);return;}if(!u?.position)return;if(!humanTurn()){if(!busy)inspect(id);return;}if(!hasSelection()){if(cycleMode){cycleMode=false;if(u.team!==state.activeTeam){render();return}}if(u.team===state.activeTeam)selectBasic('step',id);else inspect(id);return;}if(!actorId&&u.team===state.activeTeam){chooseActor(id);return;}const targetActions=available.filter(a=>actionFocus(a).some(p=>E.eq(p,u.position)));if(targetActions.length){pickHex(u.position);return;}
  if(!tutorial&&!scene&&u.team===state.activeTeam&&
     (mode==='deploy'||mode==='general'||mode==='thaw'||selectedCard&&(u.isGeneral||cardDef(selectedCard).actor!=='anyFriendly'))){
   selectBasic('step',id);return
@@ -2015,7 +2077,7 @@ function pickHex(p){if(cycleMode&&humanTurn()){dismissOrder();return}if(!humanTu
   $('#instruction').textContent=actions.some(a=>a.recipientId)?'Choose the ally who receives the shield.':'Choose the second enemy to mark.';
   return;
  }
- if(selectedCard&&cardDef(selectedCard).effect.count===2&&!firstBuildHex){firstBuildHex={...p};selectedAction=null;focused=null;render();return;}focused=p;if((state.collectionRules||state.mantle)&&!tutorial&&!scene&&!replay&&BE.needsOrderChoice(state,actions)){selectedAction=null;showOrderSheet(actions,actions.every(a=>a.action==='step')?'Choose your route':'Choose your order');return;}selectedAction=actions.sort((a,b)=>(a.path?.length||0)-(b.path?.length||0)||(b.targetIds?.length||0)-(a.targetIds?.length||0))[0];finishSelection(true);}
+ if(selectedCard&&cardDef(selectedCard).effect.count===2&&!firstBuildHex){firstBuildHex={...p};selectedAction=null;focused=null;render();return;}focused=p;if(!tutorial&&!scene&&!replay&&BE.needsOrderChoice(state,actions)){selectedAction=null;showOrderSheet(actions,actions.every(a=>a.action==='step')?'Choose your route':'Choose your order');return;}selectedAction=actions.sort((a,b)=>(a.path?.length||0)-(b.path?.length||0)||(b.targetIds?.length||0)-(a.targetIds?.length||0))[0];finishSelection(true);}
 function previewHTML(a){let next;try{next=E.apply(state,a,{record:false});}catch{return '';}const changes=[];const wrench=BE.wrenchPreview(state,next,a,C,{view:viewTeam(),allowOwn:humanTurn(),replay:!!replay});if(wrench)changes.push('<span class="preview-change">'+esc(wrench)+'</span>');for(const u of E.combatants(state)){const v=E.entity(next,u.id)||{health:0,shield:0,position:null};if(v.health!==u.health||v.shield!==u.shield)changes.push(`<span class="preview-change ${u.team!==state.activeTeam?'preview-danger':''}">${CH[u.characterId].name}: ${v.health-u.health?`${v.health-u.health} health `:''}${v.shield-u.shield?`${v.shield-u.shield>0?'+':''}${v.shield-u.shield} shield`:''}${!v.position?(v.inside?' · SHELTERED':u.isBuilding?' · DESTROYED':' · KNOCKOUT'):''}</span>`);}for(const u of E.units(state)){const v=next.units[u.id];if((v.chill||0)!==(u.chill||0))changes.push('<span class="preview-change">'+CH[u.characterId].name+': '+(v.chill||0)+' / 3 Chill</span>');if(E.frozen(next,v)&&!E.frozen(state,u))changes.push('<span class="preview-change preview-danger">'+CH[u.characterId].name+' becomes Frozen · no actions until thawed.</span>');if(E.frozen(state,u)&&!E.frozen(next,v))changes.push('<span class="preview-change">'+CH[u.characterId].name+' Thaws · gains Warm.</span>');if(!E.warmed(state,u)&&E.warmed(next,v)&&!E.frozen(state,u))changes.push('<span class="preview-change">'+CH[u.characterId].name+' gains Warm · blocks Chill.</span>');if((v.spores||0)!==(u.spores||0))changes.push('<span class="preview-change">'+CH[u.characterId].name+': '+(v.spores||0)+' Spores</span>');if(v.root&&!u.root)changes.push('<span class="preview-change">'+CH[u.characterId].name+' becomes Rooted</span>');if(v.power&&!u.power)changes.push('<span class="preview-change">'+CH[u.characterId].name+' gains Power +'+v.power+'</span>');}const rp=next.players[state.activeTeam],before=state.players[state.activeTeam];if(rp.resource!==before.resource&&sharedRes(rp.faction))changes.push('<span class="preview-change">Shared '+faction(rp.faction).resource+': '+rp.resource+'</span>');if((next.zones||[]).length>(state.zones||[]).length)changes.push('<span class="preview-change">Field placed · triggers on the next entering enemy</span>');for(const e of next.events.filter(e=>e.type==='ready'))changes.push('<span class="preview-change">'+name(e.unitId)+': basic '+(e.action==='step'?'Move':'Attack')+' readied (one bonus per turn).</span>');for(const e of next.events.filter(e=>e.type==='build'))changes.push('<span class="preview-change">Build '+e.name+' · activates next own turn.</span>');for(const e of next.events.filter(e=>e.type==='evolve'))changes.push('<span class="preview-change">'+name(e.unitId)+' evolves into '+e.name+'.</span>');if(next.core.mode==='carried'&&JSON.stringify(next.core)!==JSON.stringify(state.core))changes.push(`<span class="preview-change">◆ ${name(next.core.carrierId)} takes the core.</span>`);if(state.extraction&&!next.extraction)changes.push('<span class="preview-change">Extraction interrupted.</span>');return `<strong>${describe(a)}</strong>${changes.join('')}`;}
 function stepState(){if(!humanTurn())return 0;if(selectedAction)return 3;if(hasSelection()&&(actorId||selectedBuilding))return 2;return 1;}
 const voiceCache={};function voiceFor(t){const g=E.isAssault(state)?E.general(state,t):null,id=g?.characterId||state.players[t].characterIds?.[0];if(!id)return '';const k=id+t;return voiceCache[k]??=`url("data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(robot(id,t,64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))))}")`;}
@@ -2049,6 +2111,7 @@ function renderCommand(){const t=state.activeTeam,p=state.players[t],human=human
   }
  }}$('#selected-details').innerHTML='';$('#action-options').innerHTML='';$('#preview').innerHTML='';$('#instruction').classList.remove('warn');
  const st=stepState();$('#steps').hidden=!human;$$('#steps li').forEach(li=>{const n=+li.dataset.step;li.classList.toggle('done',st>n);li.classList.toggle('now',st===n);});renderCoach();
+ document.body.classList.toggle('placing-structure',!!(human&&!tutorial&&!replay&&actorId&&(mode==='construct'||(mode==='printed'&&selectedCard&&cardDef(selectedCard)?.effect?.handler==='build'))));
  document.body.classList.toggle('selecting',(hasSelection()||!!selectedBuilding)&&human);document.body.classList.toggle('card-mode',mode==='printed'&&!!selectedCard);document.body.classList.toggle('deploy-mode',mode==='deploy');document.body.classList.toggle('building-mode',!!selectedBuilding&&human);document.body.classList.toggle('basic-mode',['step','jab','handoff','thaw'].includes(mode)&&!selectedBuilding);{const key=[selectedCard,mode,actorId,selectedBuilding].join('|');if(key!==renderCommand.key){renderCommand.key=key;textOpen=false;renderCommand.resetScroll=true;}}
  const activeRobot=state.units[actorId];const tb=$('#thaw-command');tb.hidden=!E.alive(state,hudTeam).some(u=>E.cold(state,u));tb.disabled=!human||p.energy<1;tb.classList.toggle('active',mode==='thaw');tb.setAttribute('aria-label','Thaw · 1 energy');tb.setAttribute('aria-pressed',String(mode==='thaw'));const gb=$('#general-command'),g=E.general(state,hudTeam),ability=battleHudAbility(g);if(gb){gb.hidden=!E.isAssault(state);gb.disabled=!human||!g?.position;gb.innerHTML=ability?robot(g.characterId,hudTeam,30)+'<span>'+ability.name+'<small>General command · once per turn</small></span>'+(g.generalAbilityTurn===state.globalTurn?' <span class="used-badge">Used</span>':' <b>'+ability.energy+svgIcon('bolt')+'</b>'):'General ability';gb.setAttribute('aria-label',ability?ability.name+' · general command · '+ability.energy+' energy'+(g.generalAbilityTurn===state.globalTurn?' · used this turn':''):'General ability');gb.classList.toggle('active',mode==='general');}
  $$('[data-basic="handoff"]').forEach(el=>el.hidden=E.isAssault(state));
@@ -2060,7 +2123,8 @@ function renderCommand(){const t=state.activeTeam,p=state.players[t],human=human
   if(basic&&!activeRobot?.position)el.title='Select a unit first.';
   el.setAttribute('aria-pressed',String(mode===action));el.setAttribute('aria-label',used?el.title:'Basic '+label+' · 1 energy'+(basic?(activeRobot?.position?' · '+CH[activeRobot.characterId].name:' · Select a unit first'):''));});
  $('#basic-status').textContent=activeRobot?CH[activeRobot.characterId].name+': Move '+(basicUsed(activeRobot,'step')?'used':'ready')+' · Attack '+(basicUsed(activeRobot,'jab')?'used':'ready')+'. Reset effects can ready each basic once more per unit per turn.':'Per unit/turn: 1 basic Move + 1 basic Attack. Reset readies each once more.';
- if(selectedBuilding&&['fire','travel','repair','dismantle'].includes(mode)&&!replay){renderBuildingCommand();return;}
+ if(selectedBuilding&&['fire','travel','repair','dismantle','inspectStructure'].includes(mode)&&!replay){renderBuildingCommand();return;}
+ if(mode==='construct'&&!replay){renderConstruction(state,activeRobot,available,linkify);return;}
  if(mode==='thaw'&&!replay){$('#selected-details').innerHTML=(activeRobot?unitPlate(activeRobot):'')+'<div class="sel-card frost"><div class="sel-head"><strong>Thaw · 1 energy</strong></div><p class="selected-card-text open">'+linkify('Clear a friendly crew’s Chill/Frozen. Warm through next own turn end. No card/active caster needed.')+'</p></div>';$('#instruction').textContent=selectedAction?'Tap the cold teammate to Thaw it.':'Choose a cold teammate to Thaw.';if($('#inspect-selected'))$('#inspect-selected').onclick=()=>inspect(actorId);if(selectedAction)$('#preview').innerHTML=previewHTML(selectedAction);return;}
  if(mode==='deploy'&&!replay){const u=state.units[actorId];if(u){const c=CH[u.characterId],cost=E.deployCost(state,u),again=u.deployments>0;$('#selected-details').innerHTML=`<div class="sel-card deploy-sel ${c.faction}"><span class="deploy-sel-art">${robot(c.id,u.team,58)}<span class="dc-cost">${cost}</span></span><div><div class="sel-head"><strong>${again?'Redeploy':'Deploy'} ${c.name} · ${cost} energy</strong></div><p class="selected-card-text open">${linkify(again?'Final life: full health, statuses cleared. Next knockout is permanent.':'Full health on chosen home hex. Acts immediately with energy left.')}</p></div></div>`;$('#instruction').textContent=selectedAction?'Tap the highlighted lily to '+(again?'redeploy ':'deploy ')+c.name+' here.':'Tap a pale home hex to place '+c.name+'.';if(selectedAction)try{$('#preview').innerHTML=previewHTML(selectedAction);}catch{}}return;}
  if(replay){$('#instruction').textContent='Replay: step with the bar below. Command '+replay.index+' of '+replay.commands.length+'.';return;}
@@ -2228,7 +2292,7 @@ function renderBattleView(){if(state&&drawnTerrain!==Ice.boardKey(state))drawTil
  document.body.classList.toggle('dock-hand',phoneMQ.matches&&!scene&&['step','jab','handoff','thaw','general'].includes(mode)&&!selectedBuilding);
  document.body.classList.toggle('quiet-dock',!cycleMode&&!tutorial&&!scene&&!replay&&!hasSelection()&&!selectedBuilding&&$('#coach').hidden&&!$('#instruction').classList.contains('warn'));document.body.classList.toggle('cycle-mode',cycleMode);dressBattle();
  const team=battleHudTeam(),ability=battleHudAbility(E.general(state,team));
- paintHUD({state,team,human:humanTurn(),budget:turnBudget(team),mode,actorId,order:selectedAction,selected:hasSelection(),cardCost:selectedCard?handEnergyCost(cardDef(selectedCard),team,selectedCard):null,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial:!!tutorial?.step,view:viewTeam(),selectedBuilding,linkify,log,journal,inspect,portrait:Field.crewPortrait});
+ paintHUD({state,team,onConstruct:E.previousFamilyMatch(state)?null:id=>selectBasic('construct',id),human:humanTurn(),budget:turnBudget(team),mode,actorId,order:selectedAction,selected:hasSelection(),cardCost:selectedCard?handEnergyCost(cardDef(selectedCard),team,selectedCard):null,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial:!!tutorial?.step,view:viewTeam(),selectedBuilding,linkify,log,journal,inspect,portrait:Field.crewPortrait});
  // Batch geometry reads after the hand has measured the updated board.
  positionReadout?.();
  renderSkip();
@@ -2244,7 +2308,7 @@ function chooseEndOrder(){if(!humanTurn())return;if(!(state.collectionRules||sta
 function battleScope(){return {online:onlineEnabled,preview:onlineEnabled?onlineView?.drawPreview:null,replay:!!replay,legal:true};}
 function openBattleMenu(){if(modalOpen||!(state.collectionRules||state.mantle)||entryActive())return;const snap=state,canOrder=humanTurn()&&!tutorial&&!scene&&!replay;const m={state:snap,seat:viewTeam(),canOrder,orders:null,scope:'all',title:'Battle orders',tab:canOrder?'orders':'markers',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);
  const afterPaint=()=>{if(battleSheet!==m||state!==snap)return;m.orders=canOrder?BE.availableEvolutionOrders(E,snap):[];paintBattleSheet(m);};requestAnimationFrame(()=>setTimeout(afterPaint,0));preloadBattleCopy().then(()=>{if(battleSheet===m&&state===snap)paintBattleSheet(m);});}
-function showOrderSheet(orders,title='Choose your order'){if(state.familyVersion===1&&title==='Choose evolution')title='Review order';if(!humanTurn()||!(state.collectionRules||state.mantle)||!orders.length)return false;const m={state,seat:viewTeam(),canOrder:true,orders:BE.uniqueOrders(orders),scope:'context',title,tab:'orders',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);preloadBattleCopy().then(()=>{if(battleSheet===m&&state===m.state)paintBattleSheet(m);});return true;}
+function showOrderSheet(orders,title='Choose your order'){if(state.familyVersion===1&&title==='Choose evolution')title='Review order';if(!humanTurn()||!orders.length)return false;const m={state,seat:viewTeam(),canOrder:true,orders:BE.uniqueOrders(orders),scope:'context',title,tab:'orders',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);preloadBattleCopy().then(()=>{if(battleSheet===m&&state===m.state)paintBattleSheet(m);});return true;}
 function battleOrderTitle(c,s=state){return BE.orderTitle(s,c,C,battleCopy);}
 function battleFaceHTML(cardId){const d=CA[cardId];return d?'<span class="battle-evo-face">'+orderCard(d,d.energy)+'</span>':'';}
 function battleOrderMiniMap(s,c,targets){const cells=s.familyVersion===1?FamilyHUD.extend(E.cells(s),targets.hexes.map(h=>h.pos)):E.cells(s),positions=cells.map(p=>({...xy(p),p})),bounds={x:Math.min(...positions.map(v=>v.x))-42,y:Math.min(...positions.map(v=>v.y))-40,w:Math.max(...positions.map(v=>v.x))-Math.min(...positions.map(v=>v.x))+84,h:Math.max(...positions.map(v=>v.y))-Math.min(...positions.map(v=>v.y))+80};
@@ -2377,7 +2441,7 @@ function commit(command,fromBot=false,resolved=null,recoverRival=true){if(replay
   if(previous==='N'&&next.activeTeam==='S')next.players.S.energy=C.rules.assault.maxEnergy;
  }
  E.invariants(next);lastUndo=!campaignRun&&!fromBot&&next.phase==='actions'&&
-  (['play','basic','structure','travel','deploy'].includes(command.type)||state.familyVersion===1&&command.type==='mantleOrder')&&
+  (['play','basic','structure','travel','deploy','construct'].includes(command.type)||state.familyVersion===1&&command.type==='mantleOrder')&&
   !next.events.some(e=>e.type==='draw')?{state:structuredClone(state),log:[...log],after:next}:null;
  state=next;if(tutorial){tutorial.events.push(command);saveTutorial()}if(!scene&&!tutorial&&!state.practiceSession)restored=true;if(!fromBot&&!scene&&!tutorial){if(['basic','play','structure','travel'].includes(command.type))coachStep(1);if(command.type==='end'){coachStep(3);if((settings.coach??0)===4&&state.globalTurn>4)coachStep(4);}}state.events.forEach(e=>{const text=eventText(e);if(text)log.push(text);});const rival=fromBot&&state.mode==='solo'&&!scene&&previous==='N',rush=rival&&botRush;if(!fromBot){hideRecap();hideCaption();}if(rival)X.addRecap(recap??=X.newRecap(),command,prevState,state,previous);clearSelection(fromBot||command.type==='end'?null:command.unitId||command.actorId||actorId);render();let hitAt=0;animK=rival?(settings.fastRival?.5:.8):1;try{if(rush)followWalk(command,prevState,state)?.reach(Infinity);hitAt=rush?0:animateCommand(command,prevState,state,cardRect)||0;animEndAt=Date.now()+hitAt+(hitAt?(rival?(settings.fastRival?220:320):650):0);if(!rush){actionCaption(command,prevState,state);if(command.type==='deploy')deployFx(command);}juice(prevState,state,hitAt);}catch(err){console.warn(err);}animK=1;Ult?.played(prevState,state);effects(state.events,hitAt);save();showFirstTip();
  if(tacticResult(state)){
@@ -2941,16 +3005,15 @@ function defSheet(id,back){const c=CA[id];if(!c)return;
  // Card details from the collection sit above that live collection, never the battle.
  // Retain its rendered node (so filters, canvas, images and scroll are unchanged). It
  // is inert and ordered after the active dialog in the DOM, but behind it visually.
- const collection=back==='decks'?document.querySelector('#modal-root > .overlay:has(.deck-catalog-home)'):null;
- const shelf=collection?.querySelector('.dc-scroll'), shelfY=shelf?.scrollTop||0;
+ const collection=back==='decks'&&document.querySelector('#modal-root > .overlay:has(.deck-catalog-home)')?menuBehind():null;
  modal(paintedPopup({id:c.id,title:c.name,frame:inspectorFace(c,'S',c.energy),rarity:rarityLabel('card',c.id),rarityBadge:rarityBadge('card',c.id),rule,cost:c.energy,printedCost:c.energy,owner:owner?owner.name+' only':'Any crew',target,closeMode:'deck',
- extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p><p>${ciNums(linkify(displayBuilding(b).text))}</p>`:owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
- if(collection){collection.classList.add('catalog-behind-inspector');collection.inert=true;collection.setAttribute('aria-hidden','true');$('#modal-root').append(collection);if(shelf)shelf.scrollTop=shelfY;}else $('#modal-root > .overlay')?.classList.add('inspection-harbor');
+ extra:b?`<p><strong>Builds ${esc(b.name)}</strong> · ${b.maxHealth} HP</p>`+(c.fort?'':`<p>${ciNums(linkify(displayBuilding(b).text))}</p>`):owner?`<p>Deploy first (${owner.deploymentCost} energy). Joins or leaves the deck with ${esc(owner.name)}.</p>`:'<p>Max 2 copies per deck.</p>'}),'painted-inspector');
+ keepMenuBehind(collection);
  wireClose();$('#def-back').onclick=()=>{if(collection?.isConnected){
   // The underlying collection was deliberately retained behind this inspector.
   // Restore it atomically: navigateWelcome's same-tab short circuit must not
   // mistake that inert behind-node for a visible landing while detail is open.
-  modalResizeObserver?.disconnect();collection.classList.remove('catalog-behind-inspector');collection.inert=false;collection.removeAttribute('aria-hidden');$('#modal-root').replaceChildren(collection);returnHome=false;homeReturn=null;homeOpener=null;homeTab=back;syncBattleAccess(true);ticket++;if(shelf)shelf.scrollTop=shelfY;
+  modalResizeObserver?.disconnect();collection.classList.remove('catalog-behind-inspector');collection.inert=false;collection.removeAttribute('aria-hidden');$('#modal-root').replaceChildren(collection);returnHome=false;homeReturn=null;homeOpener=null;homeTab=back;syncBattleAccess(true);ticket++;restoreMenuScroll(collection);
   const card=collection.querySelector('[data-def-info="'+CSS.escape(id)+'"]:not([hidden])');if(card&&!card.closest('[hidden]'))card.focus({preventScroll:true});upgradeMenuDetail(back);
  }else navigateWelcome(back,{realm:openFaction});};
 }
@@ -3292,7 +3355,10 @@ function resumeMatch(){
  if(lastUndo?.saved===savedGame)lastUndo.after=state;
  else lastUndo=null;
  restored=true;setupObjective=E.isAssault(state)?'assault':'heist';
- clearSelection();drawTiles();closeModal();if(state.phase==='ended')result();
+ clearSelection();drawTiles();
+ // A saved local turn may have been interrupted while the phone was changing hands.
+ if(state.mode==='local'&&state.phase==='actions'){render();handover();return;}
+ closeModal();if(state.phase==='ended')result();
 }
 function confirmBattle(){
  modal(`<div class="eyebrow">Saved on this device</div>
@@ -3631,7 +3697,7 @@ function crewBuilder(draft=structuredClone(activeDeck()),tab='faction',drafts=ne
  }
  const scroll=$('.wb-shell')?.dataset.realm===fid?$('.wb-view').scrollTop:0,spellText=c=>size===4&&c.assaultText?c.assaultText:c.text;
  const all=[...signatures,...draft.commonCards],avg=all.length?(all.reduce((n,id)=>n+CA[id].energy,0)/all.length).toFixed(1):'–';
- const shared=C.cards.filter(c=>c.kind==='common'&&(Family.isNeutral(c)||c.faction===fid)&&ownedCard(c.id));
+ const shared=C.cards.filter(c=>c.kind==='common'&&(family||!c.fort)&&(Family.isNeutral(c)||c.faction===fid)&&ownedCard(c.id));
  const libraries={faction:shared.filter(c=>c.faction===fid),neutral:shared.filter(Family.isNeutral)};
  const library=libraries[tab].sort((a,b)=>a.energy-b.energy||a.name.localeCompare(b.name));
    const mini=(c,extra='')=>collectionFace(c,c.energy)+extra;
@@ -3959,7 +4025,7 @@ function result(){if(replay)return;if(state.practiceSession)return practiceMenu(
   const problem=save();
   if(problem)return showSaveProblem(problem,result,true);
  }
- arenaSettled=state.arenaRun?settleMatchRecord():null;if(arena.showResult())return;
+ if(arena.showResult())return;
  const local=state.mode==='local',seat=local&&state.winner||viewTeam(),outcome=outcomeFor(seat),rounds=Math.ceil(state.globalTurn/2);
  const title=local&&state.winner?(seat==='S'?'South':'North')+' wins!':outcomeTitle(outcome),settled=settleMatchRecord();
  const showRecord=practice&&state.mode==='solo';
@@ -4002,7 +4068,7 @@ function settleMatchRecord(){
  // All solo modes share the device record, even if their board slots differ.
  const id=X.soloRecordId(state,initial);
  let res;
- try{res=X.saveSoloRecord(localStorage,state,id);}catch{return null;}
+ try{res=X.saveSoloRecord(localStorage,state,id,state.arenaRun?undefined:practiceSlot());}catch{return null;}
  if(!res)return null;
  const update=saved=>{if(saved){record=saved.record;if(saved.changed)renderProfileChip();}};
  if(res.pending)res.pending.then(update);else update(res);
@@ -4207,7 +4273,7 @@ function drawInspectCard(id){
  const notes=(gone?ciNote('bad',robot(d.actor,team,40),`<b>${who} is permanently out.</b> This card can only be cycled.`):out?ciNote('warn card-owner-price',robot(d.actor,team,40),paid?`<b>${who} is ${owner.deployments?'knocked out':'in reserve'}.</b> Deploy ${who}: <b>${E.deployCost(state,owner)} energy</b>, then cast this card.`:`<b>${who} is out.</b> ${esc(returnLabel(owner))}. Cast this once ${who} is back.`):'')
   +(energy<cost?ciNote('warn',inkIcon('energy',24),`<b>Not enough energy.</b> You have ${energy}; this card costs ${cost}.`):'');
  modal(paintedPopup({guided:!!stage()?.inspectId,id:d.id,title:d.name,frame:inspectorFace(d,team,cost),rarity:rarityLabel('card',d.id),rarityBadge:rarityBadge('card',d.id),rule:ciNums(linkify(shownText(d))),cost,printedCost:d.energy,owner:owner?CH[d.actor].name+' only':'Any crew',target:reach?.long??'',notes,
- extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${building.maxHealth} HP</p><p>${ciNums(linkify(displayBuilding(building).text))}</p>`:''}),'painted-inspector');wireClose();
+ extra:building?`<p><strong>Builds ${esc(building.name)}</strong> · ${instance.training?.stats?.['building.maxHealth']??building.maxHealth} HP</p>`+(building.fort?'':`<p>${ciNums(linkify(displayBuilding(building).text))}</p>`):''}),'painted-inspector');wireClose();
 }
 // Numbers in a rule stand out; tags and entities from the keyword pass are left alone.
 const ciNums=html=>html.replace(/(<[^>]+>|&[#\w]+;)|([+−]?\d+)/g,(m,keep,n)=>keep||`<b class="ci-n">${n}</b>`);
@@ -4389,7 +4455,7 @@ function trainingPaused(checkRun=true){
  const retry=!changed&&error==='storage'
  const message=changed?(signedOut?'Your session expired. Sign in again to continue this lesson.':'Your login changed in another tab. Reload to continue.'):
   retry?'Could not save on this device. Free up storage and retry.':'This lesson changed elsewhere. Reload to use the latest checkpoint.'
- const warning=error?' Leaving or reloading will discard unsaved changes.':''
+ const warning=error?' Leaving or reloading will erase unsaved changes.':''
  modal('<h2>Training paused</h2><p>'+message+warning+'</p><div class="modal-actions"><button class="primary" id="training-reconnect">'+(retry?'Retry save':signedOut?'Sign in':'Reload')+'</button><button class="secondary" id="training-leave">Leave lesson</button></div>')
  const leave=()=>{tutorial.completed=true;firstTutorialReturn=null;exitTutorial()}
  $('#training-reconnect').onclick=()=>{
@@ -4469,6 +4535,9 @@ function startTutorial(n=1,progress=null){
  }
  ticket++;clearTimeout(botTimer);busy=false;lastUndo=null;scene=null;replay=null;setupObjective='assault';cycleMode=false
  Combat.reset();hideCaption();hideRecap();recap=null
+ // Do not carry a locked Home tab notice across the lesson transition.
+ clearTimeout(toast.timer);
+ $('#toast').classList.remove('show');
  setTrainingTab(firstTutorialReturn?null:n)
  tutorial={n,version,firstWin:!School.completed(n),step:run.step,seed:progress?.seed??run.seed,events:history,hint:0,saved:School.baseOf(progress||School.checkpoint(n))}
  state=run.s;initial=opening;log=messages;skipHandSwitch()
@@ -5001,6 +5070,12 @@ installBugReport(()=>({
 }));
 $('#footer-status').textContent='RELAY · COLLECTION PLAY';installForecast();dragOrders(dragPlan,$('#board'),xy);installHoldInspection();installRadioKeys();{const hint=$('#rotate-hint');if(sessionStorage.getItem('relay.landscape')==='1')document.documentElement.classList.add('landscape-ok');const sync=()=>{const vis=!!hint&&getComputedStyle(hint).display!=='none';if(vis===rotationBlocksPlay)return;rotationBlocksPlay=vis;$('#modal-root').inert=vis;syncBattleAccess();if(vis)$('#rotate-continue')?.focus({preventScroll:true});};setTimeout(sync,600);matchMedia('(orientation:landscape)').addEventListener?.('change',sync);$('#rotate-continue')?.addEventListener('click',()=>{document.documentElement.classList.add('landscape-ok');try{sessionStorage.setItem('relay.landscape','1');}catch{}sync();});addEventListener('resize',sync);sync();}{const bw=$('.board-wrap');if(bw&&'ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(bw);}applySettings();
 const inviteCode=new URLSearchParams(location.hash.slice(1)).get('room');
+// Browsers may reuse the open Battle menu when only the invite fragment changes.
+// Prefill the join form there, never displace a battle, lesson or editor.
+window.addEventListener('hashchange',()=>{
+ const code=new URLSearchParams(location.hash.slice(1)).get('room');
+ if(/^[A-F0-9]{16}$/i.test(code||'')&&$('.modal.home #battle')&&!$('.route-stage,#bug-form[open]')&&!tutorial)onlineIntro(code);
+});
 await Promise.all([menuPaintsReady,document.fonts?.load(Field.enabled()?'16px Space':'700 16px RelayDeckHand').catch(()=>{})]);
 const gameQuery=new URLSearchParams(location.search);
 const trialRequested=!inviteCode&&gameQuery.has('starter-trial');
@@ -5119,6 +5194,7 @@ function refreshOnboarding(){
 document.addEventListener('visibilitychange',refreshOnboarding)
 window.addEventListener('pageshow',refreshOnboarding)
 window.addEventListener('focus',refreshOnboarding)
+$('#app').inert=modalOpen||rotationBlocksPlay||entryActive();
 $('#relay-boot')?.remove();
 entryAfterBoot?.();entryAfterBoot=null;
 // These are background detail upgrades, not prerequisites for a tap.
@@ -5147,15 +5223,15 @@ upgradeMenuDetail(homeTab);
 if(collectionUI&&syncState==='saving')syncAccount();
 function inspectBuilding(id){return lessonView(drawInspectBuilding,id)}
 function drawInspectBuilding(id){
- const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),card=C.cards.find(c=>c.effect?.buildingId===d.id);
+ const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),card=!b.builderId&&C.cards.find(c=>c.effect?.buildingId===d.id);
  const frame=card?inspectorFace(card,b.team,card.energy):'<div class="field-portrait">'+Field.boardBuilding(d.id,b.team,130)+'</div>';
- modal(paintedPopup({id:d.id,title:d.name,frame,rarity:card?rarityLabel('card',card.id):rarityLabel('unit',d.id),
- rarityBadge:card?rarityBadge('card',card.id):rarityBadge('unit',d.id),rule:linkify(d.text),priceLabel:b.health+' / '+d.maxHealth+' HP',factsLabel:'Structure facts',
+ modal(paintedPopup({id:d.id,title:d.name,frame,rarity:card?rarityLabel('card',card.id):'Built by '+name(b.builderId),
+ rarityBadge:card?rarityBadge('card',card.id):'',rule:linkify(d.text),priceLabel:b.health+' / '+E.unitMaxHealth(b)+' HP',factsLabel:'Structure facts',
  owner:b.team===viewTeam()?'Your structure':'Rival structure',extra:'<p>'+(!E.buildingActive(state,b)?'Under construction · activates next own turn':d.faction==='robots'?(E.powered(state,b)?'Active · powered':'Active · disconnected'):'Active')+'</p>',actions:'<button class="inspector-codex" data-field-codex type="button">Structure rules</button>'}),'painted-inspector field-inspector');wireClose();$('[data-field-codex]').onclick=()=>inspectStructureJournal(id);
 }
 function inspectStructureJournal(id){return lessonView(drawInspectStructureJournal,id)}
-function drawInspectStructureJournal(id){const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+Field.boardBuilding(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+rarityBadge('unit',d.id)+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div class="book-stat health"><span>Health</span><b>'+b.health+' / '+d.maxHealth+'</b></div><div class="book-stat '+(d.faction==='robots'?'energy':'shield')+'"><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();$('[data-close]').onclick=()=>inspectBuilding(id);}
-function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){if(humanTurn()&&hasSelection()){dismissOrder();return}inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':'repair';actorId=mode==='fire'?b.id:null;recompute();render();}
+function drawInspectStructureJournal(id){const b=state.buildings?.[id];if(!b)return;const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),power=d.faction==='robots'&&active?(E.powered(state,b)?'Powered Circuit':'Disconnected'):'';modal(closeButton()+'<div class="eyebrow">'+(b.team===viewTeam()?'YOURS':'RIVAL')+' · '+factionName(d.faction)+' · BUILDING</div><div class="inspect-row">'+Field.boardBuilding(b.characterId,b.team,100)+'<div><h2>'+d.name+'</h2>'+(b.builderId?'Built by '+name(b.builderId):rarityBadge('unit',d.id))+'<p>'+linkify(active?'Active':'Under construction · activates next own turn')+'</p></div></div><div class="building-info-meta"><div class="book-stat health"><span>Health</span><b>'+b.health+' / '+E.unitMaxHealth(b)+'</b></div><div class="book-stat '+(d.faction==='robots'?'energy':'shield')+'"><span>'+ (d.faction==='robots'?'Power':'Status')+'</span><b>'+linkify(power||(active?'Active':'Under construction'))+'</b></div></div><div class="signature-box sb-card"><strong>Building ability</strong>'+(d.points?ptsHTML(d.points):'<p>'+linkify(d.text)+'</p>')+'</div><div class="building-rules sb-rules">'+sbHead('All buildings')+ptsHTML(b.builderId?['Built once per deployment. No card is attached.','Occupies one hex. Attack it or dismantle it for 1 energy.','Survives the builder. No discard or refund.']:C.crewInfo?.buildingRules?.points||["Buildings occupy hexes; attackable; no ranged sight blocking.","Destroy/dismantle: card returns to owner’s discard.","Phase Gate card stays until both gates removed."])+'</div>','match-sheet building-inspection page-sheet sb-sheet');wireClose();$('[data-close]').onclick=()=>inspectBuilding(id);}
+function pickBuilding(id){const b=state.buildings?.[id];if(!b)return;if(hasSelection()&&available.some(a=>actionFocus(a).some(p=>E.eq(p,b.position)))){pickHex(b.position);return;}if(!humanTurn()||b.team!==state.activeTeam){if(humanTurn()&&hasSelection()){dismissOrder();return}inspectBuilding(id);return;}clearSelection();selectedBuilding=id;mode=['turret','cannon'].includes(b.kind)?'fire':['gate','tunnel'].includes(b.kind)?'travel':CH[b.characterId].faction==='robots'?'repair':'inspectStructure';actorId=mode==='fire'?b.id:null;recompute();render();}
 function renderBuildings(){let layer=$('#building-tokens');if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='building-tokens';$('#tokens').before(layer);}const list=E.structures(state),ids=new Set(list.map(b=>'building-'+b.id));for(const el of [...layer.children])if(!ids.has(el.id))el.remove();
  for(const b of list){const d=CH[b.characterId],p=xy(b.position),active=E.buildingActive(state,b),on=active&&d.faction==='robots'&&E.powered(state,b),target=available.some(a=>actionFocus(a).some(v=>E.eq(v,b.position))),T=TEAM[b.team],w=d.name.length*6.4+18;let g=document.getElementById('building-'+b.id),fresh=false;if(!g){fresh=true;g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='building-'+b.id;g.dataset.buildingId=b.id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.onclick=e=>{e.stopPropagation();pickBuilding(b.id);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickBuilding(b.id);}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspectBuilding(b.id);}};g.setAttribute('aria-keyshortcuts','I');g.setAttribute('aria-description','Press I for full details');layer.append(g);}
   g.dataset.power=d.faction!=='robots'||on?1:0;g.setAttribute('class',`building ${active?'':'constructing'} ${target?'targetable':''}`);g.style.transform=`translate(${p.x}px,${p.y}px)`;g.setAttribute('aria-label',`${b.team===viewTeam()?'Your':'Rival'} ${d.name}, ${b.health} health, ${active?'active':'under construction'}`);
@@ -5166,10 +5242,10 @@ function renderBuildings(){let layer=$('#building-tokens');if(!layer){layer=docu
  lines.innerHTML=links.map(([u,v])=>{const p=xy(u.position),q=xy(v.position),on=E.powered(state,u),pts=`x1="${p.x}" y1="${p.y+6}" x2="${q.x}" y2="${q.y+6}"`;return `<line ${pts} stroke="#102225" stroke-width="13" stroke-linecap="round" opacity=".9"/><line ${pts} stroke="${on?'#ffd23f':'#8fa3a0'}" stroke-width="7" stroke-linecap="round"/>${on?`<line class="circuit-flow" ${pts} stroke="#fff6c2" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 9"/>`:''}`;}).join('')+links.flatMap(l=>l).filter((n,i,a)=>a.indexOf(n)===i).map(n=>{const p=xy(n.position),on=E.powered(state,n);return `<circle cx="${p.x}" cy="${p.y+6}" r="9" fill="${on?'#ffd23f':'#8fa3a0'}" stroke="#102225" stroke-width="3"/>`;}).join('');}
 function badgeIcon(x,y,id,count){return `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="10.5" fill="#fbf4e4" stroke="#102225" stroke-width="2"/><g transform="translate(-8.4 -8.4) scale(.7)">${inkIcons[id]}</g>${count!=null?`<g transform="translate(8 7)"><circle r="6.5" fill="#102225"/><text y="3.4" text-anchor="middle" font-size="9" fill="#fff" class="disp">${count}</text></g>`:''}</g>`;}
 function wireSelectedText(){const text=$('#selected-details .selected-card-text');if(!text)return;requestAnimationFrame(()=>{if(!text.classList.contains('open'))text.classList.toggle('fits',text.scrollHeight<=text.clientHeight+1);});text.onclick=e=>{if(e.target.closest('[data-kw]'))return;textOpen=!textOpen;text.classList.toggle('open',textOpen);};}
-function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(!b){clearSelection();return;}const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),isGun=['turret','cannon'].includes(b.kind),isGate=['tunnel','gate'].includes(b.kind),human=humanTurn(),ops=[...(isGun?[['fire','Fire · 1⚡'+(sharedRes(state.players[b.team]?.faction)?' + 1 '+sharedRes(state.players[b.team].faction):'')]]:[]),...(isGate?[['travel','Travel · 1⚡ + Move']]:[]),...(d.faction==='robots'?[['repair','Repair · 1⚡']]:[]),['dismantle','Dismantle · 1⚡']];$('#selected-details').innerHTML='<div class="sel-card '+d.faction+'"><div class="sel-head"><span class="sel-actor bld '+(b.team===viewTeam()?'':'enemy')+'">'+buildingArt(b.characterId,b.team,40)+'</span><div class="sel-title"><span class="sel-name">'+d.name+'</span><small class="sel-meta">'+b.health+' / '+d.maxHealth+' HP · <span class="building-state">'+(!active?'Under construction · activates next turn':d.faction==='robots'?(E.powered(state,b)?'Powered Circuit':'Disconnected: link to general, Volt or Generator'):'Active')+'</span></small></div></div><p class="selected-card-text '+(textOpen?'open':'')+'">'+linkify(d.text)+'</p></div><div class="building-actions">'+ops.map(([key,label])=>'<button data-building-mode="'+key+'" class="mode-btn '+(mode===key?'active':'')+'" '+(!human?'disabled':'')+'>'+label+'</button>').join('')+'</div>';wireSelectedText();
+function renderBuildingCommand(){const b=state.buildings?.[selectedBuilding];if(!b){clearSelection();return;}const d=displayBuilding(CH[b.characterId]),active=E.buildingActive(state,b),isGun=['turret','cannon'].includes(b.kind),isGate=['tunnel','gate'].includes(b.kind),human=humanTurn(),ops=[...(isGun?[['fire','Fire · 1⚡'+(sharedRes(state.players[b.team]?.faction)?' + 1 '+sharedRes(state.players[b.team].faction):'')]]:[]),...(isGate?[['travel','Travel · 1⚡ + Move']]:[]),...(d.faction==='robots'?[['repair','Repair · 1⚡']]:[]),['dismantle','Dismantle · 1⚡']];$('#selected-details').innerHTML='<div class="sel-card '+d.faction+'"><div class="sel-head"><span class="sel-actor bld '+(b.team===viewTeam()?'':'enemy')+'">'+buildingArt(b.characterId,b.team,40)+'</span><div class="sel-title"><span class="sel-name">'+d.name+'</span><small class="sel-meta">'+b.health+' / '+E.unitMaxHealth(b)+' HP · <span class="building-state">'+(!active?'Under construction · activates next turn':d.faction==='robots'?(E.powered(state,b)?'Powered Circuit':'Disconnected: link to general, Volt or Generator'):'Active')+'</span></small></div></div><p class="selected-card-text '+(textOpen?'open':'')+'">'+linkify(d.text)+'</p></div><div class="building-actions">'+ops.map(([key,label])=>'<button data-building-mode="'+key+'" class="mode-btn '+(mode===key?'active':'')+'" '+(!human?'disabled':'')+'>'+label+'</button>').join('')+'</div>';wireSelectedText();
  $$('[data-building-mode]').forEach(el=>el.onclick=()=>{mode=el.dataset.buildingMode;actorId=['fire','dismantle'].includes(mode)?b.id:null;selectedAction=null;focused=null;recompute();if(mode==='dismantle')selectedAction=available[0]||null;finishSelection(mode==='dismantle');});
  if(['repair','travel'].includes(mode)){const crew=E.alive(state,b.team).filter(u=>!u.isGeneral&&E.dist(u.position,b.position)===1);$('#selected-details').insertAdjacentHTML('beforeend','<div class="actor-choices" data-label="'+(crew.length?'WHO USES IT?':'NO CREW BESIDE THIS BUILDING')+'">'+crew.map(u=>'<button data-actor="'+u.id+'" class="mode-btn '+(actorId===u.id?'active':'')+'">'+robot(u.characterId,b.team,22).replace('<svg ','<svg class="mini" ')+CH[u.characterId].name+'</button>').join('')+'</div>');$$('[data-actor]').forEach(el=>el.onclick=()=>chooseActor(el.dataset.actor));}
- let instruction=selectedAction?'Tap a highlighted target to act.':mode==='dismantle'?'Tap Dismantle to remove this building.':!active&&mode!=='repair'?'Still under construction.':mode==='fire'?b.fireUsedTurn===state.globalTurn?'This building already fired this turn.':!E.powered(state,b)?'Reconnect this building to power.':sharedRes(state.players[b.team].faction)&&state.players[b.team].resource<1?'Firing needs 1 shared '+sharedRes(state.players[b.team].faction)+'.':available.length?'Choose a highlighted enemy.':'No crew or buildings in range.':mode==='travel'?'Choose a crew member beside this entrance.':'Choose an adjacent robot to repair.';
+ let instruction=selectedAction?'Tap a highlighted target to act.':mode==='dismantle'?'Tap Dismantle to remove this building.':!active&&mode!=='repair'?'Still under construction.':mode==='fire'?b.fireUsedTurn===state.globalTurn?'This building already fired this turn.':!E.powered(state,b)?'Reconnect this building to power.':sharedRes(state.players[b.team].faction)&&state.players[b.team].resource<1?'Firing needs 1 shared '+sharedRes(state.players[b.team].faction)+'.':available.length?'Choose a highlighted enemy.':'No crew or buildings in range.':mode==='travel'?'Choose a crew member beside this entrance.':mode==='inspectStructure'?'Passive structure. Tap Dismantle to remove it.':'Choose an adjacent robot to repair.';
  if(mode==='travel'&&actorId){const u=state.units[actorId];instruction=E.rooted(state,u)?'This unit is Rooted; travel is blocked.':E.carries(state,u)?'Core carriers cannot use tunnels or gates.':basicUsed(u,'step')?'This unit already used its basic Move this turn.':!available.length?'Pair the entrances and clear an exit.':'Choose a highlighted exit hex.';}
  if(state.players[b.team].energy<1)instruction='Not enough energy.';$('#instruction').textContent=instruction;if(selectedAction)$('#preview').innerHTML=previewHTML(selectedAction);}
 

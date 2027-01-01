@@ -7,6 +7,8 @@ import {releaseProgressionCatalog} from '../server/progression-catalog.mjs';
 import {prepareAccountCollection,chooseStarter,campaignEncounter,afterVerifiedSettlement} from '../server/collection-lifecycle.mjs';
 import {settleVerifiedReward} from '../server/chest-economy.mjs';
 import {LIVE_REWARD_POLICY} from '../server/release-economy.mjs';
+import {viewAchievements} from '../dist/progression/achievements.js';
+import {applyCommand} from '../dist/progression/collection.js';
 
 const c=releaseProgressionCatalog(),d={c,content:c.content,engine};
 engine.configure(d.content);
@@ -43,6 +45,27 @@ function win(p,t,id,n,{elapsed=120000,policy=LIVE_REWARD_POLICY}={}){
  const {profile,receipt}=settleVerifiedReward(c,p,match,policy,{rng:rng(123+n)});
  return afterVerifiedSettlement(d,profile,receipt,match);
 }
+
+test('every starter can finish Rival waters and claim its final 500 Gold exactly once',()=>{
+ const final=p=>viewAchievements(c,p).find(f=>f.id==='rivals').tiers.at(-1);
+ for(const starter of TRACKS){
+  let p=chooseStarter(d,prepareAccountCollection(d),starter.faction);
+  for(const track of TRACKS)for(const rival of track.opponents){
+   if(track===starter&&!rival.mastery)continue;
+   assert.equal(final(p).status,'locked');
+   campaignEncounter(d,p,rival.id);
+   p=saved(win(p,track,rival.id,p.campaign.clears.length+1).profile);
+  }
+  const goal=final(p);
+  assert.equal(goal.status,'ready',starter.faction);
+  assert.equal(goal.goal,10);
+  const claim=profile=>applyCommand(c,profile,{type:'achievement',id:goal.id});
+  const paid=saved(claim(p));
+  assert.equal(paid.gold,p.gold+500);
+  assert.throws(()=>claim(paid),/already claimed/);
+  assert.throws(()=>claim({...p,achievements:['rivals:12']}),/already claimed/);
+ }
+});
 
 test('a brief clear opens the next rival without spending the first qualifying reward',()=>{
  const p=chooseStarter(d,prepareAccountCollection(d),'robots'),t=TRACKS[1],id=t.opponents[0].id;

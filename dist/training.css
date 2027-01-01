@@ -29,49 +29,55 @@
 .ferry-ui #modal-root .port-panel button.quay-tool{grid-column:span 6!important}
 
 
-/* A persistent instruction area. Text changes never move a target under a
-   finger. The top right is reserved for the report button even on small phones. */
+/* Chalk on the board, with the two real buttons in the unused end of the
+   report row. Keep legacy inspection pages in their original dialog stack. */
 @layer lanternHome{
- body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){
-  --lesson-band:100px;
-  --play-top:calc(env(safe-area-inset-top,0px) + var(--lesson-band));
-  --ferry-height:calc(100dvh - var(--play-top) - env(safe-area-inset-bottom,0px))!important;
- }
- html.reports-on body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])) #app{
-  top:var(--play-top)!important;
- }
  #ferry-lesson:not([data-detail]) section{
-  top:env(safe-area-inset-top,0px)!important;width:min(100%,580px)!important;
-  height:calc(var(--lesson-band) - 4px)!important;
-  padding:4px 6px 5px 11px!important;
-  grid-template-columns:minmax(0,1fr) 44px 88px!important;
-  grid-template-rows:38px 1fr!important;gap:0 3px!important;
-  box-shadow:0 2px 0 #dea769!important;pointer-events:none!important
+  left:var(--note-x,10px)!important;top:var(--note-y,50px)!important;
+  transform:none!important;display:block!important;
+  width:max-content!important;max-width:clamp(123px,37vw,208px)!important;
+  margin:0!important;padding:0!important;pointer-events:none!important;
+  background:none!important;border:0!important;box-shadow:none!important
  }
- #ferry-lesson:not([data-detail]) section::before{display:none!important}
- #ferry-lesson:not([data-detail]) .lesson-kicker{display:none!important}
- #ferry-lesson:not([data-detail]) #lesson-task{
-  grid-area:1/1/3/2!important;align-self:center!important;
-  font:500 clamp(14px,3.9vw,17px)/1.22 "Harbor text",system-ui,sans-serif!important;
-  max-height:100%!important;overflow:auto!important;overscroll-behavior:contain;
-  touch-action:pan-y;pointer-events:auto!important;text-wrap:pretty;
+ #ferry-lesson:not([data-detail]) section::before,
+ #ferry-lesson:not([data-detail]) .lesson-kicker,
+ #ferry-lesson[data-detail] .chalk-drawing{display:none!important}
+ #ferry-lesson:not([data-detail]) section #lesson-task{
+  color:#fff6d8!important;font:900 clamp(17px,4.85vw,22px)/1.11 Grandstander,sans-serif!important;
+  padding:0!important;text-align:left!important;text-wrap:pretty;
+  transform:rotate(var(--lean,-4deg))!important;
+  text-shadow:0 2px 2px #0c111b,0 0 5px #0c111b,1px 0 2px #131b27,-1px 0 2px #131b27!important
  }
+ #ferry-lesson:not([data-detail]) #lesson-task strong{
+  display:inline-block;max-width:100%;position:relative;color:#ffd784;
+  font:inherit;font-size:1.08em;padding-bottom:6px
+ }
+ #ferry-lesson:not([data-detail]) #lesson-task strong::after{
+  content:"";position:absolute;inset:auto 0 1px 0;height:8px;
+  background:#ffd982;clip-path:polygon(0 43%,25% 15%,60% 7%,100% 26%,98% 42%,58% 32%,10% 62%,79% 56%,11% 84%,4% 69%,38% 48%,0 72%);
+  filter:drop-shadow(0 1px 1px #101321)
+ }
+ #ferry-lesson #lesson-task small{display:block;margin-top:5px;font:700 clamp(14px,3.75vw,16px)/1.23 "DM Sans",sans-serif}
+ #ferry-lesson:not([data-detail]) #lesson-task[data-move]{font-size:clamp(19px,5.4vw,23px)!important}
+ #ferry-lesson #lesson-task[data-move] strong{display:block;width:fit-content}
  #ferry-lesson:not([data-detail]) #lesson-pause,
  #ferry-lesson:not([data-detail]) #lesson-next{
-  align-self:center!important;justify-self:center!important;margin:0!important;pointer-events:auto!important;min-height:44px!important;min-width:44px!important
+  position:fixed!important;top:env(safe-area-inset-top,0px)!important;
+  margin:0!important;pointer-events:auto!important;min-height:36px!important;height:36px!important;
+  padding:0 8px!important;min-width:44px!important
  }
- #ferry-lesson:not([data-detail]) #lesson-pause{grid-area:2/2!important}
+ #ferry-lesson:not([data-detail]) #lesson-pause{left:env(safe-area-inset-left,0px)!important}
+ #ferry-lesson:not([data-detail]) #lesson-pause::before{width:29px!important;height:29px!important}
  #ferry-lesson:not([data-detail]) #lesson-next{
-  grid-area:2/3!important;min-width:74px!important;padding-inline:6px!important;font-size:16px!important
+  left:calc(env(safe-area-inset-left,0px) + 46px)!important;
+  min-width:74px!important;padding:0 9px 2px!important;font-size:15px!important
  }
- #ferry-lesson:not([data-detail]) section:has(#lesson-next[hidden]) #lesson-task{grid-column:1/3!important}
- #ferry-lesson:not([data-detail]) section:has(#lesson-next[hidden]) #lesson-pause{grid-column:3!important}
- @media(max-width:360px){
-  body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){--lesson-band:104px}
+ #ferry-lesson:not([data-detail]) #lesson-next::before{inset:2px 0!important}
+ #ferry-lesson .chalk-drawing{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;
+  stroke:#fff8d0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none;
+  filter:drop-shadow(0 2px 1.6px #07151de6)
  }
- @media(orientation:landscape) and (max-height:520px){
-  body.ferry-ui:has(#ferry-lesson:not([hidden],[data-detail])){--lesson-band:90px}
-  #ferry-lesson:not([data-detail]) section{grid-template-rows:36px 1fr!important;padding-block:1px!important}
-  #ferry-lesson:not([data-detail]) #lesson-task{font-size:14px!important}
- }
+ #ferry-lesson .chalk-drawing .landings{stroke-width:1.6;stroke:#fffad2}
+ #ferry-lesson .chalk-drawing .route{stroke-dasharray:5 7}
 }

@@ -25,7 +25,11 @@ function normalizeLegacy(s,before,cmd){
 const clans=['robots','aliens','squirrels','frost'],players=(f,n,required=[])=>E.completeDeck({characters:[...new Set([...required,...C.characters.filter(u=>u.faction===f).map(u=>u.id)])].slice(0,n),commonCards:[]}),key=x=>JSON.stringify(x),keys=xs=>xs.map(key).sort();
 for(let i=0;i<16;i++){const f=clans[Math.floor(i/4)],g=clans[i%4],objective=i%2?'assault':'heist',deploymentMode=i%3?'classic':'paid',size=objective==='assault'?4:3;test('legacy parity '+f+'/'+g+' '+objective+' '+deploymentMode,()=>{
 // Preserve the pre-ultimate rule set when comparing to the archived engine.
-const opts={ultimates:false,south:players(f,size),north:players(g,size),objective,deploymentMode,seed:83947+i},pr=composeMatch(cat,{...opts,kind:'friend-equalized',equalLevel:1});let a=E.createMatch(opts),b=OE.createMatch(opts),c=E.createMatch({...opts,progression:pr});A.deepEqual(a,b);A.deepEqual(a,c);
+const opts={ultimates:false,south:players(f,size),north:players(g,size),objective,deploymentMode,seed:83947+i},pr=composeMatch(cat,{...opts,kind:'friend-equalized',equalLevel:1});let a=E.createMatch(opts),b=OE.createMatch(opts),c=E.createMatch({...opts,progression:pr});
+A.equal(a.turnRulesVersion,2);A.deepEqual(a,c);
+// Replay pre-versioned opening positions through both paths, including their original event timing.
+delete a.turnRulesVersion;delete c.turnRulesVersion;
+A.deepEqual(a,b);A.deepEqual(a,c);
 let seed=8431+i;for(let j=0;j<26&&a.phase==='actions';j++){
  const acts=E.legalActions(a,{includeCycle:true}),old=OE.legalActions(b,{includeCycle:true}),equal=E.legalActions(c,{includeCycle:true});A.deepEqual(keys(acts),keys(old),'legacy action-set mismatch at '+j);A.deepEqual(keys(acts),keys(equal),'level-one action-set mismatch at '+j);seed=(Math.imul(seed,1664525)+1013904223)>>>0;
  let pool=acts.filter(v=>v.type==='deploy'||v.type==='play'&&v.targetId||v.type==='basic'&&v.action==='jab');if(!pool.length||seed%3===0)pool=acts.filter(v=>v.type!=='cycle');const cmd=pool.length?pool[seed%pool.length]:{type:'end'};

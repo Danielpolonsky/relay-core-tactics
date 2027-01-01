@@ -2,13 +2,15 @@
 // asks for it, and nothing waits for it: whoever has no rig yet, or never gets
 // one, keeps the figure the game already draws. The worker keeps what was
 // fetched, so a match played once also has its rigs offline.
-import {CREW,BUILDINGS,PLANS,GENERALS} from './rig-list.js'
+import {CREW,BUILDINGS,PLANS,BUILDERS,GENERALS} from './rig-list.js'
+import {opening} from './lesson-stills.js'
 export {CREW,PLANS}
 // The single offline file has no rigs beside it, and Node has no pictures.
 const here=!globalThis.RELAY_STANDALONE&&typeof document!=='undefined',home=new URL('../../rigs/',import.meta.url).href
 export const isCrew=id=>here&&Object.hasOwn(CREW,id)
+// Buildings with a painted piece; only the hosted game has them in motion.
 export const isBuilding=id=>here&&Object.hasOwn(BUILDINGS,id)
-export const buildingRise=id=>isBuilding(id)?BUILDINGS[id]:0
+export const buildingRise=id=>isBuilding(id)||stills.has(id)&&Object.hasOwn(BUILDINGS,id)?BUILDINGS[id]:0
 // Loaded players by id. Everything that draws reads from here and never waits.
 export const bodies=Object.create(null)
 export const sheetOf=async id=>{const image=new Image();image.decoding='async';image.src=home+id+'.webp';await image.decode();return image}
@@ -26,6 +28,15 @@ export function body(id){
 // The opening lineup is available synchronously, even without external rigs.
 export const hasGeneralStill=id=>Object.hasOwn(GENERALS,id)
 const stills=new Map(Object.entries(GENERALS)),wanted=new Set(stills.keys()),told=new Set()
+if(globalThis.RELAY_STANDALONE)for(const id of Object.keys(CREW)){
+ const front=globalThis.RELAY_MEDIA?.['rigs/'+id+'-front.webp']
+ const back=globalThis.RELAY_MEDIA?.['rigs/'+id+'-back.webp']
+ if(front&&back)stills.set(id,{front,back})
+}
+if(globalThis.RELAY_STANDALONE)for(const id of Object.keys(BUILDINGS)){
+ const front=globalThis.RELAY_MEDIA?.['rigs/'+id+'-front.webp']
+ if(front)stills.set(id,{front})
+}
 export const onStill=fn=>{told.add(fn)}
 const blob=async file=>{const r=await fetch(home+file);if(!r.ok)throw Error(file+' '+r.status);const url=URL.createObjectURL(await r.blob()),image=new Image();image.src=url;await image.decode();return url}
 export function wantStill(id){
@@ -33,19 +44,28 @@ export function wantStill(id){
  wanted.add(id)
  Promise.all((isCrew(id)?['front','back']:['front']).map(v=>blob(id+'-'+v+'.webp'))).then(([front,back])=>{stills.set(id,{front,back});for(const fn of told)fn(id)}).catch(()=>wanted.delete(id))
 }
+// Seen from above, wide and narrow bodies are shown at the same painted area: how much larger than a plain rig this one stands.
+export const crewGrow=id=>CREW[id]?.[4]||1
 // A crew member on the 100 by 100 card the drawn board uses, feet where theirs are.
-export function crewStill(id,front){
- const s=stills.get(id);if(!s||!Object.hasOwn(CREW,id))return ''
- const [size,fill]=CREW[id].slice(front?0:2),w=Math.min(size/3.24,94/fill) // tall horns stay inside the crew panel
- return `<image class="rig-still" x="${(50-w*.5).toFixed(2)}" y="${(97.6-w*.9375).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" href="${front?s.front:s.back}"/>`
+// On the board itself they stand at full size and may reach past the card.
+export function crewStill(id,front,board=false){
+ if(!Object.hasOwn(CREW,id))return ''
+ // The opening frame must not mark a full rig as loaded or suppress its fetch.
+ const face=front?'front':'back'
+ const src=stills.get(id)?.[face]||(board&&opening[id+'-'+face])
+ if(!src)return ''
+ const [size,fill]=CREW[id].slice(front?0:2),w=board?size*crewGrow(id)/3.24:Math.min(size/3.24,94/fill) // tall horns stay inside the crew panel
+ return `<image class="rig-still" x="${(50-w*.5).toFixed(2)}" y="${(97.6-w*.9375).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" href="${src}"/>`
 }
 export function buildingStill(id,size){
- const s=stills.get(id);if(!s||!isBuilding(id))return ''
- return `<svg width="${Number(size)}" height="${Number(size)}" viewBox="0 0 100 100" aria-hidden="true"><image class="rig-still" x="2" y="-1" width="96" height="96" href="${s.front}"/></svg>`
+ if(!Object.hasOwn(BUILDINGS,id))return ''
+ const src=stills.get(id)?.front||(here&&opening[id+'-front'])
+ if(!src)return ''
+ return `<svg width="${Number(size)}" height="${Number(size)}" viewBox="0 0 100 100" aria-hidden="true"><image class="rig-still" x="2" y="-1" width="96" height="96" href="${src}"/></svg>`
 }
 // Everyone in this match: who stands on the board, who can still be called, what can still be built.
 export function company(state){
  const units=Object.values(state.units),up=[...units].sort((a,b)=>!!b.position-!!a.position).map(u=>u.characterId)
- const built=[...Object.values(state.buildings||{}).map(b=>b.characterId),...Object.values(state.cardInstances||{}).map(c=>PLANS[c.definitionId]).filter(Boolean)]
+ const built=[...Object.values(state.buildings||{}).map(b=>b.characterId),...Object.values(state.cardInstances||{}).map(c=>PLANS[c.definitionId]).filter(Boolean),...(state.familyVersion===1&&state.objective==='assault'?units.map(u=>BUILDERS[u.characterId]).filter(Boolean):[])]
  return {crew:[...new Set(up)],buildings:[...new Set(built)].filter(isBuilding)}
 }

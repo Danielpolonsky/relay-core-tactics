@@ -2,6 +2,7 @@
 // already stores, so an existing player's earlier milestones count at once and
 // no counter can drift. The saved profile keeps only the IDs already claimed.
 // PRIVATE DEFAULTS. An ID names its goal. Never reuse an ID for a different goal.
+import {campaignRivalCount} from './campaign-tracks.js';
 import {evolutionCount} from './family-save.js';
 import {has,obj,safeKey,requireRule as need} from './catalog.js';
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -35,8 +36,8 @@ export const ACHIEVEMENTS=Object.freeze([
   [[3,80],[5,120],[8,200],[12,400],[15,800]]),
  family('factions','Every flag','faction',n=>'Unlock '+n+' factions',(c,s)=>s.campaign?.owned?.length||0,
   [[2,150],[3,250],[4,400]]),
- family('rivals','Rival waters','rival',n=>n===1?'Defeat a Campaign rival':'Defeat '+n+' Campaign rivals',(c,s)=>s.campaign?.clears?.length||0,
-  [[1,60],[3,120],[6,250],[12,500]]),
+ family('rivals','Rival waters','rival',(n,all)=>all?'Defeat every available Campaign rival':n===1?'Defeat a Campaign rival':'Defeat '+n+' Campaign rivals',(c,s)=>s.campaign?.clears?.length||0,
+  [[1,60],[3,120],[6,250],['all',500]],(c,s)=>campaignRivalCount(s.campaign)),
  family('arena','Lights on the route','arena',n=>n===1?'Clear an Arena rival':'Clear '+n+' Arena rivals',(c,s)=>s.stageClears.length,
   [[1,60],[5,150],[10,300],[15,500]]),
  family('trophies','High tide','trophy',n=>'Reach '+n+' trophies',(c,s)=>s.ranked?.highTrophies||0,
@@ -52,8 +53,10 @@ export function validateAchievements(list){
 }
 export function viewAchievements(c,s){
  const claimed=new Set(s.achievements||[]);
+ // Preserve any prior claim when replacing the fixed twelve-rival goal.
+ if(claimed.has('rivals:12'))claimed.add('rivals:all');
  return ACHIEVEMENTS.map(f=>{
-  const progress=f.read(c,s),total=f.total?.(c)??Infinity;need(nat(progress),'Invalid achievement progress: '+f.id);
+  const progress=f.read(c,s),total=f.total?.(c,s)??Infinity;need(nat(progress),'Invalid achievement progress: '+f.id);
   // A roster smaller than an authored goal uses only the final 'all' tier.
   const tiers=f.tiers.filter(t=>t.goal==='all'||t.goal<total).map(t=>{
    const all=t.goal==='all',goal=all?total:t.goal,id=keyOf(f,t),reached=all?f.complete(c,s):progress;

@@ -352,9 +352,9 @@ const cardName=def=>E.CA[def].name;
 const guide=(title,cues,focus,expect,fields={})=>act(title,cues.pick,focus,expect,{cues,...fields});
 const guideCard=(s,def,title,cues,fields={})=>guide(title,cues,card(s,def),'play',{id:card(s,def),...fields});
 const battle={
- goal:()=>note('Defeat the red general','Get the red general to 0 health. Keep your teal general alive.',foe,{lights:[foe,M]}),
+ goal:()=>note('Defeat the red general','Get Matriarch to 0 health. Protect Mechanarch, your general.',foe,{lights:[foe,M]}),
  move:s=>guide('Move Kiro',{
-  pick:`Tap Kiro. Move up to ${E.moveRange(s,s.units[K])} hexes for 1 of your ${s.players.S.energy} energy.`,
+  pick:`Tap Kiro in the yellow scarf. Move up to ${E.moveRange(s,s.units[K])} hexes for 1 of your ${s.players.S.energy} energy.`,
   aim:'Tap a lit hex to move Kiro beside Mycel.'
  },'move','basic',{action:'step',actorId:K,hexes:beside(s,K,mycel)}),
  hit:()=>guide('Attack Mycel',{
@@ -397,10 +397,10 @@ const battle={
  warn:()=>guide('Overdrive is announced',{
   pick:'Tap End Turn. The enemy gets one turn before Overdrive starts.'
  },'end','end'),
- win:s=>challenge('Your turn to win',`Defeat the red general this turn. Only ${s.units[foe].health} health to go.`,'any',[
+ win:s=>challenge('Your turn to win',`Defeat Matriarch this turn. Only ${s.units[foe].health} health to go.`,'any',[
   'Overdrive lets Kiro Move twice and Attack twice for free.',
-  'Move Kiro next to the red general, then Attack it twice.',
-  `Finally, play ${cardName(strike)} on the red general with Kiro.`
+  'Move Kiro next to Matriarch, then Attack twice.',
+  `Finally, play ${cardName(strike)} on Matriarch with Kiro.`
  ],{focus:foe,freeplay:true})
 };
 const field={
@@ -426,7 +426,7 @@ const field={
   pick:'Tap Thaw for 1 energy. At 3 Chill, Ram is Frozen and cannot Move or Attack.',
   aim:'Now tap Ram to free him.'
  },'thaw','thaw',{targetId:R}),
- victory:s=>challenge('One last push',`Wintermere, the red general, is down to ${s.units[wintermere].health} health. Finish the battle this turn.`,'any',[
+ victory:s=>challenge('One last push',`Wintermere is down to ${s.units[wintermere].health} health. Finish the battle this turn.`,'any',[
   'Ram hits hard, but he can only attack enemies right next to him.',
   `Move Ram next to Wintermere, then Attack for ${E.jabPower(s.units[R])} damage.`,
   `Then play ${cardName(strike)} on Wintermere for the last 2 damage.`

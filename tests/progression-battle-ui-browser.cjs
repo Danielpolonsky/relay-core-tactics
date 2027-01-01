@@ -18,14 +18,24 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
     await page.locator('#battle').click();
     if(await page.locator('#resume-match').isVisible())await page.locator('#resume-match').click();
    }
-   await page.locator('#end-turn').waitFor({state:'visible'});return{ctx,page};}
+   await page.locator('#end-turn').waitFor({state:'visible'});if(await page.locator('#ready').isVisible())await page.locator('#ready').click();return{ctx,page};}
   const read=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('relay.match.v7:guest')||localStorage.getItem('relay.match.v7')).state);
   for(const [w,h]of [[390,844],[1365,950]]){
    const {state:s,cardId,actorId}=fixture.drawFixture('scout'),cmd=B.battleOrders(E,s,{cardId,actorId}).find(c=>c.bown?.k==='drawPick'&&c.bown.i===1&&c.bown.t==='N:zip'),expected=E.apply(s,cmd);
    const {ctx,page}=await boot(s,w,h);
    try{
     const orderButton=page.locator('#battle-evo-open');await orderButton.waitFor({state:'visible'});
-    const orderBox=await orderButton.boundingBox();console.log("orderBox",w,orderBox,await orderButton.evaluate(e=>({body:document.body.className,app:document.querySelector("#app").getBoundingClientRect().toJSON(),parent:e.parentElement.getBoundingClientRect().toJSON(),computed:getComputedStyle(e).cssText})));A.ok(orderBox.width>=36&&orderBox.height>=24);
+    const orderBox=await orderButton.boundingBox()
+    A.ok(orderBox.width>=24&&orderBox.height>=128,'vertical orders tab')
+    A.ok(Math.abs(orderBox.x)<1&&Math.abs(orderBox.y+orderBox.height/2-h/2)<1,'flush with the middle of the left edge')
+    A.ok(await orderButton.evaluate(el=>{
+     const r=el.getBoundingClientRect(),t=el.querySelector('span').getBoundingClientRect()
+     if(t.left<0||t.right>r.right||t.top<r.top||t.bottom>r.bottom)return false
+     return [...document.querySelectorAll('[data-hex]')].every(hex=>{
+      const b=hex.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2
+      return !b.width||x>r.right||y<r.top||y>r.bottom
+     })
+    }),'readable label and no covered hex centers')
     if(!await page.locator('[data-card="'+cardId+'"]').isVisible())await page.locator('#hand-view-toggle').click();
     await page.locator('[data-card="'+cardId+'"]').click();
     await page.locator('[id="unit-N:zip"] .unit-hit').click({force:true});

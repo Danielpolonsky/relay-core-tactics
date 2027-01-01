@@ -4,7 +4,7 @@ import {RECORD_KEY,saveSoloRecord} from './extras.js';
 import {localSaveId} from './local-save-id.js';
 import {crewPortrait,fieldVignette} from './ferry/field.js';
 
-export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck,resultPicture=()=>'',resultReason=()=>'',resultExtra=()=>'',topExtra,onRecord}){
+export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,home,launch,resume,snapshot,decks,watchReplay,toast,activeDeck,resultPicture=()=>'',resultReason=()=>'',resultExtra=()=>'',resultRecord,topExtra,onRecord}){
  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let progress=A.emptyProgress(),match=null,progressError=false,matchError=false,staleMatch=false;
  // The shared record is a separate write. Its failure belongs to one run and
@@ -68,7 +68,7 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
   }
   refreshNote();
  }
- const close=()=>'<button class="icon-btn close-modal" data-arena-close aria-label="Close arena">×</button>';
+ const close=()=>'<button class="icon-btn close-modal" data-close data-arena-close aria-label="Close arena">×</button>';
  function show(html){
   // Protect proper names from the rules glossary. For example, the pass in
   // "Winter Pass" is a place, not the action to end a turn.
@@ -261,6 +261,12 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
    <div class="rs-arena" data-user-text><b>${head}</b><span>${tip}</span>${won?'':`<small>${p.totalCleared?'Your '+p.totalCleared+' cleared rival'+(p.totalCleared===1?' is':'s are')+' kept.':'Unlimited retries.'}</small>`}</div>
    <div data-arena-notes role="status">${note()}</div>
    <div class="start-row"><button id="arena-next" class="primary">${ahead?'Open '+nextZone.name:won&&next&&cleared?'Meet '+next.name:won&&p.complete?'View champion path':'Choose deck &amp; retry'}</button><button id="arena-progress" class="secondary">Rivals</button><button id="arena-replay" class="secondary">Replay</button><button data-arena-close class="secondary">Final board</button></div></div>`,'result match-sheet result-sheet standard-sheet reward-page outcome-'+(won?'win':draw?'draw':'loss'));
+  // Reconcile the provisional title on this sheet only, even if a new match has opened.
+  const line=$('.rs-side .rs-record');
+  if(line&&settlement?.pending)settlement.pending.then(saved=>{
+   if(saved&&resultRecord)line.outerHTML=resultRecord(saved);
+   else if(!saved&&recordError===run.runId)line.remove();
+  });
   $('[data-arena-close]').onclick=closeModal;
   $('#arena-next').onclick=()=>won&&zs.complete&&nextZone&&nextZone!==zone?open():won&&next&&cleared?brief(next.id):won&&p.complete?open():brief(run.stageId);$('#arena-progress').onclick=open;$('#arena-replay').onclick=watchReplay;return true;
  }

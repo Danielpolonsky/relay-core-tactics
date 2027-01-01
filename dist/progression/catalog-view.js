@@ -35,8 +35,16 @@ const ruleText=(def,v)=>{
  if(v.level>1&&v.growth.some(g=>g.current!=null))return 'Base rule: '+displayRule(def?.text||def?.shortText||'');
  return displayRule(def?.text||def?.shortText||'');
 };
-const ruleHTML=(def,v)=>{
+const ruleHTML=(def,v,content)=>{
  const text=ruleText(def,v);
+ if(def?.effect?.handler==='build'){
+  const building=content.buildings?.find(b=>b.id===def.effect.buildingId);
+  if(building){
+   const hp=v.growth.find(g=>g.path==='building.maxHealth')?.current??building.maxHealth;
+   const facts=['Building plan',hp+' HP'+(def.effect.count>1?' each':''),building.fort&&'Provisional art'].filter(Boolean);
+   return '<strong>'+esc(facts.join(' · '))+'</strong><br>'+esc(text)+(text.includes(building.text)?'':' '+esc(building.text));
+  }
+ }
  if(def?.id==='sig_patch_up'&&text.includes('; ')){const [first,...rest]=text.split('; ');return esc(first)+';<br>'+esc(rest.join('; '));}
  return esc(text);
 };
@@ -164,7 +172,7 @@ export function mountSpellDetail(host,api,{id,target='',onBack=()=>{},onCrew=()=
   const focus=root.ownerDocument.activeElement,focusKey=focus?.dataset?.spTab||focus?.dataset?.spMilestone||focus?.dataset?.spChoice;
   const scrollSurface=ferrySheet()?'.sp-paper':'.sp-scroll';
   const scroll=root.querySelector(scrollSurface)?.scrollTop||0;
-  root.innerHTML='<header class="sp-decks-header"><img class="sp-header-art" src="'+esc(asset('decks-header.webp'))+'" alt="" fetchpriority="high"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2'+(String(v.name).length<=10?' data-short-title':'')+'>'+esc(v.name)+'</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'"><i aria-hidden="true"><svg viewBox="0 0 16 16">'+(tierMark[v.rarity]||tierMark.common)+'</svg></i>'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+ruleHTML(def,v)+'</p></div><div class="sp-tabs" data-active-tab="'+tab+'" role="tablist" aria-label="Card progression"><button type="button" role="tab" data-sp-tab="upgrade" aria-selected="'+(tab==='upgrade')+'" id="sp-tab-upgrade" aria-controls="sp-panel">Upgrade</button><button type="button" role="tab" data-sp-tab="evolution" aria-selected="'+(tab==='evolution')+'" id="sp-tab-evolution" aria-controls="sp-panel">Evolution</button></div><div class="sp-panel-body" data-pane="'+tab+'"><div class="sp-scroll" id="sp-panel" role="tabpanel" aria-labelledby="sp-tab-'+tab+'">'+(tab==='upgrade'?upgradePane(v,def,api,wild,busy):evolutionPane(v,def,api,m,choice,face(),busy,inspect))+'</div>'+(tab==='evolution'?(inspect?'':evolveAction(v,m,choice,busy,message)):upgradeAction(v,api,wild,busy,message))+'</div></div><div class="sp-dock">'+dockHTML+'</div>';
+  root.innerHTML='<header class="sp-decks-header"><img class="sp-header-art" src="'+esc(asset('decks-header.webp'))+'" alt="" fetchpriority="high"><h1 class="sp-sr">Decks</h1><button class="sp-back" type="button" data-sp-back aria-label="Back to Card Catalog"></button></header><div class="sp-hero"><div class="sp-face">'+face()+'</div></div><div class="sp-paper"><div class="sp-info"><h2'+(String(v.name).length<=10?' data-short-title':'')+'>'+esc(v.name)+'</h2><span class="sp-rarity" data-tier="'+esc(v.rarity)+'"><i aria-hidden="true"><svg viewBox="0 0 16 16">'+(tierMark[v.rarity]||tierMark.common)+'</svg></i>'+esc(cap(v.rarity)+' · '+(factions[v.faction]||v.faction))+'</span><p class="sp-rule">'+ruleHTML(def,v,api.content)+'</p></div><div class="sp-tabs" data-active-tab="'+tab+'" role="tablist" aria-label="Card progression"><button type="button" role="tab" data-sp-tab="upgrade" aria-selected="'+(tab==='upgrade')+'" id="sp-tab-upgrade" aria-controls="sp-panel">Upgrade</button><button type="button" role="tab" data-sp-tab="evolution" aria-selected="'+(tab==='evolution')+'" id="sp-tab-evolution" aria-controls="sp-panel">Evolution</button></div><div class="sp-panel-body" data-pane="'+tab+'"><div class="sp-scroll" id="sp-panel" role="tabpanel" aria-labelledby="sp-tab-'+tab+'">'+(tab==='upgrade'?upgradePane(v,def,api,wild,busy):evolutionPane(v,def,api,m,choice,face(),busy,inspect))+'</div>'+(tab==='evolution'?(inspect?'':evolveAction(v,m,choice,busy,message)):upgradeAction(v,api,wild,busy,message))+'</div></div><div class="sp-dock">'+dockHTML+'</div>';
   finishSpellSheet(root,v,target);
   root.querySelector(scrollSurface).scrollTop=inspect&&!ferrySheet()?0:scroll;
   if(ferrySheet()&&(revealPanel||focusKey))root.querySelector('.sp-panel-body').scrollIntoView({block:'nearest'});

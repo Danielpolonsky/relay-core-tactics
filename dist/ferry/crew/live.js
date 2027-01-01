@@ -12,7 +12,7 @@ import {cast,missile,kindOf} from './roster.js'
 import {Fx,INK,CREAM,AMBER,RUST,PLUM,ICE,LEAF,JADE} from './fx.js'
 import {anatomy} from '../field.js'
 import {Model,isModel,coat,coated,keepCoats,buildingLib} from './buildings.js'
-import {isCrew,company,wantStill,hasGeneralStill} from './rigs.js'
+import {isCrew,company,wantStill,hasGeneralStill,crewGrow} from './rigs.js'
 import {limelight} from '../../focus.js'
 
 const K=.252,ROYAL=1.098,FOOT=9,PIXELS=3.2e6
@@ -101,7 +101,11 @@ function recruit(uid,id,front,rival,general,at){
  return {uid,id,front,rival,general,lib:cast(id),guild:guildOf(id),home:at,puppet:null,state:'up',hidden:0,shown:1,wait:0,size:1,chill:0,cold:false,trail:[],born:performance.now(),late:0,seed:[...uid].reduce((s,c)=>(s*31+c.charCodeAt(0))%9973,7)/200}
 }
 // A building: same list, same light, its own player.
-const SOIL={relay_pylon:'forge',charge_generator:'forge',arc_turret:'forge',phase_gate:'forge',siege_cannon:'forge',spore_organ:'bloom',mycel_root:'bloom',living_husk:'bloom',tunnel_entrance:'grove',acorn_cache:'grove',decoy_drey:'grove'}
+const SOIL={relay_pylon:'forge',charge_generator:'forge',arc_turret:'forge',phase_gate:'forge',siege_cannon:'forge',spore_organ:'bloom',mycel_root:'bloom',living_husk:'bloom',tunnel_entrance:'grove',acorn_cache:'grove',decoy_drey:'grove',
+ signal_press:'forge',weld_station:'forge',fang_bloom:'bloom',tendril_pit:'bloom',shell_nursery:'bloom',brood_lantern:'bloom',nut_granary:'grove',quill_ballista:'grove',briar_fence:'grove',field_kitchen:'grove',
+ rime_spire:'snow',shard_mortar:'snow',hearth_lodge:'snow',snow_bastion:'snow',weather_station:'snow',ice_cairn:'snow',hail_bell:'snow'}
+// What the guns send: the piece, how high it flies, its colours and what it leaves behind.
+const GUNS={arc_turret:['bolt',3,[AMBER,CREAM],[AMBER,CREAM],'chip'],siege_cannon:['shell',16,[AMBER,CREAM],['#6d5c4a','#f3e3c4'],'puff'],quill_ballista:['arrow',5,[CREAM,RUST],[CREAM,LEAF],'leaf'],shard_mortar:['shard',16,[ICE,'#fff'],[ICE,'#fff'],'flake']}
 function found(uid,id,rival,at){return {uid,id,front:true,rival,general:false,building:true,lib:buildingLib,guild:SOIL[id]||'forge',home:at,puppet:null,state:'up',hidden:2,shown:1,wait:0,size:1,chill:0,cold:false,trail:[],born:performance.now(),late:0,power:1,seed:[...uid].reduce((s,c)=>(s*31+c.charCodeAt(0))%9973,7)/200}}
 function wear(a){
  if(a.building){
@@ -125,14 +129,15 @@ function wear(a){
  const views=rig||wardrobe.get(a.id,wake,a.rival)
  if(!views||performance.now()<a.late)return false
  const p=a.puppet=new Puppet(a.id,views,a.lib,{home:a.front?'front':'back',seed:a.seed})
- stand(p);a.scale=K*(a.general?ROYAL:1);p.scale=a.scale*a.size;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge
+ stand(p);a.scale=height(a,rig);p.scale=a.scale*a.size;p.pos=a.home.slice();p.look.edge=TONE[a.guild].edge
  return true
 }
 // Nothing is being played, nothing is about to be, and they stand in their place.
+const height=(a,rig)=>K*(a.general?ROYAL:1)*(rig?crewGrow(a.id):1)
 const idle=a=>a.state==='up'&&!a.hidden&&performance.now()>due&&!acting()
 function trade(a,views){
  const old=a.puppet,p=a.puppet=new Puppet(a.id,views,a.lib,{home:old.home,seed:a.seed})
- stand(p);p.scale=old.scale;p.pos=old.pos.slice();p.look.edge=old.look.edge;p.look.ice=old.look.ice
+ stand(p);a.scale=height(a,true);p.scale=a.scale*a.size;p.pos=old.pos.slice();p.look.edge=old.look.edge;p.look.ice=old.look.ice
  stage.drop(old)
  if(![...actors.values(),...leaving].some(b=>b.puppet?.rig.texture===old.rig.texture))wardrobe.shed(a.id,a.rival)
 }
@@ -277,7 +282,7 @@ export const order={
    if(a.hidden>2&&(hard||!a.due))a.hidden=a.due=0
    // Cut short between two hexes: they still come up where they belong.
    if(!hard&&a.puppet?.clip&&a.puppet.playing==='plunge'){const p=a.puppet;p.pos=a.home.slice();p.play('emerge',{events:common(a)}).then(()=>settle(a))}
-   if(hard&&a.puppet){const p=a.puppet;a.slide=null;p.move=null;p.gait=0;if(p.playing!=='spawn'||!p.clip)p.release();p.pos=a.home.slice();p.look.water=0;p.look.alpha=1;p.look.dissolve=0;settle(a)}
+   if(hard&&a.puppet){const p=a.puppet;a.slide=null;a.ghost=false;p.move=null;p.gait=0;if(p.playing!=='spawn'||!p.clip)p.release();p.pos=a.home.slice();p.look.water=0;p.look.alpha=1;p.look.dissolve=0;settle(a)}
   }
   if(hard){due=0;for(const a of leaving)drop(a);leaving.length=0;later.length=0;fx.clear();for(const s of shards)stage?.drop(s.tag);shards.length=0}
   else for(const a of leaving)if(!a.fell)a.out=true
@@ -306,7 +311,8 @@ export const order={
   const setOff=()=>{
    const f=r.point(1).dir,stride=light?70:heavy?31:28;let next=stride*.7,foot=1
    if(!back)p.toward(f[0]*50,f[1]*50)
-   if(rush){a.ghost=true;const t=TONE[a.guild];a.guild==='grove'?fx.leaves(p.pos[0],p.pos[1],8):fx.burst(p.pos[0],p.pos[1],16,8,{...t,speed:90,up:70,life:.6,size:.8})}
+   a.ghost=rush
+   if(rush){const t=TONE[a.guild];a.guild==='grove'?fx.leaves(p.pos[0],p.pos[1],8):fx.burst(p.pos[0],p.pos[1],16,8,{...t,speed:90,up:70,life:.6,size:.8})}
    p.move={t:0,time,length:r.length/k,ease,face:!back,point(d){return r.point(d*k)},
     steps(d){while(!rush&&d*k>next){fx.ripple(p.pos[0]+foot*4,p.pos[1]+1,heavy?.72:light?.6:.5,0,.8);if(heavy||!light&&foot>0)drops(p.pos[0],p.pos[1],2,44,58);foot*=-1;next+=stride}},
     done(){a.ghost=false;a.wait=max(0,a.wait-1);p.pos=P.at(-1).slice();fx.ripple(p.pos[0],p.pos[1],.9);if(rush){if(!p.clip)p.play('finish',{events:common(a),rate:speed(K)})}settle(a)}}
@@ -366,9 +372,9 @@ export const order={
  },
  work(uid,t,K=1){const a=actor(uid),rate=1.15/max(.55,K);cue(t,()=>a.puppet.play('act',{rate}));return t+500/rate},
  fire(uid,t,{from,to,K=1}){
-  const a=actor(uid),p=a.puppet,rate=1.15/max(.55,K),beat=500/rate,gun={arc_turret:'bolt',siege_cannon:'shell'}[a.id],goal=q=>[q.x,q.y+FOOT-27],d=hypot(to[0].x-from.x,to[0].y-from.y),fly=gun?airtime(gun,d)*max(.6,K):0
+  const a=actor(uid),p=a.puppet,rate=1.15/max(.55,K),beat=500/rate,[gun,arc,tint,wake_,bit]=GUNS[a.id]||[],goal=q=>[q.x,q.y+FOOT-27],d=hypot(to[0].x-from.x,to[0].y-from.y),fly=gun?airtime(gun,d)*max(.6,K):0
   cue(t,()=>{const h=p.world('head'),g=goal(to[0]);p.toward(g[0]-h[0],g[1]-h[1]);p.play('act',{aim:p.aim,rate})})
-  if(gun)cue(t+beat,()=>{for(const q of to.slice(0,6))fx.projectile(gun,p.world('tip'),goal(q),{arc:gun==='shell'?16:3,time:max(.06,fly),colors:[AMBER,CREAM],trail:(x,y)=>fx.burst(x,y+20,20,1,{colors:gun==='shell'?['#6d5c4a','#f3e3c4']:[AMBER,CREAM],shape:gun==='shell'?'puff':'chip',speed:18,up:10,g:10,life:.5,size:.45})})})
+  if(gun)cue(t+beat,()=>{for(const q of to.slice(0,6))fx.projectile(gun,p.world('tip'),goal(q),{arc,time:max(.06,fly),colors:tint,trail:(x,y)=>fx.burst(x,y+20,20,1,{colors:wake_,shape:bit,speed:18,up:10,g:10,life:.5,size:.45})})})
   return t+beat+fly*1000
  },
  fold(uid,when,K=1){
@@ -412,7 +418,7 @@ export const order={
  fall(uid,when,K=1){
   const a=actor(uid),p=a.puppet;a.state='falling';a.wait=0;a.gone=0
   if(actors.get(uid)===a){actors.delete(uid);leaving.push(a)}
-  cue(when+8,()=>{a.fell=true;a.hidden=0;p.move=null;p.play('die',{events:common(a),hold:true,rate:fallRate(a.lib.clips.die.length,1.12/max(.55,K),a.held)})})
+  cue(when+8,()=>{a.fell=true;a.hidden=0;a.ghost=false;p.move=null;p.play('die',{events:common(a),hold:true,rate:fallRate(a.lib.clips.die.length,1.12/max(.55,K),a.held)})})
  },
  // Something else paints on the crew's two sheets each frame, under them and
  // over them, in board units. Answers with the way to stop.
@@ -483,7 +489,7 @@ function paint(list){
  for(const c of [A,C]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,v.W,v.H);c.setTransform(s,0,0,s,-v.x*s,-v.y*s)}
  for(const a of list){
   const p=a.puppet,L=p.look,k=p.scale,see=L.alpha*(1-smooth(L.dissolve*1.3))*(L.water?0:1);if(see<.01)continue
-  const [ax,ay]=p.along(),x=p.pos[0]+ax*k,y=p.pos[1]+ay*k,h=clamp(p.get('y')/330),w=(1-.5*h)*a.size*(a.building?1.22:a.general?1.1:1)
+  const [ax,ay]=p.along(),x=p.pos[0]+ax*k,y=p.pos[1]+ay*k,h=clamp(p.get('y')/330),w=(1-.5*h)*a.size*(a.building?1.22:(a.general?1.1:1)*(.5+.5*a.scale/K/(a.general?ROYAL:1)))
   A.save();A.translate(x,y);A.globalAlpha=see*(1-.55*h)
   A.save();A.scale(35*w*(a.guild==='bloom'?.85:1),11.5*w);A.fillStyle=shade();A.fillRect(-1,-1,2,2);A.restore()
   A.globalAlpha=see*a.shown*(1-h*.6)*.86;A.translate(0,-FOOT);A.scale(w,w);A.lineWidth=2.6;A.lineCap='round';A.lineJoin='round'
@@ -493,9 +499,9 @@ function paint(list){
   A.restore()
  }
  fx.draw(A,'under')
- const density=clamp(Math.ceil(s*K*1.3*4)/4,.25,1.5)
+ const density=a=>clamp(Math.ceil(s*max(K,a.scale)*1.3*4)/4,.25,1.5)
  for(const a of list){
-  if(!a.rested)stage.draw(a.puppet,density)
+  if(!a.rested)stage.draw(a.puppet,density(a))
   if(a.ghost&&clock-(a.lastGhost||0)>.034){a.lastGhost=clock;const tag={};if(stage.snapshot(a.puppet,tag))ghosts.push({tag,verts:quad(a.puppet),t:0,look:{...a.puppet.look,flash:1,flashTone:ghosts.length%2?TONE[a.guild].edge:[1,.86,.62],band:.02}})}
  }
  // A lesson lights some figures and keeps their neighbours grey. Draw just those

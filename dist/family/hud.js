@@ -256,24 +256,37 @@ export function button(el,s,offer,open,show){
  el.onclick=offer?()=>show(offer.orders,offer.title):open
 }
 
-// The free slot beside the turn seal belongs to the order control. Preserve
-// the adjacent Undo hit area and the narrower footprint of the original art.
+// Hang the orders tab from the viewport, like the cloth at the Cycle edge.
+// Use the gutter on shorter screens and leave the outer hex centers clear.
 export const style=`
-body.ferry-ui:not(.board-focus) #app #battle-evo-open[data-family]:not([hidden]){
-  position:absolute!important;inset:12.8cqw auto auto 30%!important;
-  display:flex!important;justify-content:center!important;align-items:center!important;
-  width:45%!important;max-width:none!important;min-width:0!important;height:10cqw!important;
-  min-height:40px!important;max-height:48px!important;box-sizing:border-box!important;
-  font:700 clamp(11px,3.4cqw,16px)/1.1 Space,sans-serif!important;padding:2px 4px!important;
-  pointer-events:auto!important;z-index:25!important;white-space:normal!important;touch-action:manipulation;
+@layer ferryLayout {
+body.ferry-ui:not(.board-focus) #app #battle-evo-open:not([hidden]){
+  --edge:clamp(21px,calc((100vw - min(100vw,var(--ferry-height)*.5))/2 + 6.25cqw),40px);
+  --cloth:#a4412a;
+  position:fixed!important;inset:50dvh auto auto 0!important;transform:translateY(-50%)!important;
+  display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:7px;
+  width:calc(var(--edge) + env(safe-area-inset-left,0px))!important;min-width:0!important;max-width:none!important;
+  height:clamp(144px,40cqw,172px)!important;min-height:0!important;max-height:42dvh!important;
+  margin:0!important;padding:8px 3px 8px env(safe-area-inset-left,0px)!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--cloth)!important;
+  color:#fff0cd!important;font:bold clamp(13px,3.75cqw,16px)/1 Georgia,serif!important;
+  filter:drop-shadow(1px 2px 0 #13222e);clip-path:polygon(0 0,100% 2%,calc(100% - 2px) 98%,0 100%);
+  pointer-events:auto!important;z-index:25!important;white-space:nowrap!important;touch-action:manipulation;
 }
-body.ferry-ui:not(.board-focus) #app:has(#undo:not([hidden])) #battle-evo-open[data-family]:not([hidden]){
-  width:24%!important;font-size:clamp(10px,3cqw,14px)!important
+body.ferry-ui:not(.board-focus) #app #battle-evo-open::before{
+  content:"";position:absolute;inset:5px 4px 5px -4px;border:1px solid #f6b96399;
+  transform:skewY(2deg);pointer-events:none;
 }
-body.ferry-ui #app:has(#undo:not([hidden])) #battle-evo-open[data-family] svg{display:none}
-body.ferry-ui #app #battle-evo-open[data-family][hidden]{display:none!important}
-body.ferry-ui #app #battle-evo-open[data-family] span{overflow-wrap:anywhere}
-body.ferry-ui #app #battle-evo-open[data-family][data-offer]{background:linear-gradient(#247975,#104b52)!important;color:#fff4d2!important;border-color:#ffc679!important}
+body.ferry-ui:not(.board-focus) #app #battle-evo-open span{
+  writing-mode:vertical-rl;transform:rotate(180deg);font:inherit!important;
+  text-shadow:0 -1px #442634;letter-spacing:0!important;text-transform:none!important;
+}
+body.ferry-ui:not(.board-focus) #app #battle-evo-open svg{width:16px;height:16px;flex:none}
+body.ferry-ui:not(.board-focus) #app #battle-evo-open[data-offer]{--cloth:#14575b;color:#ffe2a1!important}
+body.ferry-ui:not(.board-focus) #app #battle-evo-open:active{--cloth:#702e26}
+body.ferry-ui:not(.board-focus) #app #battle-evo-open:focus-visible::before{border:2px solid #fff0cd}
+body.ferry-ui #app #battle-evo-open[hidden]{display:none!important}
+}
 `
 
 export function eventText(e,name){

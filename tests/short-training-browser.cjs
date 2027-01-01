@@ -2,18 +2,18 @@
 // node tests/short-training-browser.cjs [width] [height] [first|tactics|older|miss]
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict')
-const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
-const [,,W=390,H=844,flow='first']=process.argv
 const unit=id=>'[id="unit-'+id+'"] .unit-hit'
 const card=id=>'#hand [data-design="'+id+'"]'
 const tile='[data-hex].available'
 const reserve=id=>'[data-deploy-pick="S:'+id+'"]'
 const K='S:zip',V='S:volt',R='S:ram'
-;(async()=>{
- const browser=await playwright.chromium.launch(browserLaunchOptions())
+async function train(existing,urlOverride){
+ const url=urlOverride||process.env.RELAY_TEST_URL||"http://127.0.0.1:4173/"
+ const [,,W=390,H=844,flow="first"]=existing?[,,existing.viewportSize().width,existing.viewportSize().height]:process.argv
+ const browser=existing?null:await playwright.chromium.launch(browserLaunchOptions())
  const errors=[]
- const ctx=await browser.newContext({viewport:{width:+W,height:+H},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:process.env.RELAY_MOTION?'no-preference':'reduce',deviceScaleFactor:+process.env.RELAY_DPR||1})
- const p=await ctx.newPage()
+ const ctx=existing?.context()||await browser.newContext({viewport:{width:+W,height:+H},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:process.env.RELAY_MOTION?'no-preference':'reduce',deviceScaleFactor:+process.env.RELAY_DPR||1})
+ const p=existing||await ctx.newPage()
  // RELAY_SAFE=top,bottom stands in for a notch or a viewer's own title bar.
  if(process.env.RELAY_SAFE){
   const [top,bottom]=process.env.RELAY_SAFE.split(',').map(Number)
@@ -35,7 +35,8 @@ const K='S:zip',V='S:volt',R='S:ram'
   assert.ok(panel.y>=0&&panel.y+panel.height<=+H,name+' panel is on screen')
   if(!await p.locator('#ferry-lesson[data-detail]').count()){
    const app=await p.locator('#app').boundingBox()
-   assert.ok(panel.y+panel.height<=app.y,name+' covers the game')
+   const normal=await p.evaluate(()=>{const t=document.querySelector('#ferry-lesson');t.hidden=true;const w=document.querySelector('#app').getBoundingClientRect().width;t.hidden=false;return w})
+   assert.equal(app.width,normal,name+' keeps full board width')
    assert.ok(await p.locator('#lesson-task').evaluate(t=>t.scrollHeight<=t.clientHeight+1&&t.scrollWidth<=t.clientWidth+1),name+' clipped')
   }
   for(const selector of clear){
@@ -77,7 +78,24 @@ const K='S:zip',V='S:volt',R='S:ram'
  }
  const guided=async()=>{
   await step('move',unit(K),unit('N:mycel'))
-  await tap(unit(K));await shot('move-picked');await tap(tile)
+  await tap(unit(K));await shot('move-picked')
+  const move=await p.evaluate(()=>{
+   const lesson=document.querySelector('#ferry-lesson')
+   const cells=[...document.querySelectorAll('[data-hex].available')]
+   const cue=lesson.querySelector('#lesson-task').getBoundingClientRect()
+   return {
+    count:cells.length,marks:lesson.querySelectorAll('.chalk-drawing .landings').length,
+    trail:!!lesson.querySelector('.chalk-drawing .route'),
+    clear:cells.every(el=>{
+     const r=el.getBoundingClientRect()
+     return cue.right<=r.left||cue.left>=r.right||cue.bottom<=r.top||cue.top>=r.bottom
+    }),
+    input:getComputedStyle(lesson.querySelector('.chalk-drawing')).pointerEvents
+   }
+  })
+  assert.ok(move.count>0)
+  assert.deepEqual(move,{count:move.count,marks:move.count,trail:true,clear:true,input:'none'})
+  await tap(tile)
   await step('hit',unit(K),unit('N:mycel'))
   await tap('#lesson-pause');await tap('#exit-tutorial')
   await load();assert.match(await p.innerText('.route-stage'),/Resume training\s+First Battle/i)
@@ -93,10 +111,13 @@ const K='S:zip',V='S:volt',R='S:ram'
   await tap(unit(K))
   if(await p.getAttribute('#ferry-lesson','data-step')==='crossfire')await tap(unit('N:scrapper'))
   await step('trade','#cycle-side',card('family_ram'));await drag(card('family_ram'),'#cycle-side')
-  await step('ultimate','#ult-own');await shot('ultimate-meter');await tap('#ult-own')
+  await step('ultimate','#ult-own')
+  assert.equal(await p.locator('#cycle-side:visible,#ferry-cycle .cycle,#ferry-cycle-edge .cycle').count(),0,'spent Cycle disappears')
+  await shot('ultimate-meter');await tap('#ult-own')
   await step('ultimate','[data-ult-pick="S:zip"]','#ult-announce',unit(K));await tap('[data-ult-pick="S:zip"]');await shot('ultimate-picked');await tap('#ult-announce')
   await step('warn','#end-turn');await tap('#end-turn')
   await step('win',unit(K),unit('N:matriarch'))
+  assert.equal(await p.locator('#ferry-cycle .cycle').count(),1,'Cycle returns next turn')
   // A viewer with its own title bar can scroll the page. The battle must not
   // slide away from its instructions, and the enemy general stays reachable.
   const at=()=>p.evaluate(()=>['#app','#ferry-lesson section'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top)))
@@ -188,5 +209,7 @@ const K='S:zip',V='S:volt',R='S:ram'
   console.error(await p.locator('body').innerText().then(x=>x.slice(-450)))
   if(process.env.RELAY_SHOT)await p.screenshot({path:process.env.RELAY_SHOT,scale:'css'})
   throw e
- }finally{await browser.close()}
-})().catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})
+ }finally{await browser?.close()}
+}
+module.exports=train
+if(require.main===module)train().catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})

@@ -23,14 +23,16 @@ function activated(worker){
 async function check(){
  const response=await fetch(script,{cache:'no-store'});
  if(!response.ok)throw new Error('Unavailable');
- const [,cache,version]=(await response.text()).match(/const VERSION='(relay-ferry-v(\d+\.\d+\.\d+)-[^']+)'/)||[];
+ const [,cache,version]=(await response.text()).match(/const VERSION='(relay-ferry-v(\d+\.\d+\.\d+(?:-private\.[1-9]\d*)?)-[^']+)'/)||[];
  if(!version)throw new Error('Unknown build');
  if(!navigator.serviceWorker)return 'Relay v'+version+' is available online.';
  const registration=await navigator.serviceWorker.getRegistration(root.href);
  if(!registration)return 'Relay v'+version+' is available online.';
- if(registration.scope!==root.href||registration.active?.scriptURL!==script.href)throw new Error('Unexpected worker');
+ // A first download can still be installing when Settings opens this page.
+ if(registration.scope!==root.href||(registration.active&&registration.active.scriptURL!==script.href))throw new Error('Unexpected worker');
  if(!registration.installing&&!registration.waiting)await registration.update();
  const worker=registration.installing||registration.waiting||registration.active;
+ if(worker?.scriptURL!==script.href)throw new Error('Unexpected worker');
  await activated(worker);
  // A completed update check alone does not prove that the new worker took over.
  const channel=new MessageChannel();

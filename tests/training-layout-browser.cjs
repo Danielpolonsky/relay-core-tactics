@@ -35,21 +35,30 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(url).hostname))
   await p.setViewportSize({width,height})
   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top,topMax:top,bottom,bottomMax:bottom}})
   await p.waitForTimeout(200)
-  const fail=await p.evaluate(lines=>{
+  const fail=await p.evaluate(async lines=>{
+   const {placeNote,chalkText}=await import('./training-view.js')
    const $=id=>document.querySelector(id),btn=$('#lesson-next'),task=$('#lesson-task'),panel=$('#ferry-lesson section'),app=$('#app'),bugs=[]
+   const lesson=$('#ferry-lesson')
+   lesson.hidden=true
+   const normal=app.getBoundingClientRect()
+   lesson.hidden=false
    for(const [step,text,label] of lines){
-    task.textContent=text;btn.hidden=!label;btn.textContent=label
+    chalkText(task,text,step==='move'&&text.startsWith('Tap a lit hex'));btn.hidden=!label;btn.textContent=label
+    placeNote(panel,[])
     const els=[task,$('#bug-report'),$('#lesson-pause'),...(label?[btn]:[])]
     for(const [i,el] of els.entries()){
      const r=el.getBoundingClientRect()
      if(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)bugs.push([step,el.id,'clipped',el.scrollHeight,el.clientHeight,text])
-     if(r.top<0||r.right>innerWidth||r.bottom>app.getBoundingClientRect().top)bugs.push([step,el.id,'outside'])
+     if(r.top<0||r.right>innerWidth||r.bottom>innerHeight||r.left<0)bugs.push([step,el.id,'outside'])
      for(const other of els.slice(i+1)){
       const o=other.getBoundingClientRect()
       if(r.left<o.right&&r.right>o.left&&r.top<o.bottom&&r.bottom>o.top)bugs.push([step,el.id,other.id])
      }
     }
-    if(panel.getBoundingClientRect().bottom>app.getBoundingClientRect().top)bugs.push([step,'board'])
+    const game=app.getBoundingClientRect()
+    if(game.width!==normal.width||game.height!==normal.height||game.top!==normal.top)bugs.push([step,'board'])
+    const rect=panel.getBoundingClientRect(),report=$('#bug-report').getBoundingClientRect()
+    if(rect.left<report.right&&rect.right>report.left&&rect.top<report.bottom&&rect.bottom>report.top)bugs.push([step,'report'])
    }
    return bugs
   },lines)

@@ -1,4 +1,4 @@
-// Local deck and arena identifiers. Plain HTTP Wi-Fi previews still support
+// Local save and request identifiers. Plain HTTP Wi-Fi previews still support
 // getRandomValues even when randomUUID is not exposed.
 export function localSaveId(source=globalThis.crypto){
  if(typeof source.randomUUID==='function')return source.randomUUID();

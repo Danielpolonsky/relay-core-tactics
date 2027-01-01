@@ -159,7 +159,7 @@ function frame(kind, definition, cost, rarity, lives, color, art, level) {
   const isOrder = kind === 'order'
   const pips = lives == null ? null : Math.max(0,Math.min(2,Math.trunc(lives) || 0))
   const goldFrame = Number.isInteger(level) && level >= 2 && id !== 'locked'
-  const label = [name, tier.label, cost != null && cost+' energy', pips != null && pips+(pips === 1 ? ' life' : ' lives'),goldFrame&&'Gold frame'].filter(Boolean).join(', ')
+  const label = [name, tier.label, definition.effect?.buildingId&&'Building plan', cost != null && cost+' energy', pips != null && pips+(pips === 1 ? ' life' : ' lives'),goldFrame&&'Gold frame'].filter(Boolean).join(', ')
   const border = isOrder ?
     stroke(thread,tier.id === 'common' ? 1 : 1.8,'M5 2.5H67Q71.5 2.5 71.5 7V133Q71.5 137.5 67 137.5H5Q.5 137.5 .5 133V7Q.5 2.5 5 2.5Z') :
     stroke(thread,1.35,'M5 1H85Q89 1 89 5V127Q89 131 85 131H5Q1 131 1 127V5Q1 1 5 1Z')
@@ -300,13 +300,23 @@ for(const [id,source] of Object.entries({
   family_skiff: 'sig_skiff_towline'
 }).map(([id],i)=>[id,i]))paintings.set(id,7*42+additionalOrders.length+source)
 // Each of these family orders has its own Style A painting after the 35 above (sheets 8 and 9).
+// The twelve new building cards follow them on sheet 9.
+const newBuildings = ['signal_press','fang_bloom','tendril_pit','shell_nursery','nut_granary','quill_ballista',
+  'briar_fence','rime_spire','shard_mortar','hearth_lodge','snow_bastion','weather_station']
+newBuildings.forEach((id,i)=>paintings.set('build_'+id,384+i))
 export { crewFace } from './faces.js'
-export function painting(id) {
+// Six columns by seven rows, each with a four-pixel gutter on every side.
+export function paintingSlot(id) {
   const index=paintings.get(id)
   if(index==null)return null
-  const page=Math.floor(index/42)
-  const pos=(n,span)=>((n*296+4)*100/span).toFixed(5)+'%'
-  const xy=pos(index%6,1488)+' '+pos(Math.floor(index/6)%7,1784)
+  return {page:Math.floor(index/42),x:(index%6)*296+4,y:(Math.floor(index/6)%7)*296+4}
+}
+export function painting(id) {
+  const slot=paintingSlot(id)
+  if(!slot)return null
+  const {page,x,y}=slot
+  const pos=(n,span)=>(n*100/span).toFixed(5)+'%'
+  const xy=pos(x,1488)+' '+pos(y,1784)
   return `<div class="fc-oil fc-sheet-${page}" aria-hidden="true"><div class="ferry-card-subject" style="background-position:${xy}"></div></div>`
 }
 

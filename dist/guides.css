@@ -92,7 +92,8 @@
  .teach-veil{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;pointer-events:none!important;z-index:2147483490!important}
  #teach-grey{mix-blend-mode:saturation!important}
  #teach-art polygon{fill:#fff!important;fill-opacity:.62!important}
- #teach-art .teach-far{filter:grayscale(1) brightness(.46)!important}
+ /* SVG filter keeps neighbouring use elements dim in WebKit too. */
+ #teach-art .teach-far{filter:url(#teach-muted)!important}
  .ferry-ui #modal-root#modal-root .fd-sign dl>div.teach-on{background:#54405c!important}
 
  /* Word meanings */

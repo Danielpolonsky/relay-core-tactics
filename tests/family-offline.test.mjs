@@ -81,6 +81,8 @@ test('family upgrades respect the exact predecessor, repair cache misses and swi
  for(const file of new Set([...targets,...h.updated,'engine.js'])){
   assert.ok(h.assets.has(file),file);
   const refresh=h.updated.has(file)||!old.has(file);
+  // Changed art that is only fetched on demand is left behind, not installed: its next use downloads the new one.
+  if(refresh&&h.optionalArt(file)){assert.ok(!h.fetched.includes(file)&&!h.copied.includes(file),file);continue}
   assert.equal(h.fetched.includes(file),refresh,file);
   assert.equal(h.copied.includes(file),!refresh,file);
   assert.equal(await h.load(file+'?revision=1'),(refresh?'fresh:':'prior:')+file);

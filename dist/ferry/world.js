@@ -3,7 +3,7 @@ import {themeProgress} from './progression.js'
 import {mark, crossing, emblem, dockFace, moreButton, rally} from './harbor.js'
 import {dressLanternHome} from './lantern-home.js'
 import {billKing} from './bill-king.js'
-const RELEASE_VERSION='0.15.8'
+const RELEASE_VERSION='0.15.9'
 const factions={
   robots:['The Circuit','Mechanarch','mechanarch','Power the line'],
   aliens:['The Bloom','Matriarch','matriarch','Sow the spores'],

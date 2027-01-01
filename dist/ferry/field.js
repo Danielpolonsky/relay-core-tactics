@@ -2,7 +2,7 @@ import { facePortrait } from './faces.js'
 import {familyFigure} from './crew/families.js'
 import {still as mantleArt,newcomers} from './crew/mantle/index.js'
 import {livingBoard} from './living-board.js'
-import {crewStill,buildingRise,buildingStill,onStill} from './crew/rigs.js'
+import {crewStill,buildingRise,buildingStill,wantStill,onStill} from './crew/rigs.js'
 // Relay's battle renderer. Keep gameplay in axial coordinates. The projection below
 // matches the two painted axes in the 400 x 852 H02 composition, including its
 // slightly taller paper surface. Art and health stamps are counter-scaled.
@@ -377,7 +377,7 @@ function figure(id,front,moving=false,red=front){
  // A pattern contains the whole texture without enlarging the unit's SVG
  // bounds. Browser focus, press-and-hold and drag all use these bounds.
  const texture=`<rect width="100" height="100" fill="url(#ff-art-${slot})"/>`
- const art=crewStill(id,front)||familyFigure(id,front,red)||mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
+ const art=crewStill(id,front,true)||familyFigure(id,front,red)||mantleArt(id,front,red)||(slot==null?character(id,front):moving?articulated(slot,texture):texture)
  return `<svg class="board-skin" x="${-size*.5}" y="${-size*.78}" width="${size}" height="${size}" viewBox="0 0 100 100" overflow="visible" data-facing="${front?'front':'back'}" data-slot="${slot??id}">${art}</svg>`
 }
 // A still arrives after the board was drawn: swap the painted part in place.
@@ -387,8 +387,9 @@ onStill(id=>{
   if(front||g.dataset.portrait===id+'-false')for(const skin of g.querySelectorAll('.board-skin'))skin.outerHTML=figure(id,front)
  }
  for(const g of document.querySelectorAll('#building-tokens>[data-building-art="'+id+'"] .building-art'))g.innerHTML=boardBuilding(id,'S',75)
+ for(const svg of document.querySelectorAll('svg[data-structure="'+id+'"]')){const still=buildingStill(id,svg.getAttribute('width'));if(still)svg.outerHTML=still}
 })
-const boardBuilding=(id,team,size)=>buildingStill(id,size)||buildingArt(id,team,size)
+const boardBuilding=(id,team,size)=>buildingStill(id,size)||buildingArt(id,team,size,true)
 let portraitSerial=0
 function crewPortrait(id,moving=false){
  const face=facePortrait(id)
@@ -497,7 +498,11 @@ function settleStamps(){
   const below=health&&!crowded&&queue.some(q=>q.item.kind==='hp'&&Math.abs(q.position.f-position.f-stepY)<1&&Math.abs(q.position.e-position.e)<stepX*.55)
   const y=item.y-(below?24:0),rx=w*size/2,ry=h*scale*size/2,sign=Math.sign(x)||1
   let best=null,cost=Infinity
-  const candidates=health?[[0,0],[-5*sign,0],[-9*sign,0],[-14*sign,0],[-18*sign,0],[0,8],[0,-8],[-x,0],[-x,10],[-x,-12],[0,21],[-2*x,0],[-2*x,21]]:
+  const construction=item.construction
+  // The wide construction ribbon needs a whole row. On a crowded tile,
+  // let it sit below the foundation instead of across the roof or HP.
+  const candidates=construction?[[0,0],[-10,0],[10,0],[0,-10],[0,25-y],[-14,25-y],[14,25-y],[0,34-y]]:
+   health?[[0,0],[-5*sign,0],[-9*sign,0],[-14*sign,0],[-18*sign,0],[0,8],[0,-8],[-x,0],[-x,10],[-x,-12],[0,21],[-2*x,0],[-2*x,21]]:
    [[0,0],[-6*sign,0],[6*sign,0],[0,10],[0,-10],[-12*sign,0],[-20*sign,0],[0,19],[0,-19],[-x,0],[-x,20],[-x,-15],[-2*x,0]]
   if(crowded){
    // Also consider the other shoulder and the space below the coat. A pair
@@ -528,14 +533,19 @@ function settleStamps(){
        (cy-headY)/(ry+(own?11:22)*scale)))
      penalty+=occlusion*(own?1750:4000)
     }
-   }else if(item.kind==='status')for(const other of queue){
+   }else if(item.kind==='status'&&!construction)for(const other of queue){
     if(other.item.kind!=='hp'||other.position===position)continue
     const across=Math.abs(cx-other.position.e),above=Math.abs(cy-other.position.f+19*scale)
     if(across<24+rx&&above<26*scale+ry)penalty+=3300
    }
+   if(construction)for(const other of figures){
+    if(other===figure)continue
+    const head=other.position.f-32*scale
+    if(Math.abs(cx-other.position.e)<rx+15&&Math.abs(cy-head)<ry+14*scale)penalty+=4000
+   }
    for(const m of placed){
     const ox=rx+m.rx+1.5-Math.abs(cx-m.cx),oy=ry+m.ry+1.5-Math.abs(cy-m.cy)
-    if(ox>0&&oy>0)penalty+=1000+ox*oy*12
+    if(ox>0&&oy>0)penalty+=(construction?1e6:1000)+ox*oy*12
    }
    if(penalty<cost){cost=penalty;best={cx,cy,rx,ry}}
    if(cost<.0001)break
@@ -1054,7 +1064,68 @@ function beacon(){
  <path stroke="#21323c" d="M29 9Q31 9 32 10Q33.5 8 35 8M33 11Q34 11 35 12Q36 11 37 11" stroke-width=".4" fill="none"/>
  ${shore}`
 }
-function buildingArt(id,team='S',size=64){
+// Plain silhouettes for the fort structures. They stand in until the painted
+// piece has loaded, and need no external media.
+const metal='#82c5b1',petal='#ec839c',wood='#db8751',iceBlue='#a2e3f3',lamp='#ffcf69'
+const shapes={
+ signal_press:path(metal,'M19 73V13H81V73H68V28H32V73Z')+path(sand,'M43 23H57V36H65V48H35V36H43Z')+
+  path(paper,'M11 53H74L90 74H27Z')+path(ink,'M31 58H63L67 62H35ZM39 65H70L73 69H42Z'),
+ weld_station:path(metal,'M16 73V48L39 30 51 44 63 35 85 47V73Z')+
+  path(lamp,'M23 68L50 37Q45 13 69 10L61 24 69 30 84 18Q88 43 61 47L39 73Z')+disc(ink,36,62,4),
+ fang_bloom:path(petal,'M46 75Q8 70 9 16L46 42 75 8Q100 65 46 75Z')+
+  path(ink,'M19 34L46 50 71 26Q62 81 19 34Z')+path(paper,'M20 33L35 41 27 53ZM57 39L73 24 70 49Z'),
+ tendril_pit:path(petal,'M15 65Q46 54 29 35T41 7Q5 9 15 37T15 65M54 66Q78 50 65 39T85 17Q66 26 80 41T71 66Z')+
+  path('#85577b','M6 55Q50 75 94 55L77 76H23Z')+disc(lamp,49,50,9),
+ shell_nursery:path(petal,'M44 75Q5 75 7 30L23 39Q15 6 48 33Q82 4 78 39L93 29Q95 75 58 75Z')+
+  path(paper,'M50 69Q21 50 50 21Q79 50 50 69Z')+disc(lamp,50,48,8),
+ brood_lantern:path(petal,'M21 73Q-2 11 47 9Q82 7 82 31L70 36Q67 14 46 21Q16 28 40 73Z')+
+  path(lamp,'M71 24Q110 55 71 68Q33 55 71 24Z')+path(paper,'M70 37L77 51 69 58 64 51Z'),
+ nut_granary:path(wood,'M21 75L13 32H87L79 75Z')+path(sand,'M7 34L50 9 93 34Z')+
+  path(lamp,'M34 49Q32 66 50 71Q68 66 66 49Z')+path('#854930','M31 52Q50 28 69 52Z'),
+ quill_ballista:path(wood,'M18 75L45 36 56 39 83 75H65L51 54 36 75Z')+
+  path(paper,'M12 45Q43 12 90 38Q46 28 12 45Z')+path(lamp,'M47 61V28L34 30 50 5 67 30 55 28V61Z'),
+ briar_fence:path(wood,'M16 78V33L27 15 37 33V78M63 78V33L73 15 84 33V78')+
+  path(metal,'M6 52L21 54 39 44 39 22 53 39 75 41 95 27 89 53 63 60 47 74 47 56 18 67Z'),
+ field_kitchen:path(paper,'M36 39Q12 33 28 8Q26 23 48 28L54 5Q74 22 58 39Z')+
+  path(wood,'M15 39H85Q86 75 50 76Q14 76 15 39Z')+path(sand,'M7 34H93V45H7Z')+
+  path(lamp,'M44 46H56V52H63V63H56V70H44V63H37V52H44Z'),
+ rime_spire:path(iceBlue,'M27 76L14 34 37 49 50 5 65 50 87 34 74 76Z')+
+  path(paper,'M50 5L61 44 50 69 39 44Z'),
+ shard_mortar:path(iceBlue,'M23 63L41 20 81 36 65 76H27Z')+path(paper,'M39 12L91 31 85 47 33 28Z')+
+  disc('#5187bd',33,61,18)+disc(paper,33,61,8),
+ hearth_lodge:path(iceBlue,'M17 75V39L49 15 83 39V75Z')+path(paper,'M6 46L49 7 94 46 78 48 49 24 19 48Z')+
+  path(lamp,'M49 74Q26 71 39 46L46 54 53 35Q77 64 49 74Z'),
+ snow_bastion:path(iceBlue,'M14 75L20 40 10 36V14H27V24H40V12H60V24H73V14H90V36L80 40 86 75Z')+
+  path(paper,'M30 40L50 34 70 40Q70 63 50 73Q30 63 30 40Z')+path('#5187bd','M50 40V65L62 46Z'),
+ weather_station:path(iceBlue,'M20 74L39 49H61L80 74ZM44 50V8H54V50Z')+
+  path(paper,'M11 12L34 20H66V8L91 25 66 42V30H34L11 39 20 25Z')+disc(lamp,49,25,8),
+ ice_cairn:path(iceBlue,'M11 74L16 55 45 47 80 54 89 73Z')+path(paper,'M22 52L28 35 66 29 79 50Z')+
+  path(iceBlue,'M34 31L50 6 68 33Z')+path('#5187bd','M26 63L50 57 69 68Z'),
+ hail_bell:path(iceBlue,'M46 16V6H55V16Q76 17 78 49L89 61H11L22 49Q24 17 46 16Z')+
+  disc(lamp,50,63,10)+path(paper,'M50 21L56 34 68 39 56 44 50 56 44 44 32 39 44 34Z')
+}
+function plainBuilding(id,team,size,board){
+ if(!Object.hasOwn(shapes,id))return ''
+ const band=team==='S'?'#176358':'#973c2b'
+ return `<svg width="${Number(size)}" height="${Number(size)}" viewBox="0 0 100 100" aria-hidden="true" data-structure="${id}"> <g stroke="${ink}" stroke-width="3.5" stroke-linejoin="round">${shapes[id]}${path(band,board?'M3 71H97L92 92H8Z':'M7 71H93L85 92H15Z')}</g></svg>`
+}
+// Show a builder's separate command alongside the crew's original abilities.
+// The collection and the in-battle inspector both use this same rule.
+export function builderNote(plan){
+ if(!plan?.builderId)return ''
+ const text=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ return `<section class="fc-builder-note" aria-label="Construction">
+  ${buildingArt(plan.id,'S',56)}<div><strong>Build ${text(plan.name)}</strong>
+  <div>${text(plan.energy)} energy · ${text(plan.maxHealth)} HP</div></div>
+  <div>Once per deployment, choose a visible free hex within 2. Ready next turn. ${text(plan.text)}</div>
+ </section>`
+}
+// The painted piece where it is at hand. Otherwise its drawn shape, and the
+// painting takes its place as soon as it arrives.
+function buildingArt(id,team='S',size=64,board=false){
+ const still=!board&&buildingStill(id,size)
+ if(still)return still
+ if(!board)wantStill(id)
  const trim=team==='S'?mint:rust
  const pedestal=path(ink,'M17 75L26 62 71 63 84 75 79 84 29 87 15 81Z')+
   path(trim,'M17 73L43 65 76 68 83 76 31 79Z')
@@ -1083,9 +1154,9 @@ function buildingArt(id,team='S',size=64){
   path(wine,'M12 54L86 55 81 82 19 84Z')+path(sand,'M11 51H87V64L15 65Z')+path(trim,'M36 59H56L52 80H40Z')+disc(paper,46,69,4);break
  case 'decoy_drey':mark=path(sand,'M18 82L23 30 49 15 79 33 84 82Z')+path(wine,'M8 42L47 9 91 37 83 48 49 24 14 51Z')+path(ink,'M29 82V58L22 41 46 53 70 43 68 82Z')+
   disc(paper,42,63,3)+disc(paper,59,63,3)+path(trim,'M13 79H86V86H13Z');break
- default:return ''
+ default:return plainBuilding(id,team,size,board)
  }
- return `<svg width="${Number(size)}" height="${Number(size)}" viewBox="0 0 100 100" aria-hidden="true">${mark}</svg>`
+ return `<svg width="${Number(size)}" height="${Number(size)}" viewBox="0 0 100 100" aria-hidden="true" data-structure="${id}">${mark}</svg>`
 }
 
 function building(g,{b,active,on,rival,badgeIcon}){
@@ -1102,8 +1173,9 @@ function building(g,{b,active,on,rival,badgeIcon}){
   <g class="building-art" transform="translate(-37.5 -54)" opacity="${active?1:.67}">${art}</g>
  </g>`
  const progress=active?on&&stamp('status',24,-32,27,27,badgeIcon(0,0,'charge')):
-  // Above the roof: its foot is nine below the middle of the hex, and the tag laps the top by a hair.
-  stamp('status',0,buildingRise(b.characterId)?4-buildingRise(b.characterId):-41,70,18,'<rect x="-35" y="-9" width="70" height="18" rx="4" fill="#173641"/><text y="4" text-anchor="middle" fill="#ffe39e" font-size="11" font-weight="700">BUILDING<title>CONSTRUCTING</title></text>')
+  // Above the roof: its foot is nine below the middle of the hex, with an extra gap for the nine-unit half-height of the tag.
+  stamp('status',0,-4-(buildingRise(b.characterId)||45),70,18,'<rect x="-35" y="-9" width="70" height="18" rx="4" fill="#173641"/><text y="4" text-anchor="middle" fill="#ffe39e" font-size="11" font-weight="700">BUILDING<title>CONSTRUCTING</title></text>')
+ if(!active)progress.construction=true
  printStamps(g,[health(b,rival),progress])
  return true
 }

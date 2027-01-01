@@ -90,6 +90,10 @@ export function renderDeckHouse({defs,F,tile,counts,factions,filter,tab,activeNa
   const markup=order.map(id=>{
     const hidden=filter!=='all'&&filter!==id
     const people=active.filter(c=>factionOfCrew(c)===id), cards=shown.filter(d=>F(d)===id&&(!byFamily||!d.legacy))
+    // The family catalog has five shared plans per faction. Builder actions
+    // belong to crew details and never occupy a collectible or deck slot.
+    const plans=byFamily?cards.filter(d=>d.kind==='common'&&d.effect?.handler==='build'):[]
+    const orders=cards.filter(d=>!plans.includes(d))
     const names=byFamily?[...new Set(people.map(c=>c.family||''))]:people.length?['']:[]
     const crewShelves=names.map(name=>{
       const members=byFamily?people.filter(c=>(c.family||'')===name):people
@@ -99,7 +103,8 @@ export function renderDeckHouse({defs,F,tile,counts,factions,filter,tab,activeNa
       return shelf({key:id+'-family-'+familyKey(name),faction:id,family:name,title:name,count:members.length,hidden,action:familyLink,cards:members.map(person).join('')})
     }).join('')
     return crewShelves+
-     (cards.length?shelf({key:id+'-orders',faction:id,title:short(id)+' orders',count:cards.length,hidden,action:seeAll,cards:cards.map(d=>{
+     (plans.length?shelf({key:id+'-plans',faction:id,title:short(id)+' building plans',count:plans.length,hidden,action:()=>'',cards:plans.map(d=>tile(d)).join('')}):'')+
+     (orders.length?shelf({key:id+'-orders',faction:id,title:short(id)+' orders',count:orders.length,hidden,action:seeAll,cards:orders.map(d=>{
        const html=tile(d), family=familyOf(d)
        return family?html.replace('data-def-info=','data-card-family="'+esc(family)+'" data-def-info='):html
      }).join('')}):'')

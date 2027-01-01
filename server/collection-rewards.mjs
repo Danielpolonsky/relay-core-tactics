@@ -108,12 +108,12 @@ export function claimReward(c,prior,id,now,rng=randomInt){
  const at=g.clock,done=(paid)=>{s.revision=add(s.revision,1);return {profile:s,receipt:{type:'claimReward',id,...paid}};};
  const [kind,period,step]=String(id).split(':');
  if(kind==='gift'){
-  if(period!==g.day)stop('A new daily gift is ready. Refresh to claim it.');
+  if(id!=='gift:'+period||period!==g.day)stop('A new daily gift is ready. Refresh to claim it.');
   if(g.gift===g.day)stop('Today’s gift is already claimed.');
   g.gift=g.day;return done(payStep(c,s,GIFT,{source:'gift',key:g.day,at,rng}));
  }
  if(kind==='daily'){
-  const q=period===g.day&&g.daily.find(q=>q.kind===step);
+  const q=id==='daily:'+period+':'+step&&period===g.day&&g.daily.find(q=>q.kind===step);
   if(!q)stop('This challenge has ended. Finished rewards moved to your chests.');
   if(q.claimed)stop('This challenge is already claimed.');
   if(!ready(q))stop('Finish this challenge first.');

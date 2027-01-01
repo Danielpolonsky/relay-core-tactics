@@ -546,7 +546,6 @@
 .ferry-ui #modal-root .fc-detail.herald-card:has(.hf-actions){--z:min(calc((100vw - 8px)/360),calc((var(--gd-room,100dvh) - 58px)/628),1.12px)}
 .ferry-ui #modal-root .herald-card .hf-face{width:100%;height:calc(628 * var(--z));flex:none;position:relative;text-align:center;font-family:"Harbor text",sans-serif}
 .ferry-ui #modal-root .herald-card .hf-frame{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;pointer-events:none}
-.ferry-ui #modal-root .herald-card foreignObject :is(.fc-oil,.ferry-card-subject){position:absolute!important;inset:0!important;height:100%!important;width:100%!important;border:none!important;border-radius:0!important;background-size:616.666667% 719.444444%!important;background-repeat:no-repeat!important;transform:none!important}
 .ferry-ui #modal-root .herald-card .hf-face h2{
  position:absolute!important;top:3.3%!important;left:16%!important;width:68%!important;height:9%!important;
  display:grid!important;place-items:center!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;
@@ -598,4 +597,15 @@ body.ferry-ui:has(#ferry-lesson[data-detail]:not([hidden])) #modal-root .painted
    white-space:nowrap;
    font-size:calc(11 * var(--z));
  }
+}
+
+@layer ferryLayout {
+ .ferry-ui #modal-root :is(.cp-summary,.hf-body) .fc-builder-note {
+  display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;align-items:center!important;gap:4px 9px!important;
+  border-top:1px solid #c99554!important;padding:8px 0!important;margin-top:6px!important;
+  font:500 14px/1.34 "Harbor text",system-ui,sans-serif!important;text-align:left!important
+ }
+ .ferry-ui #modal-root .fc-builder-note > div:last-child{grid-column:1/-1!important}
+ .ferry-ui #modal-root .fc-builder-note > svg{width:56px!important;height:56px!important}
+ .ferry-ui #modal-root .fc-builder-note strong{font:bold 17px/1.2 "Bill serif",Georgia,serif!important}
 }

@@ -237,6 +237,9 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
   if(accountOnly.has(name))return 'export {};';
   let code=read(name);
   if(name==='app.js'){
+   // Scripted lessons do not need the solo planner. Avoid its speculative
+   // blob imports on opaque WebKit origins. Solo can still start it on demand.
+   if(temporary)code=code.replace('worker.warm();','');
    // Keep the real fetch responses for JSON consumers. This is important for
    // code paths checking response.ok, e.g. evolution descriptions.
    code=code.replace(/fetch\('(content\.json|lessons\.json|campaign\/catalog\.private\.json)'\)/g,(_,f)=>"fetch('"+media(f)+"')")
@@ -254,6 +257,13 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
   code=code.replace(/(?:\.\/)?((?:family|ferry|lagoon|foliage|garden)\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png))/g,(original,f)=>included(f)?media(f):original);
   return temporary?temporaryModule(code,'relayPreview'):code;
  },(code,name)=>{onModule?.(name);return 'relay-module:'+(modules.push(code)-1)});
+ // The lessons have fixed casts. Carry their actual board art when the
+ // external motion rigs cannot load from the single offline file.
+ for(const id of ['zip','volt','ram','mycel','scrapper','sleet']){
+  for(const view of ['front','back'])media('rigs/'+id+'-'+view+'.webp');
+ }
+ // Structures stand still in this edition: one small painting each.
+ for(const {id} of JSON.parse(read('content.json')).buildings)media('rigs/'+id+'-front.webp');
  const worker=embed('bot-worker.js'),app=embed('app.js');
  let html=source
   .replace(/<!--pwa-->[\s\S]*?<!--\/pwa-->/,'')

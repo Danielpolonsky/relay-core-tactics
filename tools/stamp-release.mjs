@@ -9,7 +9,7 @@ const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trimEnd();
 const base=git('rev-parse','origin/main');
 const previous=JSON.parse(git('show',base+':package.json')).version;
 assert.match(previous,/^\d+\.\d+\.\d+$/);
-const version=previous.replace(/\d+$/,n=>String(Number(n)+1));
+const version=previous.replace(/\d+$/,n=>String(Number(n)+1))+(process.argv.includes('--private')?'-private.5':'');
 const prior=git('show',base+':dist/sw.js').match(/const VERSION='([^']+)'/)[1];
 const edits=new Map();
 function replace(path,pattern,value){

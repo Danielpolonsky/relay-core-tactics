@@ -144,7 +144,7 @@ export function install(E) {
   }
 
   function active(s, u) {
-    const mark = u && on(s) && s.ultimates[s.activeTeam].active;
+    const mark = u && on(s) && s.phase==='actions' && s.ultimates[s.activeTeam].active;
     return mark && mark.turn===s.globalTurn && mark.id===u.id && mark.deployment===u.deployments ? mark : null;
   }
 
@@ -154,7 +154,7 @@ export function install(E) {
     for (const t of ['S','N']) {
       const me = s.ultimates[t];
       if (me.earned) continue;
-      const hits = s.events.filter(e => e.type==='damage' && e.sourceTeam===t && e.healthLost>0 &&
+      const hits = s.events.filter(e => e.type==='damage' && (s.turnRulesVersion!==2||e.turn===turn) && e.sourceTeam===t && e.healthLost>0 &&
         s.units[e.unitId] && s.units[e.unitId].team!==t)
         .map(e => ({unitId:e.unitId, sourceId:e.sourceId, amount:e.healthLost, position:at(e.position)}));
       if (!hits.length) continue;
@@ -190,15 +190,18 @@ export function install(E) {
         hexes:target?.position?[at(target.position)]:[], unitId:a.id, action, targetId:cmd.targetId||null, amount});
     };
     if (burst) used('jab',rule.power);
-    if (mark && kind==='robots' && ['step','jab'].includes(cmd.action) && (mark[cmd.action]||0)<rule.uses && s.phase==='actions') {
+    if (mark && kind==='robots' && ['step','jab'].includes(cmd.action) && (mark[cmd.action]||0)<rule.uses &&
+        (s.phase==='actions'||s.turnRulesVersion===2)) {
       const p = s.players[t], refund = state.players[t].energy-p.energy, u = s.units[a.id];
       p.energy += refund;
       // The engine allows one refresh per action each turn. A card or command may already have spent it.
-      if (!mark[cmd.action] && E.canReadyBasic(s,u,cmd.action)) E.readyBasic(s,u,cmd.action);
+      if (s.phase==='actions' && !mark[cmd.action] && E.canReadyBasic(s,u,cmd.action)) E.readyBasic(s,u,cmd.action);
       used(cmd.action,refund);
     }
     if (s.phase==='actions' && s.globalTurn!==state.globalTurn) resolve(s);
+    // End can include both outgoing turn effects and incoming forecasts. Cap each turn separately.
     collect(s,state.globalTurn);
+    if (s.turnRulesVersion===2 && s.globalTurn!==state.globalTurn) collect(s,s.globalTurn);
     return s;
   }
 

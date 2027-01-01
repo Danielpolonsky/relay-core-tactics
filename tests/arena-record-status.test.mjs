@@ -18,7 +18,7 @@ const drain=async()=>{for(let i=0;i<4;i++)await new Promise(done=>setImmediate(d
 // Use the app's own result wiring, with rendering and timers left out.
 const mount=new Function('E','X','createArena','content','modal','$','activeDeck',`
  let state,initial,log,restored=false,scene,replay,tutorial,onlineEnabled=false,ticket=0,busy,lastUndo,handView,botTimer,
-  setupObjective,arenaSettled=null,record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)));
+  setupObjective,record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)));
  const noop=()=>{},clearSelection=noop,drawTiles=noop,closeModal=noop,renderProfileChip=noop,toast=noop,CH=E.CH,
   Field={crewPortrait:()=>''},esc=String;
  ${part('function resumeArenaMatch(saved)',"window.addEventListener('relay:arena-free-play'")}
@@ -27,7 +27,7 @@ const mount=new Function('E','X','createArena','content','modal','$','activeDeck
   snapshot:()=>({state,initial,log,tutorial,scene,replay}),${part('onRecord:res=>{',',topExtra:')}});
  return {arena,start(first,run){state=first;arena.attachMatch(state,run);initial=structuredClone(state);log=[];restored=true;arena.saveMatch({state,initial,log});},
   concede(team){state=E.apply(state,{type:'concede',team});arena.saveMatch({state,initial,log});},
-  result(){${part('arenaSettled=state.arenaRun?','if(arena.showResult())')}arena.showResult();},
+  result(){arena.showResult();},
   ordinary(id,winner){return X.saveSoloRecord(localStorage,{...state,arenaRun:null,winner},id).pending;}};
 `);
 
@@ -38,6 +38,7 @@ function fixture(t){
  const locks={request(key,write){const task=queue.then(()=>intercept?intercept(write):write());queue=task.catch(()=>{});return task;}};
  let html='',nodes=new Map();
  const $=s=>{
+  if(s==='.rs-side .rs-record')return line(html)?{remove(){html=html.replace(line(html),'');}}:null;
   if(s==='[data-arena-notes]')return html.includes('data-arena-notes')?{set innerHTML(v){html=html.replace(/(<div data-arena-notes[^>]*>).*?<\/div>/s,(_,tag)=>tag+v+'</div>');}}:null;
   if(!nodes.has(s))nodes.set(s,{});return nodes.get(s);
  };
@@ -88,6 +89,7 @@ test('A refused shared write warns on the open result and clears when its retry 
  f.blocked.add(R);a.play('one','N');
  assert.deepEqual(f.notes(),[false,false]);await drain();
  assert.deepEqual(f.notes(),[false,true],'the visible result was updated in place');
+ assert.equal(line(f.html()),undefined,'failed writes cannot leave a new title on the result');
  for(let i=0;i<3;i++){a.open();a.view();await drain();}
  assert.deepEqual(f.notes(),[false,true]);assert.equal(f.record(),null);
  f.blocked.clear();a.open();a.view();

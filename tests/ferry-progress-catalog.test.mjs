@@ -8,7 +8,7 @@ import {RANKED_ARENA_CAPS} from '../server/release-economy.mjs';
 import * as E from '../dist/engine.js';
 
 const active=releaseProgressionCatalog();
-for(const [edition,catalog,count] of [['legacy',active.legacyCatalog,290],['family',active,276]]){
+for(const [edition,catalog,count] of [['legacy',active.legacyCatalog,290],['family',active,288]]){
 const content=catalog.content;
 const all=Object.values(catalog.byId).filter(r=>r.collectible&&!r.legacy);
 const builds=content.cards.filter(c=>c.effect?.handler==='build');
@@ -29,7 +29,7 @@ test(edition+' all released upgrades and branch choices are reachable, replaceab
  }
  assert.equal(rows.length,count-4);
  assert.equal(all.length,count);
- assert.equal(builds.length,11);
+ assert.equal(builds.length,edition==='family'?23:11);
  assert.equal(new Set(builds.map(c=>c.effect.buildingId)).size,builds.length);
  for(const card of builds){
   assert.ok(catalog.byId[card.id].collectible);

@@ -3,6 +3,7 @@
 // Use accessFaction for today's roster, including cross-faction neutral crew.
 import {copy,getPath,has,requireRule as need} from './catalog.js';
 import {completeCrewBranches} from './family-branches.js';
+import {fortRows} from './fortifications.js';
 import {completeSignatureGrowth} from './signature-growth.js';
 import {getRarity} from '../rarity.js';
 
@@ -71,6 +72,11 @@ export function familyCatalog({base,content}){
   }
  }
  for(const [id,prior] of base.source)need(source.get(id)?.kind===prior.kind,'Missing collection definition: '+id);
+ const forts=fortRows(content,base.rules);
+ for(const [id,row] of Object.entries(forts)){
+  need(!has(base.byId,id),'Construction overlaps the original collection: '+id);
+  byId[id]=row;
+ }
  const families=new Map(content.families.map(f=>[f.id,f]));
  for(const u of content.characters){
   const prior=has(base.byId,u.id)&&base.byId[u.id];
@@ -98,6 +104,7 @@ export function familyCatalog({base,content}){
   byId[u.id]=row;
  }
  for(const d of content.cards){
+  if(has(forts,d.id))continue;
   if(has(base.byId,d.id)){
    const prior=base.byId[d.id];
    need(prior.ownerId?d.kind==='signature'&&d.legacy===true&&prior.ownerId===d.actor:d.kind==='common'&&!d.legacy,'Unexpected release card state: '+d.id);
@@ -122,14 +129,13 @@ export function familyCatalog({base,content}){
  // choices accurately and keep approved policy blocked until full release proof.
  const result={...base,byId,owners,source,content,playable,familyVersion:1,legacyCatalog:base,releaseChecked:false};
  if(base.stageReport){
-  // Partial staging opts into original slots explicitly. The five new
-  // orders with no predecessor have no slot to opt into, so require the
-  // complete original staging list. Never infer approval from crew access.
+  // Partial staging opts into original slots explicitly. Signatures with no
+  // predecessor and new construction cards require the complete original list.
   const allowed=new Set(base.stageReport.enabled);
   const full=allowed.size>0&&base.stageReport.disabled.length===0;
-  for(const row of Object.values(byId))if(row.family&&!row.legacy){
+  for(const row of Object.values(byId))if((row.family||row.fort)&&!row.legacy){
    for(const m of row.milestones)for(const e of m.choices){
-    if(e.replaces===null?full:allowed.has(e.replaces??e.id))continue;
+    if((row.fort||e.replaces===null)?full:allowed.has(e.replaces??e.id))continue;
     e.disabled=true;
     if(e.hook!=='staging.unavailable'){
      e.plannedHook=e.hook;e.hook='staging.unavailable';e.params={};

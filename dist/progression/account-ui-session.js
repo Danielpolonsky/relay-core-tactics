@@ -3,6 +3,7 @@ import {displayCatalog} from './battle-ui.js';
 // narrow commands, but never imports device holdings, settles local game outcomes, or
 // computes its own rewards. All cache entries and operations are tied to the account token.
 import {Account} from '../account.js';
+import {localSaveId} from '../local-save-id.js';
 import * as engine from '../engine.js';
 import {compileStagingCatalog} from './release.js';
 import {getRarity} from '../rarity.js';
@@ -80,10 +81,10 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
  function refresh(){return sync(false);}
  async function mutate(command){
   check();need(!mutationBusy,'Your last collection action is still saving.');
-  mutationBusy=true;
   // Reuse a request identity when a network response is lost (server side enforces
   // revision and exactly-once), and re-read the projection after any conflict.
-  const body={op:'mutate',command:copy(command),expectedRevision:latest.profile.revision,requestId:globalThis.crypto.randomUUID()};
+  const body={op:'mutate',command:copy(command),expectedRevision:latest.profile.revision,requestId:localSaveId()};
+  mutationBusy=true;
   try{
    let result;try{result=await send('/api/progression',body);}catch(e){if(e.status&&e.status<500)throw e;result=await send('/api/progression',body);}
    need(result&&noSecrets(result)&&(!result.owner||result.owner===owner),'Invalid collection mutation response.');

@@ -92,7 +92,7 @@ async function api(p,endpoint='/api/progression',body){
   const {code,payload}=await p.evaluate(async({endpoint,body})=>{
     const session=JSON.parse(localStorage.getItem('relay.account.v1'))
     const response=await fetch(endpoint,{method:body?'POST':'GET',
-      headers:{authorization:'Bearer '+session.token,'content-type':'application/json'},
+      headers:{...(await import('/family/online-rules.js')).rulesHeaders(),authorization:'Bearer '+session.token,'content-type':'application/json'},
       ...(body?{body:JSON.stringify(body)}:{})})
     return {code:response.status,payload:await response.json()}
   },{endpoint,body})
@@ -107,12 +107,16 @@ async function fresh(browser,services,mobile){
   await ctx.route('**/*',services.routeRequest)
   const p=await ctx.newPage()
   p.setDefaultTimeout(60000)
-  // Both devices are fresh. Dismiss first-visit guides using their visible control.
+  // Start with two graduated guests and dismiss any remaining guides.
   const dismiss=p.locator('#ferry-guide:not([hidden]) [data-fg-close]')
   await p.addLocatorHandler(dismiss,async button=>button.evaluateAll(nodes=>nodes[0]?.click()),{noWaitAfter:true})
   p.setDefaultNavigationTimeout(90000)
   p.on('pageerror',e=>services.errors.push(e.message))
   await ctx.addInitScript(()=>{
+    if(!localStorage.getItem('relay.school.1:guest:')){
+      localStorage.setItem('relay.first-visit-tutorial.v1','completed')
+      localStorage.setItem('relay.school.1:guest:',JSON.stringify({enabled:false,seen:['battle:1','training:ready']}))
+    }
     window.versusCount=0
     new MutationObserver(list=>{
       for(const c of list)for(const el of c.addedNodes)if(el.id==='battle-entry')window.versusCount++
@@ -124,11 +128,14 @@ async function fresh(browser,services,mobile){
   return p
 }
 const button=(p,q)=>p.locator(q).first()
-const click=(p,q)=>button(p,q).click()
+const click=async(p,q)=>{
+  if(['#home-ranked','#play-friend'].includes(q)&&!await button(p,q).isVisible()&&await button(p,'#home-more').isVisible())await button(p,'#home-more').click()
+  await button(p,q).click()
+}
 const visible=(p,q)=>button(p,q).waitFor({state:'visible'})
 async function account(p,username){
-  await click(p,'#battle')
-  await click(p,'#play-create')
+  await p.goto(origin+'/?tab=account',{waitUntil:'domcontentloaded'})
+  await click(p,'[data-account-mode=create]')
   await p.fill('#acct-user',username)
   await p.fill('#acct-pass',password)
   await click(p,'#account-submit')
@@ -149,7 +156,7 @@ const ranked=p=>api(p,'/api/ranked?snapshot=1')
 async function friend(p){
   const data=await p.evaluate(async()=>{
     const s=JSON.parse(localStorage.getItem('relay.online.v1'))
-    const response=await fetch('/.netlify/functions/relay-rooms?room='+s.roomId,{headers:{authorization:'Bearer '+s.token}})
+    const response=await fetch('/.netlify/functions/relay-rooms?room='+s.roomId,{headers:{...(await import('/family/online-rules.js')).rulesHeaders(),authorization:'Bearer '+s.token}})
     return {status:response.status,room:await response.json()}
   })
   assert.equal(data.status,200)
@@ -303,7 +310,7 @@ async function finishFriend(pages,services,rooms){
       requestId:'phone-friend-'+String(++step).padStart(6,'0')}
     const send=()=>p.evaluate(async body=>{
       const {token}=JSON.parse(localStorage.getItem('relay.online.v1'))
-      const res=await fetch('/api/rooms',{method:'POST',headers:{authorization:'Bearer '+token,
+      const res=await fetch('/api/rooms',{method:'POST',headers:{...(await import('/family/online-rules.js')).rulesHeaders(),authorization:'Bearer '+token,
         'content-type':'application/json'},body:JSON.stringify(body)})
       return {status:res.status,view:await res.json()}
     },move)
@@ -329,10 +336,12 @@ async function privateMatch(pages,services){
   const link=await host.inputValue('#online-invite')
   assert.match(link,/#room=[A-F0-9]{16}$/)
   assert.equal(new URL(link).origin,origin)
+  // A fragment-only visit from the Battle menu stays in the current document.
   await guest.goto(link,{waitUntil:'domcontentloaded'})
-  if(!await button(guest,'#online-join').isVisible()&&await button(guest,'#play-friend').isVisible())await click(guest,'#play-friend')
+  await visible(guest,'#online-name')
+  assert.equal(await guest.inputValue('#online-code'),new URL(link).hash.slice(6))
+  await capture(guest,'friend-invite')
   await guest.fill('#online-name','North Harbor')
-  if(!await guest.inputValue('#online-code'))await guest.fill('#online-code',link)
   await click(guest,'#online-join')
   await visible(guest,'#online-lobby-deck')
   await guest.selectOption('#online-lobby-deck',{index:1})
@@ -342,6 +351,17 @@ async function privateMatch(pages,services){
   const [south,north]=await deployAndPass(pages,false)
   assert.equal(south.you,'S');assert.equal(north.you,'N')
   assert.equal(south.mapId,'narrows')
+  // A second invite must not replace an active game or change a seat.
+  await guest.evaluate(async()=>{
+    const previous=location.href
+    const changed=new Promise(resolve=>window.addEventListener('hashchange',resolve,{once:true}))
+    location.hash='room=0123456789ABCDEF'
+    await changed
+    history.replaceState(history.state,'',previous)
+  })
+  assert.equal(await guest.locator('#online-join').isVisible(),false)
+  await inMatch(guest)
+  assert.equal((await friend(guest)).id,north.id)
   if(phones){
     const drop=route=>route.abort('internetdisconnected')
     await guest.route('**/relay-rooms*',drop)
@@ -354,7 +374,7 @@ async function privateMatch(pages,services){
     console.log('Friend recovered after dropped polls')
   }
   await guest.reload({waitUntil:'domcontentloaded'})
-  await guest.locator('#online-resume,#play-friend').first().waitFor()
+  await guest.locator('#online-resume:visible,#battle:visible,#play-friend:visible').first().waitFor()
   if(!await guest.locator('#online-resume').isVisible())await click(guest,'#play-friend')
   await click(guest,'#online-resume')
   const resumed=await verifySeats(pages,false)
@@ -454,9 +474,11 @@ async function rankedMatch(pages,services){
       assert.ok(receipt.ranked.change>0)
       assert.ok(receipt.chestId)
       assert.ok(profile.inventory.chests.some(c=>c.id===receipt.chestId))
-      await visible(p,'[data-chest-view="victory"]')
+      await visible(p,'.result #online-chest')
+      assert.match(await p.locator('.result').innerText(),/Chest earned/i)
+      assert.match(await p.locator('.result #online-home').innerText(),/Later/i)
       await capture(p,'ranked-winner')
-      await click(p,'[data-ch-action="later"]')
+      await click(p,'.result #online-home')
     }else{
       await visible(p,'.result #online-home')
       await capture(p,'ranked-runner-up')

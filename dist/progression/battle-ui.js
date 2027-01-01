@@ -13,14 +13,19 @@ export const hexText=p=>isHex(p)?'Lily '+p.q+', '+p.r:'';
 const entity=(s,id)=>s.units?.[id]||s.buildings?.[id];
 const defFor=(s,c)=>s.cardInstances?.[c.cardId]?.definitionId;
 export function isVariant(c){return !!c&&(STANDING_TYPES.includes(c.type)||Object.keys(c).some(k=>!BASE_ORDER_KEYS.has(k)));}
-// A plain Move can set up Drift's lane even without a variant payload.
+// A plain Move can cross a trap or set up Drift's lane without a variant payload.
+function crossedZones(s,c){
+ if(c.action!=='step'||!s.zones?.length)return [];
+ return c.path.filter(p=>s.zones.some(z=>z.team!==s.activeTeam&&Engine.eq(z.position,p)));
+}
 export function needsOrderChoice(s,actions){
  if(actions.some(isVariant)||s.familyVersion===1&&actions.some(c=>HUD.shelf(s,c)))return true;
  if(actions.length<2)return false;
- const first=reservedApproach(s,actions[0]);
+ const hazards=c=>crossedZones(s,c).map(Engine.key).join('|');
+ const first=reservedApproach(s,actions[0]),zones=hazards(actions[0]);
  return actions.some(c=>{
   const via=reservedApproach(s,c);
-  return via?.q!==first?.q||via?.r!==first?.r;
+  return via?.q!==first?.q||via?.r!==first?.r||hazards(c)!==zones;
  });
 }
 export const uniqueOrders=orders=>[...new Map(orders.map(o=>[JSON.stringify(o),o])).values()];
@@ -184,6 +189,7 @@ export function orderTargets(s,c,C){
   if(Array.isArray(v)){if(v.length&&v.every(isHex)){hexes.push(...v.map(pos=>({key:roleKeys[key]||'Route',pos:{q:pos.q,r:pos.r}})));add(roleKeys[key]||'Route',v.map(hexText).join(' → '));return;}v.forEach(f=>visit(f,key));return;}
   if(typeof v==='object')for(const [k,x]of Object.entries(v))visit(x,k);
  }
+ for(const p of crossedZones(s,c))add('Enemy field',hexText(p));
  const approach=reservedApproach(s,c);
  if(approach){
   const actor=s.units[c.actorId];

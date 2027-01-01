@@ -888,8 +888,11 @@ export function play({drawActor,command,prev,next,plan,pace:K=1,intent=false,car
  if(crew&&type==='end')for(const b of E.structures(next,next.activeTeam)){
   if(!live(b.id)||!E.buildingActive(next,b))continue
   const got=(kind,n)=>ev.some(e=>{const p=e.type===kind&&seat(e.unitId,e);return p&&E.dist(p,b.position)<=n}),ready=ev.some(e=>e.type==='buildingReady'&&e.unitId===b.id)
+  const near=(n,own=true)=>Object.values(next.units).some(u=>u.position&&!u.isGeneral&&(u.team===b.team)===own&&E.dist(u.position,b.position)<=n&&(own||n<3||u.spores>=2)),drew=()=>ev.some(e=>e.type==='draw'&&e.team===b.team),banked=()=>ev.some(e=>e.type==='acorn'&&e.unitId===b.id)
   const linked=()=>{const ids=new Set(E.circuit(next,b).map(u=>u.id));return ev.some(e=>e.type==='shield'&&ids.has(e.unitId))}
-  if({pylon:()=>E.powered(next,b)&&linked(),organ:()=>got('spore',2),root:()=>got('heal',2),cache:()=>got('heal',1),husk:()=>true,generator:()=>ready}[b.kind]?.())ruled=Math.max(ruled,crew.work(b.id,0,K))
+  if({pylon:()=>E.powered(next,b)&&linked(),organ:()=>got('spore',2),root:()=>got('heal',2),cache:()=>got('heal',1),husk:()=>true,generator:()=>ready,
+   press:()=>E.powered(next,b)&&drew(),welder:()=>got('repairBuilding',1),tendril:()=>got('root',1),nursery:()=>got('shield',1),lantern:()=>drew()&&near(3,false),granary:banked,
+   kitchen:()=>banked()||got('heal',1),spire:()=>got('chill',2)||got('freeze',2),hearth:()=>got('thaw',1),bastion:()=>got('shield',1),weather:()=>drew()&&near(1),iceCairn:()=>got('shield',1),hailBell:()=>got('chill',1)||got('freeze',1)}[b.kind]?.())ruled=Math.max(ruled,crew.work(b.id,0,K))
  }
  // A longer first step out of a cache.
  if(crew&&type==='basic'&&command.action==='step'&&was(main)?.position&&command.path?.length>1)for(const b of E.structures(prev,prev.activeTeam))if(b.kind==='cache'&&E.buildingActive(prev,b)&&E.dist(b.position,was(main).position)===1&&live(b.id))crew.work(b.id,0,K)

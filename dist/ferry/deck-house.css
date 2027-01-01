@@ -153,3 +153,14 @@
  .deck-house .dl-none{background:#0f3a41!important;text-align:center!important;display:grid!important;justify-items:center!important;gap:12px!important;padding:28px 24px!important;color:var(--cream)!important}
  .deck-house .dl-none p{margin:0!important;font:600 15px/1.4 var(--sans)!important}
 }
+
+@layer lanternHome{
+ html body.ferry-ui #modal-root button.undo-local-deck[data-undo-deck]{
+  color:#183e35!important;-webkit-text-fill-color:#183e35!important;
+  background:#f8e4ae!important;text-shadow:none!important;
+  min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere!important
+ }
+ html body.ferry-ui #modal-root button.undo-local-deck[data-undo-deck]:focus-visible{
+  outline:3px solid #ffcd63!important;outline-offset:3px!important
+ }
+}

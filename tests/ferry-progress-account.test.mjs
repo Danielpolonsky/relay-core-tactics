@@ -66,7 +66,7 @@ test('fresh account earns, spends and retains a crew evolution, general XP and a
  const stages=['squirrels-stash-keepers','squirrels-burrow-watch'];
  const start=stageId=>({op:'start',mode:'campaign',stageId,deckId:'assault_robots_easy'});
  await call('ranked',start(stages[1]),409);
- // On the same draw the bounded player loses to Burrow Watch. Replay
+ // On the same draw, hold back for nine turns of Burrow Watch. Replay
  // that defeat and retry with the browser planner. The rival, difficulty,
  // first seat and board stay identical across attempts.
  for(const [index,stage] of [stages[0],stages[1],stages[1]].entries()){
@@ -79,7 +79,9 @@ test('fresh account earns, spends and retains a crew evolution, general XP and a
    else{
     // The bot's search uses the acting seat's visible cards only.
     const {state}=await game.journal.serverSnapshot(matchId);
-    const command=player({...state,difficulty:'standard',botOpponentId:null});
+    // Allow a real opponent to build a lead. The previous fixture assumed
+    // a particular bot would always lose after changes to its legal moves.
+    const command=index===1&&state.players.S.turnsStarted<=9?{type:'end'}:player({...state,difficulty:'standard',botOpponentId:null});
     match=await ranked({op:'command',matchId,revision,requestId:'ferry-order-'+n,command});
    }
   }

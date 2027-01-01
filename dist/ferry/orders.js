@@ -370,7 +370,10 @@ Object.assign(plates,{
  fac_rime_whiteout:[aurora,pose(30,44,1,flake)+vortex(white)+snow]
 })
 const buildingPlaces={relay_pylon:bay,charge_generator:clock,arc_turret:harbor,phase_gate:aurora,
-  spore_organ:fen,mycel_root:bloom,tunnel_entrance:forest,acorn_cache:grove}
+  spore_organ:fen,mycel_root:bloom,tunnel_entrance:forest,acorn_cache:grove,
+  signal_press:clock,fang_bloom:bloom,tendril_pit:fen,shell_nursery:glade,
+  nut_granary:grove,quill_ballista:kiln,briar_fence:forest,
+  rime_spire:alpine,shard_mortar:iceport,hearth_lodge:aurora,snow_bastion:alpine,weather_station:iceport}
 export function orderPlate(card){
   const building=card.effect?.buildingId
   if(building&&Object.hasOwn(buildingPlaces,building)){

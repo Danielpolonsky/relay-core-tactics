@@ -125,3 +125,12 @@
  body #rotate-hint #rotate-continue:focus-visible{outline:3px solid #226263!important;outline-offset:3px!important}
 }
 }
+
+@layer lanternHome{
+ @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  /* Home extends into the wide screen margin used by Bug report. */
+  html.landscape-ok.reports-on body #modal-root [data-lantern-home] .art-settings summary:not(#lr){
+   top:calc(env(safe-area-inset-top,0px) + 40px)!important
+  }
+ }
+}

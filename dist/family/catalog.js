@@ -198,7 +198,7 @@ export function legacyContent(content) {
   if (content.familyVersion == null || content.familyVersion === 0) return content
   const {familyVersion: version, legacy, ...rest} = content
   if (version !== familyVersion || !legacy?.characters) throw Error('Missing legacy family catalog')
-  const originals = rest.cards.filter(card => card.kind === 'common' || card.legacy).map(card => {
+  const originals = rest.cards.filter(card => !card.fort && (card.kind === 'common' || card.legacy)).map(card => {
     if (!card.legacy) return card
     const {legacy: flag, ...original} = card
     return original

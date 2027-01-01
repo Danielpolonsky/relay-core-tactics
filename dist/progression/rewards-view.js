@@ -98,6 +98,12 @@ export function mountRewards(host,api,{view='rewards',onBack=()=>{},onNavigate=(
  function render(focus){
   if(disposed)return;
   const top=find('.fp-chest-body')?.scrollTop||0;
+  // A background refresh redraws the page; the keyboard stays on the same control.
+  const held=host.ownerDocument.activeElement;
+  if(!focus&&held&&root.contains?.(held)){
+   const data=[...held.attributes].find(a=>a.name.startsWith('data-'));
+   focus=held.id?'#'+held.id:data?'['+data.name+'="'+data.value+'"]':held.tagName.toLowerCase();
+  }
   root.innerHTML=renderRewards(api,view,state);
   const body=find('.fp-chest-body');body.scrollTop=top;if(state.won)body.inert=true;
   const target=state.won?find('[data-open]'):focus&&find(focus)||(focus?find('h1'):null);

@@ -7,7 +7,8 @@ const read=path=>readFileSync(new URL(path,root),'utf8');
 
 test('Settings, package and offline release use the same new Relay version',()=>{
  const {version}=JSON.parse(read('package.json'));
- assert.match(version,/^\d+\.\d+\.\d+$/);
+ assert.match(version,/^\d+\.\d+\.\d+(?:-private\.[1-9]\d*)?$/);
+ assert.ok(read('dist/ferry/bug-report.js').includes("const REPORT_VERSION='"+version+"'"));
  const lock=JSON.parse(read('package-lock.json'));
  assert.equal(lock.version,version);
  assert.equal(lock.packages[''].version,version);

@@ -1,4 +1,4 @@
-import {blocks,deniedStep,fieldChoices,familyValue,extraRange} from '../dist/family/bot-evaluation.js';
+import {usefulBuilder,blocks,deniedStep,fieldChoices,familyValue,extraRange} from '../dist/family/bot-evaluation.js';
 // A server-side tactical policy, not the browser's exhaustive turn search.
 // Fixed candidate/probe budgets apply to *both* level-one and evolved states.
 // The policy considers only the acting hand and public board and never returns
@@ -112,6 +112,7 @@ function pathsToward(s,a,goal,maxSteps){
  }
  return out;
 }
+const structureValue=2;
 function boardGain(s,n,team,goal){
  if(n.phase==='ended')return n.winner===team?1e6:n.winner===null?0:-1e6;
  let value=0;
@@ -123,13 +124,13 @@ function boardGain(s,n,team,goal){
   if(!u.position&&v.position)value+=sign*12;
   if(u.team===team&&!u.isGeneral&&u.position&&v.position&&goal)value+=4.5*(E.dist(u.position,goal)-E.dist(v.position,goal));
  }
- value+=(Object.keys(n.buildings||{}).length-Object.keys(s.buildings||{}).length)*2;
+ value+=(Object.keys(n.buildings||{}).length-Object.keys(s.buildings||{}).length)*structureValue;
  if(s.familyVersion===1)value+=familyValue(n,team,E)-familyValue(s,team,E);
  return value;
 }
 const {finish}=installBot(E,{});
 export function edgeBotOrder(s,{diagnostics}={}){
- if(E.C?.familyVersion===1&&s.familyVersion===undefined)return E.withLegacy(()=>edgeBotOrder(s,{diagnostics}));
+ if(E.C?.familyVersion===1&&s.familyVersion===undefined||E.previousFamilyMatch(s))return E.withMatchRules(s,()=>edgeBotOrder(s,{diagnostics}));
  const family=s.familyVersion===1;
  const team=s.activeTeam,p=s.players[team],profile=botProfile(s.botOpponentId),w=profile?.weights||{},limit=EDGE_BOT_PROBES[s.difficulty]??EDGE_BOT_PROBES.standard;
  const result=(a,probes,candidates)=>{if(diagnostics)Object.assign(diagnostics,{probes,candidates,limit});return s.ultimates?finish(s,a):a;};
@@ -202,6 +203,15 @@ export function edgeBotOrder(s,{diagnostics}={}){
  }
  for(const a of mobile){
   if(family&&!p.energy)continue;
+  // Rank adjacent placements from public positions. The normal bounded
+  // probe checks sight, occupancy, slots and the once-per-deployment rule.
+  const plan=family&&!a.isGeneral&&a.builtDeployment!==(a.deployments??1)&&E.C.buildings.find(b=>b.builderId===a.characterId);
+  if(plan&&p.energy>=plan.energy&&E.structures(s,team).length<E.C.rules.buildingLimits[plan.faction]&&!E.structures(s,team).some(b=>b.characterId===plan.id)){
+   const pressure=plan.role==='control'||plan.role==='offense';
+   const value=x=>pressure?-E.dist(x,goal):crew.filter(v=>E.dist(x,v.position)===1).length;
+   const hex=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)&&E.dist(x,goal)>2&&usefulBuilder(s,a,E,x)).sort((x,y)=>value(y)-value(x)||perspective(team,x,y))[0];
+   if(hex)add({type:'construct',actorId:a.id,hex},(crew.length>=2?13:6)*build);
+  }
   if(family&&a.basicJabTurn!==s.globalTurn)for(const f of s.mantle.fields){
    if(!f.hp||f.team===team||E.dist(a.position,f.tiles[0])>E.jabRange(a))continue;
    add({type:'basic',action:'jab',actorId:a.id,hex:f.tiles[0]},f.ice?16:12);
@@ -235,8 +245,11 @@ export function edgeBotOrder(s,{diagnostics}={}){
    else if(h==='shield_self')add(base,a.shield<3&&es.length?(e.amount||1)*6*guard:0);
    else if(h==='move'){const path=pathsToward(s,a,goal,e.maxSteps||2);if(path.length)add({...base,path},(4+path.length*6)*advance);}
    else if(h==='build'){
-    if((e.count||1)!==1)continue;const spots=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||perspective(team,x,y));
-    if(spots.length)add({...base,hex:spots[0]},(crew.length>=2?9:4)*build);
+    const spots=DIRS.map(v=>at(a.position,v)).filter(x=>E.free(s,x)).sort((x,y)=>E.dist(x,goal)-E.dist(y,goal)||perspective(team,x,y));
+    if(e.count===2){
+     const first=spots[0],exit=first&&spots.findLast(x=>E.dist(x,first)>1);
+     if(exit)add({...base,hexes:[first,exit]},(crew.length>=2?9:4)*build);
+    }else if(spots.length)add({...base,hex:spots[0]},(crew.length>=2?9:4)*build);
    }else if(h==='spell'){
     if(e.target==='self')add(base,scoreOps(e,a,a,ours,foes,goal)*support);
     else if(e.target==='enemy'){for(const t of es.slice(0,2))add({...base,targetId:t.id},(scoreOps(e,a,t,ours,foes,goal)+4)*aggressive);}
@@ -270,6 +283,7 @@ export function edgeBotOrder(s,{diagnostics}={}){
  // compare more actual consequences, prioritizing lethal and sound moves.
  for(const [index,{a,score,signature}] of ar.entries()){
   if(probes>=limit)break;const k=JSON.stringify(a);if(seen.has(k))continue;seen.add(k);
+  const bonus=score*.45;
   if(signature){
    // Only this card and owner. Each fork consumes a real reducer probe,
    // including rejected prefixes. Reuse the successor instead of reapplying.
@@ -287,15 +301,19 @@ export function edgeBotOrder(s,{diagnostics}={}){
     const gain=boardGain(s,state,team,goal);
     if(state.phase==='ended'&&state.winner===team)return result(action,probes,ar.length);
     if(gain<=0&&(family||state.mantle.fields.length<=s.mantle.fields.length))continue;
-    const value=gain+score*.45;
+    const value=gain+bonus;
     if(value>bestValue){best=action;bestValue=value;}
    }
    if(s.difficulty==='very-easy'&&best)break;
    continue;
   }
+  // Crew construction adds one structure. Its pulse waits until next turn.
+  // If that score already loses, let the next deployment use the last probe.
+  if(a.type==='construct'&&probes===limit-1&&bestValue>structureValue+bonus&&
+     ar.slice(index+1).find(x=>x.a.type!=='construct')?.a.type==='deploy')continue;
   probes++;
-  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+score*.45+(danger.has(a.targetId)&&!n.units[a.targetId]?.position?100:0);if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
-   if(a.type==='mantleOrder'&&v<=score*.45)continue;
+  try{const n=E.apply(s,a,{record:false}),v=boardGain(s,n,team,goal)+bonus+(danger.has(a.targetId)&&!n.units[a.targetId]?.position?100:0);if(n.phase==='ended'&&n.winner===team)return result(a,probes,ar.length);
+   if(a.type==='mantleOrder'&&v<=bonus)continue;
    if(v>bestValue){best=a;bestValue=v;}if(s.difficulty==='very-easy'&&best)break;
   }catch{}
  }

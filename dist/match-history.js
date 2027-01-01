@@ -108,8 +108,15 @@ export async function rememberMatch(scope,state,initial,room=null,storage=localS
  const key=await slot(scope);
  if(read(storage,key).some(r=>r.id===identity))return false;
  if(!room)try{entry.replay=encodeReplay(initial,state);}catch{/* Keep the result for legacy or unsupported journals. */}
- const commit=()=>write(storage,key,entry);
- return globalThis.navigator?.locks? navigator.locks.request(key,commit):commit();
+ // A browser can expose Web Locks but deny access while storage still
+ // works. Fall back only before the callback starts, never after a write.
+ let started=false;
+ const commit=()=>{started=true;return write(storage,key,entry);};
+ try{
+  const locks=globalThis.navigator?.locks;
+  if(locks)return await locks.request(key,commit);
+ }catch(error){if(started)throw error;}
+ return commit();
 }
 
 function tally(rows){

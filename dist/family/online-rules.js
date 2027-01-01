@@ -26,6 +26,9 @@ export function checkSnapshot(room,previous){
  return room;
 }
 
+// Room snapshots omit local deck IDs. Compare the ordered recipe instead.
+export const friendDeckKey=deck=>deck&&JSON.stringify([deck.characters,deck.commonCards]);
+
 // Run only synchronous deck checks under the room's catalog. Never change
 // the engine view across an await, even for an old lobby on a current client.
 export function friendChoices(room,candidates,canUse=()=>true){
@@ -38,11 +41,11 @@ export function friendChoices(room,candidates,canUse=()=>true){
    try{
     E.validateDeck(d,{size:room.objective==='assault'?4:3});
     if(!canUse(d))return false;
-    const key=JSON.stringify([d.characters,d.commonCards]);
+    const key=friendDeckKey(d);
     if(seen.has(key))return false;
     seen.add(key);return true;
    }catch{return false;}
   });
  };
- return legacy?E.withLegacy(choose):choose();
+ return legacy?E.withLegacy(choose):E.withMatchRules(room,choose);
 }

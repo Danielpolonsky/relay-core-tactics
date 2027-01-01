@@ -1,6 +1,7 @@
 import {rulesHeaders,checkSnapshot,refreshMessage} from './family/online-rules.js';
 import * as E from './engine.js';
 import {claimOrder} from './extras.js';
+import {localSaveId} from './local-save-id.js';
 export const ROOM_API='/.netlify/functions/relay-rooms';
 const STORAGE='relay.online.v1';
 export const roomToken=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -132,7 +133,7 @@ export class FriendRoom{
  async command(command){
   if(this.stale)throw Error(refreshMessage);
   const serial=this.serial,session=this.session;
-  const pending={op:'command',requestId:crypto.randomUUID(),revision:this.room.revision,command:structuredClone(command)};
+  const pending={op:'command',requestId:localSaveId(),revision:this.room.revision,command:structuredClone(command)};
   const claim=claimOrder(STORAGE,()=>{
    if(serial!==this.serial||session!==this.session||pending.revision!==this.room?.revision)throw Error('The room changed. Check your move.');
    this.cleanResolved();

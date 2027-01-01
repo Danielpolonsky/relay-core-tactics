@@ -1,3 +1,4 @@
+import {canTrain} from '../progression/family-economy.js';
 import {royalStarter,bindRoyalStarter} from './starter-codex.js';
 import {openAccountCollectionUI} from '../progression/account-ui-session.js';
 import {firstChallengeFaction,factionKit} from '../progression/campaign.js';
@@ -84,6 +85,20 @@ const ideas={
  squirrels:['pip','Open with Pip and Dart for 1 energy each. Pip gains a shield after a basic Move. Use it to cover Dart.'],
  frost:['sleet','Start with Flurry or Icicle. Hailstorm chills nearby enemy crew. Icicle hits Chilled targets for 1 extra damage.']
 };
+function guestResearchRows(s){
+ return Object.keys(s.items).map(id=>catalog.byId[id])
+  .filter(r=>r?.collectible&&r.kind!=='general'&&canTrain(r))
+  .sort((a,b)=>a.name.localeCompare(b.name,'en')||a.id.localeCompare(b.id,'en'));
+}
+function researchChoice(s){
+ if(account.signedIn)return '<a class="research-link" href="../?tab=factions">'+(s.tracked?'View crew':'Choose another card')+'</a>';
+ const rows=guestResearchRows(s).filter(r=>r.id!==s.tracked);
+ if(!rows.length)return '';
+ const options=rows.map(r=>'<option value="'+escape(r.id)+'">'+escape(r.name)+' · '+escape(r.kind)+'</option>').join('');
+ return '<details class="research-picker"><summary>Choose another card</summary>'+
+  '<label>Owned cards<select data-research-card>'+options+'</select></label>'+
+  bt('Pin selected card','data-pin-guest="1"')+'</details>';
+}
 function researchSuggestion(s){
  // Research trains owned cards only, so suggest a crew member already here.
  const f=s.campaign?.starterFaction||s.campaign?.owned?.[0],own=id=>s.items[id]&&catalog.byId[id]?.kind==='crew'&&catalog.byId[id].faction===f;
@@ -255,16 +270,19 @@ function rewards(){const g=cabinet.rewardChoices()[0],s=cabinet.snapshot(),r=g?.
    row('Research Points',s.stamps+' / '+goal)+meter(s.stamps,goal)+
    copy('At '+goal+' points, earn '+count+' '+suggested.name+' copies.')+
    bt('Pin '+suggested.name,'data-research-pin="'+escape(id)+'"')+
-   '<a class="research-link" href="../?tab=factions">Choose another card</a></section>'+
+   researchChoice(s)+'</section>'+
    go('Back to Campaign','campaign',false,'research-back');
   return header()+band('Research')+body(prompt)+tails();
  }
 
  const lead=g?ey('A RESEARCH REWARD IS READY')+title('Choose your copies')+copy('One choice goes into your collection. Choose the card you want to build next.'):'';
  const offers=g?'<div class=rewardset>'+g.choices.map(x=>'<button data-reward="'+x.id+'" class="'+(x.id===r.id?'on':'')+'" aria-pressed="'+(x.id===r.id)+'">'+rewardCard(x.id,s.items)+'<span class=rewardplate>'+x.count+' copies</span></button>').join('')+'</div>'+sub('Selected reward',catalog.byId[r.id].rarity.toUpperCase())+'<div class=tilebox>'+row(catalog.byId[r.id].name,r.count+' copies')+'</div>'+bt('Claim '+catalog.byId[r.id].name,'data-claim="'+g.grantId+'"',true,'action'):ey('RESEARCH PROGRESS')+title(message==='Reward claimed'?'Reward claimed':'The next delivery')+copy('Earn Research Points in qualifying battles.');
- const pin='<section class="research-delivery" aria-label="Research delivery">'+sub('Pinned research','NEXT DELIVERY')+(target?'<div class="research-target">'+rewardCard(target,s.items)+'<div><strong>'+escape(catalog.byId[target].name)+'</strong><span>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</span>'+meter(s.stamps,catalog.rules.stampCost)+'</div></div>':'<div class="research-empty">'+mark('learn')+'<h3>Nothing pinned</h3><p>Open a crew member’s Research tab in Factions, or any action card you own in Decks.</p><strong>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</strong>'+meter(s.stamps,catalog.rules.stampCost)+'</div>')+'<a class="research-link" href="../?tab=factions">'+(target?'View crew':'Choose a crew member')+'</a></section>';
+ const pin='<section class="research-delivery" aria-label="Research delivery">'+sub('Pinned research','NEXT DELIVERY')+(target?'<div class="research-target">'+rewardCard(target,s.items)+'<div><strong>'+escape(catalog.byId[target].name)+'</strong><span>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</span>'+meter(s.stamps,catalog.rules.stampCost)+'</div></div>':'<div class="research-empty">'+mark('learn')+'<h3>Nothing pinned</h3><p>Choose an owned card below to start earning copies.</p><strong>'+s.stamps+' / '+catalog.rules.stampCost+' Research Points</strong>'+meter(s.stamps,catalog.rules.stampCost)+'</div>')+researchChoice(s)+'</section>';
  return header()+band('Research delivery')+body(lead+offers+pin+go('Back to Campaign','campaign',false,'research-back'))+tails();}
+let painted=null;
 function paint(){
+ // Re-reading the same page keeps the reading position. A new page starts at its top.
+ const top=location.hash===painted?root.querySelector('.body')?.scrollTop||0:0;
  const v=cabinet.campaign(),[wanted,place]=location.hash.slice(1).split(':');
  view=wanted==='rewards'?'rewards':v.needsStarter?'starter':wanted==='unlock'?'unlock':'campaign';
  if(['campaign','mastery','unlock'].includes(wanted)&&fids.includes(place)&&place!==trailFaction){trailFaction=place;trailStop=null;}
@@ -283,6 +301,8 @@ function paint(){
    '<div class="body map-body">'+campaignMap(v)+'</div>';
   root.innerHTML=route===null?rewards():header()+route+tails();
  }
+ painted=location.hash;
+ if(top)root.querySelector('.body').scrollTop=top;
  if(message&&!root.querySelector('.nextbrief')){
   const e=document.createElement('span');e.className='sr-only';e.setAttribute('role','status');e.textContent=message;root.append(e);
  }
@@ -353,6 +373,15 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
  else if(a.abandon){if(globalThis.confirm('Abandon this Campaign battle? You will keep previous wins.')){if(!room){await cabinet.abandonCampaign(cabinet.campaign().active.runId);paint();return}const status=await room.resume();if(status.status==='matched'&&status.room.kind==='campaign'){if(status.room.phase!=='ended')await room.command({type:'concede'});await room.leave();}room.stop();await cabinet.refresh();message='Battle abandoned.';paint();}}
  else if(a.previewFaction){const track=cabinet.campaign().tracks.find(t=>t.faction===a.previewFaction);if(!track)throw Error('That faction is not on your map.');await goTo('unlock:'+track.faction);}
  else if(a.reward){chosenReward=a.reward;paint();}
+ else if(a.pinGuest&&view==='rewards'&&!account.signedIn){
+  const id=root.querySelector('[data-research-card]')?.value;
+  const row=guestResearchRows(cabinet.snapshot()).find(r=>r.id===id);
+  if(!row)throw Error('Choose an owned card.');
+  await cabinet.track(id);
+  message=row.name+' pinned for research.';
+  paint();
+  root.querySelector('.research-back')?.focus({preventScroll:true});
+ }
  else if(a.researchPin&&view==='rewards'){
   const s=cabinet.snapshot();
   if(s.tracked||researchSuggestion(s)?.id!==a.researchPin)throw Error('Your research changed. Review the current target.');

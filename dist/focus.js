@@ -116,7 +116,7 @@ function drawn(scene){
  }
  const marks=all.flatMap(({f})=>stamps(f)).map(i=>'<path d="'+i.d+'" transform="matrix('+i.m.join(' ')+')" stroke="#000" stroke-width="'+i.line+'"/>').join('')
  art.setAttribute('viewBox','0 0 '+W+' '+H)
- art.innerHTML=!all.length?'':'<defs><mask id="teach-stamps" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><path fill="#fff" d="M0 0H'+W+'V'+H+'H0Z"/>'+marks+'</mask></defs>'+
+ art.innerHTML=!all.length?'':'<defs><filter id="teach-muted" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".13 .26 .05 0 .02 .13 .26 .05 0 .03 .13 .26 .05 0 .04 0 0 0 1 0"/></filter><mask id="teach-stamps" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><path fill="#fff" d="M0 0H'+W+'V'+H+'H0Z"/>'+marks+'</mask></defs>'+
   '<g mask="url(#teach-stamps)">'+all.map(copy).join('')+'</g>'
 }
 // The living crew. live.js has just drawn only the lit figures and their grey

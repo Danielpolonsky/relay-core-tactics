@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/engine.js';
 import C from './legacy-content.mjs';
+import current from '../dist/content.json' with {type:'json'};
 import {dailyTactic,rotationLength,tacticResult,customRival} from '../dist/practice-tactics.js';
 
 E.configureClient(C);
@@ -28,9 +29,13 @@ const solutions={
  'The finishing bite':[step('S:maw',pos(2,-3)),play('S:maw',0,{targetId:'N:wintermere'}),jab('S:maw','N:wintermere')]
 };
 const dates=Array.from({length:rotationLength},(_,i)=>'2026-12-'+String(i+1).padStart(2,'0'));
-for(const day of dates){
- const initial=dailyTactic(day),{title}=initial.practiceSession;
- test(day+' '+title+' is deterministic and solvable with real orders',()=>{
+for(const day of dates)for(const catalog of [C,current]){
+ test(day+' '+(catalog===C?'legacy':'current')+' client solves the same daily puzzle with real orders',t=>{
+  const client=E.configureClient(catalog);
+  t.after(()=>E.configureClient(C));
+  const initial=dailyTactic(day),{title}=initial.practiceSession;
+  assert.equal(initial.contentHash,E.withLegacy(()=>E.CONTENT_HASH),title);
+  assert.equal(E.C,client);
   let state=structuredClone(initial);
   assert.equal(tacticResult(E.apply(state,end)),'missed');
   assert.equal(state.history.length,0);
@@ -41,6 +46,7 @@ for(const day of dates){
    assert(actions.some(a=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(cmd).sort())),JSON.stringify(cmd));
    state=E.apply(state,cmd);
    E.invariants(state);
+   assert.equal(E.C,client,title);
   }
   assert.equal(tacticResult(state),'solved');
   assert.deepEqual(dailyTactic(day),initial);
