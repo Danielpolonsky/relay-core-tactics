@@ -1,3 +1,4 @@
+import {inbox} from './report-inbox.mjs';
 import {saveBugReport} from './bug-reports.mjs';
 import {createRoomsHandler} from './rooms.mjs';
 import {createAccountsHandler} from './accounts.mjs';
@@ -17,6 +18,7 @@ export default {
    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
    return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
   }
+  if(path==='/api/studio/reports')return inbox(request,env.RELAY_DB);
   if(path==='/api/bug-reports')return saveBugReport(request,cloudflareStore(env.RELAY_DB,'bug-reports'),request.headers.get('cf-connecting-ip')||'unknown');
   const room=path==='/api/rooms'||path==='/.netlify/functions/relay-rooms';
   const account=path==='/api/accounts'||path==='/.netlify/functions/relay-accounts';

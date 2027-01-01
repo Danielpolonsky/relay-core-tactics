@@ -34,7 +34,7 @@ export function checkpoint(n){
 }
 export const completed=n=>seen().includes('battle:'+n)
 const ready='training:ready'
-const keepOnReset=key=>key===ready||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(key)
+const keepOnReset=key=>key===ready||key.startsWith('path:')||/^(battle:[1-4]|skip:(invitation|[1-4]))$/.test(key)
 // Winning any lesson opens the game, including one won under older scripts.
 export const graduated=()=>seen().some(k=>k===ready||/^battle:[1-4]$/.test(k))
 function queueSync(){
@@ -53,6 +53,23 @@ function change(update){
  return commit(data)
 }
 export function mark(key){if(!seen().includes(key))change(d=>d.seen=[...d.seen||[],key])}
+// A menu cue only. Never grants a card, currency or server permission.
+// Absence means the profile predates staged unlocks. A signed-in player
+// inherits the guest record only through the existing one-time handoff.
+const pathStart='path:start'
+export function beginPath(){mark(pathStart)}
+export function battlesPlayed(){
+ const keys=seen()
+ return keys.includes(pathStart)?Math.min(5,new Set(keys.filter(k=>k.startsWith('path:game:'))).size):null
+}
+export function finishBattle(board,id){
+ const n=battlesPlayed()
+ if(n===null||n>=5||!graduated()||ownerChanged()||!id||board?.phase!=='ended'||
+    board.mode==='lesson'||board.boardTest||board.practiceSession||board.resultReason==='concession')return false
+ const key='path:game:'+id
+ if(key.length>120||seen().includes(key))return false
+ return change(d=>{d.seen=[...new Set([...d.seen,key])]})
+}
 export function setTips(value,reset=false){
  change(d=>{d.enabled=value;d.preferenceAt=Date.now()
   if(reset){d.resetAt=d.preferenceAt;d.seen=(d.seen||[]).filter(keepOnReset)}
@@ -147,7 +164,14 @@ export function attach(client,inherit=false){
   const source=read(guest,null),claim=prefix+'guest:claimed'
   if(local&&source&&Object.keys(source).length)try{
    if(localStorage.getItem(claim)===null&&!ownerChanged())localStorage.setItem(claim,boundOwner)
-   if(localStorage.getItem(claim)===boundOwner)write(merge(local,source))
+   if(localStorage.getItem(claim)===boundOwner){
+    // Keep the longer path. A guest and a login may have played the same matches.
+    const path=d=>(d.seen||[]).filter(k=>k.startsWith('path:game:'))
+    const combined=merge(local,source)
+    const longest=path(local).length>=path(source).length?path(local):path(source)
+    combined.seen=[...combined.seen.filter(k=>!k.startsWith('path:game:')),...longest]
+    write(combined)
+   }
   }catch{/* Storage unavailable. Leave both records intact. */}
  }
  return sync()

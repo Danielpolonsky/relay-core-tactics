@@ -19,12 +19,12 @@ const drain=async()=>{for(let i=0;i<4;i++)await new Promise(done=>setImmediate(d
 const mount=new Function('E','X','createArena','content','modal','$','activeDeck',`
  let state,initial,log,restored=false,scene,replay,tutorial,onlineEnabled=false,ticket=0,busy,lastUndo,handView,botTimer,
   setupObjective,record=X.normalizeRecord(JSON.parse(localStorage.getItem(X.RECORD_KEY)));
- const noop=()=>{},clearSelection=noop,drawTiles=noop,closeModal=noop,renderProfileChip=noop,toast=noop,CH=E.CH,
+ const noop=()=>{},countBattle=noop,clearSelection=noop,drawTiles=noop,closeModal=noop,renderProfileChip=noop,toast=noop,CH=E.CH,
   Field={crewPortrait:()=>''},esc=String;
  ${part('function resumeArenaMatch(saved)',"window.addEventListener('relay:arena-free-play'")}
  ${part('function settleMatchRecord(){','// Today\'s daily battle:')}
  const arena=createArena({engine:E,content,modal,toast,activeDeck,decks:()=>[],closeModal,launch:noop,resume:resumeArenaMatch,
-  snapshot:()=>({state,initial,log,tutorial,scene,replay}),${part('onRecord:res=>{',',topExtra:')}});
+  snapshot:()=>({state,initial,log,tutorial,scene,replay}),${part('onRecord:(res,board)=>{',',topExtra:')}});
  return {arena,start(first,run){state=first;arena.attachMatch(state,run);initial=structuredClone(state);log=[];restored=true;arena.saveMatch({state,initial,log});},
   concede(team){state=E.apply(state,{type:'concede',team});arena.saveMatch({state,initial,log});},
   result(){arena.showResult();},

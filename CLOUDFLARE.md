@@ -47,3 +47,18 @@ Submitting a report never starts work or publishes a build.
 Guests and signed-in players use the same write-only POST endpoint at `/api/bug-reports`.
 The existing D1 table uses the `bug-reports` namespace. No database migration is needed.
 For local QA, `node server.mjs` writes to the bug-reports subdirectory of RELAY_LOCAL_DATA_DIR.
+
+## Private report inbox
+
+Run `node tools/studio-inbox.mjs` as the Studio owner on relay-dev to refresh
+the private Bugs tab. The optional first argument points to a different Studio
+template. Open `~/.local/share/relay-studio/Relay-Studio.html#bugs` there.
+The HTML and adjacent JSON contain report text. Keep both out of hosted assets,
+source control and shared artifacts. Triage labels live in that browser.
+
+The owner-only signing key stays in `~/.config/relay-studio/inbox.pem`.
+The Worker knows the public key and verifies short-lived signatures for the
+exact read URL and page. This endpoint reads only bug report records. It has
+no write operations. Revoke access by removing the route or replacing the
+public key in the Worker and releasing the change. No Cloudflare token or
+player login is used. Player submissions still use POST /api/bug-reports.

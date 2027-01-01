@@ -112,6 +112,7 @@ export async function openAccountCollectionUI({account=new Account(),loaded=null
   claim:(grantId,choiceId)=>mutate({type:'claim',grantId,choiceId}),
   enterArena:arenaId=>mutate({type:'enterArena',arenaId}),
   claimMilestone:milestoneId=>mutate({type:'claimMilestone',milestoneId}),
+  hasRewards:()=>!!(projection().inventory.chests?.length||projection().profile.earnedDrops||projection().rewards?.gift?.available),
   rewards:()=>copy(projection().rewards),achievements:()=>copy(projection().achievements),
   claimReward:rewardId=>mutate({type:'claimReward',rewardId}),buyPack:()=>mutate({type:'buyPack'}),
   exchange:(faction,points=1)=>mutate({type:'exchange',faction,points}),claimAchievement:id=>mutate({type:'achievement',id}),

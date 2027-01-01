@@ -18,6 +18,7 @@ function sheet(overrides={}){
   E:{general:()=>({characterId:'mechanarch'}),other:()=> 'N'},
   harborMark:noop,insignia:noop,Field:{crewPortrait:noop},chestPicture,
   $:id=>buttons[id]??={isConnected:true},modal:html=>{ctx.html=html;},
+  countBattle:(board,id)=>{ctx.counted=id},campaignRun:'run',
   archiveMatch:noop,clearSettledConnectionWarning:noop,closeModal:noop,toast:noop,
   canonicalActive:true,canonicalReleaseBusy:false,presentedReceipt:null,
   canonicalLabel:()=> 'Ranked',earlyDeckSuggestion:noop,showPendingSettlement:()=>calls.push('pending'),
@@ -123,6 +124,7 @@ function guest({winner='S',firstClear=true,revision=12,receipts={run:'solo'},unl
 }
 test('guest Campaign displays only the first clear tied to its own save and routes an unlock',()=>{
  const s=guest({unlockedFaction:'squirrels'});
+ assert.equal(s.ctx.counted,'campaign:run');
  assert.match(s.ctx.html,/\+12.*General XP.*\+40.*Gold.*View faction unlock/s);
  s.click('#campaign-continue');
  assert.deepEqual(s.calls,[true,'./campaign/#unlock:squirrels']);

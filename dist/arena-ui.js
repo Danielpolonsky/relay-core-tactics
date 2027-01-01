@@ -58,8 +58,8 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
   +(recordFailed()?'<p class="arena-storage">Local record not saved. Open Arena progress to retry.</p>':'');
  // The record write can finish after its page is drawn.
  function refreshNote(){const host=$('[data-arena-notes]');if(host)host.innerHTML=note();}
- function recordSaved(runId,saved){
-  if(saved){if(recordError===runId)recordError=null;onRecord?.(saved);}
+ function recordSaved(runId,saved,board){
+  if(saved){if(recordError===runId)recordError=null;onRecord?.(saved,board);}
   else{
    // Another attempt or tab may already have stored this receipt.
    const stored=read(RECORD_KEY);
@@ -176,8 +176,8 @@ export function createArena({engine:E,content,modal,closeModal,leaveAfterSave,ho
    recorded=!!settled&&!pending;
    settlement=settled||null;
    const {runId}=state.arenaRun;
-   if(pending)settled.pending.then(saved=>recordSaved(runId,saved));
-   else recordSaved(runId,settled);
+   if(pending)settled.pending.then(saved=>recordSaved(runId,saved,state));
+   else recordSaved(runId,settled,state);
   }
   const result=A.settle(readProgress(),state.arenaRun,{winner:state.winner,rounds:Math.ceil(state.globalTurn/2)});
   if(result.changed){

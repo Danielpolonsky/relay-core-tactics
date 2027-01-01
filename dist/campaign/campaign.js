@@ -4,7 +4,7 @@ import {openAccountCollectionUI} from '../progression/account-ui-session.js';
 import {firstChallengeFaction,factionKit} from '../progression/campaign.js';
 import {RankedRoom} from '../ranked-online.js';
 import {Account} from '../account.js';
-import {graduated} from '../training-save.js';
+import {graduated,battlesPlayed} from '../training-save.js';
 import {crewPortrait,fieldVignette} from '../ferry/field.js';
 import {crewCard,orderCard} from '../ferry/cards.js';
 import {getRarityMeta} from '../rarity.js';
@@ -284,6 +284,9 @@ function paint(){
  // Re-reading the same page keeps the reading position. A new page starts at its top.
  const top=location.hash===painted?root.querySelector('.body')?.scrollTop||0:0;
  const v=cabinet.campaign(),[wanted,place]=location.hash.slice(1).split(':');
+ if(battlesPlayed()===0&&!v.needsStarter&&!v.active&&wanted!=='rewards'){
+  location.replace(deckTab(1));return
+ }
  view=wanted==='rewards'?'rewards':v.needsStarter?'starter':wanted==='unlock'?'unlock':'campaign';
  if(['campaign','mastery','unlock'].includes(wanted)&&fids.includes(place)&&place!==trailFaction){trailFaction=place;trailStop=null;}
  if(view==='campaign'&&wanted==='mastery'){
@@ -349,7 +352,7 @@ root.addEventListener('click',async e=>{const el=e.target.closest('button');if(!
   el.setAttribute('aria-busy','true');location.assign(trial);
  }
  else if(a.go==='catalog')location.href=deckTab(1);else if(a.go)await goTo(a.go);
- else if(a.confirm){if(view!=='starter'||candidate===null||!fids[candidate])throw Error('Choose your starter faction first.');await cabinet.chooseCampaignStarter(fids[candidate]);candidate=null;if(new URLSearchParams(location.search).get('play')==='ranked')location.href='../?play=ranked';else await goTo('campaign');}
+ else if(a.confirm){if(view!=='starter'||candidate===null||!fids[candidate])throw Error('Choose your starter faction first.');await cabinet.chooseCampaignStarter(fids[candidate]);candidate=null;if(battlesPlayed()===0)location.replace(deckTab(1));else if(new URLSearchParams(location.search).get('play')==='ranked')location.href='../?play=ranked';else await goTo('campaign');}
  else if(a.rival){
   if(cabinet.campaign().active){message='Resume or abandon your current battle first.';paint();}
   else if(!room){await cabinet.startCampaign(a.rival);location.href='../?campaign=battle';}

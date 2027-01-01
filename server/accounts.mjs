@@ -67,7 +67,7 @@ function reconcileTraining(previous,next){
   }
  }
  // A stale tab cannot erase completion marks. Tip resets remain independent.
- for(const key of previous.seen||[])if((key==='training:ready'||/^battle:[1-4]$/.test(key))&&!next.seen.includes(key))next.seen.push(key)
+ for(const key of previous.seen||[])if((key==='training:ready'||key.startsWith('path:')||/^battle:[1-4]$/.test(key))&&!next.seen.includes(key))next.seen.push(key)
  requireThat(next.seen.length<=1024,400,'Invalid training record.')
  return next
 }

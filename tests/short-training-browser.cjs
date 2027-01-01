@@ -199,11 +199,35 @@ async function train(existing,urlOverride){
   await p.waitForSelector('#next-training');await victory('matriarch')
   const seen=(await record()).seen
   assert.ok(seen.includes('battle:1')&&seen.includes('training:ready'))
-  // Battle 2 is an offer. Leaving opens every menu.
+  // Unlock Decks immediately, while keeping Tactics optional.
+  assert.match(await p.innerText('#next-training'),/Decks/)
+  assert.match(await p.innerText('#optional-tactics'),/Battle Tactics/)
   await tap('#training-home');await p.waitForSelector('#battle')
   assert.equal(await p.locator('.route-stage').count(),0)
-  assert.equal(await p.locator('[data-unlocks]').count(),await p.locator('#home-arenas[data-unlocks],[data-arena-route-entry][data-unlocks],[data-open-arena][data-unlocks]').count())
+  assert.equal(await p.locator('[data-home-tab=decks][data-unlocks]').count(),0)
+  for(const id of ['campaign-trail','home-ranked','play-friend','quick-play']){
+   assert.ok(await p.locator('#'+id).getAttribute('data-unlocks'),id+' should still be locked')
+  }
+  assert.ok(await p.locator('[data-home-tab=factions]').getAttribute('data-unlocks'))
   await load();await tap('#battle');await p.waitForSelector('#play-practice')
+  // Recover a completed Practice game through the real asynchronous record
+  // writer. The first Home render must update without another refresh.
+  if(!existing&&['127.0.0.1','localhost'].includes(new URL(url).hostname)){
+   const E=await import('../dist/engine.js')
+   E.configure(require('../dist/content.json'))
+   const deck=f=>E.C.assaultPresets.find(d=>d.recommended&&d.faction===f)
+   const initial=E.createMatch({south:deck('robots'),north:deck('aliens'),seed:31,mapId:'atrium',
+    objective:'assault',deploymentMode:'paid',mode:'solo',firstTeam:'S'})
+   let state=initial
+   for(let i=0;i<150&&state.phase!=='ended';i++)state=E.apply(state,{type:'end'})
+   assert.equal(state.phase,'ended')
+   await p.evaluate(save=>localStorage.setItem('relay.match.v7',save),JSON.stringify({version:1,initial,state,log:[]}))
+   for(let i=0;i<2;i++){
+    await load()
+    await p.waitForSelector('#campaign-trail:not([data-unlocks])')
+    assert.ok(await p.locator('[data-home-tab=factions]').getAttribute('data-unlocks'))
+   }
+  }
   assert.deepEqual(errors,[]);console.log('PASS First Battle, unlock and regular play')
  }catch(e){
   console.error(await p.locator('body').innerText().then(x=>x.slice(-450)))

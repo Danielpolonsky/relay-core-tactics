@@ -174,7 +174,7 @@ test('A deck picker left open before a second tab settles cannot remove its reco
 const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const start=app.indexOf('function settleMatchRecord(){');
 const settle=new Function('X','arena','state','initial','record',`
- const restored=true,onlineEnabled=false,tutorial=false,scene=false,replay=false,renderProfileChip=()=>{},practiceSlot=()=>'relay.match.v7';
+ const countBattle=()=>{},restored=true,onlineEnabled=false,tutorial=false,scene=false,replay=false,renderProfileChip=()=>{},practiceSlot=()=>'relay.match.v7';
  ${app.slice(start,app.indexOf('const plural=',start))}
  return settleMatchRecord();
 `);
@@ -323,7 +323,7 @@ test('A blocked progress read cannot make a second-rival win look settled',t=>{
 });
 
 const recover=new Function('savePracticeResult','X','E','savedGame','practiceKey','practiceBytes','collectionUI',`
- let record=X.emptyRecord();const practiceSlot=()=>practiceKey;
+ let record=X.emptyRecord();const countBattle=()=>{},practiceSlot=()=>practiceKey;
  ${app.slice(app.indexOf('async function recoverPractice(){'),app.indexOf('function savePractice(){'))}
  return recoverPractice();
 `).bind(null,savePracticeResult);

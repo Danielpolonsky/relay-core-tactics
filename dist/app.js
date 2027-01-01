@@ -235,7 +235,9 @@ const lockChip=s=>s==='locked'?'<span class="gallery-lock-chip gallery-mystery-l
 const collectionDecks=()=>{const p=collectionPolicy();if(!p)return [];const base=p.filter(allDecks()),starter=pinnedDeck(p,setupObjective)||p.defaultDeck(setupObjective);return starter&&!base.some(d=>d.id===starter.id)?[starter,...base]:base;};
 const canEarn=d=>!!collectionUI?.authoritative&&!!d&&!!collectionPolicy()?.canPlay(d)&&[...d.characters,...d.commonCards].every(id=>collectionUI.snapshot().items[id]);
 const collectionReady=()=>fixedStatOnly()||!!collectionUI&&(!collectionUI.campaign().needsStarter||collectionDecks().some(canEarn));
-function campaignLink(view=''){if(!account.signedIn){if(standalonePractice){toast('Open the hosted game to save Campaign progress.');return}location.href='./campaign/'+(view?'#'+view:'');return;}if(!collectionUI){toast(collectionError||'Collection is not ready. Retry when available.');return;}collectionUI.toCampaign(view);}
+function campaignLink(view=''){
+ if(!collectionUI?.campaign?.()?.needsStarter&&view!=='rewards'&&blockedPage('campaign-trail'))return
+ if(!account.signedIn){if(standalonePractice){toast('Open the hosted game to save Campaign progress.');return}location.href='./campaign/'+(view?'#'+view:'');return;}if(!collectionUI){toast(collectionError||'Collection is not ready. Retry when available.');return;}collectionUI.toCampaign(view);}
 function requireCollection({starter=true}={}){if(fixedStatOnly())return true;if(!collectionUI){toast(collectionError||'Collection could not be opened. Reload to retry.');return false;}if(starter&&!collectionReady()){campaignLink();return false;}return true;}
 function refreshCollection(){landingPages.clear();policyMemo=null;return collectionUI?.refresh();}
 const scopedKey=k=>collectionUI?k+':'+collectionUI.scope:k;
@@ -356,6 +358,7 @@ function friendDecks(format=friendFormat,room={objective:setupObjective,familyVe
  return friendChoices(room,list,owned?canEarn:undefined);
 }
 function onlineIntro(invite=''){
+ if(blockedPage('play-friend'))return
  if(canonicalActive){canonicalRoom?.stop();canonicalActive=false;canonicalView=null;}if(!collectionUI?.authoritative||!collectionDecks().some(canEarn))friendFormat='baseline';
  modal(`${closeButton()}<div class="eyebrow">PRIVATE FRIEND MATCH</div><h2>Play together.</h2><p>Share a code to play. No rewards. Card levels need both players signed in.</p>${friendRoom.saved()?'<button class="secondary" id="online-resume">Reconnect to my room →</button>':''}<div class="setup-grid"><label>YOUR NAME<input id="online-name" maxlength="24" placeholder="Your name"></label><label>GAME MODE<select id="online-objective"><option value="assault" ${setupObjective==='assault'?'selected':''}>General Assault</option><option value="heist" ${setupObjective==='heist'?'selected':''}>Core Heist</option></select></label><label>FRIEND LEVELS<select id="friend-format"><option value="baseline" ${friendFormat==='baseline'?'selected':''}>Equalized · printed stats</option><option value="friend-collection" ${friendFormat==='friend-collection'?'selected':''} ${!collectionUI?.authoritative||!collectionDecks().some(canEarn)?'disabled':''}>Owned levels &amp; evolutions</option></select></label><label>YOUR DECK<select id="online-deck">${friendDecks().map((d,i)=>'<option value="'+i+'" '+(d.id===activeDeck().id?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><label>ARENA<select id="online-map">${C.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}</select></label></div><button class="primary" id="online-create">Create room →</button><div class="online-join"><label>INVITE LINK OR ROOM CODE<input id="online-code" value="${esc(invite)}" placeholder="Paste an invite link or room code"></label><button class="secondary" id="online-join">Join room →</button></div><p id="online-error" role="alert"></p><p class="corner-tip">Return in this browser within 7 days. First turn is random.</p>`);
  wireClose();$('[data-close]').onclick=()=>welcome('battle');$('#online-objective').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value;setupObjective=$('#online-objective').value;onlineIntro($('#online-code').value);$('#online-name').value=name;$('#online-map').value=map;};$('#friend-format').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value,code=$('#online-code').value;friendFormat=$('#friend-format').value;onlineIntro(code);$('#online-name').value=name;$('#online-map').value=map;};
@@ -526,6 +529,7 @@ function onlineMenu(){
 function leaveOnline(){if(canonicalActive)return closeCanonicalView();cancelEntry();document.body.classList.remove('online-trouble');onlineEnabled=false;onlineView=null;friendRoom.stop();scene=null;replay=null;busy=false;clearSelection();if(savedGame)({state,initial,log}=structuredClone(savedGame));else{state=E.createMatch({objective:'assault'});initial=structuredClone(state);log=[];}drawTiles();render();welcome();history.replaceState(null,'',location.pathname+location.search);}
 function onlineResult(){
  archiveMatch(state,null,onlineView);
+ if(!canonicalActive&&onlineView.id)countBattle(state,'friend:'+onlineView.id);
  if(canonicalActive)return canonicalResult();
  const you=onlineView.you,outcome=outcomeFor(you);
  modal(`${resultPicture(you)}<div class="eyebrow">Friend match</div><h2 class="reward-title">${outcomeTitle(outcome)}</h2>
@@ -562,19 +566,43 @@ function trainingProgress(){
  if(!enrolled||!routeReady||School.graduated())return 2
  return 0
 }
-const trainingGoal=()=>'Win First Battle to unlock.'
+const trailNames=['Campaign','Factions','Friend & Custom','Arenas','Ranked']
+function trailHint(){
+ if(standalonePractice)return ''
+ const n=School.battlesPlayed()
+ if(n===null||n>=5)return ''
+ return n===0?'Finish a regular battle to open Campaign.':trailNames[n]+' · '+n+' of '+(n+1)+' battles completed.'
+}
+function countBattle(board,id){
+ if(!School.finishBattle(board,id))return
+ landingPages.clear()
+ // Storage may confirm a recovered result after Home has already rendered.
+ showRouteLocks($('#modal-root'))
+}
 function arenaReady(){
  if(!enrolled)return true
  if(!account.signedIn)return X.rank(record).index>=1
  return C.generals.some(g=>levelInCollection(g.id)>=2)
 }
-const milestones={decks:1,factions:2,'home-more':2,'home-help':2,learn:2,'home-chests':2,'home-rewards':2,'home-achievements':2,
- 'campaign-trail':2,'home-arenas':2,'home-ranked':2,'play-friend':2,'quick-play':2,'home-ai-opponents':2,customize:1,
- 'change-deck':1,'deck-previous':1,'deck-next':1}
+// Zero means after First Battle. Later milestones count regular battles.
+const milestones={decks:0,customize:0,'change-deck':0,'deck-previous':0,'deck-next':0,
+ 'home-more':0,'home-chests':0,'home-rewards':0,'home-achievements':0,
+ 'campaign-trail':1,factions:2,'play-friend':3,'quick-play':3,'home-ai-opponents':3,
+ 'home-arenas':4,'home-ranked':5}
+const aliases={'play-create':'campaign-trail','battle-campaign':'campaign-trail','battle-ranked':'home-ranked',
+ 'setup-campaign':'campaign-trail','setup-friend':'play-friend'}
 function routeLock(dest){
  if(!routeReady||!enrolled)return ''
- const after=milestones[dest]
- if(after&&trainingProgress()<after)return trainingGoal()
+ dest=aliases[dest]||dest
+ if(!Object.hasOwn(milestones,dest))return ''
+ if(trainingProgress()<2)return 'Win First Battle to unlock.'
+ const n=School.battlesPlayed(),after=milestones[dest]
+ if(n!==null){
+  if(dest==='play-friend'&&friendRoom.saved())return ''
+  if(dest==='home-ranked'&&['queued','matched'].includes(collectionUI?.ranked?.()?.status))return ''
+  if(n<after)return 'Finish '+(after-n)+' more regular '+(after-n===1?'battle':'battles')+' to unlock. Wins and losses count.'
+  if(!n&&dest==='home-chests'&&!collectionUI?.hasRewards?.())return 'Opens with your first reward.'
+ }
  if(dest==='home-arenas'&&!arenaReady())return account.signedIn?'Arenas · Best General level '+Math.max(1,...C.generals.map(g=>levelInCollection(g.id)))+' of 2.':'Arenas · 0 of 1 solo wins. Reach Sprout to unlock.'
  return ''
 }
@@ -587,7 +615,7 @@ function destinationOf(el){
  if(el.hasAttribute('data-open-arena')||el.hasAttribute('data-arena-route-entry'))return 'home-arenas'
  return el.dataset.homeTab||el.id
 }
-const routeControls='[data-home-tab],[data-open-arena],[data-arena-route-entry],'+Object.keys(milestones).map(k=>'#'+k).join(',')
+const routeControls='[data-home-tab],[data-open-arena],[data-arena-route-entry],'+Object.keys({...milestones,...aliases}).map(k=>'#'+k).join(',')
 function showRouteLocks(root){
  if(!routeReady||!enrolled||!root)return
  for(const el of root.querySelectorAll(routeControls)){
@@ -608,6 +636,7 @@ function showRouteLocks(root){
   el.setAttribute('aria-label',el.dataset.routeName+'. Locked. '+why)
   el.title=why
  }
+ if(!root.querySelector('#battle'))return
  const n=trainingProgress()+1
  if(n>2)return
  const play=root.querySelector('#battle'),picker=root.querySelector('.lr-picker')
@@ -675,9 +704,11 @@ function openBattleChoices(guest=false){
   :ticket('battle-collection','Collection','Play a rival',`<i class="bp-sea"></i><i class="bp-leech">${Field.crewPortrait('leech')}</i><i class="bp-rook">${Field.crewPortrait('rook')}</i>`)+ticket('battle-campaign','Campaign','New factions','<i class="bp-map"></i>')+practice;
  // The hidden .fp-mural tells the older sheet dressing that this has its own art.
  modal(closeButton()+`<svg class="bp-defs" aria-hidden="true"><defs>${clip('bp-large',284,140,60)}${clip('bp-small',78,82,30)}</defs></svg><i class="fp-mural" hidden></i><div class="bp-body" data-user-text><div class="bp-scene" aria-hidden="true">${arch('bp-large',284,140,60,'<i class="bp-canal"></i><i class="bp-town"></i><i class="bp-foot"></i>')}<i class="bp-king"></i><i class="bp-rival">${Field.crewPortrait('matriarch')}</i></div><header class="bp-title"><small>RELAY · BATTLE</small><h2>Choose your battle</h2></header><div class="bp-main">${actions}</div><div class="bp-more"><p class="bp-divider"><span>${guest?'Play right away':'More ways to play'}</span></p><div class="bp-tickets">${tickets}</div></div><p class="bp-tip" role="status"></p></div>`,'match-sheet battle-picker'+(guest?' bp-guest':'')+(guest||pending!=='idle'?' bp-tall':''));
+ showRouteLocks($('.battle-picker'))
  const tip=$('.battle-picker .bp-tip');
  const connection=()=>{
   if(!tip.isConnected){removeEventListener('online',connection);removeEventListener('offline',connection);return;}
+  if(navigator.onLine!==false&&trailHint()){tip.textContent=trailHint();return}
   tip.textContent=guest?'Campaign progress stays in this browser. Sign in for ranked play and a separate online collection.':navigator.onLine===false?'You’re offline. Practice still works. Other battles need a connection.':'Collection and ranked rewards are saved to your account. Practice is unranked.';
  };
  addEventListener('online',connection);addEventListener('offline',connection);connection();
@@ -755,6 +786,7 @@ function showPendingSettlement(room,won){clearSettledConnectionWarning();if($('#
  updateSettlementStatus();$('#recover-rewards').onclick=async()=>{if(settlementChecking)return;settlementChecking=true;const b=$('#recover-rewards');b.disabled=true;updateSettlementStatus();try{await canonicalTransport().resume();}catch{onlineStatus='reconnecting';}finally{settlementChecking=false;if(b.isConnected){b.disabled=false;updateSettlementStatus();}}};
 }
 function openRanked(){
+ if(blockedPage('home-ranked'))return
  if(!account.signedIn){openPlayEntry();return;}
  if(collectionUI?.campaign().needsStarter&&new URLSearchParams(location.search).get('play')==='ranked'){location.assign('./campaign/?play=ranked');return;}
  if(!requireCollection())return;
@@ -796,6 +828,7 @@ async function canonicalResult(){
  const room=canonicalView.room,won=state.winner===room.you,receipt=canonicalView.reward?.receipt,id=receipt?.chestId,label=canonicalLabel(room);
  archiveMatch(room.state,null,room);
  if(canonicalView.rewardPending===true){showPendingSettlement(room,won);return;}
+ if(room.id)countBattle(state,'room:'+room.id);
  clearSettledConnectionWarning();
  const chest=receipt&&id&&won?canonicalView.reward.chest||{}:null;
  const openEarned=()=>showChests('victory',id,{receipt,openNow:chest.status!=='opened',
@@ -934,7 +967,7 @@ function practiceSlot(){
  return 'relay.recovery.'+practiceKey;
 }
 bindPractice(SAVE);
-const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:res=>{record=res.record;if(res.changed)renderProfileChip();},resultExtra:storyHTML,resultRecord:recordHTML,topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
+const arena=createArena({engine:E,content,robot,modal,closeModal,leaveAfterSave,home:()=>welcome(),launch:options=>start(options),resume:resumeArenaMatch,watchReplay:startReplay,toast,activeDeck,onRecord:(res,board)=>{record=res.record;countBattle(board,'solo:'+board.arenaRun.runId);if(res.changed)renderProfileChip();},resultExtra:storyHTML,resultRecord:recordHTML,topExtra:()=>dailyHTML(),resultPicture:()=>resultPicture('S'),resultReason:()=>outcomeReason('S'),
  snapshot:()=>({state,initial,log,tutorial,scene,replay}),decks:()=>[...savedDecks,...(custom?[custom]:[])]});
 function resumeArenaMatch(saved){ticket++;busy=false;clearTimeout(botTimer);scene=null;replay=null;lastUndo=null;({state,initial,log}=saved);restored=true;setupObjective='assault';clearSelection();drawTiles();closeModal();}
 window.addEventListener('relay:arena-free-play',()=>{setupObjective='assault';setup();});
@@ -1623,11 +1656,16 @@ async function recoverPractice(){
   const stored=JSON.parse(practiceBytes);
   if(stored?.version!==1||JSON.stringify(stored.state)!==JSON.stringify(s)||JSON.stringify(stored.initial)!==JSON.stringify(first)||
      first.familyVersion!==s.familyVersion||first.contentHash!==s.contentHash||!E.compatibleContent(first)||!E.compatibleContent(s))return true;
-  if(s.botOpponentId)return savePracticeResult(s,first,localStorage)!=='failed';
+  if(s.botOpponentId){
+   if(savePracticeResult(s,first,localStorage)==='failed')return false
+   countBattle(s,'solo:'+X.soloRecordId(s,first))
+   return true
+  }
   const result=X.saveSoloRecord(localStorage,s,X.soloRecordId(s,first),slot);
   const saved=result?.pending?await result.pending:result;
   if(!saved)return false;
   record=saved.record;
+  countBattle(s,'solo:'+X.soloRecordId(s,first));
   return true;
  }catch{return false;}
 }
@@ -3985,6 +4023,7 @@ const earnedChestHTML=chest=>`<div class="rs-chest" data-user-text>${chestPictur
 // Guest Campaign: the match is already saved on this device. Show what that
 // save actually changed, then hand over to the same map or unlock page.
 function campaignResult(){
+ countBattle(state,'campaign:'+campaignRun)
  const last=campaignOutcome,won=!!last?.won,after=campaignCabinet.snapshot(),general=E.general(state,'S')?.characterId;
  // Only a first clear pays, and settling it moves the save by exactly two
  // revisions. Anything else means another tab wrote too, so claim no totals.
@@ -4031,7 +4070,7 @@ function result(){if(replay)return;if(state.practiceSession)return practiceMenu(
  const showRecord=practice&&state.mode==='solo';
  if(state.winner!==null)audio.result(outcome==='win');
  if(outcome==='win'&&!local&&!state.cabinetRun&&fallenGeneralHex()){
-  if(showRecord&&state.botOpponentId)savePracticeResult(state,initial)
+  if(showRecord&&state.botOpponentId&&savePracticeResult(state,initial)!=='failed')countBattle(state,'solo:'+X.soloRecordId(state,initial))
   showFinalTile('General Assault',outcomeReason(seat),rematch,()=>welcome('battle'),true)
   return
  }
@@ -4051,7 +4090,7 @@ function showPracticeRecord(settled){
  };
  if(state.botOpponentId){
   if(savePracticeResult(state,initial)==='failed')failed();
-  else slot.replaceChildren();
+  else {countBattle(state,'solo:'+X.soloRecordId(state,initial));slot.replaceChildren();}
   return;
  }
  const show=saved=>{if(saved)slot.innerHTML=recordHTML(saved);else failed();};
@@ -4070,7 +4109,8 @@ function settleMatchRecord(){
  let res;
  try{res=X.saveSoloRecord(localStorage,state,id,state.arenaRun?undefined:practiceSlot());}catch{return null;}
  if(!res)return null;
- const update=saved=>{if(saved){record=saved.record;if(saved.changed)renderProfileChip();}};
+ const board=state;
+ const update=saved=>{if(saved){record=saved.record;countBattle(board,'solo:'+id);if(saved.changed)renderProfileChip();}};
  if(res.pending)res.pending.then(update);else update(res);
  return res;
 }
@@ -4438,7 +4478,7 @@ function settleTutorial(){
  tutorial.saveError=null
  tutorial.settled=true;setTrainingTab(null)
  if(won)landingPages.clear()
- // Any training win opens the whole game. Everything after it is optional.
+ // Graduation is separate from regular battle milestones.
  if(first){if(!account.signedIn){settings.tutorialComplete=true;saveSettings()}rememberFirstVisit('completed')}
  return true
 }
@@ -4988,11 +5028,18 @@ function finishTutorial(){
  if(!settleTutorial())return
  tutorial.completed=true;spotlight.hide()
  const gated=!!firstTutorialReturn&&!School.graduated(),next=win?Training.nextLesson(n):null
- const reason=next?(firstWin&&n===1?'Everything is unlocked. Battle Tactics is an optional extra.':'Next · '+battles[next-1]):outcomeReason('S')
+ const openDecks=firstWin&&n===1&&School.battlesPlayed()===0
+ const reason=next?(openDecks?'Decks unlocked! Try your deck in a regular battle to open Campaign.':'Next · '+battles[next-1]):outcomeReason('S')
  if(win&&fallenGeneralHex()){
   showFinalTile(battles[n-1],reason,()=>startTutorial(n),()=>exitTutorial())
   const primary=$('#retry-training')
-  if(next&&!onGraduation){
+  if(openDecks){
+   primary.id='next-training'
+   primary.querySelector('.ws-play-label').textContent='Decks'
+   primary.onclick=()=>{onGraduation=null;exitTutorial();if(!tutorial)navigateWelcome('decks')}
+   $('#training-home').insertAdjacentHTML('beforebegin','<button class="ws-home ws-replay" id="optional-tactics">Battle Tactics</button>')
+   $('#optional-tactics').onclick=()=>startTutorial(next,readTutorial(next))
+  }else if(next&&!onGraduation){
    primary.id='next-training'
    primary.querySelector('.ws-play-label').textContent=battles[next-1]
    primary.onclick=()=>startTutorial(next,readTutorial(next))
@@ -5090,7 +5137,7 @@ const trialRequested=!inviteCode&&gameQuery.has('starter-trial');
 
 const trainingReady=School.attach(account)
 Guides.install({enabled:School.enabled,seen:School.seen,mark:School.mark,startLesson,openHelp:openHelpHub,
- openScreen:id=>{if(['robots','aliens','squirrels','frost'].includes(id))return navigateWelcome('factions',{realm:id});const open={home:()=>welcome('battle'),decks:()=>welcome('decks'),custom:()=>{returnHome=true;setup(activeDeck().id)},arenas:openArenas,friends:()=>onlineIntro(),account:()=>welcome('account'),builder:()=>{returnHome=true;builderFrom='home';crewBuilder()}};open[id]?.()},
+ openScreen:id=>{if(['robots','aliens','squirrels','frost'].includes(id))return navigateWelcome('factions',{realm:id});const open={home:()=>welcome('battle'),decks:()=>welcome('decks'),custom:()=>{if(!blockedPage('quick-play')){returnHome=true;setup(activeDeck().id)}},arenas:openArenas,friends:()=>onlineIntro(),account:()=>welcome('account'),builder:()=>{returnHome=true;builderFrom='home';crewBuilder()}};open[id]?.()},
  finishLesson:()=>{scene=null;welcome('battle')},suppress:()=>!!(tutorial||replay||onlineEnabled||trainingProgress()<2)})
 void recoverPractice();
 if(savedGame?.state.phase==='ended')archiveMatch(savedGame.state,savedGame.initial);
@@ -5101,11 +5148,12 @@ try{legacyVisit=firstVisitChoice==='tutorial'&&!!localStorage.getItem('relay.tut
 const firstGuest=!account.signedIn&&!settings.tutorialComplete&&!School.graduated()&&(
  firstVisitChoice==='pending'||firstVisitChoice==='tutorial'&&!legacyVisit||
  !firstVisitChoice&&!savedGame&&!custom&&!savedDecks.length&&!readTutorial()&&!School.completed(1)&&!legacyVisit)
-if(account.signedIn&&routeStored())await trainingReady
-enrolled=routeStored()||firstGuest
+if(account.signedIn)await trainingReady
+enrolled=routeStored()||firstGuest||School.battlesPlayed()!==null
 routeReady=true
 const onboarding=enrolled&&trainingProgress()<2
 if(onboarding){
+ School.beginPath()
  enrollRoute()
  if(firstVisitChoice!=='tutorial'||account.signedIn)rememberFirstVisit('pending')
 }
