@@ -328,3 +328,23 @@ html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-repla
  html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions:has(.ws-replay) .ws-play{grid-column:2!important}
  html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-actions .ws-home.ws-replay{grid-column:1!important;justify-self:end!important}
 }
+
+/* Reuse the First Battle victory panel so naming never covers the board. */
+#modal-root .win-scene #first-name{display:grid;justify-items:center;gap:6px;margin:8px auto 10px;width:min(82%,320px);color:#fff2cf}
+@layer lanternHome{
+html:not(#_):not(#__):not(#___) #modal-root .win-scene .ws-panel:has(#first-name){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+@media (orientation:portrait), (min-height:541px){
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene #first-name + .ws-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene #first-name + .ws-actions .ws-play{grid-column:1/-1!important}
+ html:not(#_):not(#__):not(#___) #modal-root .win-scene #first-name + .ws-actions .ws-home{min-width:0!important;padding:0 4px!important}
+}
+#first-name label{font:700 clamp(18px,5vw,23px)/1.16 "Bill serif",Georgia,serif!important;color:#ffe2a1!important}
+#first-name #guest-name{box-sizing:border-box;width:100%;height:44px;min-height:44px;border-radius:10px!important;border:2px solid #d6a258!important;background:#fff3d4!important;color:#102736!important;text-align:center;font:700 18px/1.2 "Relay Body",sans-serif!important;padding:0 6px}
+#first-name #guest-name::placeholder{color:#685845;opacity:1}
+#first-name #guest-name:focus{outline:2px solid #8de6d9!important;outline-offset:2px}
+#first-name small{font:500 14px/1.2 "Relay Body",sans-serif;color:#cce3df!important}
+#first-name [aria-invalid=true]+small{color:#ffbd99!important}
+}
+@media(max-height:540px){
+ #modal-root .win-scene #first-name{gap:4px;margin:4px auto}
+}

@@ -202,14 +202,23 @@ async function train(existing,urlOverride){
   // Unlock Decks immediately, while keeping Tactics optional.
   assert.match(await p.innerText('#next-training'),/Decks/)
   assert.match(await p.innerText('#optional-tactics'),/Battle Tactics/)
-  await tap('#training-home');await p.waitForSelector('#battle')
+  await p.fill('#guest-name','?')
+  await tap('#next-training')
+  assert.equal(await p.getAttribute('#guest-name','aria-invalid'),'true')
+  await p.fill('#guest-name','Moss_19')
+  await tap('#next-training')
+  await p.waitForSelector('[data-catalog-shell]')
+  await load()
+  assert.equal(await p.innerText('#home-account-entry'),'Moss_19')
   assert.equal(await p.locator('.route-stage').count(),0)
   assert.equal(await p.locator('[data-home-tab=decks][data-unlocks]').count(),0)
   for(const id of ['campaign-trail','home-ranked','play-friend','quick-play']){
    assert.ok(await p.locator('#'+id).getAttribute('data-unlocks'),id+' should still be locked')
   }
   assert.ok(await p.locator('[data-home-tab=factions]').getAttribute('data-unlocks'))
-  await load();await tap('#battle');await p.waitForSelector('#play-practice')
+  await tap('#battle')
+  await p.waitForSelector('#end-turn:visible')
+  assert.equal(await p.locator('.battle-picker').count(),0)
   // Recover a completed Practice game through the real asynchronous record
   // writer. The first Home render must update without another refresh.
   if(!existing&&['127.0.0.1','localhost'].includes(new URL(url).hostname)){
@@ -224,6 +233,7 @@ async function train(existing,urlOverride){
    await p.evaluate(save=>localStorage.setItem('relay.match.v7',save),JSON.stringify({version:1,initial,state,log:[]}))
    for(let i=0;i<2;i++){
     await load()
+    await tap('#home-more')
     await p.waitForSelector('#campaign-trail:not([data-unlocks])')
     assert.ok(await p.locator('[data-home-tab=factions]').getAttribute('data-unlocks'))
    }

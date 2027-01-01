@@ -360,7 +360,7 @@ function friendDecks(format=friendFormat,room={objective:setupObjective,familyVe
 function onlineIntro(invite=''){
  if(blockedPage('play-friend'))return
  if(canonicalActive){canonicalRoom?.stop();canonicalActive=false;canonicalView=null;}if(!collectionUI?.authoritative||!collectionDecks().some(canEarn))friendFormat='baseline';
- modal(`${closeButton()}<div class="eyebrow">PRIVATE FRIEND MATCH</div><h2>Play together.</h2><p>Share a code to play. No rewards. Card levels need both players signed in.</p>${friendRoom.saved()?'<button class="secondary" id="online-resume">Reconnect to my room →</button>':''}<div class="setup-grid"><label>YOUR NAME<input id="online-name" maxlength="24" placeholder="Your name"></label><label>GAME MODE<select id="online-objective"><option value="assault" ${setupObjective==='assault'?'selected':''}>General Assault</option><option value="heist" ${setupObjective==='heist'?'selected':''}>Core Heist</option></select></label><label>FRIEND LEVELS<select id="friend-format"><option value="baseline" ${friendFormat==='baseline'?'selected':''}>Equalized · printed stats</option><option value="friend-collection" ${friendFormat==='friend-collection'?'selected':''} ${!collectionUI?.authoritative||!collectionDecks().some(canEarn)?'disabled':''}>Owned levels &amp; evolutions</option></select></label><label>YOUR DECK<select id="online-deck">${friendDecks().map((d,i)=>'<option value="'+i+'" '+(d.id===activeDeck().id?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><label>ARENA<select id="online-map">${C.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}</select></label></div><button class="primary" id="online-create">Create room →</button><div class="online-join"><label>INVITE LINK OR ROOM CODE<input id="online-code" value="${esc(invite)}" placeholder="Paste an invite link or room code"></label><button class="secondary" id="online-join">Join room →</button></div><p id="online-error" role="alert"></p><p class="corner-tip">Return in this browser within 7 days. First turn is random.</p>`);
+ modal(`${closeButton()}<div class="eyebrow">PRIVATE FRIEND MATCH</div><h2>Play together.</h2><p>Share a code to play. No rewards. Card levels need both players signed in.</p>${friendRoom.saved()?'<button class="secondary" id="online-resume">Reconnect to my room →</button>':''}<div class="setup-grid"><label>YOUR NAME<input id="online-name" maxlength="24" placeholder="Your name" value="${esc(guestName())}"></label><label>GAME MODE<select id="online-objective"><option value="assault" ${setupObjective==='assault'?'selected':''}>General Assault</option><option value="heist" ${setupObjective==='heist'?'selected':''}>Core Heist</option></select></label><label>FRIEND LEVELS<select id="friend-format"><option value="baseline" ${friendFormat==='baseline'?'selected':''}>Equalized · printed stats</option><option value="friend-collection" ${friendFormat==='friend-collection'?'selected':''} ${!collectionUI?.authoritative||!collectionDecks().some(canEarn)?'disabled':''}>Owned levels &amp; evolutions</option></select></label><label>YOUR DECK<select id="online-deck">${friendDecks().map((d,i)=>'<option value="'+i+'" '+(d.id===activeDeck().id?'selected':'')+'>'+esc(d.name)+'</option>').join('')}</select></label><label>ARENA<select id="online-map">${C.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}</select></label></div><button class="primary" id="online-create">Create room →</button><div class="online-join"><label>INVITE LINK OR ROOM CODE<input id="online-code" value="${esc(invite)}" placeholder="Paste an invite link or room code"></label><button class="secondary" id="online-join">Join room →</button></div><p id="online-error" role="alert"></p><p class="corner-tip">Return in this browser within 7 days. First turn is random.</p>`);
  wireClose();$('[data-close]').onclick=()=>welcome('battle');$('#online-objective').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value;setupObjective=$('#online-objective').value;onlineIntro($('#online-code').value);$('#online-name').value=name;$('#online-map').value=map;};$('#friend-format').onchange=()=>{const name=$('#online-name').value,map=$('#online-map').value,code=$('#online-code').value;friendFormat=$('#friend-format').value;onlineIntro(code);$('#online-name').value=name;$('#online-map').value=map;};
  $('#online-create').onclick=e=>roomAction(e.currentTarget,async()=>{onlineEnabled=true;onlineView=null;await friendRoom.create({contentHash:E.CONTENT_HASH,objective:setupObjective,mapId:$('#online-map').value,name:$('#online-name').value,collectionFormat:friendFormat,deck:friendDecks()[Number($('#online-deck').value)]});});
  $('#online-join').onclick=e=>roomAction(e.currentTarget,async()=>{const raw=$('#online-code').value.trim();let code=raw;try{code=new URLSearchParams(new URL(raw).hash.slice(1)).get('room')||raw;}catch{}code=code.replace(/[\s·-]+/g,'').toUpperCase();if(!/^[A-F0-9]{16}$/.test(code))throw new Error('Enter an invite link or 16-character room code.');onlineEnabled=true;onlineView=null;await friendRoom.join(code,$('#online-name').value,friendFormat);});
@@ -547,7 +547,18 @@ function onlineResult(){
  $('#online-view-final').onclick=closeModal;$('#online-home').onclick=leaveOnline;}
 
 function openSignIn(create=false){if(standalonePractice){toast('Accounts are available in the hosted game.');return;}accountMode=create?'create':'signin';welcome('account');if(!matchMedia('(pointer:coarse)').matches)$('#acct-user')?.focus({preventScroll:true});}
-function openPlayEntry(){openBattleChoices(true);}
+// Guest names are local labels. Only Account can establish a signed-in identity.
+const guestNameKey='relay.guest-name.v1'
+const validUsername=name=>/^[A-Za-z0-9_-]{3,20}$/.test(name)
+function guestName(){
+ if(account.signedIn)return ''
+ try{const name=localStorage.getItem(guestNameKey);if(name&&validUsername(name))return name}catch{}
+ return ''
+}
+function openPlayEntry(){
+ if(!account.signedIn)return openSignIn()
+ toast(collectionError||'Reconnect to load your collection.')
+}
 // Only enroll new profiles. Existing profiles, replaying players and old saves
 // retain their menus. The school record is the source of truth for wins.
 const routePrefix='relay.first-route.v1:'
@@ -589,7 +600,7 @@ const milestones={decks:0,customize:0,'change-deck':0,'deck-previous':0,'deck-ne
  'home-more':0,'home-chests':0,'home-rewards':0,'home-achievements':0,
  'campaign-trail':1,factions:2,'play-friend':3,'quick-play':3,'home-ai-opponents':3,
  'home-arenas':4,'home-ranked':5}
-const aliases={'play-create':'campaign-trail','battle-campaign':'campaign-trail','battle-ranked':'home-ranked',
+const aliases={'battle-campaign':'campaign-trail','battle-ranked':'home-ranked',
  'setup-campaign':'campaign-trail','setup-friend':'play-friend'}
 function routeLock(dest){
  if(!routeReady||!enrolled)return ''
@@ -684,11 +695,9 @@ function returnFromFirstTutorial(){
  if(!firstTutorialReturn)return false;
  const resume=firstTutorialReturn;firstTutorialReturn=null;void resume();return true;
 }
-function openBattleChoices(guest=false){
- // Guests see the same sheet with the paths that work without a collection.
- guest=guest===true;
- if(!guest&&!requireCollection())return;
- const pending=guest?'idle':collectionUI?.ranked?.()?.status||'idle';
+function openBattleChoices(){
+ if(!requireCollection())return;
+ const pending=collectionUI?.ranked?.()?.status||'idle';
  const curve=(x,y,w,h,k)=>`M${x} ${y+h-4}V${y+k}Q${x} ${y+k*.35} ${x+w*.18} ${y+k*.14}Q${x+w*.33} ${y} ${x+w/2} ${y}Q${x+w*.67} ${y} ${x+w*.82} ${y+k*.14}Q${x+w} ${y+k*.35} ${x+w} ${y+k}V${y+h-4}Q${x+w} ${y+h} ${x+w-4} ${y+h}H${x+4}Q${x} ${y+h} ${x} ${y+h-4}Z`;
  const clip=(id,w,h,k)=>`<clipPath id="${id}" clipPathUnits="objectBoundingBox"><path transform="scale(${1/w} ${1/h})" d="${curve(0,0,w,h,k)}"/></clipPath>`;
  const arch=(id,w,h,k,art)=>`<span class="bp-arch" aria-hidden="true"><span class="bp-art" style="clip-path:url(#${id})">${art}</span><svg class="bp-frame" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${curve(0,0,w,h,k)}"/><path d="${curve(0,0,w,h,k)}"/><path d="${curve(0,0,w,h,k)}"/></svg></span>`;
@@ -696,27 +705,20 @@ function openBattleChoices(guest=false){
  const banner=(id,kind,mark,name,hint)=>`<button type="button" class="bp-banner bp-${kind}" id="${id}">${cloth(kind==='resume'?72:84)}<i class="bp-mark bp-${mark}" aria-hidden="true">${mark==='play'?'<svg viewBox="0 0 18 22"><path fill="#fff1d0" d="M0 0L18 11 0 22Z"/><path fill="#e9b15c" d="M0 22L18 11H0Z"/></svg>':''}</i><span class="bp-copy"><b>${name}</b> <small>${hint}</small></span>${mark==='play'?'':'<svg class="bp-chevron" viewBox="0 0 14 26" aria-hidden="true"><path d="M2 2L12 13 2 24"/></svg>'}</button>`;
  const ticket=(id,name,hint,art)=>`<button type="button" class="bp-ticket" id="${id}">${arch('bp-small',78,82,30,art)}<span class="bp-copy"><b>${name}</b> <small>${hint}</small></span></button>`;
  const target=(practiceTarget(CA.cmd_strike).match(/<svg[^>]*ferry-card-scene[\s\S]*?<\/svg>/)||[''])[0].replace(/viewBox="[^"]*"/,'viewBox="-1 12 72 75" preserveAspectRatio="xMidYMid slice"');
- const practice=ticket('battle-practice','Practice',guest?'No account needed':'Fixed stats',`<i class="bp-target">${target}</i>`);
- const actions=guest
-  ?banner('play-create','resume','play','Campaign','Save on this device')+banner('play-signin','ranked','crown','Sign in','Use your collection')
-  :(pending!=='idle'?banner('battle-resume','resume','play','Resume online battle',pending==='queued'?'Matchmaking in progress':'Saved to your account'):'')+banner('battle-ranked','ranked','crown','Ranked','Find an opponent');
- const tickets=guest?practice.replace('id="battle-practice"','id="play-practice"')
-  :ticket('battle-collection','Collection','Play a rival',`<i class="bp-sea"></i><i class="bp-leech">${Field.crewPortrait('leech')}</i><i class="bp-rook">${Field.crewPortrait('rook')}</i>`)+ticket('battle-campaign','Campaign','New factions','<i class="bp-map"></i>')+practice;
+ const practice=ticket('battle-practice','Practice','Fixed stats',`<i class="bp-target">${target}</i>`);
+ const actions=(pending!=='idle'?banner('battle-resume','resume','play','Resume online battle',pending==='queued'?'Matchmaking in progress':'Saved to your account'):'')+banner('battle-ranked','ranked','crown','Ranked','Find an opponent');
+ const tickets=ticket('battle-collection','Collection','Play a rival',`<i class="bp-sea"></i><i class="bp-leech">${Field.crewPortrait('leech')}</i><i class="bp-rook">${Field.crewPortrait('rook')}</i>`)+ticket('battle-campaign','Campaign','New factions','<i class="bp-map"></i>')+practice;
  // The hidden .fp-mural tells the older sheet dressing that this has its own art.
- modal(closeButton()+`<svg class="bp-defs" aria-hidden="true"><defs>${clip('bp-large',284,140,60)}${clip('bp-small',78,82,30)}</defs></svg><i class="fp-mural" hidden></i><div class="bp-body" data-user-text><div class="bp-scene" aria-hidden="true">${arch('bp-large',284,140,60,'<i class="bp-canal"></i><i class="bp-town"></i><i class="bp-foot"></i>')}<i class="bp-king"></i><i class="bp-rival">${Field.crewPortrait('matriarch')}</i></div><header class="bp-title"><small>RELAY · BATTLE</small><h2>Choose your battle</h2></header><div class="bp-main">${actions}</div><div class="bp-more"><p class="bp-divider"><span>${guest?'Play right away':'More ways to play'}</span></p><div class="bp-tickets">${tickets}</div></div><p class="bp-tip" role="status"></p></div>`,'match-sheet battle-picker'+(guest?' bp-guest':'')+(guest||pending!=='idle'?' bp-tall':''));
+ modal(closeButton()+`<svg class="bp-defs" aria-hidden="true"><defs>${clip('bp-large',284,140,60)}${clip('bp-small',78,82,30)}</defs></svg><i class="fp-mural" hidden></i><div class="bp-body" data-user-text><div class="bp-scene" aria-hidden="true">${arch('bp-large',284,140,60,'<i class="bp-canal"></i><i class="bp-town"></i><i class="bp-foot"></i>')}<i class="bp-king"></i><i class="bp-rival">${Field.crewPortrait('matriarch')}</i></div><header class="bp-title"><small>RELAY · BATTLE</small><h2>Choose your battle</h2></header><div class="bp-main">${actions}</div><div class="bp-more"><p class="bp-divider"><span>More ways to play</span></p><div class="bp-tickets">${tickets}</div></div><p class="bp-tip" role="status"></p></div>`,'match-sheet battle-picker'+(pending!=='idle'?' bp-tall':''));
  showRouteLocks($('.battle-picker'))
  const tip=$('.battle-picker .bp-tip');
  const connection=()=>{
   if(!tip.isConnected){removeEventListener('online',connection);removeEventListener('offline',connection);return;}
   if(navigator.onLine!==false&&trailHint()){tip.textContent=trailHint();return}
-  tip.textContent=guest?'Campaign progress stays in this browser. Sign in for ranked play and a separate online collection.':navigator.onLine===false?'You’re offline. Practice still works. Other battles need a connection.':'Collection and ranked rewards are saved to your account. Practice is unranked.';
+  tip.textContent=navigator.onLine===false?'You’re offline. Practice still works. Other battles need a connection.':'Collection and ranked rewards are saved to your account. Practice is unranked.';
  };
  addEventListener('online',connection);addEventListener('offline',connection);connection();
  returnHome=true;wireClose();
- if(guest){
-  $('#play-create').onclick=()=>campaignLink();$('#play-signin').onclick=()=>openSignIn(false);$('#play-practice').onclick=()=>setup(activeDeck().id,{practice:true,quick:true});
-  return;
- }
  if($('#battle-resume'))$('#battle-resume').onclick=()=>resumeAuthoritativeBattle();$('#battle-ranked').onclick=openRanked;$('#battle-collection').onclick=quickBattle;$('#battle-campaign').onclick=()=>campaignLink();$('#battle-practice').onclick=()=>setup(activeDeck().id,{practice:true});
 }
 function canonicalTransport(){
@@ -2559,7 +2561,7 @@ function matchAlias(t){
  if(onlineEnabled&&onlineView?.state){const player=onlineView.players?.[t];return player?presentPlayerName(player)+(player.isAI&&onlineView.kind==='ranked-ai'?' · AI':''):'';}
  if(t==='N'&&state.arenaRun)return arenaOpponent(state.arenaRun.stageId)?.name||'';
  if(t==='N'&&botAlias(state))return botAlias(state);
- if(t==='S'&&state.mode==='solo')return account.name||'';
+ if(t==='S'&&state.mode==='solo')return account.name||guestName();
  return '';
 }
 function presentEntry(onDone){
@@ -2910,7 +2912,7 @@ function syncAccount(){
  }).finally(renderProfileChip);
 }
 function profileChipHTML(){const fid=E.factionOf(activeDeck()),g=C.generals.find(x=>x.faction===fid),title=record.wins?esc(X.rank(record).name):'',status=!account.signedIn?(title?title+' · '+plural(record.wins,'win'):'<span class="st-long">Sign in to sync decks</span><span class="st-short">Sign in to sync</span>'):syncState==='saving'?'Saving…':syncState==='limit'?'Sync paused · '+syncLimit+' deck limit':syncState==='blocked'?'Sync paused':syncState==='offline'?'Offline · saved on this phone':title?title+' · synced':'Decks synced';
- return `<button id="profile" class="profile-chip" aria-label="Account: ${esc(account.signedIn?account.name:'Guest')}"><span class="avatar ${fid}">${robot(g.id,'S',46)}</span><span class="who"><b data-user-text>${esc(account.signedIn?account.name:'Guest')}</b><small>${status}</small></span></button>`;}
+ return `<button id="profile" class="profile-chip" aria-label="Account: ${esc(account.name||guestName()||'Guest')}"><span class="avatar ${fid}">${robot(g.id,'S',46)}</span><span class="who"><b data-user-text>${esc(account.name||guestName()||'Guest')}</b><small>${status}</small></span></button>`;}
 // Local record: wins against the bot, streaks and a cosmetic title. Kept on this device.
 function recordCardHTML(){const r=X.rank(record),f=Object.entries(record.byFaction).filter(([id])=>faction(id)).sort((a,b)=>b[1].games-a[1].games);return `<div class="record-card" data-user-text><div class="record-top"><span class="record-rank">${esc(r.name)}</span><span class="record-next">${record.games?(r.next?plural(r.toNext,'win')+' to '+esc(r.next):'Top title reached'):'Win a battle against the bot to earn your first title.'}</span></div><div class="record-stats"><div><b>${record.wins}</b><small>Wins</small></div><div><b>${record.games}</b><small>Battles</small></div><div><b>${record.streak}</b><small>Streak</small></div><div><b>${record.bestStreak}</b><small>Best streak</small></div></div>${f.length?`<div class="record-factions">${f.map(([id,v])=>`<span class="${id}">${inkIcon(factionIcon(id),16)} ${esc(faction(id).species||faction(id).name)} <b>${v.wins}/${v.games}</b></span>`).join('')}</div>`:''}${record.daily.wins?`<p class="record-note">Daily battles won: ${record.daily.wins} · best streak ${plural(record.daily.best,'day')}.</p>`:''}${record.fastestWin?`<p class="record-note">Fastest General Assault win: ${plural(record.fastestWin,'round')}.</p>`:''}<p class="record-note">Battles against the bot. Kept on this device.</p></div>`;}
 function syncMessage(){
@@ -2974,7 +2976,7 @@ const homeViews={
  const d=activeDeck(),f=faction(E.factionOf(d)),open=savedGame?.state.phase!=='ended'?savedGame?.state:null;
  const diff=difficultyProfile(settings.difficulty).name,A=setupObjective==='assault';
  const name=!account.signedIn?shortDeckName(d):collectionReady()&&collectionDecks().length?shortDeckName(d):'Choose a starter';
- const resumeGuest=canResumeGuestPractice();
+ const resumeGuest=canResumeGuestPractice(),nickname=guestName();
  const menuShort={battle:resumeGuest?'Resume practice':'Battle','home-ranked':'Ranked','campaign-trail':'Campaign','home-chests':'Chests','play-friend':'Friend','quick-play':'Custom','learn-tutorial':'Tutorial'};
  const menuPainted=menuPaintURL('home-menu-assets/panel.webp')!=='home-menu-assets/panel.webp';
  const hit=(klass,id,label)=>`<button type="button" class="art-hit ${klass}" id="${id}" aria-label="${esc(label)}"><span class="sr-only">${esc(label)}</span><span class="menu-fallback" aria-hidden="true">${esc(menuShort[id]||label)}</span></button>`;
@@ -2990,7 +2992,7 @@ const homeViews={
  <button id="home-ai-opponents"><span>AI opponents</span><small>20 rivals · fixed-stat practice</small></button>
  ${arenaRow()}
  <button id="customize">Build a deck</button><a class="home-privacy-link" href="./privacy/">Privacy Policy</a></div></details>
- <button type="button" id="home-account-entry" class="home-identity" data-signed="${account.signedIn?'yes':'no'}" aria-label="${account.signedIn?'Open your account':'Sign in or create your account'}">${account.signedIn?'Account':'Sign in'}</button>
+ <button type="button" id="home-account-entry" class="home-identity" data-signed="${account.signedIn?'yes':'no'}" aria-label="${account.signedIn?'Open your account':esc(nickname?nickname+' · Sign in or create your account':'Sign in or create your account')}">${account.signedIn?'Account':esc(nickname||'Sign in')}</button>
  <div class="home-menu-underlay" aria-hidden="true"></div><div class="arena-dry-hero" aria-hidden="true">${robot('mechanarch','S',178)}</div>
  <section class="home-command-menu" aria-label="Battle menu" ${menuPainted?'data-menu-painted':''}>
 
@@ -3289,7 +3291,7 @@ function welcome(tab=homeTab,unit=null,restore=null){
    describe:d=>({name:shortDeckName(d),faction:E.factionOf(d),factionName:faction(E.factionOf(d)).name})
   });
   $('.arena-row')?.addEventListener('click',()=>{arenaFromHome=true;});
-  $('#battle').onclick=()=>{if(startFromHarbor())return;if(canResumeGuestPractice()){resumeMatch();return;}if(!account.signedIn&&!standalonePractice){openPlayEntry();return;}if(collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
+  $('#battle').onclick=()=>{if(startFromHarbor())return;if(canResumeGuestPractice()){resumeMatch();return;}if(account.signedIn&&collectionUI?.authoritative){openBattleChoices();return;}if(savedGame&&savedGame.state.phase!=='ended')confirmBattle();else quickBattle();};
   $('#play-friend').onclick=()=>onlineIntro();$('#quick-play').onclick=()=>{returnHome=true;setup(activeDeck().id);};$('#home-ai-opponents')?.addEventListener('click',()=>{const south=activeDeck();openBotOpponents({modal,robot,content,objective:setupObjective,onBack:()=>welcome('battle'),onLaunch:(p,opts)=>start(botMatchOptions(p,{south,...opts}))});});
   $('#customize').onclick=()=>{returnHome=true;builderFrom='home';crewBuilder();};
  }
@@ -3535,10 +3537,11 @@ function wireAccount(){
  if($('[data-start-new]'))$('[data-start-new]').onclick=()=>{accountMode='create';welcome('account');$('#acct-user')?.focus();};
  $$('[data-account-mode]').forEach(el=>el.onclick=()=>{accountMode=el.dataset.accountMode;welcome('account');});
  if($('#pw-toggle'))$('#pw-toggle').onclick=()=>{const i=$('#acct-pass'),on=i.type==='password';i.type=on?'text':'password';const b=$('#pw-toggle');b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password');i.focus();};
+ if(accountMode==='create'&&$('#acct-user')&&!$('#acct-user').value)$('#acct-user').value=guestName()
  if($('#account-form'))$('#account-form').onsubmit=async e=>{e.preventDefault();const err=$('#account-error'),btn=$('#account-submit'),username=$('#acct-user').value.trim(),password=$('#acct-pass').value,create=accountMode==='create',recover=accountMode==='recover';
   const show=m=>{err.textContent=m;err.hidden=false;err.scrollIntoView({block:'nearest'});};err.hidden=true;
   const field=(id,m)=>{for(const k of ['acct-user','acct-pass']){const i=$('#'+k),f=$('#'+k+'-err');i.removeAttribute('aria-invalid');f.hidden=true;}if(!id)return false;const i=$('#'+id),f=$('#'+id+'-err');i.setAttribute('aria-invalid','true');f.textContent=m;f.hidden=false;i.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return true;};field();
-  if(!/^[A-Za-z0-9_-]{3,20}$/.test(username))return field('acct-user','Usernames are 3–20 letters, numbers, - or _.');
+  if(!validUsername(username))return field('acct-user','Usernames are 3–20 letters, numbers, - or _.');
   if((create||recover)&&password.length<8)return field('acct-pass','Passwords need at least 8 characters.');if(!password)return field('acct-pass','Enter your password.');
   btn.disabled=true;btn.textContent=recover?'Recovering…':create?'Creating…':'Signing in…';
   try{const local={decks:[],activeDeck:{}},p=recover?await account.recoverPassword({username,recoveryKey:$('#acct-recovery')?.value,password}):create?await account.signUp({username,password},local):await account.signIn({username,password},local);School.attach(account,create);if(create&&enrolled)enrollRoute();location.assign(location.pathname+'?onboarding=1'+(new URLSearchParams(location.search).get('play')==='ranked'?'&play=ranked':new URLSearchParams(location.search).get('entry')==='campaign'?'&entry=campaign':''));}
@@ -5023,6 +5026,35 @@ function showFinalTile(name,reason,again,home,normal=false){
  if(normal)focusFallenGeneral()
 }
 
+function offerGuestName(){
+ const form=document.createElement('form')
+ form.id='first-name'
+ form.innerHTML=`<label for="guest-name">Choose your username</label>
+ <input id="guest-name" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="name-note" placeholder="Username">
+ <small id="name-note" aria-live="polite">Optional · Saved on this device</small>`
+ $('.win-scene .ws-reason').replaceWith(form)
+ const input=$('#guest-name'),note=$('#name-note'),hint=note.textContent
+ function error(message){
+  note.textContent=message
+  input.setAttribute('aria-invalid','true')
+  input.focus()
+ }
+ input.oninput=()=>{input.removeAttribute('aria-invalid');note.textContent=hint}
+ form.onsubmit=e=>{e.preventDefault();$('#next-training').click()}
+ for(const button of $$('.win-scene .ws-actions button')){
+  const go=button.onclick
+  button.onclick=()=>{
+   const name=input.value.trim()
+   if(name){
+    if(!validUsername(name))return error('Use 3–20 letters, numbers, _ or -')
+    if(School.ownerChanged())return error('Account changed. Reload to continue.')
+    try{localStorage.setItem(guestNameKey,name)}
+    catch{return error('Couldn’t save. Clear the name to skip.')}
+   }
+   go()
+  }
+ }
+}
 function finishTutorial(){
  const {n,firstWin}=tutorial,win=state.winner==='S'
  if(!settleTutorial())return
@@ -5030,7 +5062,7 @@ function finishTutorial(){
  const gated=!!firstTutorialReturn&&!School.graduated(),next=win?Training.nextLesson(n):null
  const openDecks=firstWin&&n===1&&School.battlesPlayed()===0
  const reason=next?(openDecks?'Decks unlocked! Try your deck in a regular battle to open Campaign.':'Next · '+battles[next-1]):outcomeReason('S')
- if(win&&fallenGeneralHex()){
+ if(win&&(openDecks||fallenGeneralHex())){
   showFinalTile(battles[n-1],reason,()=>startTutorial(n),()=>exitTutorial())
   const primary=$('#retry-training')
   if(openDecks){
@@ -5039,6 +5071,10 @@ function finishTutorial(){
    primary.onclick=()=>{onGraduation=null;exitTutorial();if(!tutorial)navigateWelcome('decks')}
    $('#training-home').insertAdjacentHTML('beforebegin','<button class="ws-home ws-replay" id="optional-tactics">Battle Tactics</button>')
    $('#optional-tactics').onclick=()=>startTutorial(next,readTutorial(next))
+   if(!account.signedIn&&!guestName()){
+    primary.querySelector('.ws-play-label').textContent='Open Decks'
+    offerGuestName()
+   }
   }else if(next&&!onGraduation){
    primary.id='next-training'
    primary.querySelector('.ws-play-label').textContent=battles[next-1]
