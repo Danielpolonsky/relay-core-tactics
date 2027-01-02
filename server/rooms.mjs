@@ -109,7 +109,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
     const rules={objective,...(objective==='assault'&&E.C.familyVersion===1?{familyVersion:1}:{})};
     const room={id,revision:0,phase:'lobby',...rules,mapId:body.mapId,createdAt:now(),expiresAt:now()+TTL,contentHash:underRules(rules,()=>E.CONTENT_HASH),players:{S:{name:cleanName(body.name),tokenHash:hash(token),deck:deckFor(body.deck,rules)},N:null},state:null,receipts:[]};
     if(body.collectionFormat&&body.collectionFormat!=='baseline'){
-     requireThat(collectionService,400,'Collection matches are not available on this server.');try{room.progression=collectionService.policy(body.collectionFormat);Object.assign(room.players.S,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(400,err.message);}}
+     requireThat(collectionService,400,'Collection matches are not available on this server.');try{room.progression=collectionService.policy(body.collectionFormat);Object.assign(room.players.S,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(err.status>=500?err.status:400,err.message);}}
     const result=await store.set(key,JSON.stringify(room),{onlyIfNew:true});
     if(!result.modified)return resumeHost((await store.getWithMetadata(key,{type:'json'}))?.data);
     return response(playerView(room,'S'),201);
@@ -119,7 +119,7 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
    const room=entry.data;requireThat(room.expiresAt>now(),410,'This room has expired. Create a new one.');checkRoom(room);
    let seat=seatFor(room,token);
    if(op==='join'&&seat)return response(playerView(room,seat));
-   if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');if(body.collectionFormat!==room.progression.kind)return response({error:'Confirm this room’s collection format first.',requiredCollectionFormat:room.progression.kind},409);try{Object.assign(room.players.N,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(400,err.message);}}seat='N';}
+   if(op==='join'&&!seat){requireThat(room.phase==='lobby'&&!room.players.N,409,'Both player seats are taken.');room.players.N={name:cleanName(body.name),tokenHash:hash(token),deck:null};if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');if(body.collectionFormat!==room.progression.kind)return response({error:'Confirm this room’s collection format first.',requiredCollectionFormat:room.progression.kind},409);try{Object.assign(room.players.N,await collectionService.seat(request,room.progression.kind,body.selectedBranches));}catch(err){fail(err.status>=500?err.status:400,err.message);}}seat='N';}
    else requireThat(seat,403,'This browser does not own a player seat in that room.');
    if(op==='get')return response(playerView(room,seat));
    let command,receipt;
@@ -134,12 +134,12 @@ export function createRoomsHandler(store,{now=()=>Date.now(),random=randomBytes,
    if(op!=='join')requireThat(Number.isInteger(body.revision)&&(body.revision===room.revision||conceding),409,'The room changed. Syncing the latest position.');
    if(op==='deck'){
     requireThat(room.phase==='lobby',409,'The match already started.');room.players[seat].deck=deckFor(body.deck,room);room.players[seat].name=cleanName(body.name||room.players[seat].name);
-    if(room.progression?.kind==='friend-equalized'&&body.selectedBranches){requireThat(collectionService,409,'Collection service unavailable.');try{Object.assign(room.players[seat],await collectionService.seat(request,'friend-equalized',body.selectedBranches));}catch(err){fail(400,err.message);}}
+    if(room.progression?.kind==='friend-equalized'&&body.selectedBranches){requireThat(collectionService,409,'Collection service unavailable.');try{Object.assign(room.players[seat],await collectionService.seat(request,'friend-equalized',body.selectedBranches));}catch(err){fail(err.status>=500?err.status:400,err.message);}}
    }else if(op==='start'){
     requireThat(seat==='S',403,'Only the host can start the match.');requireThat(room.phase==='lobby'&&room.players.S.deck&&room.players.N?.deck,409,'Both players must choose a deck first.');
     // Revalidate both persisted recipes before createMatch can complete any cards.
     for(const team of ['S','N'])deckFor(room.players[team].deck,room);
-    let progression=null;if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');try{progression=await collectionService.resolve(room);}catch(err){fail(409,err.message);}}
+    let progression=null;if(room.progression){requireThat(collectionService,409,'Collection service unavailable.');try{progression=await collectionService.resolve(room);}catch(err){fail(err.status>=500?err.status:409,err.message);}}
     room.state=underRules(room,()=>E.createMatch({familyVersion:room.familyVersion??0,progression,deploymentMode:'paid',south:room.players.S.deck,north:room.players.N.deck,objective:room.objective,mapId:room.mapId,mode:'online',seed:random(4).readUInt32LE(),firstTeam:random(1)[0]%2?'S':'N'}));room.contentHash=room.state.contentHash;room.phase='playing';E.invariants(room.state);
    }else if(op==='command'){
     requireThat(room.phase==='playing'&&room.state?.phase==='actions',409,'This match is not active.');

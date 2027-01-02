@@ -10,7 +10,7 @@ import {viewAchievements} from '../dist/progression/achievements.js';
 import {safeKey,copy,requireRule as need} from '../dist/progression/catalog.js';
 import {createChestService,createChestHandler,createAuthoritativeCollectionStore} from './chest-service.mjs';
 import {createRewardMatchJournal,accountKey} from './reward-match-journal.mjs';
-import {createRankedMatchmaker,RANKED_AI_FALLBACK_MS} from './ranked-matchmaker.mjs';
+import {createRankedMatchmaker,RANKED_AI_FALLBACK_MS,SEARCH_CLOSED} from './ranked-matchmaker.mjs';
 import {rankedBattleMap,rankedBotSelection} from './ranked-ai.mjs';
 import {createCollectionRoomService} from './collection-match-policy.mjs';
 import {currentRules,requireCurrentClient,compatibleRoom,refreshMessage} from '../dist/family/online-rules.js';
@@ -34,7 +34,8 @@ async function verifiedAccount(request,accounts){
  const auth=request.headers.get('authorization');
  check(typeof auth==='string'&&auth.length<=180,401,'Sign in to Relay');
  const r=await accounts(new Request(new URL('/api/accounts',url),{headers:{authorization:auth}}));
- check(r.ok,401,'Sign in to Relay');const profile=await r.json(),owner=profile.username?.toLowerCase();
+ // A failed lookup says nothing about the session. Clients drop a saved move on 401.
+ check(r.status<500,503,'Account service unavailable. Retry.');check(r.ok,401,'Sign in to Relay');const profile=await r.json(),owner=profile.username?.toLowerCase();
  check(accountKey(owner),401,'Verified account unavailable');return {owner,account:profile};
 }
 async function parse(request){
@@ -42,7 +43,7 @@ async function parse(request){
  let x;try{x=JSON.parse(body);}catch{fail(400,'Invalid JSON');}
  check(x&&typeof x==='object'&&!Array.isArray(x),400,'Invalid request');return x;
 }
-const queuedView=x=>({status:'queued',arenaId:x.arenaId,queuedAt:x.queuedAt,fallbackAt:x.queuedAt+RANKED_AI_FALLBACK_MS,expiresAt:x.expiresAt});
+const queuedView=x=>({status:'queued',...(x.search===undefined?{}:{search:x.search}),arenaId:x.arenaId,queuedAt:x.queuedAt,fallbackAt:x.queuedAt+RANKED_AI_FALLBACK_MS,expiresAt:x.expiresAt});
 const activeView=x=>({status:x.status==='abandoned'?'abandoned':'matched',kind:x.kind,stageId:x.stageId,arenaId:x.arenaId,botOpponentId:x.botOpponentId??null,matchId:x.matchId,phase:x.status==='ended'?'ended':x.status==='abandoned'?'abandoned':'playing'});
 function safeProfile(p){
  const out=Object.fromEntries(profileFields.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
@@ -122,7 +123,7 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    profile.commandReceipts=[...history,{id:data.requestId,hash,receipt:copy(receipt)}].slice(-MUTATION_HISTORY);
    return {profile,receipt};
   });
-  return {revision:tx.profile.revision,receipt:tx.receipt};
+  return {revision:tx.profile.revision,requestId:data.requestId,receipt:tx.receipt};
   }finally{if(arenaLock)await queue.unlockArenaEntry(owner,data.requestId);}
  }
  async function settleAndNote(owner,id){
@@ -196,13 +197,19 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
   if(!x||x.status==='queued')return;
   if(x.status==='ended'||x.status==='abandoned')await leave(owner);
  }
+ // Only an account with nothing to play gets a number for its next search.
+ async function searchable(owner,view){return ['idle','abandoned'].includes(view.status)?{...view,search:await queue.nextSearch(owner)}:view;}
  async function beginQueue(owner,account,data){
+  // A closed search changes nothing, not even a finished result still on the list.
+  if(data.search!==undefined&&!await queue.canSearch(owner,data.search)){
+   const now=await queue.getEntry(owner);check(now,409,SEARCH_CLOSED);return assigned(owner,now);
+  }
   await clearFinished(owner);
   const p=await enroll(owner),a=rankedArenaForProfile(p);
   const old=await queue.getEntry(owner);
   if(old&&old.status!=='queued'){check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return assigned(owner,old);}
   const deck=lockedDeck(d,p,account,data.deckId);
-  await queue.reap(settleAndNote);return assigned(owner,await queue.queue(owner,{deck,name:account.username,arenaId:a.id}));
+  await queue.reap(settleAndNote);return assigned(owner,await queue.queue(owner,{deck,name:account.username,arenaId:a.id,search:data.search}));
  }
  async function beginSolo(owner,account,data){
   await clearFinished(owner);
@@ -249,14 +256,14 @@ export function createProgressionAuthority({store,accountsHandler,catalog,policy
    const entry=await queue.getEntry(owner);
    if(entry?.status==='queued'||isRanked(entry))requireCurrentClient(request);
    const current=entry?.status==='queued'?await queue.poll(owner):entry;
-   return assigned(owner,current,{advance:new URL(request.url).searchParams.get('snapshot')!=='1'});
+   return searchable(owner,await assigned(owner,current,{advance:new URL(request.url).searchParams.get('snapshot')!=='1'}));
   }
   const a=await parse(request);
   if(a.op==='queue'||a.op==='cancel'||a.op==='leave'&&isRanked(await queue.getEntry(owner)))requireCurrentClient(request);
-  if(a.op==='queue'&&strictKeys(a,['op'],['deckId'])&&(a.deckId===undefined||safeKey(a.deckId)))return beginQueue(owner,account,a);
+  if(a.op==='queue'&&strictKeys(a,['op'],['deckId','search'])&&(a.deckId===undefined||safeKey(a.deckId))&&(a.search===undefined||nat(a.search)))return beginQueue(owner,account,a);
   if(a.op==='start'&&strictKeys(a,['op','mode'],['deckId','stageId'])&&['solo','campaign','arena'].includes(a.mode)&&
    (a.deckId===undefined||safeKey(a.deckId))&&(a.mode==='solo'?a.stageId===undefined:safeKey(a.stageId)))return beginSolo(owner,account,a);
-  if(a.op==='cancel'&&strictKeys(a,['op'])){await queue.cancel(owner);return {status:'idle'};}
+  if(a.op==='cancel'&&strictKeys(a,['op'],['search'])&&(a.search===undefined||nat(a.search)))return searchable(owner,await assigned(owner,await queue.cancel(owner,a.search)));
   if(a.op==='leave'&&strictKeys(a,['op']))return leave(owner);
   if(a.op==='command')return command(owner,a,request);
   if(a.op==='advance'&&strictKeys(a,['op','matchId','revision'])&&matchToken(a.matchId)&&nat(a.revision)){

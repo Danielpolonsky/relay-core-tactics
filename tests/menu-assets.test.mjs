@@ -60,8 +60,8 @@ for(const [version,orders,count] of [['legacy',content.cards.filter(c=>!c.fort&&
  assert.equal(positions.size,104+count);
 });
 test('updated offline worker reuses only the exact public predecessor, retains all unchanged game runtime paths, and bounds installs',async()=>{
- const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.12-0a637d54623d43fa';
- assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.13-e595ad761e0c7804'"));
+ const code=readFileSync(at('sw.js'),'utf8'),prior='relay-ferry-v0.15.13-e595ad761e0c7804';
+ assert(code.includes("const PRIOR='"+prior+"'"));assert(code.includes("const VERSION='relay-ferry-v0.15.14-f490c901b6cde333'"));
  async function install(cacheKey){
   const handlers={},fetched=new Set(),copied=new Set();let total=0,max=0,activated=false;
   const old={match:async path=>({path})},next={put:async path=>copied.add(path),add:async req=>{
@@ -76,7 +76,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
  const exact=await install(prior);
  // Check the actual public predecessor independently of the two hand-maintained
  // lists. Source archives and shallow clones still use the fixture below.
- const cwd=fileURLToPath(at('')),base='36e4acc81531e287a86069c7a966c4cfdbeb2980';
+ const cwd=fileURLToPath(at('')),base='7caa10984021e962e2e347504ba7e46f422626e2';
  const git=(...args)=>spawnSync('git',args,{cwd,encoding:'utf8'});
  if(git('cat-file','-e',base+':dist/sw.js').status===0){
   const diff=git('diff','--relative','--no-renames','--name-only','-z','--diff-filter=M',base,'--','.');
@@ -86,7 +86,7 @@ test('updated offline worker reuses only the exact public predecessor, retains a
    assert(!exact.copied.has(path)&&!(path.endsWith('index.html')&&exact.copied.has(directory)),'changed asset reused from '+prior+': '+path);
   }
  }
- const refreshed=["./","app.js","ferry/bug-report.js","ferry/crew/lesson-stills.js","ferry/crew/live.js","ferry/crew/rigs.js","ferry/deck-king.webp","ferry/hud.js","ferry/print.js","ferry/results.js","ferry/tutor.css","ferry/tutor.js","ferry/tutor/bubble-wide.webp","ferry/tutor/bubble.webp","ferry/tutor/cloth.webp","ferry/tutor/glove.webp","ferry/tutor/rod.webp","ferry/tutor/roll.webp","ferry/tutor/sign-open.webp","ferry/tutor/sign.webp","ferry/tutor/tag.webp","ferry/tutor/wick-arm.webp","ferry/tutor/wick-body.webp","ferry/tutor/wick-eyes.webp","ferry/tutor/wick-eyeshappy.webp","ferry/tutor/wick-grip.webp","ferry/tutor/wick-head.webp","ferry/tutor/wick-tub.webp","ferry/tutor/wick-tubback.webp","ferry/world.js","index.html","onboarding.js","training-view.js","training.js"];
+ const refreshed=["ferry/bug-report.js","ferry/world.js"];
  // A changed board rig is neither installed nor carried over: the next match fetches it.
  const rigs=refreshed.filter(p=>p.startsWith('rigs/'));for(const p of rigs)assert(!exact.fetched.has(p)&&!exact.copied.has(p),p);
  assert.deepEqual([...exact.fetched].sort(),refreshed.filter(p=>!rigs.includes(p)).sort(),'no unrelated art or pack is refreshed');

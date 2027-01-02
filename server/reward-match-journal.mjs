@@ -112,7 +112,7 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   const family=kind==='campaign'&&(initial.familyVersion!==undefined||engine.C?.familyVersion===1);
   if(family)verifyFamilySetup(initial,engine,catalog,south,north);
   const r={version:family?2:1,id,authorizationHash,kind,stageId:stagedId,arenaId,botOpponentId:rankedAI?spec.botOpponentId:null,botLevel,participants:{S,N},initial,state:initial,contentHash:engine.CONTENT_HASH,createdAt,revision:0,log:[],receipts:{},endedAt:null};
-  const encoded=encodeJournal(r);check(recordBytes(encoded)<=rowByteBudget-512,503,'Match setup exceeds storage budget');
+  const encoded=encodeJournal(r);check(recordBytes(encoded)<=rowByteBudget-512,'Match setup exceeds storage budget',503);
   const wrote=await store.set(key(id),encoded,{onlyIfNew:true});
   if(!wrote.modified){const fresh=(await get(id)).record;check(fresh.authorizationHash===authorizationHash,'Match authorization already consumed with different locked setup',409);return receipt(fresh);}
   return receipt(r);
@@ -124,7 +124,7 @@ export function createRewardMatchJournal({store,engine,catalog,loadAccountCollec
   const encoded=encodeJournal(next);
   // Always leave room for retirement metadata on new writes. Historical rows
   // could be above today's soft budget, yet still fit the actual D1 row limit.
-  check(recordBytes(encoded)<2_000_000,503,'Match storage capacity reached');
+  check(recordBytes(encoded)<2_000_000,'Match storage capacity reached',503);
   const wrote=await store.set(key(id),encoded,{onlyIfMatch:etag});
   if(!wrote.modified)fail('Concurrent match command; refresh',409);
   return receipt(next);

@@ -60,8 +60,10 @@ export function validateChestLedger(profile,c){
   if(x.status==='opened'){
    need(nat(x.openedAt)&&x.openedAt>=x.earnedAt&&x.reveal?.chestId===id&&x.reveal.openedAt===x.openedAt&&Array.isArray(x.reveal.cards)&&x.reveal.cards.length===x.sealedDrops.length&&x.reveal.generalXP?.alreadyAwarded===true&&x.reveal.generalXP.xpGranted===x.experience.xpGranted,'Invalid opened chest receipt');
    for(const [i,row]of x.reveal.cards.entries()){
+    // The name, rarity and faction are as shown on that day. A later change to
+    // the card must not make the whole collection unreadable.
     const d=x.sealedDrops[i],actual=card(c,row.id);
-    need(row.id===d.id&&row.count===d.count&&row.name===actual.name&&row.rarity===actual.rarity&&row.faction===actual.faction&&row.kind===actual.kind&&nat(row.copiesAdded)&&nat(row.wildcardsAdded)&&typeof row.recruited==='boolean','Opened reward differs from sealed cards');
+    need(row.id===d.id&&row.count===d.count&&['name','rarity','faction'].every(k=>typeof row[k]==='string')&&row.kind===actual.kind&&nat(row.copiesAdded)&&nat(row.wildcardsAdded)&&typeof row.recruited==='boolean','Opened reward differs from sealed cards');
    }
   }
   need(x.status==='opened'||!x.reveal,'An unopened chest may not contain a reveal receipt');

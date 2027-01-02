@@ -109,7 +109,7 @@ export function createChestHandler({service,accountsHandler}={}){
    check(!request.headers.get('origin')||request.headers.get('origin')===url.origin,403,'Use Relay from its own site');
    const auth=request.headers.get('authorization');check(auth&&auth.length<=180,401,'Sign in to Relay');
    const verifier=await accountsHandler(new Request(new URL('/api/accounts',url),{headers:{authorization:auth}}));
-   check(verifier.ok,401,'Sign in to Relay');
+   check(verifier.status<500,503,'Account service unavailable. Retry.');check(verifier.ok,401,'Sign in to Relay');
    const account=(await verifier.json()).username?.toLowerCase();check(accountKey(account),401,'Verified account unavailable');
    if(request.method==='GET')return response(await service.getChests(account));
    const raw=await request.text();check(raw.length<=2048,413,'Request too large');

@@ -11,7 +11,8 @@ import {rankedBattleMap} from './ranked-ai.mjs';
 export const RANKED_AI_FALLBACK_MS=25_000;
 const OPPONENT_READS=24;
 const KEY='ranked-queue/v1',QUEUE_LEASE=120_000,EXPAND_AFTER=12_000,DEFAULT_LIMIT=512,
- RANK_IDLE=RANKED_IDLE_MS,SOLO_IDLE=24*60*60_000,RESULT_RETENTION=7*24*60*60_000;
+ SEARCH_TTL=35_000,CLOCK_SKEW=5_000,RANK_IDLE=RANKED_IDLE_MS,SOLO_IDLE=24*60*60_000,RESULT_RETENTION=7*24*60*60_000,RESULT_GRACE=2*60_000;
+export const SEARCH_CLOSED='That search was already closed. Search again.';
 const owned=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const put=(o,k,v)=>Object.defineProperty(o,k,{value:v,writable:true,enumerable:true,configurable:true});
 const day=ms=>new Date(ms).toISOString().slice(0,10);
@@ -30,16 +31,39 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   const q=old?.data||empty();check(q.version===1&&q.entries&&q.tickets,503,'Matchmaking data unavailable');
   return {q,etag:old?.etag??null};
  }
+ // Nothing is owed on these. They only let a returning player see the result.
+ const finished=x=>x.status==='abandoned'||x.status==='ended'&&x.settled===true;
  function expired(x,at){
   return stale(x)||(['queued','changing-arena'].includes(x.status)&&x.expiresAt<=at)||
-   ((x.status==='abandoned'||x.status==='ended'&&x.settled===true)&&x.updatedAt+RESULT_RETENTION<=at);
+   finished(x)&&x.updatedAt+RESULT_RETENTION<=at;
  }
+ // A search names a number this service issued to an idle account. Each number
+ // enters the queue once, can be closed by name, and dies soon after the page
+ // must have given up (15 s for the number, then 15 s for the search). A slow
+ // request therefore cannot start a match that its player already left.
+ // Requests without a number come from older pages and keep their old rules.
+ const closedAt=(q,owner)=>owned(q.closed??{},owner)??0;
+ const searchOpen=(q,owner,search,at)=>search>closedAt(q,owner)&&search>at-SEARCH_TTL&&search<=at+CLOCK_SKEW;
+ const close=(q,owner,search)=>{if(search>closedAt(q,owner))put(q.closed??={},owner,search);};
  function cleanup(q,at){
+  if(q.closed){
+   for(const [owner,x] of Object.entries(q.closed))if(x<=at-2*SEARCH_TTL)delete q.closed[owner];
+   if(!Object.keys(q.closed).length)delete q.closed;
+  }
   for(const [owner,x] of Object.entries(q.entries)){
    if(expired(x,at))delete q.entries[owner];
   }
   const referenced=new Set(Object.values(q.entries).filter(x=>x.ticketId).map(x=>x.ticketId));
   for(const k of Object.keys(q.tickets))if(!referenced.has(k))delete q.tickets[k];
+ }
+ // Kept results must not stop other accounts from playing. Drop the oldest
+ // first, but leave a fresh one long enough for both clients to read it.
+ const finishedAt=x=>x.settledAt??x.updatedAt;
+ function makeRoom(q,at){
+  const extra=Object.keys(q.entries).length-maxEntries+1;if(extra<=0)return;
+  const old=Object.entries(q.entries).filter(([,x])=>finished(x)&&finishedAt(x)+RESULT_GRACE<=at).sort((a,b)=>finishedAt(a[1])-finishedAt(b[1]));
+  for(const [owner] of old.slice(0,extra))delete q.entries[owner];
+  cleanup(q,at);
  }
  async function transaction(fn){
   for(let i=0;i<18;i++){
@@ -133,13 +157,18 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   else delete me.scanNext;
   return copy(me);
  }
- async function queue(owner,{deck,name,arenaId}){
+ async function nextSearch(owner){return Math.max(now(),closedAt((await load()).q,owner)+1);}
+ async function canSearch(owner,search){return searchOpen((await load()).q,owner,search,now());}
+ async function queue(owner,{deck,name,arenaId,search}){
   check(accountKey(owner)&&safeKey(arenaId),400,'Invalid queue account');
   return transaction(async(q,at)=>{
    const old=owned(q.entries,owner);
+   if(search!==undefined&&!searchOpen(q,owner,search,at)){check(old,409,SEARCH_CLOSED);return copy(old);}
    if(old&&old.status!=='queued'){check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return copy(old);}
+   if(!old)makeRoom(q,at);
    check(old||Object.keys(q.entries).length<maxEntries,503,'Matchmaking is full. Retry shortly.');
-   put(q.entries,owner,{status:'queued',...stamp,deck:copy(deck),name,arenaId,scanNext:old?.scanNext,
+   if(search!==undefined)close(q,owner,search);
+   put(q.entries,owner,{status:'queued',...stamp,...(search===undefined?{}:{search}),deck:copy(deck),name,arenaId,scanNext:old?.scanNext,
     queuedAt:old?.queuedAt??at,expiresAt:at+QUEUE_LEASE,updatedAt:at});
    return seek(q,owner,at);
   });
@@ -152,9 +181,17 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
    return seek(q,owner,at);
   });
  }
- async function cancel(owner){
-  return transaction(q=>{
+ // Naming the search makes cancelling safe in any order: it also stops that
+ // request if it has yet to arrive, and never touches a newer search. Returns
+ // what the account really has now, so a match found first is not hidden.
+ async function cancel(owner,search){
+  return transaction((q,at)=>{
    const x=owned(q.entries,owner);
+   if(search!==undefined){
+    check(search<=at+CLOCK_SKEW,400,'Invalid search');close(q,owner,search);
+    if(x?.status!=='queued'||x.search>search)return copy(x);
+    delete q.entries[owner];return null;
+   }
    check(!x||x.status==='queued',409,'A match has already been found. Resume or concede the battle.');
    if(x)delete q.entries[owner];
   });
@@ -162,6 +199,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
  async function startSolo(owner,spec){
   return transaction((q,at)=>{
    const old=owned(q.entries,owner);if(old){check(old.status!=='queued',409,'Cancel your ranked search first');check(old.status!=='changing-arena',409,'Arena entry is changing; retry shortly');return copy(old);}
+   makeRoom(q,at);
    check(Object.keys(q.entries).length<maxEntries,503,'Matchmaking is full. Retry shortly.');
    return reserve(q,at,[owner],spec);
   });
@@ -188,7 +226,7 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   return transaction(q=>{const x=owned(q.entries,owner);if(x?.status==='changing-arena'&&x.requestId===requestId)delete q.entries[owner];});
  }
  async function noteSettlement(owner,matchId){
-  return transaction(q=>{const x=owned(q.entries,owner);if(x?.matchId===matchId&&x.status==='ended')x.settled=true;});
+  return transaction((q,at)=>{const x=owned(q.entries,owner);if(x?.matchId===matchId&&x.status==='ended'&&!x.settled){x.settled=true;x.settledAt=at;}});
  }
  async function release(owner,matchId){
   return transaction(q=>{
@@ -232,6 +270,6 @@ export function createRankedMatchmaker({store,collections,rankedArenaForProfile,
   if(!owners.every(owner=>activeFor(owned(q.entries,owner),t)&&owned(q.entries,owner)?.status==='matched'))return null;
   return copy(t.spec);
  }
- return {queue,poll,cancel,startSolo,mark,release,getEntry,ticketById,authorizeStart,
+ return {queue,poll,cancel,nextSearch,canSearch,startSolo,mark,release,getEntry,ticketById,authorizeStart,
   reap,expire,activeFor,windowFor,noteSettlement,lockArenaEntry,unlockArenaEntry,setJournal:j=>{journal=j;}};
 }

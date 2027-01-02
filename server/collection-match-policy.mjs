@@ -7,6 +7,8 @@ import {rankedArena,rankMatchArena} from './release-economy.mjs';
 import {requireRule as need} from '../dist/progression/catalog.js';
 import {createOwnershipPolicy} from '../dist/progression/ownership.js';
 import * as E from '../dist/engine.js';
+// A failed read is temporary. Rooms must not report it as a rejected seat.
+const unavailable=message=>Object.assign(Error(message),{status:503});
 export async function resolveRoomProgression({catalog,policy,room,loadAccountCollection,arenaCaps=ARENA_CAPS,equalLevel=catalog.rules.maxLevel,strictOwnership=false}){
  if(!policy||policy.kind==='baseline')return null;
  need(room?.players?.S?.deck&&room?.players?.N?.deck,'Both decks must be locked before progression');
@@ -16,7 +18,7 @@ export async function resolveRoomProgression({catalog,policy,room,loadAccountCol
  const rules=run=>legacy?E.withLegacy(run):run();
  const profiles={};if(kind!=='friend-equalized')for(const team of ['S','N']){
   const account=room.players[team].verifiedAccountId;need(account&&loadAccountCollection,'Verified collections required; use equalized play for guests');
-  const fromServer=await loadAccountCollection(account);need(fromServer,'Verified collection unavailable; no client fallback');
+  let fromServer;try{fromServer=await loadAccountCollection(account);}catch(err){throw err.status?err:unavailable('Collection unavailable. Retry.');}need(fromServer,'Verified collection unavailable; no client fallback');
   profiles[team]=validateCollection(fromServer,catalog);
   if(strictOwnership)rules(()=>{const access=createOwnershipPolicy({catalog,engine:E,profile:profiles[team],owner:'server'});need(access.canPlay(room.players[team].deck,{objective:room.objective}),'Choose an unlocked faction and owned cards for collection play');});
  }
@@ -74,6 +76,7 @@ export function createCollectionRoomService({catalog,accountsHandler,loadAccount
   need(kind==='friend-collection'&&accountsHandler&&loadAccountCollection,'Full collection is unavailable');
   const session=request.headers.get('x-relay-account-session');need(session&&session.length<=180,'Sign in to Relay for your full collection');
   const r=await accountsHandler(new Request(new URL('/api/accounts',request.url),{headers:{authorization:'Bearer '+session}}));
+  if(r.status>=500)throw unavailable('Account service unavailable. Retry.');
   need(r.ok,'Sign in to Relay for your full collection');const profile=await r.json();need(typeof profile.username==='string'&&profile.username.length<=20,'Relay account unavailable');
   return {verifiedAccountId:profile.username.toLowerCase()};
  }
