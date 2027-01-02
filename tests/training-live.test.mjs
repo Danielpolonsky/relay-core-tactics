@@ -1,11 +1,13 @@
-// Version 3 lessons run on the live rules. Walk every guided choice a learner can make.
+// Version 3 checkpoints still resume. Walk every guided choice they can make.
+// The battles new players get are covered in onboarding.test.mjs.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import * as E from '../dist/engine.js'
-import {createTraining,current,advance,allowed,LESSONS,lessonVersion,nextLesson} from '../dist/training.js'
+import {createTraining,current,advance,allowed,scripted} from '../dist/training.js'
 
 E.configureClient(JSON.parse(fs.readFileSync(new URL('../dist/content.json',import.meta.url))))
+const LESSONS=scripted[3]
 const K='S:zip',R='S:ram',matriarch='N:matriarch',wintermere='N:wintermere'
 const held=(s,def)=>s.players.S.hand.find(id=>s.cardInstances[id].definitionId===def)
 const jab=(actorId,targetId)=>({type:'basic',action:'jab',actorId,targetId})
@@ -34,13 +36,10 @@ function ends(n,seed=21){
  return out
 }
 
-test('Only two lessons remain for new players and both use the live rules',()=>{
+test('Version 3 had two lessons and both use the live rules',()=>{
  assert.deepEqual(LESSONS,[1,3])
- assert.equal(nextLesson(1),3)
- assert.equal(nextLesson(3),null)
- assert.equal(lessonVersion(2),2)
  for(const n of LESSONS){
-  const {s}=createTraining(n,5,lessonVersion(n))
+  const {s}=createTraining(n,5,3)
   assert.equal(s.familyVersion,1)
   assert.equal(s.ultimates.ultimate,true)
   for(const u of Object.values(s.units))if(!u.isGeneral)assert.equal(E.CH[u.characterId].active,true,u.characterId+' is retired')

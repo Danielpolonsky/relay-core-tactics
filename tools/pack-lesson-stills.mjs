@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto'
 import {createRequire} from 'node:module'
 const sharp=createRequire(process.env.SHARP_FROM||import.meta.url)('sharp')
 const art={},sources={}
-for(const name of ['zip-back','volt-back','ram-back','mycel-front','scrapper-front','sleet-front','relay_pylon-front','sentinel-back','snowcap-front','ram-front','grafter-front']){
+for(const name of ['zip-back','volt-back','ram-back','mycel-front','scrapper-front','sleet-front','relay_pylon-front','sentinel-back','snowcap-front','ram-front','grafter-front',
+ 'pip-front','hazel-front','carapace-front','vesper-front','sentinel-front']){
  const src=readFileSync(new URL('../dist/rigs/'+name+'.webp',import.meta.url))
  const packed=await sharp(src).resize(96).webp({quality:78}).toBuffer()
  sources[name]=createHash('sha256').update(src).digest('hex')

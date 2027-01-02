@@ -5,21 +5,23 @@
 import {CREW,BUILDINGS,PLANS,BUILDERS,GENERALS} from './rig-list.js'
 import {opening} from './lesson-stills.js'
 export {CREW,PLANS}
-// The single offline file has no rigs beside it, and Node has no pictures.
-const here=!globalThis.RELAY_STANDALONE&&typeof document!=='undefined',home=new URL('../../rigs/',import.meta.url).href
+// Node has no pictures. A single file either carries its rigs (RELAY_RIGS, from
+// build-standalone.mjs --rigs) or only stills of some of the crew.
+const packed=globalThis.RELAY_RIGS,here=(!!packed||!globalThis.RELAY_STANDALONE)&&typeof document!=='undefined',home=new URL('../../rigs/',import.meta.url).href
+const picture=file=>packed&&globalThis.RELAY_MEDIA['rigs/'+file]||home+file
 export const isCrew=id=>here&&Object.hasOwn(CREW,id)
 // Buildings with a painted piece; only the hosted game has them in motion.
 export const isBuilding=id=>here&&Object.hasOwn(BUILDINGS,id)
 export const buildingRise=id=>isBuilding(id)||stills.has(id)&&Object.hasOwn(BUILDINGS,id)?BUILDINGS[id]:0
 // Loaded players by id. Everything that draws reads from here and never waits.
 export const bodies=Object.create(null)
-export const sheetOf=async id=>{const image=new Image();image.decoding='async';image.src=home+id+'.webp';await image.decode();return image}
+export const sheetOf=async id=>{const image=new Image();image.decoding='async';image.src=picture(id+'.webp');await image.decode();return image}
 const jobs=new Map(),tries=new Map()
 // A failed module can stay failed under its own name, so a later match asks anew.
 export function body(id){
  if(bodies[id])return Promise.resolve(bodies[id])
  if(!jobs.has(id)){
-  const n=tries.get(id)||0,job=import(home+id+'.js'+(n?'?again='+n:'')).then(m=>bodies[id]=m.default)
+  const n=tries.get(id)||0,job=import(packed?.[id]||home+id+'.js'+(n?'?again='+n:'')).then(m=>bodies[id]=m.default)
   jobs.set(id,job);job.catch(()=>{tries.set(id,n+1);jobs.delete(id)})
  }
  return jobs.get(id)
@@ -37,8 +39,10 @@ if(globalThis.RELAY_STANDALONE)for(const id of Object.keys(BUILDINGS)){
  const front=globalThis.RELAY_MEDIA?.['rigs/'+id+'-front.webp']
  if(front)stills.set(id,{front})
 }
+// A figure in the current art that can stand in until a rig comes, or instead of one.
+export const hasStill=(id,front=true)=>hasGeneralStill(id)||!!stills.get(id)?.[front?'front':'back']||Object.hasOwn(opening,id+(front?'-front':'-back'))
 export const onStill=fn=>{told.add(fn)}
-const blob=async file=>{const r=await fetch(home+file);if(!r.ok)throw Error(file+' '+r.status);const url=URL.createObjectURL(await r.blob()),image=new Image();image.src=url;await image.decode();return url}
+const blob=async file=>{if(packed)return picture(file);const r=await fetch(home+file);if(!r.ok)throw Error(file+' '+r.status);const url=URL.createObjectURL(await r.blob()),image=new Image();image.src=url;await image.decode();return url}
 export function wantStill(id){
  if(wanted.has(id)||!isCrew(id)&&!isBuilding(id))return
  wanted.add(id)

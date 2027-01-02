@@ -12,9 +12,15 @@ import {cast,missile,kindOf} from './roster.js'
 import {Fx,INK,CREAM,AMBER,RUST,PLUM,ICE,LEAF,JADE} from './fx.js'
 import {anatomy} from '../field.js'
 import {Model,isModel,coat,coated,keepCoats,buildingLib} from './buildings.js'
-import {isCrew,company,wantStill,hasGeneralStill,crewGrow} from './rigs.js'
+import {isCrew,company,wantStill,hasGeneralStill,hasStill,crewGrow} from './rigs.js'
 import {limelight} from '../../focus.js'
 
+// Ferry guide: how strongly a figure should brighten just now, or null.
+export const lamp={tone:null}
+const bright=a=>{
+ const v=lamp.tone?.(a.uid),L=a.puppet.look
+ return v>L.flash?{...L,flash:v,flashTone:[1,.91,.6]}:L
+}
 const K=.252,ROYAL=1.098,FOOT=9,PIXELS=3.2e6
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id)
 const DROPS=['#f5f3dc','#cfe5d8']
@@ -119,9 +125,9 @@ function wear(a){
  // fetched before a frame of the match has really been seen.
  const rig=shown||!isCrew(a.id)?wardrobe.rig(a.id,wake):null
  if(a.puppet){if(rig&&!a.puppet.rig.actor&&idle(a))trade(a,rig);return true}
- // A general can only enter in the current art. If the rig is late the
- // normal entrance timeout reveals the bundled still and cancels the spawn.
- if(!rig&&hasGeneralStill(a.id)){
+ // Nobody with a picture in the current art goes back to the older drawn
+ // figure. If the rig is late the normal entrance timeout reveals the still.
+ if(!rig&&hasStill(a.id,a.front)){
   if(rig===undefined){a.fresh=false;a.hidden=0;a.el?.classList.remove('crew-soon')}
   return false
  }
@@ -191,7 +197,7 @@ function warm(state){
  const dress=id=>{
   if(isModel(id))return !coated(stage,id)&&coat(stage,id,then)===null
   if(isCrew(id)){if(!wardrobe.worn.has('rig:'+id))return wardrobe.rig(id,then)===null;if(wardrobe.rig(id)!==undefined)return false}
-  return !hasGeneralStill(id)&&cast(id)&&!wardrobe.worn.has(id)&&wardrobe.get(id,then)===null
+  return !hasStill(id,true)&&!hasStill(id,false)&&cast(id)&&!wardrobe.worn.has(id)&&wardrobe.get(id,then)===null
  }
  const next=()=>{if(!stage)return;while(i<list.length){if(dress(list[i]))return;i++}drawnOnly(state)}
  next()
@@ -516,7 +522,7 @@ function paint(list){
  stage.begin(v,clock)
  for(const a of list)if(!a.puppet.look.water)wetField?stage.blit(a.puppet,quad(a.puppet,1),a.puppet.look,{mirror:.36}):stage.blit(a.puppet,quad(a.puppet,2),{...a.puppet.look,flash:1,flashTone:SHADE},{alpha:.17})
  for(const g of ghosts)stage.blit(g.tag,g.verts,{...g.look,dissolve:.18+.8*g.t/.3},{alpha:.8*(1-g.t/.3)})
- for(const a of list){for(const q of shards)if(q.p===a.puppet)splinter(q);stage.blit(a.puppet,quad(a.puppet),a.puppet.look)}
+ for(const a of list){for(const q of shards)if(q.p===a.puppet)splinter(q);stage.blit(a.puppet,quad(a.puppet),bright(a))}
  for(const a of list)if(a.trail.length>2){fx.ribbon(a.trail,C,TONE[a.guild].trail);C.globalAlpha=1}
  fx.draw(C,'over')
  for(const draw of guests)draw(A,C)

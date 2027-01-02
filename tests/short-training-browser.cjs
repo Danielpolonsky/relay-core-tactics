@@ -1,4 +1,6 @@
+// Lessons saved before the three opening battles still play to the end.
 // Touch the actual controls, including the guest's first reload and handoff.
+// New guests are covered by opening-browser.cjs.
 // node tests/short-training-browser.cjs [width] [height] [first|tactics|older|miss]
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict')
@@ -161,8 +163,11 @@ async function train(existing,urlOverride){
    await step('protect');await p.keyboard.press('Enter');await step('kiro')
    assert.deepEqual(errors,[]);console.log('PASS older checkpoints resume');return
   }
+  // Saved halfway through the version 3 First Battle, before any order.
+  await p.goto(url,{waitUntil:'domcontentloaded'})
+  await p.evaluate(()=>localStorage.setItem('relay.school.1:guest:',JSON.stringify({seen:['path:start'],runs:{1:{at:1,data:{v:3,n:1,seed:21,events:[]}}}})))
   await load();await shot('home')
-  assert.match(await p.innerText('.route-stage'),/Training\s+First Battle/i)
+  assert.match(await p.innerText('.route-stage'),/Resume training\s+First Battle/i)
   await tap('#battle')
   await step('goal',unit('N:matriarch'),unit('S:mechanarch'));await tap('#lesson-next')
   await guided()
@@ -199,15 +204,15 @@ async function train(existing,urlOverride){
   await p.waitForSelector('#next-training');await victory('matriarch')
   const seen=(await record()).seen
   assert.ok(seen.includes('battle:1')&&seen.includes('training:ready'))
-  // Unlock Decks immediately, while keeping Tactics optional.
-  assert.match(await p.innerText('#next-training'),/Decks/)
-  assert.match(await p.innerText('#optional-tactics'),/Battle Tactics/)
+  // Decks unlock immediately. The next opening battle is offered, never required.
+  assert.match(await p.innerText('#next-training'),/Action Cards/)
   await p.fill('#guest-name','?')
   await tap('#next-training')
   assert.equal(await p.getAttribute('#guest-name','aria-invalid'),'true')
   await p.fill('#guest-name','Moss_19')
   await tap('#next-training')
-  await p.waitForSelector('[data-catalog-shell]')
+  await p.waitForSelector('#tutor-pause');await p.waitForFunction(()=>!document.querySelector('#tutor').hidden)
+  await tap('#tutor-pause');await tap('#exit-tutorial')
   await load()
   assert.equal(await p.innerText('#home-account-entry'),'Moss_19')
   assert.equal(await p.locator('.route-stage').count(),0)

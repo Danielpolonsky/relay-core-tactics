@@ -190,7 +190,7 @@ test('stale saves require explicit boolean confirmation to replace newer decks',
  assert.equal((await call({...stale,force:true},token)).status,200);
 });
 
-test('accounts keep graduation and both checkpoint versions across legacy tip resets',async()=>{
+test('accounts keep graduation and every checkpoint version across legacy tip resets',async()=>{
  const {call}=setup()
  const {data:{token}}=await call({op:'signup',username:'Short_Training',password:'only for QA',decks:[],activeDeck:{}})
  const op='training'
@@ -199,7 +199,7 @@ test('accounts keep graduation and both checkpoint versions across legacy tip re
  const firstAttempt={at:30,data:{v:3,n:3,seed:13,events:[]}}
  const runs={1:old,2:current,3:firstAttempt}
  const training={runs,seen:['training:ready','screen:campaign'],resetAt:0,preferenceAt:0,enabled:true}
- for(const v of [0,4,'2']){
+ for(const v of [0,5,'2']){
   const invalid={...training,runs:{2:{...current,data:{...current.data,v}}}}
   assert.equal((await call({op,version:0,training:invalid},token)).status,400)
  }
@@ -211,6 +211,15 @@ test('accounts keep graduation and both checkpoint versions across legacy tip re
  const reset={...training,runs:{1:old,2:stale},seen:[],resetAt:40,preferenceAt:40}
  assert.equal((await call({op,version:1,training:reset},token)).status,200)
  assert.deepEqual((await call({op},token)).data,{training:{...reset,runs,seen:['training:ready']},version:2})
+})
+
+test('accounts keep a checkpoint from each of the three opening battles',async()=>{
+ const {call}=setup()
+ const {data:{token}}=await call({op:'signup',username:'Opening_Battles',password:'only for QA',decks:[],activeDeck:{}})
+ const runs=Object.fromEntries([1,2,3].map(n=>[n,{at:10*n,round:0,data:{v:4,n,seed:12,events:[{type:'end'}]}}]))
+ const training={runs,seen:['battle:1'],resetAt:0,preferenceAt:0,enabled:true}
+ assert.equal((await call({op:'training',version:0,training},token)).status,200)
+ assert.deepEqual((await call({op:'training'},token)).data,{training,version:1})
 })
 
 test('legacy training clients can extend a restarted lesson without resurrecting a cleared attempt',async()=>{

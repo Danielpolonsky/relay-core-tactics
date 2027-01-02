@@ -10,6 +10,8 @@ const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
   const page=await ctx.newPage(),errors=[]
   page.setDefaultTimeout(45000)
   page.on('pageerror',e=>errors.push(e.message))
+  // The older lesson, still resumable from a saved place.
+  await page.addInitScript(()=>{if(!localStorage.getItem('relay.school.1:guest:'))localStorage.setItem('relay.school.1:guest:',JSON.stringify({seen:['path:start'],runs:{1:{at:1,data:{v:3,n:1,seed:21,events:[]}}}}))})
   await page.goto(url,{waitUntil:'domcontentloaded'})
   await page.tap('#battle')
   await page.tap('#lesson-next')

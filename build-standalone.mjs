@@ -187,7 +187,7 @@ function temporaryModule(code,prefix){
   .replaceAll('document.baseURI',"'file:///relay-guest/'");
 }
 
-export function buildStandalone(destination,{temporary=false,dist=defaultDist,onModule}={}){
+export function buildStandalone(destination,{temporary=false,rigs=false,dist=defaultDist,onModule}={}){
  const {local,read}=reader(path.resolve(dist));
  const resources=Object.create(null),styles=[],modules=[],fonts=new Map();
  function media(name){
@@ -206,7 +206,7 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
    }else{
     // Card sheets and crew faces have lighter copies so the single file stays below 25 MiB.
     const lite=path.join(import.meta.dirname,'release/offline-art',name);
-    const data=fs.readFileSync(type==='image/webp'&&fs.existsSync(lite)?lite:local(name)).toString('base64');
+    const data=fs.readFileSync(type==='image/webp'&&!rigs&&fs.existsSync(lite)?lite:local(name)).toString('base64');
     // The deck catalog and game can use the same font under different paths.
     // Point both stylesheet references at one resource only if the bytes match.
     if(type==='font/ttf'){
@@ -245,6 +245,7 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
    code=code.replace(/fetch\('(content\.json|lessons\.json|campaign\/catalog\.private\.json)'\)/g,(_,f)=>"fetch('"+media(f)+"')")
     .replace("new Worker('bot-worker.js',{type:'module'})",()=>"new Worker('"+worker+"')");
   }
+  if(name==='ferry/crew/rigs.js'&&rigs)code='globalThis.RELAY_RIGS='+JSON.stringify(rigModules)+';\n'+code;
   // A blob: URL has no relative base. Keep the current path semantics for
   // helper modules that derive a base on import. Crew's own worker URL is real.
   if(name!=='crew-motion.js'&&code.includes('import.meta.url')){
@@ -259,12 +260,18 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
  },(code,name)=>{onModule?.(name);return 'relay-module:'+(modules.push(code)-1)});
  // The lessons have fixed casts. Carry their actual board art when the
  // external motion rigs cannot load from the single offline file.
- for(const id of ['zip','volt','ram','mycel','scrapper','sleet']){
-  for(const view of ['front','back'])media('rigs/'+id+'-'+view+'.webp');
+ const rigModules={};
+ const cast=rigs?[...new Set(fs.readdirSync(local('rigs')).map(f=>f.match(/^(\w+)-front\.webp$/)?.[1]).filter(Boolean))]:
+  ['zip','volt','ram','sentinel','mycel','scrapper','carapace','vesper','pip','hazel','sleet','snowcap','grafter'];
+ for(const id of cast){
+  for(const view of ['front','back'])if(fs.existsSync(local('rigs/'+id+'-'+view+'.webp')))media('rigs/'+id+'-'+view+'.webp');
  }
  // Structures stand still in this edition: one small painting each.
  for(const {id} of JSON.parse(read('content.json')).buildings)media('rigs/'+id+'-front.webp');
- const worker=embed('bot-worker.js'),app=embed('app.js');
+ const worker=embed('bot-worker.js');
+ // The larger edition also carries every motion rig, so nothing falls back.
+ if(rigs)for(const id of cast){media('rigs/'+id+'.webp');rigModules[id]=embed('rigs/'+id+'.js');}
+ const app=embed('app.js');
  let html=source
   .replace(/<!--pwa-->[\s\S]*?<!--\/pwa-->/,'')
   .replace(/<link rel="(?:manifest|preload|modulepreload)"[^>]*>/g,'')
@@ -305,15 +312,15 @@ export function buildStandalone(destination,{temporary=false,dist=defaultDist,on
  const script='<script>'+fallback+digits.toString()+';'+unpackPNG.toString()+';'+inflateOffline.toString()+';('+unpack.toString()+')('+[resources,archive,app,Number(worker.split(":")[1]),temporary].map(serialize).join(',')+')</script>';
  html=html.replace('</body>',()=>script+'</body>');
  for(const f of fs.readdirSync(local('fonts')).sort().filter(f=>f.endsWith('LICENSE.txt')))html+='\n<!-- '+read('fonts/'+f).replaceAll('--','—')+' -->';
- if(Buffer.byteLength(html)>=25*1024*1024)throw Error('Standalone must be below 25 MiB, got '+Buffer.byteLength(html)+' bytes');
+ if(!rigs&&Buffer.byteLength(html)>=25*1024*1024)throw Error('Standalone must be below 25 MiB, got '+Buffer.byteLength(html)+' bytes');
  fs.mkdirSync(path.dirname(destination),{recursive:true});
  fs.writeFileSync(destination,html);
  return {bytes:Buffer.byteLength(html),modules:modules.length,resources:Object.keys(resources).length+Object.keys(data).length};
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const {values,positionals}=parseArgs({allowPositionals:true,options:{temporary:{type:'boolean'}}});
- if(positionals.length>1||values.temporary&&!positionals[0])throw Error('Usage: node build-standalone.mjs [--temporary] OUTPUT.html');
+ const {values,positionals}=parseArgs({allowPositionals:true,options:{temporary:{type:'boolean'},rigs:{type:'boolean'}}});
+ if(positionals.length>1||values.temporary&&!positionals[0])throw Error('Usage: node build-standalone.mjs [--temporary] [--rigs] OUTPUT.html');
  const destination=positionals[0]||path.join(import.meta.dirname,'RELAY.html');
  const {bytes,modules,resources}=buildStandalone(destination,values);
  console.log('Created standalone game:',destination,Math.round(bytes/1024)+' KB,',modules,'modules,',resources,'resources');

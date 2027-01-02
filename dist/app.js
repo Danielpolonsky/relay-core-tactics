@@ -69,6 +69,8 @@ import {notes,slots} from './guides-data.js';
 import * as Guides from './guides.js';
 import {createKeywords,displayBuilding,installKeywordHelp} from './keywords.js';
 import {Lantern,battles} from './training-view.js';
+import * as Opening from './onboarding.js';
+import {Tutor} from './ferry/tutor.js';
 import {createArena} from './arena-ui.js';
 import {friendChoices,friendDeckKey,refreshMessage} from './family/online-rules.js';
 import {FriendRoom} from './online.js';
@@ -932,6 +934,11 @@ async function openArenaProgression(){
 
 
 let tutorial=null,tutorialReturn=null;
+// The three opening battles play on the ordinary board. Until a tool opens it is
+// hidden, its control does nothing and its order is refused.
+const inOpening=()=>!!tutorial&&tutorial.version===Opening.VERSION
+const shut=tool=>inOpening()&&!Opening.opened(tutorial.n)[tool]
+const tutor=new Tutor({pause:()=>tutorialMenu()})
 const spotlight=new Lantern({next:()=>lessonInput('next'),pause:tutorialMenu,hint:()=>{
  tutorial.hint=(tutorial.hint+1)%((stage()?.hints?.length||0)+1);tutorial.feedback='';renderTutorial()
 }});
@@ -1166,7 +1173,7 @@ function renderDeployTray(host,crew,view){
   const kind=board?'on-board':out?'out':waiting?'waiting':ready?'ready':poor?'poor':'idle',picked=actorId===u.id&&(board||mode==='deploy'),label=c.name+' · '+(board?'On the board':returnLabel(u));
   const mark=out?'<b class="crew-flag">Out</b>':waiting?'<b class="crew-flag">Next</b>':board?'':'<b class="crew-cost">'+E.deployCost(state,u)+'</b>',last=!board&&!out&&u.deployments?'<i class="crew-last" title="Last life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2.5 12 2.5 8A5 5 0 0 1 12 6A5 5 0 0 1 21.5 8C21.5 12 19 15 12 21Z" fill="#e2603f" stroke="#3b2430" stroke-width="3.4" paint-order="stroke"/></svg></i>':'';
   return `<button type="button" class="deploy-card crew-token ${c.faction} ${kind} ${picked?'picked':''}" ${board?'data-crew-token':'data-deploy-pick'}="${u.id}" data-return-id="${u.id}"${rarityAttrs('unit',c.id)} aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(label)}" aria-description="${board?'Tap to select.':'Tap to deploy.'} Hold or press I for unit info." aria-keyshortcuts="I"><span class="crew-face">${crewFace(c.id)||crewCard(c,null,rarityLabel('unit',c.id),null,BE.trainedLevel(u))}</span>${mark}${last}</button>`;};
- host.innerHTML=`<div class="crew-row" role="group" aria-label="Your crew">${state.players[view].characterIds.map(token).join('')}</div>`;
+ host.innerHTML=`<div class="crew-row" role="group" aria-label="Your crew">${state.players[view].characterIds.filter(id=>!inOpening()||Opening.permits(state,tutorial.n,{type:'deploy',unitId:view+':'+id})).map(token).join('')}</div>`;
  host.querySelectorAll('[data-crew-token]').forEach(el=>el.onclick=()=>pickUnit(el.dataset.crewToken));
  $$('[data-deploy-pick]').forEach(el=>el.onclick=e=>{selectDeploy(el.dataset.deployPick);if(e.detail===0)requestAnimationFrame(()=>requestAnimationFrame(()=>$('[data-hex].available')?.focus({preventScroll:true})));});
 }
@@ -1209,7 +1216,7 @@ function reserveReason(u,canAct){
  const missing=E.deployCost(state,u)-state.players[u.team].energy;
  return missing>0?'Need '+missing+' more energy':'Deploys at full health into your home zone';
 }
-function showReturns(initialGroup='yours',returnTo=''){return lessonView(drawReturns,initialGroup,returnTo)}
+function showReturns(initialGroup='yours',returnTo=''){if(shut('more'))return;return lessonView(drawReturns,initialGroup,returnTo)}
 function drawReturns(initialGroup,returnTo){
  const crew=returningCrew(),view=viewTeam(),paid=state.deploymentMode==='paid',canAct=humanTurn();
  const teams=['rival','yours'].map(key=>{
@@ -1967,7 +1974,7 @@ function cycleLabel(){
  if(cycleMode)return 'Cancel Cycle and keep your hand.'
  return selectedCard?'Cycle '+cardDef(selectedCard).name+' now. Free once per turn. Cannot undo.':'Drag a card here to swap it for a new one. Free once per turn.'
 }
-function canCycle(p){return !!p&&humanTurn()&&(!tutorial?.step||stage()?.expect==='cycle')&&!scene&&!replay&&state.phase==='actions'&&p.cyclesUsed===0&&p.hand.length>0;}
+function canCycle(p){return !!p&&humanTurn()&&(!tutorial?.step||stage()?.expect==='cycle')&&!shut('more')&&!scene&&!replay&&state.phase==='actions'&&p.cyclesUsed===0&&p.hand.length>0;}
 // Explain the two actions without intercepting taps, changing targeting, or
 // opening a second dialog. Native focus and short touch get the same copy.
 const actionHelpTarget='[data-design="cmd_swap"], #cycle-side, #cycle-selected, #cycle';
@@ -2050,7 +2057,7 @@ function refocus(sel){requestAnimationFrame(()=>requestAnimationFrame(()=>{const
 function focusDrawn(t,before){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(modalOpen)return;const fresh=state.players[t].hand.find(x=>!before.includes(x));if(!fresh)return;$('#hand [data-card="'+fresh+'"]')?.focus({preventScroll:true});}));}
 // A movement card on "Your call" has no order left to offer, so say why instead of selecting it.
 function refuseMoveCard(id){if(tutorial?.step!=='finish')return false;const orders=BE.battleOrders(E,state,{cardId:id,mode:'printed',actorId:null});if(!orders.length||orders.some(guidedOrder))return false;clearSelection();tutorial.feedback=cardDef(id).name+' moves a unit. Win without moving: tap a unit, then the general.';render();return true;}
-function selectCard(id){if(!humanTurn())return;if(selectedCard===id&&!cycleMode){dismissOrder();return;}dropChoice=null;if(cycleMode){cycleMode=false;document.body.classList.remove('cycle-mode');const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}if(refuseMoveCard(id))return;firstBuildHex=null;selectedBuilding=null;sound('pick');selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+function selectCard(id){if(!humanTurn()||shut('cards'))return;if(selectedCard===id&&!cycleMode){dismissOrder();return;}dropChoice=null;if(cycleMode){cycleMode=false;document.body.classList.remove('cycle-mode');const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:id});focusDrawn(t,before);return;}if(refuseMoveCard(id))return;firstBuildHex=null;selectedBuilding=null;sound('pick');selectedCard=id;mode='printed';selectedAction=null;focused=null;const d=cardDef(id);actorId=d.actor==='anyFriendly'?null:`${state.activeTeam}:${d.actor}`;if(!state.units[actorId])actorId=null;recompute();if((!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
 // Cancel the actor as well as the order, without spending energy.
 function dismissOrder(){
  cycleMode=false
@@ -2080,8 +2087,8 @@ function selectBasic(action,id=null){
  if(!id&&mode===action&&actorId){dismissOrder();return;}
  clearSelection(previous);mode=action;
  if(action==='handoff'&&state.core.mode==='carried'&&state.units[state.core.carrierId].team===state.activeTeam)actorId=state.core.carrierId;recompute();if(action!=='construct'&&(!tutorial||tutorialSelfOrder())&&available.length===1&&actorId&&!available[0].hexes)selectedAction=available[0];finishSelection();}
-function selectThaw(){if(!humanTurn())return;const chosen=state.units[actorId];clearSelection();mode='thaw';actorId=chosen&&chosen.team===state.activeTeam&&E.cold(state,chosen)?chosen.id:null;recompute();if(actorId&&available.length===1&&!available[0].hexes)selectedAction=available[0];finishSelection();}
-function selectGeneral(){if(!humanTurn())return;if(mode==='general'){dismissOrder();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(available.length===1)selectedAction=available[0];finishSelection();}
+function selectThaw(){if(!humanTurn()||shut('more'))return;const chosen=state.units[actorId];clearSelection();mode='thaw';actorId=chosen&&chosen.team===state.activeTeam&&E.cold(state,chosen)?chosen.id:null;recompute();if(actorId&&available.length===1&&!available[0].hexes)selectedAction=available[0];finishSelection();}
+function selectGeneral(){if(!humanTurn()||shut('more'))return;if(mode==='general'){dismissOrder();return;}const g=E.general(state,state.activeTeam);if(!g)return;clearSelection();mode='general';actorId=g.id;recompute();if(available.length===1)selectedAction=available[0];finishSelection();}
 function chooseActor(id){
  if(dropChoice&&dropChoice.card===selectedCard){
   if(!dropChoice.actors.includes(id)){toast('Choose a highlighted crew member.');return}
@@ -2144,7 +2151,7 @@ function renderCommand(){const t=state.activeTeam,p=state.players[t],human=human
  meter.setAttribute('aria-label','Round '+round+'. '+remaining);
  meter.setAttribute('aria-description',refill);
  $('#end-turn').disabled=state.phase!=='actions'||replay||!human;$('#end-turn').classList.toggle('nudge',human&&!hasSelection()&&p.energy===0);if(endTurnFocus){if(state.phase!=='actions')endTurnFocus=false;else if(!$('#end-turn').disabled){endTurnFocus=false;refocus('#end-turn');}}$('#cycle').disabled=!selectedCard||p.cyclesUsed>0||!human;$('#cycle-hint').textContent=p.cyclesUsed?'used this turn':'1 free / turn';$('#confirm').hidden=true;$('#cancel').hidden=!hasSelection();{const cs=$('#cycle-selected');if(cs){
-  cs.hidden=!(mode==='printed'&&selectedCard&&human&&!p.cyclesUsed&&!replay&&(!tutorial?.step||stage()?.expect==='cycle'));
+  cs.hidden=!(mode==='printed'&&selectedCard&&human&&!p.cyclesUsed&&!replay&&(!tutorial?.step||stage()?.expect==='cycle')&&!shut('more'));
   if(!cs.hidden){
    cs.title=cycleLabel();cs.setAttribute('aria-label',cs.title);
    $('#cycle').setAttribute('aria-label',cs.title);
@@ -2332,7 +2339,7 @@ function renderBattleView(){if(state&&drawnTerrain!==Ice.boardKey(state))drawTil
  document.body.classList.toggle('dock-hand',phoneMQ.matches&&!scene&&['step','jab','handoff','thaw','general'].includes(mode)&&!selectedBuilding);
  document.body.classList.toggle('quiet-dock',!cycleMode&&!tutorial&&!scene&&!replay&&!hasSelection()&&!selectedBuilding&&$('#coach').hidden&&!$('#instruction').classList.contains('warn'));document.body.classList.toggle('cycle-mode',cycleMode);dressBattle();
  const team=battleHudTeam(),ability=battleHudAbility(E.general(state,team));
- paintHUD({state,team,onConstruct:E.previousFamilyMatch(state)?null:id=>selectBasic('construct',id),human:humanTurn(),budget:turnBudget(team),mode,actorId,order:selectedAction,selected:hasSelection(),cardCost:selectedCard?handEnergyCost(cardDef(selectedCard),team,selectedCard):null,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial:!!tutorial?.step,view:viewTeam(),selectedBuilding,linkify,log,journal,inspect,portrait:Field.crewPortrait});
+ paintHUD({state,team,onConstruct:E.previousFamilyMatch(state)?null:id=>selectBasic('construct',id),human:humanTurn(),budget:turnBudget(team),mode,actorId,order:selectedAction,selected:hasSelection(),cardCost:selectedCard?handEnergyCost(cardDef(selectedCard),team,selectedCard):null,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial:!!tutorial?.step,basic:shut('more'),view:viewTeam(),selectedBuilding,linkify,log,journal,inspect,portrait:Field.crewPortrait});
  // Batch geometry reads after the hand has measured the updated board.
  positionReadout?.();
  renderSkip();
@@ -2346,7 +2353,7 @@ function preloadBattleCopy(){return battleCopyPromise??=fetch('campaign/catalog.
 function battleCapText(s){const rules=s.collectionRules;if(!rules)return 'Battle orders';if(rules?.kind==='friend-equalized'){const values=[...Object.values(s.units),...Object.values(s.cardInstances)].filter(x=>x.team||x.owner).map(BE.trainedLevel),level=Math.max(1,...values);return 'Equalized level '+level;}return rules?.kind==='ranked'?'Level cap '+rules.cap:'Collection battle';}
 function chooseEndOrder(){if(!humanTurn())return;if(!(state.collectionRules||state.mantle)||tutorial||scene){commit({type:'end'});return;}const choices=BE.endOrders(E,state);if(choices.length>1){showOrderSheet(choices,'Finish your turn');return;}commit({type:'end'});}
 function battleScope(){return {online:onlineEnabled,preview:onlineEnabled?onlineView?.drawPreview:null,replay:!!replay,legal:true};}
-function openBattleMenu(){if(modalOpen||!(state.collectionRules||state.mantle)||entryActive())return;const snap=state,canOrder=humanTurn()&&!tutorial&&!scene&&!replay;const m={state:snap,seat:viewTeam(),canOrder,orders:null,scope:'all',title:'Battle orders',tab:canOrder?'orders':'markers',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);
+function openBattleMenu(){if(modalOpen||shut('more')||!(state.collectionRules||state.mantle)||entryActive())return;const snap=state,canOrder=humanTurn()&&!tutorial&&!scene&&!replay;const m={state:snap,seat:viewTeam(),canOrder,orders:null,scope:'all',title:'Battle orders',tab:canOrder?'orders':'markers',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);
  const afterPaint=()=>{if(battleSheet!==m||state!==snap)return;m.orders=canOrder?BE.availableEvolutionOrders(E,snap):[];paintBattleSheet(m);};requestAnimationFrame(()=>setTimeout(afterPaint,0));preloadBattleCopy().then(()=>{if(battleSheet===m&&state===snap)paintBattleSheet(m);});}
 function showOrderSheet(orders,title='Choose your order'){if(state.familyVersion===1&&title==='Choose evolution')title='Review order';if(!humanTurn()||!orders.length)return false;const m={state,seat:viewTeam(),canOrder:true,orders:BE.uniqueOrders(orders),scope:'context',title,tab:'orders',filter:'',page:0,selected:null};battleSheet=m;paintBattleSheet(m);preloadBattleCopy().then(()=>{if(battleSheet===m&&state===m.state)paintBattleSheet(m);});return true;}
 function battleOrderTitle(c,s=state){return BE.orderTitle(s,c,C,battleCopy);}
@@ -2475,7 +2482,7 @@ async function resumeCampaignBattle(){
  }catch(err){modal('<h2>Campaign could not open</h2><p>'+esc(err.message)+'</p><a href="./campaign/">Return to Campaign</a>','match-sheet');}
 }
 function campaignMenu(){if(campaignPending){toast('Finishing this turn…');return;}showRopePause({kind:'Campaign',status:'Saved on this device',note:'Your current battle is saved on this device.',resumeId:'return-game',menuId:'trail-back',menuLabel:'Return to Campaign',canConcede:false});$('#return-game').onclick=closeModal;$('#trail-back').onclick=()=>{location.href='./campaign/';};}
-function commit(command,fromBot=false,resolved=null,recoverRival=true){if(replay)return;if(campaignRun&&!resolved){void commitCampaign(command,fromBot);return;}if(onlineEnabled){if(!fromBot&&humanTurn())sendOnline(command);return;}if(tutorial?.step){if(!fromBot)commitTutorial(command);return;}if(trainingPaused())return;if(!resolved&&!fromBot&&!humanTurn())return;const heldState=state,heldTicket=ticket;try{const previous=state.activeTeam,prevState=state,cardRect=command.type==='play'?document.querySelector('[data-card="'+command.cardId+'"]')?.getBoundingClientRect():null,next=resolved||E.apply(state,command);
+function commit(command,fromBot=false,resolved=null,recoverRival=true){if(replay)return;if(campaignRun&&!resolved){void commitCampaign(command,fromBot);return;}if(onlineEnabled){if(!fromBot&&humanTurn())sendOnline(command);return;}if(tutorial?.step){if(!fromBot)commitTutorial(command);return;}if(trainingPaused())return;if(inOpening()&&!fromBot&&!Opening.permits(state,tutorial.n,command)){clearSelection();render();return;}if(!resolved&&!fromBot&&!humanTurn())return;const heldState=state,heldTicket=ticket;try{const previous=state.activeTeam,prevState=state,cardRect=command.type==='play'?document.querySelector('[data-card="'+command.cardId+'"]')?.getBoundingClientRect():null,next=resolved||E.apply(state,command);
  if(state.boardTest){
   if(command.type==='deploy'&&previous==='S')next.players.S.energy=state.players.S.energy;
   if(previous==='N'&&next.activeTeam==='S')next.players.S.energy=C.rules.assault.maxEnergy;
@@ -2491,7 +2498,7 @@ function commit(command,fromBot=false,resolved=null,recoverRival=true){if(replay
   return;
  }
  if(state.phase==='ended'){const finalState=state;setTimeout(()=>{if(state===finalState&&state.phase==='ended')result();},Living.on()&&hitAt?Math.max(700,hitAt+1700):700);return;}if(scene){if(lessonComplete(state,scene)){setTimeout(()=>{if(scene&&lessonComplete(state,scene))lessonWon();},600);return;}if(state.activeTeam==='N'){setTimeout(()=>commit({type:'end'},true),700);}return;}if(previous!==state.activeTeam){if(state.mode!=='local')banner(state.activeTeam==='S'?'YOUR TURN':'RIVAL TURN');if(Math.random()<.4)setTimeout(()=>say(state.activeTeam,'turn'),1300);if(state.mode==='local')handover();botRush=false;botFresh=true;if(rival)showRecap();else recap=null;renderSkip();}else if(fromBot)botFresh=false;scheduleBot();}catch(err){toast(err.message);busy=false;render();/* A rejected rival order must not strand the solo turn: once, on the untouched state and ticket, play a validated fallback. */if(recoverRival&&fromBot===true&&!resolved&&!onlineEnabled&&!campaignRun&&state===heldState&&ticket===heldTicket&&state.mode==='solo'&&state.phase==='actions'&&state.activeTeam==='N'){console.warn('Rival order rejected:',err.message);let safe={type:'end'};try{safe=emergencyBotOrder(state,E)||safe;}catch{}busy=true;commit(safe,true,null,false);}}}
-function scheduleBot(){clearTimeout(botTimer);if(state.practiceSession?.kind==='daily-tactic'||armingEntry||entryActive()||onlineEnabled||modalOpen||replay||scene||tutorial?.step||state.phase!=='actions'||state.mode!=='solo'||state.activeTeam!=='N')return;busy=true;render();if(campaignRun){botTimer=setTimeout(()=>{if(!modalOpen)void commitCampaign(undefined,true);},botDelay());return;}const mine=++ticket;botGo=null;botReadyAt=Date.now()+botDelay();if(workerFailed)queueBotMove(()=>{busy=false;commit(hasDecisionDeadline(state)?emergencyBotOrder(state,E):chooseAction(state,{difficulty:'easy'}),true);},botDelay());else worker.postMessage({content:matchContent,state:{...state,history:[]},ticket:mine});}
+function scheduleBot(){clearTimeout(botTimer);if(state.practiceSession?.kind==='daily-tactic'||armingEntry||entryActive()||onlineEnabled||modalOpen||replay||scene||tutorial?.step||state.phase!=='actions'||state.mode!=='solo'||state.activeTeam!=='N')return;busy=true;render();if(campaignRun){botTimer=setTimeout(()=>{if(!modalOpen)void commitCampaign(undefined,true);},botDelay());return;}if(inOpening()){ticket++;botGo=null;queueBotMove(()=>{busy=false;commit(Opening.rivalOrder(state,tutorial.n),true)},botDelay());return;}const mine=++ticket;botGo=null;botReadyAt=Date.now()+botDelay();if(workerFailed)queueBotMove(()=>{busy=false;commit(hasDecisionDeadline(state)?emergencyBotOrder(state,E):chooseAction(state,{difficulty:'easy'}),true);},botDelay());else worker.postMessage({content:matchContent,state:{...state,history:[]},ticket:mine});}
 function botDelay(){if(!settings.motion)return 100;if(botRush)return 30;const fast=settings.fastRival;return Math.max(botFresh?700:fast?260:420,animEndAt-Date.now()+(fast?80:180));}
 // Rival turns: a recap of what happened while you waited, and a button that hurries the rest of the turn along.
 function hideRecap(){const el=$('#turn-recap');clearTimeout(recapTimer);if(el&&!el.hidden){el.classList.remove('show');el.hidden=true;}}
@@ -2538,7 +2545,7 @@ function syncBattleAccess(open=modalOpen){
  // A sheet over the board ends the forecast. Closing it asks again.
  showForecast();
 }
-function modal(html,className=''){clearVictoryCamera();spotlight.hide();const rushButton=$('#rival-skip');if(rushButton)rushButton.hidden=true;if(screenRelease){const release=screenRelease;screenRelease=null;try{release();}catch{}}clearTurnNote();if(/(?:regal-detail-popup|painted-popup)/.test(html)){clearTimeout(toast.timer);$('#toast').classList.remove('show');}if(entryActive())cancelEntry();if(!swappingLanding)landingPages.clear();const wasModal=modalOpen;const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}if(!wasModal||document.body.classList.contains('board-focus'))setBoardFocus(false);modalResizeObserver?.disconnect();syncBattleAccess(true);ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';const fromHome=!!$('#modal-root .home-shell,#modal-root>.home-origin');$('#modal-root').innerHTML=`<div class="overlay${fromHome?' home-origin':''}"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(!wasModal&&state.mode==='local')renderHand();const dialog=$('#modal-root .modal');
+function modal(html,className=''){clearVictoryCamera();spotlight.hide();tutor.hide();const rushButton=$('#rival-skip');if(rushButton)rushButton.hidden=true;if(screenRelease){const release=screenRelease;screenRelease=null;try{release();}catch{}}clearTurnNote();if(/(?:regal-detail-popup|painted-popup)/.test(html)){clearTimeout(toast.timer);$('#toast').classList.remove('show');}if(entryActive())cancelEntry();if(!swappingLanding)landingPages.clear();const wasModal=modalOpen;const keepFocus=focusKey(document.activeElement);{const ae=document.activeElement;if(!/home/.test(className)&&ae?.closest?.('#modal-root .home-shell'))homeOpener=focusKey(ae);}{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#modal-root'))modalReturn={el:ae,key:elKey(ae)};}if(!wasModal||document.body.classList.contains('board-focus'))setBoardFocus(false);modalResizeObserver?.disconnect();syncBattleAccess(true);ticket++;busy=false;clearTimeout(botTimer);if(!className)className='match-sheet standard-sheet';else if(className==='handover')className+=' match-sheet standard-sheet';const fromHome=!!$('#modal-root .home-shell,#modal-root>.home-origin');$('#modal-root').innerHTML=`<div class="overlay${fromHome?' home-origin':''}"><section class="modal ${className}" role="dialog" aria-modal="true">${html}</section><span class="sheet-scroll-hint" hidden>Scroll for more ↓</span></div>`;if(!wasModal&&state.mode==='local')renderHand();const dialog=$('#modal-root .modal');
  themeDialog(dialog,dialog.querySelector('[data-cohesive-home]')?E.factionOf(activeDeck()):null);
  const framedScroll=dialog.matches('.arena-page,.pause-sheet,.quest-board,.friend-room,.reserve-journal,.home-preferences-sheet,.difficulty-sheet')||!!dialog.querySelector('#online-create,#rival-orders');
  let scrollHost=dialog;
@@ -4284,10 +4291,10 @@ function menu(){if(state.practiceSession)return practiceMenu();if(starterTrial)r
  $('#return-game').onclick=closeModal;if($('#fit-board'))$('#fit-board').onclick=()=>{closeModal();setBoardFocus(true)};$('#new-match').onclick=()=>leaveAfterSave(()=>{if(restored&&state.phase!=='ended'&&!scene)confirmNew();else setup();});$('#rules-menu').onclick=help;$('#main-menu').onclick=()=>leaveAfterSave(()=>welcome('battle'));if(scene){$('#hint').onclick=showHint;$('#reset-lesson').onclick=()=>startLesson(sceneIndex);if($('#restore-match'))$('#restore-match').onclick=()=>{scene=null;({state,initial,log}=structuredClone(savedGame));drawTiles();closeModal();};}else{$('#export').onclick=downloadReplay;$('#review').onclick=startReplay;if($('#concede'))$('#concede').onclick=()=>confirmConcede(()=>commit(state.mode==='solo'?{type:'concede',team:'S'}:{type:'concede'},true));}}
 function confirmNew(){modal(`<h2>Start a fresh match?</h2><p>Your current match will be replaced when you start a new one.</p><div class="modal-actions"><button class="primary" id="continue-new">Choose a crew →</button><button class="secondary" id="keep-playing">Keep playing</button></div>`);$('#continue-new').onclick=setup;$('#keep-playing').onclick=closeModal;}
 $$('[data-basic]').forEach(el=>el.onclick=()=>selectBasic(el.dataset.basic));
-$('#thaw-command').onclick=selectThaw;$('#general-command').onclick=selectGeneral;{const ta=$('.top-actions'),tt=$('#threat-toggle');if(ta&&tt)ta.insertBefore(tt,$('#sound'));}$('#threat-toggle').onclick=()=>{settings.threat=!settings.threat;if(tutorial?.step)lessonInput('eye');else saveSettings();highlight();toast(settings.threat?'Estimated reach\nMove + Attack':'Reach hidden','threat');};
+$('#thaw-command').onclick=selectThaw;$('#general-command').onclick=selectGeneral;{const ta=$('.top-actions'),tt=$('#threat-toggle');if(ta&&tt)ta.insertBefore(tt,$('#sound'));}$('#threat-toggle').onclick=()=>{if(shut('more'))return;settings.threat=!settings.threat;if(tutorial?.step)lessonInput('eye');else saveSettings();highlight();toast(settings.threat?'Estimated reach\nMove + Attack':'Reach hidden','threat');};
 document.addEventListener('keydown',e=>{if(!document.body.classList.contains('board-focus'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setBoardFocus(false);$('#board-zoom')?.focus({preventScroll:true});}else if(e.key==='Tab'){const items=[...$('.board-wrap').querySelectorAll('button:not([hidden]),[tabindex="0"]')].filter(x=>x.getBoundingClientRect().width&&getComputedStyle(x).display!=='none'),i=items.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus();}});
 let boardPan=null,boardDragged=false;$('#board').addEventListener('pointerdown',e=>{boardPan=document.body.classList.contains('board-focus')?{x:e.clientX,y:e.clientY}:null;boardDragged=false;},true);$('#board').addEventListener('pointermove',e=>{if(boardPan&&Math.hypot(e.clientX-boardPan.x,e.clientY-boardPan.y)>8)boardDragged=true;},true);$('#board').addEventListener('click',e=>{if(boardDragged){e.preventDefault();e.stopImmediatePropagation();}boardPan=null;boardDragged=false;},true);
-$('#board-zoom').onclick=()=>setBoardFocus(!document.body.classList.contains('board-focus'));$('#confirm').onclick=()=>{if(!selectedAction)return;if((state.collectionRules||state.mantle)&&BE.isVariant(selectedAction)&&humanTurn()){showOrderSheet([selectedAction],'Choose evolution');return;}const a=selectedAction.unitId||selectedAction.actorId;commit(selectedAction);requestAnimationFrame(()=>requestAnimationFrame(()=>{const now=document.activeElement;if(!now||now===document.body)($(a?'[id="unit-'+a+'"]':'#end-turn')||$('#end-turn'))?.focus({preventScroll:true});}));};if($('#cycle-side'))$('#cycle-side').onclick=cycleTap;$('#undo').onclick=()=>{if(onlineEnabled||lastUndo?.after!==state||!humanTurn())return;({state,log}=lastUndo);if(tutorial){tutorial.events.pop();saveTutorial()}lastUndo=null;Combat.reset();clearSelection();render();save();toast('Last command undone.','undo');};$('#cancel').onclick=()=>{const back=selectionHome();clearSelection();render();refocus(back);};$('#end-turn').onclick=e=>{endTurnFocus=e.detail===0&&document.activeElement===e.currentTarget;chooseEndOrder();};$('#rival-skip').onclick=()=>{botRush=true;renderSkip();if(botGo){clearTimeout(botTimer);botGo();}};$('#turn-recap').onclick=()=>{hideRecap();journal();};$('#cycle').onclick=cycleTap;if($('#cycle-selected'))$('#cycle-selected').onclick=()=>{if(!selectedCard)return;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:selectedCard});focusDrawn(t,before);};$('#help').onclick=help;$('#menu').onclick=menu;$('#home').onclick=menu;$('#sound').onclick=()=>{settings.sound=!settings.sound;applySettings();sound();};$('#journal-toggle').onclick=journal;
+$('#board-zoom').onclick=()=>setBoardFocus(!document.body.classList.contains('board-focus'));$('#confirm').onclick=()=>{if(!selectedAction)return;if((state.collectionRules||state.mantle)&&BE.isVariant(selectedAction)&&humanTurn()){showOrderSheet([selectedAction],'Choose evolution');return;}const a=selectedAction.unitId||selectedAction.actorId;commit(selectedAction);requestAnimationFrame(()=>requestAnimationFrame(()=>{const now=document.activeElement;if(!now||now===document.body)($(a?'[id="unit-'+a+'"]':'#end-turn')||$('#end-turn'))?.focus({preventScroll:true});}));};if($('#cycle-side'))$('#cycle-side').onclick=cycleTap;$('#undo').onclick=()=>{if(onlineEnabled||shut('more')||lastUndo?.after!==state||!humanTurn())return;({state,log}=lastUndo);if(tutorial){tutorial.events.pop();saveTutorial()}lastUndo=null;Combat.reset();clearSelection();render();save();toast('Last command undone.','undo');};$('#cancel').onclick=()=>{const back=selectionHome();clearSelection();render();refocus(back);};$('#end-turn').onclick=e=>{endTurnFocus=e.detail===0&&document.activeElement===e.currentTarget;chooseEndOrder();};$('#rival-skip').onclick=()=>{botRush=true;renderSkip();if(botGo){clearTimeout(botTimer);botGo();}};$('#turn-recap').onclick=()=>{hideRecap();journal();};$('#cycle').onclick=cycleTap;if($('#cycle-selected'))$('#cycle-selected').onclick=()=>{if(!selectedCard)return;const t=state.activeTeam,before=[...state.players[t].hand];commit({type:'cycle',cardId:selectedCard});focusDrawn(t,before);};$('#help').onclick=help;$('#menu').onclick=menu;$('#home').onclick=menu;$('#sound').onclick=()=>{settings.sound=!settings.sound;applySettings();sound();};$('#journal-toggle').onclick=journal;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=$('.wb-sheet:not([hidden])');if(ws){ws.querySelector('.wb-sheet-close')?.click();return;}if(modalOpen&&$('[data-close]'))$('[data-close]').click();else if(!modalOpen){const back=cycleMode?'#cycle-side':selectionHome();cycleMode=false;clearSelection();render();refocus(back);}}if(e.key==='Enter'&&!modalOpen&&e.target===document.body&&selectedAction){if((state.collectionRules||state.mantle)&&BE.isVariant(selectedAction))showOrderSheet([selectedAction],'Choose evolution');else commit(selectedAction);}
  if(modalOpen&&e.key==='Tab'&&!$('.wb-sheet:not([hidden])')){
   // An open settings panel covers Home. Keep both tab directions inside
@@ -4444,11 +4451,11 @@ function lessonView(draw,...args){
  return state?.familyVersion===undefined&&C.familyVersion===1?E.withLegacy(()=>draw(...args)):draw(...args)
 }
 function stage(){return tutorial?.step?Training.current(state,tutorial.step,tutorial.version):null}
-function guidedOrder(a){return !tutorial?.step||Training.allowed(state,tutorial.step,a,tutorial.version)}
+function guidedOrder(a){if(inOpening())return Opening.permits(state,tutorial.n,a);return !tutorial?.step||Training.allowed(state,tutorial.step,a,tutorial.version)}
 function tutorialSelfOrder(){return !tutorial?.step||['any','play','thaw'].includes(stage()?.expect)}
 function readTutorial(n){
  const p=School.checkpoint(n)
- return (p?.v===3?Training.LESSONS.includes(p.n):[1,2].includes(p?.v))&&Number.isInteger(p.n)&&p.n>=1&&p.n<=4&&Array.isArray(p.events)?p:null
+ return Number.isInteger(p?.n)&&Training.scripted[p.v]?.includes(p.n)&&Array.isArray(p.events)?p:null
 }
 // Only the tab still playing a manual replay should resume it on reload.
 const trainingTab='relay.training.active:'+(account.signedIn?account.name.toLowerCase():'guest:')
@@ -4584,7 +4591,8 @@ function startTutorial(n=1,progress=null){
  setTrainingTab(firstTutorialReturn?null:n)
  tutorial={n,version,firstWin:!School.completed(n),step:run.step,seed:progress?.seed??run.seed,events:history,hint:0,saved:School.baseOf(progress||School.checkpoint(n))}
  state=run.s;initial=opening;log=messages;skipHandSwitch()
- settings.threat=progress?.threat??(n===3?run.step==='threats':tutorialReturn.threat)
+ settings.threat=version===Opening.VERSION?false:progress?.threat??(n===3?run.step==='threats':tutorialReturn.threat)
+ tutor.leave()
  clearSelection(['strike','engage','forward','hit'].includes(run.step)?stage()?.actorId:null);drawTiles();closeModal();saveTutorial()
 }
 function exitTutorial(reason){
@@ -4592,7 +4600,7 @@ function exitTutorial(reason){
  // A failed replay must not replace the stored checkpoint with the previous lesson.
  if(reason!=='invalid-checkpoint'&&!saveTutorial())return
  setTrainingTab(null)
- spotlight.hide();tutorial=null;cycleMode=false;ticket++;clearTimeout(botTimer);busy=false;lastUndo=null
+ spotlight.hide();tutor.leave();tutorial=null;cycleMode=false;ticket++;clearTimeout(botTimer);busy=false;lastUndo=null
  if(tutorialReturn){
   settings.threat=tutorialReturn.threat
   ;({state,initial,log,scene,sceneIndex,replay,restored,setupObjective,lastUndo}=tutorialReturn)
@@ -4609,7 +4617,7 @@ function confirmRestart(n,back){
  $('#replace-attempt').onclick=()=>startTutorial(n)
 }
 function tutorialMenu(){
- spotlight.hide()
+ spotlight.hide();tutor.hide()
  showRopePause({kind:'Lesson',status:battles[tutorial.n-1],resumeId:'return-tutorial',resumeLabel:'Resume battle',menuId:'exit-tutorial',menuLabel:'Save & exit',canConcede:false,
  extra:'<button class="secondary" id="training-rules">Battle rules</button>'+(firstTutorialReturn?'':'<button class="secondary" id="skip-training">Skip training</button>')+(tutorial.step?'':'<button class="secondary" id="training-concede">Concede battle</button>')})
  $('#return-tutorial').onclick=closeModal
@@ -4669,7 +4677,17 @@ function commitTutorial(command){
  if(state.phase==='ended'){const end=state;setTimeout(()=>{if(tutorial&&!tutorial.completed&&state===end)finishTutorial()},settings.motion?780:100)}
  else if(!tutorial.step)scheduleBot()
 }
+// Draws the guide for the current position. It is handed no way to give an order.
+function showTutor(){
+ if(!inOpening()||state.phase==='ended'&&!modalOpen){tutor.hide();return}
+ if(modalOpen||entryActive()){tutor.hide();return}
+ $('#coach').hidden=true;if(shut('more'))$('#undo').hidden=true
+ const shown=tutorial
+ tutor.show({state,n:tutorial.n,events:tutorial.events,free:humanTurn(),paused:()=>modalOpen||rotationBlocksPlay||tutorial!==shown||document.hidden,turned:()=>rotationBlocksPlay,
+  ui:()=>({actor:actorId,card:selectedCard,mode,busy:hasSelection()||cycleMode,aiming:!!$('#ult-aim'),aimed:Ult?.aimed()})})
+}
 function renderTutorial(){
+ if(inOpening()){spotlight.hide();showTutor();return}
  const spec=stage()
  if(!spec||state.phase==='ended'){spotlight.hide();return}
  if(spec.inspectId&&!modalOpen){
@@ -5040,7 +5058,7 @@ function offerGuestName(){
   input.focus()
  }
  input.oninput=()=>{input.removeAttribute('aria-invalid');note.textContent=hint}
- form.onsubmit=e=>{e.preventDefault();$('#next-training').click()}
+ form.onsubmit=e=>{e.preventDefault();$('.win-scene .ws-actions button').click()}
  for(const button of $$('.win-scene .ws-actions button')){
   const go=button.onclick
   button.onclick=()=>{
@@ -5058,23 +5076,20 @@ function offerGuestName(){
 function finishTutorial(){
  const {n,firstWin}=tutorial,win=state.winner==='S'
  if(!settleTutorial())return
- tutorial.completed=true;spotlight.hide()
+ tutorial.completed=true;spotlight.hide();tutor.hide()
  const gated=!!firstTutorialReturn&&!School.graduated(),next=win?Training.nextLesson(n):null
- const openDecks=firstWin&&n===1&&School.battlesPlayed()===0
- const reason=next?(openDecks?'Decks unlocked! Try your deck in a regular battle to open Campaign.':'Next · '+battles[next-1]):outcomeReason('S')
- if(win&&(openDecks||fallenGeneralHex())){
+ // First Battle still unlocks everything and asks a guest for a name. The next
+ // battle follows straight on, and the last one leads to the new Decks.
+ const fresh=firstWin&&School.battlesPlayed()===0,askName=fresh&&n===1&&!account.signedIn&&!guestName()
+ const openDecks=fresh&&!next
+ const reason=openDecks?'Decks unlocked! Try your deck in a regular battle to open Campaign.':next?'Next · '+battles[next-1]:outcomeReason('S')
+ if(win&&(fresh||fallenGeneralHex())){
   showFinalTile(battles[n-1],reason,()=>startTutorial(n),()=>exitTutorial())
   const primary=$('#retry-training')
   if(openDecks){
    primary.id='next-training'
    primary.querySelector('.ws-play-label').textContent='Decks'
    primary.onclick=()=>{onGraduation=null;exitTutorial();if(!tutorial)navigateWelcome('decks')}
-   $('#training-home').insertAdjacentHTML('beforebegin','<button class="ws-home ws-replay" id="optional-tactics">Battle Tactics</button>')
-   $('#optional-tactics').onclick=()=>startTutorial(next,readTutorial(next))
-   if(!account.signedIn&&!guestName()){
-    primary.querySelector('.ws-play-label').textContent='Open Decks'
-    offerGuestName()
-   }
   }else if(next&&!onGraduation){
    primary.id='next-training'
    primary.querySelector('.ws-play-label').textContent=battles[next-1]
@@ -5089,6 +5104,7 @@ function finishTutorial(){
    $('#retry-training').textContent='Replay'
    $('#retry-training').onclick=()=>startTutorial(n)
   }
+  if(askName)offerGuestName()
   focusFallenGeneral()
   return
  }

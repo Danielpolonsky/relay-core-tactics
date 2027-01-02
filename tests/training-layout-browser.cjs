@@ -1,4 +1,4 @@
-// Exercise all live lesson text in the game stylesheet without playing each path nine times.
+// Older checkpoints only. Exercise all version 3 lesson text in the game stylesheet without playing each path nine times.
 const {playwright,browserLaunchOptions}=require('./browser-runtime.cjs')
 const assert=require('node:assert/strict')
 const url=process.env.RELAY_TEST_URL||'http://127.0.0.1:4173/'
@@ -9,13 +9,14 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(url).hostname))
  const ctx=await b.newContext({viewport:{width:390,height:669},isMobile:true,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:1,reducedMotion:'reduce'})
  const p=await ctx.newPage(),cdp=await ctx.newCDPSession(p)
  p.setDefaultTimeout(60000)
+ await p.addInitScript(()=>{if(!localStorage.getItem('relay.school.1:guest:'))localStorage.setItem('relay.school.1:guest:',JSON.stringify({seen:['path:start'],runs:{1:{at:1,data:{v:3,n:1,seed:21,events:[]}}}}))})
  await p.goto(url,{waitUntil:'domcontentloaded'});await p.tap('#battle');await p.waitForSelector('#ferry-lesson[data-step=goal]')
  const lines=await p.evaluate(async()=>{
   await document.fonts.ready
   const E=await import('./engine.js'),T=await import('./training.js')
   E.configureClient(await (await fetch('./content.json')).json())
   const out=[]
-  for(const n of T.LESSONS){
+  for(const n of T.scripted[3]){
    let run=T.createTraining(n,21,3)
    for(let i=0;i<30;i++){
     const {s,step}=run,t=T.current(s,step,3),{expect,id,actorId}=t

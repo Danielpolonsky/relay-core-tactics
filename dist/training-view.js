@@ -2,7 +2,7 @@
 // stay in control of the actual battle. Never synthesize a tap on a target.
 import {key,CA,CH} from './engine.js'
 import * as Focus from './focus.js'
-export const battles=['First Battle','Reinforcements','Battle Tactics','Proving Ground']
+export const battles=['First Battle','Action Cards','Battle Tactics','Proving Ground']
 const $=s=>document.querySelector(s)
 const unit=id=>$('[id="unit-'+id+'"] .unit-hit')||$('[id="building-'+id+'"] .building-hit')||$('[data-deploy-pick="'+id+'"]')
 const card=id=>$('#hand [data-card="'+id+'"]')

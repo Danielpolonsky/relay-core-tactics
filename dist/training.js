@@ -1,10 +1,13 @@
 import * as E from './engine.js';
 import {starterDeck,lessonOpponent} from './tutorial.js';
+import {createBattle} from './onboarding.js';
 
-// Version 3 plays the live rules: First Battle, then an optional Battle Tactics.
-// Reinforcements and Proving Ground remain only to resume older checkpoints.
-export const LESSONS=[1,3];
-export const lessonVersion=n=>LESSONS.includes(n)?3:2;
+// Version 4 is the opening: three ordinary battles arranged in onboarding.js.
+// Everything else in this file resumes checkpoints from the older lessons.
+export const LESSONS=[1,2,3];
+export const lessonVersion=n=>LESSONS.includes(n)?4:2;
+// Which battles each script had. Anything else is not a checkpoint.
+export const scripted={1:[1,2,3,4],2:[1,2,3,4],3:[1,3],4:LESSONS};
 export const nextLesson=n=>LESSONS.find(id=>id>n)??null;
 
 // Only opening positions and card order are staged. Every later combat change,
@@ -37,7 +40,8 @@ const place=(s,id,q,r,health=E.unitMaxHealth(s.units[id]))=>{
 
 export const trainingNames=['First Battle','Reinforcements','Battle Tactics','Proving Ground'];
 export function createTraining(n,seed=1+Math.floor(Math.random()*0x7ffffffe),version=2){
- if(!Number.isInteger(n)||n<1||n>4||version===3&&!LESSONS.includes(n))throw Error('Choose a training battle.');
+ if(!Number.isInteger(n)||n<1||n>4||version>2&&!scripted[version]?.includes(n))throw Error('Choose a training battle.');
+ if(version===4)return createBattle(n,seed);
  if(version===3)return liveBattle(n,seed);
  const step=scriptFor(version).starts[n-1];
  const north=lessonOpponent(n);

@@ -2,9 +2,9 @@
 // crew out front; a loss is the same quay by night. Your own side stands here
 // in both, so the picture never contradicts the word underneath it.
 import {crewPortrait} from './field.js'
-import {still} from './crew/mantle/index.js'
+import {crewStill} from './crew/rigs.js'
 function winningCrew(id){
- const unit=still(id,true,false)
+ const unit=crewStill(id,true)
  return unit?`<svg class="ff-portrait" viewBox="0 0 100 100" overflow="visible" aria-hidden="true">${unit}</svg>`:crewPortrait(id)
 }
 

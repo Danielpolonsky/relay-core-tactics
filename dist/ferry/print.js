@@ -71,13 +71,13 @@ function turnDrum(round){
   text(0,-5,'TURN',amber,'10px Space')+text(0,13,round,silk,'20px Space'))
 }
 
-export function gatehouse({north,south,reserves,round,ability,paid,energy,budget,cost,mode,thaw,build,cycle,cycled,selected,slip,confirm,human,used,heist,locked}){
+export function gatehouse({north,south,reserves,round,ability,paid,energy,budget,cost,mode,thaw,build,cycle,cycled,selected,slip,confirm,human,used,heist,locked,basic}){
  const badge=paid?rival(354,70,reserves):reserves?rival(354,70,reserves).replace('RIVAL','CREW').replace('Reserves','Returns').replace('View reserves','Returning crew'):''
- const top=pennants(north,south)+cord(25)+eye(25,70)+turnDrum(round)+(badge?cord(335)+cord(374)+badge:'')
+ const top=pennants(north,south)+(basic?'':cord(25)+eye(25,70))+turnDrum(round)+(badge&&!basic?cord(335)+cord(374)+badge:'')
  // Sources of truth are the current order, spendable energy and actual targeting rules.
  // The crew portraits are real buttons, laid over the left of this row by hud.css.
- const command=heist||ability?mark(order(paid?180:106,64,paid?106:180,ability?.name||'Pass core',used?'\u2713':ability?.energy||1),heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1)):''
- const tab=cycled?'':mark(cycleArea(cycle||'Cycle'),'cycle',!!cycle)
+ const command=!basic&&(heist||ability)?mark(order(paid?180:106,64,paid?106:180,ability?.name||'Pass core',used?'\u2713':ability?.energy||1),heist?'handoff':'general',human&&!used&&!locked&&energy>=(ability?.energy||1)):''
+ const tab=cycled||basic?'':mark(cycleArea(cycle||'Cycle'),'cycle',!!cycle)
  const controls=(paid?'':scroll(7,64,91,36,'Rules',null))+command+
    mark(scroll(294,64,99,37,'End turn',null,true),'endTurn',human)
  function mark(art,key,on){

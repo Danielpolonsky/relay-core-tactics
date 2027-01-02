@@ -211,7 +211,7 @@ export function renderConstruction(s,actor,available,linkify){
   '<p class="selected-card-text open">'+escape(plan.maxHealth)+' HP · Range 2 · Once per deployment. Ready next turn. '+linkify(plan.text)+'</p></div>'
 }
 
-export function paintHUD({onConstruct,state:s,team,human,budget,mode,actorId,order,selected,cardCost,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial,view,selectedBuilding,linkify,log,journal,inspect,portrait}){
+export function paintHUD({onConstruct,state:s,team,human,budget,mode,actorId,order,selected,cardCost,ability,describe,name,showReturns,cycleMode,scene,replay,tutorial,basic,view,selectedBuilding,linkify,log,journal,inspect,portrait}){
  mount(showReturns)
  showLedger({s,view,log,journal,inspect,portrait,actorId})
  const b=document.body, heist=!E.isAssault(s), paid=s.deploymentMode==='paid'
@@ -244,7 +244,7 @@ export function paintHUD({onConstruct,state:s,team,human,budget,mode,actorId,ord
  const actor=s.units[actorId]
  const plan=constructionFor(s,actor)
  const build=$('#ferry-construct')
- const offer=plan&&mode==='step'&&human&&selected&&!option&&!scene&&!tutorial&&!replay&&!cycleMode&&onConstruct
+ const offer=plan&&mode==='step'&&human&&selected&&!option&&!scene&&!tutorial&&!basic&&!replay&&!cycleMode&&onConstruct
  build.hidden=!offer
  build.onclick=null
  if(offer){
@@ -261,7 +261,7 @@ export function paintHUD({onConstruct,state:s,team,human,budget,mode,actorId,ord
  const round=Math.max(1,Math.ceil(s.globalTurn/2))
  const slip=orderSlip(mode!=='step'&&selected&&human&&!selectedBuilding&&!tutorial&&!option&&!replay,mode,cost,actor,linkify,s)
  b.classList.toggle('f-slip',slip)
- const {header,dock,cycle:pool}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,ability,paid,energy,budget,cost,mode,thaw,build:offer&&{energy:plan.energy,spent:build.disabled},cycle,cycled:own.cyclesUsed>0,selected,slip,confirm:option,human,used,heist,locked:!me&&!heist})
+ const {header,dock,cycle:pool}=gatehouse({north:side(E.other(view)),south:side(view),reserves:r,round,ability,paid,energy,budget,cost,mode,thaw,build:offer&&{energy:plan.energy,spent:build.disabled},cycle,cycled:own.cyclesUsed>0,selected,slip,confirm:option,human,used,heist,locked:!me&&!heist,basic})
  draw($('#ferry-head'),header)
  draw($('#ferry-dock'),dock)
  draw($('#ferry-cycle'),pool)
